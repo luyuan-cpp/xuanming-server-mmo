@@ -1201,7 +1201,7 @@ Go 两包:scene_manager 的用例 `ZeroZoneOverLocationInGateZoneBehavesLikeExpl
 | 13.8 | CPP-3 疏散 / 排空改派的待确认表 | 已落码(未编译) | `05f91f4b29`(自动保存,落码)+ 审查修正提交,见 §13.8 |
 | 13.9 | GO-3、`handoff_pending_no_marker` 比值告警,以及其余推迟项 | 本轮不落(GO-3 与比值告警的分母已移入 13.10;告警阈值仍等压测基线) | — |
 | 13.10 | GO-3、34 来源栅栏、拍板项处置;10-24 补:C++ 接 Prometheus、合服门禁改要注册表证据、复核订正 | 已落码(未编译、未测试) | 未提交(工作区) |
-| 13.11 | GO-3 再入屏障起点改取同号现任实例的连续在册起点(2026-12-09 本机日志:整服重启后进场景要试几次) | 已落码(未编译、未测试) | 未提交(工作区) |
+| 13.11 | GO-3 再入屏障起点改取同号现任实例的连续在册起点(2026-12-09 本机日志:整服重启后进场景要试几次);2026-12-10 晚订正:凭这条证据放行之前要 etcd 证实 | 12-09 的部分已落码,2026-12-10 三次整服重启实机生效;12-10 晚的订正已落码(未编译、未测试) | 12-09 的部分 `17b25fe83`;订正未提交(工作区) |
 
 **编号对照**。以下是代码和其它文档对本节的引用,落笔时逐条核过:
 - **按标题引用的,已能对上**:
@@ -1991,7 +1991,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 
 | 行 | 触发 | 证据 | 结论 | 动作 | 踢线 34 |
 |---|---|---|---|---|---|
-| A1 | SET 未发出,或确定没写:存盘看门狗到期;`StartTravelHandoff` 快路径补写发不出存盘(不可达);`BeginTravelHandoff` 的 set_mark 晚发闸、epoch 为 0、Redis 未连接、命令派发失败;同一代 SET 收到 ERROR 应答(`HandleTravelMarkWriteRejected`);冻结上限到期且标记未发出(`ExpireTravelFreeze`) | 不读 Redis | 未放行(I0) | `AbortTravelHandoff`:解冻并回失败 tip | 否 |
+| A1 | SET 未发出,或确定没写:存盘看门狗到期;`StartTravelHandoff` 快路径补写发不出存盘(不可达);`BeginTravelHandoff` 的 set_mark 晚发闸、epoch 为 0、Redis 未连接、命令派发失败;同一代 SET 收到 ERROR 应答(`HandleTravelMarkWriteRejected`);~~冻结上限到期且标记未发出(`ExpireTravelFreeze`)~~ | 不读 Redis | 未放行(I0) | `AbortTravelHandoff`:解冻并回失败 tip。*2026-12-10 更正(落码是 2026-12-05,表没跟上):`AbortTravelHandoff` 先撤销交接资格(`kRevokeFenceLua`),Redis 回 1 才解冻并回 tip;结果未知时保持冻结,由 1s 冻结扫描按同一候选重放;回 0 不再重放。冻结上限到期且标记未发出的一支已不在本行:撤销一直没确认,不能解冻,改为等存盘落定之后 tip + 踢线 34 + 不存盘销毁(§13.2「交接冻结硬上限」的 12-05 更正)* | 否 |
 | B1 | SET 已 OK,EnterScene 没发出(`RequestTravelEnterScene`):enter_scene 晚发闸、没有 gate 会话、没有 SceneManager | 不读 | 判不清 | `ConcludeHandoffAfterMarkSent`,site 分别是 `travel_dispatch_window` / `travel_no_gate_session` / `travel_no_scene_manager`:不存盘销毁 | 会话活着且实体不在退出中才踢(先 tip 再 34) |
 | B2 | 任一裁决入口进了 `ResolveTravelOutcome`(应答、应答看门狗、EnterScene 3.2 的路由、SET 空应答) | Redis 未连接;命令发不出;取证脚本回 ERROR(只读副本、MISCONF、OOM、ACL 拒 EVAL);空应答;应答形状不对 | 判不清 | 保持冻结,`verify_rearmed` +1,带原证据重挂应答看门狗;终局交给 B3 | 否(本次) |
 | B3 | 冻结满 70s(`kFreezeCap`)且标记已发出 | 不读 | 判不清,已到终局 | `ConcludeHandoffAfterMarkSent`,site = `travel_freeze_cap` | 同 B1 |
@@ -2016,7 +2016,7 @@ C++(`cpp/libs/services/scene/player/` 下,另有两个 handler 文件):
 - 回执与回滚在同一段 Lua 里写,不存在"回滚了但回执没写"的中间态。陈旧回执不会被误认:它必须等于(`markEpoch`, `requestedAtMs`)拼出的原文,而每次交接的 `requestedAtMs` 都是新值。
 
 **与定稿规格的偏离与残余**(落码时登记,2026-10-01)
-1. **`ResolveTravelOutcome` 在 `requestedAtMs == 0` 时不解冻。** 判定表 A1 写的是"解冻",代码在这种情形下只打一行 ERROR(`[ZoneTravel] ResolveTravelOutcome called for player <P> (…) before the handoff mark was sent (requested_at_ms=0); leaving the handoff to the save watchdog / freeze cap`)就返回,不调 `AbortTravelHandoff`。按构造不可达:所有调用方都在 SET 发出之后才进来。真走到时,由存盘看门狗或 70s 冻结上限的"标记未发出"分支解冻。方向是安全的:只会晚解冻,不会错销毁,也不会错解冻。
+1. **`ResolveTravelOutcome` 在 `requestedAtMs == 0` 时不解冻。** 判定表 A1 写的是"解冻",代码在这种情形下只打一行 ERROR(`[ZoneTravel] ResolveTravelOutcome called for player <P> (…) before the handoff mark was sent (requested_at_ms=0); leaving the handoff to the save watchdog / freeze cap`)就返回,不调 `AbortTravelHandoff`。按构造不可达:所有调用方都在 SET 发出之后才进来。真走到时,由存盘看门狗或 70s 冻结上限的"标记未发出"分支解冻。方向是安全的:只会晚解冻,不会错销毁,也不会错解冻。*2026-12-10 更正(跟 2026-12-05 的落码):真走到时由存盘看门狗经 `AbortTravelHandoff` 先撤销交接资格,Redis 回 1 才解冻;撤销一直确认不了的,70s 冻结上限的"标记未发出"分支不解冻,等存盘落定之后不存盘销毁并踢线 34。方向仍是安全的:冻结期间改不了数据,存盘落定之后盘上就是冻结那一刻的状态,不存盘销毁不丢进度,也不会错解冻。*
 2. **`HandleTravelMarkWriteRejected` 是 public。** 规格没有这个函数;为了让单测能直接验证代际判断,它放在 public 区,头文件写明"业务代码不要调",只由 `BeginTravelHandoff` 的 SET 回调调用。
 3. **B6 收口后,Redis 里没有可当 A1′ 用的标记。** `ConcludeHandoffAfterMarkSent` 的其它四个 site 都不撤回标记,销毁之后那份标记起断线释放标记的作用,重登挑到别的节点能凭它过换手门。B6(site = `travel_receipt_anomaly`)不同:取证脚本已在同一原子步骤里删掉本族标记(原标记 "E:t" 与转写出来的 "E+2:t")。被踢线的玩家重登时若被挑到别的节点,会一直回 `ErrHandoffPending`(18),直到 location 被 LeaveScene 清掉,或挑回本节点。只伤活性,不伤数据;B6 按设计应恒为 0。
 4. **`plan_error` 并入 `redis_error` 的告警规则。** 规格原说"本批不加规则"。审查后把 `SceneManagerEnterSceneRollbackRedisError` 的表达式改成 `outcome=~"redis_error|plan_error"`:`plan_error` 的终态与 `redis_error` 相同(没有回滚,本次落点留在 Redis),原先没有任何规则覆盖它。`marker_gone` 仍不配规则(没有基线),含义与分辨方法写在告警注释与 runbook 里:查目标节点有没有 inherit / `HandlePlayerAsyncLoaded` 日志,以及源 scene 的裁决日志。
@@ -2377,7 +2377,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 
 **Java 版**:GO-3 与 34 来源栅栏已在 Java 仓 `PARITY.md` 登记为「Java 待做」,待核对 Java 的节点号复用与 gate 踢线来源。资格围栏一族按文末节的结论不适用。其余各项是本仓内部实现,客户端契约不变。
 
-### 13.11 2026-12-09 GO-3 再入屏障起点改取同号现任实例的连续在册起点(未编译、未测试)
+### 13.11 2026-12-09 GO-3 再入屏障起点改取同号现任实例的连续在册起点(12-09 的部分已提交、实机生效;12-10 晚的订正未编译、未测试)
 
 **起因**。负责人反映:启动服务器后,进场景要试几次才进得去。查 2026-12-09 的本机日志,下面的时间按本机时区(UTC-5)写。C++ 日志行的时间戳是 UTC+8(减 13 小时),C++ 日志文件名里的时间是 UTC。
 - 10:56:44,旧 scene 进程(实例 `7a700b89…`,`bin/logs/cpp_nodes/scene.20261209-141304.*.log`)写下最后一行日志。随后整机蓝屏重启(System 日志 Kernel-Power 41,BugcheckCode `0xEF`,10:58:15 开机),进程没走关机流程,玩家 `…4235` 还在线。它在交接资格里盖的章(状态 H)留在 Redis。
@@ -2399,6 +2399,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
   - 已有起点而屏障未过时,不打 etcd。
   - 屏障已过时,先做 etcd 线性一致复核;复核做不成,仍回 17。
   - 屏障内资格为 F 时,交给换手门。
+- 凭 b 放行之前,还要向 etcd 线性一致读证实:镜像里那一条注册此刻仍在册,而且是同一次存在(同一个节点号、同一个实例、同一个 `CreateRevision`)。证实不了就当没有 b,只按 a 判。*2026-12-10 晚补,见下面「2026-12-10 晚的订正」。*
 
 **为什么 b 安全**。屏障要保证的是:从持有实例 H 在 etcd 里失去租约的时刻 t_gone 起,等满它的排空预算加时钟余量。a 的观察时刻不早于 t_gone,所以安全。b 同样不早于 t_gone:
 1. 现任实例 R 占着节点号 N。C++ 首次注册用 `PutIfAbsent` 认领占位键 `SceneNodeService.rpc/allocated/node_type/<T>/node_id/<N>`(`etcd_manager.cpp` `RegisterNodeService`),H 的占位键还在时,R 认领不了。所以 R 注册之前,H 的占位键已经删了。占位键与服务注册键挂同一个租约、同生同灭,占位键删了就是租约已失。
@@ -2417,6 +2418,33 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 - R 就是 H(只重启了 scene_manager):资格章等于现任实例,不判顶替,与 b 无关。
 - 时钟倒退:`elapsed < 0` 照旧按屏障未过处理。
 - 多副本:每个副本用自己的镜像和自己的观察时刻,各自安全。
+- *2026-12-10 晚补,当时漏掉的一条*:镜像停住期间,N 已经从 R 换给了 H,H 又失租。镜像里的 R 是 H 的前任,起点早于 t_gone,单凭 b 会放早。靠放行前的 etcd 证实挡住,见下面的订正。
+
+**2026-12-10 晚的订正:凭 b 放行之前要 etcd 证实**。换到 Fable 5.2 重审 12-09 的代码时查出来的,不是实机撞出来的。
+
+- **问题**。上面「为什么 b 安全」的三条,默认镜像里的 R 此刻仍是 N 的现任。镜像会停住:本副本够不着 etcd;fullSync 被存活集闸门压住(最长 60s,空快照时一直压);watch 静默停住要等 5 分钟一次的定期对账(§11.6、`own_zone_gone_recheck.go` 文件头)。停住期间这个号可以已经换过一轮:
+  1. 镜像停在「N 由 R 占着,已在册很久」;
+  2. 实际上 R 没了,新进程 H 拿到 N,玩家进了 H,资格由 H 盖章;
+  3. H 失租(进程可能还活着,正在排空);
+  4. 玩家回来落到这个副本:镜像里 H 不在册,R ≠ H,R 的在册起点很早,按 b 屏障已满;etcd 复核只查「H 不在册」,成立,于是立刻接管,而 H 才消失几秒。
+- **后果**。镜像里的「现任」R 其实是 H 的前任,它的在册起点早于 t_gone,再入屏障被跳过。H 若还活着、正在排空,它没落盘的进度会被新 epoch 拒掉(只丢不盖)。H 已崩溃时没有后果。只有 a 的时候没有这个缺口:本副本没见过 H 就没有消失记录,从复核时刻起算。
+- **为什么 12-09 没发现**。12-09 的论证只证了「R 注册晚于 H 消失」,把「镜像里的 R 是 H 的后任」当成了已知。§11.6 在 12-04 已经定了口径:镜像只能预筛,凡是据此放行接管的判定,放行前都要向 etcd 线性一致读复核。12-09 只复核了「H 不在册」,没有复核 b 自己用到的那句话。
+- **修法**。凭 b 放行之前再做一次线性一致读(`incumbentRegistrationUnchanged`):读本 zone 的注册表,要求节点号 N 恰有一条注册,实例与 `CreateRevision` 都与镜像里那一条相同。
+  - 证实了:照 b 放行。
+  - 读到了但对不上(键没了、换了实例、删了再建、同号两条):镜像滞后。打 ERROR,请 load reporter 重同步(与日志一起限频,同一持有实例 30s 一次),当作没有 b,只按 a 判。
+  - 读不到:打同一条 ERROR(带 `err`),当作没有 b,只按 a 判。
+  - 「只按 a 判」就是 12-09 之前的行为:最坏多等一个屏障,不会放早。
+- **为什么够**。`CreateRevision` 没变,说明这条注册键从镜像第一次看到它起没删过,它挂的租约一直活着;占位键与它挂同一个租约,且先写占位键、成功后才写注册键(`etcd_manager.cpp` `RegisterNodeService` 两段式)。所以从镜像记下的起点到这次读为止,N 一直被 R 占着,H 占 N 只可能在那之前;H 让出 N 之后回不来(上面第 2 条)。
+- **代价**。只有凭 b 放行的那一次多一次读,屏障未过的重试照旧不读 etcd。这次读与本 zone 判死接管共用一份合并读(`freshOwnZoneRegistry`),读次数与人数无关。两次复核共用一个 `freshRegistryReadTimeout`(500ms)的等待期限,EnterScene 的超时预算不变。
+- **没采用的做法**:
+  1. 只在占位键那一次读里多看一眼「R 还占着 N」:挡不住「R 失租、H 来过又走、R 按原号重注册回来」,占位键认不出中间断过。
+  2. 把占位键的 `CreateRevision` 带出来与镜像比先后:要改 GO-3 与判死释放共用的返回类型。
+  3. 镜像停住时整体不信 b:没有可靠的「镜像此刻是新的」的判据。
+- **改动**(未提交):
+  - `owner_replaced.go`:新增 `incumbentRegistrationUnchanged`;镜像查询拆出 `knownNodeRegistration`(返回整条注册,`knownNodeRegisteredInstance` 包它一层,调用方不动);`playerLocationOwnerReplaced` 凭 b 放行前多一次证实;文件头与函数注释同步。
+  - `foreign_zone_registry.go`:`fetchZoneRegistry` 读出的条目带上 `createRevision`。
+  - `load_reporter.go`:只改 `nodeEntry` 的字段注释。
+  - 单测 `TestPlayerLocationOwnerReplacedRegistrationEvidenceNeedsEtcdConfirmation`,8 个子用例:镜像都说「现任实例已在册三个屏障」,只变 etcd 给出的注册表与证据 a。原有两个凭 b 接管的用例给镜像条目补上修订号。
 
 **顺带修好的一件事**:每次 fullSync 后,a 会把仍不在册的已记录实例一律改记为此刻(§13.10 第 2 条的 10-24 复核订正)。只有 a 时,每次全量重同步都会给还没回来的玩家重新压一个屏障。有了 b,只要现任实例的键没断过,重同步就不再推后起点。
 
@@ -2451,17 +2479,20 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 1. 别的 zone 的位置没有证据 b,照旧从第一次复核起算。本副本没有那个 zone 的镜像,走注册表直读,直读只拿得到此刻的注册,拿不到「从什么时候起连续在册」。要有 b,得让注册带上启动时刻,属于 C++ 注册契约变更。而跨 zone 的被顶替持有者只在跨 zone 交接中途崩溃时出现,不值得为此改契约。
 2. scene_manager 起来不满一个屏障时进场景的玩家,仍会被挡到它起来满一个屏障。b 的起点不早于本副本第一次看到注册,这是安全性要求的下限。
 
-**交 Gemini**(只跑,红了保留首错原文交回):
-1. 在 `go/scene_manager` 下跑 `gofmt -l ./internal/logic`,应无输出(本窗口对改动的四个文件跑过,无输出)。
-2. `go vet ./internal/logic/...`。
-3. `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1`,再全量 `go test ./internal/... -count=1`。
-4. 在 `go/login` 下 `go build ./...`(只改了注释)。
-5. 冒烟(可选):
-   - 起全套服务,登录进场景,不走关机流程硬杀 scene 进程,再整服重启;
-   - 等 scene_manager 起来满 20s 后进场景,应一次进去;
-   - scene_manager 日志应有上面那条按 b 放行的 INFO,没有 `reentry barrier … starts now`。
+**验证状态与交 Gemini**(2026-12-11 更新;完整记录见事故复盘 §6):
+- **已有运行证据**:12-09 的部分(提交 `17b25fe83`)。2026-12-10 三次整服重启后都是第一次进场就进,scene_manager 三次都打出按 b 放行的 INFO;事故那一轮(旧二进制)同一份日志里是 `starts now` 1 条、`code=17` 8 次。
+- **没有运行证据**:12-10 晚的订正;本包全部单测(12-10 20:31 那次在别处的调用上编译失败,之后没有重跑记录)。
+- **交 Gemini**(只跑,红了保留首错原文交回;与 12-10 事故报告 §8.10 第 4 条同一组命令):
+  1. 在 `go/scene_manager` 下跑 `gofmt -l ./internal/logic`,应无输出(本窗口对改动的四个文件跑过,无输出)。
+  2. `go vet ./internal/logic/...`。
+  3. `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1 -v`,再全量 `go test ./internal/... -count=1`。
+  4. 冒烟(必须做,订正改的是放行路径):
+     - 用含订正的二进制起全套服务,登录进场景,不走关机流程硬杀 scene 进程,再整服重启;
+     - 等 scene_manager 起来满 20s 后进场景,应一次进去;
+     - scene_manager 日志应有按 b 放行的 INFO,没有 `reentry barrier … starts now`,也没有 `etcd does not confirm that node …`;login 没有 `code=17`。
+  5. 冒烟若出现 `etcd does not confirm that node …`:把这一行连同前后 20 行交回。玩家会像 12-09 之前一样被挡一个屏障,安全,但等于修复没生效。
 
-**Java 版**:Java 仓 `PARITY.md` 的 GO-3 一行在 2026-11-27 核为「已有等价」:Java 靠 `PlayerStore` 的 owner_epoch 单调围栏与实例目录承接,没有交接资格,也没有这道再入屏障。本次只改 scene_manager 内部的屏障起点,客户端契约不变。已在 `PARITY.md` 顶部登记一条待核:Java 整服重启后,scene 进程非正常退出(整机宕机、强杀)时在线的玩家第一次进场景,会不会被类似的等待挡住。
+**Java 版**:Java 仓 `PARITY.md` 的 GO-3 一行在 2026-11-27 核为「已有等价」:Java 靠 `PlayerStore` 的 owner_epoch 单调围栏与实例目录承接,没有交接资格,也没有这道再入屏障。本次只改 scene_manager 内部的屏障起点,客户端契约不变;12-10 晚的订正同样只在 scene_manager 内部,已在 `PARITY.md` 同一条里补记。已在 `PARITY.md` 顶部登记一条待核:Java 整服重启后,scene 进程非正常退出(整机宕机、强杀)时在线的玩家第一次进场景,会不会被类似的等待挡住。
 
 ## 14. 连续换场景期间的玩家消息寻址与可靠投递(2026-10-13，设计参考)
 

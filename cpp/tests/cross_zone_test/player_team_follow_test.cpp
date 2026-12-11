@@ -1,8 +1,10 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <deque>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -75,6 +77,21 @@ public:
     static void SetDefaultMainCity(uint32_t sceneConfigId)
     {
         PlayerTeamSystem::SetDefaultMainCityForTest(sceneConfigId);
+    }
+
+    static void RefreshAndFollow(entt::entity player)
+    {
+        PlayerTeamSystem::RefreshAndFollow(player);
+    }
+
+    static uint32_t MembershipRetries(entt::entity player)
+    {
+        return PlayerTeamSystem::MembershipRetriesForTest(player);
+    }
+
+    static void SettleMembershipRetry(entt::entity player, uint64_t readSeq)
+    {
+        PlayerTeamSystem::SettleMembershipRetry(player, readSeq);
     }
 };
 
@@ -1368,5 +1385,93 @@ TEST_F(PlayerTeamFollowTest, SkippedChecksAreCountedByReason)
     EXPECT_EQ(skipped("in_battle"), inBattle + 1);
     EXPECT_TRUE(redis.pending.empty());
     ExpectNoRegroup(player);
+}
+
+// ── 组队读没读成时的有界重试(team-system.md §F.2 末「读没读成」,2026-12-11)─────────────────────────────
+// 注册表里一个 team 节点都没有 = 读发不出去。2026-12-11 之前这里直接返回,不记日志、不重试,组队事件就静默丢了。
+// 不起服:读在挑节点这一步就失败,用不到签名回包。
+
+constexpr uint64_t kRetryPlayerId = 950200201;
+constexpr const char* kSceneSecretName = "MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE";
+
+// value 为空 = 删掉这个环境变量。
+void SetSceneSecret(const char* value)
+{
+#ifdef _WIN32
+    _putenv_s(kSceneSecretName, value != nullptr ? value : "");
+#else
+    if (value != nullptr)
+    {
+        setenv(kSceneSecretName, value, 1);
+    }
+    else
+    {
+        unsetenv(kSceneSecretName);
+    }
+#endif
+}
+
+class PlayerTeamMembershipRetryTest : public testing::Test
+{
+protected:
+    void SetUp() override
+    {
+        // 组队读要已确认的入场原件和场景密钥才会去挑节点(RefreshMembership 先判这两样)。
+        if (const char* previous = std::getenv(kSceneSecretName))
+        {
+            savedSecret = previous;
+        }
+        SetSceneSecret("team-membership-retry-test-secret");
+        RoleAdmissionSystem::Dependencies dependencies;
+        common::base::RoleAdmissionIdentity identity;
+        identity.set_player_id(kRetryPlayerId);
+        identity.set_generation(1);
+        identity.set_owner_revision(1);
+        dependencies.confirmedAdmissions.push_back(identity);
+        admission = std::make_unique<RoleAdmissionSystem::ScopedDependencies>(std::move(dependencies));
+        player = tlsEcs.actorRegistry.create();
+        tlsEcs.actorRegistry.emplace<PlayerGuidComp>(player, kRetryPlayerId);
+    }
+
+    void TearDown() override
+    {
+        tlsEcs.actorRegistry.destroy(player); // 重试的定时器随组件取消,先于 loop 析构
+        admission.reset();
+        SetSceneSecret(savedSecret ? savedSecret->c_str() : nullptr);
+    }
+
+    muduo::net::EventLoop loop; // 重试的定时器排在本线程的 loop 上
+    std::optional<std::string> savedSecret;
+    std::unique_ptr<RoleAdmissionSystem::ScopedDependencies> admission;
+    entt::entity player{entt::null};
+};
+
+TEST_F(PlayerTeamMembershipRetryTest, NoSendableTeamNodeSchedulesABoundedRetryInsteadOfDroppingTheRead)
+{
+    PlayerTeamFollowTestAccess::RefreshAndFollow(player);
+    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player)) << "a read that could not be sent must be retried";
+
+    // 已排着一次:又失败一次不多排,到点读的就是那时的权威。
+    PlayerTeamFollowTestAccess::RefreshAndFollow(player);
+    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+
+    // 第一次重试 1 秒后到点,照样挑不到节点,接着排第二次(2 秒)。
+    EXPECT_TRUE(muduo_grpc_test::RunLoopUntil(loop, [player = player] {
+        return PlayerTeamFollowTestAccess::MembershipRetries(player) == 2;
+    }, 3s));
+}
+
+TEST_F(PlayerTeamMembershipRetryTest, OnlyAReadIssuedAfterTheFailureSettlesTheRetry)
+{
+    PlayerTeamFollowTestAccess::RefreshAndFollow(player);
+    ASSERT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+
+    // 比失败那次更早发出的读成功了:它看到的权威可能比失败那次该看到的旧,重试照排。
+    PlayerTeamFollowTestAccess::SettleMembershipRetry(player, 0);
+    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+
+    // 失败之后才发出的读成功了:重试结清,定时器随组件取消。
+    PlayerTeamFollowTestAccess::SettleMembershipRetry(player, std::numeric_limits<uint64_t>::max());
+    EXPECT_EQ(0u, PlayerTeamFollowTestAccess::MembershipRetries(player));
 }
 } // namespace

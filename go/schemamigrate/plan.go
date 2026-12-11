@@ -84,6 +84,19 @@ type tableSpec struct {
 	primaryKey []string
 	indexes    []string // 普通索引名(proto2mysql 命名为 idx_<表名>_<序号>)
 	uniqueKey  string   // 唯一键名(uk_<表名>);没有则为空
+	// nonclusteredPK 表示 proto 声明了 OptionTiDBNonclusteredPK。不声明就是聚簇(TiDB 的默认,本仓的表一律聚簇)。
+	nonclusteredPK bool
+}
+
+// tidbNonclusteredAnnotation 是 proto2mysql 给非聚簇主键追加的 TiDB 注释。
+const tidbNonclusteredAnnotation = "/*T![clustered_index] NONCLUSTERED */"
+
+// primaryKeyLayout 是这张表在 TiDB 上应有的 information_schema.TABLES.TIDB_PK_TYPE。
+func (t tableSpec) primaryKeyLayout() string {
+	if t.nonclusteredPK {
+		return "NONCLUSTERED"
+	}
+	return "CLUSTERED"
 }
 
 // schema 是 Options.Tables 校验通过后的表清单,顺序即建表顺序。
@@ -169,6 +182,7 @@ func buildTable(msg proto.Message) (tableSpec, error) {
 		spec.columns = append(spec.columns, columnSpec{name: col, definition: def})
 	}
 	spec.primaryKey, spec.indexes, spec.uniqueKey = parseKeys(lines)
+	spec.nonclusteredPK = strings.Contains(ddl, tidbNonclusteredAnnotation)
 
 	if len(spec.primaryKey) == 0 {
 		return spec, fmt.Errorf("schemamigrate: table %s (message %s) does not declare OptionPrimaryKey; D-14 requires tables of new services to declare an integer primary key explicitly", name, md.FullName())
@@ -313,7 +327,7 @@ func (r *driftResult) record(f Finding, format string, args ...any) {
 // 可执行语句只有两类:缺表 → CREATE TABLE IF NOT EXISTS;缺列 → ADD COLUMN(授权后外加 MODIFY COLUMN)。
 // 它们都不会丢数据,且在新服务的小表上代价可控。其余差异一律只报告,每项带结构化类别(FindingKind),
 // 进哪一边由类别决定(FindingKind.needsManual):
-//   - Manual(阻断启动,ExitCode=4):列类型漂移、缺主键、主键列不符、缺唯一键。
+//   - Manual(阻断启动,ExitCode=4):列类型漂移、缺主键、主键列不符、缺唯一键、TiDB 上主键的聚簇属性不符。
 //     缺唯一键会让 INSERT IGNORE / ON DUPLICATE KEY 的幂等语义失效,补唯一键前要先去重,只能人工做。
 //   - Warnings(不阻断):多余列、多余表、缺普通索引。多余列 / 多余表是回滚到旧版本二进制时的正常
 //     形态(新版本加的列 / 表旧版本不认识),把它们当阻断项会让回滚后的副本起不来;缺普通索引只影响性能。
@@ -367,6 +381,14 @@ func (s *schema) drift(live liveSchema, o driftOptions) driftResult {
 				"primary key mismatch: table %s has PRIMARY KEY (%s), proto expects (%s); review manually",
 				t.name, strings.Join(lt.primaryKey, ","), strings.Join(t.primaryKey, ","))
 		}
+		// TiDB 上主键是聚簇还是非聚簇,建表后改不了(docs/design/horizontal-scale-logical-db.md §8.6)。
+		// 对不上说明这张表是按旧布局建的,或者集群改了 tidb_enable_clustered_index 的默认值:只能重建表。
+		if want := t.primaryKeyLayout(); len(lt.primaryKey) > 0 && lt.primaryKeyLayout != "" && !strings.EqualFold(lt.primaryKeyLayout, want) {
+			res.record(Finding{Kind: FindingPrimaryKeyLayoutMismatch, Table: t.name},
+				"primary key layout mismatch: table %s is %s on TiDB, proto declares %s; "+
+					"TiDB cannot convert a primary key between clustered and non-clustered in place, drop and recreate the table",
+				t.name, lt.primaryKeyLayout, want)
+		}
 		for _, idx := range t.indexes {
 			if _, ok := lt.indexes[idx]; !ok {
 				res.record(Finding{Kind: FindingMissingIndex, Table: t.name, Index: idx},
@@ -416,6 +438,8 @@ type liveTable struct {
 	columnOrder []string          // 按 ORDINAL_POSITION
 	primaryKey  []string          // 按 SEQ_IN_INDEX
 	indexes     map[string]struct{}
+	// primaryKeyLayout 是 TiDB 的 TIDB_PK_TYPE(CLUSTERED / NONCLUSTERED)。MySQL 没有这个概念,留空,漂移检查不比。
+	primaryKeyLayout string
 }
 
 // liveSchema 是目标库的真实结构,键为表名。
@@ -501,7 +525,52 @@ func loadLiveSchema(ctx context.Context, q queryer, database string) (liveSchema
 	if err := closeRows(rows); err != nil {
 		return nil, fmt.Errorf("schemamigrate: iterate information_schema.STATISTICS of database %q: %w", database, err)
 	}
+	if err := loadPrimaryKeyLayouts(ctx, q, database, live); err != nil {
+		return nil, err
+	}
 	return live, nil
+}
+
+// loadPrimaryKeyLayouts 在 TiDB 上读出每张表的主键是聚簇还是非聚簇,记进 live。
+// MySQL 的 information_schema.TABLES 没有 TIDB_PK_TYPE 这一列,所以先看版本串,不是 TiDB 就不读。
+func loadPrimaryKeyLayouts(ctx context.Context, q queryer, database string, live liveSchema) error {
+	rows, err := q.QueryContext(ctx, "SELECT VERSION()")
+	if err != nil {
+		return fmt.Errorf("schemamigrate: query the server version of database %q: %w", database, err)
+	}
+	var version string
+	for rows.Next() {
+		if err := rows.Scan(&version); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("schemamigrate: scan the server version of database %q: %w", database, err)
+		}
+	}
+	if err := closeRows(rows); err != nil {
+		return fmt.Errorf("schemamigrate: read the server version of database %q: %w", database, err)
+	}
+	if !strings.Contains(version, "TiDB") {
+		return nil
+	}
+
+	rows, err = q.QueryContext(ctx, "SELECT TABLE_NAME, TIDB_PK_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?", database)
+	if err != nil {
+		return fmt.Errorf("schemamigrate: query information_schema.TABLES.TIDB_PK_TYPE of database %q: %w", database, err)
+	}
+	for rows.Next() {
+		var table string
+		var layout sql.NullString
+		if err := rows.Scan(&table, &layout); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("schemamigrate: scan information_schema.TABLES.TIDB_PK_TYPE row of database %q: %w", database, err)
+		}
+		if t, ok := live[table]; ok {
+			t.primaryKeyLayout = layout.String
+		}
+	}
+	if err := closeRows(rows); err != nil {
+		return fmt.Errorf("schemamigrate: iterate information_schema.TABLES.TIDB_PK_TYPE of database %q: %w", database, err)
+	}
+	return nil
 }
 
 // closeRows 关闭结果集并返回遍历期间的错误。

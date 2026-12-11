@@ -215,8 +215,6 @@ uint32_t FillEntriesSnapshot(const PetInstance& pet, const EntryConfig& config,
     for (const auto* row : sortedRows) {
         auto* out = info.add_entries();
         out->set_id(row->id());
-        out->set_name(row->name());
-        out->set_desc(row->desc());
         out->set_category(row->category());
         out->set_channel(row->channel());
         out->set_state_kind(row->state_kind());
@@ -284,7 +282,6 @@ void PetSystem::FillCultivationTier(const PetInstance& pet, PetInfo& info) {
     }
     info.set_cultivation_tier(tier);
     if (const auto* tierRow = PetTierTableManager::Instance().FindByIdSilent(tier).first) {
-        info.set_cultivation_tier_name(tierRow->name());
         info.set_cultivation_art_key(tierRow->art_key());
     }
 }
@@ -557,7 +554,6 @@ void PetSystem::FillTierAscension(entt::entity player, const PetInstance& pet,
 
     auto* out = info.mutable_next_tier();
     out->set_next_tier(nextRow->id());
-    out->set_next_tier_name(nextRow->name());
     out->set_next_art_key(nextRow->art_key());
     out->set_min_pet_level(currentRow->ascend_min_pet_level());
     out->set_cost_item_id(currentRow->ascend_cost_item_id());

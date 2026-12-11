@@ -1082,6 +1082,25 @@ func nextBoundRetryDelay(prev time.Duration) time.Duration {
 	return min(prev*2, boundRetryDelayMax)
 }
 
+// boundJoinFailuresLoggedAsInfo 是连续入组失败按 info 记的次数；连续第 8 次起每次按 error 记（logBoundJoinFailure）。
+// 取 7 的依据：kafka-go 入组失败后自己先等 JoinGroupBackoff（默认 5s）再入组，Run 再按上面的退避等（生产抖动取 [d/2, d]），
+// 第 8 次失败离第 1 次至少约 45s（RebalanceInProgress 不经 kafka-go 退避时），一般一分钟到一分半。几个实例同时起停引起的
+// RebalanceInProgress、broker 刚起时协调者还在加载位点，都在这之内恢复；过了还没入组，这个组就一条也没消费，是要查的异常
+// （docs/design/kafka-bound-consumer-group.md §16.8）。
+const boundJoinFailuresLoggedAsInfo = 7
+
+// logBoundJoinFailure 记一次入组失败。consecutiveFailures 含本次，入组成功一次就从头数。两档文案共用
+// "waiting for the next generation failed" 前缀（runbook §6 按它查）；error 档写明还没入组，冒烟门禁按这句判红。
+func logBoundJoinFailure(groupID string, consecutiveFailures int, retryIn time.Duration, err error) {
+	if consecutiveFailures <= boundJoinFailuresLoggedAsInfo {
+		logx.Infof("[kafka-bound] group=%s: waiting for the next generation failed (%d in a row); consumer keeps running, retry in about %v: %v",
+			groupID, consecutiveFailures, retryIn, err)
+		return
+	}
+	logx.Errorf("[kafka-bound] group=%s: waiting for the next generation failed (%d in a row); STILL NOT IN THE GROUP, nothing is consumed until it joins; retry in about %v: %v",
+		groupID, consecutiveFailures, retryIn, err)
+}
+
 // commitRestartDelay 给出 reader 模式连续第 restarts 次因批提交失败自己结束代次之后，下一代次开始消费前等多久。
 // 第一次不等：瞬时提交失败立即重投。第二次起 1s 翻倍、封顶 30s：提交一直失败而入组正常时，不退避就会每轮重做同一批落库、
 // 再结束代次（本成员是 leader 时每轮还触发一次全组再均衡）。
@@ -1190,9 +1209,11 @@ func (c *BoundConsumerGroup) Run(ctx context.Context) (resultErr error) {
 		resultErr = errors.Join(resultErr, c.failure)
 		c.mu.Unlock()
 	}()
-	// 入组失败（协调者不可达、join / sync / 读位点失败、RebalanceInProgress）都是暂时的：kafka-go 的组循环自己带
+	// 入组失败（协调者不可达、join / sync / 读位点失败、RebalanceInProgress）都按暂时的处理：kafka-go 的组循环自己带
 	// JoinGroupBackoff 重新入组，这里只计数、记日志并有界退避后再等下一代次，不结束 owner（r2-kc#1）。
+	// 日志按连续失败次数分级（logBoundJoinFailure）：一直入不了组的组一条也没消费，要以 error 露出来。
 	var joinDelay time.Duration
+	joinFailures := 0
 	for {
 		generation, err := group.Next(fetchContext)
 		if err != nil {
@@ -1208,13 +1229,14 @@ func (c *BoundConsumerGroup) Run(ctx context.Context) (resultErr error) {
 				return err
 			}
 			joinDelay = nextBoundRetryDelay(joinDelay)
+			joinFailures++
 			observeBoundRetry(c.config.Group.ID, boundStageJoin)
-			logx.Errorf("[kafka-bound] group=%s: waiting for the next generation failed; consumer keeps running, retry in about %v: %v",
-				c.config.Group.ID, joinDelay, err)
+			logBoundJoinFailure(c.config.Group.ID, joinFailures, joinDelay, err)
 			c.sleep(fetchContext, joinDelay)
 			continue
 		}
 		joinDelay = 0
+		joinFailures = 0
 		generations.Add(1)
 		c.startGeneration(generation, func(generationContext context.Context) {
 			defer generations.Done()

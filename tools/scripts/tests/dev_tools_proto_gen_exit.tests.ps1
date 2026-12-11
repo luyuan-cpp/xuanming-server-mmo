@@ -1,4 +1,5 @@
 ﻿#requires -Version 7
+# ci-linux-skip: 进程桩用 Windows 自带的 .NET Framework csc.exe 编译,被测入口选的也是 proto-gen.exe / pbgen.exe
 <#
 .SYNOPSIS
     在隔离目录运行真实 dev_tools.ps1 入口，验证生成器失败不会被包装成成功。

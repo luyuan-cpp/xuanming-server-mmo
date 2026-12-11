@@ -45,7 +45,7 @@ namespace battle_freeze_hold
 	// match 对一局 SQL 终局的回答在 scene 侧的归一化结果。底层类型按枚举项个数选;kCount 恒为最后一项。
 	enum class TerminalAnswer : uint8_t
 	{
-		kUnknown,    // 没问到:没有场景密钥 / 没有就绪的 match 节点 / 传输失败 / 回包验签不过 / match 带内 retry / 取值不认识
+		kUnknown,    // 没问到:没有场景密钥 / 没有能发的 match 节点 / 传输失败 / 回包验签不过 / match 带内 retry / 取值不认识
 		kNoOriginal, // 没有终局决定,且这一局没有可裁决的 SQL 原件(terminal_expected = false):永远不会有结算
 		kPending,    // 没有终局决定,但有可裁决的 v1 原件(terminal_expected = true):终局迟早落定,COMPLETE 仍可能先落库
 		kComplete,   // 已 COMPLETE:全员个人结算已在 Match 发件箱里,迟早投到

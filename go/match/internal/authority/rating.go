@@ -70,7 +70,9 @@ func (s *Store) Rating(ctx context.Context, pid uint64, mode uint32) (int64, err
 }
 
 // rankSourceShards 是投榜来源的片数(docs/design/player-data-tidb-scaling-plan.md §8.1 第 2 条)。
-// 片号进主键,改它等于重写来源表和 outbox,建表后不可改。
+// 片号进来源表和 outbox 的主键,榜侧按片记连续游标,建表后不可改(docs/design/launch-irreversible-parameters.md 1.9):
+//   - 减片:StopRankSource 只走 0..rankSourceShards-1,高片号的来源行漏标停写、游标漏计,封榜总数对不上;
+//   - 加片:封榜期间(来源已停写)新出现的片号由 ApplyRating 建成没停写的来源行,停写之后的对局照样进榜。
 const rankSourceShards = 64
 
 // rankSourceShard 按对局 id 选片。发号器发的 id 已经打散(AGENTS §7 不变量 1),取模足够均匀。

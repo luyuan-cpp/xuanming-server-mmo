@@ -59,11 +59,11 @@ func NormalizeSquadName(raw string) (display string, norm string, ok bool) {
 }
 
 // KnockoutBracketSize 按海选有效战队数动态计算单败淘汰赛规模(低人口冷启动绝不流产):
-//   - < 2 队: 返回 0(跳过淘汰赛直接按参与结算发保底);
-//   - 2..3 队: 2 强直接决赛;
-//   - 4..7 队: 4 强;
-//   - 8..15 队: 8 强;
-//   - >=16 队: 取不超过 maxTeams 的最大 2 的幂(上限 16)。
+//   - < 2 队: 返回 0(跳过淘汰赛,只按完赛场次发参与保底);
+//   - 其余取不小于队数的最小 2 的幂:2 队 2 强直接决赛,3..4 队 4 强,5..8 队 8 强,9..16 队 16 强,空席由高位种子首轮轮空;
+//   - 上限 maxTeams(不超过 16),队数超过上限时取不超过上限的最大 2 的幂。
+//
+// (2026-12-11 订正注释:原注释写「2..3 队 2 强、4..7 队 4 强」,与下面的实现和 TestKnockoutBracketSizeAndSeeding 不符。)
 func KnockoutBracketSize(qualifiedCount int, maxTeams uint32) int {
 	if qualifiedCount < 2 {
 		return 0
@@ -198,6 +198,16 @@ func RankForEliminatedRound(bracketSize, roundIndex int) uint32 {
 	return uint32(remaining/2 + 1)
 }
 
+// FinalRankWithoutKnockout 返回没进淘汰赛的已报名战队的最终名次:按海选种子顺位定档。
+// 全季不足 2 支队(bracketSize = 0)不办淘汰赛,没有名次可排,回 0,只按完赛场次发参与保底
+// (策划 V1 2.2「M < 2」)。2026-12-11 之前这里也按种子定档,孤队拿到第 1 名的冠军档与冠军称号。
+func FinalRankWithoutKnockout(bracketSize, seed int) uint32 {
+	if bracketSize == 0 || seed < 1 {
+		return 0
+	}
+	return uint32(seed)
+}
+
 // EncodeLineup 将出战阵容 player_id 列表确定性编码为紧凑小端字节序列。
 func EncodeLineup(ids []uint64) []byte {
 	if len(ids) == 0 {
@@ -329,17 +339,19 @@ func ComputeKnockoutSeriesHonorBits(existing, bestOf, winnerWins, loserWins uint
 }
 
 // ClassifyHighlightTag V4 模块 I：为已完赛的公开淘汰赛判定名局录标签与确定性排序优先级(0 最高)。
-func ClassifyHighlightTag(isThirdPlace bool, roundIndex, maxRound, bestOf, winsA, winsB uint32) (tag uint32, label string, priority int) {
+// tag 的取值即 proto 的 TournamentHighlightTag。标签文字由客户端按 tag 查本地化表,服务端不下发
+// (TournamentHighlightEntry.tag_label 已 reserved)。
+func ClassifyHighlightTag(isThirdPlace bool, roundIndex, maxRound, bestOf, winsA, winsB uint32) (tag uint32, priority int) {
 	if !isThirdPlace && maxRound > 0 && roundIndex >= maxRound {
-		return 1, "总决赛巅峰局", 0
+		return 1, 0
 	}
 	if bestOf >= 3 && winsA+winsB >= 3 {
-		return 2, "决胜三局激战", 1
+		return 2, 1
 	}
 	if isThirdPlace {
-		return 3, "季军争夺战", 2
+		return 3, 2
 	}
-	return 4, "高光问鼎局", 3
+	return 4, 3
 }
 
 // EncodeLeylineSequence 将灵脉枚举序列编码为逗号分隔整数串(如 "1,4,2")存入 SQL。

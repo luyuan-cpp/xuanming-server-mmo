@@ -1368,11 +1368,13 @@ protected:
 
 TEST_F(PetRenameReviewTest, FailedPrecheckIsRejectedWithoutSendingForReview) {
     EXPECT_EQ(kPetNameInvalid, PetSystem::RequestRename(player, kPetId, ""));
+    // 战斗里灵宠 actor 名会按 @@i18n 令牌解析，玩家起的名不能带这个前缀（8 个字，长度本身合法）。
+    EXPECT_EQ(kPetNameInvalid, PetSystem::RequestRename(player, kPetId, "@@i18n:1"));
     EXPECT_EQ(kPetNotFound, PetSystem::RequestRename(player, kPetId + 1, kPetNewName));
     EXPECT_TRUE(FakeContentGuard::requests.empty()) << "a name that fails the local checks must not be sent for review";
 }
 
-TEST_F(PetRenameReviewTest, NoReadyGuardNodeRejectsOnTheSpotAndChangesNothing) {
+TEST_F(PetRenameReviewTest, NoSendableGuardNodeRejectsOnTheSpotAndChangesNothing) {
     FakeContentGuard::available = false;
     const auto gold = Gold();
     const auto before = Comp().SerializeAsString();

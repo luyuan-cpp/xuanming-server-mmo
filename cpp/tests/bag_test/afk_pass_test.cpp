@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <string>
 #include <vector>
 
 #include "engine/core/type_define/player_guid_comp.h"
@@ -630,4 +631,37 @@ TEST_F(AfkPassSystemTest, SeasonPlan90dInstantBonusMarketPerksAndFullBagGuard)
 	EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerTravelPassComp>(player).bonus_cosmetic_keys_size(), 1);
 
 	EXPECT_EQ(AfkPassSystem::Buy(player, Request(7905), kNow, resp), kAfkPassStackLimit);
+}
+
+// 季享卡（套餐 2）开卡直赠 frame_lightcard_season_s1。每个套餐只送一次，正常存档的附赠键数不超过置位的套餐数，记不进去
+// 只可能是坏存档（这里直接塞满 kMaxBonusCosmetics 个键、一位没置）：必须在扣款前整单拒绝（零扣灵石、零加天数、零入包），
+// 不能收了钱静默丢框。已经拥有这个框就只置套餐位、不占新键位，照常开卡。
+TEST_F(AfkPassSystemTest, BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging)
+{
+	auto &travelPass = tlsEcs.actorRegistry.get<PlayerTravelPassComp>(player);
+	for (int i = 0; i < travel_pass_rules::kMaxBonusCosmetics; ++i)
+	{
+		travelPass.add_bonus_cosmetic_keys("frame_cap_filler_" + std::to_string(i));
+	}
+	::BuyAfkPassRequest buySeason;
+	buySeason.set_client_request_id(7951);
+	buySeason.set_plan_id(2);
+	buySeason.set_expected_currency_type(1);
+	buySeason.set_expected_price(780);
+	buySeason.set_expected_period_days(90);
+	auto &inv = tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory];
+	const uint64_t balanceBefore = Balance();
+	::BuyAfkPassResponse resp;
+	EXPECT_EQ(AfkPassSystem::Buy(player, buySeason, kNow, resp), kAfkPassUnavailable);
+	EXPECT_EQ(Balance(), balanceBefore);
+	EXPECT_EQ(Expiry(), 0u);
+	EXPECT_EQ(inv.GetTotalItemCount(3405), 0u);
+	EXPECT_EQ(travelPass.bonus_cosmetic_keys_size(), travel_pass_rules::kMaxBonusCosmetics);
+
+	*travelPass.mutable_bonus_cosmetic_keys(0) = "frame_lightcard_season_s1";
+	ASSERT_EQ(AfkPassSystem::Buy(player, buySeason, kNow, resp), kSuccess);
+	EXPECT_EQ(Balance(), balanceBefore - 780u);
+	EXPECT_EQ(Expiry(), kNow + 90 * kDay);
+	EXPECT_EQ(travelPass.bonus_cosmetic_keys_size(), travel_pass_rules::kMaxBonusCosmetics);
+	EXPECT_EQ(travelPass.bonus_frame_granted_plan_mask(), travel_pass_rules::BonusFramePlanBit(2));
 }

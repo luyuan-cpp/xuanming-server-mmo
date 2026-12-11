@@ -3700,20 +3700,19 @@ func (x *SetBattleScriptLoadoutResponse) GetLoadout() []*BattleScriptLoadoutEntr
 	return nil
 }
 
+// 名称、定位、说明不随视图下发：客户端按 preset_id 查本地 RankedPreset 表，表里的文字由 TableText.xlsx 按语种覆盖
+// (docs/design/localization-ui-text-system.md 第八节)。
 type RankedPresetView struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	PresetId       uint32                 `protobuf:"varint,1,opt,name=preset_id,json=presetId,proto3" json:"preset_id,omitempty"`
 	RoleKind       uint32                 `protobuf:"varint,2,opt,name=role_kind,json=roleKind,proto3" json:"role_kind,omitempty"` // 1 人物 / 2 宝宝
 	Code           string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	Name           string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	RoleTag        string                 `protobuf:"bytes,5,opt,name=role_tag,json=roleTag,proto3" json:"role_tag,omitempty"`
-	PetTableId     uint32                 `protobuf:"varint,6,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"` // 仅宝宝预设非 0 (3 金猊 / 1 灵狐 / 2 石灵)
+	PetTableId     uint32                 `protobuf:"varint,6,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"` // 仅宝宝预设非 0,值见 RankedPreset 表
 	Weights        []uint32               `protobuf:"varint,7,rep,packed,name=weights,proto3" json:"weights,omitempty"`                    // [体质, 灵力, 力量, 敏捷]
 	SkillIds       []uint32               `protobuf:"varint,8,rep,packed,name=skill_ids,json=skillIds,proto3" json:"skill_ids,omitempty"`
 	PetEntryIds    []uint32               `protobuf:"varint,9,rep,packed,name=pet_entry_ids,json=petEntryIds,proto3" json:"pet_entry_ids,omitempty"`
 	PetEntryPoints []uint32               `protobuf:"varint,10,rep,packed,name=pet_entry_points,json=petEntryPoints,proto3" json:"pet_entry_points,omitempty"`
 	Sort           uint32                 `protobuf:"varint,11,opt,name=sort,proto3" json:"sort,omitempty"`
-	Desc           string                 `protobuf:"bytes,12,opt,name=desc,proto3" json:"desc,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -3769,20 +3768,6 @@ func (x *RankedPresetView) GetCode() string {
 	return ""
 }
 
-func (x *RankedPresetView) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *RankedPresetView) GetRoleTag() string {
-	if x != nil {
-		return x.RoleTag
-	}
-	return ""
-}
-
 func (x *RankedPresetView) GetPetTableId() uint32 {
 	if x != nil {
 		return x.PetTableId
@@ -3823,13 +3808,6 @@ func (x *RankedPresetView) GetSort() uint32 {
 		return x.Sort
 	}
 	return 0
-}
-
-func (x *RankedPresetView) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 type RankedRewardEntitlement struct {
@@ -3987,8 +3965,7 @@ func (x *RankedCosmeticLoadout) GetHideTalisman() bool {
 type RankedSeasonInfo struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"` // 排行榜 RankBoardKey.period(如 "s1")
-	SeasonName          string                 `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
+	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`                 // 排行榜 RankBoardKey.period(如 "s1")
 	RankGeneration      uint64                 `protobuf:"varint,4,opt,name=rank_generation,json=rankGeneration,proto3" json:"rank_generation,omitempty"` // 排行榜 RankBoardKey.generation
 	RuleVersion         uint32                 `protobuf:"varint,5,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
 	State               RankedSeasonState      `protobuf:"varint,6,opt,name=state,proto3,enum=match.RankedSeasonState" json:"state,omitempty"`
@@ -4064,13 +4041,6 @@ func (x *RankedSeasonInfo) GetSeasonId() uint32 {
 func (x *RankedSeasonInfo) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *RankedSeasonInfo) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -5408,7 +5378,6 @@ type TournamentSeasonView struct {
 	state                   protoimpl.MessageState  `protogen:"open.v1"`
 	SeasonId                uint32                  `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
 	SeasonKey               string                  `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`
-	SeasonName              string                  `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
 	RuleVersion             uint32                  `protobuf:"varint,4,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
 	Stage                   TournamentStage         `protobuf:"varint,5,opt,name=stage,proto3,enum=match.TournamentStage" json:"stage,omitempty"`
 	Enabled                 bool                    `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
@@ -5481,13 +5450,6 @@ func (x *TournamentSeasonView) GetSeasonId() uint32 {
 func (x *TournamentSeasonView) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *TournamentSeasonView) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -6542,7 +6504,6 @@ type TournamentRewardTierView struct {
 	Items         []*TournamentRewardItem  `protobuf:"bytes,6,rep,name=items,proto3" json:"items,omitempty"`
 	TitleCode     string                   `protobuf:"bytes,7,opt,name=title_code,json=titleCode,proto3" json:"title_code,omitempty"`
 	BadgeCode     string                   `protobuf:"bytes,8,opt,name=badge_code,json=badgeCode,proto3" json:"badge_code,omitempty"`
-	Desc          string                   `protobuf:"bytes,9,opt,name=desc,proto3" json:"desc,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6629,13 +6590,6 @@ func (x *TournamentRewardTierView) GetTitleCode() string {
 func (x *TournamentRewardTierView) GetBadgeCode() string {
 	if x != nil {
 		return x.BadgeCode
-	}
-	return ""
-}
-
-func (x *TournamentRewardTierView) GetDesc() string {
-	if x != nil {
-		return x.Desc
 	}
 	return ""
 }
@@ -8009,7 +7963,7 @@ type TournamentSpectateCheerItem struct {
 	Seq           uint64                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`                                // 本场递增序号(客户端按 seq 去重飘字)
 	PhraseId      uint32                 `protobuf:"varint,2,opt,name=phrase_id,json=phraseId,proto3" json:"phrase_id,omitempty"`      // 严格白名单 1..6: 1道友加油/2稳住阵脚/3妙法天成/4配合无间/5逆转乾坤/6一战封神
 	Side          uint32                 `protobuf:"varint,3,opt,name=side,proto3" json:"side,omitempty"`                              // 0=支持A队(玉绿), 1=支持B队(朱砂)
-	SenderName    string                 `protobuf:"bytes,4,opt,name=sender_name,json=senderName,proto3" json:"sender_name,omitempty"` // 发送者角色名
+	SenderName    string                 `protobuf:"bytes,4,opt,name=sender_name,json=senderName,proto3" json:"sender_name,omitempty"` // 发送者角色名;空串 = 名字缺失,客户端显示本地化占位「观战道友」
 	CreatedMs     uint64                 `protobuf:"varint,5,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9203,7 +9157,6 @@ func (x *BanTournamentLeylineResponse) GetMatch() *TournamentMatchView {
 type TournamentHighlightEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Tag           TournamentHighlightTag `protobuf:"varint,1,opt,name=tag,proto3,enum=match.TournamentHighlightTag" json:"tag,omitempty"`
-	TagLabel      string                 `protobuf:"bytes,2,opt,name=tag_label,json=tagLabel,proto3" json:"tag_label,omitempty"`
 	Match         *TournamentMatchView   `protobuf:"bytes,3,opt,name=match,proto3" json:"match,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9244,13 +9197,6 @@ func (x *TournamentHighlightEntry) GetTag() TournamentHighlightTag {
 		return x.Tag
 	}
 	return TournamentHighlightTag_TOURNAMENT_HIGHLIGHT_TAG_UNSPECIFIED
-}
-
-func (x *TournamentHighlightEntry) GetTagLabel() string {
-	if x != nil {
-		return x.TagLabel
-	}
-	return ""
 }
 
 func (x *TournamentHighlightEntry) GetMatch() *TournamentMatchView {
@@ -9375,7 +9321,7 @@ func (x *GetTournamentHighlightsResponse) GetServerTimeMs() uint64 {
 type JianghuDuelMemberView struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"` // 空串 = 发战书时没查到昵称,客户端按 player_id 显示本地化占位;服务端不拼兜底名
 	Confirmed     bool                   `protobuf:"varint,3,opt,name=confirmed,proto3" json:"confirmed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9439,9 +9385,9 @@ type JianghuDuelInviteView struct {
 	TeamSize              uint32                   `protobuf:"varint,3,opt,name=team_size,json=teamSize,proto3" json:"team_size,omitempty"`
 	State                 JianghuDuelInviteState   `protobuf:"varint,4,opt,name=state,proto3,enum=match.JianghuDuelInviteState" json:"state,omitempty"`
 	ChallengerCaptainId   uint64                   `protobuf:"varint,5,opt,name=challenger_captain_id,json=challengerCaptainId,proto3" json:"challenger_captain_id,omitempty"`
-	ChallengerCaptainName string                   `protobuf:"bytes,6,opt,name=challenger_captain_name,json=challengerCaptainName,proto3" json:"challenger_captain_name,omitempty"`
+	ChallengerCaptainName string                   `protobuf:"bytes,6,opt,name=challenger_captain_name,json=challengerCaptainName,proto3" json:"challenger_captain_name,omitempty"` // 空串 = 昵称未知,客户端按 challenger_captain_id 显示本地化占位
 	TargetCaptainId       uint64                   `protobuf:"varint,7,opt,name=target_captain_id,json=targetCaptainId,proto3" json:"target_captain_id,omitempty"`
-	TargetCaptainName     string                   `protobuf:"bytes,8,opt,name=target_captain_name,json=targetCaptainName,proto3" json:"target_captain_name,omitempty"`
+	TargetCaptainName     string                   `protobuf:"bytes,8,opt,name=target_captain_name,json=targetCaptainName,proto3" json:"target_captain_name,omitempty"` // 同上
 	SideAGuildId          uint64                   `protobuf:"varint,9,opt,name=side_a_guild_id,json=sideAGuildId,proto3" json:"side_a_guild_id,omitempty"`
 	SideAGuildName        string                   `protobuf:"bytes,10,opt,name=side_a_guild_name,json=sideAGuildName,proto3" json:"side_a_guild_name,omitempty"`
 	SideBGuildId          uint64                   `protobuf:"varint,11,opt,name=side_b_guild_id,json=sideBGuildId,proto3" json:"side_b_guild_id,omitempty"`
@@ -11082,8 +11028,7 @@ type TacticalPuzzleProfileView struct {
 	DraftCount         uint32                 `protobuf:"varint,2,opt,name=draft_count,json=draftCount,proto3" json:"draft_count,omitempty"`                           // 本人草稿题数
 	TotalClearedCount  uint32                 `protobuf:"varint,3,opt,name=total_cleared_count,json=totalClearedCount,proto3" json:"total_cleared_count,omitempty"`    // 本人累计破局数
 	TotalLikesReceived uint32                 `protobuf:"varint,4,opt,name=total_likes_received,json=totalLikesReceived,proto3" json:"total_likes_received,omitempty"` // 本人出题累计获赞数
-	HonorTier          uint32                 `protobuf:"varint,5,opt,name=honor_tier,json=honorTier,proto3" json:"honor_tier,omitempty"`                              // 0=无 1=初试棋局 2=妙手破局 3=破局国手 4=奇局宗师（零属性纯展示）
-	HonorTitle         string                 `protobuf:"bytes,6,opt,name=honor_title,json=honorTitle,proto3" json:"honor_title,omitempty"`                            // 当前佩戴/解锁的纯展示称谓
+	HonorTier          uint32                 `protobuf:"varint,5,opt,name=honor_tier,json=honorTier,proto3" json:"honor_tier,omitempty"`                              // 0=无 1=初试棋局 2=妙手破局 3=破局国手 4=奇局宗师（零属性纯展示，客户端按档位本地化渲染称谓）
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -11151,13 +11096,6 @@ func (x *TacticalPuzzleProfileView) GetHonorTier() uint32 {
 		return x.HonorTier
 	}
 	return 0
-}
-
-func (x *TacticalPuzzleProfileView) GetHonorTitle() string {
-	if x != nil {
-		return x.HonorTitle
-	}
-	return ""
 }
 
 type ListTacticalPuzzlesRequest struct {
@@ -11932,7 +11870,7 @@ type BattleSpectateChatMessage struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Seq            uint64                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`                                               // 本场战斗单调递增序号
 	SenderPlayerId uint64                 `protobuf:"varint,2,opt,name=sender_player_id,json=senderPlayerId,proto3" json:"sender_player_id,omitempty"` // 发言玩家 ID（供客户端黑名单过滤与举报）
-	SenderName     string                 `protobuf:"bytes,3,opt,name=sender_name,json=senderName,proto3" json:"sender_name,omitempty"`                // 服务端权威公开展示名（已截断）
+	SenderName     string                 `protobuf:"bytes,3,opt,name=sender_name,json=senderName,proto3" json:"sender_name,omitempty"`                // 服务端权威公开展示名（已截断）；空串 = 名字缺失，客户端按 role 显示本地化占位
 	Role           BattleSpectateChatRole `protobuf:"varint,4,opt,name=role,proto3,enum=match.BattleSpectateChatRole" json:"role,omitempty"`           // 服务端权威身份标签（参战者 / 观战者）
 	Content        string                 `protobuf:"bytes,5,opt,name=content,proto3" json:"content,omitempty"`                                        // 经 ContentGuard 审核/打码后的正文
 	CreatedMs      uint64                 `protobuf:"varint,6,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`                  // 服务端权威落盘时间戳（Unix 毫秒）
@@ -12510,13 +12448,11 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x05entry\x18\x01 \x01(\v2\x1f.match.BattleScriptLoadoutEntryR\x05entry\"\x91\x01\n" +
 	"\x1eSetBattleScriptLoadoutResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x129\n" +
-	"\aloadout\x18\x02 \x03(\v2\x1f.match.BattleScriptLoadoutEntryR\aloadout\"\xde\x02\n" +
+	"\aloadout\x18\x02 \x03(\v2\x1f.match.BattleScriptLoadoutEntryR\aloadout\"\xc3\x02\n" +
 	"\x10RankedPresetView\x12\x1b\n" +
 	"\tpreset_id\x18\x01 \x01(\rR\bpresetId\x12\x1b\n" +
 	"\trole_kind\x18\x02 \x01(\rR\broleKind\x12\x12\n" +
-	"\x04code\x18\x03 \x01(\tR\x04code\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x19\n" +
-	"\brole_tag\x18\x05 \x01(\tR\aroleTag\x12 \n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12 \n" +
 	"\fpet_table_id\x18\x06 \x01(\rR\n" +
 	"petTableId\x12\x18\n" +
 	"\aweights\x18\a \x03(\rR\aweights\x12\x1b\n" +
@@ -12524,8 +12460,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\rpet_entry_ids\x18\t \x03(\rR\vpetEntryIds\x12(\n" +
 	"\x10pet_entry_points\x18\n" +
 	" \x03(\rR\x0epetEntryPoints\x12\x12\n" +
-	"\x04sort\x18\v \x01(\rR\x04sort\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\"\xc3\x01\n" +
+	"\x04sort\x18\v \x01(\rR\x04sortJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\f\x10\rR\x04nameR\brole_tagR\x04desc\"\xc3\x01\n" +
 	"\x17RankedRewardEntitlement\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12+\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x17.match.RankedRewardKindR\x04kind\x12\x1d\n" +
@@ -12538,13 +12473,11 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x1cequipped_avatar_pattern_code\x18\x02 \x01(\tR\x19equippedAvatarPatternCode\x121\n" +
 	"\x15equipped_card_bg_code\x18\x03 \x01(\tR\x12equippedCardBgCode\x12.\n" +
 	"\x13equipped_title_code\x18\x04 \x01(\tR\x11equippedTitleCode\x12#\n" +
-	"\rhide_talisman\x18\x05 \x01(\bR\fhideTalisman\"\xcc\t\n" +
+	"\rhide_talisman\x18\x05 \x01(\bR\fhideTalisman\"\xbe\t\n" +
 	"\x10RankedSeasonInfo\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12'\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12'\n" +
 	"\x0frank_generation\x18\x04 \x01(\x04R\x0erankGeneration\x12!\n" +
 	"\frule_version\x18\x05 \x01(\rR\vruleVersion\x12.\n" +
 	"\x05state\x18\x06 \x01(\x0e2\x18.match.RankedSeasonStateR\x05state\x12\x19\n" +
@@ -12570,7 +12503,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x13tier_yunzhang_centi\x18\x19 \x01(\rR\x11tierYunzhangCenti\x12,\n" +
 	"\x12tier_tianshu_centi\x18\x1a \x01(\rR\x10tierTianshuCenti\x12.\n" +
 	"\x13tier_wushuang_centi\x18\x1b \x01(\rR\x11tierWushuangCenti\x122\n" +
-	"\x15milestone_win_matches\x18\x1c \x01(\rR\x13milestoneWinMatches\"\x80\x05\n" +
+	"\x15milestone_win_matches\x18\x1c \x01(\rR\x13milestoneWinMatchesJ\x04\b\x03\x10\x04R\vseason_name\"\x80\x05\n" +
 	"\x19RankedPlayerSeasonSummary\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
@@ -12684,13 +12617,11 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\"\x90\x01\n" +
 	"\x1dGetRankedBattleResultResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x129\n" +
-	"\x06result\x18\x02 \x01(\v2!.match.RankedBattleSettlementViewR\x06result\"\xad\v\n" +
+	"\x06result\x18\x02 \x01(\v2!.match.RankedBattleSettlementViewR\x06result\"\x9f\v\n" +
 	"\x14TournamentSeasonView\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12!\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12!\n" +
 	"\frule_version\x18\x04 \x01(\rR\vruleVersion\x12,\n" +
 	"\x05stage\x18\x05 \x01(\x0e2\x16.match.TournamentStageR\x05stage\x12\x18\n" +
 	"\aenabled\x18\x06 \x01(\bR\aenabled\x12(\n" +
@@ -12719,7 +12650,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x13final_mvp_player_id\x18\x1e \x01(\x04R\x10finalMvpPlayerId\x121\n" +
 	"\x15final_mvp_player_name\x18\x1f \x01(\tR\x12finalMvpPlayerName\x12&\n" +
 	"\x0ffinal_mvp_score\x18  \x01(\rR\rfinalMvpScore\x12.\n" +
-	"\x13champion_honor_bits\x18! \x01(\rR\x11championHonorBitsJ\x04\b\x17\x10\x18J\x04\b\x18\x10\x19R\x15champion_salute_countR\rsaluted_today\"\xb6\x02\n" +
+	"\x13champion_honor_bits\x18! \x01(\rR\x11championHonorBitsJ\x04\b\x03\x10\x04J\x04\b\x17\x10\x18J\x04\b\x18\x10\x19R\vseason_nameR\x15champion_salute_countR\rsaluted_today\"\xb6\x02\n" +
 	"\x14TournamentMemberView\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1f\n" +
 	"\vplayer_name\x18\x02 \x01(\tR\n" +
@@ -12829,7 +12760,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x10banned_leyline_b\x18- \x01(\x0e2\x19.TournamentLeylineElementR\x0ebannedLeylineB\"E\n" +
 	"\x14TournamentRewardItem\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\rR\x06itemId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\rR\x05count\"\xcd\x02\n" +
+	"\x05count\x18\x02 \x01(\rR\x05count\"\xc5\x02\n" +
 	"\x18TournamentRewardTierView\x12\x17\n" +
 	"\atier_id\x18\x01 \x01(\rR\x06tierId\x12<\n" +
 	"\ttier_kind\x18\x02 \x01(\x0e2\x1f.match.TournamentRewardTierKindR\btierKind\x12\x19\n" +
@@ -12841,8 +12772,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"title_code\x18\a \x01(\tR\ttitleCode\x12\x1d\n" +
 	"\n" +
-	"badge_code\x18\b \x01(\tR\tbadgeCode\x12\x12\n" +
-	"\x04desc\x18\t \x01(\tR\x04desc\"\xe3\x03\n" +
+	"badge_code\x18\b \x01(\tR\tbadgeCodeJ\x04\b\t\x10\n" +
+	"R\x04desc\"\xe3\x03\n" +
 	"\x1aTournamentPlayerRewardView\x12\x1b\n" +
 	"\treward_id\x18\x01 \x01(\x04R\brewardId\x12\x1b\n" +
 	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12<\n" +
@@ -13044,11 +12975,10 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x0fleyline_element\x18\x02 \x01(\x0e2\x19.TournamentLeylineElementR\x0eleylineElement\"\x86\x01\n" +
 	"\x1cBanTournamentLeylineResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x120\n" +
-	"\x05match\x18\x02 \x01(\v2\x1a.match.TournamentMatchViewR\x05match\"\x9a\x01\n" +
+	"\x05match\x18\x02 \x01(\v2\x1a.match.TournamentMatchViewR\x05match\"\x8e\x01\n" +
 	"\x18TournamentHighlightEntry\x12/\n" +
-	"\x03tag\x18\x01 \x01(\x0e2\x1d.match.TournamentHighlightTagR\x03tag\x12\x1b\n" +
-	"\ttag_label\x18\x02 \x01(\tR\btagLabel\x120\n" +
-	"\x05match\x18\x03 \x01(\v2\x1a.match.TournamentMatchViewR\x05match\"=\n" +
+	"\x03tag\x18\x01 \x01(\x0e2\x1d.match.TournamentHighlightTagR\x03tag\x120\n" +
+	"\x05match\x18\x03 \x01(\v2\x1a.match.TournamentMatchViewR\x05matchJ\x04\b\x02\x10\x03R\ttag_label\"=\n" +
 	"\x1eGetTournamentHighlightsRequest\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\"\xdb\x01\n" +
 	"\x1fGetTournamentHighlightsResponse\x124\n" +
@@ -13206,7 +13136,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x13has_solution_replay\x18\x12 \x01(\bR\x11hasSolutionReplay\x12!\n" +
 	"\fpublished_ms\x18\x13 \x01(\x04R\vpublishedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x14 \x01(\x04R\tupdatedMs\"\x87\x02\n" +
+	"updated_ms\x18\x14 \x01(\x04R\tupdatedMs\"\xf9\x01\n" +
 	"\x19TacticalPuzzleProfileView\x12'\n" +
 	"\x0fpublished_count\x18\x01 \x01(\rR\x0epublishedCount\x12\x1f\n" +
 	"\vdraft_count\x18\x02 \x01(\rR\n" +
@@ -13214,9 +13144,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x13total_cleared_count\x18\x03 \x01(\rR\x11totalClearedCount\x120\n" +
 	"\x14total_likes_received\x18\x04 \x01(\rR\x12totalLikesReceived\x12\x1d\n" +
 	"\n" +
-	"honor_tier\x18\x05 \x01(\rR\thonorTier\x12\x1f\n" +
-	"\vhonor_title\x18\x06 \x01(\tR\n" +
-	"honorTitle\"\xa2\x01\n" +
+	"honor_tier\x18\x05 \x01(\rR\thonorTierJ\x04\b\x06\x10\aR\vhonor_title\"\xa2\x01\n" +
 	"\x1aListTacticalPuzzlesRequest\x12.\n" +
 	"\x03tab\x18\x01 \x01(\x0e2\x1c.match.TacticalPuzzleListTabR\x03tab\x12&\n" +
 	"\x0ftag_filter_mask\x18\x02 \x01(\rR\rtagFilterMask\x12\x16\n" +

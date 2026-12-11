@@ -205,7 +205,6 @@ type SkillTable struct {
 	Name                  string                   `protobuf:"bytes,27,opt,name=name,proto3" json:"name,omitempty"`
 	Description           string                   `protobuf:"bytes,28,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey               string                   `protobuf:"bytes,29,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	Category              string                   `protobuf:"bytes,30,opt,name=category,proto3" json:"category,omitempty"`
 	UnlockLevel           uint32                   `protobuf:"varint,31,opt,name=unlock_level,json=unlockLevel,proto3" json:"unlock_level,omitempty"`
 	MaxRank               uint32                   `protobuf:"varint,32,opt,name=max_rank,json=maxRank,proto3" json:"max_rank,omitempty"`
 	TargetTeam            uint32                   `protobuf:"varint,33,opt,name=target_team,json=targetTeam,proto3" json:"target_team,omitempty"`
@@ -455,13 +454,6 @@ func (x *SkillTable) GetDescription() string {
 func (x *SkillTable) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *SkillTable) GetCategory() string {
-	if x != nil {
-		return x.Category
 	}
 	return ""
 }
@@ -782,7 +774,7 @@ const file_skill_table_proto_rawDesc = "" +
 	"\x17required_resource_value\x18\x02 \x01(\rR\x15requiredResourceValue\"l\n" +
 	"\x12Skillcost_resource\x12(\n" +
 	"\x10cost_resource_id\x18\x01 \x01(\rR\x0ecostResourceId\x12,\n" +
-	"\x12cost_resource_cost\x18\x02 \x01(\rR\x10costResourceCost\"\xab\x12\n" +
+	"\x12cost_resource_cost\x18\x02 \x01(\rR\x10costResourceCost\"\x8f\x12\n" +
 	"\n" +
 	"SkillTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1d\n" +
@@ -816,8 +808,7 @@ const file_skill_table_proto_rawDesc = "" +
 	"\bclass_id\x18\x1a \x01(\rR\aclassId\x12\x12\n" +
 	"\x04name\x18\x1b \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x1c \x01(\tR\vdescription\x12\x19\n" +
-	"\bicon_key\x18\x1d \x01(\tR\aiconKey\x12\x1a\n" +
-	"\bcategory\x18\x1e \x01(\tR\bcategory\x12!\n" +
+	"\bicon_key\x18\x1d \x01(\tR\aiconKey\x12!\n" +
 	"\funlock_level\x18\x1f \x01(\rR\vunlockLevel\x12\x19\n" +
 	"\bmax_rank\x18  \x01(\rR\amaxRank\x12\x1f\n" +
 	"\vtarget_team\x18! \x01(\rR\n" +

@@ -78,6 +78,7 @@ func buildPuzzleSummaryView(r *pb.MatchTacticalPuzzleRecord, clearRow *pb.MatchT
 
 // SaveTacticalPuzzleDraft 新建或修改本人残局草稿。
 // 修改已发布残局时原子递增 spec_revision、回落为 DRAFT，并释放旧标准解回放的 ref_count。
+// 新建(puzzleID=0)用调用方在事务外发好的 newPuzzleID:发号可能要 RPC 到 data_service,不能夹在事务里;修改时忽略它。
 func (s *Store) SaveTacticalPuzzleDraft(
 	ctx context.Context,
 	authorPlayerID uint64,
@@ -86,13 +87,16 @@ func (s *Store) SaveTacticalPuzzleDraft(
 	title, hint string,
 	tagMask uint32,
 	spec *battlepb.TacticalPuzzleSpec,
-	nextPuzzleID func() (uint64, error),
+	newPuzzleID uint64,
 ) (*pb.TacticalPuzzleSummaryView, error) {
 	if s == nil || s.DB == nil {
 		return nil, errors.New("tactical puzzle store is not configured")
 	}
-	if authorPlayerID == 0 || nextPuzzleID == nil {
+	if authorPlayerID == 0 {
 		return nil, ErrPuzzleSpecInvalid
+	}
+	if puzzleID == 0 && newPuzzleID == 0 {
+		return nil, errors.New("tactical puzzle: a new puzzle needs an id minted before the transaction")
 	}
 	if err := puzzle.ValidateSpec(spec); err != nil {
 		return nil, ErrPuzzleSpecInvalid
@@ -130,12 +134,8 @@ func (s *Store) SaveTacticalPuzzleDraft(
 			if ownedCount >= puzzle.MaxPuzzlesPerPlayer {
 				return ErrPuzzleLimitReached
 			}
-			newID, err := nextPuzzleID()
-			if err != nil {
-				return err
-			}
 			rec = &pb.MatchTacticalPuzzleRecord{
-				PuzzleId:       newID,
+				PuzzleId:       newPuzzleID,
 				AuthorPlayerId: authorPlayerID,
 				AuthorName:     authorName,
 				State:          puzzle.StateDraft,
@@ -458,7 +458,7 @@ func (s *Store) readPuzzleProfile(ctx context.Context, playerID uint64) (*pb.Tac
 	).Scan(&prof.TotalClearedCount); err != nil {
 		return nil, err
 	}
-	prof.HonorTier, prof.HonorTitle = puzzle.DeriveHonor(prof.PublishedCount, prof.TotalClearedCount, prof.TotalLikesReceived)
+	prof.HonorTier = puzzle.DeriveHonor(prof.PublishedCount, prof.TotalClearedCount, prof.TotalLikesReceived)
 	return prof, nil
 }
 

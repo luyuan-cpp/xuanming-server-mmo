@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""提交完整性守卫(只读):本机能编过、Linux 上的 CI 却缺文件的三类情况,不用编译就查出来。
+
+2026-12-10 main 上「Go 全模块门禁」红了 11 个模块,其中三类是「提交时漏了东西」,在 Windows 开发机上都看不出来:
+
+1. 被 import 的本仓 Go 包目录没有入库(go/chat/generated/ 被 .gitignore 整个忽略,本机文件在,CI 上没有)。
+   规则 A:go/ 与 robot/ 下每个 .go 文件 import 的本仓包(本模块的,或经 `replace X => ../Y` 指到本仓的),
+   对应目录里必须有「会被提交」的非测试 .go 文件;带 vendor 的模块(robot)按 vendor 目录找,第三方包也一样。
+2. robot/vendor 里本仓模块的副本落后于源目录(robot 用 -mod=vendor,编的是副本)。
+   规则 B:vendor/<本仓模块>/ 下的每个文件都要与源目录里的同名文件内容相同。
+3. 入库的文件名大小写与磁盘上的不一样(generated/tables/AttributeAutoPlan.json:导表器写的是全小写,
+   索引里留着旧的大写名;Windows 不分大小写所以能读到,Linux 上按小写名找不到)。
+   规则 C:索引里每一段路径的大小写都要与磁盘上的一致。只在不分大小写的文件系统上才可能不一致,在 Linux 的 CI 上恒过。
+
+「会被提交」= 已入库的文件 + 没入库也没被忽略的文件(`git add -A` 会带上的),工作区里已删除的不算。
+生成物与协议不同步(go/proto 的 *.pb.go 比 proto/ 旧)不在这里查:那要跑 protoc,见
+docs/design/smoke-only-defect-gates.md 第 7 节 A。
+
+谁跑、何时跑:CI 每次提交(.github/workflows/commit-completeness.yml);Claude 交付 Go 或生成物改动之前在本机跑一次
+(本机是 Windows,规则 C 只有本机查得出)。
+红了怎么办:规则 A —— 把目录 git add 进来,或去掉忽略它的 .gitignore 规则;规则 B —— 让 Gemini 在 robot/ 下跑
+`go mod vendor` 后一起提交;规则 C —— `git mv <索引里的名字> <磁盘上的名字>`。
+
+用法:python -X utf8 -B tools/scripts/check_commit_completeness.py    (有发现时退出码 1)
+"""
+
+import os
+import posixpath
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+GO_ROOTS = ("go", "robot")
+
+_MODULE = re.compile(r"^module\s+(\S+)", re.M)
+# replace 单行与 replace ( ... ) 块里的行都认;只要指向本仓目录(./ 或 ../ 开头)的。
+_LOCAL_REPLACE = re.compile(r"^\s*(?:replace\s+)?(\S+)(?:\s+v\S+)?\s+=>\s+(\.\.?/\S*)", re.M)
+_IMPORT_BLOCK = re.compile(r"^import\s*\((.*?)^\)", re.S | re.M)
+_IMPORT_SINGLE = re.compile(r'^import\s+(?:[\w.]+\s+)?"([^"]+)"', re.M)
+_IMPORT_LINE = re.compile(r'^\s*(?:[\w.]+\s+)?"([^"]+)"', re.M)
+# import 只能出现在其它顶层声明之前,截到这里为止,不去认后面字符串里长得像 import 的内容。
+_FIRST_DECLARATION = re.compile(r"^(?:func|type|var|const)\b", re.M)
+
+
+def parse_go_mod(text):
+    """go.mod 文本 -> (模块名, {被 replace 的模块名: 相对目录})。"""
+    module = _MODULE.search(text)
+    return (module.group(1) if module else ""), dict(_LOCAL_REPLACE.findall(text))
+
+
+def parse_imports(text):
+    """.go 文件文本 -> import 的包路径列表。"""
+    declaration = _FIRST_DECLARATION.search(text)
+    head = text[: declaration.start()] if declaration else text
+    found = _IMPORT_SINGLE.findall(head)
+    for block in _IMPORT_BLOCK.findall(head):
+        found.extend(_IMPORT_LINE.findall(block))
+    return found
+
+
+def missing_go_packages(files, read_text):
+    """规则 A。files:会被提交的路径(正斜杠);read_text(path) 取文件内容。返回逐条说明。"""
+    file_set = set(files)
+    package_dirs = {posixpath.dirname(p) for p in files if p.endswith(".go") and not p.endswith("_test.go")}
+    modules = {}
+    for path in files:
+        if posixpath.basename(path) == "go.mod" and path.split("/")[0] in GO_ROOTS and "/vendor/" not in path:
+            name, replaces = parse_go_mod(read_text(path))
+            if name:
+                modules[posixpath.dirname(path)] = (name, replaces)
+
+    problems = []
+    for path in sorted(files):
+        if not path.endswith(".go") or path.split("/")[0] not in GO_ROOTS:
+            continue
+        module_dir = max((d for d in modules if path.startswith(d + "/")), key=len, default=None)
+        if module_dir is None or path.startswith(module_dir + "/vendor/"):
+            continue
+        name, replaces = modules[module_dir]
+        vendored = (module_dir + "/vendor/modules.txt") in file_set
+        for imported in parse_imports(read_text(path)):
+            if imported == name or imported.startswith(name + "/"):
+                target = posixpath.normpath(posixpath.join(module_dir, imported[len(name):].lstrip("/")))
+            else:
+                replaced = next((m for m in replaces if imported == m or imported.startswith(m + "/")), None)
+                third_party = "." in imported.split("/")[0]
+                if vendored and (replaced or third_party):
+                    target = posixpath.join(module_dir, "vendor", imported)
+                elif replaced:
+                    target = posixpath.normpath(posixpath.join(module_dir, replaces[replaced], imported[len(replaced):].lstrip("/")))
+                else:
+                    continue  # 标准库,或不带 vendor 的模块的第三方包(在模块缓存里,不归本仓管)
+            if target not in package_dirs:
+                problems.append(f'{path}: imports "{imported}" but {target}/ has no committed non-test .go file')
+    return problems
+
+
+def stale_vendor_copies(files, read_bytes):
+    """规则 B。返回逐条说明。"""
+    file_set = set(files)
+    problems = []
+    for modules_txt in sorted(p for p in files if p.endswith("/vendor/modules.txt") and p.split("/")[0] in GO_ROOTS):
+        module_dir = posixpath.dirname(posixpath.dirname(modules_txt))
+        go_mod = module_dir + "/go.mod"
+        if go_mod not in file_set:
+            continue
+        _, replaces = parse_go_mod(read_bytes(go_mod).decode("utf-8"))
+        for replaced, relative_dir in sorted(replaces.items()):
+            copy_root = f"{module_dir}/vendor/{replaced}/"
+            source_root = posixpath.normpath(posixpath.join(module_dir, relative_dir))
+            for copy in sorted(p for p in files if p.startswith(copy_root)):
+                source = f"{source_root}/{copy[len(copy_root):]}"
+                if source not in file_set:
+                    problems.append(f"{copy}: no such file in {source_root}/ any more")
+                elif read_bytes(copy).replace(b"\r\n", b"\n") != read_bytes(source).replace(b"\r\n", b"\n"):
+                    problems.append(f"{copy}: differs from {source}")
+    return problems
+
+
+def case_mismatches(tracked, list_dir):
+    """规则 C。tracked:索引里的路径;list_dir(dir) 返回磁盘上该目录的名字集合(目录不存在返回 None)。"""
+    listings = {}
+    problems = set()
+    for path in tracked:
+        parent = ""
+        for part in path.split("/"):
+            if parent not in listings:
+                listings[parent] = list_dir(parent)
+            names = listings[parent]
+            if names is None:
+                break
+            if part not in names:
+                on_disk = next((n for n in names if n.lower() == part.lower()), None)
+                if on_disk is not None:
+                    problems.add(f"{posixpath.join(parent, part)}: the index says '{part}' but the name on disk is '{on_disk}'")
+                break  # 这一段在磁盘上不存在(工作区里删掉了)或大小写不同,再往下没有可比的
+            parent = posixpath.join(parent, part)
+    return sorted(problems)
+
+
+def _git_paths(*args):
+    out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", *args], capture_output=True, check=True).stdout
+    return [p for p in out.decode("utf-8").split("\0") if p]
+
+
+def _list_dir(relative):
+    try:
+        return set(os.listdir(REPO / relative))
+    except OSError:
+        return None
+
+
+def main():
+    go_files = sorted({p for p in _git_paths("-c", "-o", "--exclude-standard", "--", *GO_ROOTS) if (REPO / p).is_file()})
+    findings = {
+        "A: imported Go package that would not be committed": missing_go_packages(
+            go_files, lambda p: (REPO / p).read_text(encoding="utf-8", errors="replace")),
+        "B: vendored copy of an in-repo module is out of date (run `go mod vendor` in that module)": stale_vendor_copies(
+            go_files, lambda p: (REPO / p).read_bytes()),
+        "C: path case in the git index differs from the disk (fix with `git mv`)": case_mismatches(_git_paths("-c"), _list_dir),
+    }
+    total = sum(len(v) for v in findings.values())
+    for title, problems in findings.items():
+        if problems:
+            print(f"[commit-completeness] {title}: {len(problems)}", file=sys.stderr)
+            for line in problems[:40]:
+                print(f"  {line}", file=sys.stderr)
+            if len(problems) > 40:
+                print(f"  ... and {len(problems) - 40} more", file=sys.stderr)
+    if total:
+        print(f"[commit-completeness] FAILED: {total} problem(s); what to do for each rule is in this script's header", file=sys.stderr)
+        return 1
+    print(f"[commit-completeness] OK: {len(go_files)} Go-side files checked, no missing package, stale vendor copy or path case mismatch")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

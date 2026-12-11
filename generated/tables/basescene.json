@@ -36,13 +36,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 7,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/linghe-ferry/linghe-ferry-20261128-v001/scene.bin",
-   "spawn_x": 134.8682403564453,
-   "spawn_y": 56.66732788085938,
-   "spawn_z": 0.0
-  },
-  {
    "id": 10,
    "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001/scene.bin",
    "spawn_x": 55.0,
@@ -61,13 +54,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002/scene.bin",
    "spawn_x": 70.25,
    "spawn_y": 80.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 13,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanchao-marsh/xuanchao-marsh-20261128-v001/scene.bin",
-   "spawn_x": 174.5,
-   "spawn_y": 199.5,
    "spawn_z": 0.0
   },
   {
@@ -348,13 +334,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001/scene.bin",
    "spawn_x": 100.0,
    "spawn_y": 72.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 33009,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map33009/pc33009-festivals-20261123-v001/scene.bin",
-   "spawn_x": 81.0,
-   "spawn_y": 78.0,
    "spawn_z": 0.0
   },
   {

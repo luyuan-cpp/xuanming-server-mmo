@@ -75,6 +75,96 @@ func (EBattleActorType) EnumDescriptor() ([]byte, []int) {
 	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{0}
 }
 
+// 主动技能此刻不可施放的原因(docs/design/battle-skill-cast-verdict.md)。
+// 服务端用提交校验的同一条判定链算出,只回填给本人与本人宝宝;客户端只做展示,不自行推断。
+type EBattleSkillBlockReason int32
+
+const (
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_NONE                 EBattleSkillBlockReason = 0  // 可施放(不会出现在 skill_block_reasons 里)
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_ACTION_LOCKED        EBattleSkillBlockReason = 1  // 受控:眩晕 / 冰冻 / 昏睡 / 混乱,本回合不接受指令
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_SEALED_ACTIVE        EBattleSkillBlockReason = 2  // 被封灵:全部主动技能被封
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_SEALED_PHYSICAL      EBattleSkillBlockReason = 3  // 被封物(含禁物理修正):物攻技能不可用
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_SEALED_MAGIC         EBattleSkillBlockReason = 4  // 被封法(含禁法术修正):法攻技能不可用
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_SILENCED             EBattleSkillBlockReason = 5  // 被沉默(旧沉默状态按 SkillPermission 表禁用)
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_MANA                 EBattleSkillBlockReason = 6  // 法力不足(按减耗后的实际耗蓝)
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_HEALTH               EBattleSkillBlockReason = 7  // 气血不足以支付气血消耗
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_COOLDOWN             EBattleSkillBlockReason = 8  // 冷却中
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_USES_EXHAUSTED       EBattleSkillBlockReason = 9  // 本场可用次数已用完
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_CHARGING             EBattleSkillBlockReason = 10 // 蓄力中,不能再起蓄力技能
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_BANNED               EBattleSkillBlockReason = 11 // 本局禁用(战前禁招)
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL EBattleSkillBlockReason = 12 // 切磋规则禁用控制技能
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL EBattleSkillBlockReason = 13 // 试炼誓约「禁控硬破」禁用控制技能(只约束立誓一方)
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_NO_TARGET            EBattleSkillBlockReason = 14 // 场上没有合法目标
+	EBattleSkillBlockReason_BATTLE_SKILL_BLOCK_UNAVAILABLE          EBattleSkillBlockReason = 15 // 其他原因不可用(未学会 / 不是本单位可用的技能 / 表数据异常)
+)
+
+// Enum value maps for EBattleSkillBlockReason.
+var (
+	EBattleSkillBlockReason_name = map[int32]string{
+		0:  "BATTLE_SKILL_BLOCK_NONE",
+		1:  "BATTLE_SKILL_BLOCK_ACTION_LOCKED",
+		2:  "BATTLE_SKILL_BLOCK_SEALED_ACTIVE",
+		3:  "BATTLE_SKILL_BLOCK_SEALED_PHYSICAL",
+		4:  "BATTLE_SKILL_BLOCK_SEALED_MAGIC",
+		5:  "BATTLE_SKILL_BLOCK_SILENCED",
+		6:  "BATTLE_SKILL_BLOCK_MANA",
+		7:  "BATTLE_SKILL_BLOCK_HEALTH",
+		8:  "BATTLE_SKILL_BLOCK_COOLDOWN",
+		9:  "BATTLE_SKILL_BLOCK_USES_EXHAUSTED",
+		10: "BATTLE_SKILL_BLOCK_CHARGING",
+		11: "BATTLE_SKILL_BLOCK_BANNED",
+		12: "BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL",
+		13: "BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL",
+		14: "BATTLE_SKILL_BLOCK_NO_TARGET",
+		15: "BATTLE_SKILL_BLOCK_UNAVAILABLE",
+	}
+	EBattleSkillBlockReason_value = map[string]int32{
+		"BATTLE_SKILL_BLOCK_NONE":                 0,
+		"BATTLE_SKILL_BLOCK_ACTION_LOCKED":        1,
+		"BATTLE_SKILL_BLOCK_SEALED_ACTIVE":        2,
+		"BATTLE_SKILL_BLOCK_SEALED_PHYSICAL":      3,
+		"BATTLE_SKILL_BLOCK_SEALED_MAGIC":         4,
+		"BATTLE_SKILL_BLOCK_SILENCED":             5,
+		"BATTLE_SKILL_BLOCK_MANA":                 6,
+		"BATTLE_SKILL_BLOCK_HEALTH":               7,
+		"BATTLE_SKILL_BLOCK_COOLDOWN":             8,
+		"BATTLE_SKILL_BLOCK_USES_EXHAUSTED":       9,
+		"BATTLE_SKILL_BLOCK_CHARGING":             10,
+		"BATTLE_SKILL_BLOCK_BANNED":               11,
+		"BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL": 12,
+		"BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL": 13,
+		"BATTLE_SKILL_BLOCK_NO_TARGET":            14,
+		"BATTLE_SKILL_BLOCK_UNAVAILABLE":          15,
+	}
+)
+
+func (x EBattleSkillBlockReason) Enum() *EBattleSkillBlockReason {
+	p := new(EBattleSkillBlockReason)
+	*p = x
+	return p
+}
+
+func (x EBattleSkillBlockReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EBattleSkillBlockReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_battle_battle_data_proto_enumTypes[1].Descriptor()
+}
+
+func (EBattleSkillBlockReason) Type() protoreflect.EnumType {
+	return &file_proto_battle_battle_data_proto_enumTypes[1]
+}
+
+func (x EBattleSkillBlockReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EBattleSkillBlockReason.Descriptor instead.
+func (EBattleSkillBlockReason) EnumDescriptor() ([]byte, []int) {
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{1}
+}
+
 // ---- 玩家行动指令 ----
 type EBattleActionType int32
 
@@ -127,11 +217,11 @@ func (x EBattleActionType) String() string {
 }
 
 func (EBattleActionType) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[1].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[2].Descriptor()
 }
 
 func (EBattleActionType) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[1]
+	return &file_proto_battle_battle_data_proto_enumTypes[2]
 }
 
 func (x EBattleActionType) Number() protoreflect.EnumNumber {
@@ -140,7 +230,7 @@ func (x EBattleActionType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EBattleActionType.Descriptor instead.
 func (EBattleActionType) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{1}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{2}
 }
 
 // ---- 回合结算事件(客户端按序播表现;确定性事件流,观战/回放的载体) ----
@@ -243,11 +333,11 @@ func (x EBattleEventType) String() string {
 }
 
 func (EBattleEventType) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[2].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[3].Descriptor()
 }
 
 func (EBattleEventType) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[2]
+	return &file_proto_battle_battle_data_proto_enumTypes[3]
 }
 
 func (x EBattleEventType) Number() protoreflect.EnumNumber {
@@ -256,7 +346,7 @@ func (x EBattleEventType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EBattleEventType.Descriptor instead.
 func (EBattleEventType) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{2}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{3}
 }
 
 // 一段伤害 / 出手是怎么来的(equipment-attributes.md §4.5)。0 = 普通,老客户端不读也不影响演出。
@@ -302,11 +392,11 @@ func (x EBattleHitKind) String() string {
 }
 
 func (EBattleHitKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[3].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[4].Descriptor()
 }
 
 func (EBattleHitKind) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[3]
+	return &file_proto_battle_battle_data_proto_enumTypes[4]
 }
 
 func (x EBattleHitKind) Number() protoreflect.EnumNumber {
@@ -315,7 +405,7 @@ func (x EBattleHitKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EBattleHitKind.Descriptor instead.
 func (EBattleHitKind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{3}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{4}
 }
 
 // 万法同源 · 技能克隆投票子规则（docs/planning/battle-skill-clone-mode-v1.md）。
@@ -355,11 +445,11 @@ func (x SkillCloneRuleKind) String() string {
 }
 
 func (SkillCloneRuleKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[4].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[5].Descriptor()
 }
 
 func (SkillCloneRuleKind) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[4]
+	return &file_proto_battle_battle_data_proto_enumTypes[5]
 }
 
 func (x SkillCloneRuleKind) Number() protoreflect.EnumNumber {
@@ -368,7 +458,7 @@ func (x SkillCloneRuleKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SkillCloneRuleKind.Descriptor instead.
 func (SkillCloneRuleKind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{4}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{5}
 }
 
 // 论剑 V4 队内一键战术标点类型（零文字沟通，严格仅同队可见）。
@@ -411,11 +501,11 @@ func (x BattlePingKind) String() string {
 }
 
 func (BattlePingKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[5].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[6].Descriptor()
 }
 
 func (BattlePingKind) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[5]
+	return &file_proto_battle_battle_data_proto_enumTypes[6]
 }
 
 func (x BattlePingKind) Number() protoreflect.EnumNumber {
@@ -424,7 +514,7 @@ func (x BattlePingKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BattlePingKind.Descriptor instead.
 func (BattlePingKind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{5}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{6}
 }
 
 // 论剑 V4 战后本局专属战术徽记（纯复盘荣誉，零 Elo / 零经济加成）。
@@ -470,11 +560,11 @@ func (x BattleHighlightKind) String() string {
 }
 
 func (BattleHighlightKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[6].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[7].Descriptor()
 }
 
 func (BattleHighlightKind) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[6]
+	return &file_proto_battle_battle_data_proto_enumTypes[7]
 }
 
 func (x BattleHighlightKind) Number() protoreflect.EnumNumber {
@@ -483,7 +573,7 @@ func (x BattleHighlightKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BattleHighlightKind.Descriptor instead.
 func (BattleHighlightKind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{6}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{7}
 }
 
 // ---- 胜负 ----
@@ -529,11 +619,11 @@ func (x EBattleOutcome) String() string {
 }
 
 func (EBattleOutcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[7].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[8].Descriptor()
 }
 
 func (EBattleOutcome) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[7]
+	return &file_proto_battle_battle_data_proto_enumTypes[8]
 }
 
 func (x EBattleOutcome) Number() protoreflect.EnumNumber {
@@ -542,7 +632,7 @@ func (x EBattleOutcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EBattleOutcome.Descriptor instead.
 func (EBattleOutcome) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{7}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{8}
 }
 
 // ---- 活动对局上下文(帮会同道历练,docs/design/guild-phase2/06-activities.md §6.17) ----
@@ -588,11 +678,11 @@ func (x EBattleActivityKind) String() string {
 }
 
 func (EBattleActivityKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[8].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[9].Descriptor()
 }
 
 func (EBattleActivityKind) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[8]
+	return &file_proto_battle_battle_data_proto_enumTypes[9]
 }
 
 func (x EBattleActivityKind) Number() protoreflect.EnumNumber {
@@ -601,7 +691,7 @@ func (x EBattleActivityKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EBattleActivityKind.Descriptor instead.
 func (EBattleActivityKind) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{8}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{9}
 }
 
 // 观战可见性(docs/design/battle-spectate-tiered-fanout.md §10 第 6 条 / §10.2):战斗创建时由 match 按
@@ -640,11 +730,11 @@ func (x ESpectateVisibility) String() string {
 }
 
 func (ESpectateVisibility) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[9].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[10].Descriptor()
 }
 
 func (ESpectateVisibility) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[9]
+	return &file_proto_battle_battle_data_proto_enumTypes[10]
 }
 
 func (x ESpectateVisibility) Number() protoreflect.EnumNumber {
@@ -653,7 +743,7 @@ func (x ESpectateVisibility) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ESpectateVisibility.Descriptor instead.
 func (ESpectateVisibility) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{9}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{10}
 }
 
 // 观战投递档位(battle-spectate-tiered-fanout.md §3 / §15):按场只升不降,match 是档位的记账方,
@@ -691,11 +781,11 @@ func (x ESpectateTier) String() string {
 }
 
 func (ESpectateTier) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[10].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[11].Descriptor()
 }
 
 func (ESpectateTier) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[10]
+	return &file_proto_battle_battle_data_proto_enumTypes[11]
 }
 
 func (x ESpectateTier) Number() protoreflect.EnumNumber {
@@ -704,7 +794,7 @@ func (x ESpectateTier) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ESpectateTier.Descriptor instead.
 func (ESpectateTier) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{10}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{11}
 }
 
 // ---- 全服赛季战队锦标赛《群仙问道赛》V2：BO3 与五行灵脉阵眼开局冻结上下文(docs/design/season-team-tournament-v2.md) ----
@@ -750,11 +840,11 @@ func (x TournamentLeylineElement) String() string {
 }
 
 func (TournamentLeylineElement) Descriptor() protoreflect.EnumDescriptor {
-	return file_proto_battle_battle_data_proto_enumTypes[11].Descriptor()
+	return file_proto_battle_battle_data_proto_enumTypes[12].Descriptor()
 }
 
 func (TournamentLeylineElement) Type() protoreflect.EnumType {
-	return &file_proto_battle_battle_data_proto_enumTypes[11]
+	return &file_proto_battle_battle_data_proto_enumTypes[12]
 }
 
 func (x TournamentLeylineElement) Number() protoreflect.EnumNumber {
@@ -763,7 +853,7 @@ func (x TournamentLeylineElement) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TournamentLeylineElement.Descriptor instead.
 func (TournamentLeylineElement) EnumDescriptor() ([]byte, []int) {
-	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{11}
+	return file_proto_battle_battle_data_proto_rawDescGZIP(), []int{12}
 }
 
 // ---- 路由信息:battle 节点出站消息(Kafka)所需的全部定位数据,快照携带,battle 不查 etcd ----
@@ -1675,13 +1765,14 @@ type BattleActorState struct {
 	// 战斗类属性的装备加成(来自快照;怪物 / 宝宝全 0)。只供引擎判定用:
 	// 下发给客户端的状态快照里会被清空,不暴露对手的装备概率。
 	Combat *component.CombatAttributes `protobuf:"bytes,27,opt,name=combat,proto3" json:"combat,omitempty"`
-	// 本局职业技能生效等级(来自快照 skill_ranks,引擎复核后的值;怪物 / 宝宝为空)。
+	// 本局技能生效等级(职业技能与配置技能,来自快照 skill_ranks 经引擎复核;怪物为空)。
+	// 仅本人与本人宝宝可见,节点脱敏时对其他单位清空。
 	SkillRanks            map[uint32]uint32                `protobuf:"bytes,28,rep,name=skill_ranks,json=skillRanks,proto3" json:"skill_ranks,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
 	CapturePetTableId     uint32                           `protobuf:"varint,29,opt,name=capture_pet_table_id,json=capturePetTableId,proto3" json:"capture_pet_table_id,omitempty"`    // 仅可捕捉的普通野怪填写，0表示不可捕捉。
 	CapturedByPlayerId    uint64                           `protobuf:"varint,30,opt,name=captured_by_player_id,json=capturedByPlayerId,proto3" json:"captured_by_player_id,omitempty"` // 成功捕捉者；不计为击杀，不产生怪物掉落。
 	CaptureMinLevel       uint32                           `protobuf:"varint,31,opt,name=capture_min_level,json=captureMinLevel,proto3" json:"capture_min_level,omitempty"`
 	AbilityUseCounts      map[uint32]uint32                `protobuf:"bytes,32,rep,name=ability_use_counts,json=abilityUseCounts,proto3" json:"ability_use_counts,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 本场限次；技能表定义上限。
-	RuntimeSkills         []uint32                         `protobuf:"varint,33,rep,packed,name=runtime_skills,json=runtimeSkills,proto3" json:"runtime_skills,omitempty"`                                                                                // 非主动技能也保留，供被动、追击、开场查询。
+	RuntimeSkills         []uint32                         `protobuf:"varint,33,rep,packed,name=runtime_skills,json=runtimeSkills,proto3" json:"runtime_skills,omitempty"`                                                                                // 本局生效的配置技能(含被动、追击、开场);仅本人与本人宝宝可见。
 	WithdrawUntilRound    uint32                           `protobuf:"varint,34,opt,name=withdraw_until_round,json=withdrawUntilRound,proto3" json:"withdraw_until_round,omitempty"`                                                                      // 劝退返回边界；与阵亡分开。
 	RoundEffectUsage      map[uint32]uint64                `protobuf:"bytes,35,rep,name=round_effect_usage,json=roundEffectUsage,proto3" json:"round_effect_usage,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 来源技能的全体目标共享回合预算，下一回合清零。
 	EquipmentEffects      *component.EquipmentEffects      `protobuf:"bytes,36,opt,name=equipment_effects,json=equipmentEffects,proto3" json:"equipment_effects,omitempty"`
@@ -1699,8 +1790,11 @@ type BattleActorState struct {
 	WinStreak             uint32                           `protobuf:"varint,48,opt,name=win_streak,json=winStreak,proto3" json:"win_streak,omitempty"`                                                                                                   // 正式排位开局前本季连胜数（>=3 时展示「连胜势 ×N」并供终局破势终结判定，非排位/未达 3 为 0）。
 	FormationSkinId       uint32                           `protobuf:"varint,49,opt,name=formation_skin_id,json=formationSkinId,proto3" json:"formation_skin_id,omitempty"`                                                                               // 仅玩家有效：权威脚底五行阵纹外观 ID（0=默认，敌我与观战可见，零数值）。
 	EntranceVictorySkinId uint32                           `protobuf:"varint,50,opt,name=entrance_victory_skin_id,json=entranceVictorySkinId,proto3" json:"entrance_victory_skin_id,omitempty"`                                                           // 仅玩家有效：权威入场与胜利演出横幅 ID（0=默认，零数值）。
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
+	// 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
+	SkillBlockReasons map[uint32]EBattleSkillBlockReason `protobuf:"bytes,51,rep,name=skill_block_reasons,json=skillBlockReasons,proto3" json:"skill_block_reasons,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value,enum=EBattleSkillBlockReason"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *BattleActorState) Reset() {
@@ -2081,6 +2175,13 @@ func (x *BattleActorState) GetEntranceVictorySkinId() uint32 {
 		return x.EntranceVictorySkinId
 	}
 	return 0
+}
+
+func (x *BattleActorState) GetSkillBlockReasons() map[uint32]EBattleSkillBlockReason {
+	if x != nil {
+		return x.SkillBlockReasons
+	}
+	return nil
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -5909,9 +6010,9 @@ type JianghuDuelBattleContext struct {
 	DuelInviteId          uint64                 `protobuf:"varint,1,opt,name=duel_invite_id,json=duelInviteId,proto3" json:"duel_invite_id,omitempty"`                           // 发号器永久 ID（兼作幂等扣费与退费键）
 	WritTier              uint32                 `protobuf:"varint,2,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`                                         // 1=普通 500 银两战书, 2=金帖生死状(Item 3415)
 	ChallengerCaptainId   uint64                 `protobuf:"varint,3,opt,name=challenger_captain_id,json=challengerCaptainId,proto3" json:"challenger_captain_id,omitempty"`      // A 方（发起方）队长 player_id
-	ChallengerCaptainName string                 `protobuf:"bytes,4,opt,name=challenger_captain_name,json=challengerCaptainName,proto3" json:"challenger_captain_name,omitempty"` // A 方队长展示名
+	ChallengerCaptainName string                 `protobuf:"bytes,4,opt,name=challenger_captain_name,json=challengerCaptainName,proto3" json:"challenger_captain_name,omitempty"` // A 方队长展示名；空串 = 发战书时没查到昵称（客户端显示本地化占位，全服播报跳过）
 	TargetCaptainId       uint64                 `protobuf:"varint,5,opt,name=target_captain_id,json=targetCaptainId,proto3" json:"target_captain_id,omitempty"`                  // B 方（应战方）队长 player_id
-	TargetCaptainName     string                 `protobuf:"bytes,6,opt,name=target_captain_name,json=targetCaptainName,proto3" json:"target_captain_name,omitempty"`             // B 方队长展示名
+	TargetCaptainName     string                 `protobuf:"bytes,6,opt,name=target_captain_name,json=targetCaptainName,proto3" json:"target_captain_name,omitempty"`             // B 方队长展示名；空串同上
 	SideAGuildId          uint64                 `protobuf:"varint,7,opt,name=side_a_guild_id,json=sideAGuildId,proto3" json:"side_a_guild_id,omitempty"`                         // 若 A 方全员同帮则为该帮 guild_id，否则 0
 	SideAGuildName        string                 `protobuf:"bytes,8,opt,name=side_a_guild_name,json=sideAGuildName,proto3" json:"side_a_guild_name,omitempty"`
 	SideBGuildId          uint64                 `protobuf:"varint,9,opt,name=side_b_guild_id,json=sideBGuildId,proto3" json:"side_b_guild_id,omitempty"` // 若 B 方全员同帮则为该帮 guild_id，否则 0
@@ -6465,7 +6566,7 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x10cosmetic_art_key\x18\x12 \x01(\tR\x0ecosmeticArtKey\x1a=\n" +
 	"\x0fSkillRanksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\x94\x14\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xce\x15\n" +
 	"\x10BattleActorState\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\x04R\aactorId\x120\n" +
 	"\n" +
@@ -6525,7 +6626,8 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\n" +
 	"win_streak\x180 \x01(\rR\twinStreak\x12*\n" +
 	"\x11formation_skin_id\x181 \x01(\rR\x0fformationSkinId\x127\n" +
-	"\x18entrance_victory_skin_id\x182 \x01(\rR\x15entranceVictorySkinId\x1aF\n" +
+	"\x18entrance_victory_skin_id\x182 \x01(\rR\x15entranceVictorySkinId\x12X\n" +
+	"\x13skill_block_reasons\x183 \x03(\v2(.BattleActorState.SkillBlockReasonsEntryR\x11skillBlockReasons\x1aF\n" +
 	"\x18SkillCooldownRoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1a=\n" +
@@ -6540,7 +6642,10 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\x1aC\n" +
 	"\x15EquippedSkillVfxEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\x82\x02\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1a^\n" +
+	"\x16SkillBlockReasonsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\rR\x03key\x12.\n" +
+	"\x05value\x18\x02 \x01(\x0e2\x18.eBattleSkillBlockReasonR\x05value:\x028\x01\"\x82\x02\n" +
 	"\x13BattleArtifactState\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\x04R\x06itemId\x12\x1d\n" +
 	"\n" +
@@ -6998,7 +7103,25 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x16BATTLE_ACTOR_TYPE_NONE\x10\x00\x12\x1c\n" +
 	"\x18BATTLE_ACTOR_TYPE_PLAYER\x10\x01\x12\x1d\n" +
 	"\x19BATTLE_ACTOR_TYPE_MONSTER\x10\x02\x12\x19\n" +
-	"\x15BATTLE_ACTOR_TYPE_PET\x10\x03*\xff\x01\n" +
+	"\x15BATTLE_ACTOR_TYPE_PET\x10\x03*\xd4\x04\n" +
+	"\x17eBattleSkillBlockReason\x12\x1b\n" +
+	"\x17BATTLE_SKILL_BLOCK_NONE\x10\x00\x12$\n" +
+	" BATTLE_SKILL_BLOCK_ACTION_LOCKED\x10\x01\x12$\n" +
+	" BATTLE_SKILL_BLOCK_SEALED_ACTIVE\x10\x02\x12&\n" +
+	"\"BATTLE_SKILL_BLOCK_SEALED_PHYSICAL\x10\x03\x12#\n" +
+	"\x1fBATTLE_SKILL_BLOCK_SEALED_MAGIC\x10\x04\x12\x1f\n" +
+	"\x1bBATTLE_SKILL_BLOCK_SILENCED\x10\x05\x12\x1b\n" +
+	"\x17BATTLE_SKILL_BLOCK_MANA\x10\x06\x12\x1d\n" +
+	"\x19BATTLE_SKILL_BLOCK_HEALTH\x10\a\x12\x1f\n" +
+	"\x1bBATTLE_SKILL_BLOCK_COOLDOWN\x10\b\x12%\n" +
+	"!BATTLE_SKILL_BLOCK_USES_EXHAUSTED\x10\t\x12\x1f\n" +
+	"\x1bBATTLE_SKILL_BLOCK_CHARGING\x10\n" +
+	"\x12\x1d\n" +
+	"\x19BATTLE_SKILL_BLOCK_BANNED\x10\v\x12+\n" +
+	"'BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL\x10\f\x12+\n" +
+	"'BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL\x10\r\x12 \n" +
+	"\x1cBATTLE_SKILL_BLOCK_NO_TARGET\x10\x0e\x12\"\n" +
+	"\x1eBATTLE_SKILL_BLOCK_UNAVAILABLE\x10\x0f*\xff\x01\n" +
 	"\x11eBattleActionType\x12\x16\n" +
 	"\x12BATTLE_ACTION_NONE\x10\x00\x12\x18\n" +
 	"\x14BATTLE_ACTION_ATTACK\x10\x01\x12\x17\n" +
@@ -7100,153 +7223,157 @@ func file_proto_battle_battle_data_proto_rawDescGZIP() []byte {
 	return file_proto_battle_battle_data_proto_rawDescData
 }
 
-var file_proto_battle_battle_data_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_proto_battle_battle_data_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_proto_battle_battle_data_proto_enumTypes = make([]protoimpl.EnumInfo, 13)
+var file_proto_battle_battle_data_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_proto_battle_battle_data_proto_goTypes = []any{
 	(EBattleActorType)(0),                   // 0: eBattleActorType
-	(EBattleActionType)(0),                  // 1: eBattleActionType
-	(EBattleEventType)(0),                   // 2: eBattleEventType
-	(EBattleHitKind)(0),                     // 3: eBattleHitKind
-	(SkillCloneRuleKind)(0),                 // 4: SkillCloneRuleKind
-	(BattlePingKind)(0),                     // 5: BattlePingKind
-	(BattleHighlightKind)(0),                // 6: BattleHighlightKind
-	(EBattleOutcome)(0),                     // 7: eBattleOutcome
-	(EBattleActivityKind)(0),                // 8: eBattleActivityKind
-	(ESpectateVisibility)(0),                // 9: eSpectateVisibility
-	(ESpectateTier)(0),                      // 10: eSpectateTier
-	(TournamentLeylineElement)(0),           // 11: TournamentLeylineElement
-	(*BattleRouting)(nil),                   // 12: BattleRouting
-	(*BattleBuffEntry)(nil),                 // 13: BattleBuffEntry
-	(*BattleItemEntry)(nil),                 // 14: BattleItemEntry
-	(*BattlePlayerSnapshot)(nil),            // 15: BattlePlayerSnapshot
-	(*BattlePetSnapshot)(nil),               // 16: BattlePetSnapshot
-	(*BattleActorState)(nil),                // 17: BattleActorState
-	(*BattleArtifactState)(nil),             // 18: BattleArtifactState
-	(*BattleAction)(nil),                    // 19: BattleAction
-	(*BattleEventItem)(nil),                 // 20: BattleEventItem
-	(*BattleSurrenderVoteState)(nil),        // 21: BattleSurrenderVoteState
-	(*BattlePrepSealOption)(nil),            // 22: BattlePrepSealOption
-	(*BattlePrepPetOption)(nil),             // 23: BattlePrepPetOption
-	(*BattlePrepPlayerState)(nil),           // 24: BattlePrepPlayerState
-	(*RankedRivalryEncounter)(nil),          // 25: RankedRivalryEncounter
-	(*BattlePrepState)(nil),                 // 26: BattlePrepState
-	(*BattleTacticalPing)(nil),              // 27: BattleTacticalPing
-	(*BattleMonsterDefeat)(nil),             // 28: BattleMonsterDefeat
-	(*BattleCurrencyGain)(nil),              // 29: BattleCurrencyGain
-	(*BattleRandomItemReward)(nil),          // 30: BattleRandomItemReward
-	(*BattleRewardProfile)(nil),             // 31: BattleRewardProfile
-	(*BattleRewardConfig)(nil),              // 32: BattleRewardConfig
-	(*BattleSettlementData)(nil),            // 33: BattleSettlementData
-	(*BattlePetSettlementData)(nil),         // 34: BattlePetSettlementData
-	(*GuildWarBattleContext)(nil),           // 35: GuildWarBattleContext
-	(*FestivalBeastBattleContext)(nil),      // 36: FestivalBeastBattleContext
-	(*BattleActivityContext)(nil),           // 37: BattleActivityContext
-	(*RankedPresetSelection)(nil),           // 38: RankedPresetSelection
-	(*RankedMemberLoadout)(nil),             // 39: RankedMemberLoadout
-	(*RankedMatchContext)(nil),              // 40: RankedMatchContext
-	(*BattleParticipationFact)(nil),         // 41: BattleParticipationFact
-	(*TrialBattleContext)(nil),              // 42: TrialBattleContext
-	(*BattleTrialJournalFacts)(nil),         // 43: BattleTrialJournalFacts
-	(*TournamentBattleContext)(nil),         // 44: TournamentBattleContext
-	(*WuxingTowerBattleContext)(nil),        // 45: WuxingTowerBattleContext
-	(*WuxingTowerSettlementEcho)(nil),       // 46: WuxingTowerSettlementEcho
-	(*CustomDuelRules)(nil),                 // 47: CustomDuelRules
-	(*BattleActorBuildSummary)(nil),         // 48: BattleActorBuildSummary
-	(*JianghuDuelBattleContext)(nil),        // 49: JianghuDuelBattleContext
-	(*TacticalPuzzleEnemySpec)(nil),         // 50: TacticalPuzzleEnemySpec
-	(*TacticalPuzzleSpec)(nil),              // 51: TacticalPuzzleSpec
-	(*TacticalPuzzleBattleContext)(nil),     // 52: TacticalPuzzleBattleContext
-	nil,                                     // 53: BattlePlayerSnapshot.SkillRanksEntry
-	nil,                                     // 54: BattlePlayerSnapshot.EquippedSkillVfxEntry
-	nil,                                     // 55: BattlePetSnapshot.SkillRanksEntry
-	nil,                                     // 56: BattleActorState.SkillCooldownRoundsEntry
-	nil,                                     // 57: BattleActorState.SkillRanksEntry
-	nil,                                     // 58: BattleActorState.AbilityUseCountsEntry
-	nil,                                     // 59: BattleActorState.RoundEffectUsageEntry
-	nil,                                     // 60: BattleActorState.EquippedSkillVfxEntry
-	nil,                                     // 61: RankedMatchContext.MemberWinStreaksEntry
-	(*component.BaseAttributesComp)(nil),    // 62: BaseAttributesComp
-	(*component.CombatAttributes)(nil),      // 63: CombatAttributes
-	(*component.EquipmentEffects)(nil),      // 64: EquipmentEffects
-	(*component.SeasonSealEffect)(nil),      // 65: SeasonSealEffect
-	(component.ESpectateChatPreference)(0),  // 66: eSpectateChatPreference
-	(*component.PetCultivationEffects)(nil), // 67: PetCultivationEffects
-	(*component.SupportEffectSummary)(nil),  // 68: SupportEffectSummary
+	(EBattleSkillBlockReason)(0),            // 1: eBattleSkillBlockReason
+	(EBattleActionType)(0),                  // 2: eBattleActionType
+	(EBattleEventType)(0),                   // 3: eBattleEventType
+	(EBattleHitKind)(0),                     // 4: eBattleHitKind
+	(SkillCloneRuleKind)(0),                 // 5: SkillCloneRuleKind
+	(BattlePingKind)(0),                     // 6: BattlePingKind
+	(BattleHighlightKind)(0),                // 7: BattleHighlightKind
+	(EBattleOutcome)(0),                     // 8: eBattleOutcome
+	(EBattleActivityKind)(0),                // 9: eBattleActivityKind
+	(ESpectateVisibility)(0),                // 10: eSpectateVisibility
+	(ESpectateTier)(0),                      // 11: eSpectateTier
+	(TournamentLeylineElement)(0),           // 12: TournamentLeylineElement
+	(*BattleRouting)(nil),                   // 13: BattleRouting
+	(*BattleBuffEntry)(nil),                 // 14: BattleBuffEntry
+	(*BattleItemEntry)(nil),                 // 15: BattleItemEntry
+	(*BattlePlayerSnapshot)(nil),            // 16: BattlePlayerSnapshot
+	(*BattlePetSnapshot)(nil),               // 17: BattlePetSnapshot
+	(*BattleActorState)(nil),                // 18: BattleActorState
+	(*BattleArtifactState)(nil),             // 19: BattleArtifactState
+	(*BattleAction)(nil),                    // 20: BattleAction
+	(*BattleEventItem)(nil),                 // 21: BattleEventItem
+	(*BattleSurrenderVoteState)(nil),        // 22: BattleSurrenderVoteState
+	(*BattlePrepSealOption)(nil),            // 23: BattlePrepSealOption
+	(*BattlePrepPetOption)(nil),             // 24: BattlePrepPetOption
+	(*BattlePrepPlayerState)(nil),           // 25: BattlePrepPlayerState
+	(*RankedRivalryEncounter)(nil),          // 26: RankedRivalryEncounter
+	(*BattlePrepState)(nil),                 // 27: BattlePrepState
+	(*BattleTacticalPing)(nil),              // 28: BattleTacticalPing
+	(*BattleMonsterDefeat)(nil),             // 29: BattleMonsterDefeat
+	(*BattleCurrencyGain)(nil),              // 30: BattleCurrencyGain
+	(*BattleRandomItemReward)(nil),          // 31: BattleRandomItemReward
+	(*BattleRewardProfile)(nil),             // 32: BattleRewardProfile
+	(*BattleRewardConfig)(nil),              // 33: BattleRewardConfig
+	(*BattleSettlementData)(nil),            // 34: BattleSettlementData
+	(*BattlePetSettlementData)(nil),         // 35: BattlePetSettlementData
+	(*GuildWarBattleContext)(nil),           // 36: GuildWarBattleContext
+	(*FestivalBeastBattleContext)(nil),      // 37: FestivalBeastBattleContext
+	(*BattleActivityContext)(nil),           // 38: BattleActivityContext
+	(*RankedPresetSelection)(nil),           // 39: RankedPresetSelection
+	(*RankedMemberLoadout)(nil),             // 40: RankedMemberLoadout
+	(*RankedMatchContext)(nil),              // 41: RankedMatchContext
+	(*BattleParticipationFact)(nil),         // 42: BattleParticipationFact
+	(*TrialBattleContext)(nil),              // 43: TrialBattleContext
+	(*BattleTrialJournalFacts)(nil),         // 44: BattleTrialJournalFacts
+	(*TournamentBattleContext)(nil),         // 45: TournamentBattleContext
+	(*WuxingTowerBattleContext)(nil),        // 46: WuxingTowerBattleContext
+	(*WuxingTowerSettlementEcho)(nil),       // 47: WuxingTowerSettlementEcho
+	(*CustomDuelRules)(nil),                 // 48: CustomDuelRules
+	(*BattleActorBuildSummary)(nil),         // 49: BattleActorBuildSummary
+	(*JianghuDuelBattleContext)(nil),        // 50: JianghuDuelBattleContext
+	(*TacticalPuzzleEnemySpec)(nil),         // 51: TacticalPuzzleEnemySpec
+	(*TacticalPuzzleSpec)(nil),              // 52: TacticalPuzzleSpec
+	(*TacticalPuzzleBattleContext)(nil),     // 53: TacticalPuzzleBattleContext
+	nil,                                     // 54: BattlePlayerSnapshot.SkillRanksEntry
+	nil,                                     // 55: BattlePlayerSnapshot.EquippedSkillVfxEntry
+	nil,                                     // 56: BattlePetSnapshot.SkillRanksEntry
+	nil,                                     // 57: BattleActorState.SkillCooldownRoundsEntry
+	nil,                                     // 58: BattleActorState.SkillRanksEntry
+	nil,                                     // 59: BattleActorState.AbilityUseCountsEntry
+	nil,                                     // 60: BattleActorState.RoundEffectUsageEntry
+	nil,                                     // 61: BattleActorState.EquippedSkillVfxEntry
+	nil,                                     // 62: BattleActorState.SkillBlockReasonsEntry
+	nil,                                     // 63: RankedMatchContext.MemberWinStreaksEntry
+	(*component.BaseAttributesComp)(nil),    // 64: BaseAttributesComp
+	(*component.CombatAttributes)(nil),      // 65: CombatAttributes
+	(*component.EquipmentEffects)(nil),      // 66: EquipmentEffects
+	(*component.SeasonSealEffect)(nil),      // 67: SeasonSealEffect
+	(component.ESpectateChatPreference)(0),  // 68: eSpectateChatPreference
+	(*component.PetCultivationEffects)(nil), // 69: PetCultivationEffects
+	(*component.SupportEffectSummary)(nil),  // 70: SupportEffectSummary
 }
 var file_proto_battle_battle_data_proto_depIdxs = []int32{
-	62, // 0: BattlePlayerSnapshot.base_attributes:type_name -> BaseAttributesComp
-	13, // 1: BattlePlayerSnapshot.buffs:type_name -> BattleBuffEntry
-	14, // 2: BattlePlayerSnapshot.items:type_name -> BattleItemEntry
-	12, // 3: BattlePlayerSnapshot.routing:type_name -> BattleRouting
-	16, // 4: BattlePlayerSnapshot.pets:type_name -> BattlePetSnapshot
-	63, // 5: BattlePlayerSnapshot.combat:type_name -> CombatAttributes
-	53, // 6: BattlePlayerSnapshot.skill_ranks:type_name -> BattlePlayerSnapshot.SkillRanksEntry
-	64, // 7: BattlePlayerSnapshot.equipment_effects:type_name -> EquipmentEffects
-	16, // 8: BattlePlayerSnapshot.standby_pets:type_name -> BattlePetSnapshot
-	65, // 9: BattlePlayerSnapshot.available_season_seals:type_name -> SeasonSealEffect
-	45, // 10: BattlePlayerSnapshot.tower_context:type_name -> WuxingTowerBattleContext
-	54, // 11: BattlePlayerSnapshot.equipped_skill_vfx:type_name -> BattlePlayerSnapshot.EquippedSkillVfxEntry
-	66, // 12: BattlePlayerSnapshot.spectate_chat_pref:type_name -> eSpectateChatPreference
-	62, // 13: BattlePetSnapshot.base_attributes:type_name -> BaseAttributesComp
-	55, // 14: BattlePetSnapshot.skill_ranks:type_name -> BattlePetSnapshot.SkillRanksEntry
-	67, // 15: BattlePetSnapshot.pet_cultivation:type_name -> PetCultivationEffects
+	64, // 0: BattlePlayerSnapshot.base_attributes:type_name -> BaseAttributesComp
+	14, // 1: BattlePlayerSnapshot.buffs:type_name -> BattleBuffEntry
+	15, // 2: BattlePlayerSnapshot.items:type_name -> BattleItemEntry
+	13, // 3: BattlePlayerSnapshot.routing:type_name -> BattleRouting
+	17, // 4: BattlePlayerSnapshot.pets:type_name -> BattlePetSnapshot
+	65, // 5: BattlePlayerSnapshot.combat:type_name -> CombatAttributes
+	54, // 6: BattlePlayerSnapshot.skill_ranks:type_name -> BattlePlayerSnapshot.SkillRanksEntry
+	66, // 7: BattlePlayerSnapshot.equipment_effects:type_name -> EquipmentEffects
+	17, // 8: BattlePlayerSnapshot.standby_pets:type_name -> BattlePetSnapshot
+	67, // 9: BattlePlayerSnapshot.available_season_seals:type_name -> SeasonSealEffect
+	46, // 10: BattlePlayerSnapshot.tower_context:type_name -> WuxingTowerBattleContext
+	55, // 11: BattlePlayerSnapshot.equipped_skill_vfx:type_name -> BattlePlayerSnapshot.EquippedSkillVfxEntry
+	68, // 12: BattlePlayerSnapshot.spectate_chat_pref:type_name -> eSpectateChatPreference
+	64, // 13: BattlePetSnapshot.base_attributes:type_name -> BaseAttributesComp
+	56, // 14: BattlePetSnapshot.skill_ranks:type_name -> BattlePetSnapshot.SkillRanksEntry
+	69, // 15: BattlePetSnapshot.pet_cultivation:type_name -> PetCultivationEffects
 	0,  // 16: BattleActorState.actor_type:type_name -> eBattleActorType
-	62, // 17: BattleActorState.attributes:type_name -> BaseAttributesComp
-	13, // 18: BattleActorState.buffs:type_name -> BattleBuffEntry
-	56, // 19: BattleActorState.skill_cooldown_rounds:type_name -> BattleActorState.SkillCooldownRoundsEntry
-	63, // 20: BattleActorState.combat:type_name -> CombatAttributes
-	57, // 21: BattleActorState.skill_ranks:type_name -> BattleActorState.SkillRanksEntry
-	58, // 22: BattleActorState.ability_use_counts:type_name -> BattleActorState.AbilityUseCountsEntry
-	59, // 23: BattleActorState.round_effect_usage:type_name -> BattleActorState.RoundEffectUsageEntry
-	64, // 24: BattleActorState.equipment_effects:type_name -> EquipmentEffects
-	18, // 25: BattleActorState.artifact_states:type_name -> BattleArtifactState
-	67, // 26: BattleActorState.pet_cultivation:type_name -> PetCultivationEffects
-	68, // 27: BattleActorState.support_effects:type_name -> SupportEffectSummary
-	18, // 28: BattleActorState.season_seal_state:type_name -> BattleArtifactState
-	60, // 29: BattleActorState.equipped_skill_vfx:type_name -> BattleActorState.EquippedSkillVfxEntry
-	1,  // 30: BattleAction.action_type:type_name -> eBattleActionType
-	2,  // 31: BattleEventItem.event_type:type_name -> eBattleEventType
-	3,  // 32: BattleEventItem.hit_kind:type_name -> eBattleHitKind
-	22, // 33: BattlePrepState.self_available_seals:type_name -> BattlePrepSealOption
-	23, // 34: BattlePrepState.self_available_pets:type_name -> BattlePrepPetOption
-	24, // 35: BattlePrepState.team_states:type_name -> BattlePrepPlayerState
-	25, // 36: BattlePrepState.self_rivalries:type_name -> RankedRivalryEncounter
-	4,  // 37: BattlePrepState.skill_clone_rule:type_name -> SkillCloneRuleKind
-	5,  // 38: BattleTacticalPing.kind:type_name -> BattlePingKind
-	29, // 39: BattleRewardProfile.currencies:type_name -> BattleCurrencyGain
-	30, // 40: BattleRewardProfile.random_items:type_name -> BattleRandomItemReward
-	31, // 41: BattleRewardConfig.profiles:type_name -> BattleRewardProfile
-	7,  // 42: BattleSettlementData.outcome:type_name -> eBattleOutcome
-	14, // 43: BattleSettlementData.items_consumed:type_name -> BattleItemEntry
-	14, // 44: BattleSettlementData.items_gained:type_name -> BattleItemEntry
-	34, // 45: BattleSettlementData.pets:type_name -> BattlePetSettlementData
-	28, // 46: BattleSettlementData.defeated_monsters:type_name -> BattleMonsterDefeat
-	29, // 47: BattleSettlementData.currency_gains:type_name -> BattleCurrencyGain
-	43, // 48: BattleSettlementData.trial_facts:type_name -> BattleTrialJournalFacts
-	36, // 49: BattleSettlementData.festival_beast:type_name -> FestivalBeastBattleContext
-	46, // 50: BattleSettlementData.tower_settlement:type_name -> WuxingTowerSettlementEcho
-	6,  // 51: BattleSettlementData.highlight_kind:type_name -> BattleHighlightKind
-	49, // 52: BattleSettlementData.jianghu_duel:type_name -> JianghuDuelBattleContext
-	52, // 53: BattleSettlementData.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
-	8,  // 54: BattleActivityContext.kind:type_name -> eBattleActivityKind
-	36, // 55: BattleActivityContext.festival_beast:type_name -> FestivalBeastBattleContext
-	35, // 56: BattleActivityContext.guild_war:type_name -> GuildWarBattleContext
-	38, // 57: RankedMemberLoadout.presets:type_name -> RankedPresetSelection
-	39, // 58: RankedMatchContext.members:type_name -> RankedMemberLoadout
-	61, // 59: RankedMatchContext.member_win_streaks:type_name -> RankedMatchContext.MemberWinStreaksEntry
-	25, // 60: RankedMatchContext.rivalry_encounters:type_name -> RankedRivalryEncounter
-	4,  // 61: RankedMatchContext.skill_clone_rule:type_name -> SkillCloneRuleKind
-	11, // 62: TournamentBattleContext.leyline_element:type_name -> TournamentLeylineElement
-	11, // 63: WuxingTowerBattleContext.leyline_element:type_name -> TournamentLeylineElement
-	4,  // 64: CustomDuelRules.skill_clone_rule:type_name -> SkillCloneRuleKind
-	50, // 65: TacticalPuzzleSpec.enemies:type_name -> TacticalPuzzleEnemySpec
-	11, // 66: TacticalPuzzleSpec.leyline_element:type_name -> TournamentLeylineElement
-	51, // 67: TacticalPuzzleBattleContext.spec:type_name -> TacticalPuzzleSpec
-	68, // [68:68] is the sub-list for method output_type
-	68, // [68:68] is the sub-list for method input_type
-	68, // [68:68] is the sub-list for extension type_name
-	68, // [68:68] is the sub-list for extension extendee
-	0,  // [0:68] is the sub-list for field type_name
+	64, // 17: BattleActorState.attributes:type_name -> BaseAttributesComp
+	14, // 18: BattleActorState.buffs:type_name -> BattleBuffEntry
+	57, // 19: BattleActorState.skill_cooldown_rounds:type_name -> BattleActorState.SkillCooldownRoundsEntry
+	65, // 20: BattleActorState.combat:type_name -> CombatAttributes
+	58, // 21: BattleActorState.skill_ranks:type_name -> BattleActorState.SkillRanksEntry
+	59, // 22: BattleActorState.ability_use_counts:type_name -> BattleActorState.AbilityUseCountsEntry
+	60, // 23: BattleActorState.round_effect_usage:type_name -> BattleActorState.RoundEffectUsageEntry
+	66, // 24: BattleActorState.equipment_effects:type_name -> EquipmentEffects
+	19, // 25: BattleActorState.artifact_states:type_name -> BattleArtifactState
+	69, // 26: BattleActorState.pet_cultivation:type_name -> PetCultivationEffects
+	70, // 27: BattleActorState.support_effects:type_name -> SupportEffectSummary
+	19, // 28: BattleActorState.season_seal_state:type_name -> BattleArtifactState
+	61, // 29: BattleActorState.equipped_skill_vfx:type_name -> BattleActorState.EquippedSkillVfxEntry
+	62, // 30: BattleActorState.skill_block_reasons:type_name -> BattleActorState.SkillBlockReasonsEntry
+	2,  // 31: BattleAction.action_type:type_name -> eBattleActionType
+	3,  // 32: BattleEventItem.event_type:type_name -> eBattleEventType
+	4,  // 33: BattleEventItem.hit_kind:type_name -> eBattleHitKind
+	23, // 34: BattlePrepState.self_available_seals:type_name -> BattlePrepSealOption
+	24, // 35: BattlePrepState.self_available_pets:type_name -> BattlePrepPetOption
+	25, // 36: BattlePrepState.team_states:type_name -> BattlePrepPlayerState
+	26, // 37: BattlePrepState.self_rivalries:type_name -> RankedRivalryEncounter
+	5,  // 38: BattlePrepState.skill_clone_rule:type_name -> SkillCloneRuleKind
+	6,  // 39: BattleTacticalPing.kind:type_name -> BattlePingKind
+	30, // 40: BattleRewardProfile.currencies:type_name -> BattleCurrencyGain
+	31, // 41: BattleRewardProfile.random_items:type_name -> BattleRandomItemReward
+	32, // 42: BattleRewardConfig.profiles:type_name -> BattleRewardProfile
+	8,  // 43: BattleSettlementData.outcome:type_name -> eBattleOutcome
+	15, // 44: BattleSettlementData.items_consumed:type_name -> BattleItemEntry
+	15, // 45: BattleSettlementData.items_gained:type_name -> BattleItemEntry
+	35, // 46: BattleSettlementData.pets:type_name -> BattlePetSettlementData
+	29, // 47: BattleSettlementData.defeated_monsters:type_name -> BattleMonsterDefeat
+	30, // 48: BattleSettlementData.currency_gains:type_name -> BattleCurrencyGain
+	44, // 49: BattleSettlementData.trial_facts:type_name -> BattleTrialJournalFacts
+	37, // 50: BattleSettlementData.festival_beast:type_name -> FestivalBeastBattleContext
+	47, // 51: BattleSettlementData.tower_settlement:type_name -> WuxingTowerSettlementEcho
+	7,  // 52: BattleSettlementData.highlight_kind:type_name -> BattleHighlightKind
+	50, // 53: BattleSettlementData.jianghu_duel:type_name -> JianghuDuelBattleContext
+	53, // 54: BattleSettlementData.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
+	9,  // 55: BattleActivityContext.kind:type_name -> eBattleActivityKind
+	37, // 56: BattleActivityContext.festival_beast:type_name -> FestivalBeastBattleContext
+	36, // 57: BattleActivityContext.guild_war:type_name -> GuildWarBattleContext
+	39, // 58: RankedMemberLoadout.presets:type_name -> RankedPresetSelection
+	40, // 59: RankedMatchContext.members:type_name -> RankedMemberLoadout
+	63, // 60: RankedMatchContext.member_win_streaks:type_name -> RankedMatchContext.MemberWinStreaksEntry
+	26, // 61: RankedMatchContext.rivalry_encounters:type_name -> RankedRivalryEncounter
+	5,  // 62: RankedMatchContext.skill_clone_rule:type_name -> SkillCloneRuleKind
+	12, // 63: TournamentBattleContext.leyline_element:type_name -> TournamentLeylineElement
+	12, // 64: WuxingTowerBattleContext.leyline_element:type_name -> TournamentLeylineElement
+	5,  // 65: CustomDuelRules.skill_clone_rule:type_name -> SkillCloneRuleKind
+	51, // 66: TacticalPuzzleSpec.enemies:type_name -> TacticalPuzzleEnemySpec
+	12, // 67: TacticalPuzzleSpec.leyline_element:type_name -> TournamentLeylineElement
+	52, // 68: TacticalPuzzleBattleContext.spec:type_name -> TacticalPuzzleSpec
+	1,  // 69: BattleActorState.SkillBlockReasonsEntry.value:type_name -> eBattleSkillBlockReason
+	70, // [70:70] is the sub-list for method output_type
+	70, // [70:70] is the sub-list for method input_type
+	70, // [70:70] is the sub-list for extension type_name
+	70, // [70:70] is the sub-list for extension extendee
+	0,  // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_proto_battle_battle_data_proto_init() }
@@ -7261,8 +7388,8 @@ func file_proto_battle_battle_data_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_battle_battle_data_proto_rawDesc), len(file_proto_battle_battle_data_proto_rawDesc)),
-			NumEnums:      12,
-			NumMessages:   50,
+			NumEnums:      13,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

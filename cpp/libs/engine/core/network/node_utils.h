@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -59,4 +60,31 @@ namespace scene_manager_selector
 	// 同一级内按打散后的 playerId 对该级实例数取模,序号沿用 candidates 的顺序;同一输入总得到同一实体。
 	// 只有空表返回 entt::null,非空表一定返回其中一个实体。
 	entt::entity Pick(const std::vector<Candidate> &candidates, Guid playerId);
+}
+
+// 给直连 Go 服务的 gRPC 调用挑节点(match / mail / data_service / player_inbox / content_guard / team 等;SceneManager
+// 走上面的 SelectSceneManagerEntity):返回 registry 里现在发得出去的最好一级节点,调用方在这一级里按自己的规则挑一个
+// (随机、取首个、按玩家取模)。
+//
+// - 有 READY 只回 READY;没有 READY 再回 IDLE / CONNECTING —— 调用排在通道上,连上即发。gRPC 官方选点器
+//   (pick_first / round_robin)在没有 READY 子通道时也是排队而不是失败。
+// - 不回 TRANSIENT_FAILURE / SHUTDOWN:发出去也是立即以 UNAVAILABLE 失败。全都发不出去时回空,调用方按「没发出去」
+//   处理(退避重试或拒绝),不像 SelectSceneManagerEntity 那样兜底挑一个坏实例。
+// - 为什么不只认 READY:Go 服务端按连接寿命换连接(go/shared/grpckeepalive:MaxConnectionAge 15min,grpc-go 再加 ±10%
+//   抖动,到点发 GOAWAY max_age),通道随即回 IDLE、没有排队调用就不重连(docs/design/grpc-muduo-transport.md §4.5、
+//   §19)。只认 READY 的选点那一刻一个都挑不到,换连接后的第一次调用就没发出去。
+// - 只看同时挂着 NodeInfo 与通道的实体,结果沿用 registry 视图的遍历顺序;要稳定顺序(例如按玩家取模)的调用方自己排序。
+// - 副作用:对每个挂了通道的候选调一次 GetState(tryToConnect=true),把 IDLE 的通道踢去重连。
+// - 只在节点主循环线程调用(muduo_grpc::Channel::GetState 断言在通道所属 loop 线程)。
+// - 例外:玩家存盘(player_store_client.cpp)要分清「没发出去」与「结果未知」,仍只认 READY
+//   (docs/design/player-save-direct-commit.md §5.2)。新写只认 READY 的选点会被
+//   tools/scripts/tests/test_cpp_grpc_ready_only_pick.py 拦下。
+std::vector<entt::entity> SendableGrpcNodes(entt::registry &registry);
+
+namespace grpc_node_selector
+{
+	// SendableGrpcNodes 的分级规则本体。纯函数:不碰注册表、不调 gRPC,单测直接喂状态
+	// (cpp/tests/routing_identity_test/scene_manager_selector_test.cpp)。
+	// 返回被选中那一级在 states 里的下标,保持原顺序:有 READY 回全部 READY,否则回全部 IDLE / CONNECTING,否则回空。
+	std::vector<std::size_t> BestSendableTier(const std::vector<muduo_grpc::ConnectivityState> &states);
 }

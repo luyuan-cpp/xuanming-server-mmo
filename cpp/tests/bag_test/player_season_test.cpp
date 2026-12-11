@@ -665,7 +665,6 @@ TEST_F(PlayerSeasonSystemTest, WeeklyAffixSettlementDeltaS2TemplateAndPermanentZ
     EXPECT_GT(initResp.state().weekly_affix().recommended_seal_ids_size(), 0);
     ASSERT_EQ(initResp.state().honors_size(), 10);
     EXPECT_EQ(initResp.state().honors(0).season_id(), 1u);
-    EXPECT_EQ(initResp.state().honors(0).honor_title_name(), "破阵宗师");
     EXPECT_FALSE(initResp.state().honors(0).unlocked());
     EXPECT_EQ(initResp.state().retro_honor_target_season_id(), 2u);
     EXPECT_FALSE(initResp.state().retro_honor_target_explicit());
@@ -730,7 +729,6 @@ TEST_F(PlayerSeasonSystemTest, WeeklyAffixSettlementDeltaS2TemplateAndPermanentZ
     ASSERT_EQ(PlayerSeasonSystem::GetState(player, nowMs, s2Resp), kSuccess);
     EXPECT_TRUE(s2Resp.state().available());
     EXPECT_EQ(s2Resp.state().season_id(), 2u);
-    EXPECT_EQ(s2Resp.state().season_name(), "玄脉之季");
     EXPECT_EQ(s2Resp.state().equipped_seal_id(), 201u);
     EXPECT_EQ(s2Resp.state().progress_points(), 0u);
     EXPECT_EQ(s2Resp.state().current_max_health_bps(), 0u);

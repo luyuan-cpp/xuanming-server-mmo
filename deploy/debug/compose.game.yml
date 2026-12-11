@@ -141,6 +141,8 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_LOG_RETENTION_MS: "3600000"
       KAFKA_NUM_PARTITIONS: "1"
+      # 不许自动建 topic,与 deploy/docker-compose.yml 同一条(docs/design/control-plane-topic-partitioning-20260908.md §10)。
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
@@ -524,6 +526,8 @@ services:
     environment:
       <<: *go-env
       POD_IP: ${MATCH_IP:?请先准备配置}
+      # 与 gate / scene 的运行模式一起放行 GM 客户端指令（GmAdvanceTournamentStage），只限本机调试环境。
+      MATCH_RUN_MODE: dev
       MMORPG_INTERNAL_AUTH_PUBLIC_KEYS: ${INTERNAL_AUTH_PUBLIC_KEYS:?请先准备配置}
       # 探测与终局证明由 battle 签、match 验，两端同值。MATCH_MYSQL_PASSWORD 由入口脚本从本 boot 的私有卷读。
       MATCH_PROBE_SECRET: ${MATCH_PROBE_SECRET:?请先准备配置}

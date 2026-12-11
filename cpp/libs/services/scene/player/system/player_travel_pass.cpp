@@ -53,8 +53,6 @@ namespace
 	{
 		uint32_t id{0};
 		uint32_t enabled{0};
-		std::string name;
-		std::string description;
 		std::string iconKey;
 		std::string bannerAssetKey;
 		uint64_t startsAtMs{0};
@@ -78,18 +76,14 @@ namespace
 		uint32_t requiredPoints{0};
 		uint32_t freeItemId{0};
 		uint32_t freeItemCount{0};
-		std::string freeItemName;
 		std::string freeItemIconKey;
 		uint64_t freeGold{0};
 		std::string freeCosmeticKey;
-		std::string freeCosmeticName;
 		uint32_t premiumItemId{0};
 		uint32_t premiumItemCount{0};
-		std::string premiumItemName;
 		std::string premiumItemIconKey;
 		uint64_t premiumGold{0};
 		std::string premiumCosmeticKey;
-		std::string premiumCosmeticName;
 	};
 
 	struct ClaimTrackTarget
@@ -139,8 +133,6 @@ namespace
 		out = ResolvedSeason{};
 		out.id = row.id();
 		out.enabled = row.enabled();
-		out.name = row.name();
-		out.description = row.description();
 		out.iconKey = row.icon_key();
 		out.bannerAssetKey = row.banner_asset_key();
 		out.startsAtMs = row.starts_at_ms();
@@ -166,7 +158,14 @@ namespace
 		}
 		if (row.tier_index() == 0 || row.tier_index() > travel_pass_rules::kMaxTiersPerSeason)
 		{
-			reason = "tier_index not in 1..64";
+			reason = "tier_index not in 1..32";
+			return false;
+		}
+		// 存档按档位序号记领取位，已发布档位的期次和序号都不能变。档位 id 固定为「期次 id × 100 + 序号」，两表的 id
+		// 又永不删除（schema 的 cfg_ids_permanent）：想改序号只能换 id，旧 id 一消失导表即失败。
+		if (row.id() != uint64_t{row.pass_id()} * 100u + row.tier_index())
+		{
+			reason = "tier id must equal pass_id * 100 + tier_index";
 			return false;
 		}
 		if (row.required_points() == 0 || row.required_points() > seasonMaxPoints)
@@ -191,7 +190,6 @@ namespace
 			}
 			out.freeItemId = row.free_item_id();
 			out.freeItemCount = row.free_item_count();
-			out.freeItemName = item->name();
 			out.freeItemIconKey = item->icon_key();
 		}
 		out.freeGold = row.free_gold();
@@ -203,7 +201,6 @@ namespace
 				return false;
 			}
 			out.freeCosmeticKey = row.free_cosmetic_key();
-			out.freeCosmeticName = row.free_cosmetic_name();
 		}
 
 		if (row.premium_item_id() != 0)
@@ -216,7 +213,6 @@ namespace
 			}
 			out.premiumItemId = row.premium_item_id();
 			out.premiumItemCount = row.premium_item_count();
-			out.premiumItemName = item->name();
 			out.premiumItemIconKey = item->icon_key();
 		}
 		out.premiumGold = row.premium_gold();
@@ -228,7 +224,6 @@ namespace
 				return false;
 			}
 			out.premiumCosmeticKey = row.premium_cosmetic_key();
-			out.premiumCosmeticName = row.premium_cosmetic_name();
 		}
 
 		const bool hasFree = out.freeItemId != 0 || out.freeGold != 0 || !out.freeCosmeticKey.empty();
@@ -516,8 +511,6 @@ namespace
 		out.set_pass_revision(comp.pass_revision());
 		out.set_pass_id(season.id);
 		out.set_config_revision(season.configRevision);
-		out.set_name(season.name);
-		out.set_description(season.description);
 		out.set_icon_key(season.iconKey);
 		out.set_banner_asset_key(season.bannerAssetKey);
 		out.set_starts_at_ms(season.startsAtMs);
@@ -563,11 +556,9 @@ namespace
 			const bool freeCanClaim = hasFree && reached && !freeClaimed;
 			view->set_free_item_id(tier.freeItemId);
 			view->set_free_item_count(tier.freeItemCount);
-			view->set_free_item_name(tier.freeItemName);
 			view->set_free_item_icon_key(tier.freeItemIconKey);
 			view->set_free_gold(tier.freeGold);
 			view->set_free_cosmetic_key(tier.freeCosmeticKey);
-			view->set_free_cosmetic_name(tier.freeCosmeticName);
 			view->set_free_claimed(freeClaimed);
 			view->set_free_can_claim(freeCanClaim);
 			if (freeCanClaim)
@@ -581,11 +572,9 @@ namespace
 			const bool premiumCanClaim = hasPremium && reached && premiumUnlocked && !premiumClaimed;
 			view->set_premium_item_id(tier.premiumItemId);
 			view->set_premium_item_count(tier.premiumItemCount);
-			view->set_premium_item_name(tier.premiumItemName);
 			view->set_premium_item_icon_key(tier.premiumItemIconKey);
 			view->set_premium_gold(tier.premiumGold);
 			view->set_premium_cosmetic_key(tier.premiumCosmeticKey);
-			view->set_premium_cosmetic_name(tier.premiumCosmeticName);
 			view->set_premium_claimed(premiumClaimed);
 			view->set_premium_can_claim(premiumCanClaim);
 			if (premiumCanClaim)
@@ -630,7 +619,6 @@ namespace
 			const bool prem = prog != nullptr && prog->premium_unlocked();
 			auto *cat = out.add_bookshelf();
 			cat->set_pass_id(item.season.id);
-			cat->set_name(item.season.name);
 			cat->set_icon_key(item.season.iconKey);
 			cat->set_banner_asset_key(item.season.bannerAssetKey);
 			cat->set_sort_order(item.season.sortOrder);
@@ -716,6 +704,16 @@ bool PlayerTravelPassSystem::ValidateTables()
 					  << " pass_id=" << tierRow.pass_id();
 			allValid = false;
 		}
+	}
+	// 玩家每参加一期留一条进度,不回收;满 kMaxSeasons 条之后新的一期一律拒收(travel_pass_rules::FindOrAddSeason):
+	// 战斗积点不加也不报错,解锁典藏在扣款之前被拒。期次表一超过这个行数就会有玩家撞上,所以在启动时拦住。
+	// 停用的期次也算:玩家身上可能已有它的进度。
+	const int seasonRows = TravelPassSeasonTableManager::Instance().FindAll().data_size();
+	if (seasonRows > static_cast<int>(travel_pass_rules::kMaxSeasons))
+	{
+		LOG_ERROR << "[TravelPass] TravelPassSeason has " << seasonRows << " rows, more than the per-player cap "
+				  << travel_pass_rules::kMaxSeasons << "; raise kMaxSeasons in travel_pass_rules.h before adding seasons";
+		allValid = false;
 	}
 	return allValid;
 }
@@ -810,7 +808,6 @@ uint32_t PlayerTravelPassSystem::PrepareBattleCredit(const PlayerTravelPassComp 
 		}
 		const uint32_t added = std::min(gain, item.season.maxPoints - before);
 		prog->set_progress_points(before + added);
-		prog->set_last_updated_at_ms(nowMs);
 		candidate.set_active_pass_id(item.season.id);
 		pointsIncreased = true;
 		break;
@@ -960,7 +957,6 @@ uint32_t PlayerTravelPassSystem::UnlockPremium(entt::entity player,
 	}
 	targetSeason->set_premium_unlocked(true);
 	targetSeason->set_premium_unlocked_at_ms(nowMs);
-	targetSeason->set_last_updated_at_ms(nowMs);
 	candidateComp.set_pass_revision(candidateComp.pass_revision() + 1u);
 	if (!travel_pass_rules::ValidateComp(candidateComp).empty())
 	{
@@ -1215,7 +1211,6 @@ uint32_t PlayerTravelPassSystem::ClaimReward(entt::entity player,
 			return kTravelPassUnavailable;
 		}
 	}
-	targetSeason->set_last_updated_at_ms(nowMs);
 	candidateComp.set_pass_revision(candidateComp.pass_revision() + 1u);
 	if (!travel_pass_rules::ValidateComp(candidateComp).empty())
 	{
@@ -1436,15 +1431,11 @@ uint32_t PlayerTravelPassSystem::SelectActivePass(entt::entity player,
 	return kSuccess;
 }
 
-bool PlayerTravelPassSystem::GrantBonusCosmetic(entt::entity player, std::string_view cosmeticKey)
+bool PlayerTravelPassSystem::GrantBonusCosmetic(entt::entity player, uint32_t planId, std::string_view cosmeticKey)
 {
 	if (cosmeticKey.empty())
 	{
 		return true;
-	}
-	if (!travel_pass_rules::IsValidCosmeticKey(cosmeticKey))
-	{
-		return false;
 	}
 	if (!tlsEcs.actorRegistry.valid(player))
 	{
@@ -1455,16 +1446,35 @@ bool PlayerTravelPassSystem::GrantBonusCosmetic(entt::entity player, std::string
 	{
 		return true; // 仅极简旧单测夹具无此组件；生产玩家加载必然携带 PlayerTravelPassComp
 	}
-	bool added = false;
-	if (!travel_pass_rules::AddBonusCosmeticKey(*comp, cosmeticKey, &added))
+	bool changed = false;
+	if (!travel_pass_rules::AddBonusCosmeticKey(*comp, planId, cosmeticKey, &changed))
 	{
 		return false;
 	}
-	if (added && comp->pass_revision() < std::numeric_limits<uint64_t>::max())
+	if (changed && comp->pass_revision() < std::numeric_limits<uint64_t>::max())
 	{
 		comp->set_pass_revision(comp->pass_revision() + 1u);
 	}
 	return true;
+}
+
+bool PlayerTravelPassSystem::CanGrantBonusCosmetic(entt::entity player, uint32_t planId, std::string_view cosmeticKey)
+{
+	if (cosmeticKey.empty())
+	{
+		return true;
+	}
+	if (!tlsEcs.actorRegistry.valid(player))
+	{
+		return false;
+	}
+	const auto *comp = tlsEcs.actorRegistry.try_get<PlayerTravelPassComp>(player);
+	if (comp == nullptr)
+	{
+		return true;
+	}
+	PlayerTravelPassComp candidate = *comp;
+	return travel_pass_rules::AddBonusCosmeticKey(candidate, planId, cosmeticKey);
 }
 
 bool PlayerTravelPassSystem::HasPremiumUnlocked(entt::entity player, uint32_t passId)
@@ -1519,7 +1529,6 @@ uint32_t PlayerTravelPassSystem::GrantPremiumFromGift(entt::entity player, uint3
 	}
 	prog->set_premium_unlocked(true);
 	prog->set_premium_unlocked_at_ms(nowMs);
-	prog->set_last_updated_at_ms(nowMs);
 	if (comp->pass_revision() < std::numeric_limits<uint64_t>::max())
 	{
 		comp->set_pass_revision(comp->pass_revision() + 1u);
@@ -1528,7 +1537,7 @@ uint32_t PlayerTravelPassSystem::GrantPremiumFromGift(entt::entity player, uint3
 	return kSuccess;
 }
 
-bool PlayerTravelPassSystem::RevokePremiumFromChargeback(entt::entity player, uint32_t passId, uint64_t nowMs)
+bool PlayerTravelPassSystem::RevokePremiumFromChargeback(entt::entity player, uint32_t passId)
 {
 	if (!tlsEcs.actorRegistry.valid(player) || passId == 0)
 	{
@@ -1546,7 +1555,6 @@ bool PlayerTravelPassSystem::RevokePremiumFromChargeback(entt::entity player, ui
 	}
 	prog->set_premium_unlocked(false);
 	prog->set_premium_unlocked_at_ms(0u);
-	prog->set_last_updated_at_ms(nowMs);
 	if (comp->pass_revision() < std::numeric_limits<uint64_t>::max())
 	{
 		comp->set_pass_revision(comp->pass_revision() + 1u);
@@ -1571,7 +1579,7 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 		{
 			auto *entry = out.add_activities();
 			entry->set_activity_id(travel_pass_rules::kActivityIdTravelPass);
-			entry->set_name(snap.name());
+			entry->set_name(localization::EncodeTable("TravelPassSeason", snap.pass_id(), "name"));
 			uint32_t claimableTotal = 0u;
 			for (const auto &book : snap.bookshelf())
 			{
@@ -1626,7 +1634,6 @@ void PlayerTravelPassSystem::AppendActivityCatalogEntries(entt::entity player, u
 				auto *r = entry->add_rewards();
 				r->set_item_config_id(itemId);
 				r->set_count(itemId == 3402u ? 2u : 1u);
-				r->set_name(itemRow->name());
 				r->set_icon_key(itemRow->icon_key());
 				r->set_binding_description(localization::Encode(localization::kServerItemBindingSelfOnly));
 			}

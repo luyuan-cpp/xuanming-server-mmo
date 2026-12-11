@@ -26,24 +26,10 @@ const (
 // One inventory slot in a player's bag tree. Mirrors the runtime
 // `Bag::items_` map plus its `pos_` index.
 //
-// 冻结(§3.2 R1):本层由 bag_marshal 从 ItemComp 与布局重建,不携带未知字段。下方 TODO 表里规划的
+// 冻结(§3.2 R1):本层由 bag_marshal 从 ItemComp 与布局重建,不携带未知字段(未知字段在 instance 里)。
 // 绑定 / 交易次数 / 限时等物品属性一律加在 ItemComp 上(经 instance=15 整份携带),不要再加在本消息上。
 type ItemEntry struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 全服唯一的物品实例 guid,与 ItemComp.item_id 同源:scene 从发号器 item 号段领号
-	// (tlsGuidSegmentRegistry.Get(GuidKind::kItem),经 MixGuid 打散),只当身份用,不能用 ParseSnowflakeGuid 解析。
-	// Stable across stack splits/merges — splitting an item creates a new uuid for the
-	// split-off pile, the original uuid stays with the remainder.
-	// Required for transaction_log correlation and exploit clawback
-	// (single_player_rollback.md §"Anti-Duplication").
-	ItemUuid uint64 `protobuf:"varint,1,opt,name=item_uuid,json=itemUuid,proto3" json:"item_uuid,omitempty"`
-	// Static template ID — config_id from ItemTable. Together with
-	// stack_size this is enough to render the item; static stats live
-	// in config and are not persisted per-instance.
-	ConfigId uint32 `protobuf:"varint,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
-	// Number of items in this stack (stackable items collapse into one
-	// entry). For non-stackable items (equipment) this is always 1.
-	StackSize uint32 `protobuf:"varint,3,opt,name=stack_size,json=stackSize,proto3" json:"stack_size,omitempty"`
 	// Slot index within bag_type. Equipment slots have well-known
 	// semantics (head/chest/...) defined by BagType + a slot
 	// sub-enum that lives in cpp/libs/modules/bag/. Inventory bags
@@ -60,29 +46,9 @@ type ItemEntry struct {
 	// Stored as uint32 not the C++ enum so wire format is stable
 	// across enum extensions.
 	BagType uint32 `protobuf:"varint,5,opt,name=bag_type,json=bagType,proto3" json:"bag_type,omitempty"`
-	// 入包序号(同一背包内单调递增,越小越早进包)。镜像 ItemComp.acquire_seq。
-	//
-	// 包内实例序按它排(遍历与存盘顺序、并堆与扣除先动哪一堆、整理的平局;2026-11-12 前临时格的
-	// 先进先出淘汰也按它,淘汰已删除)。不持久化的话,跨服一跳顺序就丢了,
-	// 而 item_uuid 顶替不了它 —— 它是发号器 item 号段的号(经 MixGuid 打散),不单调,本来就
-	// 不反映先后;跨服迁移带回的实例、邮件附件沿用的预设 guid,号更是别处早就铸好的。
-	//
-	// 字段号从 13 起:6–12 已被上面那张 TODO 表预定,占用它们会让日后加那些
-	// 字段时撞号。0 = 旧存档没盖过章,还原后按 item_uuid 排序(与本字段落地前
-	// 的行为一致),并由 ItemStore 从现有实例重建水位。
-	AcquireSeq uint64 `protobuf:"varint,13,opt,name=acquire_seq,json=acquireSeq,proto3" json:"acquire_seq,omitempty"`
-	// 装备实例数据(随机属性行)。镜像 ItemComp.equip,设计文档
-	// docs/design/equipment-attributes.md §3.1。
-	//
-	// presence 有语义:有这一段 = 该实例已掷过属性(哪怕 0 条)。存盘 / 读盘
-	// 只在 has_equip() 时拷贝,否则还原后会被当成「没初始化过」再掷一次。
-	// 字段号取 14:6–12 仍留给上面那张 TODO 表。
-	// 投影:有 instance 时读路径不看它,存盘时由 ItemComp.equip 重算,所以标 OptionPersistUncarried;
-	// EquipInstanceData 经 ItemComp.equip 被整份携带。
-	Equip *component.EquipInstanceData `protobuf:"bytes,14,opt,name=equip,proto3" json:"equip,omitempty"`
-	// 完整实例权威。存盘/读盘整份复制，保留成长数据、presence 与未来 unknown fields。
-	// 上方实例标量只作为旧读者兼容投影；有 instance 时不得再用投影重建实例。
-	// 旧档没有本字段时走旧转换，下次正常保存补齐；禁止混跑会丢本字段的旧写者。
+	// 完整实例,唯一权威:身份 item_id、模板 config_id、数量 size、入包序号 acquire_seq、装备实例数据 equip
+	// (presence 有语义:有 equip = 已掷过属性)以及新版本加的未知字段,都随它整份往返,不再另抄投影。
+	// 必有:bag_marshal 写出的每一条都带它;读到没有它的条目只可能是写入方 bug,按损坏记 ERROR 并丢弃该条。
 	Instance      *component.ItemComp `protobuf:"bytes,15,opt,name=instance,proto3" json:"instance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -118,27 +84,6 @@ func (*ItemEntry) Descriptor() ([]byte, []int) {
 	return file_proto_common_database_bag_quest_mail_data_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *ItemEntry) GetItemUuid() uint64 {
-	if x != nil {
-		return x.ItemUuid
-	}
-	return 0
-}
-
-func (x *ItemEntry) GetConfigId() uint32 {
-	if x != nil {
-		return x.ConfigId
-	}
-	return 0
-}
-
-func (x *ItemEntry) GetStackSize() uint32 {
-	if x != nil {
-		return x.StackSize
-	}
-	return 0
-}
-
 func (x *ItemEntry) GetPos() uint32 {
 	if x != nil {
 		return x.Pos
@@ -151,20 +96,6 @@ func (x *ItemEntry) GetBagType() uint32 {
 		return x.BagType
 	}
 	return 0
-}
-
-func (x *ItemEntry) GetAcquireSeq() uint64 {
-	if x != nil {
-		return x.AcquireSeq
-	}
-	return 0
-}
-
-func (x *ItemEntry) GetEquip() *component.EquipInstanceData {
-	if x != nil {
-		return x.Equip
-	}
-	return nil
 }
 
 func (x *ItemEntry) GetInstance() *component.ItemComp {
@@ -626,18 +557,12 @@ var File_proto_common_database_bag_quest_mail_data_proto protoreflect.FileDescri
 
 const file_proto_common_database_bag_quest_mail_data_proto_rawDesc = "" +
 	"\n" +
-	"/proto/common/database/bag_quest_mail_data.proto\x1a\x1bproto/db/proto_option.proto\x1a+proto/common/component/item_base_comp.proto\x1a)proto/common/component/mission_comp.proto\"\x91\x02\n" +
-	"\tItemEntry\x12\x1b\n" +
-	"\titem_uuid\x18\x01 \x01(\x04R\bitemUuid\x12\x1b\n" +
-	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x1d\n" +
-	"\n" +
-	"stack_size\x18\x03 \x01(\rR\tstackSize\x12\x10\n" +
+	"/proto/common/database/bag_quest_mail_data.proto\x1a\x1bproto/db/proto_option.proto\x1a+proto/common/component/item_base_comp.proto\x1a)proto/common/component/mission_comp.proto\"\xa8\x01\n" +
+	"\tItemEntry\x12\x10\n" +
 	"\x03pos\x18\x04 \x01(\rR\x03pos\x12\x19\n" +
-	"\bbag_type\x18\x05 \x01(\rR\abagType\x12\x1f\n" +
-	"\vacquire_seq\x18\r \x01(\x04R\n" +
-	"acquireSeq\x12/\n" +
-	"\x05equip\x18\x0e \x01(\v2\x12.EquipInstanceDataB\x05\xc0\xfe\xa4\x02\x01R\x05equip\x12%\n" +
-	"\binstance\x18\x0f \x01(\v2\t.ItemCompR\binstance:\x05\xc0\x94\xf4\x01\x01\"\xa2\x02\n" +
+	"\bbag_type\x18\x05 \x01(\rR\abagType\x12%\n" +
+	"\binstance\x18\x0f \x01(\v2\t.ItemCompR\binstance:\x05\xc0\x94\xf4\x01\x01J\x04\b\x01\x10\x04J\x04\b\x06\x10\x0fR\titem_uuidR\tconfig_idR\n" +
+	"stack_sizeR\vacquire_seqR\x05equip\"\xa2\x02\n" +
 	"\n" +
 	"BagAllData\x12 \n" +
 	"\x05items\x18\x01 \x03(\v2\n" +
@@ -690,32 +615,30 @@ func file_proto_common_database_bag_quest_mail_data_proto_rawDescGZIP() []byte {
 
 var file_proto_common_database_bag_quest_mail_data_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_proto_common_database_bag_quest_mail_data_proto_goTypes = []any{
-	(*ItemEntry)(nil),                   // 0: ItemEntry
-	(*BagAllData)(nil),                  // 1: BagAllData
-	(*QuestScopeData)(nil),              // 2: QuestScopeData
-	(*QuestAllData)(nil),                // 3: QuestAllData
-	(*MailEntry)(nil),                   // 4: MailEntry
-	(*MailAllData)(nil),                 // 5: MailAllData
-	(*BagAllData_DynamicBagData)(nil),   // 6: BagAllData.DynamicBagData
-	(*component.EquipInstanceData)(nil), // 7: EquipInstanceData
-	(*component.ItemComp)(nil),          // 8: ItemComp
-	(*component.MissionListComp)(nil),   // 9: MissionListComp
+	(*ItemEntry)(nil),                 // 0: ItemEntry
+	(*BagAllData)(nil),                // 1: BagAllData
+	(*QuestScopeData)(nil),            // 2: QuestScopeData
+	(*QuestAllData)(nil),              // 3: QuestAllData
+	(*MailEntry)(nil),                 // 4: MailEntry
+	(*MailAllData)(nil),               // 5: MailAllData
+	(*BagAllData_DynamicBagData)(nil), // 6: BagAllData.DynamicBagData
+	(*component.ItemComp)(nil),        // 7: ItemComp
+	(*component.MissionListComp)(nil), // 8: MissionListComp
 }
 var file_proto_common_database_bag_quest_mail_data_proto_depIdxs = []int32{
-	7, // 0: ItemEntry.equip:type_name -> EquipInstanceData
-	8, // 1: ItemEntry.instance:type_name -> ItemComp
-	0, // 2: BagAllData.items:type_name -> ItemEntry
-	6, // 3: BagAllData.dynamic_bags:type_name -> BagAllData.DynamicBagData
-	9, // 4: QuestScopeData.mission_list:type_name -> MissionListComp
-	2, // 5: QuestAllData.scopes:type_name -> QuestScopeData
-	0, // 6: MailEntry.attached_items:type_name -> ItemEntry
-	4, // 7: MailAllData.mails:type_name -> MailEntry
-	0, // 8: BagAllData.DynamicBagData.items:type_name -> ItemEntry
-	9, // [9:9] is the sub-list for method output_type
-	9, // [9:9] is the sub-list for method input_type
-	9, // [9:9] is the sub-list for extension type_name
-	9, // [9:9] is the sub-list for extension extendee
-	0, // [0:9] is the sub-list for field type_name
+	7, // 0: ItemEntry.instance:type_name -> ItemComp
+	0, // 1: BagAllData.items:type_name -> ItemEntry
+	6, // 2: BagAllData.dynamic_bags:type_name -> BagAllData.DynamicBagData
+	8, // 3: QuestScopeData.mission_list:type_name -> MissionListComp
+	2, // 4: QuestAllData.scopes:type_name -> QuestScopeData
+	0, // 5: MailEntry.attached_items:type_name -> ItemEntry
+	4, // 6: MailAllData.mails:type_name -> MailEntry
+	0, // 7: BagAllData.DynamicBagData.items:type_name -> ItemEntry
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_proto_common_database_bag_quest_mail_data_proto_init() }

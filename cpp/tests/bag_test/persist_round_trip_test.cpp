@@ -657,7 +657,6 @@ protected:
         trialRecord->set_rule_version(1);
         auto *soloBest = trialRecord->mutable_solo_best();
         soloBest->set_best_rounds(6);
-        soloBest->set_achieved_at_ms(1900000000100);
         auto *loadout = soloBest->mutable_loadout();
         loadout->set_pet_table_id(petTableId);
         loadout->add_artifact_effect_ids(1);
@@ -666,7 +665,6 @@ protected:
         auto *coopBest = trialRecord->mutable_coop_best();
         coopBest->set_best_rounds(5);
         coopBest->set_party_size(2);
-        coopBest->set_achieved_at_ms(1900000000200);
         coopBest->set_pet_table_id(petTableId);
         coopBest->add_teammate_names("partner-a");
         auto *seasonArchive = trialJournal.add_season_records();
@@ -700,7 +698,6 @@ protected:
         period->set_activity_instance_id(202601);
         period->set_wins(3);
         period->set_required_wins(3);
-        period->set_last_win_at_ms(1795651200000);
         period->set_reward_identity("festival_beast_chunxishou_v1");
         auto *elig = festival.add_eligibilities();
         elig->set_reward_identity("festival_beast_chunxishou_v1");
@@ -708,7 +705,6 @@ protected:
         elig->set_reward_pet_table_id(101);
         elig->set_source_activity_instance_id(202601);
         elig->set_earned_at_ms(1795651200000);
-        elig->set_earned_battle_id(90001);
         auto *fbReceipt = festival.add_claim_receipts();
         fbReceipt->set_reward_identity("festival_beast_chunxishou_v1");
         fbReceipt->set_request_id("7b64a021-8f2a-4c31-93ab-1a4d5c6e7f80");
@@ -758,7 +754,6 @@ protected:
         passSeason->set_premium_claimed_mask(0x01ULL);
         passSeason->add_unlocked_cosmetic_keys("frame_travel_qingyun_s1");
         passSeason->add_unlocked_cosmetic_keys("title_travel_qingyun_s1");
-        passSeason->set_last_updated_at_ms(1795521700000ULL);
 
         // 装备流派方案预设（equipment-loadout-presets-v1.md）：覆盖全部子消息与槽位映射。
         auto &equipLoadout = *db.mutable_equip_loadout_component();

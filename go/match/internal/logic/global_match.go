@@ -450,6 +450,12 @@ func runGlobalFormation(s *svc.ServiceContext, f *pb.MatchFormationRecord) {
 		metrics.ObserveGlobalFlow("recover", "unknown")
 		s.HoldRelay(errors.New("match external outcome UNKNOWN"))
 		s.HoldRelay(s.Authority.Unknown(ctx, f))
+		if e != nil || result.GetTargetInstanceId() == "" {
+			// 问不到原执行实例,或回了空包(原地址上应答的不是原实例):记成可疑,由取证循环确认后提前作废(global_instance_loss.go)。
+			// 建房途中 battle 崩溃的局没有客户端来补签(它们没拿到过战斗服地址),match 重启后只有这里能触发(2026-12-10 事故 A2)。
+			// 放在 Unknown 之后:本轮对成局行的写已经做完,不与取证循环的作废事务交错。
+			suspectBattleInstanceLoss(s, f.BattleId)
+		}
 		return
 	}
 	if result.State == battlepb.BattleCreationState_BATTLE_CREATION_PRESENT {

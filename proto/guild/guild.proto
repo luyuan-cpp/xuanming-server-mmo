@@ -294,10 +294,12 @@ message GuildDonationView {
   uint64 created_ms            = 9;
 }
 
-// 捐献页的一个选项(配表行 + 本人今日用量)。客户端不加载配表,选项只能由服务端下发。
+// 捐献页的一个选项(配表行 + 本人今日用量)。选项清单与用量由服务端下发;名字由客户端按 donate_id 查本地化后的 GuildDonate 表。
 message GuildDonateOptionView {
   uint32 donate_id         = 1;
-  string name              = 2;
+  // 2 原为 name(GuildDonate.name 原样转发):展示文字不随协议下发,客户端按 donate_id 查表(localization-ui-text-system.md §8)。
+  reserved 2;
+  reserved "name";
   uint32 currency_type     = 3;
   uint64 cost_amount       = 4;
   uint64 contribution_gain = 5;
@@ -310,7 +312,9 @@ message GuildDonateOptionView {
 
 message GuildShopGoodsView {
   uint32 goods_id             = 1;
-  string name                 = 2;
+  // 2 原为 name(GuildShop.name 原样转发):客户端按 goods_id 查本地化后的 GuildShop 表(localization-ui-text-system.md §8)。
+  reserved 2;
+  reserved "name";
   uint32 category             = 3;   // 1 修行补给 / 2 帮会珍藏 / 3 节庆好礼
   uint32 item_id              = 4;
   uint32 item_count           = 5;   // 每份物品数
@@ -455,11 +459,13 @@ message GuildTrialLobbyView {
   repeated string end_parameters     = 9;  // 原因 tip 的参数
 }
 
-// 一个活动的完整视图(配表行 + 帮会进度 + 本人状态)。客户端不加载配表,一切展示数据只能由服务端下发。
+// 一个活动的完整视图(配表行 + 帮会进度 + 本人状态)。数值与状态由服务端下发;名字由客户端按 activity_id 查本地化后的 GuildActivity 表。
 message GuildActivityView {
   uint32 activity_id            = 1;   // GuildActivity.id;写 RPC 必须回传它
   GuildActivityType type        = 2;
-  string name                   = 3;
+  // 3 原为 name(GuildActivity.name 原样转发):客户端按 activity_id 查表(localization-ui-text-system.md §8)。
+  reserved 3;
+  reserved "name";
   GuildActivityState state      = 4;
   uint64 start_at_ms            = 5;   // start / end 都为 0 = 常开(仅开发配表)
   uint64 end_at_ms              = 6;
@@ -758,18 +764,24 @@ message GuildWarStanceView {
   uint64 next_track_at_ms = 11;
 }
 
+// 本文件里帮战视图的人名、帮名口径(localization-ui-text-system.md §8):服务端查不到就下发空串,不拼兜底文字;
+// 客户端按同一条里的玩家号 / 帮会号补本地化占位(「道友 · 编号」「帮会 · 编号」,帮会号 0 = 灵脉守卫)。
 message GuildWarBannerHonorView {
   uint32 occupied_leyline_id = 1;
-  repeated string weekly_mvps = 2;
-  repeated string first_win_names = 3;
+  repeated string weekly_mvps = 2;               // 与 weekly_mvp_player_ids 一一对应
+  repeated string first_win_names = 3;           // 与 first_win_player_ids 一一对应
   uint64 first_win_at_ms = 4;
   repeated uint64 rival_guild_ids = 5;  // 本周宿敌帮会 ID 列表(交战 +20% 帮贡战功)
-  repeated string rival_guild_names = 6;
+  repeated string rival_guild_names = 6;         // 与 rival_guild_ids 一一对应
+  repeated uint64 weekly_mvp_player_ids = 7;
+  repeated uint64 first_win_player_ids = 8;
 }
 
 message GuildWarLeylineView {
   uint32 leyline_id = 1;
-  string name = 2;
+  // 2 原为 name(服务端写死的灵脉中文名):客户端按 leyline_id 显示本地化灵脉名。
+  reserved 2;
+  reserved "name";
   uint32 scene_config_id = 3;
   uint64 owner_guild_id = 4;
   string owner_guild_name = 5;
@@ -791,7 +803,9 @@ message GuildWarMilestoneView {
   uint64 guild_merit = 3;
   bool   claimed = 4;
   bool   claimable = 5;
-  string reward_preview = 6;
+  // 6 原为 reward_preview(GuildWarMilestone.reward_preview 原样转发):要显示时客户端按 milestone_id 查本地化后的表。
+  reserved 6;
+  reserved "reward_preview";
   repeated GuildRewardItem reward_items = 7;
   uint64 reward_silver = 8;
   uint64 reward_contribution = 9;
@@ -855,6 +869,7 @@ message GuildWarEnemyView {
   uint64 occurred_at_ms = 7;
   bool   can_post_bounty = 8;
   uint32 blocked_tip_id = 9;
+  uint64 victim_player_id = 10;
 }
 
 message GuildWarBountyView {
@@ -886,14 +901,22 @@ message GuildWarRecentLogView {
   uint32 leyline_id = 3;
   string attacker_guild_name = 4;
   string defender_guild_name = 5;
-  string attacker_summary = 6;
-  string defender_summary = 7;
+  // 6 / 7 原为 attacker_summary / defender_summary:服务端用「、」把名单拼成一串,分隔符属于表现层。
+  // 改为下发名单(14..19),客户端用本地化分隔符拼接、空名逐个补占位。
+  reserved 6, 7;
+  reserved "attacker_summary", "defender_summary";
   uint32 outcome = 8;
   uint32 rounds = 9;
   int32  banner_hp_delta = 10;
   uint32 bounty_outcome_tag = 11;
   bool   self_participated = 12;
   uint64 finished_at_ms = 13;
+  uint64 attacker_guild_id = 14;
+  uint64 defender_guild_id = 15;                 // 0 = 无主灵脉的灵脉守卫(不是帮)
+  repeated uint64 attacker_player_ids = 16;
+  repeated string attacker_names = 17;           // 与 attacker_player_ids 一一对应,结算时的名字,查不到为空
+  repeated uint64 defender_player_ids = 18;
+  repeated string defender_names = 19;           // 与 defender_player_ids 一一对应
 }
 
 message GetGuildWarOverviewRequest {}
@@ -920,8 +943,11 @@ message GetGuildWarOverviewResponse {
   uint32 public_bounty_used_today = 20;
   uint32 public_bounty_daily_limit = 21;
   GuildWarFeudView active_feud = 22;    // 当前本帮生效中或待应答的宿敌约战战书
-  string last_feud_summary = 23;        // 最近一场已收官约战捷报摘要
+  // 23 原为 last_feud_summary(服务端拼好的中文捷报):改为下发那场约战本身(25),客户端按胜负用本地化模板渲染。
+  reserved 23;
+  reserved "last_feud_summary";
   uint64 next_feud_issue_at_ms = 24;    // 本帮下次可下发约战战书时刻(0=可立即下发)
+  GuildWarFeudView last_finished_feud = 25;  // 本帮最近一场已收官(FINISHED)的约战;没有则不填
 }
 
 message SetGuildWarStanceRequest {
@@ -1066,6 +1092,11 @@ message GuildWarAlertS2C {
   // target_name 是反杀的追杀目标,attacker_guild_name / defender_guild_name 是两人所在帮(与 BOUNTY_RESOLVED 同一口径)。
   uint32 counter_kills = 18;
   uint32 counter_kill_tear = 19;
+  // 上面四个名字各自的主人:名字查不到时服务端下发空串,客户端按这些号补本地化占位。帮会号 0 = 没有这一方(如无主灵脉)。
+  uint64 attacker_guild_id = 20;
+  uint64 defender_guild_id = 21;
+  uint64 actor_player_id = 22;
+  uint64 target_player_id = 23;
 }
 
 message IssueGuildWarFeudRequest {

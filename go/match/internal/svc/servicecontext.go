@@ -89,8 +89,8 @@ type ServiceContext struct {
 	Config           config.Config
 	Authority        *authority.Store
 	// guild 调 MatchInternal 的签名(开局、取消、占用、终局读)。仅main显式装配，缺失时这些入口拒绝；不复用网络探测或其它服务秘密。
-	GuildCallAuth       *serviceauth.Verifier
-	GuildCallSecret     string
+	GuildCallAuth   *serviceauth.Verifier
+	GuildCallSecret string
 	// scene 调 MatchInternal.StartActivityBattle(瑞兽迎春单人活动开局)的独立调用方证明，与 guild 严格隔离。
 	SceneCallAuth       *serviceauth.Verifier
 	BattleOutcomeAuth   *serviceauth.Verifier
@@ -128,6 +128,9 @@ type ServiceContext struct {
 	// 没装配时带附件的奖励保持可领取;非 dev / test 档开着锦标赛却没装配,启动即拒(requireTournamentMail)。
 	MailAdmin  mailpb.MailAdminClient
 	MailSecret string
+	// GmClientRpcAllowed:GM 客户端指令(GmAdvanceTournamentStage)放不放行,启动时按 MATCH_RUN_MODE 定一次(run_mode.go)。
+	// 只有 dev / test 为 true;手工构造的单测 ServiceContext 留零值 = 拒绝。
+	GmClientRpcAllowed bool
 	// FriendClient / ChatClient / GuildClient 用于江湖恩怨·天墉生死状一期跨服务只读校验与系统播报(可选装配)。
 	FriendClient friendpb.ClientPlayerFriendClient
 	ChatClient   chatpb.ClientPlayerChatClient
@@ -187,9 +190,9 @@ type ServiceContext struct {
 	BattleNodes       *discovery.NodeWatcher
 	CanaryBattleNodes *discovery.NodeWatcher
 
-	// BattleInstanceLoss 是原执行进程失效的提前作废(docs/design/battle-instance-loss-early-abort.md §4):补签问不到原实例时
+	// BattleInstanceLoss 是原执行进程失效的提前作废(docs/design/battle-instance-loss-early-abort.md §4):补签、建房、恢复问不到原实例时
 	// 把这一局记成可疑,取证循环按实例两次确认原进程已不在之后写 ABORT。由 logic.BindDeadlineAbortEvidence 装配(与截止作废共用
-	// 一个复核记录器),取证循环在 stable 与 canary 副本上都启动(logic.StartBattleInstanceLossWatcher)。nil = 没装配,补签不记可疑。
+	// 一个复核记录器),取证循环在 stable 与 canary 副本上都启动(logic.StartBattleInstanceLossWatcher)。nil = 没装配,不记可疑。
 	BattleInstanceLoss BattleInstanceLossWatcher
 
 	// DataServiceClient 是 data_service 的 gRPC 客户端:领号段、查玩家昵称与展示资料。
@@ -346,8 +349,10 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		//
 		// 其它 topic 仍走 Hash 按消息 Key(player_id)选分区(项目不变量:
 		// kafka key = 业务实体 ID,同一玩家的推送必须有序)。
-		Balancer:               &kafkacmd.CommandPartitionBalancer{Fallback: &kafka.Hash{}},
-		AllowAutoTopicCreation: true,
+		Balancer: &kafkacmd.CommandPartitionBalancer{Fallback: &kafka.Hash{}},
+		// 本 Writer 只发 gate-cmd_gN / scene-cmd_gN,都由部署侧按分区契约预建;不许自动建(topic 缺失时 broker 会建成
+		// 1 分区,永久破坏契约)。关掉之后 topic 缺失 = WriteMessages 回错。2026-12-11 之前是 true。
+		AllowAutoTopicCreation: false,
 		BatchTimeout:           10 * time.Millisecond,
 		MaxAttempts:            1,
 		WriteTimeout:           kafkaWriteTimeout,
@@ -433,6 +438,13 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 		sc.Stop()
 		panic(err)
 	}
+	runMode := os.Getenv(MatchRunModeEnv)
+	allowGm, recognized := GmClientRpcAllowedByRunMode(runMode)
+	sc.GmClientRpcAllowed = allowGm
+	if !recognized {
+		logx.Errorf("[match] %s=%q is not a known run mode; treating it as prod, GM client RPCs stay closed", MatchRunModeEnv, runMode)
+	}
+	logx.Infof("[match] GM client RPCs allowed=%v (%s=%q)", allowGm, MatchRunModeEnv, runMode)
 	battleIDSegment, err := NewBattleIDSegment(c.IdSegment, sc.DataServiceClient)
 	if err != nil {
 		sc.Stop()

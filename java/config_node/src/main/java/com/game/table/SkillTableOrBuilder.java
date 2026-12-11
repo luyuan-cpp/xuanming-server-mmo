@@ -224,18 +224,6 @@ public interface SkillTableOrBuilder extends
       getIconKeyBytes();
 
   /**
-   * <code>string category = 30;</code>
-   * @return The category.
-   */
-  java.lang.String getCategory();
-  /**
-   * <code>string category = 30;</code>
-   * @return The bytes for category.
-   */
-  com.google.protobuf.ByteString
-      getCategoryBytes();
-
-  /**
    * <code>uint32 unlock_level = 31;</code>
    * @return The unlockLevel.
    */

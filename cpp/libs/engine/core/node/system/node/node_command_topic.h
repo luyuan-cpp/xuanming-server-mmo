@@ -41,7 +41,7 @@ inline constexpr uint32_t kDefaultCommandTopicPartitions = 256;
 
 // 代号。与 data_service 的 transaction_log_topic_g1 / player_snapshot_topic_g1 同形:
 // **第一代也带后缀**,这样 broker 的 auto.create(num.partitions=1)抢先建出来的
-// 裸名字 topic 与契约 topic 互不相干。
+// 裸名字 topic 与契约 topic 互不相干(2026-12-11 起 broker 已关自动建,代号的写法照旧)。
 inline constexpr uint32_t kDefaultCommandTopicGeneration = 1;
 
 // 0 一律当"没配",回落到编译期默认。proto3 没有 presence,配置里不写就是 0,

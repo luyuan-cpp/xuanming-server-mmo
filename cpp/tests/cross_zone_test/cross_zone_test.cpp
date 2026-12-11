@@ -4842,8 +4842,10 @@ TEST(TravelOwnershipEcs, RollbackWithMissingPersistedComponentKeepsFrozenState)
     PlayerAllData persisted;
     // 与写盘同一个形状(统一入口,带持久 schema 世代),落盘快照才与生产的 marshal 结果可比。
     ASSERT_TRUE(player_persist::MarshalPlayerForPersist(player, kCapPlayerId, persisted));
-    tlsEcs.actorRegistry.emplace<PlayerLastPersistedSnapshotComp>(player).Replace(persisted);
-    const auto persistedBytes = persisted.SerializeAsString();
+    auto& persistedSnapshot = tlsEcs.actorRegistry.emplace<PlayerLastPersistedSnapshotComp>(player);
+    persistedSnapshot.Replace(persisted);
+    // 快照只留证据字段,所以基准取快照自己的字节,不取整份 persisted 的。
+    const auto persistedBytes = persistedSnapshot.snapshot->SerializeAsString();
     tlsEcs.actorRegistry.remove<PlayerAssetOpLedgerComp>(player);
 
     storage::PlayerLocation location;
@@ -8796,6 +8798,27 @@ TEST(ReuseClaimEcs, NewClientReusesTheEntityOnlyAfterTheClaim)
     EXPECT_EQ(kReuseEpoch, f.sent.front().request.owner_epoch());
 }
 
+// 玩家域 Redis 回退过(存盘直连规格 §9 第 8 条第三款同一类故障),同落点重连不铸造,路由带来的代次低于实体已采纳的:
+// 按实体的代次认领。按路由的低代次认领会被实体自己的写权行回 STALE_OWNER,合法的持有者反被当成被废黜的不存盘销毁。
+TEST(ReuseClaimEcs, RouteEpochBelowTheEntityClaimsAtTheEntityEpoch)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    PlayerEnterContext ctx = ReuseEnter();
+    ctx.ownerEpoch = kDirectEpoch - 1;
+
+    ASSERT_EQ(EnterGameNode(ctx), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(kDirectEpoch, f.sentClaims.front().request.owner_epoch()) << "不低于实体已采纳的代次";
+
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kDirectEpoch));
+
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kGenB));
+    EXPECT_EQ(tlsEcs.actorRegistry.get<PlayerOwnerEpochComp>(player).epoch, kDirectEpoch) << "低的路由代次不采纳";
+}
+
 TEST(ReuseClaimEcs, RefusedClaimDestroysTheReusedEntityWithoutSaving)
 {
     ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
@@ -8819,14 +8842,15 @@ TEST(ReuseClaimEcs, RefusedClaimDestroysTheReusedEntityWithoutSaving)
     EXPECT_EQ(kReuseEpoch + 1, capture.reports.back().second) << "报给 scene_manager,玩家重登时铸造越过它";
 }
 
-TEST(ReuseClaimEcs, ClaimWithoutConclusionKeepsTheEntityAndResaves)
+TEST(ReuseClaimEcs, ClaimWithoutAUsableResultKeepsTheEntityAndResaves)
 {
     ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
     PlayerStoreDirectFixture f;
     const auto player = MakeReusablePlayer();
     ASSERT_EQ(EnterGameNode(ReuseEnter()), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
 
-    // 认领没有结论(预算耗尽等):也许已经落地,也许没有。
+    // 认领没有可用的结果(行坏了、组不出请求):也许已经落地,也许没有。结果未知的走不到这里,
+    // 实体在时存盘状态机一直重试到有结论(PlayerStoreClientTest.ClaimWhoseOutcomeIsRequiredKeepsRetryingPastTheBudget)。
     PlayerLifecycleSystem::HandlePlayerStoreClaimed(kExitPlayerId, nullptr);
 
     ASSERT_TRUE(tlsEcs.actorRegistry.valid(player)) << "实体保持复用之前的样子";

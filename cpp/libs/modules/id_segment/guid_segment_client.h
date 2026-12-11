@@ -116,7 +116,7 @@ public:
         bool mixIds{true}; // 发号时是否打散。生产恒 true,不从配置读;false 只给单测断言计数器值用
     };
 
-    // 发一次领段请求。返回 false = 此刻发不出去(没有已连接的 DataService 节点 / 共享通道忙),
+    // 发一次领段请求。返回 false = 此刻发不出去(没有能发的 DataService 节点 / 这一种上一次的请求还在迟到窗口里),
     // 由客户端按退避重试;返回 true 后响应经 OnResponse 送回、传输失败经 OnTransportFailure 报回,
     // 两者都没来则由 fetchTimeout 兜底。
     using SendFn = std::function<bool(const std::string &bizTag, uint32_t step)>;
@@ -140,7 +140,7 @@ public:
         uint64_t fetchErrors{0};     // 失败的领段次数(含 error_code≠0 / 超时 / 发不出 / 范围违规)
         uint64_t rangeViolations{0}; // 被拒绝的服务端范围数;正常恒 0,非 0 = 服务端有 bug
         uint64_t unavailable{0};     // TryNext 返回 false 的次数
-        uint64_t sendUnavailable{0}; // SendFn 返回 false 的次数(没有 DataService 节点 / 通道忙)
+        uint64_t sendUnavailable{0}; // SendFn 返回 false 的次数(没有能发的 DataService 节点 / 还在迟到窗口里)
         uint64_t timeouts{0};        // fetchTimeout 到期次数
         uint64_t droppedRanges{0};   // 两段都满时丢弃的晚到范围数(浪费但无害)
         uint64_t rangesConsumed{0};  // 已经发完的段数(动态 step 的样本数)

@@ -2,10 +2,6 @@
 
 PowerShell and shell scripts for common development tasks.
 
-### 69项自由技能源表（2026-11-17）
-
-`skill_catalog.py plan --output <计划.json>` 生成完整69项和72条Buff的增量计划；`skill_catalog_xlsx.mjs <计划.json>` 使用现有 `@oai/artifact-tool` 依赖写入Skill/Buff/Pet目标格，通过 `skill_catalog_merge.py` 保留原OOXML包的非目标内容。`python tools/scripts/skill_catalog.py check` 校验正式目录、schema绑定、效果引用和宝宝资格。重复执行不重写相同内容；源文件改变或已有值不符会拒绝覆盖。完整命令、ID与首测参数见[首测参数文档](../../docs/planning/skill-planning/first-test-parameters.md)，正式产物仍走项目统一导表入口。
-
 ### R双区Mall/Gateway四副本（2026-11-02，待实际验收）
 
 本节属于本仓R的Go/C++业务栈。四个全局Java角色为`mall`、`mall-replica`、`gateway`、`gateway-replica`，分别使用R的`java/mall_game`和`java/gateway_node`。两个Mall副本共用同一个商城逻辑库，两个Gateway副本共用同一个网关逻辑库；每个进程独立NORMAL主体、boot身份、grant和消费目录。Gateway按zone固定本轮两区Go login的gRPC地址，不借独立Java仓的Dubbo网关。
@@ -225,7 +221,7 @@ pwsh -File tools/scripts/redis_cluster_capacity.ps1 -Target docker-cluster:redis
 - 只检查运行文件：`pwsh -File tools/scripts/start_game.ps1 -CheckOnly`。
 - 前置：PowerShell 7、Java 23+、本机 Docker Desktop、已缓存镜像与游戏编译产物；日常启动不执行构建或镜像下载。
 - 写者授权：第 3 步每次都重新生成（见下一节）。第 1 步要求 `bin/go_services/` 下有 `writer_authority.exe`、`db_migrate.exe`、`private_control_file.exe`，由不带 `-GoServices` 的 `dev_tools.ps1 -Command go-svc-build` 一并编出。
-- 日志：`run/logs/game-launcher/<时间>/`；服务日志仍位于 `run/logs/go_services` 和 `run/logs/cpp_nodes`，上一轮的在各自的 `archive/<启动时刻>/` 下。
+- 日志：`run/logs/game-launcher/<时间>/`；服务日志仍位于 `run/logs/go_services` 和 `run/logs/cpp_nodes`，上一轮的在各自的 `archive/<启动标识>/` 下（与本次的 game-launcher 目录同名，每个日志文件留最近 20 代、合计至多 32 MiB）。
 - 旧 PID 会核对程序完整路径，失效记录先备份。Docker 停止时，已知遗留通信目录与独立 socket 会重命名备份；不删除数据卷、账号或角色。
 - 失败时显示原因与日志位置；已经启动的服务保留，解决原因后可重新双击。
 
@@ -455,10 +451,47 @@ go/trade 又找出 91 处守卫看不到的错误文案。
      PROGRESS、handoff 这类按时间记的流水不改。
 3. **vendor 副本**。`robot/vendor/shared` 拷了 `go/shared` 的一部分包，改完 `go/shared` 要在 `robot/` 下重跑
    `go mod vendor`（见 [robot/README.md](../../robot/README.md)），不要手改 vendor。`-mod=vendor` 只核对模块清单，
-   不核对文件内容，CI 发现不了副本过期。
+   不核对文件内容；2026-12-11 起由 `check_commit_completeness.py`（见下）在 CI 上比对副本与源目录，过期会报红。
 4. **同一件事用同一种说法**。定译法前先搜其他模块对同一件事已有的英文说法，照着用，例如角色护栏调用方证明无效
    统一写 `invalid caller proof for the role fence`。措辞按 Go 惯例：小写开头、不带结尾标点，保留原前缀、格式动词和
    参数顺序；哨兵变量名、`%w` 包装、返回值和控制流都不动。
+
+### check_docs_repo_paths.py（文档仓库路径守卫）
+
+AGENTS.md §9 规定关联主仓库按 GitHub 地址定位、不写死盘符。本脚本扫描 `docs/`：一份文档里出现了某个关联仓库的
+本机检出路径（含 `file:///` 链接），却没写出该仓的 GitHub 地址（`owner/repo`），就以退出码 1 失败；CI 由
+`.github/workflows/docs-repo-paths.yml` 在每次提交上运行。判定、两处例外（`docs/PROGRESS.md` 与压测
+`*prev-summary*.txt` 基线）、新机器的检出目录名怎么补、红了怎么改，都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_docs_repo_paths.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_docs_repo_paths*' -v
+```
+
+### check_launch_irreversible_parameters.py（上线单向门参数守卫）
+
+存档库数、目录片数、各张表的分片函数、发号计数器布局与打散常量、账号键前缀这些值，上线后改了就找不到老数据或者
+发出重号。总表在 [docs/design/launch-irreversible-parameters.md](../../docs/design/launch-irreversible-parameters.md)。
+本脚本不编译、只读文本：核总表每一行的值在代码里没变（Go、C++、PowerShell、SQL），总表的行与脚本里的登记表
+一一对应，总表引用的文件和点名的 Go 单测都存在；任意一条不满足就以退出码 1 失败。CI 由
+`.github/workflows/launch-irreversible-parameters.yml` 在每次提交上运行。判定和红了怎么改都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_launch_irreversible_parameters.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible_parameters*' -v
+```
+
+### check_commit_completeness.py（提交完整性守卫）
+
+本机能编过、Linux 上的 CI 却缺文件的三类情况，不用编译就查出来：被 import 的本仓 Go 包目录里没有会被提交的文件
+（例如被 `.gitignore` 忽略的生成目录）；`vendor` 里本仓模块的副本与源目录不同；索引里的路径大小写与磁盘上不一致
+（第三条只在不分大小写的文件系统上查得出，所以交付 Go 或生成物改动之前在本机也跑一次）。有发现就以退出码 1 失败；
+CI 由 `.github/workflows/commit-completeness.yml` 在每次提交上运行。规则和红了怎么改都只写在脚本头注释里。
+
+```bash
+python3 tools/scripts/check_commit_completeness.py
+python3 -m unittest discover -s tools/scripts/tests -p 'test_commit_completeness*' -v
+```
 
 ### 第三方版本固定与补丁恢复
 

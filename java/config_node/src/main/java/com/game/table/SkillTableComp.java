@@ -155,12 +155,6 @@ public final class SkillTableComp {
         }
     }
 
-    public record Category(String value) {
-        public static Category from(SkillTable row) {
-            return new Category(row.getCategory());
-        }
-    }
-
     public record Unlock_level(int value) {
         public static Unlock_level from(SkillTable row) {
             return new Unlock_level(row.getUnlockLevel());

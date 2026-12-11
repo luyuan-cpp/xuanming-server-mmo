@@ -66,8 +66,11 @@ uint32_t PlayerActivityScheduleSystem::BuildInfo(const MissionTable& mission,
         out.set_definition_key(schedule->definition_key());
         out.set_configuration_revision(schedule->configuration_revision());
         out.set_category(static_cast<PlayerActivityCategory>(schedule->category()));
-        out.set_name(schedule->name());
-        out.set_description(schedule->description());
+        // 活动名与说明是混源字段（还有节日兽、通行证条目），下发配置表令牌；表里留空则不下发。
+        if (!schedule->name().empty())
+            out.set_name(localization::EncodeTable("ActivitySchedule", schedule->id(), "name"));
+        if (!schedule->description().empty())
+            out.set_description(localization::EncodeTable("ActivitySchedule", schedule->id(), "description"));
         out.set_icon_key(schedule->icon_key());
         out.set_vitality_points(schedule->vitality_points());
     }

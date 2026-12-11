@@ -11,10 +11,10 @@ import (
 )
 
 const (
-	WorkshopDungeonID uint32 = 314
-	MaxPuzzlesPerPlayer      = 10
-	DefaultListLimit  uint32 = 20
-	MaxListLimit      uint32 = 30
+	WorkshopDungeonID   uint32 = 314
+	MaxPuzzlesPerPlayer        = 10
+	DefaultListLimit    uint32 = 20
+	MaxListLimit        uint32 = 30
 
 	MinTitleRunes = 4
 	MaxTitleRunes = 20
@@ -33,15 +33,15 @@ const (
 	MaxPetPresetID  uint32 = 203
 	MaxFormationID  uint32 = 5
 
-	MinPlayerHpPct    uint32 = 15
-	MaxPlayerHpPct    uint32 = 100
-	MinPlayerMpPct    uint32 = 20
-	MaxPlayerMpPct    uint32 = 100
-	MaxPlayerShield   uint32 = 50
-	MaxPlayerDebuff   uint32 = 3
+	MinPlayerHpPct  uint32 = 15
+	MaxPlayerHpPct  uint32 = 100
+	MinPlayerMpPct  uint32 = 20
+	MaxPlayerMpPct  uint32 = 100
+	MaxPlayerShield uint32 = 50
+	MaxPlayerDebuff uint32 = 3
 
-	MinEnemies       = 1
-	MaxEnemies       = 3
+	MinEnemies              = 1
+	MaxEnemies              = 3
 	MinMonsterID     uint32 = 311
 	MaxMonsterID     uint32 = 316
 	MinEnemyHpPct    uint32 = 10
@@ -208,18 +208,19 @@ func DeterministicSeed(puzzleID uint64, specRevision uint32) uint64 {
 	return x
 }
 
-// DeriveHonor 派生纯展示零属性荣誉档位与称谓。
-func DeriveHonor(published, cleared, likes uint32) (uint32, string) {
+// DeriveHonor 派生纯展示零属性荣誉档位(0 = 没有)。称谓文字由客户端按档位查本地化表,服务端不下发
+// (TacticalPuzzleProfile.honor_title 已 reserved)。
+func DeriveHonor(published, cleared, likes uint32) uint32 {
 	switch {
 	case cleared >= 30 || (published >= 3 && likes >= 20):
-		return 4, "奇局宗师"
+		return 4
 	case cleared >= 15 || (published >= 1 && likes >= 5):
-		return 3, "破局国手"
+		return 3
 	case cleared >= 5 || published >= 1:
-		return 2, "妙手破局"
+		return 2
 	case cleared >= 1:
-		return 1, "初试棋局"
+		return 1
 	default:
-		return 0, ""
+		return 0
 	}
 }

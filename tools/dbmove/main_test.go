@@ -35,6 +35,7 @@ func TestParseOptionsAccepted(t *testing.T) {
 		flagsFor(cmdPlan, "-target-cluster", "b", "-roster", "a.json"),
 		flagsFor(cmdPrepare, "-target-cluster", "b", "-run-id", testRun, "-roster", "a.json,b.json"),
 		flagsFor(cmdVerify, "-run-id", testRun, "-sync", "ticdc:127.0.0.1:8300:feed-1"),
+		flagsFor(cmdVerify, "-run-id", testRun, "-sync", "ticdc:127.0.0.1:8300:feed-1", "-resource-group", "rg_dbmove"),
 		flagsFor(cmdCutover, "-run-id", testRun, "-sync", "mysql-gtid", "-budget", "5s", "-roster", "a.json", "-metrics-targets", "a:1"),
 		flagsFor(cmdCutover, "-run-id", testRun, "-sync", "mysql-gtid", "-roster", "a.json", "-metrics-targets", "a:1", "-compare-budget", "20m"),
 		flagsFor(cmdCutover, "-run-id", testRun, "-sync", "mysql-gtid", "-roster", "a.json", "-metrics-targets", "a:1", "-skip-final-compare"),
@@ -93,6 +94,7 @@ func TestParseOptionsRefused(t *testing.T) {
 		// 不给 -sync 就没法核复制流撤掉了没有:拒绝,不是跳过这道检查。
 		"cleanup 缺 sync":  flagsFor(cmdCleanup, "-run-id", testRun, "-confirm-drop"),
 		"cleanup sync 写错": flagsFor(cmdCleanup, "-run-id", testRun, "-sync", "ticdc:feed", "-confirm-drop"),
+		"资源组名非法":          flagsFor(cmdVerify, "-run-id", testRun, "-sync", "ticdc:127.0.0.1:8300:feed-1", "-resource-group", "rg;x"),
 	}
 	for name, args := range cases {
 		if _, err := parseOptions(args, io.Discard); err == nil {
@@ -103,6 +105,30 @@ func TestParseOptionsRefused(t *testing.T) {
 	_, err := parseOptions(flagsFor(cmdRollback, "-run-id", testRun, "hunter2"), io.Discard)
 	if err == nil || strings.Contains(err.Error(), "hunter2") {
 		t.Fatalf("多余参数不能回显: %v", err)
+	}
+}
+
+// 校验和会话开头的语句:资源组只在 TiDB 上设,排在快照之前;MySQL 档只设时区。
+func TestChecksumSessionStatements(t *testing.T) {
+	const zone = "SET SESSION time_zone='+00:00'"
+	for _, tc := range []struct {
+		name            string
+		backend         authoritysql.Backend
+		snapshot, group string
+		want            []string
+	}{
+		{"TiDB 不给资源组", authoritysql.BackendTiDB, "42", "", []string{zone, "SET SESSION tidb_snapshot='42'"}},
+		{"TiDB 资源组在快照之前", authoritysql.BackendTiDB, "42", "rg_dbmove", []string{zone, "SET RESOURCE GROUP `rg_dbmove`", "SET SESSION tidb_snapshot='42'"}},
+		{"TiDB 读当前数据", authoritysql.BackendTiDB, "", "rg_dbmove", []string{zone, "SET RESOURCE GROUP `rg_dbmove`"}},
+		{"MySQL 档不认资源组和快照", authoritysql.BackendMySQL, "uuid:1-9", "rg_dbmove", []string{zone}},
+	} {
+		got, err := checksumSessionStatements(tc.backend, tc.snapshot, tc.group)
+		if err != nil || !slices.Equal(got, tc.want) {
+			t.Fatalf("%s: %v %v, want %v", tc.name, got, err, tc.want)
+		}
+	}
+	if _, err := checksumSessionStatements(authoritysql.BackendTiDB, "not-a-tso", ""); err == nil {
+		t.Fatal("TiDB 的快照不是数字要拒绝")
 	}
 }
 

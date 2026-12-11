@@ -339,7 +339,7 @@ func TestNewServiceContextWiresDependencies(t *testing.T) {
 	}
 
 	if len(sc.background) != 3 || sc.background[0].name != "player_inbox.scenenode.watcher" || sc.background[1].name != "player_inbox.maintenance" ||
-		sc.background[2].name != "player_inbox.reconcile_owners" {
+		sc.background[2].name != "player_inbox.shard_owners" {
 		t.Errorf("后台任务 = %+v, want 节点镜像 + 后台循环 + 对账分片成员表", sc.background)
 	}
 	// 对账按分片分给 stable 副本:循环必须拿到成员表;注册之前本进程不认自己,成员表不就绪。

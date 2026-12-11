@@ -55,7 +55,7 @@ struct FCfgTravelPassTierRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	/** 档位全局稳定 ID（如 101..110，上线后不复用） */
+	/** 档位全局稳定 ID = pass_id × 100 + tier_index（如 101..110），上线后不删不复用 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|TravelPassTier")
 	int32 id = 0;
 

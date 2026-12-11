@@ -162,11 +162,18 @@ jobs:
 
           mapfile -t ALL < <(find "$DIR" -maxdepth 1 -type f -name '*.ps1' | sort)
           PLAIN=()
+          WINDOWS_ONLY=()
           for f in ${ALL[@]+"${ALL[@]}"}; do
             case "$(basename "$f")" in
-              _*) echo "Skipping helper script $f" ;;
-              *)  PLAIN+=("$f") ;;
+              _*) echo "Skipping helper script $f"; continue ;;
             esac
+            # 头五行里标了 ci-linux-skip 的脚本在 Linux runner 上跑不了(规则见 deploy-config-tests.yml 文件头):列进汇总,不执行。
+            if head -n 5 "$f" | grep -qF '# ci-linux-skip:'; then
+              echo "Skipping $f: marked ci-linux-skip (cannot run on a Linux runner; the reason is in the script header)"
+              WINDOWS_ONLY+=("$f")
+              continue
+            fi
+            PLAIN+=("$f")
           done
           if [ "${#PLAIN[@]}" -eq 0 ]; then
             echo "::error::$DIR contains no runnable contract tests"
@@ -189,6 +196,10 @@ jobs:
             echo ""
             echo "- 执行:${#PLAIN[@]},失败:${#FAILED[@]}"
             for f in ${FAILED[@]+"${FAILED[@]}"}; do
+              echo "  - \`$f\`"
+            done
+            echo "- 标了 ci-linux-skip、这里不执行(发布前由 Gemini 在 Windows 开发机上跑):${#WINDOWS_ONLY[@]}"
+            for f in ${WINDOWS_ONLY[@]+"${WINDOWS_ONLY[@]}"}; do
               echo "  - \`$f\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"

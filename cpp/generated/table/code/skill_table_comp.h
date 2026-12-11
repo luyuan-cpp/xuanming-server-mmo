@@ -106,10 +106,6 @@ struct SkillIcon_keyComp {
     std::string_view value;
 };
 
-struct SkillCategoryComp {
-    std::string_view value;
-};
-
 struct SkillUnlock_levelComp {
     uint32_t value;
 };
@@ -331,9 +327,6 @@ inline SkillDescriptionComp MakeSkillDescriptionComp(const SkillTable& row) {
 }
 inline SkillIcon_keyComp MakeSkillIcon_keyComp(const SkillTable& row) {
     return { std::string_view(row.icon_key()) };
-}
-inline SkillCategoryComp MakeSkillCategoryComp(const SkillTable& row) {
-    return { std::string_view(row.category()) };
 }
 inline SkillUnlock_levelComp MakeSkillUnlock_levelComp(const SkillTable& row) {
     return { row.unlock_level() };

@@ -1,0 +1,50 @@
+name: 安装固定版本的 protoc
+description: 下载官方发行包、核对 SHA256，把 protoc 放进 PATH。只用于 Linux x86_64 的 runner，调用前要先 checkout。
+
+# 为什么要有这一步：
+#   runner 上没有 protoc。导表器有五条用例要编译 proto，java/authority_jdbc 构建时要用它生成描述文件
+#   （pom 里的 protoc.spec 没有缺省值，必须显式给），两处在 CI 上因此从没跑通过
+#   （docs/design/smoke-only-defect-gates.md §7 A）。
+#
+# 版本怎么定：
+#   与子模块 third_party/protobuf 的固定提交是同一个 tag：v35.1 的提交就是 35cd01f9。
+#   下面先核对 third_party/releases.lock.json 里记的还是这个提交，再下载；升级子模块时这里会红，
+#   要把 VERSION、SHA256 和 PINNED_COMMIT 三处一起改。
+#   SHA256 是官方发行页上 protoc-35.1-linux-x86_64.zip 的资产摘要，查法：
+#     gh release view v35.1 --repo protocolbuffers/protobuf --json assets \
+#       --jq '.assets[] | select(.name=="protoc-35.1-linux-x86_64.zip") | .digest'
+#   仓里的规矩是不用没钉摘要的编译器（tools/scripts/build_docker_java_debug.py、Dockerfile.java-svc 同口径）。
+
+outputs:
+  protoc:
+    description: protoc 可执行文件的绝对路径
+    value: ${{ steps.install.outputs.protoc }}
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      run: |
+        set -euo pipefail
+        VERSION=35.1
+        SHA256=6930ebf62bd4ea607b98fff052596c6ee564b9835b4ce172c75a3f53ae9d91b7
+        PINNED_COMMIT=35cd01f9fe9afbeea38cc7b979a3b6bfcde82c03
+
+        if ! grep -q "\"commit\": \"$PINNED_COMMIT\"" "$GITHUB_WORKSPACE/third_party/releases.lock.json"; then
+          echo "::error::third_party/protobuf is no longer pinned to $PINNED_COMMIT; update VERSION, SHA256 and PINNED_COMMIT in .github/actions/setup-protoc/action.yml"
+          exit 1
+        fi
+
+        ZIP="$RUNNER_TEMP/protoc-$VERSION-linux-x86_64.zip"
+        DEST="$RUNNER_TEMP/protoc-$VERSION"
+        curl -fsSL --retry 3 -o "$ZIP" \
+          "https://github.com/protocolbuffers/protobuf/releases/download/v$VERSION/protoc-$VERSION-linux-x86_64.zip"
+        echo "$SHA256  $ZIP" | sha256sum -c -
+        mkdir -p "$DEST"
+        unzip -q -o "$ZIP" -d "$DEST"
+        chmod 0555 "$DEST/bin/protoc"
+        "$DEST/bin/protoc" --version
+
+        echo "$DEST/bin" >> "$GITHUB_PATH"
+        echo "protoc=$DEST/bin/protoc" >> "$GITHUB_OUTPUT"

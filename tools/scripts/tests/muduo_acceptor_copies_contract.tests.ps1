@@ -94,7 +94,9 @@ function Get-AcceptErrnoSections {
     param([Parameter(Mandatory = $true)][string]$SourceText)
     $fn = [regex]::Match($SourceText, '(?ms)^int sockets::accept\(int sockfd, struct sockaddr_in6\* addr\)\n\{\n(?<body>.*?)^\}')
     if (-not $fn.Success) { throw '找不到 sockets::accept' }
-    $m = [regex]::Match($fn.Groups['body'].Value, '(?s)// LOCAL DELTA begin(?<handedBack>.*?)// LOCAL DELTA end(?<fatal>.*)$')
+    # 标记所在那一行的后半截仍是注释,不算进这一段:Linux 覆盖件那一行写着「上游在这里每次失败都 LOG_SYSERR」,
+    # 截进来以后前面没有 //,去注释去不掉,A4 就把它当成了代码里的 LOG_SYSERR(2026-11-27 CI)。
+    $m = [regex]::Match($fn.Groups['body'].Value, '(?s)// LOCAL DELTA begin[^\n]*\n(?<handedBack>.*?)// LOCAL DELTA end(?<fatal>.*)$')
     if (-not $m.Success) { throw 'sockets::accept 里找不到 LOCAL DELTA begin / end 标记' }
     return [pscustomobject]@{ HandedBack = $m.Groups['handedBack'].Value; Fatal = $m.Groups['fatal'].Value }
 }

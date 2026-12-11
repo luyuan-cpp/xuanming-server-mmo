@@ -1971,7 +1971,7 @@ TEST_F(PlayerEquipTest, WornItemsThatAreNoLongerEquipmentGiveNoBonusAndShowNoLin
 	ASSERT_NE(nullptr, stored) << "the piece itself is still in the equipment bag";
 	BagItemInfo info;
 	PlayerEquipSystem::FillItemDisplay(*stored, info);
-	EXPECT_EQ(ItemRowOrNull(kWeaponL1)->name(), info.name());
+	EXPECT_EQ(ItemRowOrNull(kWeaponL1)->icon_key(), info.icon_key());
 	EXPECT_EQ(0, info.base_attrs_size());
 	EXPECT_EQ(0, info.affixes_size());
 }
@@ -2045,13 +2045,10 @@ TEST_F(PlayerEquipTest, FillItemDisplayDescribesEquipmentForTheTooltip)
 	EXPECT_EQ(9u, info.max_stack());
 	EXPECT_EQ(55u, info.equip_kind());
 
-	EXPECT_FALSE(info.name().empty());
-	EXPECT_EQ(row->name(), info.name());
-	EXPECT_EQ(row->description(), info.description());
+	EXPECT_EQ(row->icon_key(), info.icon_key());
 	EXPECT_EQ(row->icon_key(), info.icon_key());
 	EXPECT_EQ(kLevel1, info.equip_level());
 	EXPECT_EQ(0u, info.equip_class());
-	EXPECT_TRUE(info.equip_class_name().empty()) << "the Class table has no name column yet";
 
 	// 基础属性:表里的顺序,tier 0、seq 递增、没有上限。
 	ASSERT_EQ(2, info.base_attrs_size());
@@ -2062,8 +2059,7 @@ TEST_F(PlayerEquipTest, FillItemDisplayDescribesEquipmentForTheTooltip)
 		const auto *attr = AttrRowOrNull(base.base_attr_id());
 		ASSERT_NE(nullptr, attr);
 		EXPECT_EQ(base.base_attr_id(), line.attr_id()) << "base line " << i;
-		EXPECT_EQ(attr->name(), line.name()) << "base line " << i;
-		EXPECT_FALSE(line.name().empty()) << "base line " << i;
+		EXPECT_EQ(attr->id(), line.attr_id()) << "base line " << i;
 		EXPECT_EQ(0u, line.tier()) << "base line " << i;
 		EXPECT_EQ(uint64_t{base.base_attr_value()}, line.value()) << "base line " << i;
 		EXPECT_EQ(0u, line.cap()) << "base line " << i;
@@ -2098,7 +2094,7 @@ TEST_F(PlayerEquipTest, FillItemDisplayDescribesEquipmentForTheTooltip)
 		EXPECT_EQ(want.seq, line.seq()) << "affix line " << i;
 		EXPECT_EQ(want.value, line.value()) << "affix line " << i;
 		EXPECT_EQ(want.cap, line.cap()) << "affix line " << i;
-		EXPECT_EQ(attr->name(), line.name()) << "affix line " << i;
+		EXPECT_EQ(attr->id(), line.attr_id()) << "affix line " << i;
 		EXPECT_EQ(attr->percent() != 0, line.percent()) << "affix line " << i;
 	}
 	// 反震率是百分比属性,力量不是:两种都得出现过,percent 才算真的验到了。
@@ -2113,7 +2109,7 @@ TEST_F(PlayerEquipTest, FillItemDisplayForNonEquipmentAndBrokenRows)
 	AddAffix(plain, kAttrStrength, kBlue, 1, 0);
 	BagItemInfo plainInfo;
 	PlayerEquipSystem::FillItemDisplay(plain, plainInfo);
-	EXPECT_EQ(ItemRowOrNull(kPlainNonStack)->name(), plainInfo.name());
+	EXPECT_EQ(ItemRowOrNull(kPlainNonStack)->icon_key(), plainInfo.icon_key());
 	EXPECT_EQ(0u, plainInfo.equip_level());
 	EXPECT_EQ(0, plainInfo.base_attrs_size());
 	EXPECT_EQ(0, plainInfo.affixes_size());
@@ -2126,7 +2122,6 @@ TEST_F(PlayerEquipTest, FillItemDisplayForNonEquipmentAndBrokenRows)
 	// 既有装备行(没有名称、没有基础属性、没掷过):是装备,但没有任何一行可显示。
 	BagItemInfo oldInfo;
 	PlayerEquipSystem::FillItemDisplay(MakeInstance(kGuidC, kOldEquipA), oldInfo);
-	EXPECT_TRUE(oldInfo.name().empty());
 	EXPECT_EQ(0, oldInfo.base_attrs_size());
 	EXPECT_EQ(0, oldInfo.affixes_size());
 
@@ -2167,7 +2162,6 @@ TEST_F(PlayerEquipTest, SnapshotsCarrySlotDefinitionsAndItemDisplay)
 		const auto *row = EquipSlotTableManager::Instance().FindByIdSilent(slot.slot()).first;
 		ASSERT_NE(nullptr, row) << "slot " << slot.slot();
 		EXPECT_EQ(row->equip_kind(), slot.equip_kind()) << "slot " << slot.slot();
-		EXPECT_EQ(row->name(), slot.name()) << "slot " << slot.slot();
 		EXPECT_LT(slot.slot(), equipment.layout().capacity());
 	}
 	// 这里只有武器槽被占着,它有名字;所以下发的恰好是「容量内、有部位名」的那些行。
@@ -2187,7 +2181,6 @@ TEST_F(PlayerEquipTest, SnapshotsCarrySlotDefinitionsAndItemDisplay)
 	{
 		ASSERT_EQ(1u, slots.count(slot)) << "slot " << slot;
 		EXPECT_EQ(kind, slots[slot].equip_kind()) << "slot " << slot;
-		EXPECT_FALSE(slots[slot].name().empty()) << "slot " << slot << " shows its part name when empty";
 	}
 	// 没有部位名的夹具槽空着:不下发(见 UnnamedSlotsAreListedOnlyWhileOccupied)。
 	EXPECT_EQ(0u, slots.count(kOldSlotFirst));
@@ -2198,7 +2191,6 @@ TEST_F(PlayerEquipTest, SnapshotsCarrySlotDefinitionsAndItemDisplay)
 	EXPECT_EQ(kGuidA, worn.item_id());
 	EXPECT_EQ(kWeaponL80, worn.config_id());
 	EXPECT_EQ(kWeaponKind, worn.equip_kind());
-	EXPECT_FALSE(worn.name().empty());
 	EXPECT_EQ(kLevel80, worn.equip_level());
 	ASSERT_EQ(ItemRowOrNull(kWeaponL80)->base_attr_size(), worn.base_attrs_size());
 	EXPECT_EQ(kAttrDamage, worn.base_attrs(0).attr_id());
@@ -2211,7 +2203,6 @@ TEST_F(PlayerEquipTest, SnapshotsCarrySlotDefinitionsAndItemDisplay)
 	EXPECT_EQ(0, inventory.layout().equip_slots_size());
 	ASSERT_EQ(1, inventory.items_size());
 	EXPECT_EQ(kGuidB, inventory.items(0).item_id());
-	EXPECT_FALSE(inventory.items(0).name().empty());
 	EXPECT_EQ(2, inventory.items(0).affixes_size());
 	EXPECT_GT(inventory.items(0).base_attrs_size(), 0);
 }
@@ -2298,8 +2289,7 @@ TEST_F(PlayerEquipTest, DescribeCombatStatReadsTheAttributeRow)
 		ASSERT_NE(nullptr, row) << "combat stat " << raw << " has no attribute row; " << kExportFirst;
 
 		const auto display = PlayerEquipSystem::DescribeCombatStat(stat);
-		EXPECT_FALSE(display.name.empty()) << raw;
-		EXPECT_EQ(row->name(), display.name) << raw;
+		EXPECT_EQ(row->id(), display.attributeId) << raw;
 		EXPECT_EQ(row->percent() != 0, display.percent) << raw;
 		EXPECT_EQ(row->sort(), display.sort) << raw;
 	}
@@ -2307,7 +2297,7 @@ TEST_F(PlayerEquipTest, DescribeCombatStatReadsTheAttributeRow)
 	for (const auto stat : {equiprules::CombatStat::kNone, equiprules::CombatStat::kCount})
 	{
 		const auto display = PlayerEquipSystem::DescribeCombatStat(stat);
-		EXPECT_TRUE(display.name.empty());
+		EXPECT_EQ(0u, display.attributeId);
 		EXPECT_FALSE(display.percent);
 		EXPECT_EQ(0u, display.sort);
 	}
@@ -4268,8 +4258,7 @@ TEST_F(PlayerEquipTest, TooltipPreviewsTheNextEnhanceLevel)
 	EXPECT_EQ(nextRow->success_rate(), next.success_rate());
 	EXPECT_EQ(nextRow->cost_gold(), next.cost_gold());
 	EXPECT_EQ(kEnhanceStone, next.material_config_id());
-	EXPECT_EQ(stone->name(), next.material_name());
-	EXPECT_FALSE(next.material_name().empty());
+	EXPECT_EQ(stone->icon_key(), next.material_icon_key());
 	EXPECT_EQ(stone->icon_key(), next.material_icon_key());
 	EXPECT_FALSE(next.material_icon_key().empty());
 	EXPECT_EQ(nextRow->material_count(), next.material_count());
@@ -4343,7 +4332,6 @@ TEST_F(PlayerEquipTest, TooltipPreviewOmitsTheMaterialWhenNoneIsNeeded)
 	ASSERT_TRUE(info.has_enhance_next());
 	EXPECT_EQ(0u, info.enhance_next().material_config_id());
 	EXPECT_EQ(0u, info.enhance_next().material_count());
-	EXPECT_TRUE(info.enhance_next().material_name().empty());
 	EXPECT_TRUE(info.enhance_next().material_icon_key().empty());
 	EXPECT_EQ(row.cost_gold(), info.enhance_next().cost_gold());
 }
@@ -4417,9 +4405,8 @@ TEST_F(PlayerEquipTest, TooltipListsEverySocketOfThePartIncludingEmptyOnes)
 		const auto *socketRow = SocketRowOrNull(kWeaponKind, socket);
 		EXPECT_EQ(socket, shown.socket());
 		EXPECT_EQ(socketRow->gem_type(), shown.gem_type()) << "socket " << socket;
-		EXPECT_EQ(socketRow->name(), shown.name()) << "socket " << socket;
+		EXPECT_EQ(socketRow->id(), shown.socket_config_id()) << "socket " << socket;
 		EXPECT_EQ(0u, shown.gem_config_id()) << "socket " << socket << " is empty";
-		EXPECT_TRUE(shown.gem_name().empty()) << "socket " << socket;
 		EXPECT_TRUE(shown.gem_icon_key().empty()) << "socket " << socket;
 		EXPECT_FALSE(shown.has_attr()) << "socket " << socket;
 	}
@@ -4464,13 +4451,10 @@ TEST_F(PlayerEquipTest, TooltipShowsAnInlaidGemWithItsAttribute)
 		const auto *attr = AttrRowOrNull(want.attrId);
 		EXPECT_EQ(want.socket, shown.socket()) << "socket line " << i;
 		EXPECT_EQ(want.gemConfigId, shown.gem_config_id()) << "socket line " << i;
-		EXPECT_EQ(gemItem->name(), shown.gem_name()) << "socket line " << i;
-		EXPECT_FALSE(shown.gem_name().empty()) << "socket line " << i;
 		EXPECT_EQ(gemItem->icon_key(), shown.gem_icon_key()) << "socket line " << i;
 		EXPECT_FALSE(shown.gem_icon_key().empty()) << "socket line " << i;
 		ASSERT_TRUE(shown.has_attr()) << "socket line " << i;
 		EXPECT_EQ(want.attrId, shown.attr().attr_id()) << "socket line " << i;
-		EXPECT_EQ(attr->name(), shown.attr().name()) << "socket line " << i;
 		// 宝石不吃强化:这件是 +2,显示的仍是宝石表里的原值。
 		EXPECT_EQ(GemValueOf(want.gemConfigId), shown.attr().value()) << "socket line " << i;
 		EXPECT_EQ(attr->percent() != 0, shown.attr().percent()) << "socket line " << i;
@@ -4496,11 +4480,9 @@ TEST_F(PlayerEquipTest, TooltipShowsAnOccupiedButIneffectiveSocketWithoutAttr)
 
 	ASSERT_EQ(2, info.gem_sockets_size());
 	EXPECT_EQ(kStackable, info.gem_sockets(0).gem_config_id());
-	EXPECT_EQ(ItemRowOrNull(kStackable)->name(), info.gem_sockets(0).gem_name());
-	EXPECT_FALSE(info.gem_sockets(0).gem_name().empty());
+	EXPECT_EQ(ItemRowOrNull(kStackable)->icon_key(), info.gem_sockets(0).gem_icon_key());
 	EXPECT_FALSE(info.gem_sockets(0).has_attr());
 	EXPECT_EQ(kUnknownConfig, info.gem_sockets(1).gem_config_id());
-	EXPECT_TRUE(info.gem_sockets(1).gem_name().empty());
 	EXPECT_TRUE(info.gem_sockets(1).gem_icon_key().empty());
 	EXPECT_FALSE(info.gem_sockets(1).has_attr());
 }
@@ -4547,11 +4529,11 @@ TEST_F(PlayerEquipTest, FillItemDisplayDescribesGemItems)
 	BagItemInfo info;
 	PlayerEquipSystem::FillItemDisplay(MakeInstance(kGuidA, kAttackGem), info);
 
-	EXPECT_EQ(ItemRowOrNull(kAttackGem)->name(), info.name());
+	EXPECT_EQ(ItemRowOrNull(kAttackGem)->icon_key(), info.icon_key());
 	EXPECT_EQ(kGemTypeAttack, info.gem_type());
 	ASSERT_TRUE(info.has_gem_attr());
 	EXPECT_EQ(kAttrDamage, info.gem_attr().attr_id());
-	EXPECT_EQ(attr->name(), info.gem_attr().name());
+	EXPECT_EQ(attr->id(), info.gem_attr().attr_id());
 	EXPECT_EQ(GemValueOf(kAttackGem), info.gem_attr().value());
 	EXPECT_EQ(attr->percent() != 0, info.gem_attr().percent());
 	EXPECT_EQ(0u, info.gem_attr().tier());
@@ -4738,7 +4720,7 @@ TEST_F(PlayerEquipTest, GmGrantItemHandlerFollowsTheSceneRunMode)
 	ASSERT_TRUE(response.has_bag());
 	ASSERT_EQ(1, response.bag().items_size());
 	EXPECT_EQ(kWeaponL80, response.bag().items(0).config_id());
-	EXPECT_FALSE(response.bag().items(0).name().empty());
+	EXPECT_NE(0u, response.bag().items(0).config_id());
 	EXPECT_EQ(1u, Inventory().OccupiedGridCount());
 	// 发出去的那件走的是正式入包路径:已经掷过属性。
 	Inventory().ForEachItem([](Guid, const ItemComp &item)

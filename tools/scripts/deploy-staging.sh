@@ -96,6 +96,45 @@ is_port_listen() {
   ss -ltn 2>/dev/null | grep -qE "[:.]$1[[:space:]]"
 }
 
+# 起进程前把上一轮的日志挪进 <日志目录>/archive/<本次启动时刻>/。下面起进程用的「> 文件」会清空同名文件,
+# 不先挪走的话,重启之后上一轮(往往就是出事的那一轮)的日志就没了。
+# 规则与本机启动脚本的 tools/scripts/lib/previous_run_log_archive.ps1 相同:每个日志文件各留最新的一段归档,
+# 至多 LOG_GENERATIONS_TO_KEEP 代、合计至多 LOG_BYTES_TO_KEEP 字节(按最后写入时间排,最新的一代无论多大都留),
+# 归档里已有同名文件时换带序号的目录,从不覆盖。
+# Linux 上开着的文件照样能改名:旧进程若还活着,会接着写进归档里的那一份,不丢。
+ARCHIVE_STAMP="$(date +%Y%m%d-%H%M%S)"
+LOG_GENERATIONS_TO_KEEP=20
+LOG_BYTES_TO_KEEP=$((32 * 1024 * 1024))
+archive_previous_log() {
+  local logfile=$1
+  [[ -f "$logfile" ]] || return 0
+  local root name dir sequence=2 kept=0 kept_bytes=0 full=0 size expired
+  root="$(dirname "$logfile")/archive"
+  name="$(basename "$logfile")"
+  dir="${root}/${ARCHIVE_STAMP}"
+  while [[ -e "${dir}/${name}" ]]; do
+    dir="${root}/${ARCHIVE_STAMP}-${sequence}"
+    sequence=$((sequence + 1))
+  done
+  mkdir -p "$dir"
+  mv "$logfile" "${dir}/${name}"
+  # 从新到旧数:第一份放不下(超代数或超字节)的那一代起,它和更旧的都删。
+  # LC_ALL=C:sort -n 认的小数点跟语言设置走,%T@ 的小数点固定是「.」。
+  # 清旧归档是顺手的事:删不掉、连 find 本身出错(某个目录读不了)都不拦启动(|| true),下次再试。
+  # 末尾那个 || true 不能省:本脚本开着 set -e 与 pipefail,管道里任何一段失败都会让整个部署停在这里。
+  find "$root" -mindepth 2 -maxdepth 2 -type f -name "$name" -printf '%T@ %s %p\n' | LC_ALL=C sort -rn \
+    | while read -r _ size expired; do
+        if (( kept > 0 && (full || kept >= LOG_GENERATIONS_TO_KEEP || kept_bytes + size > LOG_BYTES_TO_KEEP) )); then
+          full=1
+          rm -f "$expired" || true
+          rmdir "$(dirname "$expired")" 2>/dev/null || true
+        else
+          kept=$((kept + 1))
+          kept_bytes=$((kept_bytes + size))
+        fi
+      done || true
+}
+
 # C++ 节点启动后的存活检查(2026-10-18)。节点在 Linux 上会把 RLIMIT_NOFILE 软限自抬到硬限,
 # 硬限低于需求(gate = GateMaxConnections + 4096,scene = 4096)时拒绝启动,stderr 一行
 # "FATAL open file limit config: ..."。不查的话脚本照样打印 all services up,原因只落在
@@ -183,6 +222,7 @@ cmd_start() {
       local cfg="${REPO_ROOT}/go/${svc}/etc/${svc}.yaml"
       [[ ! -f "$cfg" ]] && die "missing config: $cfg"
 
+      archive_previous_log "${LOG_DIR}/go_services/${svc}.log"
       "$bin" -f "$cfg" \
         > "${LOG_DIR}/go_services/${svc}.log" 2>&1 &
       echo $! > "${PID_DIR}/${svc}.pid"
@@ -202,6 +242,7 @@ cmd_start() {
   if [[ -x "${REPO_ROOT}/bin/scene" ]]; then
     # 节点按 cwd 读 etc/ 并写 logs/,必须从 bin/ 启动(同 linux-staging-stress-runbook.md B 第 4 步);
     # 从仓库根直接起会在 fd 检查之前就因找不到 etc/base_deploy_config.yaml 退出。exec 后 $! 就是节点 pid。
+    archive_previous_log "${LOG_DIR}/cpp_nodes/scene.log"
     (cd "${REPO_ROOT}/bin" && exec ./scene) > "${LOG_DIR}/cpp_nodes/scene.log" 2>&1 &
     echo $! > "${PID_DIR}/scene.pid"
     sleep 2
@@ -210,6 +251,7 @@ cmd_start() {
     log "  WARN: bin/scene missing — skipping (build cpp before re-running)"
   fi
   if [[ -x "${REPO_ROOT}/bin/gate" ]]; then
+    archive_previous_log "${LOG_DIR}/cpp_nodes/gate.log"
     (cd "${REPO_ROOT}/bin" && exec ./gate) > "${LOG_DIR}/cpp_nodes/gate.log" 2>&1 &
     echo $! > "${PID_DIR}/gate.pid"
     sleep 5
@@ -220,6 +262,7 @@ cmd_start() {
 
   if [[ -f "${REPO_ROOT}/java/gateway_node/target/gateway-node-0.0.1-SNAPSHOT.jar" ]]; then
     log "starting Java Gateway on :${GATEWAY_PORT}..."
+    archive_previous_log "${LOG_DIR}/java/gateway.log"
     java -jar "${REPO_ROOT}/java/gateway_node/target/gateway-node-0.0.1-SNAPSHOT.jar" \
       > "${LOG_DIR}/java/gateway.log" 2>&1 &
     echo $! > "${PID_DIR}/gateway.pid"

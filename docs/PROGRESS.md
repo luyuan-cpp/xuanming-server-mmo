@@ -10410,3 +10410,1347 @@ Gemini 4 Neon Extra 已收到[人物志与角色收藏设计](design/character-b
   - 命令：`pwsh -File tools/scripts/tests/previous_run_log_archive.tests.ps1`；`go_services_ports.tests.ps1`、`go_services_local_mysql.tests.ps1`、`go_services_stop.tests.ps1` 同样各跑一遍。
   - 冒烟：`dev_tools.ps1 -Command go-svc-start-exe` 起一次、stop、再起一次，看 `run/logs/go_services/archive/<时间>/` 下是上一轮的文件、顶层是新一轮的；`cpp-node-start` 同样看 `run/logs/cpp_nodes/archive/`。
 - **Java**：Java 仓的脚本里没有同类重定向（`git grep` 无命中），不涉及。
+
+
+## 2026-12-10 Antigravity：PvE 类玩家怪物 AI 升级与可选异步 LLM 慢脑导演（C++ / Java / Python 三后端对齐，零协议与配表改动）
+
+- **目标与设计**：落实 `docs/design/pve-humanlike-ai-and-slow-brain.md`（同步刷新 `docs/README.md`），在不修改 `.proto` / 配表 / 客户端契约且 100% 保持回合制确定性回放前提下，解决 PvE 怪物行为机械与异步 LLM 延迟漂移问题：
+  1. **快脑（本地 0 延迟确定性类玩家 AI）**：在既有 `HFSM + 共享行为树 + 定点效用打分` 上叠加 5 种性格画像（`Balanced / Assassin / Disruptor / Tactician / Berserker`）、短期回合记忆（后台奶妈仇恨 / 近回合伤害衰减 / 连防龟缩反制）、小队协同黑板（Boss 先手点名 / 防过度扎堆 / 防重叠控场）、集火黏性、防技能复读、斩杀收割加权与独立 `SplitMix64` Top-2 确定性微扰动（零消耗战斗主 RNG）；`MMORPG_PVE_MONSTER_AI_ENABLED` 默认开启，自动跳过 NPC 孤立战、瑞兽、护卫救援与显式 `team_scripts`。
+  2. **慢脑（可选异步 LLM 战术导演，默认关闭）**：通过 `MMORPG_PVE_LLM_*` 兼容本地 Ollama 与云端免费 OpenAI-compatible 端点；仅输出硬限幅权重补丁（`[-4000, +4000]`）、宏观姿态与 UTF-8 码点安全清洗短喊话（`<=96 B`）；经回合 epoch（`<= issued_round + 2`）与 Boss 阶段校验落位，过期记 `stale` 不开熔断；配并发信号量、连续失败/429 熔断器（含半开单探）、停机安全取消与 Prometheus 指标 `battle_pve_llm_*`。
+- **C++ 实现与验证**：
+  - 修改 `cpp/libs/services/battle/system/dungeon_monster_ai.{h,cpp}`、`turn_battle_engine.{h,cpp}`；新增 `cpp/nodes/battle/logic/pve_llm_director.{h,cpp}`（单 `muduo::net::EventLoop` + `TcpClient` + BoringSSL `BIO_s_mem` + `boost::cobalt` 协程，零新线程）并接入 `battle_room_manager.{h,cpp}`、`main.cpp` 与 `.vcxproj`。
+  - MSBuild `Debug|x64`（`/m:1`）全编通过；`turn_battle_engine_test.exe --gtest_filter="DungeonMonsterAiTest.*:*CombatAi*:BattleScript*"` **36/36 PASS**；`rpc_controller_test.exe --gtest_filter="PveLlmDirectorTest.*:*Battle*:*Observer*:*Spectate*"` **150/150 PASS**（含 Destroy-Before-Callback 与真实回环 HTTP 端到端）；5 项静态门禁（`test_cpp_no_raw_pointer_member.py` 13/13、`test_cpp_async_callback_capture.py` 13/13、`test_cpp_thread_sources.py` 5/5、`test_battle_no_direct_table_singleton.py` 1/1、`check_log_text_english.py`）全绿。
+- **Java 21 & Python 对齐验证**：
+  - Java 仓同步更新 `game-battle-engine` 与 `game-battle`（JDK 21 `HttpClient.sendAsync` + `BattleScheduler.execute`），`DungeonMonsterAiTest` **9/9 PASS**、`PveLlmDirectorTest` **6/6 PASS**（含回环 HTTP）与 `BattleNodeTest` / 房间回归全绿，已登记 `PARITY.md`。
+  - Python 仓同步更新 `battle_dropin_effects.py`、`pve_llm_director.py`（纯 stdlib `asyncio.open_connection`）、`battle.py` 并新增 `tests/test_pve_humanlike_ai_and_llm_director.py`，`pytest` 定向 4 文件 **29/29 PASS**。
+- **提交状态**：未执行 `git commit` / `git push`（三个子仓均保留既有并发未提交改动，待用户确认后处理）。
+
+## 2026-12-10 Claude：66 条技能说明从策划备注改为玩家效果描述，「待平衡」移进平衡待办（导表与测试未运行，待 Gemini；Opus 5.5 Max）
+
+- **起因**：12-09 战斗技能面板改动复核时发现（[battle-skill-cast-verdict.md](design/battle-skill-cast-verdict.md) §7）：技能表 192 条里有 66 条说明是策划设计备注，以「；首测参数，待平衡。」结尾，有的还夹「承接…原型」「用于压制…」「为草案」。战斗只读行和技能书都原样显示给玩家，英文译文也带着同样内容（`CBT params, TBD`、`archetype`）。
+- **改法**：新增幂等补丁 `tools/scripts/skill_player_description_xlsx_patch.py`，按技能 ID 只改 `data/Skill.xlsx` 的 `description` 共 66 格，以及 `data/localization/TableText.xlsx` 对应行的 `zh_cn`、`en` 共 132 格。格子是旧文案才替换，已是新文案就跳过，是别的内容就报错、两表都不写。已执行；重跑两表都是 `already up to date`。与执行前的备份逐格比对，只有这 198 格变了，格式和列宽不变。两表里不再有「首测参数」「承接」「原型」。
+- **改写规则**：只写效果，不写数值（目标数、耗蓝、冷却由客户端按配置显示）。逐条对照配置和战斗代码核过，原说明没写清的几处按实际行为补准：封物理连普攻一起禁；毒火交攻要求目标同时中毒和灼烧；冰冻期间不吃敌方效果；劝退只对宝宝生效；反击写明触发条件。人物、宝宝共用但宝宝只打单体的 8 个技能，不写目标人数。
+- **文档**：对照表 [skill-player-description-rewrite.md](planning/skill-planning/skill-player-description-rewrite.md) 供负责人审阅，含 ID、旧说明、新说明、配置依据，中英文各一张；66 个 ID 列入 [first-test-parameters.md](planning/skill-planning/first-test-parameters.md) §6 平衡待办；`battle-skill-cast-verdict.md` §7 补了指向。
+- **遗留**：`tools/scripts/skill_catalog.py` 仍拼旧备注当说明，`check` 会判不一致。它读的 `docs/design/skill-planning/` 已不存在，本来就跑不起来；路径改对后还有别的漂移（如 10040 的名称）。退役还是按现表重做，待负责人定，本次未动。
+- **Gemini 待做**：`dev.bat export` 导表；`git grep -n "首测参数，待平衡" -- . ":!docs" ":!tools/scripts/skill_catalog.py"` 应无命中；在 `tools/data_table_exporter` 下跑 `py -m pytest -q`；在客户端技能书、战斗里宝宝的被动行与追击行，中英文各抽看几条。步骤见对照表文档 §7。
+- **另一版状态**：只改配表文字，没有代码改动；Java 版与客户端读导出产物，导表部署后即一致。
+- **提交状态**：未执行 `git commit` / `git push`。`data/Skill.xlsx`、`data/localization/TableText.xlsx` 只动了上述格子。
+
+## 2026-12-10 Claude：复用实体之前先认领——复核时查出「结果未知」的处置会丢进度，改为实体在时一直重试到有结论（存档直写 §9 第 13 条「补全」；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：负责人要求「查出的问题现在修，登记成残余也算留」。本窗口重新核对 12-09 那条（上面「复用实体之前先认领」），查出一处：认领 30 秒预算用完还没结论时，实体按复用之前的旧代次补存一笔、由结局定去留。
+  - 认领其实落了地（预算内每一次应答都丢了）：旧代次那一笔被拒，实体按被废黜销毁，窗口里没落盘的进度全丢。
+  - 无资格撤销先把写权行围成 (E, 无持有者)、本节点到存档库又一直不通：一样丢，而这时以 E 认领本来能成功。
+  - 12-09 的文档把它写成了「代价与边界」。按负责人的要求不留。
+- **改法**（分析、被否决的做法、代价与边界见 `player-save-direct-commit.md` §9 第 13 条「补全」）：
+  - `PlayerStoreClient::Options` 新增 `claimOutcomeRequired`：返回 true 时，认领结果未知不按预算放弃，按退避（封顶 `retryMaxSec`）以同一代次一直重试到有结论，越过预算时打一条 WARN。
+  - 生产接「本节点还有这名玩家的实体」：实体在的认领只有换了客户端的复用。载入照旧按 30 秒预算放弃、回进场失败。
+  - 依据：结果未知的幂等操作，标准做法是重试到结果确定再做依赖它的写。同实例同代次的重新认领 go/db 照样放行（`decideClaim`），重试不怕重。
+  - 等认领期间压着的快照一直等；存盘被拒、退出收尾也一直留给认领。玩家这期间等着；客户端断开按载入期间断线取消入场，认领照样做完。
+  - 库里的数据坏了（退役布局的行、解析不了的行）照旧立即结束，按旧代次补存定去留。不放到生命周期回调里重发认领：回调分不清这两种，坏数据每次立即返回，会变成认领请求空转。
+  - 被否决：没有结论时按旧代次补存（12-09 初版）；没有结论时直接采纳新代次往下写（挡不住无资格撤销先落地那一支，判死释放那一支代次没变，也挡不住 ③）。
+- **顺带改掉过时说明**：
+  - `go/scene_manager/internal/logic/dead_holder_release.go` 文件头：重连这一支已由认领闭合，两层收口只剩没有重连的情形（只改注释）。
+  - `data-consistency-guarantee-map-20261020.md` 一句。
+  - `player-save-direct-commit.md` §9 第 13 条问题描述里的「复用不认领」标注为 12-09 之前。
+- **改动文件**：
+  - C++：`player_store_client.{h,cpp}`（选项、`Claim::pastBudget`、`ScheduleClaimRetry`）、`player_lifecycle.cpp`（接选项、两处注释）、`player_lifecycle.h`（两处注释）。
+  - 单测：`player_store_client_test.cpp` 新增 `ClaimWhoseOutcomeIsRequiredKeepsRetryingPastTheBudget`；`cross_zone_test.cpp` 的 `ReuseClaimEcs.ClaimWithoutConclusionKeepsTheEntityAndResaves` 改名 `ClaimWithoutAUsableResultKeepsTheEntityAndResaves`（实体在时回调收到空指针，现在只表示没有可用的结果）。
+  - Go：`dead_holder_release.go` 只改注释。
+  - 文档：`player-save-direct-commit.md`（状态行、§9 第 13 条问题描述一处，「补全」的方案第 4 条、为什么这样选、被否决的做法、代价与边界、单测）、`data-consistency-guarantee-map-20261020.md` 一句。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 条全过。改前备份在 C:（`reuse-claim-backup-20261210`），逐块核过：`player_lifecycle.{h,cpp}` 里冻结上限「标记未发出」分支那几块（`ExpireTravelFreeze`、`AbortTravelHandoff` 一带）是别的窗口同时在改的，本窗口没碰。NUL 0，行尾未变。
+- **交 Gemini**（只跑，红了保留首错原文交回 Claude Code；不改协议，不用跑生成）：
+  1. C++：编 scene、`bag_test`、`cross_zone_test`。
+  2. 先跑 `bag_test --gtest_filter='PlayerStoreClientTest.*'` 与 `cross_zone_test --gtest_filter='ReuseClaimEcs.*:PlayerStoreDirectEcs.*'`，再全量跑两个测试程序。
+  3. Go（在 `go/scene_manager` 下）：`gofmt -l ./internal/logic`，应无输出。
+  4. 冒烟（可选）：断开 scene 到存档库超过 30 秒，期间让一名断线保留中的玩家重连。scene 日志应出现 `but a live entity depends on its outcome; retrying until the store answers`；恢复存档库后玩家正常进场，断线前的进度还在。
+- **没有单测的一处**：生命周期接的那一行谓词（`tlsEcs.GetPlayer` 不为空）。`cross_zone_test` 的假传输拨不动时钟，到不了预算。
+- **Java**：不适用（同 12-09 条），不登记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+
+## 2026-12-10 Claude：上线后改不了的参数总表——分片、发号、账号与名字、部署参数四类单向门列全，给发号计数器位布局、match 投榜来源片数、登录方式名补金样，两级分片相关性重核无新问题（总体方案 §7.2 第 5 条；未编译、未运行，待 Gemini；Fable 5.2 Max）
+
+- **做了什么**：新文档 [`docs/design/launch-irreversible-parameters.md`](design/launch-irreversible-parameters.md)。每行四项：值与 `文件:行`、为什么定死、谁守着（金样单测、部署闸、CHECK 约束、建池探针、落库记录，没有就写「无」）、真要改得做什么。按代价分四档：永不、只加、重建、可改。
+  - 分片 10 行：存档库数 K 与落库公式、存档库编号与库名、目录片数与片号、路由行分片、收件箱行分片、审计发件箱片号、流水与快照分桶、写者闸门槽、match 投榜来源片、聊天世界频道段。
+  - 发号 5 行：计数器位布局、时间纪元、MixID、发号地域码、发号记录。
+  - 账号与名字 4 行：账号键前缀、缺 unionid 不回落 openid、`auth_type` 名、名字归一化。
+  - 部署参数 8 行：`-Region`、`-IdIssuerRegion`、`-DirectoryLogicalShards`、`-PlayerStoreShards`、登记处地址、全局库名、TiDB 的两个开关。
+  - proto 字段号、tip 码、配表 ID 只引用既有规则。判过不算单向门的 11 项逐条写了理由（分工片数、Kafka 分区数、Redis 短暂态、预切点等）。
+- **要记住的三条结论**：
+  - 存档库 K 是「只加」（落点记在目录里），目录片数是「永不」（片号是算出来的寻址）。
+  - 存档库编号用的 `-Region` 永远不能改；发号码 `-IdIssuerRegion` 可以换（旧码退役、认领新码）。
+  - 队列表（发件箱）的片号算法可以换；要长期按片号读的表（收件箱、流水、投榜来源）不能换。
+- **查出并当场改的五处**：
+  1. 发号计数器位布局和纪元没有字面金样：`issuer_test.go` 全用 `regionShift`、`seqBits`、`epochUnix` 拼期望值，常量改了照样通过。新增 `go/data_service/internal/idissuer/layout_golden_test.go` 的 `TestCounterLayoutGolden`：六个常量的字面值，再走真实发号路径核第一个号是 `144551395691855872`。
+  2. match 投榜来源片数没有金样（`rating_test.go` 同样全用符号）。新增 `go/match/internal/authority/rank_source_shard_golden_test.go` 的 `TestRankSourceShardGolden`：片数 64 和八个 `battle_id` 的片号。
+  3. 登录方式名没有金样：别处的单测都引用 `PassportAuthType` 这类常量，`passport` 在单测里没有一处字面量，而官方通行证设计写明它上线后不改名。新增 `go/login/internal/logic/pkg/auth/auth_type_golden_test.go` 的 `TestAuthTypeNamesGolden`：五个登录方式名的字面值。
+  4. 发件箱片数的改动规则自相矛盾：`AuditOutboxShards` 的注释和审计发件箱设计 §3「16 片」一条写「改片数或片号算法要清表」，同一节后面又写「已有的行不用清」。按转发的实际行为（每轮扫全部片、按行键删）改成：换算法不用清；加片重跑 `-command up` 补切点；减片先排空。改了 `go/db/internal/playerstore/audit_outbox.go`、`audit_outbox_test.go` 的注释和 `docs/design/player-audit-outbox.md` §3。
+  5. 总体方案 §7.2 第 1 条写 C++ 存盘槽「按秒看每个库的量差不到 ±25%」不准。重算：单个 scene 按秒看 48 个库各少 20%、16 个库各多 60%，每 0.8 秒持平；64 个 scene 相位无关叠加后在均值的 0.88~1.15 倍。「不改」的结论不变，数字改进了 `docs/design/player-data-tidb-scaling-plan.md`。
+- **两级分片相关性**（12-08 的规则：第二级嵌在第一级的桶里时不能直接对同一个 id 取模）：重核无新问题。
+  - 方法：独立 Python 脚本（不引用仓库代码）按发号公式造 24 万个 id，逐对统计联合分布；另 grep 全仓的 `PARTITION BY`、按 id 取模的分工、Kafka 分区公式。
+  - 存档库 × 发件箱片：每个库 16 片全用到，每格 184~287 个（期望 234）。12-08 之前的写法每个库只用到 1 片。
+  - 存档库 × `player_store` 预切段：16 段全用到。目录库 × 路由行分片是故意对齐。全仓没有按 `player_id` 哈希分区的表。
+  - 不嵌套、无害的相关（目录库号 = 存档库号、收件箱片与发件箱片同源等）在总表 §7 逐条写了理由。
+- **没有改运行时逻辑**：三个新文件是单测，其余是注释、文档和 `tools/scripts/gen_docs_index.py` 的一条分类规则（新文档归「玩家数据与存储」）。`docs/README.md` 已重新生成。
+- **验证（未运行，交 Gemini）**：
+  - `go/data_service`：`go test ./internal/idissuer/ -run 'TestCounterLayoutGolden|TestClock_FloorAppliesHoweverFarAhead' -count=1`。
+  - `go/match`：`go test ./internal/authority/ -run 'TestRankSourceShardGolden' -count=1`。
+  - `go/login`：`go test ./internal/logic/pkg/auth/ -run 'TestAuthTypeNamesGolden' -count=1`。
+  - `go/db`：`go test ./internal/playerstore/ -run 'TestAuditShardOf' -count=1`（只动了注释，确认仍能编译）。
+  - 四处各跑 `gofmt -l`，应无输出；`python tools/scripts/check_log_text_english.py`；`python tools/scripts/gen_docs_index.py --check`。
+  - 上线前的全套守卫清单在总表 §9。
+- **Java**：Java 版库表布局自定，常量不必相同，但要有自己的表和金样。已在 Java 仓 `PARITY.md` 追加「2026-12-10 上线后改不了的参数总表、三处金样（Java 待做）」。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-10 Claude：12-09～12-10 宕机后的整仓检查——四个仓 git 库都没坏，改动文件没有全零或 NUL，崩溃前正在导出的配置表与清单一致（只改文档；C: 上一份坏掉的备份副本已改名）
+
+- **出了什么事**：
+  - 12-09 00:39～11:31 非正常重启 28 次，之后停机到 19:30。能读出蓝屏码的 14 次：0x3B 两次（参数一 0xC0000006）、0x7A 一次，都是换页读盘失败；另 11 次没有蓝屏记录。其余 14 次当时没读出码，系统日志随后被 12-10 的磁盘错误挤满滚掉，已查不到。
+  - 12-10 09:40:07 F:（KIOXIA EXCERIA G2）又掉线：disk 51 换页错误 46472 条。延迟写失败只涉及 client 仓 `Library/DataStore/UDSData_21.bin`、`UDSData_22.bin`（Unity 缓存，可重建）。之后又宕机 7 次：0xEF 六次、0x7A 一次。20:10 恢复。
+  - 从 12-07 算起共 46 次非正常重启，F: 掉线 3 次。
+- **查了什么**（12-10 20:36，最后一次重启之后）：
+  - 三个服务端仓跑 `git fsck --full`，client 跑 `git fsck --connectivity-only` 与 `count-objects`。
+  - 四个仓的全部改动 / 未跟踪文件逐个扫：0 字节、全零、新出现的 NUL（以 HEAD 为准）。共享笔记目录与记忆目录全扫。
+  - 19:42～19:45 有窗口在导表，19:46 后宕机。导表输出很多是二进制，扫描看不出写没写全，所以另按 `generated/tables/manifest.json` 记的 sha256 逐个核对四处输出。
+- **结果**：
+  - git 库都没坏。cpp 95 个、Java 8 个、Python 11 个、client 29 个文件，0 问题。12-10 凌晨负责人提交过一批，改动数大降，属正常。
+  - 导表输出：cpp `generated/tables` 168 个、Python 168 个、Java `config-data/tables` 84 个都与清单一致。client `StreamingAssets/Tables` 84 个与 `generated/client_tables` 逐个相同；其中 3 个 0 字节表在 HEAD 里本来就是 0 字节。`data/Skill.xlsx` 与清单不符，是 20:27 有人在改，不是损坏。三个 xlsx 压缩包校验通过。
+  - 共享笔记目录查出一份坏掉的备份副本：`tail-go-claim-mint-backup-20261208/docs/design/guild-phase2/05-economy.md`，12-08 01:42 写，从 128 KiB 起最后 29017 字节全是 0。仓里正本完好，这份备份已用完，改名加后缀 `.tail-zeroed-20261210`，免得被拿来恢复。
+  - 12-09 21:05（19:30 开机之后）主会话做过一次同样的检查，也是 0 问题，当时没写结论，这里一并记下。
+- **代价与边界**：
+  - 扫描只认得出全零、空文件和新出现的 NUL；内容回退到旧版本、或一批改动只写了一半，看不出来。
+  - 19:42～19:45 有窗口在改地图导航相关文件：cpp 两个 bag_test 单测，Java `CurrentMapNavigation.java` 与两个测试、`contract/SOURCE.properties`，Python 两个单测，client 的世界地图脚本、`catalog.json`、`world_portals.json`、`.gitattributes`、`tools/build_world_portal_topology.py`。扫描无损，JSON 都能解析，但最后一批有没有写全只有那个窗口能确认。
+  - C: 上的副本也会坏：拿备份恢复之前先扫一遍。
+- **要做的**：
+  - 19:42～19:45 改过上面那些文件的窗口：核对最后一批改动是否都在。
+  - 硬件：12-09 起宕机明显更频繁，F: 还在掉线。继续在 F: 上多窗口并行写，风险在上升；请负责人尽快处理（固态盘固件 / 换插槽、内存测试、电源）。
+  - 完整记录在共享笔记目录 `fsck-after-reboot-20261210.txt`。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-10 Claude:换 Fable 5.2 Max 独立复核 12-07～12-08 四条(K=64、闸门表分区、发件箱片号);闸门表分区数 16 → 64,dbmove 比对可进资源组
+
+- **模型**:Claude Code `Fable 5.2 Max`。负责人 12-10:「我换了 fable5.2 你重新审核问题出方案再改」。复核的是这四条:12-07「生产 TiDB 档的存档库数锁死为 64」、12-07「写者闸门表按槽号哈希分区、预切过的常驻表禁止合并、搬库后重放表属性」、12-08「按王者量级核存档库数 K=64」、12-08「发件箱片号和存档库落点相关,改成先打散再取模」。
+- **复核做了什么**:
+  - 把四条涉及的代码重读一遍:`go/shared/authoritysql`(闸门、目录建表与校验、语句包络、单测、真库用例)、`go/db` 的 `presplit.go` 与发件箱写入、`go/db/internal/auditoutbox` 的转发、`tools/dbmove` 的切换预检、`k8s_deploy.ps1` 的 `Resolve-PlayerStoreShards` 与契约测试、`go/data_service` 的 `migrateLogicalDB`。
+  - 用独立脚本重算 `Mix64` 金样和同库玩家的片分布:4 个库各 2000 名玩家,每片 91~149 人,单测阈值是 60。
+  - 对着 TiDB 官方文档和 tidb、pd 主干源码核 12-07 引用的事实。
+- **结论**:
+  - 没有查出代码错误。分区加防合并的推导、表属性 ID 的写法、发件箱不设防合并、`-PlayerStoreShards` 的 fail-closed 判定、发件箱片号先打散,都成立。K=64 的各项数字重算一遍,对得上。
+  - 核实过的事实、一条新发现、仍未核实的四项,记在 `docs/design/db-write-fencing-mysql.md`「2026-12-10 复核」。新发现是:PD 会在标签规则的边界上主动分裂 Region,所以分区表补设 `merge_option=deny` 能把已经合掉的分区切回来,不分区的表切不回来。
+- **改了什么**(把 12-07～12-08 留到「以后」的两件事现在做掉,把写得不准的文档改准):
+  1. **闸门表分区数 16 → 64**(`WriterSlotPartitions`)。
+     - 原因:12-08 的处置是「立即存盘的量超了再调到 64」,而这一步上线后要停写重建表。最坏估计下 16 区时每个闸门 Region 约 1,170 笔/s,贴着预算假设下沿;64 区约 293 笔/s。64 等于槽数,一个槽一个 Region,已经是上限。
+     - 代码:`go/shared/authoritysql/writer.go`、`catalog.go`(建表语句)、`statement.go`(迁移池放行的注释)、`deploy/mysql-init/gateway_tables.sql`、`catalog_verify_test.go`(旧的 16 区写法改成被拒绝的用例)。
+     - **已经按 16 区建好的 TiDB 库要删库重建**,否则 `VerifyCatalogSchema` 报 `errWriterSlotNotPartitioned`。MySQL 库不受影响。
+     - 立即存盘要不要按价值分级节流,仍由负责人定。它从此只影响集群要多大,不影响闸门够不够。
+  2. **dbmove 的比对可以进 TiDB 资源组**。`verify`、`audit` 新增 `-resource-group <资源组>`,比对会话开头发 `SET RESOURCE GROUP`;`cutover` 窗口里那次比对不进组。不给参数时行为不变。
+     - 12-08 写的是「等资源组配额定了再加」。组名和配额由运维建,工具只负责进组,不用等。
+     - 代码:`tools/dbmove/checksum.go`(拆出 `checksumSessionStatements`)、`main.go`、`main_test.go`、`integration_test.go`(四处调用补一个空参数)。
+  3. **文档更正**:
+     - `horizontal-scale-logical-db.md` §8.4 第 3 条写「预切过的常驻表一律设 merge_option=deny」,和代码对不上。代码只给 `player_store`、`writer_slot`、`player_route` 设了;建表语句只带 `PRE_SPLIT_REGIONS=4` 的那批表归开服就绪 §5.2 的预切脚本(P1-3,还没写)。补上那批表还要切主键索引、属性要在预切后一小时内设。
+     - `player-audit-outbox.md` §3 写「16 段从建表起就落在不同 Region」,只在预切后一小时内成立。补上发件箱不设防合并为什么是对的。
+     - `player-data-tidb-scaling-plan.md` §7.2:闸门两行按 64 区重算;第 2、3 条各加更正;记下没采用的做法(多名玩家的存盘并进一个事务、把资源组绑在工具账号上)和原因。
+     - `launch-irreversible-parameters.md` 1.8 行、`tidb-phase1-and-launch-readiness.md` §5.2 第 3 条、`db-move-runbook.md` 第 4 步同步。
+- **没有做的**:只带 `PRE_SPLIT_REGIONS=4` 的那批表的预切和防合并。它是开服就绪 P1-3 的既有工作项;`SPLIT TABLE … INDEX` 对非聚簇主键的写法至今没有在真库上核过,这次不盲写。
+- **本机只读检查**:`gofmt -l` 过了改动的 8 个 Go 文件,只列出 `catalog_verify_test.go`。那是文件里 55~57 行三个单行函数的旧排版,HEAD 版本同样被列出,不是这次改出来的。**未编译、未运行任何测试。**
+- **交 Gemini**(只跑;红了保留首错原文交回 Claude Code;不改协议,不用跑生成):
+  1. 在 `go/shared` 下(`GOTOOLCHAIN=local`):`go vet ./authoritysql/`、`go test -count=1 ./authoritysql/`。看 `TestWriterSlotPartitionClause`、`TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB`、`TestGatewayTablesCarryWriterGate`。
+  2. 在 `tools/dbmove` 下:`gofmt -l .`(应无输出)、`go vet ./...`、`go test -count=1 ./...`。看 `TestChecksumSessionStatements`、`TestParseOptionsAccepted`、`TestParseOptionsRefused`。
+  3. 在 `go/db`、`go/data_service` 下各跑一次 `go test -count=1 ./...`(它们用 `authoritysql` 的建表语句)。
+  4. 真库(TiDB,门控见闸门设计 12-07 一节验证第 5 条):先删掉按 16 区建的旧逻辑库再迁移。`TestWriterSlotLayoutOnRealDatabase` 应看到 64 个 HASH 分区和 `merge_option=deny`;手工 `SHOW TABLE writer_slot REGIONS` 应有 64 行。
+  5. 真库(可选):建一个资源组,带 `-resource-group` 跑一次 `dbmove verify`。确认会话进了组(慢日志的 `Resource_group` 字段),以及账号没有切组权限时在 `SET RESOURCE GROUP` 上报错退出。
+  6. `pwsh -NoProfile -File tools/scripts/tests/logical_db_deploy_contract.tests.ps1`。这次没改它,确认 12-07 的 K=64 闸仍然绿。
+- **Java**:`PARITY.md` 追加「2026-12-10 闸门表分区数 16 → 64」,12-07 那条待做里的 16 按 64 做。dbmove 是主仓的运维工具,Java 版没有对应物,不登记。
+- **备份**:改前、改后各一份在 `C:\Users\luyua\Documents\claude-f-drive-backup\20261210-fable-review\`。
+- **提交状态**:未执行 `git commit` / `git push`,改动在 `main` 工作区。
+
+## 2026-12-10 Claude:角色护栏副本表 role_fence 在 TiDB 上预切并禁止合并;更正预切表清单(接上一条)
+
+**起因**:上一条把「建表语句只带 `PRE_SPLIT_REGIONS=4` 的表」整批留给了预切脚本(P1-3)。按「查出的问题当场修」回头再看,其中 `role_fence` 现在就能在代码里补上;同时发现上一条写的那份清单不全。
+
+**改了什么**(已落码,未编译、未运行)
+
+- `go/shared/authoritysql/catalog.go`:新增 `PresplitByScatteredID(ctx, db, schema, table)`。TiDB 上先设 `merge_option=deny`(已有的 `DenyRegionMerge`),再发两条 `SPLIT TABLE … BY`,把行数据和主键索引各按 i×2^59(i=1..15)切成 16 段;MySQL 上只读一次版本,别的不发。`SPLIT` 读不到结果行算失败。
+- `go/shared/rolefence/rolefence.go`:`EnsureSchema` 建表之后调它。七个参与库(好友、帮会、邮件、匹配、收件箱、交易、data_service 流水库)的迁移都走这个入口,不用逐个服务改。
+- 测试:新文件 `go/shared/authoritysql/presplit_test.go` 两条(切点字面量与白名单放行;MySQL 不发、TiDB 发、没有结果行报错);`catalog_verify_test.go` 的假连接多认一种 `SPLIT TABLE` 查询。
+- 迁移账号的语句白名单没有放宽:`schemaSplitStatement` 本来就放行数字边界的 `SPLIT … BY`。
+
+**为什么只做这一张**
+
+- `role_fence` 三条都满足:主键是单列打散 ID,切点可以等分;行从不删除(删角只留墓碑),禁止合并不会攒下空 Region;每笔受护栏的事务都锁它,而且业务库不分片,没有 64 个库替它分摊,开服时最热。
+- 光有 `PRE_SPLIT_REGIONS=4` 不够的两处(12-10 对着官方页面 sql-statement-split-region 核的):它只切行数据,非聚簇主键那条索引建表时只有 1 个 Region;切出的空段过了 PD 的 `split-merge-interval`(默认 1 小时)会被合回去。
+- 其余的表不能照搬,每张要先定三件事(行会不会删、索引第一列是不是打散 ID、开服时够不够热),仍归 P1-3。规则写在 `docs/design/horizontal-scale-logical-db.md` §8.4 第 3 条「再更正」。
+
+**更正上一条**:带 `PRE_SPLIT_REGIONS=4` 的表不止「`account_role*`、`player_name`、`player_name_owner`、公会资产 7 张、`owner_record`、`role_fence`」。proto 声明的有 60 张(目录 6、好友 4、帮会 29、邮件 2、匹配 8、收件箱 2、交易 9),手写建表语句的还有 `player_name`、`player_name_owner`、`role_fence`;`owner_record` 的建表语句目前没有代码执行。
+
+**记下备查、没采用的做法**:把以打散 ID 为主键的表改成聚簇主键(按主键加锁和插入各少写一个键、点查少一次回表、预切只切一条)。锁到的键会变,各服务的死锁分析要逐表重做并在真库上跑,这次没动,由负责人定。
+
+**文档**:`horizontal-scale-logical-db.md` §3.2、§8.4;`tidb-phase1-and-launch-readiness.md` §5.2 第 2、3 条;`db-write-fencing-mysql.md`「2026-12-10 复核」的事实表和验证第 4 步;`docs/ops/db-move-runbook.md` 搬库后重放表属性那一段。
+
+**交 Gemini**
+
+1. `go/shared` 下:`gofmt -l authoritysql/ rolefence/`、`go vet ./authoritysql/ ./rolefence/`、`go test -count=1 ./authoritysql/ ./rolefence/`。`gofmt -l` 列出 `catalog_verify_test.go` 是旧排版(上一条说过)。
+2. 真库(TiDB):`rolefence_tidb_test.go`(它连跑两遍 `EnsureSchema`,第二遍不应报错);手工核 ``SHOW TABLE role_fence INDEX `PRIMARY` REGIONS`` 是 16 行、`information_schema.attributes` 里有 `schema/<库>/role_fence`。
+3. 七个服务带 `rolefence.EnsureSchema` 的集成用例各跑一轮(MySQL 与 TiDB)。TiDB 上每次建表多一条属性 DDL、最多 30 个切点,用例会慢一点。
+
+**Java 版**:未做,记在 Java 仓 `PARITY.md` 同日条目。**备份**:`C:\Users\luyua\Documents\claude-f-drive-backup\20261210-fable-review\`(`before-presplit`、`after`)。
+
+## 2026-12-10 Claude：审核 Gemini 的 12-10 事故修复并当场改完（A1/A2/B1/B2/B3、scene_manager 测试编不过、清理窗口弹 3023），补四条自动检查，查出主分支 CI 已红两周没人看（未编译、未运行，待 Gemini；Fable 5.2 Max）
+
+**起因**：Gemini 把当天事故的修复落在工作区，交 Claude Code 审核拍板（[事故报告](ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §2、§6、§7）。负责人追问：这类只有冒烟才暴露的问题怎么靠测试挡住。
+
+**审核结论与改法**（细节在事故报告 §8）：
+
+- **A2**：恢复循环查询分支补记可疑是对的；拨号失败分支那一处撤掉（拨号不建连，只在地址写坏时出错，记了也取不到证据）；补建房请求没成时当场记可疑；修启动顺序（可疑表在取证循环第一轮之前不收，匹配服重启后第一拍记的会被丢，多等 120 秒）。
+- **B3**：不保留 `BeginTx(ctx, nil)`（纯读变成每次写一次 `writer_slot`），`LoadRankedProfile` 改成不开事务的纯读。
+- **B2**：保持字面量白名单，加跨包契约测试。**B1**：修法成立，顺手删两处只为已删字段存在的返回值。
+- **§6.1**：`holder_lease_test.go` 两处调用漏改，已修；相关文件 `gofmt`。
+- **§6.2**：要改。player_locator 把「上一条会话清理未完成」回成 `FAILED_PRECONDITION`，login 限时等待（合计 5 秒、同时等待不超过 64 条链）后重做进场提交，窗口内不再推 3023。方案与否决的六种做法见 [location-release-binding.md](design/location-release-binding.md) §19。
+- **A1**：新增 `test_cpp_obj_freshness.py` 逐个 `.obj` 对照它包含的头文件；在本机实跑，`lib` 与 `nodes` 里没有比生成的协议头旧的，四个测试工程里有 31 个，跑 C++ 单测前要重编。启动脚本构建前自动删掉判旧的。
+
+**负责人问的测试问题**（[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md)）：最要紧的不是缺门禁。`main` 上「Go 全模块门禁」「C++ 构建门禁」「Login Path Tests」「导表器单元测试」最近 60 次运行没有一次成功（最早的在 11-20 到 11-27 之间），当前提交 Go 红了 11 个模块；§6.1 那个编译错误 CI 当天 03:17 就报了，比手工撞到早 17 小时。今天落的四条检查：旧 `.obj` 守卫、全仓禁只读事务的源码扫描、chat 建表属性契约测试、启动收尾用红字列出被跳过的服务。后续三路（修绿 CI、一键冒烟门禁、故障注入矩阵）各开一个窗口。
+
+**记下备查、没采用的做法**：排队轮询时触发提前作废；只读连接池；驱动里区分只读事务；login 按错误文案匹配；locator 自己阻塞到清理做完；复用 `ABORTED`；回 `UNAVAILABLE`（会喂熔断）；全仓统一扫建表语句过白名单（`ownerauthority.DDLTiDB` 会误报）。
+
+**没有处理**：短重连在租约末尾的毫秒级窗口（要先改 `Reconnect` 的应答契约）；B3 没有真库回归用例；`mmorpg-client` 的协议同步没查；主分支 CI 只修了 `go/scene_manager` 这一处。当晚别的窗口也在改同一工作区，不在本次审核范围。
+
+**预检**：改动的 Go 文件 `gofmt -l` 为空；两个启动脚本语法解析无错；`test_cpp_obj_freshness.py` 实跑 868 个 `.obj`；只读事务的正则用 Python 预演 0 处命中。没有跑任何构建或测试。
+
+**交 Gemini**：事故报告 §8.10 的十条（只跑，红了保留首错原文交回 Claude Code）。
+
+**Java 版**：未做；都是服务端内部实现，客户端契约不变，记入 Java 版待办。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-10 Claude：玩家数据瘦身第二批——请求收据两端各守一半的保留期（服务端终态收据 30 天删、客户端原件 7 天作废）、建房原件随终局清、点名成局意图类型统一（未编译、未运行，待 Gemini；Fable 5.2 Max）
+
+- **设计与理由**：[player-data-capacity-and-slimming-audit.md](design/player-data-capacity-and-slimming-audit.md) §7.6、§9；交接单 [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md)（已按这一批重写）。接 12-09 那一条。
+- **请求收据的保留期（服务端 `go/match` 加客户端 `mmorpg-client`）**：
+  - 问题：入队、整队开战、组队动作的收据每个请求永久留一行。只在服务端按时间删不行，离线很久的客户端带着旧原件回来会被当成新请求再办一遍。
+  - 约定：客户端的原件从第一次落盘起只留 7 天；服务端的终态收据从第一次落库起留 30 天再删。时钟被拨回时客户端最多拖到 14 天，仍比服务端短 16 天。过期的 `request_id` 再来按新请求办，照常过准入。
+  - 服务端：新循环 `match.request_receipt.purge`，五类收据（组队动作回执、入队意图、点名成局意图 kind 1 与 kind 8、已关单的整队）共用一个游标，按发起玩家 id 分片。只删终态行；时间列为 0 的不删。整队关单时成员占用行、同主键的 kind 1 意图在同一事务里一起删。
+  - 表结构：`match_join_intent`、`match_direct_intent` 各加 `created_ms`；这两张表和 `team_action_receipt` 各加一条给清理翻页用的索引，`CheckCandidateIndexes` 核它们在。match 库要清掉重建。
+  - 客户端：`DurableRequestFileStore` 加可选保留期，首次落盘时刻记在文件首部；入队、整队开战、组队动作三处存储打开，其余存储和文件格式不变。`TeamClient` 对进程里还挂着的原件同样按期放下。
+- **同一天先做完的三项**（审计文档 §7.6）：
+  - 成局表的建房原件 `create_request` 跟着终局原件满 30 天清空，同一页里先清建房原件、再处置终局行。
+  - ABORT 的终局行把落库时刻写进 `next_retry_ms`，和 COMPLETE 局走同一个清理；guild 历练巡检给「终局原件已过保留期」单独的 POISON 原因。
+  - 点名成局意图的类型号统一成常量 1–8，并集中成两个判定（谁发起、要不要调用方会话）；万象残局从 7 改到 8，不再和天墉生死状共用一个号。
+- **记下来的好做法**（都写进了审计文档 §9.1）：
+  - 幂等收据想删，先给重放的那一方定期限，两边各守一半，服务端的期限远长于客户端的。这条约定防的是老实的客户端，不是攻击，所以不用验客户端的时钟。
+  - 客户端的时刻记在文件内容里，不用文件修改时间：换设备、备份恢复、整文件替换的状态转换都会刷新修改时间。保留期从第一次落盘算，重存和状态转换不续期。
+  - 过期按「现在与落盘时刻的距离」往前往后都算，时钟拨回最多换来一倍寿命。
+  - 进程里还挂着的原件也要受期限管。重放和新操作共用一个发送函数时，原件放下之后要当场终止这一发，否则它会被当成新操作、配上新请求号发出去。
+  - 删收据时，把占用判定会读到的从属行、同主键的另一份原件放进同一个事务，加锁顺序与写入一致。
+  - 只删终态行、时间未知的不删：漏改一个写入点只会多留，不会早删。
+- **明确不清的**：各类邀约表、`mail_request_receipt`（发件方重试没有期限，删了会多发信）、由服务端业务发起的点名成局意图，原因在审计文档 §9.1 末尾；§5.2 的 P1 上限收紧仍等负责人逐项定。
+- **预检**：改过的 Go 文件 `gofmt -l` 为空（`store.go` 在 HEAD 上就有一处对齐差异，没动）；`check_log_text_english.py` 通过；`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项通过（这一批没改 C++）。没有跑任何构建或测试，C# 也没有编译。
+- **Gemini 待做**（交接单 §1–§4，按顺序）：`proto-gen-run` → 全量清档并 `match -f etc/match_service.yaml -migrate` 重建 match 库 → 编译 scene、Go 各服务与客户端（`tools/client_compile_check.ps1`）→ Go 单测与 `MATCH_IT_TIDB` 真库用例、PowerShell 契约、客户端 EditMode → 冒烟。红了保留首错原文交回 Claude Code。
+- **Java 版**：未做，已补进 Java 仓 `PARITY.md`「2026-12-09 玩家数据瘦身第一批（Java 待做）」一节。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-10 Claude：接上一条——事故报告正文里 Gemini 写错或过时的地方就地改正，Go 构建入口默认限核（未运行，待 Gemini；Fable 5.2 Max）
+
+**起因**：负责人看完上一条的汇报后说「你觉得gemini做得不对的地方你可以改」。上一条里我只在事故报告文末另起 §8 写结论，正文没有动，前后说法不一。
+
+**改法**：
+
+- [事故报告](ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) 正文 15 处就地修订：A2、B3 的「当前改动」改标为「Gemini 当时的改动」并写明现在的代码不同；A1、A2、B1、B2、B3 每个「请 Claude Code 审核」的问题下写上答复（A2 的安全边界与并发交错两问按 `AbortInstanceGone`、`Unknown` 的实现逐条答了）；§3、§5 标明已由 §8.8、§8.10 取代；§7.2 第一行的归因更正为「门禁不缺，CI 红了没人看」；§7.3 里不照做的那一条当场标明。
+- 事故报告 §4 第 1 条（全核构建把宿主机打挂）当时只记了没改：`tools/scripts/go_services.ps1` 的 `build` 入口默认限成两路，构建完还原环境变量；调用方自己设了 `GOMAXPROCS` 或 `-p` 的不动。
+
+**预检**：`go_services.ps1` 语法解析无错；限核逻辑用假的构建函数演练过四种调用方环境；日志文案英文检查通过。没有跑任何构建。
+
+**交 Gemini**：事故报告 §8.10 第 8 条补了一步（不设环境变量跑一次 `go-svc-build`，看输出里有没有限核那一行）。
+
+**Java 版**：不涉及。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-10 Claude：scene_manager 启动后第一次进场慢约 1 秒——不是 Kafka，是铸造 owner_epoch 之后等 Redis 确认落盘（WAITAOF，按设计）；不做 Kafka 启动预热，代码不改（只改文档；Fable 5.2 Max）
+
+**起因**：12-09 进场事故复盘顺带登记了一条没查的现象（[事故文档](ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md) §7.6）：接管那次 EnterScene 用了 1019.6ms，其中约 950ms 没有日志，随后才打出 `kafkacmd: control-plane command topic contract` 并推出第一条 RoutePlayer。当时猜是启动后第一次发 Kafka 命令的懒加载。查这件事的会话 12-09 晚上开出来约一分钟后整机宕机，会话记录被清零，12-10 重新做。
+
+**结论**：
+
+- **约 950ms 花在铸造 owner_epoch 之后等 Redis 确认落盘（`WAITAOF`），不在 Kafka。** 这是 [zone Redis 回退防护](design/zone-redis-regression-guard-20261022.md) §4.3.2 G3b 要的：新代次确认落盘之后才能交给节点。本机 Redis 每秒刷一次盘，所以要等 0～1 秒。
+- **「启动后第一次才慢」是巧合。** 本机每轮启动后只有第一次进场要铸造（旧进程被顶替，走接管）；之后的换图和重连都在同一个节点上，不铸造，也就不等。
+- **不做 Kafka 启动预热，代码不改。** 第一次 Kafka 写入只用了 39～47ms，最多比热连接多二三十毫秒，一个进程只付一次；而且 kafka-go 的连接空闲 30 秒就回收，预热留不住。
+
+**证据**（12-09 那轮的日志被 12-09 加的启动前归档保住了，在 `run/logs/go_services/archive/20261210-081605-702/`；另三轮在同级归档目录与当前日志里）：
+
+| 启动轮次（本机时间） | EnterScene 总耗时 | 铸造之前 | 铸造 → 组出第一条命令（等落盘） | 第一次 Kafka 写入 |
+|---|---|---|---|---|
+| 12-09 11:14 | 1019.6ms | 约 22ms | 951ms | 44ms |
+| 12-10 08:30 | 171.0ms | 约 26ms | 97ms | 47ms |
+| 12-10 08:47 | 666.7ms | 约 28ms | 592ms | 43ms |
+| 12-10 11:54 | 465.9ms | 约 23ms | 403ms | 39ms |
+
+- 铸造时刻怎么来的：铸出的代次取当时的墙钟毫秒（G3a 墙钟地板），`owner_epoch=1796832858258` 就是 11:14:18.258。`Pushed RoutePlayer` 日志里带这个值。
+- 等待在 0～1 秒之间散开，与设计 §4.3.3 的推断（单实例平均约 0.5s、最坏约 1s）一致。只有 4 个样本，不是压测结论。
+- `kafkacmd: control-plane command topic contract` 是组第一条命令消息时才打的日志（读两个环境变量，整个进程只打一次），等待结束之后才轮到它。它前面没有日志，是因为等落盘这一段不打日志。
+- 同期 72 次不铸造的进场都在 21～45ms：距上一次推路由不到 30 秒的 50 次是 21.5～31.4ms（中位 23.2），超过 30 秒的 22 次是 36.2～44.9ms（中位 39.1），两组不重叠。分界正好是 kafka-go v0.4.50 `Transport.IdleTimeout` 的默认值 30 秒：没有流量时每隔 30 秒要重新建一次连接，多约 16ms。这一条按分界推断，没有抓包。
+- 铸造与推路由之间没有别的慢步骤：本机没配 `OwnerAuthority`，不走 SQL 权威；中间只有毫秒级的 Redis 调用。
+- 代次里的时刻就是铸造管线发出的时刻：`placePlayerLocationCtx` 读完墙钟（`NowMs`）紧接着就调 `EvalAndConfirm`（EVAL + WAITAOF 同一条管线），之前那次读存档观察值排在读墙钟前面。所以上表第四列就是管线的往返。
+- 四轮日志里只有两次请求留下慢调用记录，就是 12-09 与 12-10 08:47 那两次 EnterScene 自己（服务端整体，门槛 500ms）；没有下游 RPC 的客户端慢调用记录。
+
+**考虑过、不做的三条**（负责人要求按最标准的做法定，所以逐条写明）：
+
+- **启动时预热 Kafka 连接**：理由见上面「结论」第三条。
+- **启动时向 broker 核对命令 topic 的分区契约**：与 `shared/kafkacmd` 的既定分工相反。包头注释写明寻址与预建拆开，scene_manager、player_locator 不引入 admin 客户端；预建与核对在部署脚本（`start_game.ps1`、`k8s_deploy.ps1`，有契约测试守着），分区对不上时 `CommandPartitionBalancer` 逐条打 ERROR。那行契约日志只在第一条命令时打，是 9 个服务共用这个包的统一行为，不为挪一行日志去改 9 处启动。（**12-11 修订**：「不加启动核对」的结论不变，但「逐条打 ERROR」不是兜底：它打完 ERROR 就把命令写进没人读的分区、还回成功，已改为写入失败，见 12-11 条。）
+- **把 Redis 改成 `appendfsync always` 来缩短等落盘**：设计 §10「考虑过而不采用」已有这一行（全实例每条写都刷盘，代价未测），不在这里重开；要重开得先有 R-b 压测的对比表（AGENTS §6）。（**12-11 修订**：负责人要求不等压测、先按最标准的定，已定论为不改，理由出自 Redis 源码而非性能数据，见 12-11 条与设计 §4.3.3「不改 `appendfsync always`」。）
+
+**没做到的**：没有取到 `scene_manager_enter_scene_stage_seconds{stage="update_loc"}` 与 `scene_manager_owner_epoch_mint_durable_seconds` 的读数（进程已退出，指标不落盘），归因靠代次里的铸造时刻、日志时间戳和代码顺序。
+
+**改动**（只有文档）：
+
+- 事故文档 §7.6 从「未查」改成结论，带上表和「下次怎么认」。
+- 设计文档 §4.3.3「对进场延迟与吞吐的影响」加一条本机观测，标明不替代 R-b 压测。
+
+**交 Gemini**：没有代码改动，不需要编译和跑测试。想直接坐实的话，下次本机起服、进一次场之后读一下指标（scene_manager 本机指标口 `:9150`）：
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9150/metrics).Content -split "`n" | Select-String 'owner_epoch_mint_durable_seconds_(sum|count)|enter_scene_stage_seconds_(sum|count)\{.*stage="(update_loc|route_gate)"'
+```
+
+预期：`update_loc` 与 `owner_epoch_mint_durable_seconds` 的 sum 在 0～1 秒之间且两者接近，`route_gate` 的 sum 是几十毫秒。对不上就说明上面的归因有误，回这一条重查。
+
+**Java 版**：不涉及，`PARITY.md` 不登记。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-10 Claude：启动前归档上一轮日志——补运行证据，修新增单测里只在 Windows 成立的用例（接 12-09「本机启动前把上一轮的 Go / C++ 启动器日志挪进 `archive/`」一条；新单测文件仍未运行，待 Gemini；Fable 5.2 Max）
+
+- **运行证据**：
+  - 改动已随 `17b25fe83` 提交。12-10 本机有 10 次启动生成了归档：Go 20 个目录 3.3 MB、C++ 30 个目录 2.7 MB，一次启动约 0.6 MB。
+  - 第一批归档就是 12-09 11:12 那一轮的 26 个 Go 日志，文件名与大小和挪走前逐个相同；当天 12 份启动记录里没有「挪不动改复制」的告警。
+  - CI「部署配置契约测试」在该提交上的运行 48502624751：`go_services_ports.tests.ps1` 通过（含新加的归档用例），`go_services_stop.tests.ps1` 通过。`go_services_local_mysql.tests.ps1` 40 条过 39 条，红的是「K8s入口拒绝本机档」：Linux 上起不了 `pwsh.exe`，12-07 的运行（本改动之前）同样红，与本改动无关。
+- **查出的问题（自己交付里的）**：`previous_run_log_archive.tests.ps1` 第三条用例靠「开着的文件不能改名」走到兜底分支，这只在 Windows 成立；CI 跑在 Linux，跑到就会红。
+  - 改法：兜底分支改用只活在用例作用域里的 `Move-Item` 桩触发，两个平台都走得到；真句柄那条保留成 `$IsWindows` 才跑的第四条，验证的是兜底的前提本身；告警改用 `3>&1` 收。
+  - 只做了语法解析检查，没有运行。
+- **还没验证的**：`previous_run_log_archive.tests.ps1` 至今没有任何运行记录。
+  - CI 没跑到它：该任务按文件名顺序逐个跑，12-10 那次跑到 `k8s_deploy_contract.tests.ps1` 时撞 20 分钟超时被取消，87 份只开始了 38 份。最近 6 次运行都是被取消；拉了日志的两次（12-07、12-10）都是超时。
+  - 超时之前红的 8 份两次相同：`clock_alerts_contract`、`cpp_node_resource_alerts_contract`、`dev_tools_proto_gen_exit`、`etcd_maintenance_contract`、`gateway_zone_policy_alerts_contract`、`go_services_local_mysql`、`hiredis_adapter_copies_contract`、`id_issuer_deploy_contract`。
+  - CI 的事归「修绿主分支 CI」那个窗口（[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 A），上面两条查证已转给它，本窗口不改 CI。
+- **谁跑、何时跑、红了怎么办**：
+  - Gemini 在下次提交前跑 `pwsh -NoProfile -File tools/scripts/tests/previous_run_log_archive.tests.ps1`，Windows 上是 4 条。
+  - CI 的超时修好后，每次推送改到 `tools/scripts/**` 时自动跑，Linux 上是 3 条。
+  - 前两条红是挪动逻辑坏了；第三条红是兜底分支坏了；第四条红说明「Windows 上开着的文件挪不动、复制读得出」这个前提变了，要重看 `Move-PreviousRunLog` 的兜底。
+- **文档**：`docs/ops/log-management.md`「上一轮的启动器日志」里的估算换成 12-10 实测数字，并加运行证据。
+
+## 2026-12-10 Claude：导表器拦住退役行 id 的复用——台账加 `retired=<id>`，回填 Pet 12 个、CharacterAppearance 2 个；位序表必须声明 `(cfg_ids_permanent)`，补 Mission / Reward 台账（接 12-09「宠物表 1 号缺行告警」一条里「导表器拦不住复用」；单测未运行，待 Gemini；Opus 5.5）
+
+- **为什么**：开发期删行的做法是从台账删掉 id，删了导表器就忘了这个 id，再给新行也不拦。按台账全部历史查到两次复用：
+  - Pet 21、22 号：12-01 删，12-04 给了小赤兔、小的卢。
+  - CharacterAppearance 11 号：11-23 删灵篆书生，11-24 给了星阵宗师。外观拥有是位图，位序映射里 11 号还绑在原来那一位上，开发存档里拥有灵篆书生的角色直接算成拥有星阵宗师。
+  - 另外 Mission、Reward 两张位序表没有声明 `(cfg_ids_permanent)`，删行再复用就是 `bit-storage-and-table-ids.md` §3.2 的 P0 串位，此前只靠策划自觉。
+- **改动**：
+  - `tools/data_table_exporter/core/permanent_ids.py`：台账多一种行 `retired=<id>`（同 `proto/persist_schema_gen.txt` 的 `retired=` 写法），表里出现退役 id 即整批不产出；在册 id 被删的报错改成指向 `retired=<id>`；生成阶段追加新 id 时退役行原样保留，排在在册 id 之后；同一 id 既在册又退役按坏台账处理。
+  - `tools/data_table_exporter/core/schema_proto.py`：带 `(cfg_bit_index)` 的表没写 `(cfg_ids_permanent)` 就拒绝导表。
+  - `data/schema/{mission,reward}_table.proto` 加 `option (cfg_ids_permanent) = true;`；按现行导出建台账 `state/permanent_ids/{mission,reward}_ids.txt`（1–17、1–7）。两张表的 xlsx 没有未导出的改动，位序映射里也没有已删的 id。
+  - 回填：`pet_ids.txt` 退役 1–5、7、9、11、13–15、19；`characterappearance_ids.txt` 退役 1、6。21、22 号与外观 11 号现在是在用的新内容，不退役。14 份台账的表头换成新三行说明，在册 id 一个没动。
+  - 用例：`tests/test_permanent_ids.py` 新增退役 id 回到表里失败、退役行可以不在表里、追加新 id 时保留退役行、三种坏退役行；`tests/test_schema_proto.py` 新增位序表必须声明 `(cfg_ids_permanent)`。
+  - 文档：`data/AGENTS.md`「行 id 只增不删」与 ANTI-PATTERNS；`docs/rules/bit-storage-and-table-ids.md` §3.2、§4 第 3 条；`docs/design/mixed-version-persist-field-protection.md` §13 第 10 条就地注明 12-10 改；`docs/design/config-table-hot-reload.md` 表格里的表清单；`docs/design/player-pet.md` §6；事故复盘 §7.7 补外观 11 号与「已补门禁」。
+- **行为变化**：Go `table-bundle rollback` 按清单里的 `ids_permanent` 比对两包，Mission、Reward 少了行的回滚从此也要 `-force`。C++ `TableBundleManager` 只把这个标记读进结构体，没有地方用它。
+- **谁跑、何时跑、红了怎么办**：
+  - Gemini 在下次提交前跑 `cd tools/data_table_exporter && py -m pytest -q`，再跑一次全量导表（`dev.bat gen`）。
+  - 推送后 CI「exporter-tests」也会跑这些用例（改到 `tools/data_table_exporter/**` 即触发，见 `.github/workflows/exporter-tests.yml`）。
+  - 导表应当通过，`mission_ids.txt`、`reward_ids.txt` 与 14 份旧台账不应再有 diff；清单里 Mission、Reward 的 `ids_permanent` 变成 true，这是预期的。
+  - 此后每次导表都会检查。红了看报错：`retired row ids are back in the table` 是有人把退役 id 给了新行，新行改用新 id；`recorded row ids were removed` 是删了在册的行，按 `data/AGENTS.md` 处理；`declares (cfg_bit_index) but not option (cfg_ids_permanent)` 是新位序表漏写选项，补上即可。
+- **未验证**：本窗口只做了语法解析、`check_log_text_english.py`（通过）和 16 份台账的读回解析，没有跑 pytest，也没有导表。
+- **未提交**。12-09 那条里的两处 proto 注释仍待 Gemini `proto-gen-run` 与客户端重生成。Java 版共用本仓导表器与配表，不用改。
+
+## 2026-12-10 Claude：补 docs 本机仓库路径守卫 `check_docs_repo_paths.py`（CI 每次提交跑），顺带改掉数值仿真报告里新写进的本机链接（Opus 5.5）
+
+- **起因**：12-08 清理了 docs/ 下写死的本机仓库路径（见同日条目）。12-10 复扫时发现，当天提交的 `docs/planning/balance-simulation-90pt-report-20261210.md` 又写进了 8 处 `file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/...` 链接。没有守卫，这类路径会和日志里的中文一样陆续长回来，所以补一条检查，提交时一出现就判红。
+- **报告的改法**：
+  - 8 处链接改成相对于文档的仓内路径 `../../tools/balance_sim/...`，8 个目标文件都核过在仓里。
+  - 正文和命令里的 `xuanming-server-mmo-cpp/data/`、`xuanming-server-mmo-cpp/tools/` 前缀去掉，因为本地克隆目录名因机器而异；命令块加注「在本仓根目录执行」。仿真脚本按 `__file__` 定位仓根，从哪执行都行。
+  - `C:\Python314` 是本机 Python 安装目录，不是仓库，没动。
+- **新增与改动的文件**：
+  - 守卫 `tools/scripts/check_docs_repo_paths.py`，单测 `tools/scripts/tests/test_docs_repo_paths.py`。
+  - CI `.github/workflows/docs-repo-paths.yml`，照 `log-text-english.yml` 的做法：先跑守卫自己的单测，再全量扫。
+  - `tools/scripts/README.md` 加一节；`docs/rules/naming-and-boundaries.md` §2 的仓库清单下加一行。
+- **守卫怎么判（设计取舍）**：
+  - **规则按文件判，不按位置判**：一份文档写了某个关联仓库的本机检出路径，就必须在文中写出该仓的 GitHub 地址，写在哪都算。原因是审计记录会把违规路径当证据引用，GitHub 地址写在同一条记录的后几行（如 `docs/handoff/data-overwrite-audit-r2-round5-20261204/partition-core.json` 的发现条目），这种写法是对的；按位置判就得给它们开例外。
+  - **认路径看目录名，不看机器前缀**：路径里第一个关联仓库检出目录名决定是哪个仓。
+    - `xuanming-server-mmo-cpp`、`mmorpg` → 本仓
+    - `mmorpg-client*` → 客户端仓
+    - `proto2mysql` → proto2mysql 仓
+    - `xuanming-server`、`XuanMing-Server` → Pandora 仓
+    - `xuanming-server-mmo-java` → Java 仓
+    - `xuanming-server-mmo-python` → Python 仓
+    - 只有 `xuanming-server-mmo` 要看机器：机器 A 的 `E:\work\xuanming-server-mmo`（及 `-team2` 等工作树）是本仓，别处同名目录是 Java 仓。
+
+    换新机器时，只要检出目录名不变就不用改脚本。
+  - **不查**：图仓 `D:\work\image\designs\`（AGENTS §10.4 规定的输出目录）、Claude 侧会话笔记目录、安装目录这类不属于关联仓库的路径；不带盘符的相对路径。
+  - **例外只有两处**：`docs/PROGRESS.md`（只追加，旧条目不改），和 `docs/stress/` 下的 `*prev-summary*.txt`（压测基线原样输出）。
+- **核对**（只读，Claude 跑）：
+  - 守卫扫 docs/ 共 659 个文件，通过。
+  - 把 HEAD 里改之前的报告喂给它，8 行全部报出。
+  - 被判为非关联仓库的 196 条路径，按前缀逐类看过，都是图仓、临时与产物目录、安装目录之类。
+  - `check_log_text_english.py` 通过，新脚本的输出是英文。
+- **交给 Gemini**：
+  - 跑 `python3 -m unittest discover -s tools/scripts/tests -p 'test_docs_repo_paths*' -v`（4 组用例），再跑 `python3 tools/scripts/check_docs_repo_paths.py`，应输出 passed。
+  - 单测红，说明脚本或用例写错了，回给 Claude 改。
+  - 全量扫描红，按输出的文件和行号改，改法写在脚本头注释里。
+- **之后**：
+  - CI 在每次推 main、提 PR 时跑。红了按输出改，不加例外。
+  - 换了新机器、检出目录起了新名字，在 `repository_of` 里补一条。
+- **另一版状态**：Java 仓的 AGENTS 没有这条规定，不移植守卫。它 44 份 .md 里的本机路径，12-08 条目已登记为 Java 侧待办。
+- **未提交**；没有编译，没有跑单测。
+
+## 2026-12-10 Claude：技能初始化脚本 `skill_catalog` 三件退役、挪进 `tools/archived/`，独有校验并入 `ModernSkillCatalogTest`，补上过期 12 天的夹具基线（测试未运行，待 Gemini；Opus 5.5 Max）
+
+- **起因**：上一条「66 条技能说明改写」把 `skill_catalog.py` 退役还是重做留给负责人定。负责人要求不留，当场按最标准的做法定下来做完（经另一窗口转达）。
+- **决定**：退役，不按现表重做。`skill_catalog.py`、`skill_catalog_xlsx.mjs`、`skill_catalog_merge.py` 按 `tools/scripts/README.md` 的目录规则（一次性或退役的脚本放 `tools/archived/`）挪走。理由：
+  - 脚本里写死了 62 个原型、63 条 Buff 的全部字段，是 xlsx 之外的第二份事实源。策划每调一次数，`check` 就报不一致；按现表重做只是换一份新副本。已经漂了：10040 改名，66 条说明改写，正式技能从 62 条涨到 106 条。
+  - 写表那一路要外部环境里的 `@oai/artifact-tool`，仓里跑不起来。仓内批量改表的惯例是幂等的 openpyxl 补丁。
+  - 没接进任何单测、CI 或 pre-commit。11-25 文档目录拆分后一运行就报错，两周没人发现。
+- **校验去向**：`cpp/tests/turn_battle_engine_test/modern_skill_test.cpp` 的 `ModernSkillCatalogTest` 本来就查目录成员、宝宝资格、Buff 引用闭合、撤回技能 ID 不复用。这次从脚本挪入两项：
+  - 撤回技能带走的 10 个 Buff ID 不复用；
+  - Pet 表自带技能必须是宝宝能用的正式技能。运行时 `ResolveSkills` 对不合法的静默跳过，配错了不报错。
+  - 挪之前在现表和 `generated/tables/` 上都核过，两项都通过。
+- **顺带修的**：这组用例的夹具从 11-28 横向技能卷宗 16001–16011 入表起，就在 SetUp 失败：断言 95 条正式技能，导出表是 106 条；主动施放断言 70 次，实为 78 次。PROGRESS 里这组用例最后的跑测记录停在 11-24。现改为 106 条、78 次，H01–H11 列入目录清单。H 系 11 行逐条对过用例里的结构断言（说明非空、Buff 闭合、操作码范围），都满足。
+- **文档**：
+  - `docs/planning/skill-planning/first-test-parameters.md`：页首标明第 3、4 节是 11-23 的快照；§1 改为两张表是唯一事实源；§5 重写为退役说明，含理由、校验去向、谁跑何时跑红了怎么办、现在怎么改技能；删去 §6 里「本节手工维护」那条。
+  - `skill-copy-design.md` 三处、`character-support-ui.md` §11 就地标注已退役。
+  - `tools/scripts/README.md` 删去这组脚本的一节。
+  - `skill-player-description-rewrite.md`：§6 标为同日已处理，§7 的核对命令排除 `tools/archived`。上一条的「遗留」到此结束。
+- **只读预检（本窗口跑）**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项通过。
+- **Gemini 待做**：编译 `turn_battle_engine_test`，跑 `turn_battle_engine_test.exe --gtest_filter=ModernSkillCatalogTest.*`。H 系主动技能第一次进 `EveryActivePrototypeCanBeCastByEveryEligibleActor`，还没在引擎里实跑过；红了按 `first-test-parameters.md` §5「红了怎么办」处理。这组用例不在 CI 里，只能靠这一步。
+- **另一版状态**：Java 版不涉及，只动了本仓的 Python 工具脚本和 C++ 单测。
+- **提交状态**：未执行 `git commit` / `git push`。`tools/scripts/README.md` 里另一会话新加的「check_docs_repo_paths.py」一节没动。
+
+## 2026-12-11 Claude：退役行 id 收尾——克隆模式用例不再用已退役的 1 号宝宝，退役行设计取舍写进设计文档，Java / Python 待做登记进 PARITY（接 12-10「导表器拦住退役行 id 的复用」一条；Opus 5.5）
+
+- **用例**：`cpp/tests/turn_battle_engine_test/turn_battle_engine_test.cpp`「克隆模式带宝宝要拒绝」把 `pet_table_id` 从 1 改成 6（绛铃，同文件 `AddPet` 用的种类）。引擎在查表之前就按「带了宝宝」拒绝，用例本意不变；改的是读的人不会误以为拒绝来自查不到种类。只读预检 `test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 通过；没有编译、没有运行，待 Gemini。
+- **设计取舍落盘**：`docs/design/mixed-version-persist-field-protection.md` §13 第 10 条加「退役行」一项与决策表一行：为什么记在台账而不是位序映射、为什么导表失败而不是告警、为什么已被复用的 Pet 21、22 号与外观 11 号不退役、为什么位序表必须声明 `(cfg_ids_permanent)` 以及代价、误删恢复靠评审。
+- **另一版状态**：
+  - 已在 Java 仓 `PARITY.md` 顶部登记「2026-12-10 配表行 id 退役」：Java 不用改导表器（用本仓产出的配表）。`SkillCloneBattleEngineTest.java:222` 同样改 6，Java TODO。
+  - Python 版自带导表器 `src/xuanming/ops/table_exporter.py`，台账在它自己的输出目录下，不读本仓台账，所以本仓的 `retired=` 行不会弄坏它；但它还没有这两条检查，Python TODO。
+- **查过、无须改**：
+  - 客户端：没有代码引用已删宠物与外观。`CHARACTER_MANIFEST.json` 里的 `17_ghost_script_calligrapher_boy` 是灵篆书生的美术资源条目，不是表 id；`MONSTER_MANIFEST.json` 里的「石灵」是 4 号怪物，与 2 号宠物无关。
+  - Go、Python 论剑兜底预设都已是 18 / 6 / 12；Java 生产代码没有写死已退役的宠物 id。
+- **待 Gemini（与 12-09、12-10 两条合并跑）**：`cd tools/data_table_exporter && py -m pytest -q`、全量导表、`proto-gen-run` 与客户端重生成（12-09 两处 proto 注释）、`turn_battle_engine_test` 编译运行；本地全量清档后 `[PlayerPet] Species row missing … pet_table_id=1` 告警应当消失。
+- **未提交**。
+
+## 2026-12-11 Claude：复用先认领与存档观察代次（§9 第 8 条第三款）的衔接复核——补一例「路由代次低于实体时按实体代次认领」（只读核对 + 补单测；未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：「关掉存盘直连 §9 第 8、9 条剩余残余」窗口 12-09～12-10 做完了「换了客户端的复用先认领」（§9 第 13 条）。本窗口负责第三款，核它和第三款在 Redis 回退时是否衔接上。
+- **核过、没问题的**：
+  - 复用的认领被拒，和载入走同一个 `HandlePlayerStoreClaimed` 分支：先把写权行的代次报进存档观察键，再处置实体。`ReuseClaimEcs.RefusedClaimDestroysTheReusedEntityWithoutSaving` 已断言这一报。
+  - 复用的认领，代次取待入场上下文与实体已采纳代次的较大者（`player_lifecycle.cpp` `MakePlayerStoreOptions` 的组请求处）。
+    - 玩家域 Redis 回退后，location 可能退回一条指向本节点的旧记录；同落点重连不铸造，路由带来的代次就低于实体手里的。
+    - 这时若按路由代次认领，会被实体自己的写权行回 `STALE_OWNER`，合法的持有者反被当成被废黜的，不存盘就销毁。
+    - 这种情形不需要墙钟落后，只要 Redis 回退。
+  - 更低的路由代次不会被 `DiscardDeposedEntityOnReentry` 判废（只看高出 2 及以上），`EnterScene` 按 max 保留实体代次。
+- **补的**：这条取较大者的分支原来没有单测。
+  - `cross_zone_test.cpp` 新增 `ReuseClaimEcs.RouteEpochBelowTheEntityClaimsAtTheEntityEpoch`：路由代次是实体代次减一时，认领带实体代次；认领成功后照常换绑新会话，实体代次不变。
+  - `player-save-direct-commit.md` §9 第 13 条的单测清单从五例改为六例。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 都过。改过的文件没有 NUL 和 CR 字节。
+- **交 Gemini**：编 `cross_zone_test`，先跑 `--gtest_filter='ReuseClaimEcs.*'`，再全量跑。
+
+## 2026-12-11 Claude：重审 12-09 的 GO-3 屏障起点修复——实机已生效；查出证据 b 少一道 etcd 证实，当场补上（补的部分未编译、未运行，待 Gemini；Fable 5.2）
+
+接 12-09「整服重启后进场景要试几次」一条。负责人问「修复完毕了吗」，换到 Fable 5.2 之后把 Opus 5.5 写的那批代码重审了一遍。
+
+- **结论**：
+  - 12-09 的修复（提交 `17b25fe83`）在实机上生效。2026-12-10 三次整服重启后都是第一次就进场，scene_manager 三次都打出按证据 b 放行的 INFO；事故那一轮（旧二进制）是 `starts now` 1 条、`code=17` 8 次。Gemini 记在 12-10 事故报告 §6.1，本窗口在归档日志里逐项复核过。
+  - 重审查出一处缺口，已当场补上，**未编译、未跑单测、未冒烟、未提交**。
+  - `go/scene_manager/internal/logic` 的单测至今没有成功跑过一次：12-10 20:31 在 `holder_lease_test.go` 上编译失败，原因是别的改动，已由另一个窗口改掉，之后没有重跑记录。12-09 新增的 4 个单测和这次的 1 个都还没有执行过。
+- **缺口**：
+  - 证据 b（同号现任实例在本副本镜像里的连续在册起点）依赖镜像里的一句话：「现任实例从那时起一直占着这个节点号」。
+  - 镜像会停住：够不着 etcd、全量同步被存活集闸门压住、watch 静默停住。停住期间这个号可以已经换过一轮，镜像里的「现任」其实是持有实例的前任，它的在册起点早于持有实例的消失，凭它放行会跳过 20 秒屏障。
+  - 后果限于「持有实例失租后还活着、正在排空」时丢它没落盘的进度（只丢不盖）。本机日志里没有出现过，是读代码查出来的。
+  - 只有证据 a 的时候没有这个缺口，它是 12-09 加证据 b 时带进来的。
+- **修法**：
+  - 凭 b 放行之前，再向 etcd 线性一致读证实镜像里那一条注册仍在册、还是同一次存在（同节点号、同实例、同 `CreateRevision`）。
+  - 证实不了（对不上、读不到）就当没有 b，只按 a 判，也就是 12-09 之前的行为：最坏多等一个屏障，不会放早。对不上时请 load reporter 重同步。
+  - 读的是本 zone 注册表，与本 zone 判死接管共用一份合并读；两次复核共用一个 500ms 等待期限，EnterScene 超时预算不变。
+  - 与 12-04 定的口径一致：镜像只预筛，放行前线性一致读复核。
+- **改动**（`go/scene_manager/internal/logic/`）：
+  - `owner_replaced.go`：新增 `incumbentRegistrationUnchanged`；镜像查询拆出 `knownNodeRegistration`；`playerLocationOwnerReplaced` 凭 b 放行前多一次证实；注释同步。
+  - `foreign_zone_registry.go`：`fetchZoneRegistry` 读出的条目带上 `createRevision`。
+  - `load_reporter.go`：只改字段注释。
+  - `owner_replaced_test.go`：新增 `TestPlayerLocationOwnerReplacedRegistrationEvidenceNeedsEtcdConfirmation`（8 个子用例）与两个夹具；原有两个凭 b 接管的用例给镜像条目补上修订号。
+- **文档**：
+  - 事故复盘 `docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md`：状态、§0.4、§5.1–§5.4、新增 §5.7、重写 §6、§7.1、§8 第 5 条、§9。
+  - 设计 `docs/design/cross-zone-scene-travel.md` §13.11：订正段、当时漏掉的反例、验证状态；§13 小节表同步。
+  - 12-10 事故报告 §6.1 加一行指向。
+- **只读检查（本窗口跑过）**：
+  - 改动的 4 个 Go 文件 `gofmt -l` 无输出；`check_log_text_english.py` 通过。
+  - 12-10 23:37、23:40 与 12-11 00:31 三次宕机之后，数过这 4 个文件与改到的文档，NUL 都是 0。
+- **交 Gemini**（只跑，红了保留首错原文交回；与 12-10 事故报告 §8.10 第 4 条是同一组命令）：
+  1. `go/scene_manager`：`gofmt -l ./internal/logic`（应为空）；`go vet ./internal/logic/...`；`go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1 -v`；再 `go test ./internal/... -count=1`。
+  2. 冒烟（必须做，这次改的是放行路径）：带着在线角色强杀 scene 后整服重启，scene_manager 起来满 20 秒后进场景，应一次进去。日志上 scene_manager 有 `has been registered by instance … since …`，没有 `reentry barrier … starts now`，没有 `etcd does not confirm that node …`；login 没有 `code=17`。
+  3. 冒烟若出现 `etcd does not confirm that node …`：把这一行连同前后 20 行交回。玩家会像 12-09 之前一样被挡一个屏障，安全，但等于修复没生效。
+- **另一版状态**：只改 scene_manager 内部判定，客户端契约不变。Java 没有这道屏障，也没有镜像证据，不适用；已在 Java 仓 `PARITY.md`「2026-12-09 GO-3 再入屏障起点」一条里补记，Java 待核项不变。
+- **旁支**：12-09 复盘时顺带开出去的三件事各自有独立条目，本条不重复：12-10「scene_manager 启动后第一次进场慢约 1 秒」「启动前归档上一轮日志」「导表器拦住退役行 id 的复用」。
+- **未提交**。
+
+
+## 2026-12-11 Claude：上线后改不了的参数总表第二版——加不用编译的静态守卫（代码、总表、点名的单测三方对账），位置不再写行号，写明谁跑何时跑红了怎么办；复核闸门表分区 16 → 64 并保留（接 12-10「上线后改不了的参数总表」一条；Python 守卫已在本机跑过，Go 金样未运行，待 Gemini；Fable 5.2 Max）
+
+- **起因**：负责人 12-10 晚在本窗口：「你按你的做法做完给我，一定是要最标准的做法，gemni给你的意见不对你可以推翻，就是我复制的」。本窗口没有收到 Gemini 的意见原文；收到的外来意见只有主会话转来的一条（闸门表分区数 16 改 64）。按 [自动门禁定案](design/smoke-only-defect-gates.md) 的口径，把第一版留下的两件事做掉：总表靠人同步、检查没写谁跑。
+- **复核 16 → 64：保留。**
+  - 每笔写事务按 `(writer_key, slot)` 点查自己那一行槽，只进一个分区；分区从 16 变 64，热路径不多花。
+  - 不带槽号的语句只有登记、退休、换代这些维护操作。
+  - 64 个槽分 64 区是上限，上线后再调要停写重建表，上线前取到上限是对的。
+- **新增 0 档静态守卫**（不编译、只读文本）：
+  - `tools/scripts/check_launch_irreversible_parameters.py`：登记表 92 条，覆盖总表 27 行。五条判定：
+    1. 每条登记的正则在指定文件里出现的次数等于登记的次数（值写死在正则里）。改值、改公式、挪文件、删掉都红。
+    2. 总表的行与登记表一一对应。
+    3. 登记条目指向的文件，总表那一行里必须写着。
+    4. 总表里写的仓内路径都存在。
+    5. 总表点名的 Go 单测都存在（守卫被删、被改名也红）。
+  - 单测 `tools/scripts/tests/test_launch_irreversible_parameters.py`（8 条，在临时目录里搭小树，各条判定各红一次）。
+  - CI `.github/workflows/launch-irreversible-parameters.yml`，照 `docs-repo-paths.yml`：先跑守卫自己的单测，再全量核。
+  - 为什么要它：
+    - 12-10 分区数 16 改 64，总表靠改的人记得来同步；总表里的行号当天漂了两次。
+    - Go 金样要编译才能跑，而 Go 全模块门禁已经红了两周，新的红会淹在旧的红里。守卫是单独一个工作流。
+    - 部署脚本和 SQL 里的值（prod 只能 64、闸门表分区数）没有 Go 单测能钉，守卫直接读文本。
+- **总表第二版**（`docs/design/launch-irreversible-parameters.md`）：
+  - 位置不再写行号，写文件加符号名，由守卫核对。
+  - 第 4 节各行加行号 4.1～4.8，登记进守卫。
+  - §0 写明总表自己由谁守着；§8 分两版记做了什么；§9 改成「谁跑、什么时候跑、红了怎么办」，并写了守卫挡不住的三种情况。
+  - 3.2 行更正：微信、QQ、小游戏三处渠道配置 `RequireUnionId` 的缺省都是 true（第一版只写了 provider 的字段）。
+- **其它改动**：`tools/scripts/README.md` 加一节；`docs/rules/invariants.md` §6 加一条指向总表和守卫。没有改任何运行时逻辑。
+- **本机实跑**（只读，Claude 跑）：
+  - 守卫全量：`launch-irreversible parameter check passed: 92 pins, 27 table rows`。
+  - 守卫单测：8/8。
+  - 反向核对：把登记表里的分区数换回 16，守卫在 `writer.go`、`catalog.go`、`gateway_tables.sql` 三处报红。也就是说，12-10 那次改动要是没同步总表和登记表，会被它拦住。
+  - `check_log_text_english.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check` 都通过。
+- **谁跑、什么时候跑、红了怎么办**：
+  - 守卫：CI 在每次推 main、提 PR 时跑；Claude Code 改了总表任何一行涉及的文件之后在本机跑一次。红了按输出点名的行改：上线前，代码、总表那一行、金样、登记表四处一起改；上线后，先看那一行的「真要改得做什么」，写「永不」的撤回改动。
+  - 交 Gemini：
+    1. `python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible_parameters*' -v`，再跑 `python3 tools/scripts/check_launch_irreversible_parameters.py`，应输出 passed。单测红说明脚本或用例写错，交回 Claude Code；全量红按输出改。
+    2. 12-10 那一条里的三条 Go 金样仍未运行，命令不变（总表 §9 的档 1 清单）。红了保留首错原文交回 Claude Code；不许只改金样里的字面值让它变绿。
+    3. 推送之后看工作流「上线单向门参数守卫」这次提交的结果。
+- **F: 掉线**：12-11 00:44:14 掉线（`Get-Disk` 少 KIOXIA，disk 51、Ntfs 50 / 140），当时正在写总表第二版，报 `EUNKNOWN: unknown error, open`，没写进去。之后停止往 F: 写，把总表、工作流暂存在 C: 的共享笔记目录。01:13 重启后恢复；核过 12-10 的交付物和两个新脚本都没有 NUL，脚本与 C: 副本逐字节相同，再写回。`git fsck` 没有跑，按约定由主会话跑。
+- **没做的**：`tools/dbmove` 的资源组改动、总体方案 §7.2 第 2、3 条的更正没有复核，它们不在总表范围内。1.6、1.7、1.9 三行的「加片可行」仍是读代码的判断，表里 1.7、1.9 按「永不」对待。
+- **Java**：Java 仓 `PARITY.md` 追加「2026-12-11 上线后改不了的参数：静态守卫（Java 待做）」。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-11 Claude：启动前归档上一轮日志补齐——按文件限 20 代、不覆盖、一次启动一个目录、预发脚本同修、三条契约挡住这一类（接 12-09、12-10 两条；未运行，待 Gemini；Fable 5.2 Max）
+
+- **为什么又动**：负责人要求查出的问题当场修。上一版留了四处没做：归档不限量、一次启动留 5 个目录、C++ 调用处没有检查、同类入口没查全。
+- **改法**（分析、没选的做法、挡不住什么，都在 [log-management.md](ops/log-management.md)「上一轮的启动器日志」）：
+  - 每个日志文件各留最近 20 代，按文件最后写入时间排，更旧的删掉；清理失败只告警，不拦启动。
+  - 归档里已有同名文件时换带序号的目录，从不覆盖。上一版遇到这种情况会落到复制分支，把已有归档覆盖掉；当时碰不到（目录名每次调用都不同），合并目录之后会碰到，一并堵上。
+  - 一次启动一个目录：`start_game.ps1` 把启动标识经 `MMORPG_LOG_ARCHIVE_STAMP` 传给两个启动脚本，归档目录与 `run/logs/game-launcher/<启动标识>/` 同名；结束时还原。
+  - 归档调用挪到紧挨着 `Start-Process` 的位置：前面取配置、注入密钥、找 exe 失败时，不再把日志先挪走。
+  - Linux 预发的 `deploy-staging.sh` 四处 `> 文件` 同样会清空上一轮日志，加了同规则的 `archive_previous_log`。
+- **查过不用改的**：`dev.bat` 起 SA-Token 用的是追加；`start_game.ps1`、`stress_round19.ps1`、`currency_crash_window.ps1`、`run_cpp_tests.ps1`、`lib/sql_boot_catalog_local.ps1` 的重定向都写进每次运行各自的目录或文件名。
+- **更正 12-09 那条**：当时写「Java 仓的脚本里没有同类重定向」是错的，只搜了 `RedirectStandardOutput` 和 `stdout.log`。Java 仓 `tools/local/start-slice.sh`、`battle-crash-window.sh` 用 `> "run/logs/$instance.log"` 起进程，同样会冲掉。已记进 Java 仓 `PARITY.md`「2026-12-11 本机起进程前先归档上一轮日志」待做。
+- **检查**（`tools/scripts/tests/previous_run_log_archive.tests.ps1`，共 12 条，Windows 与 Linux 各跑 11 条）：
+  - 行为：挪动、没有文件不建目录、限代数、按写入时间排、不覆盖、挪不动改复制（桩，两个平台）、Windows 真实占用、启动标识、预发函数（只在 Linux）。
+  - 契约三条：`tools/scripts` 下每处重定向到文件的 `Start-Process` 要么紧挨着先归档、要么登记原因；shell 脚本每处 `> "….log" 2>&1 &` 之前归档同一路径；`start_game.ps1` 在第一次起服务前注入启动标识并在结束时还原。
+  - `go_services_ports.tests.ps1`、`go_services_local_mysql.tests.ps1` 没有改（后者别的窗口正在改），函数签名与 `$LogArchiveDir` 都没变。
+- **谁跑、何时跑、红了怎么办**：
+  - Gemini 提交前跑 `pwsh -NoProfile -File tools/scripts/tests/previous_run_log_archive.tests.ps1`，再跑 `go_services_ports.tests.ps1`、`go_services_stop.tests.ps1`、`start_game_command_contract.tests.ps1`。
+  - CI 的 20 分钟超时修好后，每次推送改到 `tools/scripts/**` 时自动跑。
+  - 行为用例红了，按用例名找函数里的同名规则；契约用例红了，按报错的文件名和行号补归档或补登记。
+- **冒烟**（Gemini）：`start-server.cmd` 起两次。第二次之后 `run/logs/go_services/archive/` 与 `run/logs/cpp_nodes/archive/` 各只多出一个目录，名字与 `run/logs/game-launcher/` 下第二次启动的目录相同，里面是第一轮的全部日志。
+- **没验证的**：以上代码只做了语法解析检查。观测台开着时 Alloy 会不会挡住 Windows 上的改名没有验证，挡住了走复制加告警。
+- **过程记录**：12-11 00:44 F: 盘掉线，这一轮先存在发起窗口（「服务器场景进入异常日志」）共享笔记目录的 `log-archive-round2-20261211/`（C: 盘）。01:13 重启后 01:28 起写回，01:30 整机又意外重启一次，`cpp_nodes.ps1`、`start_game.ps1` 正好是宕机前一刻改的。重启后逐文件核对：改动与计划逐行一致、没有 NUL，五个脚本语法解析无错；别的窗口对 `go_services.ps1`（`build` 分支）、`start_game.ps1`（收尾的 `Started WITHOUT`）的改动原样还在。最终版本在同一目录的 `after-apply/` 留了副本。
+
+
+## 2026-12-11 Claude：一键冒烟门禁 `smoke_gate.ps1`——起服、验活、跑 23 个机器人冒烟场景、按规则扫日志，给一个退出码；新场景补上论剑资料与锦标赛的三个只读接口（自动门禁定案第 7 节 B；契约测试 14 条已在本机跑过，门禁本体、robot 编译与新场景未运行，待 Gemini；Fable 5.2 Max）
+
+- **起因**：[自动门禁定案](design/smoke-only-defect-gates.md) 第 7 节 B。12-10 的几个问题只有进客户端点了才暴露：chat 建表失败在启动输出里只是一行警告，论剑资料接口连真库才报 MySQL 1792。
+- **门禁**（`tools/scripts/smoke_gate.ps1`，不带参数，只面向本机回环环境）：
+  1. 起服：子进程跑 `start_game.ps1`（没有改它）。退出码非 0 或 30 分钟没结束判红。
+  2. 起服输出里有 `Started WITHOUT: …` 判红。可选服务缺 exe 或建表失败时 `start_game.ps1` 仍退出 0，这个取舍不动，判定放在门禁里。
+  3. 按 `run/pids` 的记录定下本次的进程清单，起服后、每个场景跑完各验活一次。有进程退出判红，之后的场景记 `NOT_RUN`。
+  4. 编 robot，依次跑 23 个场景。只有退出码 0 且输出里没有 `*_SMOKE_SKIP` 才算过。
+  5. 只扫进程清单里各实例的日志。日志文件不在、读不了都判红。
+- **判红规则与白名单**（`tools/scripts/lib/smoke_gate.ps1`）：
+  - C++ 六条：`Check failed`、abseil FATAL 行、崩溃转储、muduo FATAL、断言、未捕获异常。
+  - Go 六条：`panic`、`fatal error:`、MySQL 1792 / 1364 / 1213、依赖拒连。
+  - 白名单只有一条，绑定在「依赖拒连」上：本机没有 OTLP Collector 时 `[otel] error:` 打的对 127.0.0.1:4317 的拒连。放行的行数打在汇总里。
+- **新场景** `ranked-tournament-read-smoke`（`robot/ranked_tournament_read_smoke_scenario.go`、`robot/etc/ranked_tournament_read_smoke.yaml`，模式名登记在 `robot/main.go` 与 `robot/config/config.go`）：登录后调 `GetRankedProfile`、`GetTournamentOverview`、`ListTournamentStandings`，断言业务码 0 且带当前赛季。
+- **接口覆盖盘点**：
+  - 论剑资料：已补。
+  - 锦标赛：补了两个只读接口；建队到领奖没补，缺三个 15 级以上的账号和把赛季拨到报名期、海选期的夹具。
+  - 残局：没补。`robot/vendor/proto` 停在 11-26，没有残局的消息类型，要先在 `robot/` 下重跑 `go mod vendor`。
+  - 真实 PvE 打完结算：已有 `battle_smoke`、`team_smoke`、`guild_smoke` 覆盖；单人 PvE 的奖励内容没有断言。
+  - 6 个不进门禁的场景及各自原因、否决的方案，都在定案文档第 7 节 B。
+- **本机实跑**（都不起服，Claude 跑）：
+  - 三个脚本语法解析 0 错误。
+  - 契约测试 `pwsh -NoProfile -File tools/scripts/tests/smoke_gate.tests.ps1`：Windows 上 `total=14 pass=14 fail=0`。Linux 的 pwsh 上没有实跑过（本机 WSL 里没装 pwsh，Docker 没开）。
+  - 三个 Go 文件 `gofmt -l` 为空。
+  - `check_log_text_english.py`、`check_docs_repo_paths.py`、`gen_docs_index.py --check` 都通过。
+  - 用门禁的规则扫本机真实日志（只读）：最近一次启动（单区 18 个进程）的 34 份日志零红，969 行 OTLP 拒连走白名单；归档里 12-10 的 battle 崩溃日志命中 `Check failed`，两份 match 日志命中 MySQL 1792。
+  - 新场景没有编译，只逐个核对了它用到的取值函数、消息号、辅助函数签名都在。
+- **查出来当场修的**：日志扫描函数读不了文件时只打一条错误，照样返回「零红」。12-11 F: 掉线时手工调它扫日志撞出来的。改成读不了就抛一条新错误，补了一条契约测试（用默认设置的子进程验证调用方会停下）。
+- **谁跑、什么时候跑、红了怎么办**：
+  - 契约测试：Claude 在改了门禁脚本、`start_game.ps1` 收尾那一行，或增删 `robot/etc/*_smoke*.yaml` 之后跑。红了先修到绿。
+  - 同一份契约测试也由 CI「部署配置契约测试」的 `rest` 那一台在 Linux 上跑：`.github/workflows/deploy-config-tests.yml` 的 push 与 pull_request 触发路径各加了一行 `robot/etc/*_smoke*.yaml`（`tools/scripts/**` 原来就在）。「子进程」一条只在 Windows 跑，Linux 上打一行 `[SKIP]`。首次推送后看这一台，预期 13 条通过；红了把那条用例的输出交回 Claude，不要加 `ci-linux-skip`。
+  - 门禁：Gemini 在大改动之后起服验收时跑。先 `pwsh -NoProfile -File tools/scripts/build_and_start_game.ps1`，再 `pwsh -NoProfile -File tools/scripts/smoke_gate.ps1`。预期末行 `SMOKE_GATE_OK`、退出码 0。红了把输出最后的 `Red (N):` 整段和 `run/logs/smoke-gate/<时间戳>/` 交回 Claude。
+  - 首次实跑红了的场景要逐个分清：是服务端的问题，还是这个场景不该进默认清单（`rank_smoke` 的头注释自己写着没跑过）。
+- **顺带发现，没有修**：
+  - `robot/vendor/proto` 落后 `go/proto` 四十多个文件。
+  - `[kafka-bound] … waiting for the next generation failed … EOF` 在健康启动里每个消费组出现一百多次，原因没查。
+  - 若干告警按 error 级别打，挡着「error 级别即判红」这条更严的规则。
+- **F: 掉线**：12-11 00:44:14 掉线时 7 个文件已在盘上，一分半钟内全部复制到 C: 的共享笔记目录（无 NUL）；掉线期间只在 C: 上改和测。01:13 重启后核对 F: 上 7 个文件与备份逐字节相同，再把改过的 3 个脚本写回。01:30 又一次蓝屏重启（Kernel-Power 41，0xEF），重启后再核对一遍，7 个文件仍完好。`git fsck` 没有跑，按约定由主会话跑；写回时主会话当天的结果还没有。
+- **Java**：Java 版没有对应的门禁，待做。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-11 Claude：接上一条——`dev-start-zones` 一次启动也只留一个归档目录（未运行，待 Gemini；Fable 5.2 Max）
+
+- 上一条把「不经 `start_game.ps1` 的入口一次启动会留下几个归档目录」写成了挡不住的情形，其实能在代码里修：`dev_tools.ps1 -Command dev-start-zones` 逐区调用两个启动脚本之前先定一个启动标识（已经继承到就沿用），经 `MMORPG_LOG_ARCHIVE_STAMP` 传下去，结束时还原。各区的实例名带 `z<区号>_` 前缀，进同一个目录不会重名。
+- [log-management.md](ops/log-management.md)「上一轮的启动器日志」设计分析第 6 条补了这一句，漏洞分析里那一条删掉。只做了语法解析检查；`go_services_local_mysql.tests.ps1` 里核对 `dev-start-zones` 转发 `-LocalMySQL` 的那条用例按子节点查找调用，包进 `try` 之后仍找得到。
+
+## 2026-12-11 Claude：接 12-10 两条事故审核——短重连在租约末尾的窗口、写者池在驱动层拒绝只读事务并补真库用例、「开工先看主分支 CI」写进规范（未编译、未运行，待 Gemini；Fable 5.2 Max）
+
+**起因**：负责人看完 12-10 的两条后说「你按你的做法做完给我，一定是要最标准的做法，gemni给你的意见不对你可以推翻」。上两条在事故报告 §8.9 留了两项「没有处理」，一条流程规则写的是「要负责人拍板」。这三件现在做掉。
+
+**改法**：
+
+- **短重连在租约末尾的窗口**（[位置释放绑定](design/location-release-binding.md) §19.5）：player_locator 的 `Reconnect` 把「调用方读到的那条断线会话已经不是现状」的三种回绝（无记录、已不在断线态、读写之间被改）改回 gRPC `ABORTED`；login 认成 `ErrSessionChanged`，由原有的重做循环重读重判。过时重连链的三种回绝（账号不符、同一幂等键配了不同代次、登录代次不前进）仍在应答里回 `success=false`，不重做。没有改协议。两边共十一条新用例。
+- **B3：围栏驱动在写者池上直接拒绝只读事务**（`go/shared/authoritysql/driver.go` 的 `ErrReadOnlyTxOnWriterPool`，在 `BEGIN` 之前返回，一条语句都不发）。依据是 `database/sql/driver` 对 `ConnBeginTx` 的约定：支持不了只读事务就返回错误（在本机 Go 标准库源码里核对了原文）。上一条把这个做法记在「没有采纳」里，这次推翻了自己的结论，原行保留并标明已修订，理由写在 [smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) 第 10 节表下。两条不连库的单测；另在 `go/match/internal/authority/ranked_test.go` 末尾加一条真库用例 `TestRankedTiDBLoadProfileOnFencedWriterPool`（`LoadRankedProfile` 此前没有任何测试）。
+- **规范**：`AGENTS.md` 会话启动门禁加第 6 步（开工先看主分支 CI），细则在 `docs/rules/ai-workflow.md` §2：谁查、何时查、怎么查、红了怎么办、推送之后回来看。条文是 Claude 拟的，负责人没有逐条确认，可以改。
+
+**过程中的事**：
+
+- 12-11 00:44:14 F: 盘掉线，01:30 重启后恢复。掉线之后的一次写入（`driver.go`）报成功、读回也对，实际没有落盘。恢复后按会话记录核对了本窗口的全部改动：工作区 335 项改过或未跟踪的条目里 3 项是子模块目录，其余文件没有全零或带零字节的；掉线前几分钟写的十个文件都在；丢的只有掉线之后的两处，已重写。掉线期间在 C: 上把剩下的改动做成一个可重复执行的写回脚本（先核对锚点、写前备份、写后读回），恢复后一次写回，复查 26 处都在。
+- 写回之后读源码扫描那条测试时，发现自己新加的注释里有 `TxOptions{ReadOnly: true}` 的字面写法，会被 `TestNoReadOnlyTransactionInServiceSources` 判红（它连注释一起扫）。已改掉注释，并用同一条正则把 `go/` 下 1670 个非测试源文件扫了一遍，0 处命中。
+
+**预检**（都是只读的）：本批改过与新增的 Go 文件 `gofmt -l` 为空；`check_log_text_english.py`、`check_docs_repo_paths.py` 通过。没有跑任何构建、vet 或测试。
+
+**顺带核对**：
+
+- 按新加的第 6 步查了一次主分支 CI：当前提交 `2209dc302` 上「C++ 构建门禁」「Go 全模块门禁」「Login Path Tests」「玩家文字字段送检守卫」仍是红的，只有「日志文案英文守卫」绿。修绿的改动在另一个窗口的工作区里，还没提交。
+- 工作区里 `proto/guild/guild.proto`、`proto/scene/player_attribute.proto`、`proto/scene/player_bag.proto` 有别的窗口的未提交改动，客户端生成的 C# 里缺其中 16 个字段，服务端的 Go、C++ 生成物各抽查一个新字段也还没有。不是这次改动带来的，但 `proto-gen-run` 和客户端三步要先于编译跑（事故报告 §8.10 第 7 条）。
+
+**交 Gemini**：[事故报告](ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §8.10（第 2、5、6、7 条已更新，第 11 条是新加的真库用例）。真库用例没设 `MATCH_IT_TIDB` 时跳过，CI 不提供这个变量，只能在本机跑。
+
+**Java 版**：短重连回绝的分类与重做记入待办；写者池拒绝只读事务是 Go 侧围栏驱动的改动，Java 版的连接池有没有同样的问题没有核对。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：把 main 的 CI 修绿——六个红工作流逐个定位并改好；契约作业拆成两台、Windows 专属脚本标记跳过；补提交完整性与测试骨架退出码两道守卫（未编译、未运行，待 Gemini；Fable 5.2 Max，02:00 之后的收尾是 Opus 5.5）
+
+**起因**：事故审核窗口派的一路，[只有冒烟才暴露的问题](design/smoke-only-defect-gates.md) 第 7 节 A。提交 `2209dc302` 上「Go 全模块门禁」红 11 个模块，「C++ 构建门禁」「Login Path Tests」「导表器单元测试」「玩家文字字段送检守卫」红，「部署配置契约测试」两周没有跑完过一次。逐条的结论、处置和否决的做法都在设计文档第 7 节 A「A 的落地」，这里只记要点。
+
+**结论与改法**：
+
+- Go：三类是提交时漏了东西，Windows 上都看不出来：`.gitignore` 忽略了被引用的 `go/chat/generated/`（已放开）；`go/proto/trade/commerce.pb.go` 比 proto 源旧（工作区已重新生成）；`robot/vendor` 落后（待 `go mod vendor`）；`generated/tables/` 四个大写文件名（已 `git mv`，在暂存区）。`go/mail`、`go/guild`、`go/friend`、`go/player_inbox` 是测试写错或过时，已改；`go/scene_manager` 用别的窗口已有的修复。
+- C++：`third_party/releases.lock.json` 里 ue5navmesh 的固定提交没跟主仓指针，已改。Login Path：同上 vendor；Java 网关作业先装同仓两个模块与固定版本 protoc。导表器：新增 `.github/actions/setup-protoc`（protoc 35.1，核对 SHA256 与锁文件），夹具参数名改正。文字字段守卫：七个字段已登记。
+- 契约测试：20 分钟上限下近 40 次运行 0 次成功。拆成两台 runner（`k8s_deploy_contract` 独占一台），上限 45 分钟；六个只能在 Windows 上跑或带必填参数的脚本头部加 `# ci-linux-skip: <原因>`，`deploy-config-tests.yml` 与 `release.yml` 跳过并在汇总里列出，改到被测工具时和发版前由 Gemini 在本机跑。12-10 失败的八个脚本与两条用例、11-27 失败后再没执行过的十个脚本，逐个对照现在的代码改掉了停下的那一处（骨架形参盖住循环变量、`-match` 不分大小写、替身签名与正式函数不一致、点引带进带类型的变量、按裸函数名搜到注释等）。每个脚本后面的断言从没在 CI 上执行过，第一次完整跑完大概率还有红的。
+- 新守卫：`tools/scripts/check_commit_completeness.py`（被引用的本仓包没入库、vendor 副本落后、索引路径大小写与磁盘不一致）配单测与 `.github/workflows/commit-completeness.yml`；`tools/scripts/tests/harness_exit_contract.tests.ps1`（用测试骨架的脚本必须 `exit (Complete-TestRun …)`，光调它失败也退出 0）。后一条挡的是本窗口自己犯过的错：把 `k8s_table_bundle_contract` 文末不存在的 `Complete-TestSuite` 改成了光调 `Complete-TestRun`，复查时改回 `exit (…)`。
+- 顺带评估「CI 里重跑协议生成器再 `git diff --exit-code`」：现在不全量开，先做只装 protoc、比对已入库 `*.pb.go` 内嵌描述符的一步；理由见设计文档。
+
+**预检**（都是只读的）：改过的七个 Go 文件 `gofmt -l` 为空；`check_log_text_english.py` 通过；`test_client_text_fields_reviewed` 2 条、`test_commit_completeness` 9 条通过；`verify_release_lock.py --check-index --path third_party/ue5navmesh` 退出码 0；`check_commit_completeness.py` 全仓扫描报 184 处 vendor 副本落后，是预期的，`go mod vendor` 之后应为 0；两个工作流文件能解析；挑脚本的循环空跑是 90 个脚本分成 1 + 83、6 个跳过；几处断言与新守卫的正则用 Python 对当前文件重放过；几处 pwsh 语言行为用最小脚本复现过。没有跑任何构建、vet、Go 或 Java 测试、pytest、pwsh 契约测试。
+
+**交 Gemini**：设计文档第 7 节 A「交 Gemini 的验证命令」六步，都带低核参数。C++ 的 Linux 真编译和工作流改动只能推上去看。
+
+**要负责人做或定**：提交时带上未跟踪的 `go/chat/generated/` 与 `.github/actions/`、暂存区的四个改名、重新生成的 `go/proto/**.pb.go` 与 proto 源、Gemini 刷新后的 `robot/vendor`；推送后看 CI；要不要加 Windows runner、设 `core.hooksPath`、把提交完整性守卫写进 `AGENTS.md` §10.1，由负责人定。
+
+**过程中的事**：12-11 00:31 与 01:30 两次非正常重启，00:44 F: 盘掉线。掉线期间没有往 F: 写；改过的文件都复制到 C: 共享笔记目录的 `ci-green-backup-20261211-0046/`，每次恢复后逐个与备份比对、数零字节，都完好，暂存的改名也在。`git fsck` 按约定留给主会话。
+
+**Java 版**：Java 仓的 CI 没有核对。**提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-11 Claude：带 `PRE_SPLIT_REGIONS=4` 的表逐张定案——收件箱三张改成迁移里自动预切，其余都不补；修 `data_service -migrate` 重跑不重放表属性（未编译、未跑测试）
+
+- **背景**：12-10 给 `role_fence` 补了禁止合并和预切之后，剩下那批建表语句带 `SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4` 的表还没定。这次逐张读写路径，按三条定：行会不会删、主键和索引首列是不是打散 ID、开服当天在不在写入热路径上。结论和每张表的依据（文件和行）在 `docs/design/horizontal-scale-logical-db.md` §8.5。
+- **结论**：
+  - 补了三张，都是收件箱的：`player_inbox_stream`、`player_inbox_item`、`player_inbox_audit`。每场战斗结算都写它们；键都以 `shard` 开头，按片号每 4 片切一刀。
+  - 其余都不补：行会删（邮件、好友、各种挂起操作和欠发记录、流水和快照的保留期清理）；不在开服的写入热路径上（帮会、交易、匹配里带这个选项的 8 张、GM 回收）；或者已被 64 个目录库分摊（`account_role` 等 8 张）。没有一张表用到 `PresplitByScatteredID`。
+  - 清单更正：proto 里带这个选项的表是 70 张，不是 60 张。多出来的是流水库 7 张和每个存档库里没人写的 `player_centre_database`，另有 `player_name`、`player_name_owner` 在 proto 里也声明了。
+- **代码**：
+  - `go/shared/authoritysql/catalog.go`：新增 `SplitIndex` 和 `PresplitResidentTable`（主键可多列、可连别的索引一起切，首列切点由调用方给）；`PresplitByScatteredID` 改成调它，发出的语句不变。语句白名单（`schemaSplitStatement`）没有放宽。
+  - `go/player_inbox/internal/inbox/presplit.go`（新）：`PresplitTiDB` 从三张表的 proto 选项读出主键、唯一键、各条索引的名字和列数，按片号 4、8、…、60 切；有键不以 `shard` 开头就报错。`go/player_inbox/player_inbox.go` 的 `migrateUp` 在 `rolefence.EnsureSchema` 之后调它，失败按迁移失败算。
+  - `go/data_service/internal/store/schema.go`：`MigrateSchema` 对表齐全的库原来整库跳过，流水库 `role_fence` 的禁止合并与预切、各库 `writer_slot` 的禁止合并在恢复之后重跑也补不回来，和搬库手册写的不符。现在跳过建表之后仍调 `replayTiDBPlacement` 重放这两样，不碰行和表结构。
+- **单测**：`go/shared/authoritysql/presplit_test.go` 加 `TestPresplitResidentTableStatements`；`go/player_inbox/internal/inbox/presplit_test.go`（新）三个用例，把索引名和列数按今天的 proto 钉成字面量；`go/data_service/internal/store/account_directory_shard_tidb_test.go` 的 `TestTiDBMigrateSchemaBuildsEveryShardAndLedger` 加一段：清掉流水库 `role_fence` 的属性再重跑，属性要回来。
+  - 假驱动：`player_inbox` 的 `migrateUp` 和 `data_service` 的 `MigrateSchema` 都没有假驱动的单测（前者的单测注入假的迁移函数，后者只有真 TiDB 用例），不用改假驱动。
+- **文档**：`horizontal-scale-logical-db.md` 加 §8.5，§8.4 第 3 条和表格各补一句；`tidb-phase1-and-launch-readiness.md` §5.2 第 3 条补记，L-11 的名字表预切和 P1-3 的预切脚本就地标注不做；`docs/ops/db-move-runbook.md`「重放表属性与预切」补收件箱库和 data_service 的库；`docs/ops/player-inbox-runbook.md` §12 的手工 SQL 换成自动步骤（原文的索引名写错了：`_1` 应为 `_0`，还漏了后加的一条索引）。
+- **只读检查（本窗口跑）**：7 个改动的 Go 文件 `gofmt -l` 无输出。没有编译，没有跑任何测试。
+- **Gemini 待做**（红了保留首错日志）：
+  - 在 `go/shared`：`go vet ./authoritysql/...`、`go test ./authoritysql/ -run "Presplit|Catalog" -count=1`。
+  - 在 `go/player_inbox`：`go vet ./...`、`go test ./internal/inbox/ -run "Presplit|ShardCuts" -count=1`、`go test . -count=1`。
+  - 在 `go/data_service`：`go vet ./internal/store/...`；配了专用账号目录 TiDB 时跑 `go test ./internal/store/ -run TestTiDBMigrateSchemaBuildsEveryShardAndLedger -count=1`。
+  - `rolefence.EnsureSchema` 的调用方没改，但共享函数动了：在 `go/shared` 跑 `go test ./rolefence/... -count=1`。
+- **真库核对项**（TiDB 上跑过 `player_inbox -migrate` 之后；谁跑：做部署的那一方；不对时按 `player-inbox-runbook.md` §12「不对的时候」处理）：
+  - `SELECT id, attributes FROM information_schema.attributes WHERE id LIKE 'schema/mmorpg_player_inbox/%';` 三张表都有 `merge_option=deny`。
+  - `SHOW INDEX FROM mmorpg_player_inbox.player_inbox_item;` 的索引名是 `PRIMARY`、`uk_player_inbox_item`、`idx_player_inbox_item_0`、`idx_player_inbox_item_1`；流表是 `PRIMARY`、`idx_player_inbox_stream_0`。对不上的话迁移本身就会失败在 `SPLIT` 上。
+  - `SHOW TABLE mmorpg_player_inbox.player_inbox_item REGIONS;` 约 16 个；``SHOW TABLE mmorpg_player_inbox.player_inbox_item INDEX `uk_player_inbox_item` REGIONS;`` 约 16 个，其余索引同样各看一眼。
+  - 流水库：`SELECT id, attributes FROM information_schema.attributes WHERE id LIKE 'schema/<目录库>_ledger/%';` 有 `role_fence` 和 `writer_slot`；手工 `ALTER TABLE … ATTRIBUTES DEFAULT` 之后重跑 `data_service -migrate`，属性要回来。
+  - 两处没在真库上验过的假设：`SPLIT … INDEX` 对多列索引只给首列有效值、后几列补 0 的写法（照搬的是 `route_tool tidb-prepare` 和原手册的写法）；`PlayerInboxAudit` 没有 `PRE_SPLIT_REGIONS`，行数据按 i×2^59 切对它同样成立（它有 `SHARD_ROW_ID_BITS=4`）。
+- **要负责人知道的两处判断**：
+  - 收件箱流表只在删角清除时删行。按「行会删的表不能设禁止合并」的字面它不该设；这里按理由判的（零散地删，删不空一个 Region），设了。要改回只动 `presplit.go` 的表清单。
+  - `account_role` 行不删、主键是单列打散 ID，只因为 64 个目录库已经把它分摊了才没补。要补是一行调用。
+- **另一版状态**：Java 版未做，已在 Java 仓 `PARITY.md` 追加待办。
+- **F: 盘**：00:44 起 F: 盘掉线（NTFS 事件 50「延迟写入失败」、140「设备不存在」，之后读文件又报过一次「设备不存在」）。代码改动写 F: 时工具都报成功，并已从 F: 读回、复制到 C:（7 个文件，大小与改完时一致、无零字节、`gofmt -l` 通过）；它们有没有真的落到盘上，要等盘恢复后和 C: 的副本逐个比对；**文档改动（含本条）只写在 C: 的副本里，还没进仓库**，位置和合入办法见 `C:\Users\luyua\Documents\claude-f-drive-backup\20261211-presplit-remaining\README.md`。
+- **提交状态**：未执行 `git commit` / `git push`。
+- **合入时补记**(「TiDB 合服与动态扩服判断」窗口 2026-12-11 02:15):
+  - F: 盘恢复后核对:上面的 7 个代码文件、4 份文档在 F: 上已与 C: 副本逐字相同;没进仓库的只有本条和 Java 待办,由那个窗口照原文合入。上面「F: 盘」一条说的「文档改动只写在 C: 的副本里」到此不再成立。
+  - 同日下一条把这批表(含收件箱三张、`role_fence`)改成了聚簇主键:收件箱的行数据改成按主键值(片号)切,不再按 `_tidb_rowid` 的分片边界切;没有单独的主键索引可切;「行会删就不能设禁止合并」的判据换成「行和每条索引都不会有一段键范围被成片删空」。上面列的单测跟着改了,见下一条和 `docs/design/horizontal-scale-logical-db.md` §8.6。
+  - 上面「要负责人知道的两处判断」在 §8.6 定了:收件箱流表保留禁止合并;`account_role` 不补预切。
+
+## 2026-12-11 Claude：主键一律改成聚簇（72 张 proto 表、9 条手写建表语句），迁移时核真实布局；立即存盘定为不分级（未编译、未跑 Go 测试）
+
+- **背景**：负责人 12-11「你按你的做法做完给我，一定是要最标准的做法」。12-10 留给负责人定的两件事在这里定了，并落码。设计与改码在 Fable 5.2 Max 下完成，写回与收尾在负责人切换后的 Opus 5.5 下完成。
+- **定案一：立即存盘不按价值分级。** 货币、物品统一约 1 秒内提交（`key_progress_save::kWindow` 保持 1 秒，代码不动）。机器不够时统一放宽这个常量、不分档，放宽要负责人点头。理由在 `docs/design/player-data-tidb-scaling-plan.md` §7.2 第 2 条「2026-12-11 定案」，`docs/design/db-write-fencing-mysql.md` 同步一句。
+- **定案二：主键一律聚簇。** 结论、依据、逐表判断、锁分析、预切规则、守卫和没采用的做法都在 `docs/design/horizontal-scale-logical-db.md` §8.6（新）。
+  - 依据：TiDB 官方页写明聚簇与非聚簇建表后不能互转，聚簇是默认；非聚簇加 `SHARD_ROW_ID_BITS` 是 ID 还单调时的处方（TiDB 决策 D3），10-30 起 ID 已由发号器打散；仓库里 95 张表本来就是聚簇，匹配 11-12 已按同一理由把 `match_formation` 定成聚簇；交易库 10-18 在真 TiDB 上的那类 1213（同一行的行键和主键索引键被反序加锁）聚簇之后不再可能。
+  - §8.5 没追到发号处的主键号这次追了：都是号段或随机数，只有 `account_role_transfer_receipt.tx_id`、`gm_recall_batch.request_id` 由调用方传入、没追到，两张都是低频表。没有一张表的主键首列既单调又量大，73 张全改，没有例外。
+- **改了什么：**
+  - proto（8 个文件，去掉 214 行选项，协议要重新生成）：`proto/common/database/mysql_database_table.proto`、`rollback_database_table.proto`，`proto/friend/friend_table.proto`，`proto/guild/guild_db.proto`，`proto/mail/mail_table.proto`，`proto/match/match_authority.proto`，`proto/player_inbox/player_inbox_table.proto`，`proto/trade/trade_table.proto`；相关注释就地改写。
+  - 手写建表 9 条改成显式 `/*T![clustered_index] CLUSTERED */`、去掉 `SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4`：`go/data_service/internal/store/` 的 `schema.go`（`player_name`、`player_name_owner`）、`account_directory_store.go`、`account_role_ref.go`、`account_role_removal.go`、`account_role_rename.go`、`account_role_trade_store.go`（两条）；`go/shared/rolefence/rolefence.go`。没有代码执行的 `go/shared/ownerauthority/ownerauthority.go` 的 `owner_record` 一并改了。
+  - 预切：`go/shared/authoritysql/catalog.go` 的 `PresplitResidentTable` 多一个主键列数参数，行数据按聚簇主键的值切（多列主键每个切点给全各列），先核 `TIDB_PK_TYPE`，不是聚簇就报错、一条 `ALTER`/`SPLIT` 都不发；新增 `RequireClusteredPrimaryKeys`。`go/player_inbox/internal/inbox/presplit.go` 主键只出列数，不再当索引切。
+  - 守卫：`go/schemamigrate`（`plan.go`、`schemamigrate.go`）在 TiDB 上读 `TIDB_PK_TYPE`，和 proto 声明的不符就记 `FindingPrimaryKeyLayoutMismatch`（需人工、阻断，退出 4），MySQL 上不读；`data_service -migrate`（`schema.go`）建完表、跳过表齐全的库时都调 `RequireClusteredPrimaryKeys`；`tools/scripts/check_launch_irreversible_parameters.py` 加 1.11 行 17 条登记（8 个 proto 的非聚簇选项、8 个手写建表文件的 `NONCLUSTERED` 都登记为 0 次，加 schemamigrate 那一项），总表 `docs/design/launch-irreversible-parameters.md` 加 1.11 行，3.4 的钉法跟着改，§6、§7 各更正一行。
+  - 单测与夹具：`go/shared/authoritysql/` 的 `presplit_test.go`（新增 `TestRequireClusteredPrimaryKeys`，按新形状重写）、`catalog_verify_test.go`（假驱动认 `TIDB_PK_TYPE`）、`statement_inbox_audit_test.go`（白名单用例不再从收件箱审计表的描述符取选项）；`go/player_inbox/internal/inbox/presplit_test.go`；`go/schemamigrate/` 的 `plan_test.go`（新增 `TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB`）、`runner_test.go`（假库认版本与 `TIDB_PK_TYPE`，新增 `TestStaleNonclusteredTableIsManualOnTiDB`）、`testtables_test.go`；`go/data_service/internal/store/schema_ddl_test.go`、`go/db/internal/logic/pkg/proto_sql/db_schema_contract_test.go`（两条建表语句契约反过来钉：不许再带非聚簇选项）；`go/friend/internal/data/recommend_repo_tidb_test.go`（真库夹具改成聚簇，计划守卫也认 `TableRangeScan`）、`request_generation_tidb_test.go`；`tools/scripts/tests/test_launch_irreversible_parameters.py`（「登记 0 次 = 不许出现」）。
+  - 顺带修的一处：`go/match/internal/logic/jianghu_duel_logic.go` 的 `nextID` 原来在发号器没装配时退回用当前毫秒当号（单调、会撞号，只有单测走得到），现在和同包别的入口一样直接拒绝；单测 `TestJianghuNextIDRefusesWithoutGenerator`。
+  - 注释：锁分析按非聚簇写的五个文件加现状说明（`go/guild/internal/data/asset_store.go`、`tables.go`、`point_lock_order_test.go`，`go/trade/internal/data/asset_op_repo.go`，`go/mail/internal/data/sweep.go`）；`go/data_service/internal/store/audit_shard.go` 与它的单测。
+  - 文档：`horizontal-scale-logical-db.md` 加 §8.6，§8.4、§8.5 里按非聚簇写的地方就地标明；`global-data-layer-tidb-decision.md` D3 末尾加更正；`tidb-phase1-and-launch-readiness.md` §5.2、`player-inbox-service.md`、`ARCH.md`、`linearizable-owner-authority.md`、`player-data-capacity-and-slimming-audit.md`、`assetop-redelivery-sharding-20261110.md`、`audit-pipeline-horizontal-scale-20261106.md`、`guild-phase2/03-names.md` 各就地更正；`docs/ops/player-inbox-runbook.md` §12 的步骤和核对 SQL、`docs/ops/db-move-runbook.md` 跟着改；`deploy/k8s/manifests/go-svc/player-inbox-migrate.yaml` 与 `tools/scripts/k8s_deploy.ps1` 各一行注释。
+- **已有环境：** MySQL 档不受影响（这些都是 TiDB 注释，InnoDB 本来按主键聚簇）。TiDB 档要清库重建这些表（项目未上线）：好友、帮会、邮件、匹配、收件箱、交易各自的库，data_service 的 64 个目录库和流水库；存档库里只有 `player_centre_database` 受影响，它没有写入，可以不管。没重建就跑 `-migrate` 会被拦下：`go/schemamigrate` 管的库报 `primary key layout mismatch`（退出 4），data_service 报 `has TIDB_PK_TYPE="NONCLUSTERED", want CLUSTERED`，`role_fence` 的预切同样拒绝。
+  - 核对（谁跑：做部署的一方，重建后跑一次；有行就是没重建干净，删表重跑 `-migrate`；没有主键的表也显示 NONCLUSTERED，碰到时看是不是本仓的表）：`SELECT TABLE_SCHEMA, TABLE_NAME FROM information_schema.TABLES WHERE TIDB_PK_TYPE = 'NONCLUSTERED' AND TABLE_SCHEMA NOT IN ('mysql','INFORMATION_SCHEMA','PERFORMANCE_SCHEMA','METRICS_SCHEMA');` 应为 0 行。
+- **本窗口跑过的检查（只读，不编译）：**
+  - 动手前：F: 盘 00:44 掉线、01:30 重启后，`git fsck --full` 退出 0；358 项改动与未跟踪文件逐个读出，0 个空文件、全零或带 NUL（结果写在会话笔记 `fsck-after-reboot-20261211.txt`）。
+  - 写回：先在 C: 副本上改，写回前核对 F: 上每个文件仍与抄走时逐字相同（59 个，0 冲突），写完逐个读回一致，系统日志无新的写失败。
+  - `gofmt -l -e`：改动的 32 个 Go 文件只列出 `go/match/internal/logic/jianghu_duel_logic.go`（原本就是 CRLF 行尾，去掉 CR 后格式无误）和 `go/shared/authoritysql/catalog_verify_test.go`（三个单行函数的既有格式，改动前就被列出）。
+  - `python tools/scripts/check_launch_irreversible_parameters.py`：通过，109 条登记、28 行；`python tools/scripts/tests/test_launch_irreversible_parameters.py`：9 条通过；`python tools/scripts/check_docs_repo_paths.py`：通过。
+  - **没有编译，没有跑任何 Go 测试，没有连过 TiDB。**
+- **Gemini 待做**（红了保留首错日志发回 Claude）：
+  1. 重新生成协议：在本仓根目录 `pwsh tools/scripts/dev_tools.ps1 -Command proto-gen-run`。只改了 8 个数据库表 proto 的消息选项，线上格式不变；客户端不编这 8 个 proto（`mmorpg-client` 的生成目录里没有它们的产物），客户端那三步不用跑。不重新生成的话，第 2 步的 `TestGlobalTableDDLContract`、`TestRegisteredTableSchemaContract` 会红（描述符里还带着旧选项），这是预期的。
+  2. Go 单测（不连库）：
+     - `go/shared`：`go vet ./authoritysql/... ./rolefence/... ./ownerauthority/...`；`go test ./authoritysql/ ./rolefence/... -count=1`
+     - `go/schemamigrate`：`go vet ./...`；`go test ./... -count=1`
+     - `go/player_inbox`：`go test ./internal/inbox/ . -count=1`
+     - `go/data_service`：`go vet ./internal/store/...`；`go test ./internal/store/ -count=1`
+     - `go/db`：`go test ./internal/logic/pkg/proto_sql/ -count=1`
+     - `go/match`：`go test ./internal/logic/ -run 'Jianghu' -count=1`；`go build ./...`
+     - `go/friend`、`go/guild`、`go/trade`、`go/mail`：`go vet ./internal/data/...`；`go/guild` 再跑 `go test ./internal/data/ -count=1`（`point_lock_order_test.go` 是不连库的结构检查）
+     - 另两个用 `go/schemamigrate` 的服务：`go/payment`、`go/rank` 各 `go build ./...`
+  3. 真 TiDB（专用测试库、表按新建表语句重建之后；第 1、2 步绿了再跑）：
+     - 好友计划守卫：`go/friend` 下设 `FRIEND_TEST_TIDB_DSN`、`FRIEND_REQUIRE_TIDB_TESTS=1`，跑 `go test ./internal/data/ -run TestTiDB -count=1`。聚簇之后按主键定位的读是 `TableRangeScan`，守卫已经认它；还红就把 `EXPLAIN` 原文发回。
+     - 各服务带 TiDB 开关的用例：`MATCH_IT_TIDB` / `MATCH_IT_REQUIRE_TIDB`（match）、`ACCOUNT_DIRECTORY_REQUIRE_TIDB`（data_service 的 `TestTiDBMigrateSchemaBuildsEveryShardAndLedger`）、`GUILD_ROLE_REQUIRE_TIDB`、`COMMERCE_REQUIRE_TIDB`、`PAYMENT_REQUIRE_TIDB`、`MAIL_RANK_TEST_TIDB`、`RANK_MAIL_CHAIN_IT_TIDB`、`DATA_SERVICE_GUID_TIDB_DSN`。锁分析是读代码推的（聚簇之后每条语句锁到的键只少不多），这一步是它的实证。
+     - 重建后核对：上面「已有环境」的 SQL；`SHOW TABLE <库>.role_fence REGIONS` 约 16 个；收件箱按 `docs/ops/player-inbox-runbook.md` §12 的核对 SQL（已按聚簇改过）。
+- **另一版状态**：Java 版未做，已在 Java 仓 `PARITY.md` 追加待办。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。改动前后的副本在 C: 的 `claude-f-drive-backup\20261211-clustered-pk\work\`（`src` 是改动前、`out` 是改动后）。
+
+## 2026-12-11 Claude：故障注入矩阵——三个强杀演练脚本各给一个退出码（场景服与 scene_manager、建房前中后的战斗服、网关崩溃后的孤儿会话租约边界），判定有不起服的契约测试；演练查出两处并当场修（自动门禁定案第 7 节 C；契约测试 31 条已在本机跑过，脚本、机器人新模式与两处 Go 修复未编译、未运行，待 Gemini；文档与收尾是切换模型后的 Opus 5.5）
+
+- **背景**：12-09、12-10 的三个事故（整服重启后进场被再入屏障挡、建房途中战斗服崩溃卡「连接战斗中」32 分钟、孤儿会话租约到期那一刻进场收 3023）都是正常路径全绿、只有中间态崩溃才出事，修复已写完但没有自动化演练。本条是 `docs/design/smoke-only-defect-gates.md` 第 7 节 C 的落地，做法、时点怎么卡、否决的做法都写在那里。
+- **新增**：
+  - 演练脚本 `tools/scripts/fault_drill_scene_restart.ps1`、`fault_drill_battle_crash.ps1`、`fault_drill_gate_orphan_lease.ps1`，共用库 `tools/scripts/lib/fault_drill_common.ps1`。退出码：0 通过；1 失败、等待超时或环境没备好；2 没走到要演练的路径（不算通过）。最后一行 `FAULT_DRILL_PASS|FAIL|INCONCLUSIVE scenario=… reasons=…`，现场目录 `run/logs/fault-drill/<场景>-<时刻>/`。只面向本机 `start_game.ps1` 起的那一套。
+  - 机器人 `mode: fault-drill`（`robot/fault_drill_scenario.go`、`robot/config/fault_drill.go`；模式名登记在 `robot/main.go`、`robot/config/config.go`）：hold、enter-once、battle 三条腿，用阶段文件和放行文件与脚本对时点；提示码不写数字，结果文件里只记「有没有收到进入场景失败的提示」。
+  - 契约测试 `tools/scripts/tests/fault_drill_judgement.tests.ps1`，31 条：喂样例日志跑三个场景的判定、读日志与阶段文件、结果行；三个脚本语法解析；判定认的 14 条日志原文与机器人阶段文件名仍在对应源码里。`.github/workflows/deploy-config-tests.yml` 的触发路径加上它读的 8 份源码，只改日志措辞也会在那次推送上红。
+- **时点怎么卡**（详见定案第 7 节 C）：场景 1 先等旧场景服的注册过期再补起，新进程才拿回原节点号；场景 2 建房前由机器人等放行，建房后在拿到战斗直连时杀，「建房中」没有稳定的外部卡点（能力查询成功到发出建房只有约 5~30 毫秒），退而求其次是排队受理后立刻杀、按 match 日志归类实际落点（`landed=`）并按落点判，确定性覆盖在 match 单测；场景 3 不数 30 秒，盯 player_locator 的「等持有者释放」日志放行。
+- **演练查出、当场修的两处**（未编译、未运行）：
+  - 只杀网关时，租约到期清理的「清理中」持续 30~46 秒，login 只等 5 秒，重登仍收 3023（12-10 的等待按整服重启实测的 1.1 秒定）。`go/player_locator/internal/logic/leasemonitor.go` 第一次等持有者释放时把重试提前到 2 秒后并到点叫醒（`hastenFirstHolderReleaseRetry`），新单测 `lease_expiry_first_retry_test.go`。设计 `docs/design/location-release-binding.md` §19.8（新）。
+  - 战斗服崩溃后立刻重启，死实例的注册过期前（本机至多 180 秒）会被选点反复选中：能力查询失败只回队、不熔断，一局都开不出。`go/match/internal/logic/gather.go` 能力查询失败也 `MarkUnavailable` 该实例，新单测 `capability_failure_cooldown_wiring_test.go`。设计 `docs/design/battle-instance-loss-early-abort.md` 第 9 节末尾。
+- **口径修订**：A2 定案写的「约 30~40 秒内作废」从「原地址上已有新实例应答」算起，没算补起期间的取证退避；按新实例就绪起算的上界约 70 秒，演练按 75 秒判并打印实测值（`battle-instance-loss-early-abort.md` 第 7 节末尾）。
+- **本窗口跑过的检查（只读，不起服、不编译）**：
+  - `pwsh -NoProfile -File tools/scripts/tests/fault_drill_judgement.tests.ps1`：`total=31 pass=31 fail=0`。
+  - `gofmt -l -e` 改动与新增的 8 个 Go 文件：无输出。
+  - `python -X utf8 -B tools/scripts/check_log_text_english.py`：通过。
+  - 7B 窗口的 `tools/scripts/tests/smoke_gate.tests.ps1`（本条改了 `robot/main.go`、`robot/config/config.go`，顺手核没影响它）：14 条全过。
+  - 工作流 YAML 能解析，push 与 pull_request 两份路径表一致。
+  - 机器人新代码用到的消息、枚举与既有辅助函数逐个对过源码（`go/proto` 里也都在，重新 vendor 不影响）。
+  - **没有编译，没有跑任何 Go 测试，三个演练脚本除语法解析外没有执行过。**
+- **Gemini 待做**（命令全文在定案第 7 节 C「交 Gemini 的实跑」；红了把结果行、`result.txt` 和现场目录交回 Claude）：
+  1. 前置：`robot/` 下 `go mod vendor`（第 7 节 A，robot 现在因 vendor 落后编不过）。
+  2. `robot`：`go vet ./...`；`go build ./...`；`go test ./config/ -count=1`。
+  3. `go/player_locator`、`go/match`：`go vet ./...`、点名单测，再 `go test ./... -count=1`（本机低核：`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`）。
+  4. 起服后依次跑三个演练，不并行：场景 1 约 5~6 分钟，场景 3 约 6~8 分钟，场景 2 六格约 20~35 分钟。
+- **另一版状态**：Java 版没有对应的演练；两处修复是服务端内部实现，客户端契约不变，Java 版有没有同样的问题没核对，已在 Java 仓 `PARITY.md` 追加待办。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。C: 留底在会话笔记的 `fault-drill-7C\` 下（`staged` 是成品、`base` 是改动前副本、`APPLY.md` 是交接单）。
+
+## 2026-12-11 Claude：玩家数据瘦身第三批——已提交快照只留证据、删掉 10 个没人读的存档字段、P1 清单逐项定结论、灵市与游历手记的表行数加启动校验（未编译、未运行，待 Gemini；前半段 Fable 5.2 Max，Fable 额度用完后负责人切到 Opus 5.5 收尾）
+
+- **起因**：负责人要减少玩家数据的内存和运营内存，问哪些占得多、哪些不用存，并说「玩家不用的字段可以删除了」。接 12-10「玩家数据瘦身第二批」。
+- **设计与理由**：[player-data-capacity-and-slimming-audit.md](design/player-data-capacity-and-slimming-audit.md) §9.3–§9.6；交接单 [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md) 已补这一批。
+- **已提交快照只留证据**（§9.4）：
+  - 每个在线玩家在 scene 里有三份整份存档。逐个核了已提交快照（`PlayerLastPersistedSnapshotComp`）的读者，生产代码只读 8 样：`player_id`、资产账本、收件箱账本、待寄邮件、任务组件里的活跃账本、请求账本的两个提交水位、瑞兽领取回执、宠物身份。
+  - `Replace` 只拷这几样，名单集中在 `CopyEvidence`。满养成玩家在线内存每人约省 0.2–0.27 MiB（估算）。
+  - 用例 `SaveSeq.SnapshotKeepsOnlyCommitEvidence` 钉住名单。
+- **删掉没人读的存档字段**（§9.5）：扫了存档能到达的 100 个消息、686 个字段，C++、Go、客户端都没有读者的删掉 10 个（`reserved` 字段号和名字）：庆典周账本两个、改名发起时刻、战斗结果里的本周银两两个、瑞兽最近胜场时刻与达标那一局、试炼手记纪录时刻两个、游历手记期次更新时刻。写入、只为写入存在的结构体字段、单测里的赋值和断言一起删。`RevokePremiumFromChargeback` 少了时刻参数。留着 3 个：`BaseAttributesComp.stamina`（Java 战斗引擎里有它，存档里本来就是 0 字节）、压测探针两个。
+- **P1 清单**（§9.3）：
+  - P1-3 行旅通行证由子会话 [行旅通行证领奖记录位图化](#local_1710c673-95f9-4f4b-af71-8478f95e8524) 读代码和三张策划表核实：领奖记录本来就是位图，271 KiB 是保险丝常数相乘，现有 6 期全领完 0.70 KiB，改判不做。它用完 Fable 额度、没来得及写回，核实记录由本会话照它在 C: 的笔记写进审计文档。
+  - P1-4、P1-5、P1-7、P1-8：读代码后都不改存储结构，理由逐条写在 §9.3（上限是保险丝；宠物的两个字段不是副本；数组按内容数量增长）。
+  - 顺带修掉两处同类问题：游历手记期次表、灵市限购商品表的行数一旦超过玩家身上的记录上限（64 / 512 / 128），买满或参加满的玩家就再也进不了新的期次、买不了新的限购商品，而且没有报错指向表。现在 `ValidateTables` 在表超限时让 scene 拒绝启动，日志写明要调大哪个常数。用例各一条。
+  - 只剩两处玩家看得见的上限等负责人定：战报条数、临时格数。
+- **给运营的表**（§9.6）：满养成玩家存档第一批之前 334 KiB，现在约 147 KiB；scene 在线内存每人第一批之前约 2.6 MiB，现在约 0.7 MiB，1 万人在线约 7 GiB。全部是估算，实测办法写在 §9.6（交 Gemini 跑 `PlayerSaveCostTest.ReportsStageCostsForThreeTiers`）。
+- **记下来的好做法**：
+  - 「证据」副本只拷读者真正读的字段，名单集中一处、有用例钉住。漏加字段时读到空值、判成还没落盘，后果是迟迟不确认，不会错误确认。
+  - 找「没人读的字段」用保守的扫描：同名误命中只会漏报，不会误删。盘不稳时扫描脚本读失败就退出，并报告读了多少个文件。
+  - 玩家身上的记录上限是保险丝时，不靠运行时拒收兜底：表的行数可能超过上限，就在启动校验里拦住。
+  - 这类守卫的用例「正好等于上限通过、多一行不通过」，两次只差行数，别的原因失败不会误绿。
+- **F: 掉线**：00:44:14 掉线，掉线后写的快照改动没有落盘；盘恢复（01:35）后核对了本会话改过的 43 个文件（无 NUL、标记都在），按 C: 上的脚本重放，并在 C: 留了副本。01:30 那次宕机是 0xEF。主会话位置的 `git fsck` 由另一个窗口在 01:39 跑过，服务端仓无损坏。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项通过；删字段之后在 C++ 生产代码与单测里再搜被删字段名，没有残留。没有编译，没有跑任何测试。
+- **Gemini 待做**（交接单 §1–§4）：`proto-gen-run`（台账补 `retired=` 行）→ 客户端 `gen_proto` / `gen_messageids`（三个组件在客户端生成集合里）→ 编译 scene、客户端编译体检 → 交接单 §3 的用例，外加 `PlayerSaveCostTest` 实测存档大小并把输出交回 → 冒烟（改名、瑞兽、试炼手记、游历手记、战斗结算、资产到账与收件箱确认）。
+- **Java 版**：未做，补进 Java 仓 `PARITY.md`「2026-12-09 玩家数据瘦身第一批（Java 待做）」一节。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：健康启动里两行 `[player_store] … has not reached a definite result` 查明是 go/db 按连接寿命换连接之后的常态——第一次没发出去改记 WARN、持续发不出去才 ERROR，冒烟门禁补一条只认 ERROR 的存盘重试规则（未编译、未运行，待 Gemini；Opus 5.5）
+
+- **由来**：冒烟门禁那个窗口在一次没有注入故障的本机启动里见到两行这条 ERROR（[冒烟门禁](design/smoke-only-defect-gates.md) 第 7 节 B「顺带发现」第三条），主会话另开本窗口查。
+- **结论（属「确认是正常现象」那一支，同时改了级别）**：
+  - 两次都是玩家 8545318271738224235 的定时存盘（只带 kind 9 一行），发往 z1 唯一的 go/db（198.0.2.1:6000），时刻 01:01:02.388、01:20:24.638（UTC+8）。这之前 2 分 25 秒、5 分 2 秒，这条通道各收到一次 `GOAWAY debug='max_age'`（连接活了 13 分 48 秒、14 分 20 秒），当时没有在途调用，连接当即关掉，通道回到 IDLE、不主动重连。go/db 那一刻没有日志，也没有收到任何请求。
+  - 直接原因：go/db 的 `MaxConnectionAge`（15 分钟 ±10%）。下一笔存盘选节点只认 READY，此刻一个也没有，于是把通道拨去连接（0.5 毫秒后就 READY），这一次没发出去。不是 go/db 没就绪，不是超时太短，也不是请求被丢。
+  - 是「未接纳」，不是「已接纳、结局未知」：`uncertain` 没并，`NoteUnconfirmedSaveSeq` 没调，没有要作废的序号（规格 §3.1 的表本来就这样规定）。退避 0.40 秒、0.32 秒之后的重试，各自是 go/db 收到的唯一一次请求，都落了库（之后序号更大的存盘照常发出）。
+  - 健康路径上本来就会出现，与起服无关：本机每个 zone 一个 go/db，约每 15 分钟一次；生产每个 zone 两个副本，要两条通道同时不在 READY 才出现。错的只是级别。前一次启动的归档日志也是这样。
+  - 证据与时间线写在[存盘规格](design/player-save-direct-commit.md) §5.2「go/db 换连接之后」，规则写在 §5.1 第 6 条「没发出去」那一款。
+- **改动**：
+  - `player_store_client.{h,cpp}`：`ScheduleRetry` 加参数 `sent`，`State::failedAttempts` 拆成 `sentFailures` 与 `unsentAttempts`，分开节流。没发出去的第一次记 WARN（`was not sent …`），连续第 13 次（约 48 秒）起记 ERROR（`still could not be sent …`）。发出去没结论和可重试的拒绝照旧第一次就记 ERROR，不会被前面没发出去的次数压掉。三种都带 `metric=player_store_save_retry`。
+  - 单测 `PlayerStoreClientTest.UnsentRetryWarnsFirstAndErrorsOnlyWhenItPersists`：接管 muduo 的日志出口，按级别数行。
+  - 冒烟门禁加规则 `cpp-player-store-save-retry`（`tools/scripts/lib/smoke_gate.ps1`）：muduo 的 ERROR 行带 `(metric=player_store_save_retry)` 就判红。今晚那两行会命中，修完之后的 WARN 行不会。契约测试「各判一条红」「健康启动的行不判红」两条各加了一行样例，条数仍是 14。第 7 节 B 的规则表、「首次实跑要盯的几处」（这条红了怎么读）和「顺带发现」第三条一并改了。
+- **没有编译、没有运行**：上面的 C++ 改动和单测、门禁规则和契约测试样例都没跑过（AGENTS §10.1：Claude 不跑测试）。只跑了只读检查：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项通过；`check_log_text_english.py`、`check_docs_repo_paths.py` 通过；`gen_docs_index.py --check` 显示索引是最新的。新规则的正则用 Python 对过今晚的真实日志：修之前的两行命中；修之后的 WARN 样例行、`[idsegment]` 那种别的 ERROR 行不命中。这几个写法在 .NET 与 Python 的正则里行为一致，但契约测试本身没有跑。
+- **Gemini 待做**：
+  1. `pwsh -File tools/scripts/tests/smoke_gate.tests.ps1`，预期 `total=14 pass=14 fail=0`。
+  2. `msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64`（或只编 scene 与 `bag_test`）。先跑 `build\cpp\tests\bag_test.exe --gtest_filter=PlayerStoreClientTest.*`，再全量跑 `bag_test`。
+  3. 先跑 `pwsh -NoProfile -File tools/scripts/build_and_start_game.ps1`，再跑 `pwsh -NoProfile -File tools/scripts/smoke_gate.ps1`。预期没有 `cpp-player-store-save-retry` 的红。门禁跑满 15 分钟以上时，`z*_scene.stdout.log` 里 `GOAWAY … debug='max_age'` 之后的那笔存盘会留一行 WARN `was not sent`，不是 ERROR。红了就把那一行连同前后的 `[player_store]` 行交回 Claude。
+- **跟进（没在这里做，提了新窗口卡片）**：
+  - scene 里还有十来处只认 READY 的选节点：改名、外观、组队、收件箱、邮件发件箱、内容安全、角色准入、战斗终局查询、装备材料奖励、节日瑞兽；ID 号段自己按退避重试，没有问题。战斗服另有一处。
+  - 今晚 scene 日志里另外五条 Go 服务通道也收到了 `max_age` 的 GOAWAY，所以这些调用方在换连接之后的第一次调用会落空，自己不重试的就失败一次。要逐个看调用方，没有核实。
+  - `grpc-muduo-transport.md` §4.5 与 `node_utils.cpp` 注释里「go-zero 服务端 MaxConnectionIdle = 5min」的说法和日志对不上（日志里只有 `max_age`），可能过时，没有核实。
+- **Java 版**：不适用。按规格 §10，Java 版的存档在 SQL 单事务里写，没有 scene 到 go/db 的 gRPC 这一跳。本次没读 Java 代码核对，不登记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：Kafka 写入收口——命令分区对不上改为写入失败，Go 生产者、C++ 客户端、broker 一律不自动建 topic，补建没有建立方的 `anomaly_alert_topic`；铸造等落盘定论不改 `appendfsync always`，补一行耗时日志（未编译、未测试；Go 部分 Fable 5.2 Max，broker / C++ / 部署部分 Opus 5.5）
+
+**起因**：接 12-10「scene_manager 启动后第一次进场慢约 1 秒」。负责人要求查出的问题当场修、不等压测先按最标准的做法定。那一条里我把两件事留成了「不做」或「等以后」：Kafka 写入路径上分区对不上只打 ERROR，以及要不要改 `appendfsync always`。重新查过之后，前者是真缺陷，后者可以从源码直接定。
+
+**结论**
+
+- **Kafka 写入有四处「消息注定送不到，调用方却拿到成功」或「契约被悄悄建坏」，已全部修**。完整的需求、设计、思想、漏洞分析与否决方案在[命令 topic 设计 §10](design/control-plane-topic-partitioning-20260908.md)：
+  1. `kafkacmd.CommandPartitionBalancer` 在 broker 分区集合里没有目标分区时，打一行 ERROR 再交给 fallback 哈希：命令进了没人读的分区，`WriteMessages` 回成功。login 的 sarama 分区器一直是直接报错，两边注释还说规则相同。现在不降级，仍返回契约分区，由 kafka-go 在本地以 `protocol.ErrNoPartition` 拒发，`WriteMessages` 回错，调用方走既有的失败路径（scene_manager 是回滚、应答 7）。
+  2. scene_manager 与 match 的命令 Writer 开着 `AllowAutoTopicCreation`，命令 topic 缺失时第一条命令就把它建成 1 分区，契约永久破坏。现在关掉（全仓只有这两个是开的）。
+  3. 三份 broker 定义（compose、调试 compose、K8s）都开着 `auto.create.topics.enable`；C++ 消费者显式请求自动建，librdkafka 生产者缺省也请求，kafka-go 消费组读分区时写死了请求。只关 Go 两个 Writer 堵不住。现在 broker 全部关掉（Java 版的 broker 早就是关的），C++ 消费者、生产者也设 `allow.auto.create.topics=false` 作第二道。
+  4. 从全部读写点往回盘点 topic，发现 C++ 资产获取异常告警发往的 `anomaly_alert_topic` 没有任何建立方，一直靠第一条告警自动建出来（1 分区、保留期取 broker 缺省 30 分钟或 1 小时）。现在加进全部四份预建清单（compose / K8s / 调试环境 / `start_game.ps1` 契约清单），3 分区、保留 7 天，与 `match-results` 同档。
+- **铸造等落盘不改 `appendfsync always`（定论）**。详见[回退防护设计 §4.3.3](design/zone-redis-regression-guard-20261022.md)「不改 `appendfsync always`」，三条理由都出自 vendored Redis 8.10.2 源码：
+  1. 生产拓扑是 `numreplicas=1`，等的是副本上报。副本只在每秒的 cron、收到 GETACK、全量同步完成时上报，刷盘完成不触发上报；GETACK 又先于副本刷盘被处理。所以高可用下主从都开 `always` 也省不掉这段，只有单实例能省。
+  2. `always` 把 fsync 放进主线程、拖着全实例的写，写盘失败直接 `exit(1)`。
+  3. 这段等待只在持有者变化时付、有上限、池子已按 Little 定律定好。让它退休的是 SQL 归属权威，不是刷盘策略。
+- **补一行归因日志**：铸造确认落盘成功时记 INFO `[OwnerEpochMint] player=… epoch=… zone=… durable confirm round trip …ms (mint EVAL + WAITAOF)`。12-10 那次只能靠代次里的时刻倒推，指标随进程退出就没了。
+
+**值得记住的做法**（负责人要求把好方案写进文档）：
+
+- **接口回不了错误时，让下游必然失败，并把依赖的库行为钉成测试**：kafka-go 的 `Balancer` 只能返回分区号，就返回一个库会拒绝的号，不为回一个 error 去改 8 个服务的发送接口。所依赖的「元数据里没有的分区在本地拒发」用 `TestKafkaGoRejectsProduceToPartitionMissingFromMetadata` 钉住，升级 kafka-go 变红时先查行为、不改断言。
+- **默认值要在根上收**：客户端开关只管自己发的请求，库缺省值和写死的调用会从别处重新打开；broker 一处关掉，所有语言、库、工具一起关，客户端开关只当第二道。
+- **盘点从读写点出发，不从预建清单出发**：对着预建清单看，永远看不出「谁也没建、靠自动建活着」的 topic。`anomaly_alert_topic` 就是这样找出来的。
+- **用源码里的上报节奏判断刷盘策略**：`always` 能不能缩短 WAITAOF，取决于副本什么时候上报，而不是刷得多勤。这一条不用压测就能定。
+
+**改动**（无 proto、配表、客户端改动）：
+
+- Go：`go/shared/kafkacmd/command_topic.go`（`Balance` 不降级）、`command_topic_test.go`（改契约不符用例；新增库行为钉子、Go 全仓自动建守卫、broker 与 C++ 开关守卫三条测试）、`go/scene_manager/internal/svc/servicecontext.go` 与 `go/match/internal/svc/servicecontext.go`（命令 Writer 不自动建）、`go/scene_manager/internal/logic/changesceneutil.go`（归因日志）、`go/scene_manager/internal/svc/owner_epoch_mint.go`（一行注释）。
+- C++：`cpp/libs/engine/infra/messaging/kafka/kafka_consumer.cpp`、`kafka_producer.cpp`（`allow.auto.create.topics=false`）、`kafka_partition_assign_policy.h`（注释）。只改客户端配置与注释，没有新线程、没有新回调。
+- 部署与脚本：`deploy/docker-compose.yml`、`deploy/debug/compose.game.yml`、`deploy/k8s/manifests/infra/kafka.yaml`（broker 关自动建）、`deploy/k8s/manifests/infra/kafka-topic-init.yaml`、`tools/scripts/prepare_docker_debug.py`、`tools/scripts/start_game.ps1`（补建 / 补核 `anomaly_alert_topic`）、`tools/scripts/k8s_deploy.ps1`（三处注释与一条报错文本改为英文并去掉「scene 会自动建」的说法）。
+- 文档：命令 topic 设计 §3.4 就地修订、§3.1 一句加注、新增 §10；回退防护设计 §4.3.3 补定论与日志、§10 同名一行改为定论；事故复盘 §7.6 补 12-11 一条；`deploy/k8s/README.md` 五处「broker 会自动建」的现在时说法就地标为 12-11 之前；排行榜设计两处「match 共享 writer 开着自动建」就地标修订；微服务 zone 契约「Writer 必配」补一条不自动建；本文件 12-10 条两处就地标修订。
+
+**跑过的只读检查**（Claude 本机，均为只读）：
+
+- `python tools/scripts/check_log_text_english.py`：通过。
+- C++ 交付前预检 `tools/scripts/tests/test_cpp_no_raw_pointer_member.py` 与 `test_cpp_async_callback_capture.py`：各 13 条，全过。
+- 用 Python 按两条新守卫测试的同一正则核过：五个文件的关自动建写法都能匹配，`go/` 非测试代码里开自动建的写法为 0 处。
+- `gofmt -l`：改过的 Go 文件里只剩 `command_topic_test.go` 中 `TestIsCommandTopic` 字面量的既有对齐问题，HEAD 版本同样被报，不是本次引入。
+- 改过的文件逐个按字节核换行符，没有混用（两个 `.ps1` 仍是纯 CRLF），没有全零字节。
+
+**交 Gemini**（命令与冒烟步骤以[命令 topic 设计 §10.6](design/control-plane-topic-partitioning-20260908.md) 为准，这里列命令）：
+
+```powershell
+cd go/shared; go test -count=1 ./kafkacmd/...
+```
+
+```powershell
+cd go/scene_manager; go build ./...; go test -count=1 ./internal/...
+```
+
+```powershell
+cd go/match; go build ./...; go test -count=1 ./internal/svc/... ./internal/team/...
+```
+
+```powershell
+msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64
+```
+
+```powershell
+pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1
+```
+
+```powershell
+pwsh -NoProfile -File tools/scripts/tests/start_game_command_contract.tests.ps1
+```
+
+```powershell
+python -X utf8 -B -m unittest discover -s tools/scripts/tests -p prepare_docker_debug_refresh_test.py -v
+```
+
+```powershell
+python -X utf8 -B -m unittest discover -s tools/scripts/tests -p rebuild_all_docker_debug_test.py -v
+```
+
+- 冒烟：`start_game.ps1` 起全套。若停在「Kafka 主题 anomaly_alert_topic 分区或副本契约不符」（**12-11 续修订**：这条报错已改为英文 `Kafka topic anomaly_alert_topic does not match its contract …`，并带删除命令；冒烟第 6 步改为必做，见本日「Kafka 写入收口（续）」一条），说明本机 Kafka 卷里有旧 broker 自动建的那份：它没有消费者，直接删掉再起（游戏未上线，Kafka 数据可清），命令见设计 §10.4。然后核 broker 的 `auto.create.topics.enable=false`，登录进场一次，看 scene_manager 有新的 `[OwnerEpochMint] … durable confirm round trip` 与 `Pushed RoutePlayer to Kafka`，gate / scene 有 `partition contract verified`，最后列 topic 应只有设计 §10.2 表里的那些。
+- 红了怎么办：两条自动建守卫红 = 有别的窗口改回了开关，按设计 §10.2 检查表处理；库行为钉子红 = kafka-go 行为变了，把首错原样贴回，不改断言。
+
+**没做到的 / 风险**：
+
+- 全部没编译、没跑测试；kafka-go 拒发越界分区只有单测钉子，没在真 broker 上做过负向验证（§10.6 有可选的一步）。（**12-11 续修订**：那一步改为必做，它验证的是相邻的「topic 缺失时发送失败、不会被建出来」；越界分区这条仍只在库行为层面验证，理由见设计 §10.4 末条。）
+- 现有 Kafka 数据里早先被自动建坏的 topic，关开关管不到，靠 `start_game.ps1`、预建回读、gate / scene 契约门禁这三道核对发现。本机 Docker 没在跑，没法确认本机卷里是否已有 `anomaly_alert_topic`。
+- 改了 broker 环境变量，K8s 上要重新 apply `kafka.yaml` 才生效（StatefulSet 滚动重启 broker）。
+
+**Java 版**：broker 早已关自动建（Java 仓 `deploy/compose/infra.yaml`），已对齐。Java 版没有按分区寻址的命令 topic，检测器也不发 Kafka，Go 与 C++ 的改动都没有对应代码。还没核 Java 有没有发往「谁也没建」的 topic 的生产者，已登记 Java 仓 `PARITY.md` 为 TODO。
+
+**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：游历手记 P1-3 核实收尾——每期纪念键数加启动校验、开卡附赠框改成扣款前预检、期次 id 与档位 id 钉死（未编译、未运行，待 Gemini；负责人中途切到 Opus 5.5）
+
+- **起因**：[player_store 单玩家存储占用](#local_d3b325c1-250d-4d5e-ada5-dff5cc3c4a53) 会话派的子任务，核实审计文档 P1-3「行旅通行证 64 期 × 64 个 64B 字符串 key、硬顶 271 KiB」。负责人随后要求：查到的问题当场修，按最标准的做法定，不等压测，Java 只登记待做。
+- **核实结论**：存储结构不改。核实记录在[审计文档](design/player-data-capacity-and-slimming-audit.md) §9.3 末尾，删 `last_updated_at_ms` 和期次数上限的启动校验都在本日「玩家数据瘦身第三批」一条里。这条只记之后补的三处。
+- **这条改的三处**（审计文档 §9.3 末尾「同一次核实又修了三处」）：
+  - 每期纪念键数：`PlayerTravelPassSystem::ValidateTables` 数每期「档位 × 轨道」里带键的格子，超过 `kMaxCosmeticsPerSeason`（64）时 scene 拒绝启动，热更整包不换。原来一期的键满 64 个之后，再领带键的档位永远领不到，也没有任何校验指向表。
+  - 开卡附赠头像框：新增只读预检 `PlayerTravelPassSystem::CanGrantBonusCosmetic`（与 `GrantBonusCosmetic` 同一判定、不改组件）。`AfkPassSystem::Buy` 第一段先问它，记不进去就整单拒绝（`kAfkPassUnavailable`），零扣费；第二段记框的结果不再 `(void)` 吞掉，失败打 ERROR。原来附赠键满 64 个又没有这个框时，灵石扣了，框静默丢了。
+  - 期次 id 与档位 id 钉死：`data/schema/travelpassseason_table.proto`、`travelpasstier_table.proto` 加表级 `(cfg_ids_permanent)`；`ResolveTierRow` 要求档位 id 等于 `pass_id × 100 + tier_index`（现有 60 行全部符合）。想改已发布档位的序号只能换 id，旧 id 一消失导表就失败，领取位不会对到别的档上。
+- **单测**（`cpp/tests/bag_test/`）：
+  - 新加 `PlayerTravelPassTest.TierIndexChangedUnderTheSameIdFailsValidation`、`PlayerTravelPassTest.MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`、`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`。
+  - 第三批的 `MoreSeasonRowsThanThePlayerCapFailValidation` 改成按档位 id 规则生成 id，不改的话会被新规则判失败。
+  - 用例的前提对照 `generated/tables/` 核过：每期上限 300 点、第一期 10 档、110 号档两轨都带键。
+- **文档**：
+  - 审计文档 §9.3 末尾。
+  - 规划 [activity-travel-pass-and-showcase-v1.md](planning/activity-travel-pass-and-showcase-v1.md) §2.4、§3 第 3 条、§4 末四行。
+  - [fair-monetization-expansion-v2.md](planning/fair-monetization-expansion-v2.md) M-2 补了第④条，并订正第③条（附赠框存的是键列表，不是位图）。
+  - 交接单 [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md) §1 第 4 条、§3、§4。
+- **记下来的好做法**：
+  - 存档按序号记位的表，用「id 由外键和序号算出来」加「id 只增不删」两条钉死：改序号就变成换 id，旧 id 消失由导表器台账拦住。不用加映射表，也不用迁移存档。
+  - 玩家身上的上限按「格子数」核，不按「不同键数」核：领取是一次性的，格子数就是严格上界，策划换键也不会多记。
+  - 收钱之前的预检和真正授予走同一判定（只读的 `Can*` 与改状态的 `Grant*` 逐条对应）。第二段仍检查结果并报错，不吞返回值。
+  - 表上核不住的上限（玩家几年的累积量与现表行数无关）放在购买入口的预检里 fail-closed，并写明要在逼近之前调大常数。
+  - 三处都是 scene 本地的表校验或单个玩家的预检，不引入跨实例状态，scene 照常按玩家水平扩展。
+- **预检**：`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py` 各 13 项通过，`check_log_text_english.py` 通过。没有编译，没有跑任何测试。
+- **Gemini 待做**（交接单 §1 第 4 条、§3、§4）：
+  1. `dev.bat export` 导一次表：预期两条「台账缺失」WARNING，新建 `travelpassseason_ids.txt`、`travelpasstier_ids.txt`，和产物一起提交。
+  2. 编译 scene 与 `bag_test`，跑 `PlayerTravelPassTest.*`、`AfkPassSystemTest.*`。
+  3. 冒烟：scene 启动日志没有 `[TravelPass]` 的表错误；买一张季享卡，照常开卡并拿到附赠头像框。
+  - proto 生成（`TravelPassSeasonProgress` 8 补 `retired=`）见第三批。
+- **客户端**：不用改。客户端只读快照字段，这次没动客户端可见协议。
+- **Java / Python**：未做，登记在 Java 仓 `PARITY.md`「2026-12-09 玩家数据瘦身第一批（Java 待做）」一节的 2026-12-11 补充里，含 `last_updated_at_ms` 在 Java、Python 两仓的具体写入位置。
+- **F: 盘**：这一段每次写 F: 之前都核过（3 块盘，开机以来没有 disk 51 / Ntfs 50、140）；改过的文件写后核过：无 NUL，换行符为 LF。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：重审两个本机启动器——stop/start/status 先核对 PID 是不是本实例、起一个记一个 PID、归档加字节上限、启动标识不对不再拦停服（接上两条；未运行，待 Gemini；Opus 5.5）
+
+- **为什么又动**：负责人又发了同一段要求。按「写进文档的残余也算留到以后」重审 12-11 那一版，查出五处，当场修。
+- **1. 重启后 PID 被别的程序重用，`stop` 会杀错进程**（最要紧，这台机器一天意外重启十几次）：
+  - `cpp_nodes.ps1` 的 PID 文件只记 PID，`start`、`stop`、`status` 拿来就用：`stop` 会 `Stop-Process -Force` 掉恰好拿到这个号的别的程序；`start` 会把它当成「已在运行」而不起节点。
+  - `go_services.ps1` 的 `start` 一直在核对身份（`Test-InstanceProcessIdentity`），`stop` 却没用上：照号发 Ctrl+C（会送到那个控制台上的全部进程），超时就 `taskkill /T /F` 杀整棵进程树；`status` 也照报 RUNNING。
+  - 改法：C++ 加 `Get-TrackedNodeProcess`，认之前核对进程的可执行文件就是本仓 `bin\` 下这个节点的 exe，与 `start_game.ps1` 的 `Repair-PidRecords` 同一判据；PID 文件格式不变（`start_game.ps1`、`stress_snap.ps1`、故障演练与冒烟门禁都按它读）。Go 加 `Test-TrackedInstanceIdentity`，`stop`、`status` 用 `start` 同一套判据。对不上的不碰、记录清掉；Go 侧进程查询本身失败就抛错，不当成「不是本实例」丢记录。
+- **2. 起服中途抛错时，已起的进程不在 PID 文件里**：原来 Go 一层、C++ 一整次起完才写 PID 文件，后面的实例抛错（配置不对、挪不动日志又复制失败）时，前面已起的进程没有记录，`stop` 停不到。改为起一个写一次。
+- **3. 启动标识形状不对会连 `stop`、`status` 一起拦住**：两个启动脚本每条命令一开头都要算归档目录，原来形状不对就抛错。改为不用它、告警、改用当前时刻。
+- **4. 归档只限代数、不限字节**：上一版文档把它记成残余。改为每个日志文件的归档合计至多 32 MiB；最新的一代无论多大都留，从第一份放不下的那一代起，它和更旧的都删。
+- **5. 预发脚本排序跟语言设置走**：`sort -n` 认的小数点随 locale 变，改成 `LC_ALL=C sort -rn`。
+- **还留着的**（修不了，原因写在 [log-management.md](ops/log-management.md) 漏洞分析）：系统时钟往回拨时「最新的一段」可能挑错。能用来排先后的只有时钟或持久化的序号，后者在这台频繁断电的机器上新增的故障面更大。
+- **文档**：log-management.md「上一轮的启动器日志」更新设计分析第 3、6 条，没选的做法加三行，漏洞分析只留时钟一条并写明为什么修不了；[run-directory.md](ops/run-directory.md) 新增「PID 文件里的号不能直接信」。
+- **检查**（都不用起服）：
+  - `previous_run_log_archive.tests.ps1` 共 14 条（Windows 跑 12、Linux 跑 13）：新增本机与预发各一条限字节；启动标识形状不对改为验证告警与退路。
+  - 新增 `cpp_nodes_pid_identity.tests.ps1` 5 条：节点名与 exe 推导、身份核对的五种情形、`stop` 不杀被重用的号、按节点名过滤、`start`/`stop`/`status` 不直接按 PID 查进程。
+  - `go_services_stop.tests.ps1` 加 3 条：被重用的号不发 Ctrl+C 不杀；身份核对的真实实现（含查询失败抛错）；`stop`、`status` 都经身份核对。
+  - 日志文案英文守卫（`check_log_text_english.py`，只读扫描）全仓通过；其余只做了语法解析检查。
+- **谁跑、何时跑**：Gemini 提交前跑上面三份，再跑 `go_services_ports`、`go_services_local_mysql`、`start_game_command_contract`。冒烟：机器重启后、还没起服时，执行 `dev_tools.ps1 -Command go-svc-stop` 与 `-Command cpp-node-stop`，输出应是 `[gone] … left untouched` 或 `not found`，没有别的程序被关掉；再起服，确认没有实例被当成「已在运行」跳过。
+- **Java**：Java 仓 `tools/local/start-slice.sh` 用 `kill -0` 认 `run/pids` 里的号，重启后号被重用会误判「切片在跑」而拒绝启动，记进 Java 仓 `PARITY.md` 待做。
+
+## 2026-12-11 Claude：健康启动里三个消费组各一百多行 `[kafka-bound] … waiting for the next generation failed … EOF` 查明是缺陷——kafka-go v0.4.47 只发 JoinGroup v1，本机 broker 是 Kafka 4.0.0，这三个组从没入过组；13 个模块升到 kafka-go v0.4.50，加版本下限检查（未编译、未运行，待 Gemini；Opus 5.5）
+
+- **由来**：冒烟门禁窗口在一次没有注入故障的本机启动里，见到这行 error 在每个消费组各出现一百多次（[冒烟门禁](design/smoke-only-defect-gates.md) 第 7 节 B「顺带发现」第二条）。主会话另开本窗口查。
+- **结论：属于「是缺陷」那一支**。data_service 的 `data_service-transaction-log`、`data_service-player-snapshot` 与 guild 的 `guild-trial` 在本机从没入过组，一条也没消费。
+  - 不只出现在启动头几十秒：12-09 至 12-10 的 11 轮里，每轮都从进程第 1 秒打到退出前约 20 秒。每组每轮只有一行 `retry in about 1s`，而退避只在入组成功后清零，说明一次都没成功过。原因全是 `EOF`，全部日志里共 982 行。
+  - 没消费：data_service 一个分区都没打开（没有 `[kafka-go] … starting at offset`），lag 探针每轮报 6/6、3/3 个分区没有已提交位点。流水与快照审计没落进 data_service；`guild-trial` 没消费 `match-results`，历练结算只剩 sweeper 兜底。
+  - 直接原因：kafka-go v0.4.47 把 JoinGroup 写死成 v1。本机 `kafka` 容器是 Kafka 4.0.0，它按 KIP-896 删掉了 JoinGroup v0–v1（4.0.1 / 4.1.0 又加回），收到 v1 就断开连接。同一个 broker 上，用 v0.4.50 的 match 一直正常。
+  - 本机为什么是 4.0.0：这个容器是有人用仓库外的覆盖文件 `kafka-local-image-override.yml`，从本地的 `apache/kafka:latest` 建的；11-30 时本地还没有钉版的 4.3.1 镜像。`start_game.ps1` 用 `--no-recreate`，也不查已存在容器的镜像，所以 12-03 起的 36 轮启动一直沿用它。这段时间本机的「Kafka 4.3.1」核对，实际跑在 4.0.0 上。线上钉的是 4.3.1，它接受 v1，没遇到这个问题。
+  - 证据、原因细节与被否决的做法写在 [Kafka 消费组 owner](design/kafka-bound-consumer-group.md) §16，处置写进[运维手册](ops/kafka-bound-consumer-runbook.md) §6。
+- **改动**：
+  - 13 个模块（chat、client_rpc_router、data_service、db、friend、guild、login、mail、payment、player_locator、rank、shared、trade）的 go.mod 把 `github.com/segmentio/kafka-go` 从 v0.4.47 改成 v0.4.50；go.sum 换成 v0.4.50 的两行，与 match 的相同，按本机模块缓存重算过也一致。kafka-go v0.4.50 自己的依赖要求，都不高于这些模块已列的版本。
+  - 新增 `go/shared/kafkautil/kafka_go_version_test.go`。`TestGoModulesRequireKafkaGoThatSendsJoinGroupV2` 扫 go/ 下每个 go.mod：kafka-go 低于 v0.4.50、replace 掉 kafka-go、一个都没扫到，都判红。`TestSemverAtLeast` 覆盖版本比较，含伪版本与 `+incompatible`。
+  - 升级面按两版源码核过：导出标识符没有删的；reader 的 `run`、`initialize`、`CommitMessages` 与生产路径逐字相同。注释与文档里「按 v0.4.47 源码核对」的说法改成 v0.4.50，涉及 `go/data_service/internal/kafka/consumer.go`、`fakes_test.go`、`snapshot_worker_test.go`、`go/data_service/internal/metrics/metrics.go`、`go/shared/kafkautil/bound_consumer_retention.go`、`deploy/k8s/data-service-audit-alerts.yaml`、`docs/ops/audit-topic-generation-bump-runbook.md`。
+  - 日志级别不变，仍是 error，计数不变。修好之后，健康启动里应为 0 行。
+  - 文档：设计 §16 为新增，§11、§13、§14 各加一句；运维手册 §0 改一格、§6 为新增；冒烟门禁第 7 节 B「顺带发现」第二条就地标为已查明。
+- **跑过的只读检查**（Claude 本机）：
+  - 新 Go 文件与改过注释的 Go 文件 `gofmt -l` 为空。
+  - 用 Python 按新测试的同一套解析规则扫了真实的 go.mod：共 16 处 kafka-go 要求，没有低于下限的，也没有 replace。
+  - `check_log_text_english.py`、`check_docs_repo_paths.py` 通过；`gen_docs_index.py --check` 显示索引是最新的。
+  - 改过的文件逐个按字节核过：都是 LF，没有全零字节。改前的备份在会话共享笔记目录 `kafka-bound-eof-20261211/backup`。
+- **Gemini 待做**：
+  1. 先跑新检查，预期 `ok`：
+
+     ```powershell
+     cd go/shared; go test -count=1 -run 'TestGoModulesRequireKafkaGoThatSendsJoinGroupV2|TestSemverAtLeast' ./kafkautil/
+     ```
+
+  2. 逐个模块编译并全量测试，与 CI 推 main 时跑的命令相同，预期全部通过。table_sync 通过 replace 用 shared，一并跑：
+
+     ```powershell
+     foreach ($m in 'shared','chat','client_rpc_router','data_service','db','friend','guild','login','mail','payment','player_locator','rank','trade','table_sync') { Push-Location "go/$m"; try { go build ./...; if ($LASTEXITCODE) { throw "go build failed in go/$m" }; go test -count=1 ./...; if ($LASTEXITCODE) { throw "go test failed in go/$m" } } finally { Pop-Location } }
+     ```
+
+     报 `missing go.sum entry` 或 `updates to go.mod needed` 时，在那个模块跑 `go mod tidy`，把 go.mod、go.sum 的改动连同首错一起交回 Claude。
+  3. `tools/merge_zone` 不在 CI 里，它通过 replace 用 shared，预期能编过：
+
+     ```powershell
+     cd tools/merge_zone; go build ./...
+     ```
+
+  4. 起服并跑冒烟门禁：
+
+     ```powershell
+     pwsh -NoProfile -File tools/scripts/build_and_start_game.ps1
+     ```
+
+     ```powershell
+     pwsh -NoProfile -File tools/scripts/smoke_gate.ps1
+     ```
+
+     预期：
+     - `run/logs/go_services/` 里没有 `waiting for the next generation failed`。
+     - data_service 的日志里，`transaction_log_topic_g1` 与 `player_snapshot_topic_g1` 各分区有 `[kafka-go] … starting at offset`。
+     - 下面这条对 `data_service-transaction-log`、`data_service-player-snapshot`、`guild-trial` 各跑一次，每个分区的 CURRENT-OFFSET 不是 `-`，并且有成员：
+
+     ```powershell
+     docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group data_service-transaction-log
+     ```
+
+     如果还见到这行，把原因（`EOF` 还是别的）连同所在日志交回 Claude。见到非 EOF 的暂时原因（`Group Coordinator Not Available`、`Rebalance In Progress`）而且随后恢复了，也交回：用来定这行要不要分级（头几次记 info，持续失败才记 error）。
+- **本机 kafka 容器（要负责人定）**：容器仍是 4.0.0。升级之后它不再引起这个缺陷，但 compose 之后对 kafka 服务的改动都到不了它，包括同日「Kafka 写入收口」条目改的 `auto.create.topics.enable=false`。设计 §16.7 写了两件事：恢复步骤（删旧容器、联网拉钉版镜像），以及启动脚本该补的检查（已有容器与 compose 定义不一致就停下）。本窗口没改 `start_game.ps1`，原因有两条：一加上这道检查，本机下一次启动就会停在 kafka 上，什么时候重建容器要负责人定；另外这个文件里有别的窗口还没提交的改动。
+- **Java 版**：不受影响。Java 版用 kafka-clients 3.9.2，入组前先按 ApiVersions 协商版本。本次不改 Java，不登记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：冒烟门禁第二轮——补锦标赛报名写路径、残局两个场景与单人 PvE 收益断言；查出并修了锦标赛不校验参赛等级、残局草稿与试炼约战帖在 SQL 事务里发号（自动门禁定案第 7 节 B；契约测试 14 条已在本机跑过，服务端、客户端、robot 改动未编译、未运行，待 Gemini；Opus 5.5）
+
+- **设计与理由**：[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 B「第二轮补齐」；参赛等级校验 [season-team-tournament-v1.md](planning/season-team-tournament-v1.md) 第八节；发号挪出事务 [tactical-puzzle-workshop-v1.md](planning/tactical-puzzle-workshop-v1.md) 接口第 3 条、[trial-journal-v3-wild-bosses-vows-replay-share.md](planning/trial-journal-v3-wild-bosses-vows-replay-share.md) `CreateTrialChallengeCard` 第 5 条。
+- **服务端（`go/match`）**：
+  - 建队、接受邀请前查 data_service 里已落盘的等级（`tournamentLevelTip`），不够回新码 `MatchTournamentLevelTooLow`；查不到就拒绝；`min_level` ≤ 1 不查；邀请、拒绝邀请不查。单测 `internal/logic/tournament_level_gate_test.go`。
+  - `SaveTacticalPuzzleDraft`、`CreateTrialChallengeCard`：新 id 改由 logic 层在事务前发好再传进 authority。搜过 Go 各服务，别处没有把发号函数传进存储层的写法。
+- **配表**：补丁脚本 `tools/scripts/tournament_level_tip_xlsx_patch.py` 写入 `Tip.xlsx`（`//match_error` 段末一行）、`TipText.xlsx`（英文译文）、`UiText_Game.xlsx`（`GAME_TOURNAMENT_0258` / `0259`，ID 303949 / 303950）；读回核对一致，重跑三张表都报已是最新。改前的备份在会话共享笔记目录。
+- **客户端（`mmorpg-client`）**：`TournamentClient.DescribeTip` 加等级不足的分支，知道本季 `min_level` 时写明几级；`FailServer` 传入总览里的 `min_level`；`TournamentClientTests` 加两条断言。
+- **robot**：新场景 `tournament-registration-smoke`、`tactical-puzzle-smoke`（配置在 `robot/etc/`，门禁运行清单 23 → 25）；`battle_smoke` 断言单人 PvE 的经验、银两、等级（`battleSmokeSoloRewardError`，表驱动单测 `battle_smoke_reward_test.go`）；机器人记下当前对局的整条结束推送。
+- **记下的好做法**（都写进了上面的文档）：
+  - 入队类校验放在真正写成员行的那一步（建队、接受），邀请时不查：查一次，查在写之前。
+  - 用别的服务的数据做校验、又想把读放在事务外，先确认那份数据只朝一个方向变（等级只升不降），这样不会有「查时够、写时不够」的窗口。
+  - 发号可能触发 RPC 的，一律在事务前发好再传进去；被拒时这个号作废不回收，永久 ID 只要求不重复、不要求连续。
+  - 冒烟断言只用规则保证的性质（赢了必有经验、银两为 0 必带每周封顶标记），不比具体数值，策划调表不会让冒烟变红。
+- **没有做**（理由和标准补法在 §7 B「第二轮补齐」第 5 条）：锦标赛海选、淘汰、助威、预测、领奖的冒烟，要一条只在 dev 放行的 GM 指令推进赛季阶段，是独立任务；残局验题对局之后的流程，自动战斗胜负不可预期；PvE 掉落与任务进度，要先准备账号状态。
+- **预检**：改动的 Go 文件 `gofmt -l` 为空；契约测试 14 条通过；文档索引、仓库路径、日志文案三项检查通过。没有跑任何构建或测试。
+- **交 Gemini**：§7 B「第二轮补齐」第 9 条的命令，按顺序导表、客户端生成与编译检查、match 与 robot 构建测试、契约测试、起服、门禁；预期门禁 `Scenarios: 25 of 25 passed`。
+- **Java 版**：参赛等级校验、两处事务前发号记入 Java 仓 `PARITY.md` 待办；冒烟场景两版共用。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：直连 Go 服务的 gRPC 选点不再只认 READY——12 处改经共享的 `SendableGrpcNodes`，补纯函数单测与源码守卫；核实「go-zero 服务端 MaxConnectionIdle = 5min」已过时并改正（未编译、未运行，待 Gemini；Opus 5.5）
+
+- **起因**：Go 服务端按连接寿命换连接（`go/shared/grpckeepalive`：MaxConnectionAge 15 分钟，grpc-go 加 ±10% 抖动，到点发 GOAWAY `max_age`），muduo_grpc 通道随即回 IDLE、没有排队调用就不重连。只认 READY 的选点那一刻挑不到节点，换连接后的第一次调用没发出去（在 player_store 上查实，[player-save-direct-commit.md](design/player-save-direct-commit.md) §5.2）。本机 z1_scene 日志里，scene 连的 go/db、data_service、scene_manager、mail、match（两条）、player_inbox 通道都收到过 `max_age`。
+- **规则**：`node_utils.{h,cpp}` 新增 `SendableGrpcNodes(registry)`，规则本体是纯函数 `grpc_node_selector::BestSendableTier`。有 READY 只回 READY，没有再回 IDLE / CONNECTING（调用排在通道上连上即发，与 gRPC pick_first / round_robin 一致）；TRANSIENT_FAILURE / SHUTDOWN 不回；全不能发回空、不兜底。
+- **改了的 12 处**（调用方在返回的一级里怎么挑没变）：
+  - scene 库：`battle_terminal_query.cpp`、`content_guard_client.cpp`、`player_appearance.cpp`、`player_equipment_material_reward.cpp`、`player_festival_beast.cpp`、`player_inbox_system.cpp`、`player_mail_outbox.cpp`、`player_rename.cpp`、`player_team.cpp`、`role_admission_system.cpp`；
+  - battle 节点：`battle_room_manager.cpp` 的 `PickSqlOutcomeSend`；
+  - scene 节点：`id_segment_bootstrap.cpp`。
+- **不改**：gate `router_subset.cpp`，本来就分 READY → IDLE / CONNECTING → 其他三级。`player_store_client.cpp` 是登记的例外：存盘要分清「没发出去」与「结果未知」。
+- **逐处结论**：每处没发出去时调用方怎么做、只认 READY 的影响、改不改，写在 [grpc-muduo-transport.md](design/grpc-muduo-transport.md) §19 的表里。
+- **核实 MaxConnectionIdle**：
+  - go-zero v1.10.0 缺省 `MaxConnectionIdle = 5min`，经 `grpc.KeepaliveParams` 设入。
+  - 2026-11-24 起每个 Go zrpc 服务端（含 domainhost 承载的 mail / payment / rank）都在其后 `AddOptions(grpckeepalive.ServerOption(0, 0))`。grpc-go v1.79.3 的 `KeepaliveParams` 整个替换 `ServerParameters`，所以实际是 `MaxConnectionIdle = 0`（不限）、MaxConnectionAge 15min、grace 30s。原说法过时。
+  - 已改：§4.5（就地标修订）、`node_utils.cpp` 两处注释。同一说法还出现在 `channel_test.cpp` 的一行注释和 `go_interop_test.cpp` 的 opt-in 空闲用例里，那个用例对现在的路由服已等不到 GOAWAY，一并改了：改名 `CallAfterServerConnectionAgeGoawayStillSucceeds`，开关改为 `MUDUO_GRPC_INTEROP_MAX_AGE=1`，等待 6 分钟改为 17 分钟。
+- **防回归**：
+  - gtest：`cpp/tests/routing_identity_test/scene_manager_selector_test.cpp` 末尾 `GrpcNodeSelector.*` 三条，纯函数，不起服。
+  - 源码守卫：`tools/scripts/tests/test_cpp_grpc_ready_only_pick.py`。cpp/libs 与 cpp/nodes 生产源码里拿 `ConnectivityState::kReady` 做 `==` / `!=` 比较就报错；`ALLOWED_FILES` 只有 player_store_client.cpp。cpp-build-ci 第 1 层按 `test_cpp*` 自动收进来。改动前的 12 个文件逐个喂给它，都被拦下。
+- **改名与日志文案**（已 grep，没有告警、门禁或面板读这些文案）：
+  - 函数：`PickReadyXxxNode` 改为 `PickXxxNode`；role_admission 的 `ReadyNode` 改为 `PickDataServiceNode`。
+  - 枚举：`kNoReadyNode` 改为 `kNoSendableNode`（外观的本地枚举、`player_mail_outbox.h`、`mail_outbox_test.cpp`）。
+  - 文案：邮件 `reason=no_ready_node` 改为 `no_sendable_node`；外观 `no_ready_data_service_node` 改为 `no_sendable_data_service_node`；各处 `no ready ... node` 改为 `no sendable ... node`。收件箱「确认没发出去」那行 DEBUG 写全了三种原因。
+  - 注释：各处「就绪的 / READY 的节点」改为「能发的」。
+- **删掉的 include**：12 个文件里因本次改动不再用的 `muduo_grpc/channel.h` 与 `node/system/node/muduo_grpc_channel_slot.h` 删掉，换成 `network/node_utils.h`；`content_guard_client.cpp` 另删了只为 NodeInfo 的 `proto/common/base/common.pb.h`。若哪个文件曾靠它们间接带进别的头，编译会在这里报错：补上缺的那一个头，不要加回 channel.h。
+- **文档**（就地标「2026-12-11 修订」）：
+  - grpc-muduo-transport.md：§4.5 修订，§19 新增；
+  - microservice-zone-contract-20260914.md：§8；
+  - player-inbox-service.md：§7.11；
+  - turn-battle-gap-closure.md：终局查询客户端；
+  - role-appearance-directory-projection.md：交付第 3 条；
+  - cross-zone-matchmaking.md：`PumpSqlOutcomes` 那条；
+  - player-save-direct-commit.md：§5.2「不采纳」第 1 条末句。
+- **本机只读预检**：
+  - 都通过：`test_cpp_no_raw_pointer_member.py`（13）、`test_cpp_async_callback_capture.py`（13）、`test_cpp_grpc_ready_only_pick.py`（8）、`test_cpp_grpc_dependency_boundary.py`、`test_cpp_level_comp_reads.py`、`test_cpp_thread_sources.py`、`check_log_text_english.py`。
+  - 没跑 `test_cpp_obj_freshness.py`：它会删陈旧的 .obj。
+  - 改过的 40 个文件按字节核对，全是 LF。
+- **没编译、没运行**：全部 C++ 改动、新 gtest、互通用例。
+- **交 Gemini**（按 docs/rules/cpp-runtime-and-build.md 串行 `/m:1`）：
+  1. 构建 core、modules、scene 库，scene 节点、battle 节点，以及链接它们的测试工程：routing_identity_test、bag_test、cross_zone_test、rpc_controller_test、muduo_grpc_test 等。
+  2. 跑 gtest：
+     - `routing_identity_test --gtest_filter=GrpcNodeSelector.*:SceneManagerSelector.*`
+     - `bag_test --gtest_filter=*MailOutbox*`
+     - `cross_zone_test --gtest_filter=*IdSegment*`
+     - `rpc_controller_test --gtest_filter=BattleObserverContract.*`
+     - 外观、改名、节兽、收件箱、角色准入、内容安全的现有用例。最稳的做法是把链接 scene 库的测试工程全量跑一遍。
+  3. `python -X utf8 -B -m unittest discover -s tools/scripts/tests -p "test_cpp*" -v`。
+  4. 冒烟：起服后保持 20 分钟以上，跨过一次换连接。scene 日志里 `max_age` 之后不应再有 `not sent` / `no sendable` / `send unavailable` 行。player_store 的 `player_store_save_retry` WARN 仍会有，那是登记的例外。
+  5. 可选：设 `MUDUO_GRPC_INTEROP_ROUTER=127.0.0.1:50600` 与 `MUDUO_GRPC_INTEROP_MAX_AGE=1`，直接跑 muduo_grpc_test 的 `GoRouterInteropTest.CallAfterServerConnectionAgeGoawayStillSucceeds`。约 17 分钟，run_cpp_tests.ps1 的 120s 超时不够。
+- **留下的**（不在本任务范围）：
+  - 号段冷启动：共享路径单飞，第一种领段排在 CONNECTING 上时，其余种类仍回「共享路径忙」，首次失败照样记 ERROR（三行变两行）。
+  - 三个测试名没改：`NoReadyGuardNodeRejectsOnTheSpotAndChangesNothing`（player_feature_handler_test.cpp，别的窗口在改）、`NoReadyNodeDoesNotReserveTheSharedPath`（id_segment_transport_test.cpp）、`OutcomeRetryIsNotDeferredWhileNoMatchChannelIsReady`（battle_observer_contract_test.cpp）。它们经替身模拟「没有能发的节点」，行为不受影响。
+  - `player_team.cpp` 的 `RefreshMembership` 拿不到节点时仍静默返回、不重试。改完之后只在 team 节点全在 TRANSIENT_FAILURE 或注册表为空时才走到。
+- **Java 版**：grpc-java 的标准通道与选点器在 IDLE / CONNECTING 时排队，原理上没有这个问题。未在 Java 仓核实，没有记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：冒烟门禁第三轮——锦标赛报名期之后的整季冒烟：match 加只在 dev 放行的 GM「推进到下一阶段」，新场景 `tournament-season-smoke`；查出并修了孤队拿冠军档、淘汰赛到期裁决按快照判两处结算问题（自动门禁定案第 7 节 B；契约测试 14 条已在本机跑过，服务端、gate、robot 改动未编译、未运行，待 Gemini；Opus 5.5）
+
+- **设计与理由**：[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 B「第三轮补齐」；玩法侧定案 [season-team-tournament-v1.md](planning/season-team-tournament-v1.md) 第九节；放行链 `cpp/nodes/gate/SECURITY.md` §3。
+- **协议**：`proto/match/match_service.proto` 加 `rpc GmAdvanceTournamentStage`，请求带 `season_id` 与 `expected_stage`，回包带推进之后的赛季视图。没有新 tip 码。
+- **服务端（`go/match`）**：
+  - `internal/svc/run_mode.go`：新环境变量 `MATCH_RUN_MODE`，解析与 C++ 的 `ParseRunMode` 相同，只有 dev / test 放行；启动日志记一行 `[match] GM client RPCs allowed=…`。
+  - `internal/logic/tournament_gm_logic.go`：GM 推进。把时钟拨到当前阶段的结束时刻，调定时推进的同一个入口 `AdvanceTournamentSeason`，一次一步；（赛季号, 阶段）与现状不一致回 `StageClosed` 和现状。发号器抽成 `tournamentIDAllocator`，定时器同用。
+  - `internal/authority/tournament.go` 两处修正：
+    - 全季只有 1 支队时，它原来按种子拿第 1 名（冠军档、冠军称号）。现在由 `tournament.FinalRankWithoutKnockout` 回 0，只按完赛场次发参与保底。
+    - `resolveOverdueKnockoutMatches` 每场按事务内的最新行重读。几轮同批到期时，不再跳过决赛，也不再把刚晋级的一方判负。
+  - 顺带订正：`KnockoutBracketSize` 的注释和策划 V1 2.2 第 3 点的分档写的是「2..3 队 2 强、4..7 队 4 强」，实现和单测一直是取不小于队数的最小 2 的幂。只改了注释与文档。
+  - 单测：`run_mode_test.go`、`tournament_gm_logic_test.go`（4 条）、`rules_test.go` 的 `TestFinalRankWithoutKnockout`；真库用例 `tournament_advance_test.go`（2 条，要 `MATCH_IT_TIDB`）。
+- **gate 与脚本**：
+  - `gate_gm_client_messages.h` 登记新消息号，现在 9 条。
+  - `start_game.ps1`、`go_services.ps1`（都只在没设时兜底）与 `deploy/debug/compose.game.yml` 设 `MATCH_RUN_MODE=dev`。
+  - `SECURITY.md` §3 补表行和 match 第二道锁的说明。
+- **robot**：
+  - 新场景 `tournament-season-smoke`：代码在 `tournament_season_smoke_scenario.go`，配置在 `etc/tournament_season_smoke.yaml`，模式名登记在 `main.go`、`config/config.go`。流程是推到全新赛季 → 两队报名 → 助威 → 海选两场 → 两强 BO3 决赛 → 结算 → 冠亚军与助威领奖 → 神机问道榜 → 推到下一季报名期。判定写成纯函数，单测在 `tournament_season_smoke_scenario_test.go`。
+  - 锦标赛对局有战前变阵（开了禁技），场景先发 `UpdateBattlePrep{ready}` 锁定，再开自动战斗。
+  - 领奖 RPC 是 `ClaimTournamentReward`（单数），任务原文写的 `ClaimTournamentRewards` 就是它。
+  - 报名冒烟的 T1 不在报名期时，改用 GM 推到下一个报名期，不再要求清库。
+  - 门禁运行清单从 25 个变成 26 个。
+- **记下的好做法**：
+  - 开发期要「快进」时间的玩法，拨时钟走生产的推进入口，不另写一套状态改写；一次一步，请求带上调用方看到的现状，防重发和与定时器并发。
+  - 冒烟结束时把共享状态推回起点（报名期），下一个场景不依赖清库。
+- **没有做**（理由见 §7 B「第三轮补齐」第 5 条）：四强以上的对阵树、淘汰赛超时判负、局间超时代开、预测奖励，这几项都没有冒烟。
+- **预检**：
+  - 改动的 Go 文件 `gofmt -l` 为空；契约测试 14 条通过；日志文案、文档索引、仓库路径三项检查通过。
+  - 新场景用到的协议取值函数、枚举、消息号逐个核对过。
+  - 没有跑任何构建或测试。
+- **交 Gemini**：按 §7 B「第三轮补齐」第 8 条的命令依次跑：导表与 proto 生成（`dev.bat gen`，第二轮还没导的新码 `kMatchTournamentLevelTooLow` 也靠它）、客户端同步与编译检查、match 构建测试（含真库两条）、robot vendor 与构建测试、契约测试、起服，先单跑新场景，再跑门禁。
+  - 预期门禁 `Scenarios: 26 of 26 passed`，新场景 `TOURNAMENT_SEASON_SMOKE_OK … rewards_claimed=7 …`。
+  - 新场景耗时超过 480 秒，交回 Claude。
+- **Java 版**：GM 指令、两处结算修正、整季冒烟记入 Java 仓 `PARITY.md` 待办。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：协议生成物漂移门禁（Go 一侧）——只装 protoc 把 proto 源编成描述符集，与 `go/proto` 每个 `*.pb.go` 内嵌的描述符逐个比对；`2209dc302` 上查出 5 个 Go 绑定落后于 proto（不止 `commerce`），工作区现有 26 个（自动门禁定案第 7 节 A；测试与工作流未编译、未运行，比对逻辑已用 Python 只读预演，待 Gemini；Opus 5.5）
+
+> 同日已修订：测试包改名为 `protobindingdrift`、job 改名为 `proto-binding-drift`，并补上 C++ 与配置表两条比对，下面的路径与名字以文末「protobuf 生成物漂移门禁补齐」一条为准；设计文档那一段的标题改成了「落地：protobuf 生成物漂移门禁」。
+
+- **设计与理由**：[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 A「落地：Go 协议绑定漂移门禁」。拦的是「proto 改了、Go 生成物没跟、Go 代码又恰好还编得过」，以前只有冒烟才发现。
+- **测试**：`tools/proto_generator/protogen/internal/gobindingdrift/gobindingdrift_test.go`，新包只有这一个测试文件，不依赖生成器的其他包。
+  - `TestGoProtoBindingsMatchProtoSources` 用 protoc 编 `proto/`（去掉 `opentelemetry/`，与生成器 `unifiedGoExcludedDirs` 同一份），再用 `go/parser` 从 `go/proto/**.pb.go` 取出常量 `file_*_rawDesc`，逐个比对。
+  - 报三种红：有源没有 Go 绑定；描述符不同（给出第一处不同所在的消息）；绑定的源已经不在。末尾自检：在源一侧删一个字段，必须判成不同。
+  - protoc 取环境变量 `PROTOC`，其次 PATH；本机都没有就跳过，CI 里（`CI=true`）没有就判红。
+- **规范化**（本机查清楚后定）：只把源一侧的 `go_package` 改写成 `proto/<相对目录>`，与生成器 `setUnifiedGoPackage` 相同；不改写，155 个文件里 154 个对不上。`json_name` 两边每个字段都有，`source_code_info` 两边都没有，都不处理。
+- **工作流**：`.github/workflows/go-modules-ci.yml` 加 job `go-proto-binding-drift`：`setup-protoc` 装 35.1，`PROTOC` 指向它，只跑这个包，并进「Go 门禁汇总」。PR 路径过滤加了 `.github/actions/setup-protoc/**`。
+- **现状**（Python 只读预演，本机 protoc 35.1，输出只写临时目录）：
+  - `2209dc302`：5 个 Go 绑定落后：`trade/commerce`、`common/database/bag_quest_mail_data`、`battle/battle_data`、`match/match_authority`、`match/match_service`。五个 proto 都在 `17b25fe83` 改过；后四个的 Go 代码恰好编得过，此前没有任何检查能发现。§7 A 原先写的「只有 `go/trade`」已就地订正。
+  - 12-11 04:02 的工作区：26 个。都是别的窗口未提交的 proto 改动，Go 绑定没跟（上一条冒烟第三轮给 `match_service.proto` 加的 `GmAdvanceTournamentStage` 是其中之一）。清单在设计文档里。
+  - 删字段演练：在临时目录的 `2209dc302` 副本里删掉 `MessageStatistics.second`，漂移从 5 个变成 6 个，多出的正是 `proto/common/base/statistics.proto`。
+- **所以这道门禁推上去就是红的。** 等各窗口的 proto 定稿，提交前由 Gemini 全量跑一次 `proto-gen-run`，把 `go/proto` 与 proto 源一起提交，它才会绿。§7 A「要负责人做或定的事」第 1 条已补这一句。
+- **预检**：
+  - 新测试 `gofmt -l` 为空。
+  - 工作流 YAML 用 PyYAML 解析通过，新 job 与汇总的接线核对过。
+  - 新文件与改过的文件都只有 LF、没有 NUL 字节。
+  - 没有跑任何构建或测试。
+- **交 Gemini**：按 §7 A「这道门禁交 Gemini 的验证命令」的四条跑：
+  - 在当前工作区跑一次，预期 FAIL，只该出现 `is out of date` 一类；
+  - 全量重新生成之后再跑，应当 PASS；
+  - 删字段演练，用副本还原；
+  - 推上去看 Linux 上的结果。
+- **没有做**：C++ 一侧（`.pb.cc` 也内嵌描述符，等 Linux 真编译绿了照同样办法加）；Java 与 robot 侧的生成物；全量重跑生成器加 `git diff --exit-code`（三个前提见 §7 A）。
+- **Java 版**：本条只查本仓的 `go/proto`；Java 仓生成物的同类门禁没有做。
+- **提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：接「把 main 的 CI 修绿」——交 Gemini 的命令补上先后：先 `proto-gen-run`，再 `go mod vendor`（Opus 5.5）
+
+- 漂移门禁那一路查出工作区有 26 个 proto 的 Go 绑定没跟上，提交前要全量 `proto-gen-run`。原清单第 1 步先 `go mod vendor`：`robot/vendor/proto` 是 `go/proto` 的副本，之后一生成，vendor 又落后，提交完整性守卫在 CI 上报红；第 2 步在没生成的工作区上编 Go 模块，报出的新字段编译错误也会被当成这一路的问题。
+- [设计文档](design/smoke-only-defect-gates.md) 第 7 节 A「交 Gemini 的验证命令」前面加「先重新生成协议」（与漂移门禁验证的第 2 条是同一次；客户端可见的 proto 有改动时接着跑 `AGENTS.md` §4 的客户端三步），第 1 步写明 vendor 必须在最后一次生成之后，「要负责人做或定的事」第 1 条同步。顺手把「没有采纳的做法」里的「九处」订正为「八处」，与上文一致。只改了文档；生成和 vendor 都没有跑。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-11 Claude：再审启动器与演练脚本——补登故障演练的重定向、预发清理出错不中断部署、资金崩溃演练只杀本仓 scene 且不删 PID 文件（接上三条；未运行，待 Gemini；Opus 5.5）
+
+- **为什么又动**：负责人第四次发同一段要求。逐项复审 12-11 那三条的改动：逻辑都对，又查出三处，当场修掉。
+- **1. 契约用例会把别的窗口新加的脚本判成违规**：故障演练窗口新加的 `tools/scripts/lib/fault_drill_common.ps1`（未跟踪）有两处 `Start-Process -RedirectStandardOutput`。它们写进每次演练各自的 `run/logs/fault-drill/<场景>-<时间>/`，冲不掉旧日志，但没有登记，`previous_run_log_archive.tests.ps1` 的契约用例一跑就红。已登记，原因写在表里。那个文件以后若改名或去掉重定向，这条用例会提示从登记里清掉。
+- **2. 预发脚本清旧归档时 `find` 出错会中断部署**：`deploy-staging.sh` 开着 `set -e` 与 `pipefail`，清理管道里 `find` 遇到读不了的目录会返回非零，部署停在归档这一步，与「清旧归档失败不拦启动」相反。管道末尾加 `|| true`；新增一条只在 Linux 跑的用例（把一个归档目录 `chmod 000`，确认函数返回后脚本接着往下走、日志照样挪走）。
+- **3. 资金崩溃演练按进程名杀 scene，还删掉整个 C++ PID 文件**（`currency_crash_window.ps1`）：
+  - `Get-Process scene` 会连另一份检出起的 scene.exe 一起杀；就绪判断同样只看进程名。改为只认可执行文件是本仓 `bin\scene.exe` 的进程（`Get-RepoSceneProcess`）。
+  - 删整个 `cpp_nodes.pid.json` 会把 gate、battle 的记录一起删掉，它们还在跑，`cpp_nodes.ps1 stop` 却停不到。现在不动 PID 文件：上一条加的 PID 核对会把被杀的 scene 显示为 GONE，下次 `start` 照常起。
+- **复审过、不用改的**：
+  - `[ValidateRange(1, [long]::MaxValue)]` 两边类型不同，在 pwsh 7.6 上能正常绑定（脚本外单独试过）。`dev.bat` 用的是 pwsh。
+  - `$BinDir` 由 `Resolve-Path` 得出，没有 `..`，与进程报告的路径能直接比较；C++ 节点名都不带下划线，实例键解析不会出错。
+  - 维护停服（`stop-and-report`）走 `maintenance_drain.ps1` 自己的计划核对，不经过这里的 PID 判断。
+  - 别的窗口 03:05 起在 `go_services.ps1`、`start_game.ps1` 加了 `MATCH_RUN_MODE`，与本窗口的改动不冲突。
+- **文档**：[log-management.md](ops/log-management.md) 设计第 7 条补预发管道的 `|| true`，测试条数改为 15（Windows 跑 12、Linux 跑 14）；[run-directory.md](ops/run-directory.md)「PID 文件里的号不能直接信」补演练脚本一条；`tools/scripts/README.md` 写上 32 MiB 上限。
+- **检查**：只做了语法解析与 `bash -n`；日志文案英文守卫（只读扫描）全仓通过。
+- **谁跑、何时跑**：Gemini 提交前跑 `previous_run_log_archive`、`cpp_nodes_pid_identity`、`go_services_stop`、`go_services_ports`、`go_services_local_mysql`、`start_game_command_contract` 六份。资金崩溃演练下次照常跑一轮（`tools/scripts/currency_crash_window.ps1`），跑完执行 `dev_tools.ps1 -Command cpp-node-status`，gate、battle 应仍是 RUNNING。
+
+## 2026-12-11 Claude：Kafka 写入收口（续）——上一条留下的遗留当场收掉：命令契约环境变量写错即拒启，副本数写错时 `EnsureTopics` 回错，补上 sarama 缺省请求自动建这处漏网并扩守卫，三处分区不符报错与 `start_game.ps1` 起服核对报错改成现在的成因和处置（未编译、未测试；Opus 5.5）
+
+**起因**：负责人再次要求「查出的问题现在修，不留到以后」。本日「Kafka 写入收口」一条在设计 §10.4 里还登记着三条遗留：`CommandContract()` 写错回落默认值、`start_game.ps1` 的报错对告警 topic 不适用、负向冒烟只是可选。按「文档里登记成残余也算留」逐条重看，复查中又查出两处。
+
+**这次修的**（需求、设计、思想、漏洞分析与否决方案都在[命令 topic 设计 §10](design/control-plane-topic-partitioning-20260908.md)，主体是 §10.2 末尾「契约环境变量写错时不猜」起的三段）：
+
+1. **命令契约的两个环境变量写错时回落默认值**（`KAFKA_COMMAND_TOPIC_PARTITIONS` / `KAFKA_COMMAND_TOPIC_GENERATION`）。换代号期间旧一代 topic 还在时，命令会进旧 topic、没人读，`Balance` 也核不出来。改为在 `kafkacmd` 包初始化时解析，写错就 `logx.Must` 退出。9 个服务都引入这个包，一处就覆盖全部，进程启动时就失败，不等到第一条命令。
+2. **副本数环境变量 `KAFKA_TOPIC_REPLICATION_FACTOR` 写错时回落到 1**。多 broker 集群上新建的 topic 会成单副本，副本数核对只拦「少于契约」，拦不住契约本身被猜小。改为 `EnsureTopics` 直接回错，调用方走既有的失败路径：消费者不启动、定时重试并打 ERROR。这一项不放包初始化，因为只有建 topic 的服务用它。
+3. **sarama 的缺省值与 kafka-go 相反**（复查新查出）。sarama 的 `Metadata.AllowAutoTopicCreation` 不写就是 true，`EnsureTopics` 的管理客户端正好没写。已补上 false。Go 全仓守卫原来只拦显式写 true，现在改为「每份 `sarama.NewConfig()` 都要有一处显式 false」。
+4. **三处分区不符报错的成因过时**（复查新查出）。kafkacmd、login 的 sarama 分区器、C++ 消费者门禁的报错还写着「先跑预建」「生产者 auto-create 成 1 分区」。topic 不存在时两个库在取元数据时就回错，能走到这里的只剩「topic 在、分区数不对」，这时先跑预建会被回读核对拦下。三处都改为「删掉后重跑预建；有意改分区数就换代号」。
+5. **`start_game.ps1` 起服核对的分区数报错**原是中文，给的是线上命令 topic 的处置。改成英文，带实际分区数、副本数和本机删除命令；契约测试同步改了断言。启动脚本自己不删 topic。
+6. **冒烟**：§10.6 的负向冒烟由可选改为必做，另加一条「环境变量写错应当失败」的负向核对命令。
+
+**逐条核过、按设计不改的**（理由在设计 §10.4、§10.5）：
+
+- 普通模式下 gate / scene 比 topic 先起：照契约 assign，topic 建出来后约一秒开始消费，中间这段命令落在至多一次语义之内。不改成拒启，因为刚起的 broker 对已存在的 topic 也可能答「查不到」，拒启会把「Kafka 晚起一会儿」变成节点起不来。开着维护控制的节点本来就拒启。
+- 有人违反 §6 调大分区数时，生产端不报错，之后起的节点会被门禁拦下。
+
+**值得记住的做法**：
+
+- **配置「不写」与「写错」分开处理**：不写取默认值；写错就在能确定失败的最早一刻失败。整个进程依赖的不可变契约放在包初始化里校验（Effective Go 推荐用 `init` 在正式执行前校验程序状态），只有某一步用到的契约就在那一步回错。
+- **同一个开关在不同库里缺省值可能相反**：kafka-go 缺省 false，sarama 缺省 true。守卫要写成「缺省为 true 的库必须显式写 false」，不能只查显式写 true。
+- **报错写当下的成因和能照做的处置**：本机与线上处置不同时，按报错所在的环境写。
+
+**改动**（无 proto、配表、客户端改动）：
+
+- Go：`go/shared/kafkacmd/command_topic.go`、`command_topic_test.go`（新增 `TestParseCommandContract`，守卫加 sarama 计数；`gofmt` 顺手对齐了 `TestIsCommandTopic` 字面量）、`go/shared/kafkautil/topic_init.go`、`topic_init_test.go`、`go/login/internal/kafka/command_partitioner.go`（报错文本）。
+- C++：`cpp/libs/engine/infra/messaging/kafka/kafka_consumer.cpp`（一条报错文本、一段注释）、`cpp/libs/engine/core/node/system/node/node_command_topic.h`（一句注释）。没有新线程，没有新回调。
+- 脚本：`tools/scripts/start_game.ps1`、`tools/scripts/tests/start_game_command_contract.tests.ps1`。
+- 文档：设计 §10 的状态行与 §10.2、§10.3、§10.4、§10.5、§10.6；本文件上一条两处就地标修订；Java 仓 `PARITY.md` 同一节加一行。
+
+**跑过的只读检查**（Claude 本机）：
+
+- `check_log_text_english.py` 通过。
+- C++ 两个预检各 13 条通过。
+- 用 Python 按扩充后的 Go 守卫同一规则扫了 `go/` 下 1672 个非测试文件：0 处违规，3 份 sarama 配置都显式关了自动建。
+- 改过的 Go 文件 `gofmt -l` 无输出。
+- 改过的文件逐个按字节核过换行符：没有混用，没有全零字节。
+
+**交 Gemini**（以设计 §10.6 为准，从仓库根目录执行）：
+
+```powershell
+cd go/shared; go build ./...; go test -count=1 ./kafkacmd/... ./kafkautil/...
+```
+
+```powershell
+cd go/login; go build ./...; go test -count=1 ./internal/kafka/...
+```
+
+负向核对。这一行**应当失败**，输出里应有 `kafkacmd: invalid KAFKA_COMMAND_TOPIC_PARTITIONS="abc"` 与 `exit status 1`，末尾会清掉这个变量：
+
+```powershell
+cd go/shared; $env:KAFKA_COMMAND_TOPIC_PARTITIONS='abc'; go test -count=1 ./kafkacmd/...; Remove-Item Env:KAFKA_COMMAND_TOPIC_PARTITIONS
+```
+
+其余命令同上一条：scene_manager、match、msbuild、两个 pwsh 契约测试、两个 Python 测试，以及冒烟。冒烟第 6 步现在必做。
+
+- 红在 `TestParseCommandContract`、`TestParseReplicationFactor`，或负向核对**通过了**：说明写错的环境变量又被悄悄回落了。按设计 §10.2 的检查表改回报错，不要放宽解析。
+
+**风险**：
+
+- 全部没编译、没跑测试。
+- 命令契约改在包初始化时校验之后，引入 `kafkacmd` 的任何进程（包括测试进程）在这两个变量非法时都起不来。这是有意的；正常的注入路径都给正整数。
+
+**Java 版**：没有按分区寻址的命令 topic，没有对应代码。Java 的 Kafka 契约配置写错时会不会回落、客户端缺省会不会请求自动建，已补进 Java 仓 `PARITY.md` 同一节的 TODO。
+
+**提交状态**：未执行 `git commit` / `git push`。
+
+
+## 2026-12-11 Claude：上线后改不了的参数总表第三版——两处代码注释改准（资产唤醒频道不是单向门；投榜来源片加、减都会让封榜对不上账），1.9 行更正，补全设计分析、思想分析、步骤分析与没有采纳的做法（只改注释与文档；守卫已在本机跑过；Opus 5.5）
+
+- **起因**：负责人 12-11 在本窗口又发了一遍「查出的问题现在修、按最标准的做法、设计步骤和没想到的方案都写进文档」。复查第二版之后别的会话动过的地方，再逐条核表里还带着的推断。
+- **别的会话动过的**：主键聚簇定案那一轮加了 1.11 行；守卫加了「登记次数 0 = 不许出现」和一条单测；§6、§7 各改一行。核过：守卫全量通过（109 条登记、28 行），单测 9/9，1.11 点名的五条单测都在。保留，没有改它的判断，只补全了 §6 那一行的表名清单。
+- **查出并当场改的**：
+  1. `go/shared/assetopwake/wake.go` 的注释写「上线后不能改」。唤醒只是提示（同一文件头注释：丢了行照常按退避重投，只慢不错），不进持久数据；改片数要 scene 和订阅方在同一次发布里一起换。注释改准，总表 §6 同步。
+  2. `go/match/internal/authority/rating.go` 的注释写「改它等于重写来源表和 outbox」；总表 1.9 第一版又写「按代码读，加片不丢数据」。两处都不准：
+     - 减片：`StopRankSource` 只走 `0..片数-1`，高片号来源行漏标、漏计；
+     - 加片：封榜期间新片号由 `ApplyRating` 建成没停写的来源行（插入时 `stopped=0`），停写之后的对局照样进榜。
+     - 两个方向都让封榜对不上账。注释与 1.9 行改准，结论仍是「永不」。
+  3. 1.7 行写清加桶为什么按代码读不丢行：两张表的主键是 `tx_id`、`id`，桶号不在主键里；查询和清理按 `shard IN (0..N-1)` 枚举。仍按「永不」对待，不作为可用的改法。
+  4. §6 两行改准：
+     - Redis 短暂态分桶改桶数要挑时候：防沉迷账本按连接身份落片，要在登录会话排空时改；观战索引的旧成员要等按分数的定期清理摘掉。
+     - 预切与禁止合并的表名清单补全：`player_audit_outbox`、`player_route`、`writer_slot` 原来漏了。
+  5. 总表缺 `AGENTS.md` §10.4 要求的设计分析、思想分析、步骤分析，补成 §11～§13；§14 记没有采纳的做法（只靠 Go 金样、守卫写成 Go 测试、常量收拢进共享包、从标注生成总表、常量旁加标记、写「文件:行」、按常量名取值、只看出现不数次数、并进已有工作流、闸门分区保持 16），各写了理由。§9 档 1 清单补上 1.11 点名的单测。
+  - 写 §11 时守卫当场报红：正文里用反引号写了一个占位的单测名，守卫按「点名的单测不存在」拦下。改成不带反引号的说法后通过。
+- **本机实跑**（只读，Claude 跑）：守卫全量通过（109 条、28 行）；守卫单测 9/9；`gofmt -l` 对两个改过的 Go 文件无输出；`gen_docs_index.py --check`、`check_docs_repo_paths.py`、`check_log_text_english.py` 都通过。
+- **交 Gemini**：两个 Go 文件只改了注释，在 `go/shared`、`go/match` 下各跑一次 `go vet ./...` 确认仍能编译；其余命令同 12-11「总表第二版」一条与总表 §9。红了保留首错原文交回 Claude Code。
+- **Java**：只改注释与文档，不涉及，不登记 PARITY。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-11 Claude：protobuf 生成物漂移门禁补齐——C++ 一侧不再推后（比对内嵌描述符不用编译 C++），配置表的 Go / C++ 绑定一并纳入，三条测试共用一套比对与自检；删掉 `go/scene_manager` 下三个没人用、误引用会在启动时撞注册表的旧绑定副本；「全量重跑生成器加 git diff」定案不采用（接上面「协议生成物漂移门禁（Go 一侧）」；测试与工作流未编译、未运行，比对逻辑已用 Python 只读预演，待 Gemini；Opus 5.5）
+
+- **设计与理由**：[smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) §7 A「落地：protobuf 生成物漂移门禁」，含每条规范化的依据、全量重跑不采用的理由，以及「改生成器源码会让预编译生成器被判旧」这条经验。
+- **测试**：`tools/proto_generator/protogen/internal/gobindingdrift/` 改名为 `internal/protobindingdrift/protobindingdrift_test.go`，里面三条测试：
+  - `TestGoProtoBindingsMatchProtoSources`：`proto/`（去掉 `opentelemetry/`）对 `go/proto/**.pb.go`；规范化只改写源一侧的 `go_package`。
+  - `TestCppProtoBindingsMatchProtoSources`：`proto/` 全部 159 个对 `cpp/generated/proto/**.pb.cc` 的 `descriptor_table_protodef_*`。两边去掉 `json_name`：C++ 生成器内嵌时不带，描述符集里每个字段都有，不去掉 159 个里 151 个对不上。C 字面量只认生成器会写的转义，字符串与逐字节两种写法都认。
+  - `TestTableProtoBindingsMatchTableProtos`：照导表器的三批编 `generated/code/proto`，对 `go/shared/generated/pb/table` 与 `cpp/generated/table/proto`；Go 原样比，C++ 去掉 `json_name`。
+  - 三条共用三种判红（有源没有生成物、描述符不同、源已不在）和一道自检（删一个字段必须判不同）；报错按生成链给出处置命令（`proto-gen-run` 或导表器的 `python run.py`）。
+- **工作流**：`go-modules-ci.yml` 的 job 改名 `proto-binding-drift`（「protobuf 生成物与源一致」），跑新包；PR 路径过滤加了 `cpp/generated/proto/**`、`generated/code/proto/**`、`cpp/generated/table/proto/**`。
+- **删掉的旧副本**：`go/scene_manager/base/empty.pb.go`、`go/scene_manager/base/node.pb.go`、`go/scene_manager/internal/storage/storage.pb.go`。它们是 2026-04 统一到 `go/proto` 之前的产物，全仓没有引用。`scene_manager` 链接着 `go/proto/common/base`，误引用旧副本会让同一个描述符在全局注册表里注册两次，启动即 panic。
+- **定案**：全量重跑生成器加 `git diff --exit-code` 不采用。描述符比对已覆盖服务端编译的全部 protoc 产物；全量重跑多拦的只是版本行与排版，代价是钉死四种插件、让生成器在 Linux 上整套跑通。生成器从描述符推导的产物（消息号、路由表等）以后要补，就按同样思路做语义比对。
+- **现状**（Python 只读预演，本机 protoc 35.1）：
+  - 协议：`2209dc302` 上 Go 与 C++ 各 5 个漂移，是同样 5 个；12-11 04:02 的工作区 Go 与 C++ 各 26 个，同一份清单。客户端按 proto 源生成，所以实际是服务端与客户端对不上。
+  - 配置表：`2209dc302` 与工作区都是 0 个。
+  - C++ 解码：把 Go 代码逐行移植到 Python，在 282 个 `.pb.cc` 上解出，长度与 protoc 记在 `DescriptorTable` 里的字节数逐一相等。
+- **一条经验**（已写进设计文档）：预编译的 `proto-gen.exe` 按源码的写入时间判新旧，改生成器的非测试源码（哪怕只加注释）会让下一次 `proto-gen-run` 改走 `go run` 现编。本窗口给 `unified.go` 加过两行注释又撤回，内容与 HEAD 一致，写入时间设回 2026-11-13，已复核 exe 不被判旧。
+- **预检**：
+  - 新测试 `gofmt -l` 为空。
+  - 工作流 YAML 解析通过，接线核对过。
+  - 改过的文件只有 LF、没有 NUL 字节。
+  - `check_docs_repo_paths.py`、`check_log_text_english.py` 通过。
+  - 没有跑任何构建或测试。
+- **交 Gemini**：按 §7 A「这道门禁交 Gemini 的验证命令」的四条跑，预期：
+  - 当前工作区：Go 与 C++ 两条 FAIL（各 26 行 `is out of date`，清单相同），配置表一条 PASS；
+  - 全量 `proto-gen-run` 之后三条都 PASS；
+  - 删字段演练：Go 与 C++ 各多出一行。
+- **Java 版**：待办已记入 Java 仓 `PARITY.md`，主仓的 Java 表绑定（`generated/code/proto/java`、`java/config_node`）也在其中。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区；三个旧副本的删除要一起提交。
+
+## 2026-12-11 Claude：主键聚簇的建表前检查改成扫整棵 proto/；核对与预切窗口合入后的结果（未编译、未跑 Go 测试）
+
+- **起因**：负责人再次要求「查出的问题现在修」。合入核对时发现，12-11「主键一律改成聚簇」那一轮的静态守卫只给改过的 8 个 proto 各登记 0 次。新加一个 proto 表声明 `OptionTiDBNonclusteredPK` 时守卫不红；`go/schemamigrate` 的漂移检查拿 proto 声明比真实布局，两边都是非聚簇也不报；上线后这张表就改不回聚簇。
+- **改法**：`tools/scripts/check_launch_irreversible_parameters.py` 加判定 6，扫 `proto/` 下全部 `.proto`，非聚簇的选项语句一次都不许出现。审过的例外（主键第一列单调又改不了键）照旧在 REGISTRY 给那个文件登记次数。原来那 8 条逐文件登记删掉（扫整棵已经包含）。单测 `test_no_proto_may_declare_nonclustered` 钉三种情况：没登记的文件声明了会红；注释里提到选项名不算；登记过次数的文件按登记的次数核。
+- **顺带更正**：§8.6「守卫」第 3 条原写「谁跑:pre-commit 和 CI」。`.githooks/pre-commit` 只跑两个 C++ 检查；这个守卫只有 CI 跑（`.github/workflows/launch-irreversible-parameters.yml`，每次推 main、每个 PR）。已改。
+- **文档**：`docs/design/horizontal-scale-logical-db.md` §8.6「守卫」第 3 条加同日补记；`docs/design/launch-irreversible-parameters.md` 1.11 行与修订记录。
+- **合入核对**（只读）：
+  - 那一轮写回的 53 个文件，50 个与写回时逐字相同。另外 3 个（`docs/design/player-data-tidb-scaling-plan.md`、`docs/design/player-inbox-service.md`、`tools/scripts/k8s_deploy.ps1`）之后被别的工作（玩家数据瘦身、gRPC 选节点、Kafka 写入收口）在上面加了内容，没有回退那一轮的改动。
+  - 预切窗口的 7 个代码文件与 4 份文档：那一轮动手前的快照已经包含它们，是在它们上面改的，没有互相覆盖。
+  - 本文件与 Java 仓 `PARITY.md` 里那一轮的两条各出现一次，内容未变。
+- **本机实跑**（只读，Claude 跑）：守卫全量通过（101 条、28 行）；守卫单测 10/10；`check_docs_repo_paths.py`、`check_log_text_english.py` 通过。
+- **交 Gemini**：本条没改 Go / C++ / proto，不用额外编译。12-11「主键一律改成聚簇」一条里的协议重新生成、Go 单测与真 TiDB 核对照旧要做。
+- **Java**：PARITY 追加一条（Java 侧建表前的检查同样要覆盖全部 proto）。
+- **提交状态**：未执行 `git commit` / `git push`，改动在 `main` 工作区。
+
+## 2026-12-11 Claude：预切窗口收尾复核——断电后文件完好，改成聚簇主键之后预切代码与文档一致；改正收件箱「启动期可自动建表」两处过时说法（只改文档与配置注释，未编译）
+
+- **起因**：负责人 12-11 问各窗口代码是否做完。本窗口的任务是给带 `PRE_SPLIT_REGIONS=4` 的表逐张定案（本文件同日条目，`docs/design/horizontal-scale-logical-db.md` §8.5），同日已合入。之后「TiDB 合服与动态扩服判断」窗口在它上面把这批表改成了聚簇主键（同文 §8.6）。这次只读复核两份改动合在一起对不对。
+- **断电后核对**：01:28 又一次非正常关机（Kernel-Power 41，01:30 重启），时间晚于本窗口 01:14～01:25 的合入。
+  - 本任务的 7 个 Go 文件、4 份文档，以及 `docs/PROGRESS.md` 和 Java 仓 `PARITY.md`，逐个按字节读出：没有零字节，没有 CR。
+  - 本窗口的进度条目和 Java 待办各出现一次。
+  - 重启后另一个窗口已经做过全仓 `git fsck` 和零字节扫描，见本文件同日「主键一律改成聚簇」条目的「本窗口跑过的检查」。
+- **逻辑复核**（读代码，没编译）：
+  - **收件箱迁移**：`player_inbox -migrate` 的 `migrateUp` 依次跑 `schemamigrate.Up`、闸门表、`rolefence.EnsureSchema`、`inbox.PresplitTiDB`。常驻进程遇到 `Schema.AutoMigrate: true` 直接拒启（`player_inbox.go` 的 `ensureSchema`），建表只走 `-migrate`，预切不会被绕过。
+  - **预切计划**：`PresplitTiDB` 从 proto 选项读出的计划与 `proto/player_inbox/player_inbox_table.proto` 对得上，全部键都以 `shard` 开头。单测 `TestPresplitPlanMatchesTableProtos` 的字面量与此一致。
+
+    | 表 | 主键列数 | 唯一键 | 普通索引 |
+    |---|---|---|---|
+    | 流表 | 3 | 无 | 1 条，2 列 |
+    | 条目表 | 4 | 4 列 | 2 条，各 3 列 |
+    | 审计表 | 5 | 无 | 无 |
+
+  - **共享预切函数**：`authoritysql.PresplitResidentTable` 先核 `TIDB_PK_TYPE` 是聚簇，再设 `merge_option=deny`，再按主键值切。多列主键的每个切点补全各列，二级索引同样补全各列。`data_service -migrate` 对表齐全的库先核聚簇，再跑 `replayTiDBPlacement`。
+  - **旧布局上跑 `-migrate` 的退出码**：旧布局指 12-11 之前按非聚簇建的表。好友、帮会、邮件、匹配、收件箱、交易六个服务都按下面的顺序走：
+    - `schemamigrate` 把布局不符记成需人工，对应退出码 4。它返回的不是错误，所以 `migrateUp` 会接着往下跑。
+    - 旧环境里 `role_fence` 也是非聚簇。走到 `rolefence.EnsureSchema` 里的预切时，会因 `TIDB_PK_TYPE` 不是聚簇而报错，进程最终退出码是 1。
+    - 不改，理由有三条：
+      - 这六个迁移 Job 的 `podFailurePolicy` 对 1 和 4 都是 FailJob、不重试（`deploy/k8s/manifests/go-svc/*-migrate.yaml`），本机脚本也不区分这两个退出码。
+      - 输出里先打印 `MANUAL` 项，再打印报错。
+      - `docs/ops/player-inbox-runbook.md` §12「不对的时候」两种报错都给了处理办法：项目未上线，清库后重跑 Job。
+- **改了两处过时说法**：
+  - `docs/ops/player-inbox-runbook.md` 第 1 步：原来写「本地：启动期 AutoMigrate 或 `-migrate`」，改成只走 `-migrate`，并注明常驻进程只核对，`AutoMigrate: true` 会拒启。
+  - `go/player_inbox/etc/player_inbox.yaml` 的建表策略注释：原来写「不写或 true = 启动时跑 schemamigrate.Up」，和代码正好相反。改成「不写或 false = 只读核对，不一致就拒启；true = 直接拒启」，并写明建表、补列和 TiDB 预切只走 `-migrate`。
+- **同类问题另开窗口**：别的服务也有同样的过时说法，已提议单独开窗口，逐个服务核对常驻入口的实际行为后再改。已知位置：
+  - `go/guild/etc/guild.yaml`
+  - `go/friend/internal/svc/servicecontext.go`
+  - `go/friend`、`go/mail`、`go/rank` 三个 `go.mod` 里的注释
+  - `go/schemamigrate/schemamigrate.go` 文件头
+  - `docs/design/guild-phase2/01-storage.md` 里的代码片段
+- **C: 盘**：System 日志 03:37 有一条 Ntfs 55：C: 上 `Windows\WinSxS\Temp\InFlight` 下有一处目录索引损坏，系统要求在线扫描（Ntfs 98）。这和仓库无关，没有动。扫描由负责人决定：运行 `Repair-Volume -DriveLetter C -Scan`，或等系统维护任务自动做。
+- **留底**：改前、改后的副本分别在 `C:\Users\luyua\Documents\claude-f-drive-backup\20261211-presplit-remaining\round2-before\` 和 `round2-after\`。
+- **检查**：这一轮只改了文档和配置注释，没有新的检查交给 Gemini。预切相关的编译和单测命令仍按本文件同日两条条目执行。没有提交。Java 版：只改了文档和注释，不涉及。
+
+
+## 2026-12-11 Gemini：主城庆典「烟花与醒狮」V2 补齐专属春节 4 张透明美术切片 + `scene.exe --validate-tables`（`v161` 四仓对齐）
+
+- **专属美术生成与接入（全部经本机 OpenAI API Key Slot 1 `sk-proj-...crkA`、`gpt-image-2.6-sunburst / max` 生成并 Lanczos3 规范导出 `512×512` RGBA 纯透明底 + `.meta` + `.generation.json` 回执）**：
+  - `mmorpg-client/Assets/Resources/World/CelebrationProps/prop_city_lion_dance_world.png`（`sha256=36d62a1f3afd05ff`）：归元城 Q 版巡游醒狮世界精灵；
+  - `mmorpg-client/Assets/Resources/UI/Ugui/ShowcaseCosmeticsV1/icon_city_firecracker.png`（`sha256=f5cbd57bfd6f955b`）：`3422 迎春小爆竹` 专属图标；
+  - `mmorpg-client/Assets/Resources/UI/Ugui/ShowcaseCosmeticsV1/icon_city_lion_dance.png`（`sha256=fa25c000259f37ec`）：`3423 祥狮献瑞` 专属图标；
+  - `mmorpg-client/Assets/Resources/UI/Ugui/ShowcaseCosmeticsV1/icon_city_grand_firework.png`（`sha256=b066dfe17f6c5ff5`）：`3424 满城烟火 · 天官赐福` 专属图标。
+  - 8 份新增 `.meta` GUID 经全仓扫描唯一无冲突；更新 `AppearanceUiArt.cs` 与 `city_celebration_v2_xlsx_patch.py`（`Item 3422..3424`、`SpiritShopGoods 311..313` 指向 3 枚新图标），重导 `v161`（Deploy 18/18 OK）并同步四仓。
+- **验证结果**：
+  - **C++**：重链 `bin/scene.exe` 0 错，`scene.exe --validate-tables generated/tables` **PASS**（`version=161, tables=84, SpiritShop sellable_goods=25 ok=true`）；`bag_test.exe --gtest_filter="*Appearance*:*SpiritShop*"` **39/39 PASS**。
+  - **Python**：`.venv pytest` 定向 **8/8 PASS**。
+  - **四仓 `v161` 二进制逐字节一致**：`item.pb`（`75D5589F8010CD72`）、`spiritshopgoods.pb`（`C1EA27E1B01F01C3`）、`cosmeticshowcase.pb`（`5F0ABA6554F8D9E8`）。
+  - **Java / Unity 复核**：Java `PlayerStateSchemaLedgerTest` **1/1 PASS**、`game-scene` 253 个生产文件 0 错（`testCompile` 受并发窗口未提交 `EnhancePityAndMaterialLedgerTest.java:403,410` 阻塞，未触碰）；Unity 全部庆典文件 0 错（`client_compile_check.ps1` 889 文件中仅并发窗口 `TournamentClient.cs:932` 与 `SkillUiRoot.cs:71` 2 错，未触碰）。
+- **提交状态**：未执行 `git commit` / `git push`（保留四仓既有并发未提交改动）。

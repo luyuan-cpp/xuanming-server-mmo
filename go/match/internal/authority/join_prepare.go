@@ -118,7 +118,7 @@ func (s *Store) prepareJoinOnce(ctx context.Context, offered *pb.MatchAuthorityT
 	if err != nil {
 		return nil, nil, false, err
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,spectator_exit,exit_prepared,request_payload,state) VALUES(?,?,?,0,?,?,?,?,?,1,?,1)", original.PlayerId, original.RequestId, originalRaw, high, low, original.OwnerAccount, original.OwnerRevision, exitRaw, raw); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,spectator_exit,exit_prepared,request_payload,state,created_ms) VALUES(?,?,?,0,?,?,?,?,?,1,?,1,?)", original.PlayerId, original.RequestId, originalRaw, high, low, original.OwnerAccount, original.OwnerRevision, exitRaw, raw, n); err != nil {
 		return nil, nil, false, err
 	}
 	if original.RankedContext == nil {

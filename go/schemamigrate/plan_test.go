@@ -261,6 +261,32 @@ func TestDriftReportsPrimaryKeyProblemsAndExtraColumns(t *testing.T) {
 	}
 }
 
+// 主键的聚簇属性:库报不出布局(MySQL,空串)就不比;TiDB 上和 proto 声明的相符是干净的,反过来各报一项需人工、不生成语句。
+// listingTable 声明了非聚簇,receiptTable 没声明(聚簇)。
+func TestDriftReportsPrimaryKeyLayoutMismatchOnTiDB(t *testing.T) {
+	sch := mustSchema(t, listingTable().build(t), receiptTable().build(t))
+	live := liveMatching(sch)
+	if d := sch.drift(live, driftOptions{CreateMissingTables: true}); len(d.findings) != 0 {
+		t.Fatalf("a server that reports no primary key layout must not be compared, got %+v", d.findings)
+	}
+
+	live["trade_listing"].primaryKeyLayout, live["trade_receipt"].primaryKeyLayout = "NONCLUSTERED", "CLUSTERED"
+	if d := sch.drift(live, driftOptions{CreateMissingTables: true}); len(d.findings) != 0 {
+		t.Fatalf("layouts that match the proto declaration must be clean, got %+v", d.findings)
+	}
+
+	live["trade_listing"].primaryKeyLayout, live["trade_receipt"].primaryKeyLayout = "CLUSTERED", "NONCLUSTERED"
+	d := sch.drift(live, driftOptions{CreateMissingTables: true})
+	got := findingsOf(d.findings, FindingPrimaryKeyLayoutMismatch)
+	if len(got) != 2 || len(d.findings) != 2 || !d.migration.Empty() {
+		t.Fatalf("both mismatched tables must be reported and no statement generated, got %+v", d)
+	}
+	if r := reportOf(d.findings); len(r.Manual) != 2 || len(r.Warnings) != 0 ||
+		!containsAll(strings.Join(r.Manual, "\n"), "trade_listing is CLUSTERED", "trade_receipt is NONCLUSTERED", "drop and recreate") {
+		t.Fatalf("a primary key layout mismatch must block as manual work, got %+v", r)
+	}
+}
+
 func TestDriftReportsMissingIndexesAndUniqueKey(t *testing.T) {
 	sch := mustSchema(t, listingTable().build(t), receiptTable().build(t))
 	live := liveMatching(sch)

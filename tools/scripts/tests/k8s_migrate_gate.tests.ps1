@@ -901,8 +901,10 @@ Test-Case '托管内部密钥的写入:已有 Secret 用 merge patch 只增改�
     $stubbed = @('Invoke-Kubectl', 'Invoke-KubectlWithInputFile', 'Ensure-Namespace', 'Invoke-ClientEntryKubectl')
     $saved = @{}
     foreach ($name in $stubbed) { $saved[$name] = (Get-Command -Name $name -CommandType Function -ErrorAction SilentlyContinue).ScriptBlock }
+    # 替身的 $Args 要带 [Parameter()](同正式函数):不带时脚本块是简单函数,自动变量 $args 会把同名形参盖成空数组,
+    # 记下来的 kubectl 参数全是空串(2026-11-27 CI 的两条失败;pwsh 7.6 在 Windows 上同样如此)。
     Set-Item -Path 'Function:script:Invoke-Kubectl' -Value {
-        param([string[]]$Args, [switch]$AllowFailure)
+        param([Parameter(Mandatory = $true)][string[]]$Args, [switch]$AllowFailure)
         $script:SyncKubectl.Add($Args -join ' ')
         $at = [array]::IndexOf($Args, '--patch-file')
         if ($at -ge 0) {
@@ -911,7 +913,7 @@ Test-Case '托管内部密钥的写入:已有 Secret 用 merge patch 只增改�
         }
     }
     Set-Item -Path 'Function:script:Invoke-KubectlWithInputFile' -Value {
-        param([string[]]$Args, [string]$InputContent)
+        param([Parameter(Mandatory = $true)][string[]]$Args, [string]$InputContent)
         $script:SyncCreates.Add([pscustomobject]@{ Args = ($Args -join ' '); Content = $InputContent })
     }
     Set-Item -Path 'Function:script:Ensure-Namespace' -Value { param([string]$Namespace) $script:SyncNamespaces.Add($Namespace) }
@@ -1010,7 +1012,8 @@ Test-Case '托管内部密钥的接入位置:只读门禁在写路径入口;写�
     $gateBlockAt = $text.IndexOf('if ($Command -in @("zone-up", "all-up", "infra-up")) {', [StringComparison]::Ordinal)
     $gateBlock = $text.Substring($gateBlockAt, $switchAt - $gateBlockAt)
     Assert-True -Condition ($gateBlock.Contains("`n`tInitialize-ManagedDomainServiceSecrets`n")) -Because '只读门禁在写路径入口的门禁块里'
-    Assert-True -Condition (-not $gateBlock.Contains('Sync-ManagedDomainServiceSecrets')) -Because '写入不抢在 switch 之前:Apply-Infra / Apply-Zone 的写前闸被拒时不得动任何 Secret 或 Pod'
+    # 只认调用行(行首起就是函数名):门禁块里有一行注释写着「真正写在 …(Sync-ManagedDomainServiceSecrets)」,按名字搜会把它当成抢写。
+    Assert-NotMatch -Text $gateBlock -Pattern '(?m)^[ \t]*Sync-ManagedDomainServiceSecrets\b' -Because '写入不抢在 switch 之前:Apply-Infra / Apply-Zone 的写前闸被拒时不得动任何 Secret 或 Pod'
 
     $applyInfraBody = ($deployAst.Find({ param($a) $a -is [Management.Automation.Language.FunctionDefinitionAst] -and $a.Name -eq 'Apply-Infra' }, $false)).Extent.Text -replace "`r`n", "`n"
     $infraGateAt = $applyInfraBody.IndexOf('Assert-WsEdgeTlsSecretPresent', [StringComparison]::Ordinal)

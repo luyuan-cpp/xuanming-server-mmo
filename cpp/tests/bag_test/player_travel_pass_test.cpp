@@ -5,8 +5,10 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "engine/core/type_define/player_guid_comp.h"
@@ -93,7 +95,8 @@ TEST(TravelPassRulesTest, ValidationAndBitmasks)
 	EXPECT_EQ(1ULL, travel_pass_rules::TierBit(1));
 	EXPECT_EQ(uint64_t{1} << 9, travel_pass_rules::TierBit(10));
 	EXPECT_EQ(0ULL, travel_pass_rules::TierBit(0));
-	EXPECT_EQ(0ULL, travel_pass_rules::TierBit(65));
+	EXPECT_EQ(uint64_t{1} << 31, travel_pass_rules::TierBit(32));
+	EXPECT_EQ(0ULL, travel_pass_rules::TierBit(33));
 
 	EXPECT_TRUE(travel_pass_rules::IsFrameKey("frame_travel_qingyun_s1"));
 	EXPECT_FALSE(travel_pass_rules::IsFrameKey("title_travel_qingyun_s1"));
@@ -113,6 +116,33 @@ TEST(TravelPassRulesTest, ValidationAndBitmasks)
 	PlayerTravelPassComp badEquip;
 	badEquip.set_equipped_frame_key("frame_travel_qingyun_s1");
 	EXPECT_FALSE(travel_pass_rules::ValidateComp(badEquip).empty());
+}
+
+// 开卡附赠框每个套餐只送一次：同一套餐换了框不再送，别的套餐照送；附赠键数不超过置位的套餐数，所以按构造不超过 64。
+TEST(TravelPassRulesTest, BonusFrameIsRecordedOncePerPlan)
+{
+	PlayerTravelPassComp comp;
+	bool changed = false;
+	ASSERT_TRUE(travel_pass_rules::AddBonusCosmeticKey(comp, 2, "frame_lightcard_season_s1", &changed));
+	EXPECT_TRUE(changed);
+	ASSERT_TRUE(travel_pass_rules::AddBonusCosmeticKey(comp, 2, "frame_lightcard_season_s2", &changed));
+	EXPECT_FALSE(changed) << "同一套餐换了框也不再送";
+	ASSERT_TRUE(travel_pass_rules::AddBonusCosmeticKey(comp, 1, "frame_lightcard_season_s1", &changed));
+	EXPECT_TRUE(changed) << "别的套餐送的是已有的键：只置位，不多记";
+	ASSERT_TRUE(travel_pass_rules::AddBonusCosmeticKey(comp, 3, "frame_lightcard_s1", &changed));
+	EXPECT_TRUE(changed);
+	EXPECT_EQ(2, comp.bonus_cosmetic_keys_size());
+	EXPECT_EQ(0b111ULL, comp.bonus_frame_granted_plan_mask());
+	EXPECT_TRUE(travel_pass_rules::ValidateComp(comp).empty());
+
+	EXPECT_FALSE(travel_pass_rules::AddBonusCosmeticKey(comp, 0, "frame_lightcard_s9"));
+	EXPECT_FALSE(travel_pass_rules::AddBonusCosmeticKey(comp, travel_pass_rules::kMaxBonusFramePlanId + 1u,
+														 "frame_lightcard_s9"));
+	EXPECT_EQ(2, comp.bonus_cosmetic_keys_size());
+
+	PlayerTravelPassComp malformed;
+	malformed.add_bonus_cosmetic_keys("frame_lightcard_s1");
+	EXPECT_FALSE(travel_pass_rules::ValidateComp(malformed).empty()) << "附赠键比置位的套餐多，只可能是坏存档";
 }
 
 class PlayerTravelPassTest : public ::testing::Test
@@ -418,9 +448,9 @@ TEST_F(PlayerTravelPassTest, BookshelfSelectsSingleActivePassAutoAdvancesAndAcce
 	ASSERT_NE(nullptr, travel_pass_rules::FindSeason(comp, 1));
 	EXPECT_EQ(20u, travel_pass_rules::FindSeason(comp, 1)->progress_points());
 
-	// 4. 轻享卡一次性附赠的纪念头像框进入 bonus_cosmetic_keys，幂等去重且可直接佩戴。
-	ASSERT_TRUE(PlayerTravelPassSystem::GrantBonusCosmetic(player_, "frame_lightcard_season_s1"));
-	ASSERT_TRUE(PlayerTravelPassSystem::GrantBonusCosmetic(player_, "frame_lightcard_season_s1"));
+	// 4. 季享卡（套餐 2）开卡附赠的纪念头像框进入 bonus_cosmetic_keys，同一套餐只送一次且可直接佩戴。
+	ASSERT_TRUE(PlayerTravelPassSystem::GrantBonusCosmetic(player_, 2, "frame_lightcard_season_s1"));
+	ASSERT_TRUE(PlayerTravelPassSystem::GrantBonusCosmetic(player_, 2, "frame_lightcard_season_s1"));
 	EXPECT_EQ(1, comp.bonus_cosmetic_keys_size());
 
 	EquipTravelPassCosmeticRequest equipReq;
@@ -429,6 +459,137 @@ TEST_F(PlayerTravelPassTest, BookshelfSelectsSingleActivePassAutoAdvancesAndAcce
 	EquipTravelPassCosmeticResponse equipResp;
 	ASSERT_EQ(kSuccess, PlayerTravelPassSystem::EquipCosmetic(player_, kNowMs, equipReq, equipResp));
 	EXPECT_EQ("frame_lightcard_season_s1", equipResp.snapshot().equipped_frame_key());
+}
+
+// 玩家每参加一期留一条进度、不回收,满 kMaxSeasons 条之后新的一期一律拒收。期次表超过这个行数时启动校验必须失败。
+// 拿第一期和它的全部档位复制出 N 期:正好 kMaxSeasons 期通过,多一期不通过,两次只差行数。
+TEST_F(PlayerTravelPassTest, MoreSeasonRowsThanThePlayerCapFailValidation)
+{
+	const auto previousSeasons = TravelPassSeasonTableManager::Instance().CurrentSnapshot();
+	const auto previousTiers = TravelPassTierTableManager::Instance().CurrentSnapshot();
+	ASSERT_GT(previousSeasons->data.data_size(), 0);
+	const auto &templateSeason = previousSeasons->data.data(0);
+	const auto install = [&](uint32_t seasonCount)
+	{
+		auto seasons = std::make_shared<TravelPassSeasonTableSnapshot>();
+		auto tiers = std::make_shared<TravelPassTierTableSnapshot>();
+		for (uint32_t i = 0; i < seasonCount; ++i)
+		{
+			auto *season = seasons->data.add_data();
+			*season = templateSeason;
+			season->set_id(9000000u + i);
+			for (const auto &tier : previousTiers->data.data())
+			{
+				if (tier.pass_id() != templateSeason.id())
+				{
+					continue;
+				}
+				auto *copy = tiers->data.add_data();
+				*copy = tier;
+				copy->set_id(season->id() * 100u + tier.tier_index()); // 档位 id 规则：期次 id × 100 + 序号
+				copy->set_pass_id(season->id());
+			}
+		}
+		for (const auto &row : seasons->data.data())
+		{
+			seasons->idMap[row.id()] = &row;
+		}
+		for (const auto &row : tiers->data.data())
+		{
+			tiers->idMap[row.id()] = &row;
+		}
+		TravelPassSeasonTableManager::Instance().InstallSnapshot(seasons);
+		TravelPassTierTableManager::Instance().InstallSnapshot(tiers);
+	};
+	install(travel_pass_rules::kMaxSeasons);
+	EXPECT_TRUE(PlayerTravelPassSystem::ValidateTables()) << "正好 kMaxSeasons 期是允许的";
+	install(travel_pass_rules::kMaxSeasons + 1);
+	EXPECT_FALSE(PlayerTravelPassSystem::ValidateTables());
+	TravelPassSeasonTableManager::Instance().InstallSnapshot(previousSeasons);
+	TravelPassTierTableManager::Instance().InstallSnapshot(previousTiers);
+}
+
+// 把改过的档位行装进快照（期次表沿用现役快照），idMap 与 passIdIndex 照生成代码的建法。调用方负责事后换回原快照。
+void InstallTravelPassTiers(const TravelPassTierTableData &rows)
+{
+	auto tiers = std::make_shared<TravelPassTierTableSnapshot>();
+	tiers->data = rows;
+	for (const auto &row : tiers->data.data())
+	{
+		tiers->idMap[row.id()] = &row;
+		tiers->passIdIndex[row.pass_id()].push_back(&row);
+	}
+	TravelPassTierTableManager::Instance().InstallSnapshot(tiers);
+}
+
+// 存档按档位序号记领取位：已发布档位换了序号，旧的领取位就对到另一档上（该领的领不到、领过的能再领）。
+// 档位 id 固定为「期次 id × 100 + 序号」、两表 id 又永不删除，改序号只能换 id。这里只挪序号、id 不变，校验必须失败；
+// 挪到末尾、点数仍严格递增，能拦下它的只有 id 规则。
+TEST_F(PlayerTravelPassTest, TierIndexChangedUnderTheSameIdFailsValidation)
+{
+	const auto previousTiers = TravelPassTierTableManager::Instance().CurrentSnapshot();
+	ASSERT_GT(TravelPassSeasonTableManager::Instance().FindAll().data_size(), 0);
+	const uint32_t passId = TravelPassSeasonTableManager::Instance().FindAll().data(0).id();
+	TravelPassTierTableData rows = previousTiers->data;
+	uint32_t lastIndex = 0;
+	for (const auto &row : rows.data())
+	{
+		if (row.pass_id() == passId)
+		{
+			lastIndex = std::max(lastIndex, row.tier_index());
+		}
+	}
+	ASSERT_GT(lastIndex, 0u);
+	ASSERT_LT(lastIndex, travel_pass_rules::kMaxTiersPerSeason);
+	for (auto &row : *rows.mutable_data())
+	{
+		if (row.pass_id() == passId && row.tier_index() == lastIndex)
+		{
+			row.set_tier_index(lastIndex + 1u);
+		}
+	}
+	InstallTravelPassTiers(rows);
+	EXPECT_FALSE(PlayerTravelPassSystem::ValidateTables());
+	TravelPassTierTableManager::Instance().InstallSnapshot(previousTiers);
+}
+
+// 每期纪念键数 ≤ 2 × kMaxTiersPerSeason = kMaxCosmeticsPerSeason，靠的是档位序号不超过 kMaxTiersPerSeason（一个领取位
+// 最多记一个键），所以序号越界必须在校验时拦住。把第一期最后一档挪到序号上限（id 按规则同步改）：正好上限通过，多一位不通过。
+TEST_F(PlayerTravelPassTest, TierIndexBeyondThePerSeasonCapFailsValidation)
+{
+	static_assert(travel_pass_rules::kMaxCosmeticsPerSeason ==
+				  2 * static_cast<int>(travel_pass_rules::kMaxTiersPerSeason));
+	const auto previousTiers = TravelPassTierTableManager::Instance().CurrentSnapshot();
+	ASSERT_GT(TravelPassSeasonTableManager::Instance().FindAll().data_size(), 0);
+	const uint32_t passId = TravelPassSeasonTableManager::Instance().FindAll().data(0).id();
+	uint32_t lastIndex = 0;
+	for (const auto &row : previousTiers->data.data())
+	{
+		if (row.pass_id() == passId)
+		{
+			lastIndex = std::max(lastIndex, row.tier_index());
+		}
+	}
+	ASSERT_GT(lastIndex, 0u);
+	ASSERT_LT(lastIndex, travel_pass_rules::kMaxTiersPerSeason);
+	const auto installLastTierAt = [&previousTiers, passId, lastIndex](uint32_t tierIndex)
+	{
+		TravelPassTierTableData rows = previousTiers->data;
+		for (auto &row : *rows.mutable_data())
+		{
+			if (row.pass_id() == passId && row.tier_index() == lastIndex)
+			{
+				row.set_tier_index(tierIndex);
+				row.set_id(passId * 100u + tierIndex); // 档位 id 规则：期次 id × 100 + 序号
+			}
+		}
+		InstallTravelPassTiers(rows);
+	};
+	installLastTierAt(travel_pass_rules::kMaxTiersPerSeason);
+	EXPECT_TRUE(PlayerTravelPassSystem::ValidateTables()) << "序号正好到上限是允许的";
+	installLastTierAt(travel_pass_rules::kMaxTiersPerSeason + 1u);
+	EXPECT_FALSE(PlayerTravelPassSystem::ValidateTables());
+	TravelPassTierTableManager::Instance().InstallSnapshot(previousTiers);
 }
 
 } // namespace

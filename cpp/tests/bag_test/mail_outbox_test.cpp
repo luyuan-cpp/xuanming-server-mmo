@@ -581,10 +581,10 @@ TEST_F(MailOutboxPlayerTest, FailuresKeepTheEntryAndBackOff)
 	sends[2].done(SendOutcome{true, 0, 777}); // 删信之后寄到
 	EXPECT_EQ(0, Outbox().entries_size());
 
-	// 没发出去(没有就绪的 mail 节点)同样按结果未知退避,不挂在途;寄到一封之后连续失败从头数。
+	// 没发出去(没有能发的 mail 节点)同样按结果未知退避,不挂在途;寄到一封之后连续失败从头数。
 	const auto another = QueueEntry({{kElixir, 1}});
 	durable.insert(another);
-	nextStart = SendStart::kNoReadyNode;
+	nextStart = SendStart::kNoSendableNode;
 	Tick(100'000);
 	ASSERT_EQ(4u, sends.size());
 	nextStart = SendStart::kSent;

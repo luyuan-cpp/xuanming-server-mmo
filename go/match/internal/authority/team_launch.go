@@ -267,7 +267,7 @@ func (s *Store) reserveTeamLaunchOnce(ctx context.Context, observed *teampb.Team
 			return nil, ErrOriginalPlayer
 		}
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision) VALUES(1,?,?,?,?,0,0,?,?)", current.ActorId, current.RequestHigh, current.RequestLow, current.Payload, current.OwnerAccount, current.OwnerRevision); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,created_ms) VALUES(1,?,?,?,?,0,0,?,?,"+fenceNowMsSQL+")", current.ActorId, current.RequestHigh, current.RequestLow, current.Payload, current.OwnerAccount, current.OwnerRevision); err != nil {
 		return nil, err
 	}
 	var payload []byte

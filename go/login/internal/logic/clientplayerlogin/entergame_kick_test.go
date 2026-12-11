@@ -107,6 +107,11 @@ type kickLocator struct {
 	// 会话提交重做的用例(entergame_session_changed_test.go)用它让前几次写入被拒、之后放行。
 	setSessionErrs []error
 	onSetSession   func() // SetSession 收到请求时先执行(模拟心跳丢锁 chainCancel)
+	// reconnectErrs 按调用序给 Reconnect 的 gRPC 错误(nil = 不报错);超出的调用不报错。
+	// 短线重连被 locator 回绝的用例(entergame_reconnect_changed_test.go)用它。
+	reconnectErrs []error
+	// reconnectRejection 非空时,不报错的 Reconnect 一律在应答里回绝(success=false 加这段原因)。
+	reconnectRejection string
 
 	mu                sync.Mutex
 	getSessionCalls   int
@@ -168,12 +173,20 @@ func (f *kickLocator) SetSession(_ context.Context, in *plpb.SetSessionRequest, 
 	return &pbbase.Empty{}, nil
 }
 
-// Reconnect 恒成功,回带请求里的会话号与代次(新版 locator 的行为);请求按调用序记下。
+// Reconnect 缺省成功,回带请求里的会话号与代次(新版 locator 的行为);请求按调用序记下。
+// reconnectErrs / reconnectRejection 让它按 locator 的两类回绝应答。
 func (f *kickLocator) Reconnect(_ context.Context, in *plpb.ReconnectRequest, _ ...grpc.CallOption) (*plpb.ReconnectResponse, error) {
 	f.events.add("Reconnect")
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	call := len(f.reconnects)
 	f.reconnects = append(f.reconnects, proto.Clone(in).(*plpb.ReconnectRequest))
+	if call < len(f.reconnectErrs) && f.reconnectErrs[call] != nil {
+		return nil, f.reconnectErrs[call]
+	}
+	if f.reconnectRejection != "" {
+		return &plpb.ReconnectResponse{ErrorMessage: f.reconnectRejection}, nil
+	}
 	return &plpb.ReconnectResponse{Success: true, Session: &plpb.PlayerSession{
 		PlayerId:        in.GetPlayerId(),
 		SessionId:       in.GetNewSessionId(),

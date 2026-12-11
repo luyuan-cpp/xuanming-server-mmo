@@ -122,6 +122,9 @@ jq -nc '{zone_id:1,account:"robot_linux_smoke",password:env.LOGIN_DEV_PASSWORD_S
 # 期望: {"code":0,"access_token":"...","refresh_token":"..."}
 ```
 
+> 手工照抄上面的命令时,`>` 会清空上一轮的日志,要留着就先挪走。`tools/scripts/deploy-staging.sh start` 起每个进程前会自动把上一轮的挪进
+> `run/logs/<目录>/archive/<启动时刻>/`,每个文件留最近 20 代(见 [log-management.md](log-management.md)「上一轮的启动器日志」)。
+
 ---
 
 ## C. 跑阶梯压测

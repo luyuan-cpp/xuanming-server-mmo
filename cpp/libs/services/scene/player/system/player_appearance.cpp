@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 
 #include "actor/actor_net_id.h"
 #include "core/network/grpc_client_call.h"
@@ -24,7 +23,7 @@
 #include "modules/id_segment/guid_segment_registry.h"
 #include "modules/scene/comp/scene_comp.h"
 #include "network/client_message_sender.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
+#include "network/node_utils.h"
 #include "player/system/afk_pass.h"
 #include "player/system/afk_pass_rules.h"
 #include "player/system/appearance_rules.h"
@@ -334,26 +333,21 @@ namespace
 		SendToPlayerClient(SceneAppearanceClientPlayerNotifyAppearanceStateMessageId, notify, player);
 	}
 
-	entt::entity PickReadyDataServiceNode()
+	// 能发的 data_service 节点里取第一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+	// 不只认 READY:data_service 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的同步白白没发、
+	// 多等一轮退避;IDLE / CONNECTING 上的调用排在通道上连上即发。
+	entt::entity PickDataServiceNode()
 	{
-		auto &registry = tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService);
-		for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-		{
-			const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
-			if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady)
-			{
-				return entity;
-			}
-		}
-		return entt::null;
+		const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService));
+		return sendable.empty() ? entt::null : sendable.front();
 	}
 
 	// 一次目录同步的发送结果。kSent 之后 done 在 scene loop 线程恰好调用一次(不在本次调用栈内);其余没发出去,done 不会被调用。
 	enum class DirectorySyncSend : uint8_t
 	{
 		kSent,
-		kNoReadyNode, // 发现里没有就绪的 data_service:多是短暂不可达,按瞬时失败处理
-		kCannotSign,  // 签不了名(没配或配错 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE):不重启不会变好,按确定性失败处理
+		kNoSendableNode, // 没有能发的 data_service(注册表里没有,或通道全在 TRANSIENT_FAILURE):多是短暂不可达,按瞬时失败处理
+		kCannotSign,     // 签不了名(没配或配错 MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE):不重启不会变好,按确定性失败处理
 	};
 
 	DirectorySyncSend SendUpdateRoleAppearanceRpc(data_service::UpdateRoleAppearanceRequest &request,
@@ -362,7 +356,7 @@ namespace
 	{
 		if (tlsTestHooks.directorySync)
 		{
-			return tlsTestHooks.directorySync(request, std::move(done)) ? DirectorySyncSend::kSent : DirectorySyncSend::kNoReadyNode;
+			return tlsTestHooks.directorySync(request, std::move(done)) ? DirectorySyncSend::kSent : DirectorySyncSend::kNoSendableNode;
 		}
 		const char *secret = std::getenv(kSecretEnv);
 		if (secret == nullptr || !service_call_auth::Sign(
@@ -375,10 +369,10 @@ namespace
 		{
 			return DirectorySyncSend::kCannotSign;
 		}
-		const entt::entity node = PickReadyDataServiceNode();
+		const entt::entity node = PickDataServiceNode();
 		if (node == entt::null)
 		{
-			return DirectorySyncSend::kNoReadyNode;
+			return DirectorySyncSend::kNoSendableNode;
 		}
 		// DirectorySyncDone 与生成客户端的 GrpcDone<UpdateRoleAppearanceResponse> 同型,直接交出去。
 		data_service::SendDataServiceUpdateRoleAppearance(
@@ -516,9 +510,9 @@ namespace
 				}
 			});
 		// 下面两个函数按 id 重新查表,可能当场改发或结清条目,之后不再用 it。
-		if (sent == DirectorySyncSend::kNoReadyNode)
+		if (sent == DirectorySyncSend::kNoSendableNode)
 		{
-			OnDirectorySyncAttemptFailed(playerId, sentAppearance, "no_ready_data_service_node", /*replayRequested=*/false, nowMs);
+			OnDirectorySyncAttemptFailed(playerId, sentAppearance, "no_sendable_data_service_node", /*replayRequested=*/false, nowMs);
 		}
 		else if (sent == DirectorySyncSend::kCannotSign)
 		{
@@ -1335,7 +1329,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 	{
 		uint32_t configId;
 		std::string appearanceId;
-		std::string name;
 		uint32_t sortOrder;
 		bool trialUsed;
 		bool owned;
@@ -1354,7 +1347,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		entries.push_back(EntryRow{
 			row.id(),
 			row.appearance_id(),
-			row.name(),
 			row.sort_order(),
 			player_appearance::IsTrialUsed(trialBits, row.id()),
 			player_appearance::IsOwned(effectiveOwnedBits, row.id(), permanentView, row.appearance_id()),
@@ -1375,7 +1367,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		auto *out = info.add_appearances();
 		out->set_config_id(e.configId);
 		out->set_appearance_id(e.appearanceId);
-		out->set_name(e.name);
 		out->set_sort_order(e.sortOrder);
 		out->set_trial_used(e.trialUsed);
 		out->set_owned(e.owned);
@@ -1388,10 +1379,7 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 	{
 		uint32_t seriesId{0};
 		std::string seriesKey;
-		std::string name;
 		uint32_t sortOrder{0};
-		std::string completionBadgeName;
-		std::string epilogueTitle;
 		uint32_t bundleDiscountBps{0};
 		uint32_t unitPriceDiamond{0};
 		uint32_t ownedCount{0};
@@ -1413,10 +1401,7 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		seriesList.push_back(SeriesAggregate{
 			s.id(),
 			s.series_key(),
-			s.name(),
 			s.sort_order(),
-			s.completion_badge_name(),
-			s.epilogue_title(),
 			s.bundle_discount_bps(),
 			s.unit_price_diamond(),
 			0,
@@ -1469,13 +1454,10 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		auto *out = info.add_series_progress();
 		out->set_series_id(s.seriesId);
 		out->set_series_key(s.seriesKey);
-		out->set_name(s.name);
 		out->set_sort_order(s.sortOrder);
 		out->set_owned_count(s.ownedCount);
 		out->set_total_count(s.totalCount);
 		out->set_completed(player_appearance::IsSeriesCompleted(s.ownedCount, s.totalCount));
-		out->set_completion_badge_name(s.completionBadgeName);
-		out->set_epilogue_title(s.epilogueTitle);
 		for (const auto &memberId : s.memberAppearanceIds)
 		{
 			out->add_member_appearance_ids(memberId);
@@ -1505,15 +1487,12 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 	{
 		uint32_t configId;
 		std::string cosmeticKey;
-		std::string name;
 		uint32_t targetPetTableId;
 		uint32_t visualPetTableId;
 		std::string visualArtKey;
 		uint32_t sortOrder;
 		bool owned;
 		uint64_t mallSkuId;
-		std::string acquireHint;
-		std::string desc;
 		uint32_t cardItemId;
 		uint32_t cardItemCount;
 		uint32_t ownedCardCount;
@@ -1531,15 +1510,12 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		petCosmetics.push_back(PetCosmeticRow{
 			row.id(),
 			row.cosmetic_key(),
-			row.name(),
 			row.target_pet_table_id(),
 			row.visual_pet_table_id(),
 			row.visual_art_key(),
 			row.sort_order(),
 			player_appearance::IsPetCosmeticOwned(petOwnedBits, row.id()),
 			row.mall_sku_id(),
-			row.acquire_hint(),
-			row.desc(),
 			row.card_item_id(),
 			row.card_item_count(),
 			OwnedCardCount(player, row.card_item_id()),
@@ -1559,15 +1535,12 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		auto *out = info.add_pet_cosmetics();
 		out->set_config_id(item.configId);
 		out->set_cosmetic_key(item.cosmeticKey);
-		out->set_name(item.name);
 		out->set_target_pet_table_id(item.targetPetTableId);
 		out->set_visual_pet_table_id(item.visualPetTableId);
 		out->set_visual_art_key(item.visualArtKey);
 		out->set_sort_order(item.sortOrder);
 		out->set_owned(item.owned);
 		out->set_mall_sku_id(item.mallSkuId);
-		out->set_acquire_hint(item.acquireHint);
-		out->set_desc(item.desc);
 		out->set_card_item_id(item.cardItemId);
 		out->set_card_item_count(item.cardItemCount);
 		out->set_owned_card_count(item.ownedCardCount);
@@ -1597,7 +1570,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 	{
 		uint32_t configId;
 		std::string vfxKey;
-		std::string name;
 		uint32_t skillTableId;
 		std::string fxId;
 		std::string projectileFxId;
@@ -1606,8 +1578,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		uint32_t sortOrder;
 		bool owned;
 		uint64_t mallSkuId;
-		std::string acquireHint;
-		std::string desc;
 		uint32_t cardItemId;
 		uint32_t cardItemCount;
 		uint32_t ownedCardCount;
@@ -1625,7 +1595,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		vfxList.push_back(SkillVfxRow{
 			row.id(),
 			row.vfx_key(),
-			row.name(),
 			row.skill_table_id(),
 			row.fx_id(),
 			row.projectile_fx_id(),
@@ -1634,8 +1603,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 			row.sort_order(),
 			player_appearance::IsSkillVfxOwned(vfxOwnedBits, row.id()),
 			row.mall_sku_id(),
-			row.acquire_hint(),
-			row.desc(),
 			row.card_item_id(),
 			row.card_item_count(),
 			OwnedCardCount(player, row.card_item_id()),
@@ -1655,7 +1622,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		auto *out = info.add_skill_vfx_cosmetics();
 		out->set_config_id(item.configId);
 		out->set_vfx_key(item.vfxKey);
-		out->set_name(item.name);
 		out->set_skill_table_id(item.skillTableId);
 		out->set_fx_id(item.fxId);
 		out->set_projectile_fx_id(item.projectileFxId);
@@ -1664,8 +1630,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		out->set_sort_order(item.sortOrder);
 		out->set_owned(item.owned);
 		out->set_mall_sku_id(item.mallSkuId);
-		out->set_acquire_hint(item.acquireHint);
-		out->set_desc(item.desc);
 		out->set_card_item_id(item.cardItemId);
 		out->set_card_item_count(item.cardItemCount);
 		out->set_owned_card_count(item.ownedCardCount);
@@ -1722,7 +1686,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		uint32_t configId;
 		std::string cosmeticKey;
 		uint32_t slotKind;
-		std::string name;
 		std::string assetKey;
 		std::string secondaryAssetKey;
 		uint32_t sortOrder;
@@ -1731,8 +1694,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		uint32_t cardItemCount;
 		uint32_t ownedCardCount;
 		uint32_t spiritShopGoodsId;
-		std::string acquireHint;
-		std::string desc;
 	};
 	std::vector<ShowcaseRowView> showcaseList;
 	const auto &showcaseRows = CosmeticShowcaseTableManager::Instance().FindAll().data();
@@ -1744,11 +1705,11 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 			continue;
 		}
 		showcaseList.push_back(ShowcaseRowView{
-			row.id(), row.cosmetic_key(), row.slot_kind(), row.name(),
+			row.id(), row.cosmetic_key(), row.slot_kind(),
 			row.asset_key(), row.secondary_asset_key(), row.sort_order(),
 			player_appearance::IsShowcaseCosmeticOwned(showcaseOwnedBits, row.id()),
 			row.card_item_id(), row.card_item_count(), OwnedCardCount(player, row.card_item_id()),
-			row.spirit_shop_goods_id(), row.acquire_hint(), row.desc(),
+			row.spirit_shop_goods_id(),
 		});
 	}
 	std::sort(showcaseList.begin(), showcaseList.end(), [](const ShowcaseRowView &a, const ShowcaseRowView &b)
@@ -1759,7 +1720,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		out->set_config_id(item.configId);
 		out->set_cosmetic_key(item.cosmeticKey);
 		out->set_slot_kind(item.slotKind);
-		out->set_name(item.name);
 		out->set_asset_key(item.assetKey);
 		out->set_secondary_asset_key(item.secondaryAssetKey);
 		out->set_sort_order(item.sortOrder);
@@ -1768,8 +1728,6 @@ void PlayerAppearanceSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, 
 		out->set_card_item_count(item.cardItemCount);
 		out->set_owned_card_count(item.ownedCardCount);
 		out->set_spirit_shop_goods_id(item.spiritShopGoodsId);
-		out->set_acquire_hint(item.acquireHint);
-		out->set_desc(item.desc);
 	}
 	if (profile != nullptr)
 	{
@@ -4132,7 +4090,7 @@ PlayerInboxExecResult PlayerAppearanceSystem::ApplyCosmeticGiftRevoke(entt::enti
 		}
 		// 期次号非 0、实体有效时,它只在缺手记持久组件时回 false,而且那时什么都没改:按执行器契约暂缓,不记账。
 		// 期次没有进度、或典藏本来就没解锁,它回 true(幂等的空操作)。
-		if (!PlayerTravelPassSystem::RevokePremiumFromChargeback(player, decoded.target_id_u32(), nowSec * 1000ULL))
+		if (!PlayerTravelPassSystem::RevokePremiumFromChargeback(player, decoded.target_id_u32()))
 		{
 			LOG_ERROR << "[PlayerAppearance] metric=cosmetic_gift_revoke_deferred player_id=" << playerId
 					  << " gift_id=" << decoded.gift_id() << " pass_id=" << decoded.target_id_u32()

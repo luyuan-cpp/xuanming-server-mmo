@@ -51,15 +51,14 @@ namespace
 	// 等对端首个 SETTINGS,单次尝试上限 connect_timeout(20s);READY = 收到对端 SETTINGS;TRANSIENT_FAILURE = 本次尝试
 	// 失败、按 1s × 1.6(±20%)封顶 120s 退避,期间新调用立即失败;SHUTDOWN = 通道已析构。
 	//
-	// 为什么 ② 算可用,而不是像 PickReadyDataServiceNode 那样只认 READY:
+	// 为什么 ② 算可用(直连其他 Go 服务的选点经 SendableGrpcNodes 用同一条 ①② 规则,只是没有 ③ 兜底):
 	// - 只认 READY 会在两种正常情形下一个都挑不到:
 	//   1) 刚发现的实例。ConnectToGrpcNode 建通道即 GetState(true) 预连,收到对端 SETTINGS 之前一直是 CONNECTING;
 	//   2) 连接没了、通道回 IDLE。READY 连接断开(含收到对端 GOAWAY 后退役)都回 IDLE,下一次调用或 GetState(true)
-	//      才重连。go-zero 服务端 MaxConnectionIdle = 5min,没有在途调用满 5 分钟的连接会被 GOAWAY 关掉(设计 §4.5),
-	//      所以一阵子没人换图后各实例都是 IDLE。这个 IDLE 来自服务端:通道自己没有空闲超时,业务通道也不发周期
-	//      keepalive(§4.4),而 keepalive 本来也挡不住 MaxConnectionIdle(它只看在途调用)。
-	//   号段传输只认 READY 没事,因为它的调用方按退避重试;SceneManager 的调用方不能拿"刚启动 / 夜里没人换图"
-	//   当失败。
+	//      才重连。Go 服务端按连接寿命换连接(go/shared/grpckeepalive:MaxConnectionAge 15min,grpc-go 加 ±10% 抖动,
+	//      到点发 GOAWAY max_age;设计 §4.5),所以每条连接大约每 15 分钟回一次 IDLE。这个 IDLE 来自服务端:通道自己
+	//      没有空闲超时,业务通道也不发周期 keepalive(§4.4),keepalive 也挡不住连接寿命。
+	//   SceneManager 的调用方不能拿"刚启动 / 刚换过连接"当失败。
 	//
 	// 为什么 ③a 排在 ② 之后:实例崩溃后连接断开,通道回 IDLE;这里的 GetState(true) 把它踢去重连(返回时已是
 	// CONNECTING)。对端拒连后通道进 TRANSIENT_FAILURE,退避期间后台重连也一直报 TRANSIENT_FAILURE、不回报
@@ -75,7 +74,7 @@ namespace
 	//
 	// 残余窗口:
 	// - 实例刚崩、还没被踢过时它显示 IDLE,被踢起后到拒连报上来之前显示 CONNECTING,都在 ②。有 READY 实例就轮不到它;
-	//   一个 READY 都没有时(例如空闲 GOAWAY 后刚被踢起来)它可能被挑中,那次调用排队等连接。拒连经 muduo 的连接失败
+	//   一个 READY 都没有时(例如换连接的 GOAWAY 后刚被踢起来)它可能被挑中,那次调用排队等连接。拒连经 muduo 的连接失败
 	//   回调(LOCAL DELTA,设计 §14.3)报给 Http2Transport,下一轮关闭,通道随即进 TRANSIENT_FAILURE、排队调用以
 	//   UNAVAILABLE 完成每次调用回调,与官方 pick_first 相同。该回调在 Windows 上对拒连报哪些 poll 事件尚未实测(§14.3);
 	//   万一没报上来,拒连会一直显示 CONNECTING 直到 connect_timeout(20s),表现同下一条。
@@ -307,4 +306,51 @@ entt::entity SelectSceneManagerEntity(Guid playerId)
 		break;
 	}
 	return picked;
+}
+
+namespace grpc_node_selector
+{
+	std::vector<std::size_t> BestSendableTier(const std::vector<muduo_grpc::ConnectivityState> &states)
+	{
+		std::vector<std::size_t> ready;
+		std::vector<std::size_t> connectable;
+		for (std::size_t index = 0; index < states.size(); ++index)
+		{
+			switch (ClassifyCandidate({entt::null, states[index]}))
+			{
+			case SelectionTier::kReady:
+				ready.push_back(index);
+				break;
+			case SelectionTier::kConnectable:
+				connectable.push_back(index);
+				break;
+			default:
+				break; // TRANSIENT_FAILURE / SHUTDOWN:发出去也是立即 UNAVAILABLE,不算能发
+			}
+		}
+		return ready.empty() ? connectable : ready;
+	}
+}
+
+std::vector<entt::entity> SendableGrpcNodes(entt::registry &registry)
+{
+	std::vector<entt::entity> nodes;
+	std::vector<muduo_grpc::ConnectivityState> states;
+	for (const auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
+	{
+		const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
+		if (!channel)
+		{
+			continue;
+		}
+		nodes.push_back(entity);
+		states.push_back(channel->GetState(/*tryToConnect=*/true));
+	}
+
+	std::vector<entt::entity> sendable;
+	for (const auto index : grpc_node_selector::BestSendableTier(states))
+	{
+		sendable.push_back(nodes[index]);
+	}
+	return sendable;
 }

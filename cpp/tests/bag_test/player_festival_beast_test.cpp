@@ -453,7 +453,6 @@ TEST_F(PlayerFestivalBeastTest, ClaimUsesExclusiveSlotSurvivesIdFailureConverges
     elig->set_reward_pet_table_id(101);
     elig->set_source_activity_instance_id(202601);
     elig->set_earned_at_ms(kStartMs + 10000);
-    elig->set_earned_battle_id(7001);
 
     // 2. 号源耗尽时领取失败，绝不消耗永久资格或留半截回执。
     tlsGuidSegmentRegistry.Get(GuidKind::kItem).Reset();

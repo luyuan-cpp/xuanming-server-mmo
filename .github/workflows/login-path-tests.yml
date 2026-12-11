@@ -20,6 +20,10 @@ on:
     branches: [main]
     paths:
       - "java/gateway_node/**"
+      # gateway_node 依赖的两个同仓模块，以及 CI 上给它们用的 protoc
+      - "java/authority_jdbc/**"
+      - "java/server_startup/**"
+      - ".github/actions/setup-protoc/**"
       - "go/login/**"
       - "go/proto/**"
       - "robot/**"
@@ -57,6 +61,27 @@ jobs:
           # cost of the gateway test job.
           cache: maven
           cache-dependency-path: java/gateway_node/pom.xml
+
+      # gateway_node 依赖同仓的 authority_jdbc 与 server_startup（com.game:*:0.1.0-SNAPSHOT），它们不在任何
+      # 远端仓库里，不先装进本机 ~/.m2，下面的 mvn test 解析依赖就失败（2026-12-10 查到这一步因此一直红）。
+      # authority_jdbc 构建时用 protoc 生成描述文件：protoc 由 setup-protoc 给，descriptor.proto 取自子模块。
+      # 这两个模块自己的测试不在这里跑：AuthorityHikariTiDbTest 要真实的 TiDB 夹具，没有环境变量就失败。
+      - name: 取 protobuf 子模块（authority_jdbc 的 proto 导入路径）
+        run: |
+          if ! git submodule update --init --depth 1 -- third_party/protobuf; then
+            echo "::warning::Shallow submodule clone failed; falling back to a full-depth fetch"
+            git submodule update --init -- third_party/protobuf
+          fi
+
+      - id: protoc
+        uses: ./.github/actions/setup-protoc
+
+      - name: 安装 gateway_node 依赖的同仓模块
+        working-directory: java
+        run: >-
+          bash gateway_node/mvnw -B --no-transfer-progress
+          -pl authority_jdbc,server_startup install -DskipTests
+          "-Dprotoc.spec=file:${{ steps.protoc.outputs.protoc }}"
 
       - name: mvn test
         working-directory: java/gateway_node

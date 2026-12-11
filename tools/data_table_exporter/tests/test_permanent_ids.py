@@ -2,7 +2,7 @@
 
 scene 把「本节点表里查不到的 id」判成更新版本或尚未热更到的行、回 RETRY 等它出现,前提是表行永不删除;
 否则引用已删行的资产通道指令会永远卡住(混版本持久字段保护设计 §13 第 10 条)。这条前提由导表器守:
-表里少了台账里的 id 就整批不产出。
+表里少了台账里的 id 就整批不产出;台账里退役(retired=<id>)的 id 回到表里也整批不产出。
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def test_missing_ledger_is_initialized_from_the_current_table(tmp_path: Path):
 
     record_permanent_ids([schema], cfg)
     path = ledger_path(cfg, schema)
-    assert load_ledger(path) == {1, 2, 3}
+    assert load_ledger(path).recorded == {1, 2, 3}
     lines = path.read_text(encoding="utf-8").splitlines()
     assert lines[0].startswith("#")
     assert [l for l in lines if not l.startswith("#")] == ["1", "2", "3"], "升序、每行一个,diff 才稳定"
@@ -66,7 +66,7 @@ def test_new_ids_are_appended_and_existing_ones_kept(tmp_path: Path):
     assert validate_permanent_ids([schema], cfg).ok
 
     record_permanent_ids([schema], cfg)
-    assert load_ledger(ledger_path(cfg, schema)) == {1, 2, 3}
+    assert load_ledger(ledger_path(cfg, schema)).recorded == {1, 2, 3}
 
 
 def test_unchanged_table_leaves_the_ledger_untouched(tmp_path: Path):
@@ -85,6 +85,39 @@ def test_removed_row_fails_the_export_and_says_how_to_fix(tmp_path: Path):
     assert "[Item]" in message and ": 2." in message, "要点名被删的 id"
     assert "cfg_ids_permanent" in message
     assert "remove its references" in message, "报错要说清楚该怎么做"
+    assert "retired=<id>" in message, "发布前的行要删,得说清楚改成退役行"
+
+
+def test_retired_row_may_stay_out_of_the_table(tmp_path: Path):
+    schema, cfg = _table(tmp_path, [1, 3])
+    _write_ledger(cfg, schema, "1\n3\nretired=2\n")
+    assert validate_permanent_ids([schema], cfg).ok
+
+
+def test_retired_id_back_in_the_table_fails_the_export_and_says_how_to_fix(tmp_path: Path):
+    """删掉的 id 不许再给新行:存档、位图、缓存里它仍指旧那一行。
+
+    台账从前删掉 id 就忘了它:2026-12-04 Pet 21、22 号删掉三天后给了新宝宝,导表器没拦。
+    """
+    schema, cfg = _table(tmp_path, [1, 2])
+    _write_ledger(cfg, schema, "1\nretired=2\n")
+    report = validate_permanent_ids([schema], cfg)
+    assert not report.ok
+    message = report.errors[0]
+    assert "[Item]" in message and "retired row ids are back" in message and ": 2." in message, "要点名复用的 id"
+    assert "new id" in message, "报错要说清楚该怎么做"
+
+
+def test_recording_new_ids_keeps_retired_lines(tmp_path: Path):
+    schema, cfg = _table(tmp_path, [1, 3])
+    path = _write_ledger(cfg, schema, "1\nretired=2\n")
+    assert validate_permanent_ids([schema], cfg).ok
+
+    record_permanent_ids([schema], cfg)
+    ledger = load_ledger(path)
+    assert ledger.recorded == {1, 3} and ledger.retired == {2}
+    body = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith("#")]
+    assert body == ["1", "3", "retired=2"], "在册 id 升序在前,退役 id 升序在后,diff 才稳定"
 
 
 def test_tables_without_the_option_are_not_checked_or_recorded(tmp_path: Path):
@@ -92,12 +125,15 @@ def test_tables_without_the_option_are_not_checked_or_recorded(tmp_path: Path):
     _write_ledger(cfg, schema, "1\n2\n")  # 没声明选项:这份台账与它无关
     assert validate_permanent_ids([schema], cfg).ok
     record_permanent_ids([schema], cfg)
-    assert load_ledger(ledger_path(cfg, schema)) == {1, 2}
+    assert load_ledger(ledger_path(cfg, schema)).recorded == {1, 2}
 
 
 @pytest.mark.parametrize("content,needle", [
     ("1\nabc\n", "not an integer"),
     ("1\n1\n", "duplicate row id 1"),
+    ("1\nretired=abc\n", "not an integer"),
+    ("1\nretired=2\nretired=2\n", "duplicate row id 2"),
+    ("1\nretired=1\n", "duplicate row id 1"),  # 同一个 id 不能既在册又退役
 ])
 def test_malformed_ledger_fails_closed(tmp_path: Path, content: str, needle: str):
     schema, cfg = _table(tmp_path, [1])

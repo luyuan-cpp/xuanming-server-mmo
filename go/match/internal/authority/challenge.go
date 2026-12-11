@@ -314,7 +314,7 @@ func (s *Store) decideChallengeOnce(ctx context.Context, observed *pb.MatchChall
 		}
 		return nil, true, tx.Commit()
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent("+directColumns+") VALUES(3,?,0,?,?,0,0,?,?,?,0,?)", current.TargetPlayerId, current.ChallengeId, payload, current.TargetAccount, current.TargetRevision, []byte{}, []byte{}); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent("+directColumns+",created_ms) VALUES(3,?,0,?,?,0,0,?,?,?,0,?,"+fenceNowMsSQL+")", current.TargetPlayerId, current.ChallengeId, payload, current.TargetAccount, current.TargetRevision, []byte{}, []byte{}); err != nil {
 		return nil, false, err
 	}
 	if _, err = tx.ExecContext(ctx, "UPDATE match_challenge_invitation SET state=3,battle_id=0 WHERE challenge_id=?", current.ChallengeId); err != nil {

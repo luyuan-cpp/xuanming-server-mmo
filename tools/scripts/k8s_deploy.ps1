@@ -3,7 +3,8 @@
 	# infra-kafka-topics:只重跑审计 topic + 控制面命令 topic 的预建 Job(Apply-KafkaTopicInitJob)。
 	# Kafka 换成 StatefulSet + PVC 之后(R06),普通重启不再丢 topic;仍然保留这条止血路径,
 	# 因为**第一次从旧 emptyDir Deployment 切过来**、`infra-down` 删过 namespace(连 PVC 一起删)、
-	# 或者有人手工删过 topic 之后,topic 都是空的,而 scene 一发消息就会把它自动建成 1 分区。
+	# 或者有人手工删过 topic 之后,topic 都是空的:2026-12-11 起 broker 不自动建,发往它们的消息全部失败,直到重跑预建
+	# (在此之前 scene 一发消息就会把它自动建成 1 分区)。
 	# 不过发布门禁(与 *-down / *-status 同列),见 deploy/k8s/README.md「Kafka:StatefulSet + PVC」。
 	# redis-split-status / redis-wipe:Redis 的运维命令,同样不过发布门禁。前者只读,打印两套 Redis Cluster(redis-player、redis-control)的就绪与
 	# CLUSTER INFO,有问题以退出码 1 结束;后者清空压测环境里的每个 Redis 实例并核对 DBSIZE=0
@@ -14262,7 +14263,7 @@ MySQL:
 ${dbPlacementNested}
 # 建表策略(D-14 第 4 条):dev = 服务 yaml 的值(启动期 schemamigrate.Up,GET_LOCK 保护多副本);
 # staging/prod = false:表只由 player-inbox-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
-# TiDB 上的索引预切(PRE_SPLIT_REGIONS 只切行数据)不在 Job 里做,见 docs/ops/player-inbox-runbook.md「TiDB 索引预切」。
+# TiDB 上的预切与禁止合并由 player-inbox-migrate Job 的 -migrate 自己做(2026-12-11 起),见 docs/ops/player-inbox-runbook.md「TiDB 索引预切」。
 Schema:
   AutoMigrate: ${playerInboxAutoMigrate}
 # 玩家存在校验(GetPlayerHomeZone,入箱前置)与对账读已落盘账本(GetPlayerInboxLedger)。
@@ -18602,6 +18603,7 @@ $($dataBlock -join "`n")
 	一样必须在任何节点起来之前按契约建好,分区数取自 bin/etc/base_deploy_config.yaml
 	(gate/scene 消费者启动时拿去和 broker 核对的是同一份数字)。
 
+	2026-12-11 起 broker 与 C++ 客户端都关了自动建 topic,没预建的 topic 发送全部失败。下面一段是在此之前的情形:
 	broker(manifests/infra/kafka.yaml)开着 auto.create.topics.enable 且 num.partitions=1:
 	C++ scene 一发消息就会把 topic 自动建成 1 分区,而 data_service 的 kafkautil.EnsureTopics
 	拿 6 / 3 的契约去比只会永远报 "partition contract mismatch",两条落库消费者一条都起不来,
@@ -18623,7 +18625,7 @@ function Apply-KafkaTopicInitJob {
 	$manifestName = "kafka-topic-init.yaml"
 	$path = Join-Path $InfraManifestsDir $manifestName
 	if (-not (Test-Path $path)) {
-		throw "Infra manifest not found: $path(fail-closed:没有预建 Job,scene 会把审计 topic 自动建成 1 分区)"
+		throw "Infra manifest not found: $path (fail-closed: without the topic precreation Job the topics do not exist and every send to them fails)"
 	}
 
 	$dsYaml = 'go/data_service/etc/data_service.yaml'
@@ -19412,7 +19414,7 @@ switch ($Command) {
 	}
 	"infra-kafka-topics" {
 		# 止血路径:切到 StatefulSet+PVC 之后 / infra-down 删过 PVC 之后 / 手工删过 topic 之后,
-		# topic 都是空的,scene 产出第一条消息之前必须重跑预建,否则会被 auto-create 成 1 分区。
+		# topic 都是空的,scene 产出第一条消息之前必须重跑预建,否则发往它们的消息全部失败(2026-12-11 之前是被 auto-create 成 1 分区)。
 		Apply-KafkaTopicInitJob
 		if ($WaitReady) {
 			Wait-ForJobComplete -Namespace $InfraNamespace -JobName "kafka-topic-init"

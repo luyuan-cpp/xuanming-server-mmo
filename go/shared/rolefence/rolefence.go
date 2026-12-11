@@ -27,12 +27,14 @@ import (
 
 	rfpb "proto/role_fence"
 	"shared/accountdirectory"
+	"shared/authoritysql"
 )
 
 // TableName 是副本表的表名,每个参与者的逻辑库一张。
 const TableName = "role_fence"
 
 // DDL 建副本表。account 空串表示已删除,freeze_token 0 表示未冻结,freeze_final 1 表示令牌是最终冻结、0 表示还在投票,home_zone 是原始区,不解析。
+// 主键在 TiDB 上聚簇:player_id 是打散 ID,每笔受护栏的事务按主键加锁只碰一个键。聚簇属性建表后改不了(docs/design/horizontal-scale-logical-db.md §8.6)。
 const DDL = "CREATE TABLE IF NOT EXISTS role_fence (" +
 	"player_id BIGINT UNSIGNED NOT NULL," +
 	"account VARBINARY(191) NOT NULL," +
@@ -42,8 +44,8 @@ const DDL = "CREATE TABLE IF NOT EXISTS role_fence (" +
 	"version BIGINT UNSIGNED NOT NULL," +
 	"home_zone INT UNSIGNED NOT NULL," +
 	"updated_ms BIGINT UNSIGNED NOT NULL," +
-	"PRIMARY KEY(player_id) /*T![clustered_index] NONCLUSTERED */" +
-	") ENGINE=InnoDB /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */"
+	"PRIMARY KEY(player_id) /*T![clustered_index] CLUSTERED */" +
+	") ENGINE=InnoDB"
 
 const readSQL = "SELECT account,owner_revision,freeze_token,freeze_final,version,home_zone FROM role_fence WHERE player_id=?"
 
@@ -314,11 +316,23 @@ func LockAll(ctx context.Context, tx *sql.Tx, expects ...Expect) (map[uint64]Fen
 }
 
 // EnsureSchema 建副本表并核形状,可重复执行。给各服务的迁移入口用,db 要有建表权限。
+//
+// TiDB 上顺带把表切成 16 段并禁止合并(MySQL 上不做)。每笔受护栏的事务都要锁本表的行,而新表只有一个 Region,
+// 不切的话开服时这些锁全压在它上面;切出的空段不设禁止合并,过一小时又被 PD 合回去。
+// 主键是聚簇的打散 ID,行从不删除(删角只留墓碑),也没有二级索引,禁止合并不会攒下空 Region。
+// 表是按旧布局(非聚簇)建的,这里会报错:聚簇属性改不了,清库重建。
 func EnsureSchema(ctx context.Context, db *sql.DB) error {
 	if db == nil {
 		return errors.New("role fence db not configured")
 	}
 	if _, err := db.ExecContext(ctx, DDL); err != nil {
+		return err
+	}
+	var schema string
+	if err := db.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&schema); err != nil {
+		return err
+	}
+	if err := authoritysql.PresplitByScatteredID(ctx, db, schema, TableName); err != nil {
 		return err
 	}
 	return VerifySchema(ctx, db)

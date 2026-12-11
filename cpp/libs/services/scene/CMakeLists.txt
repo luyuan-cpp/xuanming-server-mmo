@@ -134,6 +134,7 @@ set(SOURCE_FILES
     player/system/player_equipment_v1.cpp
     player/system/player_equipment_material_reward.cpp
     player/system/player_mystery_merchant.cpp
+    player/system/player_jianghu.cpp
     player/system/player_tip.cpp
     player/system/content_guard_client.cpp
     player/system/stress_test_probe.cpp

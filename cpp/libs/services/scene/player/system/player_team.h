@@ -28,6 +28,7 @@
 // 实体已销毁或槽位被复用时丢弃,绝不让另一个玩家去跟随。
 
 #include <cstdint>
+#include <string>
 
 #include "entt/src/entt/entity/entity.hpp"
 
@@ -138,7 +139,17 @@ private:
 	static void RefreshAndFollow(entt::entity player);
 
 	// 查询签名的原入场世代SQL快照，核回执/代次/排序后ApplyMembership并按mode继续。
+	// 读没读成(挑不到能发的 team 节点、调用失败、组队服务带内回 retry)时按退避再读,见 ScheduleMembershipRetry。
 	static void RefreshMembership(entt::entity player, FollowMode mode);
+
+	// 组队读的有界重试状态(docs/design/team-system.md §F.2 末「读没读成」)。纯运行时组件,不存盘,
+	// 随实体销毁、定时器一并取消。定义与退避表在 player_team.cpp。
+	struct MembershipRetryComp;
+	// 发出序号为 readSeq 的那次读没读成:排一次重试;已排着的只把 mode 抬到更强的那一种。次数用尽就放弃,等下一个触发。
+	static void ScheduleMembershipRetry(entt::entity player, uint64_t playerId, FollowMode mode, uint64_t readSeq,
+										const std::string& reason);
+	// 发出序号为 readSeq 的那次读成了:比它早发出的读失败时排下的重试到此作废(这次读看到的权威不会比它们旧)。
+	static void SettleMembershipRetry(entt::entity player, uint64_t readSeq);
 
 	// 把读到的成员关系写进 TeamId 组件(按 epoch 去乱序),tid 变化时修正队友 AOI。
 	// 事件驱动路径,不在 per-tick 上(AGENTS §7 #5)。
@@ -157,4 +168,6 @@ private:
 	// 单测通过 PlayerTeamFollowTestAccess 设定最近一次组队权威快照里的队长身份标记与默认主城配置号。
 	static void SetLeadershipSnapshotForTest(entt::entity player, bool isLeader);
 	static void SetDefaultMainCityForTest(uint32_t sceneConfigId);
+	// 单测:这名玩家的组队读重试已排过几次(0 = 没有在排)。
+	static uint32_t MembershipRetriesForTest(entt::entity player);
 };

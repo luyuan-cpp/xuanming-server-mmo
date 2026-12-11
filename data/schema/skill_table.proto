@@ -91,8 +91,10 @@ message SkillTable {
   string description = 28;
   // 客户端图标的 Resources 相对键,不带扩展名(如 UI/Skills/1101)
   string icon_key = 29;
-  // 展示分类(主动 / 被动),只用于展示
-  string category = 30;
+  // 原 category(中文展示分类「主动 / 被动 / 追击 / 开场」):2026-12-10 删除,不复用。展示分类由
+  // battle_model / ability_kind / passive_stat 推出(与服务端 IsPassiveSkill 同一判据),客户端按本地化文案显示。
+  reserved 30;
+  reserved "category";
   // 学习所需角色等级;等级上限 = min(max_rank, 1 + (角色等级 - unlock_level) / 2),未到解锁等级为 0
   uint32 unlock_level = 31;
   // 最高重数(四职业统一 10)

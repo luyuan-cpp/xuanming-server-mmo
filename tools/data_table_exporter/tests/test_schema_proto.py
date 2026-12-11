@@ -240,6 +240,23 @@ def test_multi_primary_key_forbids_bit_index(env):
     assert "(cfg_bit_index)" in str(exc.value)
 
 
+def test_bit_index_requires_permanent_row_ids(env):
+    """位图按 id 记位,删掉的 id 再给新行会让老存档的位串到新行上;拦这件事的是行 id 台账,位序表必须声明它。
+
+    2026-11-24 CharacterAppearance 11 号删掉次日就给了新外观,老存档里那一位直接算成拥有新外观。
+    """
+    schema_dir, xlsx = env
+    _mutate(schema_dir, "uint32 id = 1;", "uint32 id = 1 [(cfg_bit_index) = true];")
+    with pytest.raises(SchemaProtoError) as exc:
+        build_table_schema(schema_dir / "demo_table.proto", xlsx)
+    assert "(cfg_ids_permanent)" in str(exc.value)
+
+    _mutate(schema_dir, '  option (cfg_primary_key) = "id";\n',
+            '  option (cfg_primary_key) = "id";\n  option (cfg_ids_permanent) = true;\n')
+    schema = build_table_schema(schema_dir / "demo_table.proto", xlsx)
+    assert schema.ids_permanent and schema.bit_index_columns
+
+
 def test_multi_primary_key_flag(env):
     """主键上的 (cfg_multi) 是「id 可重复」的唯一来源,不设第二个表级开关。"""
     schema_dir, xlsx = env

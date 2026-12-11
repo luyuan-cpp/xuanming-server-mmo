@@ -65,20 +65,23 @@ func TestLeylineOwnerChangeAlertOnlyWhenTheOwnerChanged(t *testing.T) {
 			assert.Equal(t, tc.wantKind, alert.GetKind())
 			assert.Equal(t, tc.wantGuilds, guildIDs)
 			assert.Equal(t, uint32(2), alert.GetLeylineId())
-			assert.Equal(t, uint32(5), alert.GetSceneConfigId(), "2 号灵脉在碧渊水宫")
+			assert.Equal(t, uint32(4), alert.GetSceneConfigId(), "2 号灵脉在青岚镇")
 			assert.Equal(t, uint64(9001), alert.GetBattleId())
 			assert.Equal(t, "攻方帮", alert.GetAttackerGuildName())
+			assert.Equal(t, attacker, alert.GetAttackerGuildId())
 			if tc.wantDefSet {
 				assert.Equal(t, "守方帮", alert.GetDefenderGuildName())
+				assert.Equal(t, holder, alert.GetDefenderGuildId())
 			} else {
 				assert.Empty(t, alert.GetDefenderGuildName(), "无主灵脉的守方是灵脉守卫,不是帮")
+				assert.Zero(t, alert.GetDefenderGuildId(), "帮号 0 = 灵脉守卫,客户端按它显示本地化名字")
 			}
 		})
 	}
 }
 
 // 追杀令去向按 war.ResolveBounty 真算:销单 / 撕单播 BOUNTY_RESOLVED,反杀一名追兵播 BOUNTY_COUNTER_KILL,其余不播。
-// 收件帮恒为发单帮与本局攻守两帮;actor_name 是追兵、target_name 是目标。
+// 收件帮恒为发单帮与本局攻守两帮;actor 是追兵、target 是目标(名字与号都带)。
 func TestBountyOutcomeAlertFollowsTheCommittedResolution(t *testing.T) {
 	const (
 		zone                                  uint32 = 7
@@ -106,7 +109,7 @@ func TestBountyOutcomeAlertFollowsTheCommittedResolution(t *testing.T) {
 	}
 	gw := &battlepb.GuildWarBattleContext{BountyId: bountyID, AttackerGuildId: hunterGuild, DefenderGuildId: targetGuild}
 	build := func(res war.BountyResolution) (*pb.GuildWarAlertS2C, []uint64) {
-		return bountyOutcomeAlert(res, tear, issuerGuild, gw, battleID, "追兵帮", "目标帮", "追兵", "目标")
+		return bountyOutcomeAlert(res, tear, issuerGuild, gw, battleID, hunter, target, "追兵帮", "目标帮", "追兵", "目标")
 	}
 	assertCommon := func(t *testing.T, alert *pb.GuildWarAlertS2C, guildIDs []uint64) {
 		t.Helper()
@@ -118,6 +121,11 @@ func TestBountyOutcomeAlertFollowsTheCommittedResolution(t *testing.T) {
 		assert.Equal(t, "目标帮", alert.GetDefenderGuildName())
 		assert.Equal(t, "追兵", alert.GetActorName())
 		assert.Equal(t, "目标", alert.GetTargetName())
+		// 名字的主人随播报下发,名字查不到(空串)时客户端按号补占位。
+		assert.Equal(t, hunterGuild, alert.GetAttackerGuildId())
+		assert.Equal(t, targetGuild, alert.GetDefenderGuildId())
+		assert.Equal(t, hunter, alert.GetActorPlayerId())
+		assert.Equal(t, target, alert.GetTargetPlayerId())
 	}
 
 	t.Run("追杀成功销单", func(t *testing.T) {

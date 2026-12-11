@@ -41,7 +41,8 @@ public:
 	using Done = std::function<void(const Result &)>;
 
 	// 送检一段文字。
-	// 返回 false = 没发出去(没有就绪的内容安全节点),done 不会被调用,调用方当场按不可用处理;
+	// 返回 false = 没发出去(没有能发的内容安全节点:注册表里没有,或通道全在 TRANSIENT_FAILURE),done 不会被调用,
+	// 调用方当场按不可用处理;
 	// 返回 true  = 已发出(或本机可选模式下排了一次「按通过处理」的回调),done 恰好调用一次。
 	// 空文字不该送检,由调用方自己挡(这里照发,服务会放行)。
 	static bool Check(content_guard::TextScene scene, uint64_t playerId, const std::string &text, Done done);
@@ -53,7 +54,7 @@ public:
 	// 可选模式(本机)下的放宽:服务不可用的结局改成通过,其余结局原样。严格模式下原样返回。
 	static Result ApplyOptional(Result result, bool optional);
 
-	// 测试注入点:传 nullptr 恢复默认实现(挑一个 READY 的 ContentGuardNodeService 节点发出)。生产代码不调用。
+	// 测试注入点:传 nullptr 恢复默认实现(经 SendableGrpcNodes 挑一个能发的 ContentGuardNodeService 节点发出)。生产代码不调用。
 	using SendFn = bool (*)(const content_guard::CheckTextRequest &, Done);
 	static void SetTransportForTest(SendFn send);
 };

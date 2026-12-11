@@ -45,6 +45,7 @@
 - 规格见 [horizontal-scale-logical-db.md](../design/horizontal-scale-logical-db.md)：一个逻辑库只归一个服务，服务之间**不许跨库 SQL**，只走 RPC（`CrossDatabase` 契约测试守着）。
 - 每个逻辑库自带一份写者闸门；服务提交点锁本库 `role_fence`，不碰目录；事务里不调 RPC。
 - 目录分片数 `Directory.LogicalShards` 上线后不能改，扩容靠把逻辑库搬到新集群（`tools/dbmove`）。
+- 同一类上线后改不了的参数（存档库数、各张表的分片函数、发号布局与打散常量、账号键前缀等）汇总在 [上线后改不了的参数总表](../design/launch-irreversible-parameters.md)，由 `tools/scripts/check_launch_irreversible_parameters.py` 在每次提交上核对；新增一个这样的参数，要在总表和守卫的登记表里各加一条。
 
 ## 7. 数据一致性底线
 

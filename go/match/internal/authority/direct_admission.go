@@ -19,6 +19,37 @@ var ErrOutsideActivityWindow = errors.New("activity battle launch is outside the
 
 const directColumns = "kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,spectator_exits,exit_prepared,start_original"
 
+// 点名成局意图的类型号(match_direct_intent.kind)。一种开局入口一个号,不复用。
+// 加入口时在这里加号,并在 directIntentOwnedBySession 里定它由谁发起;两处漏一处,开局会在准入时被拒。
+const (
+	DirectKindPlayerLaunch   uint32 = 1 // 玩家本人发起:整队直接开战,以及五行幻境、试炼誓约的单人开局
+	DirectKindGuildActivity  uint32 = 2 // 帮会活动
+	DirectKindChallenge      uint32 = 3 // 切磋应战
+	DirectKindTournament     uint32 = 4 // 群仙问道赛对局
+	DirectKindFestivalBeast  uint32 = 5 // 瑞兽迎春
+	DirectKindGuildWar       uint32 = 6 // 帮战
+	DirectKindJianghuDuel    uint32 = 7 // 天墉生死状
+	DirectKindTacticalPuzzle uint32 = 8 // 万象残局坊
+)
+
+func validDirectIntentKind(kind uint32) bool {
+	return kind >= DirectKindPlayerLaunch && kind <= DirectKindTacticalPuzzle
+}
+
+// directIntentOwnedBySession:这种意图是不是会话里的玩家本人发起的(owner_id 就是调用者)。
+//
+// 是:查原件与准入都核对调用者仍是角色现主人,原件的主人列记他这一次归属。
+// 不是:服务端代全员发起(帮会、scene、赛事驱动,或生死状里最后一个确认的队员触发),调用里没有 owner_id 这名玩家的会话,
+// 有的 owner_id 根本不是玩家(帮会号、赛事对局号)。这类意图不核调用者,主人列留空。
+// 全员的归属不因此放松:准入事务照样按票据上的原件逐人锁护栏核对(prepareDirectAdmissionOnce 的 lockOriginalPlayers)。
+func directIntentOwnedBySession(kind uint32) bool {
+	switch kind {
+	case DirectKindPlayerLaunch, DirectKindChallenge, DirectKindTacticalPuzzle:
+		return true
+	}
+	return false
+}
+
 // 只有完整空占位0或终态4可接新意图；任何未知值及非空pending0都仍占用。
 func TicketOccupied(ticket *pb.MatchAuthorityTicketRecord) bool {
 	return matchentry.TicketOccupied(ticket)
@@ -82,7 +113,7 @@ func DecodeDirectStart(record *pb.MatchDirectIntentRecord) (*pb.MatchDirectStart
 	return original, nil
 }
 func validateDirectActor(ctx context.Context, key *pb.MatchDirectIntentRecord, group []*pb.MatchAuthorityTicketRecord) (*pb.MatchAuthorityTicketRecord, error) {
-	if key.Kind == 2 || key.Kind == 4 || key.Kind == 5 || key.Kind == 6 {
+	if !directIntentOwnedBySession(key.Kind) {
 		return &pb.MatchAuthorityTicketRecord{}, nil
 	}
 	actor := originalPlayer(ctx, key.OwnerId)
@@ -104,7 +135,7 @@ func (s *Store) PrepareDirectAdmission(ctx context.Context, key *pb.MatchDirectI
 }
 
 func (s *Store) prepareDirectAdmissionOnce(ctx context.Context, key *pb.MatchDirectIntentRecord, payload []byte, formation *pb.MatchFormationRecord, group []*pb.MatchAuthorityTicketRecord) (*pb.MatchDirectIntentRecord, error) {
-	if key == nil || key.Kind < 1 || key.Kind > 6 || key.OwnerId == 0 || (key.RequestHigh == 0 && key.RequestLow == 0) || len(payload) == 0 {
+	if key == nil || !validDirectIntentKind(key.Kind) || key.OwnerId == 0 || (key.RequestHigh == 0 && key.RequestLow == 0) || len(payload) == 0 {
 		return nil, ErrDirectConflict
 	}
 	observed, err := s.DirectAdmission(ctx, key)
@@ -140,7 +171,7 @@ func (s *Store) prepareDirectAdmissionOnce(ctx context.Context, key *pb.MatchDir
 	}
 	// TiDB 的缺行 FOR UPDATE 不提供主键占位；先在原 P 事务抢同一永久主键。
 	// 只将这条 INSERT 的重复主键交给锁内原件复核，截断、锁超时等错误仍返回。
-	if _, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision) VALUES(?,?,?,?,?,0,0,?,?)", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,created_ms) VALUES(?,?,?,?,?,0,0,?,?,"+fenceNowMsSQL+")", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision); err != nil {
 		var duplicate *mysql.MySQLError
 		if !errors.As(err, &duplicate) || duplicate.Number != 1062 {
 			return nil, err
@@ -261,7 +292,7 @@ func (s *Store) prepareDirectAdmissionTx(ctx context.Context, tx *sql.Tx, key *p
 	out := proto.Clone(key).(*pb.MatchDirectIntentRecord)
 	out.Payload, out.OwnerAccount, out.OwnerRevision, out.SpectatorExits, out.ExitPrepared, out.StartOriginal = payload, actor.OwnerAccount, actor.OwnerRevision, exits, true, raw
 	if current == nil {
-		_, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent("+directColumns+") VALUES(?,?,?,?,?,0,0,?,?,?,1,?)", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision, exitRaw, raw)
+		_, err = tx.ExecContext(ctx, "INSERT INTO match_direct_intent("+directColumns+",created_ms) VALUES(?,?,?,?,?,0,0,?,?,?,1,?,"+fenceNowMsSQL+")", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision, exitRaw, raw)
 	} else {
 		_, err = tx.ExecContext(ctx, "UPDATE match_direct_intent SET spectator_exits=?,exit_prepared=1,start_original=? WHERE kind=? AND owner_id=? AND request_high=? AND request_low=? AND battle_id=0 AND cancelled=0", exitRaw, raw, key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow)
 	}

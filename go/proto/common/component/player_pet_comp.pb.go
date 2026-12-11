@@ -401,7 +401,7 @@ type PlayerPetComp struct {
 	LastPurchasePetTableId uint32 `protobuf:"varint,4,opt,name=last_purchase_pet_table_id,json=lastPurchasePetTableId,proto3" json:"last_purchase_pet_table_id,omitempty"`
 	LastPurchasePetId      uint64 `protobuf:"varint,5,opt,name=last_purchase_pet_id,json=lastPurchasePetId,proto3" json:"last_purchase_pet_id,omitempty"`
 	LastPurchasePriceGold  uint64 `protobuf:"varint,6,opt,name=last_purchase_price_gold,json=lastPurchasePriceGold,proto3" json:"last_purchase_price_gold,omitempty"`
-	// true = 该角色已完成一次性起步灵狐判定（已发放或老号已有宠不再补发），重登/召回/放生均不重发。
+	// true = 该角色已完成一次性起步首宠判定（已发放或老号已有宠不再补发），重登/召回/放生均不重发。
 	StarterPetGranted bool `protobuf:"varint,7,opt,name=starter_pet_granted,json=starterPetGranted,proto3" json:"starter_pet_granted,omitempty"`
 	// 灵宠编队快捷预设列表（按 slot_id 定位，不依赖下标顺序）。
 	SquadPresets []*PetSquadPreset `protobuf:"bytes,8,rep,name=squad_presets,json=squadPresets,proto3" json:"squad_presets,omitempty"`

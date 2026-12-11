@@ -328,7 +328,8 @@ func TestAuditLimits_MatchCpp(t *testing.T) {
 	}
 }
 
-// 金样:片号进主键,算法一改,已有的行就落在别的片上。值是 splitmix64 终结函数 % 16(Mix64(1) = 0x5692161d100b05e5)。
+// 金样:钉住片号算法与片数。误改回直接取模,同一个库的玩家又挤到一片;减片则高片号的行没人扫(见 AuditOutboxShards 的注释)。
+// 值是 splitmix64 终结函数 % 16(Mix64(1) = 0x5692161d100b05e5)。
 func TestAuditShardOf(t *testing.T) {
 	for player, want := range map[uint64]uint32{0: 0, 1: 5, 7: 4, 16: 13, 23: 5, 64: 3} {
 		if got := AuditShardOf(player); got != want {

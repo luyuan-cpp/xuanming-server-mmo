@@ -968,7 +968,7 @@ func (x *PlayerStore) GetClaimSeq() uint64 {
 // 主键片内按时间排:插入即删的队列在 TiDB 里留 MVCC 墓碑,转发从「上一轮最老的未投记录」附近往后扫,跨不过整片的墓碑(设计 §3、§7.2)。
 type PlayerAuditOutbox struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Shard         uint32                 `protobuf:"varint,1,opt,name=shard,proto3" json:"shard,omitempty"`                          // player_id % 16:转发按 (存档库, 片) 分工、按片扫描
+	Shard         uint32                 `protobuf:"varint,1,opt,name=shard,proto3" json:"shard,omitempty"`                          // Mix64(player_id) % 16(playerstore.AuditShardOf):转发按 (存档库, 片) 分工、按片扫描
 	Kind          uint32                 `protobuf:"varint,2,opt,name=kind,proto3" json:"kind,omitempty"`                            // playerstore.PlayerAuditKind:1 流水、2 快照
 	CreatedMs     uint64                 `protobuf:"varint,3,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"` // 写入它的 go/db 在提交事务里取的墙钟毫秒;片内按它扫,积压年龄按它算
 	PlayerId      uint64                 `protobuf:"varint,4,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`    // Kafka key

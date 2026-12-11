@@ -86,7 +86,8 @@ type nodeEntry struct {
 	nodeID string
 	// createRevision:这条注册键这一次存在的创建修订号(etcd CreateRevision),键删了再建就换一个。
 	// registeredSince:本副本看到这个键以同一个 createRevision、同一个实例连续在册的最早时刻(registrationSeenSince)。
-	// 两者只供 GO-3 定再入屏障起点(owner_replaced.go 证据 b);零值 = 本副本没有这份证据(单测夹具等)。
+	// 两者只供 GO-3 定再入屏障起点(owner_replaced.go 证据 b);零值 = 没有这份证据(单测夹具等)。registeredSince 只有镜像里的
+	// 条目有;etcd 直读出来的条目(fetchZoneRegistry)只带 createRevision,用来核对镜像里那一条还是不是同一次在册。
 	createRevision  int64
 	registeredSince time.Time
 }

@@ -62,8 +62,8 @@ struct PlayerStoreSaveResult
 //
 // 认领和存盘互相排队:认领先等这名玩家在途的存盘落定(RequestClaim);认领在途期间(已发出,或在两次重试之间)
 // 新提交的快照压在 pending 里不发(pendingHeldForClaim),认领结束之后才发:成功就按认领播种的状态发,被拒就不发、
-// 按被取代收掉。载入时没有实体,不会有快照进来;换了客户端复用实体时实体还活着,它的存盘就排在认领后面
-// (docs/design/player-save-direct-commit.md §9 第 13 条)。和认领并发的存盘会让认领带出去的序号下限盖不住它、认领只能作废重来。
+// 按被取代收掉。载入时没有实体,不会有快照进来;换了客户端复用实体时实体还活着,它的存盘就排在认领后面,
+// 认领结果未知也不按预算放弃,一直等到有结论(Options::claimOutcomeRequired;docs/design/player-save-direct-commit.md §9 第 13 条)。和认领并发的存盘会让认领带出去的序号下限盖不住它、认领只能作废重来。
 //
 // 传输、定时器、发号都是注入的,单测用假实现。单线程语义:所有入口都在 scene 逻辑线程上。
 // 回包与定时器只借用实例身份。持久任务由所属 Scene loop 持有，排空前仍处理真实回包。
@@ -129,7 +129,8 @@ public:
         SendClaimFn sendClaim;
         // 发送时才组请求:载入期间路由可能已经覆盖了待入场上下文。nullopt = 这次载入已经放弃。
         std::function<std::optional<playerstore::LoadAndClaimRequest>(Guid playerId)> claimRequest;
-        // 认领结束,恰好一次。CLAIMED 时已经播种。response 为空 = 没有结论(预算用完、载入已放弃、响应不合法)。
+        // 认领结束,恰好一次。CLAIMED 时已经播种。response 为空 = 没有结论(预算用完、载入已放弃、响应不合法);
+        // 结论有人等着用的认领(claimOutcomeRequired)不会因为预算用完走到这里。
         std::function<void(Guid playerId, const playerstore::LoadAndClaimResponse *response)> onClaimed;
         // 取出一行里本二进制不认识的顶层字段(原样的字节),没有时给空串;返回 false = 这一行解析不了,认领按没有结论处理。
         // 认领时逐行调用,结果随播种存下,之后每次写这一行都接在投影结果后面。生产接 player_store_rows::CarriedTopLevelBytes;
@@ -138,6 +139,11 @@ public:
         std::function<bool(const std::string &payload, std::string &carried)> carriedBytes;
         // 结果未知时的重试预算,从第一次发送算起。
         double claimBudgetSec{30.0};
+        // 可选:这次认领的结论有没有人等着用。返回 true 时结果未知不受预算限制,按退避一直重试到有结论:认领也许已经落地,
+        // 按「没有结论」收尾,调用方只能猜按哪个代次写。生产接的是「本节点还有这名玩家的实体」,即换了客户端复用实体
+        // (docs/design/player-save-direct-commit.md §9 第 13 条);载入没有实体,照旧按预算放弃。到预算时才问,问的是那一刻。
+        // 同实例同代次的重新认领 go/db 照样放行,重试不怕重。
+        std::function<bool(Guid playerId)> claimOutcomeRequired;
         // 可选:缺省是单调时钟。
         std::function<Clock::time_point()> now;
         // 只顺带的行(PERSIST_ROW_SAVE_PIGGYBACK,即 LOCATION)被定时存盘推迟的上限(规格 §1.1)。
@@ -282,8 +288,10 @@ private:
         double backoffSec{0};
         // 每次发送 +1;回包和定时器带着当时的值,只对当次生效。
         uint64_t attemptGen{0};
-        // 这一笔连续失败的次数,只用来打日志。
-        uint32_t failedAttempts{0};
+        // 这一笔还没落定的尝试次数,只用来打日志。发出去了却没有结论的(结果未知、可重试的拒绝)和没发出去的分开数:
+        // 没发出去的第一次是 go/db 换连接之后的常态,只记 WARN(ScheduleRetry,规格 §5.1)。
+        uint32_t sentFailures{0};
+        uint32_t unsentAttempts{0};
         // 只顺带的行第一次被定时存盘推迟的时刻(单调时钟)。Start 发出一笔带着这些行的存盘时清掉,
         // 所以它量的是「位置有多久没跟着任何一笔写出去」,超过 piggybackFallbackSec 定时存盘就照常写。
         std::optional<Clock::time_point> piggybackDeferredSince;
@@ -305,6 +313,8 @@ private:
         // 每次发送 +1;回包和定时器带着当时的值,只对当次生效。
         uint64_t attemptGen{0};
         uint32_t failedAttempts{0};
+        // 结论有人等着用、已越过预算还在重试(Options::claimOutcomeRequired):日志只在越过的那一下打。
+        bool pastBudget{false};
     };
 
     // rows 是只含本二进制认识的字段的投影结果;接上认领时带回的未知字段,才是要和 confirmed 比、要写进库的字节。
@@ -319,7 +329,8 @@ private:
     // 这份快照(水位 commitMark)里的改动已确定在库里:交给 Options::onCommittedThrough。
     void NotifyCommittedThrough(Guid playerId, uint64_t commitMark) const;
     void Attempt(Guid playerId, State &state);
-    void ScheduleRetry(Guid playerId, State &state);
+    // sent:这次请求交给了传输(结果未知,或可重试的拒绝);false 是没发出去(没有 READY 的节点、签名失败),go/db 没有这一笔。
+    void ScheduleRetry(Guid playerId, State &state, bool sent);
     void HandleSaveResponse(Guid playerId, State &state, const playerstore::SavePlayerResponse &response);
     // committed 时更新已确认的行;auditWritten 为假(带了审计记录而 go/db 没写发件箱)时不放行审计记录,留到下一笔再交。
     void Finish(Guid playerId, State &state, const SaveResult &result, bool committed, bool auditWritten = true);

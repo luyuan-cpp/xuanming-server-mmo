@@ -67,11 +67,17 @@ function Get-ComposeServiceBlock {
         [Parameter(Mandatory = $true)][string]$Service
     )
     $lines = $Text -split "`n"
+    # 只在顶层 services: 段里找:调试 compose 在它前面的 x-* 锚点里也有同样缩进的 `  etcd:`(depends_on 的条目),
+    # 从文件头找会取到那两行,后面的断言全部落空(2026-12-10 CI 的三条失败)。
     $start = -1
+    $inServices = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^services:\s*$') { $inServices = $true; continue }
+        if (-not $inServices) { continue }
+        if ($lines[$i] -match '^[^\s#]') { break }
         if ($lines[$i] -match ('^  ' + [regex]::Escape($Service) + ':\s*$')) { $start = $i; break }
     }
-    if ($start -lt 0) { throw "compose 里找不到服务 $Service" }
+    if ($start -lt 0) { throw "compose 的 services 段里找不到服务 $Service" }
 
     $body = [System.Collections.Generic.List[string]]::new()
     $body.Add($lines[$start])

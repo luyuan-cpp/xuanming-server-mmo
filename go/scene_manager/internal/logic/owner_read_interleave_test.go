@@ -58,6 +58,7 @@ const (
 // afterOwnerReadHook 在调用方第一次触碰属主键时同步执行一次 inject,两种触碰取先到的:
 //   - 「GET key」返回之后、把结果交还调用方之前;
 //   - 以 key 为 KEYS[1] 的 EVAL 发出之前(认领脚本在脚本里读属主,调用方事先不读)。
+//
 // inject 里发出的命令(reassignSceneNode 自己的 EVAL 也以 key 为 KEYS[1])同样经过本 hook;fired 先置位,所以不会
 // 重入。arm 之前一律放行,用例的现场搭建不受影响。
 type afterOwnerReadHook struct {

@@ -228,8 +228,9 @@ func probeDueLeaseSlots(ctx context.Context, rdb redis.UniversalClient, slots []
 	return due, nil
 }
 
-// wakeLeaseMonitorAt 让本进程的 LeaseMonitor 到点处理这名玩家的 slot,不等常规轮转。给登出清理的首拍用:清理在途期间
-// 同账号首次登录被拒(replaceSessionCleanupPending),这段时间不该再加上一个探测周期。叫不醒(通道满了)也无妨,常规轮转兜底。
+// wakeLeaseMonitorAt 让本进程的 LeaseMonitor 到点处理这名玩家的 slot,不等常规轮转。给登出清理的首拍与租约到期清理的
+// 第一次重试(hastenFirstHolderReleaseRetry)用:清理在途期间同账号首次登录被拒(replaceSessionCleanupPending),
+// 这段时间不该再加上一个探测周期。叫不醒(通道满了)也无妨,常规轮转兜底。
 func wakeLeaseMonitorAt(svcCtx *svc.ServiceContext, playerID uint64, readyAt time.Time) {
 	wake := svcCtx.LeaseCleanupWake
 	if wake == nil {
@@ -339,10 +340,14 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 	// (非 Nil)按"存在"处理 —— 宁可多探一次,不能误清月卡玩家。
 	//
 	// 未成年人过了当天的截止时刻就不再托管,有没有月卡都一样(hostedLeaseSeconds 回 0):不探月卡,直接按普通断线收尾。
+	//
+	// 会话键此刻还在,也说明这条租约是第一次被处理:下面的 commit 才删它,重试时载荷来自上一轮钉住的那份。
+	_, sessErr := svcCtx.PlayerRedis.Get(ctx, sessionKey(claim.playerID)).Result()
+	sessionKeyPresent := !errors.Is(sessErr, redis.Nil)
 	hostedSeconds := hostedLeaseSeconds(session, time.Now())
 	if hostedSeconds == 0 {
 		logx.Infof("LeaseMonitor: player %d is a minor past the play deadline; cleaning up without the AFK pass probe", claim.playerID)
-	} else if _, sessErr := svcCtx.PlayerRedis.Get(ctx, sessionKey(claim.playerID)).Result(); !errors.Is(sessErr, redis.Nil) {
+	} else if sessionKeyPresent {
 		switch afkState := afkPassState(ctx, svcCtx, claim.playerID); afkState {
 		case afkPassActive:
 			if err := rearmLeaseClaim(ctx, svcCtx, claim, hostedSeconds); err != nil {
@@ -387,9 +392,13 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 	if sideEffectErr != nil {
 		if isOnlyHolderReleasePending(sideEffectErr) {
 			// 不是故障:location 的持有节点还没释放(docs/design/location-release-binding.md §3.4),scene_manager 已请它
-			// 释放。claim 照旧保留,按 claim 超时节拍重试;等不到时由 scene_manager 的上限兜底。
+			// 释放。claim 照旧保留:第一次处理时把重试提前(hastenFirstHolderReleaseRetry),之后按 claim 超时节拍重试;
+			// 等不到时由 scene_manager 的上限兜底。
 			logx.Infof("LeaseMonitor: waiting for location holder to release player=%d; claim retained for retry: %v",
 				claim.playerID, sideEffectErr)
+			if sessionKeyPresent {
+				hastenFirstHolderReleaseRetry(ctx, svcCtx, claim)
+			}
 			return
 		}
 		logx.Errorf("LeaseMonitor: cleanup side effects player=%d failed; claim retained for retry: %v",
@@ -403,6 +412,25 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 
 	logx.Infof("LeaseMonitor: lease expired player=%d session=%d version=%d gate=%s scene=%d",
 		claim.playerID, session.SessionId, session.SessionVersion, session.GateId, session.SceneId)
+}
+
+// hastenFirstHolderReleaseRetry 把这条 claim 的第一次重试从「等满 claim 超时(30s)再等轮转探到这个 slot(最多一个 ScanRound)」
+// 提前到 holderReleaseFirstRetryDelay 之后,与 MarkOffline 入队的首拍同口径。
+//
+// gate 进程崩溃时没有人替玩家发 ExitGame,持有节点上的实体要等这里第一次 LeaveScene 才被请求释放(释放通常几十毫秒落地)。
+// 不提前的话,从会话被 commit 删掉到 claim ack 的「清理中」会持续 30~46s,login 的等待只有 5s
+// (docs/design/location-release-binding.md §19),这段时间重登的玩家仍会收到进场失败提示(§19.8)。
+//
+// 只提前第一次(调用方按「会话键还在」判定):持有节点卡住时后续重试仍按 claim 超时节拍,不会变成每 2s 一轮。
+// 续期失败、叫不醒、或这一批处理得久到被 claim 心跳把截止续了回去,都只是退回原节拍。
+func hastenFirstHolderReleaseRetry(ctx context.Context, svcCtx *svc.ServiceContext, claim leaseClaim) {
+	readyAt := time.Now().Add(holderReleaseFirstRetryDelay)
+	if _, err := renewLeaseClaims(ctx, svcCtx, []leaseClaim{claim}, readyAt); err != nil {
+		logx.Errorf("LeaseMonitor: bringing the first holder release retry forward failed for player=%d; retrying on the claim timeout instead: %v",
+			claim.playerID, err)
+		return
+	}
+	wakeLeaseMonitorAt(svcCtx, claim.playerID, readyAt)
 }
 
 // ContractsKafkaPlayerLeaseExpiredEventEventId matches event_id.txt entry 34.

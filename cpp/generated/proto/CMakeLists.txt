@@ -182,7 +182,6 @@ set(SOURCE_FILES
     common/component/pet_cultivation_effects.pb.cc
     common/component/support_effects.pb.cc
     content_guard/content_guard.pb.cc
-    scene/player_appearance.pb.cc
     common/component/player_season_comp.pb.cc
     scene/player_season.pb.cc
     common/component/player_trial_journal_comp.pb.cc

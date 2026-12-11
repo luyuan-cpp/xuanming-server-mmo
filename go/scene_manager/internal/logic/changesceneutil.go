@@ -335,6 +335,13 @@ func placePlayerLocationCtx(ctx context.Context, svcCtx *svc.ServiceContext, pla
 		if err := observeMintDurability(minted); err != nil {
 			return planned, err
 		}
+		if minted.Durability == svc.MintDurabilityConfirmed {
+			// 等落盘确认是成功路径上唯一会到秒级的一段(everysec 下要等下一次后台刷盘),专用通道又不经 go-zero 的 Redis
+			// 慢调用日志;指标随进程退出就没了,留一行给事后归因。2026-12-09 这段等待曾被误记成「启动后首条 Kafka 命令慢」
+			// (docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md §7.6)。
+			logx.Infof("[OwnerEpochMint] player=%d epoch=%d zone=%d durable confirm round trip %dms (mint EVAL + WAITAOF)",
+				playerId, placedEpoch, zoneId, minted.Elapsed.Milliseconds())
+		}
 		// 确认到了(或落盘确认整个关闭):记下已确认位点,之后不铸造就下发这个值的落点不用再确认一次(owner_epoch.go「已确认位点」)。
 		markOwnerEpochConfirmed(svcCtx, playerId, placedEpoch)
 	}

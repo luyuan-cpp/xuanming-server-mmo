@@ -7,7 +7,10 @@
 - **环境**:负责人本机 Windows,`start_game.ps1 -Zones 1` 起的单 zone 本地服务器(C++ gate / scene / battle、Go 服务、Docker 基础设施),Unity 客户端,账号 `dev_01`、角色 `8545318271738224235`。项目未上线,没有线上影响。
   - 运行中的 scene_manager 二进制:`commit=921f7e89ce37-dirty build_time=2026-12-07T05:13:31Z`(日志首行),已含 GO-3(设计 §13.10)。
 - **发现方式**:负责人反映「启动服务器后,进场景要进几次才进去」。
-- **状态**:根因已查清。修复在 `go/scene_manager`,已落码,未编译、未跑单测、未冒烟、未提交,交 Gemini 验证(§6)。
+- **状态**(2026-12-11 更新):根因已查清,修复在 `go/scene_manager`。
+  - 12-09 的修复已随提交 `17b25fe83` 进 main。12-10 三次整服重启后都是第一次就进场,scene_manager 三次都走了按证据 b 放行的分支(§6.1)。
+  - 12-10 晚重审时查出证据 b 少一道 etcd 证实,当场补上(§5.7)。这一部分**未编译、未跑单测、未冒烟、未提交**,交 Gemini(§6.3)。
+  - 本包单测至今没有成功跑过一次(§6.2),12-09 与这次新增的单测都还没有执行过。
 - **设计**:[cross-zone-scene-travel.md](../design/cross-zone-scene-travel.md) §13.11(方案、安全论证、逐条反例、残余);GO-3 原设计见同文 §13.10。
 - **一句话**:
   - 10:56 整机蓝屏。scene 进程连同在线的角色一起消失,没走退出流程,Redis 里留着它「持有这名玩家」的交接资格。
@@ -53,6 +56,8 @@
 ### 0.4 怎么修的
 
 scene_manager 记下「新进程从什么时候起一直占着这个节点号」,也就是本进程第一次在 etcd 镜像里看到它的时刻。屏障从这个时刻和原来那个时刻里取早的开始算。
+
+放行之前再向 etcd 问一句:「我记下的这条注册,现在还原样在吗?」(2026-12-10 晚补,§5.7)。本进程记的东西可能过时;过时的时候,这个节点号也许已经换过一轮进程,拿旧记录算屏障会放早。问不到或者对不上,就退回原来的算法。
 
 修好之后,同样的情况下只要 scene_manager 起来满 20 秒再进游戏,一次就能进。
 
@@ -124,6 +129,7 @@ scene_manager 记下「新进程从什么时候起一直占着这个节点号」
 
 下面把这次事件在代码里走过的每一步按顺序列出来。
 - 行号以 2026-12-09 工作区为准(含本次修复)。修复前的代码另行标注,取自 `git show HEAD:…`。
+  - 2026-12-10 晚的补丁(§5.7)之后,`owner_replaced.go` 的行号整体后移(文件头多 4 行,其后各函数再往后),`load_reporter.go` 自第 90 行起后移 1 行。§5.2 的代码块、§5.7 与 §6 里的行号按补丁后的工作区写。
 - 服务端路径相对 `xuanming-server-mmo-cpp/`,客户端路径相对 `mmorpg-client/`。
 
 ### 3.0 全程一张图
@@ -362,6 +368,8 @@ return ownerReplacedTakeover                                 // 屏障已过 →
 
 两种都没有时,照旧以本次复核为首次观察。放行前照旧向 etcd 线性一致复核一次。
 
+凭证据 b 放行之前,还要向 etcd 再证实一件事:镜像里那一条注册此刻仍在册,而且是同一次存在(同一个节点号、同一个实例、同一个 `CreateRevision`)。证实不了就当没有 b,只按 a 判。这一条是 2026-12-10 晚重审时补的,原因与做法见 §5.7。
+
 ### 5.2 修好后,本次同样的情况在代码里怎么走
 
 1. **11:12:32.618** `applyNodeSnapshot`(`load_reporter.go:766-767`)→ `registrationSeenSince`(`owner_replaced.go:172`):
@@ -370,23 +378,29 @@ return ownerReplacedTakeover                                 // 屏障已过 →
 2. **11:13:55** EnterScene → `playerLocationOwnerReplaced`。§3.6 的四条检查照旧全部成立,然后:
 
 ```go
-goneBy, observed := instanceGoneObservedSince(holder)        // observed = false(没有消失记录)
-countedFromRegistration := !registeredSince.IsZero() &&
-    (!observed || registeredSince.Before(goneBy))            // true:有证据 b
+observedAt, observed := instanceGoneObservedSince(holder)       // observed = false(没有消失记录)
+goneBy := observedAt
+countedFromRegistration := !incumbent.registeredSince.IsZero() &&
+    (!observed || incumbent.registeredSince.Before(observedAt)) // true:有证据 b
 if countedFromRegistration {
-    goneBy = registeredSince                                 // goneBy = 11:12:32.618
+    goneBy = incumbent.registeredSince                          // goneBy = 11:12:32.618
 }
-if observed || countedFromRegistration {
-    if elapsed := time.Since(goneBy); elapsed < 0 || elapsed < barrier {
-        return ownerReplacedBarrierPending                   // 本次 elapsed ≈ 83 秒 ≥ 20 秒,不进这里
+if (observed || countedFromRegistration) && withinBarrier(goneBy) {
+    return barrierPending()                                     // 本次已过去约 83 秒 ≥ 20 秒,不进这里
+}
+instances, err := freshRegistryInstances(recheckCtx, l.svcCtx)  // etcd 复核一:7a700b89 不在
+...
+if countedFromRegistration {
+    // etcd 复核二(2026-12-10 晚补,§5.7):镜像里 6017ade5 这条注册仍在册,CreateRevision 没变
+    if unchanged, err := incumbentRegistrationUnchanged(recheckCtx, l.svcCtx, incumbent); !unchanged {
+        ...                                                     // 证实不了:当作没有 b,只按 a 判。本次不进这里
     }
 }
-instances, err := freshRegistryInstances(l.ctx, l.svcCtx)   // etcd 复核:7a700b89 不在
 ...
 if countedFromRegistration {
     l.Logger.Infof("… node %s has been registered by instance %s since %s … the reentry barrier %v has elapsed …")
 }
-return ownerReplacedTakeover                                 // 第一次就接管
+return ownerReplacedTakeover                                    // 第一次就接管
 ```
 
 3. 之后与 §3.9 完全相同:铸新代次、写 location、推 RoutePlayer、新进程登记资格、进场。玩家看不到 17,也看不到 3023。
@@ -403,6 +417,16 @@ return ownerReplacedTakeover                                 // 第一次就接�
 - `enter_hosted_placement.go`:跟着改调用签名。
 - `owner_replaced_test.go`:新增 4 个单测,改名 1 个子用例(§6)。
 - `go/login/internal/logic/clientplayerlogin/entergamelogic.go`:只改注释。`notifyEnterGameFailed` 原注释写「客户端收到 3023 直接拆连接回选服」,已按客户端 11-12 起的实情改正;设计 §13.10 第 3 条同一句加了订正批注。
+- 2026-12-10 晚补(§5.7,未提交):
+  - `owner_replaced.go`:
+    - 新增 `incumbentRegistrationUnchanged`;
+    - 镜像查询拆出 `knownNodeRegistration`,返回整条注册;`knownNodeRegisteredInstance` 改为包它一层,调用方不动;
+    - `playerLocationOwnerReplaced` 凭 b 放行前多一次证实,两次复核共用一个 500ms 等待期限;
+    - 证实不了时打 ERROR `etcd does not confirm that node … is still held by the registration in this replica's mirror …`;
+    - 文件头与函数注释同步。
+  - `foreign_zone_registry.go`:`fetchZoneRegistry` 读出的条目带上 `createRevision`。
+  - `load_reporter.go`:只改 `nodeEntry` 的字段注释。
+  - `owner_replaced_test.go`:新增 1 个单测(8 个子用例)和两个夹具;原有两个凭 b 接管的用例给镜像条目补上修订号(§6.5)。
 
 ### 5.4 为什么安全
 
@@ -413,6 +437,8 @@ return ownerReplacedTakeover                                 // 第一次就接�
 
 两种证据都不早于 t_gone,取早的仍不早于 t_gone。逐条反例见设计 §13.11。
 
+**订正(2026-12-10 晚)**:上面三条默认了一件没说出口的事:镜像里的 R 此刻仍是 N 的现任。镜像停住时这不成立。R 可能早已不在,H 是在 R 之后才拿到 N 的,这时 R 的在册起点早于 t_gone。所以凭 b 放行之前,要由 etcd 证实 R 的那条注册没换过,见 §5.7。
+
 ### 5.5 讨论过但没采用的方案
 
 1. **缩短或去掉屏障**。不行:屏障是旧进程万一还活着时的排空加时钟余量,是安全条件,不是性能参数。
@@ -422,41 +448,128 @@ return ownerReplacedTakeover                                 // 第一次就接�
 
 ### 5.6 不变的东西
 
-- 屏障时长 20 秒;放行前照样做 etcd 线性一致复核,复核不成照样回 17。
+- 屏障时长 20 秒;放行前照样做 etcd 线性一致复核,复核不成照样回 17。凭证据 b 放行时多一次证实(§5.7),证实不了就退回只按证据 a 判。
 - 接管照样铸新 epoch,旧进程迟到的写照样被 owner CAS 与 TiDB 写权行拒绝。
 - 屏障内资格为 F(已原子写出交接标记)时,照样交给换手门。
 - 别的 zone 的判定不变(没有证据 b,§7.2)。
 - 客户端契约不变。
 
-## 6. 验证状态
+### 5.7 2026-12-10 晚重审补的一处:凭证据 b 放行之前要 etcd 证实
 
-- **已做**:
-  - 改动的 Go 文件跑 `gofmt -l`,无输出;
-  - `tools/scripts/check_log_text_english.py` 通过;
-  - 本文引用的 9 份日志逐个数过 NUL 字节,都是 0。当天多次蓝屏,宕机前写的文件可能被清零,所以先核过证据完整。
-- **未做**:编译、单测、冒烟。交 Gemini,只跑,红了保留首错原文交回:
-  1. 在 `go/scene_manager` 下:
-     - `gofmt -l ./internal/logic`;
-     - `go vet ./internal/logic/...`;
-     - `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1`;
-     - 再全量 `go test ./internal/... -count=1`。
-  2. 在 `go/login` 下:`go build ./...`(只改了注释)。
-  3. 冒烟(可选):
-     - 起全套服务,登录进场景,不走关机流程强杀 scene 进程,再整服重启;
-     - 等 scene_manager 起来满 20 秒后进场景,应一次进去;
-     - scene_manager 日志应有按 b 放行的 INFO,没有 `reentry barrier … starts now`。
-- **新增单测**(`owner_replaced_test.go`):
-  - `TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration`:本次的形态。没有消失记录,现任实例在册满一个屏障,第一次进场就接管,复核一次,铸新 epoch。
-  - `TestEnterScene_ReplacedOwnerRecentSuccessorRegistrationHoldsBarrier`:在册不满一个屏障,回 17,一个字节不改,不打 etcd。
-  - `TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence`:a、b 三种先后组合。
-  - `TestRegistryMirrorRegisteredSinceOnlySurvivesTheSameKeyIncarnation`:watch PUT 与 fullSync 两条路径,同键、同修订号、同实例沿用起点;换修订号、换实例、修订号为 0 时重记。
-  - 子用例「旧实例仍挂在别的键下(失租后以新号重注册,进程还活着)」改名为「…(镜像里任何键登记着它都算在册)」。C++ 失租重注册不换号,原名写的是协议里不存在的情形。
+**查出的问题**。证据 b 用的是本进程镜像里的一句话:「节点号 N 的现任实例 R 从某时刻起一直在册」。§5.4 的论证默认这句话此刻仍然成立,但镜像会停住:
+- 本进程够不着 etcd 时不换镜像;
+- 全量同步被存活集闸门压住时不换镜像,最长 60 秒,空快照时一直压(`own_zone_gone_recheck.go` 文件头);
+- watch 静默停住时,要等 5 分钟一次的定期对账才发现。
+
+镜像停住期间,这个节点号可以已经换过一轮:
+1. 镜像停在「N 由 R 占着,已经在册很久」;
+2. 实际上 R 没了,新进程 H 拿到 N,玩家进了 H,交接资格由 H 盖章;
+3. H 失去租约(进程可能还活着,正在排空);
+4. 玩家回来,落到镜像停住的这个副本。镜像里 H 不在册,R 不是 H,R 的在册起点很早,按 b 屏障早就满了;etcd 复核只查「H 不在册」,成立。于是立刻接管,而 H 才消失几秒。
+
+这时镜像里的「现任」R 其实是 H 的**前任**。它的在册起点早于 H 的消失,拿来当屏障起点,20 秒屏障就被跳过去了。后果与屏障的用途对应:H 若还活着、正在排空,它没落盘的进度会被新代次拒掉(只丢不盖,不会旧数据盖新数据)。H 已经崩溃时没有后果。
+
+原有的证据 a 没有这个问题:本进程没见过 H 就没有它的消失记录,以复核为首次观察,从此刻起算。这个缺口是 12-09 加证据 b 时带进来的。它要同时满足「镜像停住超过一轮换号」和「H 是失租后还活着的进程」才有后果,本机日志里没有出现过;是重审代码时查出来的,不是实机撞出来的。
+
+**为什么 12-09 没发现**。当时的安全论证只证了「R 注册晚于 H 消失」,把「镜像里的 R 就是 H 的后任」当成了已知。仓库在 12-04 已经定过口径(`load_reporter.go` `knownNodesSynced` 的注释、`own_zone_gone_recheck.go`):镜像只能预筛,凡是据此放行接管的判定,放行前都要向 etcd 线性一致读复核。12-09 只按这条口径复核了「H 不在册」,没有复核 b 自己用到的那句话。
+
+**修法**。凭 b 放行之前,再做一次 etcd 线性一致读(`incumbentRegistrationUnchanged`,`owner_replaced.go:201`;调用处 `:514-530`):读本 zone 的注册表,要求节点号 N 恰有一条注册,实例和 `CreateRevision` 都与镜像里那一条相同。
+- 证实了:照 b 放行。
+- 读到了但对不上(键没了、换了实例、删了再建、同号两条):镜像滞后。打一条 ERROR,请 load reporter 重同步,当作没有 b,只按 a 判。日志与重同步请求一起限频,同一持有实例 30 秒一次。
+- 读不到:打同一条 ERROR(带 `err`),当作没有 b,只按 a 判。
+- 「只按 a 判」就是 12-09 修复前的行为:有消失记录且已满屏障就接管;还在屏障内就回 17;没有记录就以这次复核为首次观察,回 17。最坏是多等一个屏障,不会放早。
+
+**为什么这样就够**。
+1. `CreateRevision` 没变,说明这条注册键从镜像第一次看到它起没删过,它挂的租约一直活着。
+2. 占位键与注册键挂同一个租约,而且先写占位键、成功后才写注册键(`etcd_manager.cpp` `RegisterNodeService` 的两段式)。所以从镜像记下的起点到这次读为止,N 一直被 R 占着。
+3. H 占 N 只可能在那之前;H 让出 N 之后回不来(§5.4 第 2 条)。
+
+**代价**。只有凭 b 放行的那一次多一次 etcd 读,屏障未过的重试照旧不读 etcd。这次读与本 zone 判死接管共用一份合并读(`freshOwnZoneRegistry`,`own_zone_gone_recheck.go:81`),读次数与人数无关。两次复核共用一个 500ms 的等待期限,EnterScene 的超时预算不变。
+
+**没采用的做法**。
+1. 只在占位键那一次读里多看一眼「R 还占着 N」。不多一次读,但挡不住「R 失租、H 来过又走、R 按原号重注册回来」:占位键认不出中间断过。
+2. 把占位键的 `CreateRevision` 带出来与镜像比先后。要改 GO-3 与判死释放共用的返回类型,牵动另一处判定。
+3. 镜像停住时整体不信证据 b。没有可靠的「镜像此刻是新的」的判据,watch 静默停住正是判不出来的那种。
+
+**正常重启路径不受影响**。整服重启后镜像里的注册就是 etcd 里那一条,证实一次就过,仍然第一次进场就接管。这一点只有冒烟能确认(§6.3)。
+
+## 6. 验证状态(2026-12-11 更新)
+
+**结论**:12-09 的修复在实机上生效;12-10 晚补的 etcd 证实(§5.7)和本包全部单测,都还没有运行证据。
+
+### 6.1 已有运行证据:12-09 的修复(提交 `17b25fe83`)
+
+- 运行的二进制:scene_manager 日志首行 `commit=2209dc302fd6-dirty`,含 `17b25fe83`。
+- 2026-12-10 三次整服重启后进场,都是第一次就进。scene_manager 三次都打出按证据 b 放行的 INFO(`owner_replaced.go:479`,补丁前的行号):
+
+  | 时刻 | 日志 |
+  |---|---|
+  | 08:30:49.172 | `run/logs/go_services/archive/20261210-084545-536/scene_manager.stdout.log` |
+  | 08:47:42.544 | `run/logs/go_services/archive/20261210-090644-158/scene_manager.stdout.log` |
+  | 09:09:37.997 | `run/logs/go_services/archive/20261210-091823-480/scene_manager.stdout.log` |
+
+- 对照:事故那一轮(旧二进制 `commit=921f7e89ce37-dirty`,日志现归档在 `archive/20261210-081605-702/`)里,`reentry barrier 20s starts now` 1 条,login 记到 `code=17` 共 8 次、推 3023 共 8 次,与 §1 一致。新二进制的各轮里 `code=17` 为 0 次。
+- 新二进制那几轮里还有 1 次 3023(08:30:48),是另一件事:player_locator 上一条会话的清理窗口。见 [12-10 事故报告](incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §6.2、§8.6,已另行处理。
+- 来源:Gemini 记在 12-10 事故报告 §6.1。本文作者 12-11 在归档日志里逐项复核过:各轮命中的分支、17 与 3023 的次数、各轮二进制的 commit。
+- 这些证据对应的是补丁前的代码,**不覆盖 §5.7**。
+
+### 6.2 没有运行证据的
+
+1. **12-10 晚补的 etcd 证实(§5.7)**:未编译、未跑单测、未冒烟。只做了两项只读检查:
+   - 改动的 4 个 Go 文件跑 `gofmt -l`,无输出(语法与格式);
+   - `tools/scripts/check_log_text_english.py` 通过。
+2. **本包单测一次都没有成功跑过**:
+   - 2026-12-10 20:31 Gemini 按下面的命令跑,测试包编译失败。原因是别的改动换了 `stubDeadHolderRegistryForTest` 的签名,漏改 `holder_lease_test.go` 两处调用,与本修复无关(12-10 事故报告 §6.1、§8.8,已由另一个窗口改掉)。
+   - 之后 `docs/PROGRESS.md` 里没有重跑的记录。
+   - 所以 12-09 新增的 4 个单测与这次新增的 1 个,都还没有执行过。
+
+### 6.3 交 Gemini
+
+只跑,不改代码;红了保留首错原文交回 Claude Code。与 12-10 事故报告 §8.10 第 4 条是同一组命令,一起跑即可。低核参数同那一节(`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`)。
+
+1. 在 `go/scene_manager` 下:
+   - `gofmt -l ./internal/logic`,应无输出;
+   - `go vet ./internal/logic/...`;
+   - `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1 -v`;
+   - 再全量 `go test ./internal/... -count=1`。
+2. 冒烟(**必须做**:§5.7 改的是放行路径,单测替不了):
+   - 用含本次改动的 scene_manager 二进制起全套服务,登录进场景;
+   - 不走关机流程强杀 scene 进程,再整服重启;
+   - 等 scene_manager 起来满 20 秒后进场景,应一次进去。
+3. 冒烟时看日志:
+   - scene_manager 应有 `has been registered by instance … since …` 的 INFO;
+   - scene_manager 不应有 `reentry barrier … starts now`,也不应有 `etcd does not confirm that node …` 的 ERROR;
+   - login 不应有 `code=17`。
+4. 红了怎么办:
+   - 编译失败或断言失败:首错原文交回;
+   - 冒烟出现 `etcd does not confirm that node …`:etcd 里的注册与镜像对不上,或者读失败(看行尾的 `err`)。把这一行连同前后 20 行交回。这种情况下玩家会像修复前一样被 17 挡一个屏障:安全,但等于修复没生效。
+5. 主分支 CI 的「Go 全模块门禁」每次推送也会跑这些单测。12-10 事故报告 §8.7 记了它此前连红两周没人看,推送后要看这一项的结果。
+
+### 6.4 本文证据的完整性
+
+本文引用的 9 份日志逐个数过 NUL 字节,都是 0。当天多次蓝屏,宕机前写的文件可能被清零,所以先核过证据完整。12-10 23:37、23:40 与 12-11 00:31 又宕了三次,§5.7 的代码写在 22:11,事后数过改动的 4 个 Go 文件,NUL 都是 0,`gofmt -l` 无输出。
+
+### 6.5 单测清单(`owner_replaced_test.go`)
+
+- `TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration`:本次的形态。没有消失记录,现任实例在册满一个屏障,etcd 证实这条注册没换过,第一次进场就接管,铸新 epoch。
+- `TestEnterScene_ReplacedOwnerRecentSuccessorRegistrationHoldsBarrier`:在册不满一个屏障,回 17,一个字节不改,不打 etcd。
+- `TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence`:a、b 三种先后组合。
+- `TestRegistryMirrorRegisteredSinceOnlySurvivesTheSameKeyIncarnation`:watch PUT 与 fullSync 两条路径,同键、同修订号、同实例沿用起点;换修订号、换实例、修订号为 0 时重记。
+- `TestPlayerLocationOwnerReplacedRegistrationEvidenceNeedsEtcdConfirmation`(2026-12-10 晚加,§5.7):镜像都说「现任实例已在册三个屏障」,只变 etcd 给出的注册表与证据 a,共 8 个子用例:
+  - etcd 里还是同一条:接管;
+  - 键删了又建、换了实例、这个号已不在册、同号两条:不接管,屏障从这次复核起算,并请求重同步;
+  - 读不到 etcd:不接管,不请求重同步;
+  - 对不上而消失记录还在屏障内:不接管;
+  - 对不上而消失记录已满一个屏障:照证据 a 接管。
+- 子用例「旧实例仍挂在别的键下(失租后以新号重注册,进程还活着)」改名为「…(镜像里任何键登记着它都算在册)」。C++ 失租重注册不换号,原名写的是协议里不存在的情形。
 
 ## 7. 遗留与后续
 
-### 7.1 【待验证】编译、单测、冒烟
+### 7.1 【待验证】12-10 晚的补丁与本包单测
 
-见 §6。Gemini 跑完之前,本次修复不能算已验证。修复生效前的绕法:第一次被拒之后等 20 秒再进。重启后先等再进没有用,因为旧代码从第一次进场才开始计时。
+见 §6.2、§6.3。12-09 的修复已有实机证据(§6.1);12-10 晚补的 etcd 证实和本包全部单测,要等 Gemini 跑完才算验证过。
+
+用旧二进制(`17b25fe83` 之前)时的绕法:第一次被拒之后等 20 秒再进。重启后先等再进没有用,因为旧代码从第一次进场才开始计时。
 
 ### 7.2 【残余,不修】别的 zone 的位置没有证据 b
 
@@ -474,9 +587,42 @@ return ownerReplacedTakeover                                 // 第一次就接�
 
 System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 那次就是本次旧进程消失的直接原因,11:31 又宕了一次。机器稳定性不属本仓代码问题,这里只登记。
 
-### 7.6 【顺带看到,未查】接管那次 EnterScene 用了 1019.6ms
+### 7.6 【顺带看到,已查:不是 Kafka,是铸造后等落盘确认,按设计】接管那次 EnterScene 用了 1019.6ms
 
-11:14:18.257(`GetPlayerHomeZone` 返回)到 11:14:19.209(scene_manager 本次启动后第一次打出 `kafkacmd: control-plane command topic contract`)之间约 950ms 没有任何日志,随后 11:14:19.253 推出第一条 RoutePlayer。时间花在这次启动后的第一次 Kafka 命令发送之前,具体原因没查。与本缺陷无关,只登记。
+现象:11:14:18.257(`GetPlayerHomeZone` 返回)到 11:14:19.209(scene_manager 本次启动后第一次打出 `kafkacmd: control-plane command topic contract`)之间约 950ms 没有任何日志,随后 11:14:19.253 推出第一条 RoutePlayer。复盘时猜是启动后第一次发 Kafka 命令的懒加载,没查。与本缺陷无关。
+
+2026-12-10 另开窗口查过,结论如下。
+
+- **约 950ms 花在铸造 owner_epoch 之后等 Redis 确认落盘(`WAITAOF`),不在 Kafka**。
+  - 这次进场是接管,要铸一个新代次。铸出的值取当时的墙钟毫秒:`owner_epoch=1796832858258` 换算过来是 11:14:18.258,紧跟在 `GetPlayerHomeZone` 返回之后。
+  - 铸造脚本和 `WAITAOF 1 0 2000` 在同一条连接上发,确认落盘之后才许推路由([zone Redis 回退防护](../design/zone-redis-regression-guard-20261022.md) §4.3.2 G3b)。本机 Redis 每秒刷一次盘(`appendfsync everysec`),所以要等 0～1 秒,这次等了约 950ms。本轮启动日志里有 `[OwnerEpochMint] WAITAOF enabled: numlocal=1 numreplicas=0 timeout=2s pool=130`。
+  - `kafkacmd: control-plane command topic contract` 是组第一条命令消息时才打的日志(读两个环境变量,整个进程只打一次),等待结束之后才轮到它。它前面 950ms 没有日志,是因为等落盘这一段本来就不打日志。
+  - 第一次 Kafka 写入本身只用了 44ms(19.209 → 19.253)。
+- **「启动后第一次才慢」是巧合**。本机每轮启动后只有第一次进场要铸造(旧进程被顶替,走接管)。之后的换图和重连都落在同一个节点上,不铸造,也就不等。
+- **四轮启动都对得上**。本轮日志已归档在 `run/logs/go_services/archive/20261210-081605-702/`,另三轮在同级归档目录与当前日志里:
+
+  | 启动轮次(本机时间) | EnterScene 总耗时 | 铸造之前 | 铸造 → 组出第一条命令(等落盘) | 第一次 Kafka 写入 |
+  |---|---|---|---|---|
+  | 12-09 11:14(本次) | 1019.6ms | 约 22ms | 951ms | 44ms |
+  | 12-10 08:30 | 171.0ms | 约 26ms | 97ms | 47ms |
+  | 12-10 08:47 | 666.7ms | 约 28ms | 592ms | 43ms |
+  | 12-10 11:54 | 465.9ms | 约 23ms | 403ms | 39ms |
+
+  等待在 0～1 秒之间散开,与设计 §4.3.3 的推断(单实例平均约 0.5s、最坏约 1s)一致。同期 72 次不铸造的进场都在 21～45ms。只有 4 个样本,不是压测结论。
+- **不做 Kafka 启动预热**(12-10 原写「代码不改」;12-11 另有与预热无关的改动,见本节末条):
+  - 省不了多少:第一次写入用了 39～47ms;连接是热的时候,整次进场(含这次写入)才 21～31ms。所以第一次最多多付二三十毫秒,一个进程只付一次。
+  - 预热也留不住:kafka-go 的连接空闲 30 秒就回收(v0.4.50 `Transport.IdleTimeout` 默认值)。不铸造的 72 次进场里,距上一次推路由不到 30 秒的 50 次是 21～31ms,超过 30 秒的 22 次是 36～45ms,两组不重叠。也就是没有流量时每隔 30 秒就要重新建一次连接,多约 16ms;有持续流量时连接一直是热的。这一条按 30 秒这个分界推断,没有抓包。
+  - 等落盘这一段是设计要的:新代次确认落盘之后才能交给节点。代价的估算和否决掉的方案(组提交等)在设计 §4.3.3,这里不重开。
+- **下次怎么认**:`rpc_slow` 的 EnterScene 多出 0～1 秒(高可用 0～2 秒),而这次进场换了持有者(首次登录、跨节点、跨 zone、接管)时,先看 `scene_manager_enter_scene_stage_seconds{stage="update_loc"}` 与 `scene_manager_owner_epoch_mint_durable_seconds`(本机 `:9150/metrics`),不要按紧跟其后的第一行日志归因。
+- **没做到的**:这次没有取到上面两个指标的读数(进程已退出,指标不落盘)。归因靠的是代次里带的铸造时刻、日志时间戳和代码顺序:`placePlayerLocationCtx` 读完墙钟(`NowMs`)紧接着就发铸造管线(`EvalAndConfirm`,即 EVAL + WAITAOF),管线返回之后到组出第一条命令之间只有毫秒级的 Redis 调用。所以「代次里的时刻 → 那行契约日志」这一段就是管线的往返。
+- **2026-12-11 补**(均未编译、未测试,交 Gemini):
+  - 每次铸造确认落盘成功记一行 INFO `[OwnerEpochMint] player=… epoch=… zone=… durable confirm round trip …ms (mint EVAL + WAITAOF)`。
+    下次直接从日志读这段等待,不用再靠代次里的时刻倒推,上一条「没做到的」由此补上。
+  - 通读 Kafka 写入路径时另查出几处问题:命令 topic 分区对不上时把命令写进没人读的分区、却回成功;scene_manager 与 match 的生产者、
+    C++ 客户端和 broker 都会自动建 topic,一建就是 1 分区;C++ 的 `anomaly_alert_topic` 没有任何建立方。与这次的慢无关,已当场修,
+    见[命令 topic 设计 §10](../design/control-plane-topic-partitioning-20260908.md)。
+  - 要不要改 `appendfsync always` 已定:不改。高可用下它省不掉等副本上报的那段,还把刷盘放进 Redis 主线程。
+    理由见[回退防护设计 §4.3.3](../design/zone-redis-regression-guard-20261022.md)「不改 `appendfsync always`」。
 
 ### 7.7 【顺带看到,已查:没碰红线】`[PlayerPet] Species row missing … pet_table_id=1`
 
@@ -495,9 +641,15 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
   - 现行导出表(怪物捕捉、论剑预设、节庆活动、宝宝外观)、C++ / Go / Java 生产代码、客户端代码都不再引用已删的宠物 id。Java 起步首宠也是 6 号。
   - 只有 C++ `turn_battle_engine_test.cpp` 与 Java `SkillCloneBattleEngineTest` 各有一处「技能克隆模式带宝宝要拒绝」用了 1 号。引擎在查表之前就按「带了宝宝」拒绝,用例仍测到本意,不改。
   - 两处 proto 注释还写着已删的宠名,已改成不写死宠名。
-- **顺带查到的两处流程问题**(上线前都不违规,只记录):
+- **顺带查到的三处流程问题**(上线前都不违规;提交都已在 origin/main 上,记在这里。导表器拦不住复用的漏洞已补,见下一条):
   - 12-02 `b7932cd60` 又删了 2 号石灵、3 号金猊。台账在同一次提交里删了,但提交说明讲的是节庆地图导航,没写删宠理由,不合「提交说明写明理由」。从同一提交的改动看,是先把论剑预设 201、203 和 4 个可捕捉怪从这两只改到 18 号绯耳灵、12 号苍嶂麟,再删这两只。提交已在 origin/main 上,补不了说明,记在这里。
-  - 12-04 `81a89a2b2` 把 12-01 刚删的 21、22 号(葫团团、符小虎)复用给小赤兔、小的卢。上线前允许,但持有旧 21 / 22 号的开发存档会静默变成新种类,正是上线后红线要防的情形。台账删掉 id 之后,导表器拦不住复用。
+  - 12-04 `81a89a2b2` 把 12-01 刚删的 21、22 号(葫团团、符小虎)复用给小赤兔、小的卢。上线前允许,但持有旧 21 / 22 号的开发存档会静默变成新种类,正是上线后红线要防的情形。当时台账删掉 id 就忘了它,导表器拦不住复用。
+  - 按台账全部历史再查,同样的复用还有一处:CharacterAppearance 11 号。11-23 `b84a5efe7` 删了 1 号炼丹童子、6 号山岳守卫、11 号灵篆书生(写了理由);11-24 `5d96a4f79` 把 11 号给了星阵宗师。外观拥有是位图,位序映射里 11 号还绑在原来那一位上,开发存档里拥有灵篆书生的角色会直接算成拥有星阵宗师。login 按外观字符串挡已删外观,不受影响。
+- **已补门禁(2026-12-10)**:
+  - 台账多一种行 `retired=<id>`:删行时在同一次提交里把这一行改成它,不再从台账删掉。退役的 id 回到表里,整批不产出(`tools/data_table_exporter/core/permanent_ids.py`)。
+  - 回填:`pet_ids.txt` 退役 1–5、7、9、11、13–15、19;`characterappearance_ids.txt` 退役 1、6。21、22 号与外观 11 号现在是在用的新内容,不退役:改回去反而又换一次含义。
+  - 带位序的表必须同时声明 `(cfg_ids_permanent)`,没写就拒绝导表(`core/schema_proto.py`)。原来只有 Mission、Reward 两张没写,已补上,并按现行表建了台账 `mission_ids.txt`、`reward_ids.txt`。
+  - 规则见 data/AGENTS.md「行 id 只增不删」与 `docs/rules/bit-storage-and-table-ids.md` §3.2;用例在 `test_permanent_ids.py`、`test_schema_proto.py`。
 
 ### 7.8 【顺带看到,符合预期】gate 丢弃投给旧 gate 实例的踢线命令
 
@@ -518,6 +670,7 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
    - 宕机那轮的 C++ 日志文件修改时间停在进程启动时(进程没关文件),不能用修改时间判断它何时停;
    - Go 服务日志每次启动都重写,上一轮的看不到(本次上午那轮就查不到了)。要留证据,得在重启前拷走,或者像本文这样把原文摘进附录。
      已修(2026-12-09):`go_services.ps1` 与 `cpp_nodes.ps1` 起实例前先把上一轮的 stdout / stderr 挪进 `run/logs/<go_services|cpp_nodes>/archive/<启动时刻>/`,见 [log-management.md](log-management.md)「上一轮的启动器日志」。
+5. **凭镜像里的事实放行,放行前要向 etcd 证实这件事本身**。12-09 加证据 b 时只复核了「旧实例不在册」,没有复核 b 自己依赖的「现任实例这条注册没换过」,12-10 晚重审才补上(§5.7)。安全论证里每一条默认成立的前提,都要问一句它的来源会不会过时。
 
 ## 9. 证据索引
 
@@ -528,6 +681,8 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
 | `bin/logs/cpp_nodes/scene.20261209-161216.luyuan.39396.log` | 新 scene(`6017ade5…`),节点号认领、玩家入场 | 时间戳 UTC+8 |
 | `bin/logs/cpp_nodes/gate.20261209-161213.luyuan.39588.log` | 新 gate(`4a645330…`),断线、丢弃旧实例命令 | 时间戳 UTC+8 |
 | `run/logs/go_services/{scene_manager,login,player_locator,data_service,db}.{stdout,stderr}.log` | 本轮 Go 服务,11:12 起 | 当时每次启动重写;2026-12-09 起下次启动会挪进 `run/logs/go_services/archive/<启动时刻>/`。关键原文已摘入附录 A |
+| `run/logs/go_services/archive/20261210-081605-702/` | 事故那一轮(12-09 11:12 起)的 Go 服务日志,12-10 08:16 启动时归档 | 旧二进制;`code=17` 8 次、3023 8 次(§6.1) |
+| `run/logs/go_services/archive/20261210-084545-536/`、`20261210-090644-158/`、`20261210-091823-480/` | 12-10 三次整服重启后的进场 | 新二进制;scene_manager 按证据 b 放行的 INFO 各 1 条(§6.1) |
 | `run/logs/game-launcher/20261209-091208-116/`、`20261209-111123-133/` | 上午、11:11 两轮 `start_game.ps1` 的启动记录 | `launcher.log` |
 | Windows System 日志 | Kernel-Power 41(带 BugcheckCode)、EventLog 6008 | `Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,6008}` |
 | `mmorpg-client` `GameClient.cs`、`GameClient.RoleSwitch.cs` | 3023 回选角与 `MaxEnterReselects = 3` | 客户端 2026-11-12(`2978c8071`)起的行为 |

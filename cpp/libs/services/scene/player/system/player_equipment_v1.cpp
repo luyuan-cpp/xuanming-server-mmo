@@ -115,12 +115,6 @@ uint32_t QualityRatioPct(uint32_t tier) {
     return equipcraft::DefaultQualityRatioPct(tier);
 }
 
-std::string QualityName(uint32_t tier) {
-    if (const auto* row = QualityRow(tier); row != nullptr && !row->name().empty()) {
-        return row->name();
-    }
-    return equipcraft::DefaultQualityName(tier);
-}
 
 std::array<uint32_t, equipcraft::kMaxQualityTier> QualityWeightsForMastery(uint32_t masteryTier) {
     std::array<uint32_t, equipcraft::kMaxQualityTier> weights{2500, 3500, 2200, 1300, 500};
@@ -198,13 +192,11 @@ bool ValidSelections(const ItemComp& item, uint32_t profile) {
 void FillAffixCatalog(const EquipV1AffixTable& row, EquipFixedAffixInfo& info) {
     const bool exempt = equipcraft::IsPolishExempt(row.effect());
     info.set_affix_id(row.id()); info.set_pool(row.pool());
-    info.set_name(row.name()); info.set_description(row.description());
     info.set_value_bps(row.value_permyriad()); info.set_source_cap_bps(row.source_cap());
     info.set_effect(row.effect()); info.set_effect_param(row.effect_param());
     info.set_unit(row.effect() >= 7 && row.effect() <= 12 ? 2 : 1);
     info.set_material_config_id(row.material_id()); info.set_material_count(row.material_count());
     info.set_quality_tier(0);
-    info.clear_quality_name();
     info.set_quality_ratio_pct(100);
     info.set_max_value_bps(row.value_permyriad());
     info.set_polish_pity_count(0);
@@ -228,7 +220,6 @@ void FillAffixInstance(const EquipV1AffixTable& row, const EquipFixedAffix& sele
     const uint32_t effectiveValue =
         equiprules::ScaleV1FixedAffixByEnhance(equipProfile, row.effect(), qualityScaled, enhanceBonusPermyriad);
     info.set_quality_tier(tier);
-    info.set_quality_name(QualityName(tier));
     info.set_quality_ratio_pct(ratioPct);
     info.set_value_bps(effectiveValue);
     if (enhanceBonusPermyriad > 0 && equiprules::V1FixedAffixEnhanceSharePermyriad(equipProfile, row.effect()) > 0) {
@@ -239,7 +230,7 @@ void FillAffixInstance(const EquipV1AffixTable& row, const EquipFixedAffix& sele
 }
 
 void FillArtifact(const EquipArtifactTable& row, EquipArtifactInfo& info) {
-    info.set_effect_id(row.id()); info.set_name(row.name()); info.set_description(row.description());
+    info.set_effect_id(row.id());
     info.set_bonus_bps(row.bonus_bps()); info.set_cap_bps(row.cap_bps());
     info.set_per_round_limit(row.per_round_limit()); info.set_battle_limit(row.battle_limit());
     info.set_active_rounds(row.active_rounds()); info.set_health_threshold_bps(row.health_threshold_bps());
@@ -250,7 +241,7 @@ void FillProduct(const ItemComp& item, BagItemInfo& info) {
     if (row == nullptr) return;
     info.set_item_id(item.item_id()); info.set_config_id(item.config_id()); info.set_count(item.size());
     info.set_max_stack(row->max_stack_size()); info.set_equip_kind(row->equip_kind());
-    info.set_name(row->name()); info.set_description(row->description()); info.set_icon_key(row->icon_key());
+    info.set_icon_key(row->icon_key());
     PlayerEquipSystem::FillItemDisplay(item, info);
 }
 uint32_t BuildDefinition(GetEquipmentCraftRulesResponse& rules) {
@@ -290,7 +281,6 @@ uint32_t BuildDefinition(GetEquipmentCraftRulesResponse& rules) {
         const auto* q = QualityRow(tier);
         auto* out = rules.add_quality_tiers();
         out->set_quality_tier(q->id());
-        out->set_name(q->name());
         out->set_ratio_pct(q->ratio_pct());
         out->set_apprentice_rate_bps(q->apprentice_weight());
         out->set_artisan_rate_bps(q->artisan_weight());
@@ -496,7 +486,10 @@ void PlayerEquipmentV1System::CollectEffects(entt::entity player, EquipmentEffec
             if (affix.effect() == 5 || affix.effect() == 6) {
                 auto* source = effects.add_support_sources();
                 source->set_kind(1); source->set_item_id(id); source->set_affix_id(affix.id());
-                source->set_name(row->name() + " · " + affix.name());
+                // 来源名 =「装备名 · 词缀名」，两段都是表令牌，由客户端按当前语种拼好。
+                source->set_name(localization::Encode(localization::kServerSupportSourceEquipAffixFmt,
+                    {localization::EncodeTable("Item", row->id(), "name"),
+                     localization::EncodeTable("EquipV1Affix", affix.id(), "name")}));
                 source->set_effect_kind(affix.effect() == 6 ? 2 : 1);
                 source->set_raw_bonus_bps(effectiveValue);
                 source->set_source_cap_bps(affix.source_cap());
@@ -552,7 +545,6 @@ void PlayerEquipmentV1System::CollectEffects(entt::entity player, EquipmentEffec
         source->set_bonus_bps(row->bonus_bps()); source->set_cap_bps(row->cap_bps());
         source->set_per_round_limit(row->per_round_limit()); source->set_battle_limit(row->battle_limit());
         source->set_active_rounds(row->active_rounds()); source->set_health_threshold_bps(row->health_threshold_bps());
-        source->set_name(row->name());
     }
     // 汇总单槽赛季印轻属性（仅气血与防御）及本季轻机制，与永久八部位和两件法宝独立存放。
     PlayerSeasonSystem::CollectEffects(player, TimeSystem::NowMillisecondsUTC(), effects);
@@ -1059,7 +1051,7 @@ void FillMaterialEntry(entt::entity player, uint32_t configId, uint32_t count, b
     const auto& inventory = tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory];
     const auto* material = ItemRow(configId);
     cost.set_config_id(configId); cost.set_count(count);
-    if (material != nullptr) { cost.set_name(material->name()); cost.set_icon_key(material->icon_key()); }
+    if (material != nullptr) cost.set_icon_key(material->icon_key());
     cost.set_owned(inventory.GetTotalItemCount(configId));
     cost.set_available(tradableOnly ? BagService::RemovableTradableCount(player, inventory, configId)
                                     : BagService::RemovableCount(player, inventory, configId));

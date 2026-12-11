@@ -756,6 +756,8 @@ state=bootstrap
 1=PlayerProfileComp#24 repeated CosmeticGiftPendingDelivery cosmetic_gift_pending_deliveries
 1=PlayerProfileComp#25 repeated CosmeticGiftPendingRefund cosmetic_gift_pending_refunds
 1=ClientRequestRecord#57 optional uint32 refine_talisman_count
+1=PlayerProfileComp#26 optional uint64 celebration_fortune_points
+1=PlayerProfileComp#27 optional uint32 celebration_cheer_received
 
 retired=player_database#10
 retired=player_database#17

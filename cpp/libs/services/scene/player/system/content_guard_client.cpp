@@ -6,12 +6,10 @@
 
 #include "muduo/base/Logging.h"
 #include "muduo/net/EventLoop.h"
-#include "muduo_grpc/channel.h" // 选点读 muduo_grpc::Channel::GetState / ConnectivityState
 
 #include "core/network/grpc_client_call.h"
 #include "grpc_client/content_guard/content_guard_grpc_client.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
-#include "proto/common/base/common.pb.h" // NodeInfo
+#include "network/node_utils.h"		  // SendableGrpcNodes
 #include "proto/common/base/node.pb.h"	 // ContentGuardNodeService
 #include "thread_context/node_context_manager.h"
 #include "utils/random/random.h"
@@ -19,33 +17,25 @@
 
 namespace
 {
-	// 只在候选里挑挂着 muduo_grpc 通道且通道 READY 的节点(与 player_inbox_system.cpp 的 PickReadyPlayerInboxNode 同一写法):
-	// 通道不 READY 时发出去,要么立刻失败、要么占着在途状态等到 deadline;直接回「发不出去」,让调用方当场回提示。
-	// GetState(true) 顺手把断开后回到 IDLE 的通道踢回 CONNECTING。内容安全是全服一份、多副本,任一副本都行,不比对 zone。
-	entt::entity PickReadyContentGuardNode()
+	// 能发的内容安全节点里随机挑一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+	// 不只认 READY:content_guard 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的改名
+	// 白白回「服务不可用」;IDLE / CONNECTING 上的调用排在通道上连上即发。TRANSIENT_FAILURE 的通道仍不挑:发出去也是立即失败。
+	// 内容安全是全服一份、多副本,任一副本都行,不比对 zone。
+	entt::entity PickContentGuardNode()
 	{
-		auto &registry = tlsNodeContextManager.GetRegistry(common::base::ContentGuardNodeService);
-		std::vector<entt::entity> ready;
-		for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-		{
-			const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
-			if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady)
-			{
-				ready.push_back(entity);
-			}
-		}
-		if (ready.empty())
+		const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::ContentGuardNodeService));
+		if (sendable.empty())
 		{
 			return entt::null;
 		}
-		return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+		return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
 	}
 
 	bool DefaultSend(const content_guard::CheckTextRequest &request, ContentGuardClient::Done done)
 	{
 		// 只有本机配置才为真;K8s 的 node-config 不写这一键。
 		const bool optional = tlsNodeConfigManager.GetBaseDeployConfig().content_guard_optional();
-		const entt::entity node = PickReadyContentGuardNode();
+		const entt::entity node = PickContentGuardNode();
 		if (node == entt::null)
 		{
 			auto *loop = muduo::net::EventLoop::getEventLoopOfCurrentThread();
@@ -54,7 +44,7 @@ namespace
 				return false;
 			}
 			// 本机没起内容安全:不送检,按通过处理。回调排到本轮之后,保持「不在 Check 的调用栈里同步调用」。
-			LOG_ERROR << "[ContentGuard] no ready content guard node and ContentGuard.Optional is true: passing the text UNCHECKED"
+			LOG_ERROR << "[ContentGuard] no sendable content guard node and ContentGuard.Optional is true: passing the text UNCHECKED"
 					  << " (local development only): scene=" << static_cast<int>(request.scene());
 			loop->queueInLoop([done = std::move(done)]()
 			{

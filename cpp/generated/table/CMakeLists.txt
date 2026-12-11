@@ -45,6 +45,10 @@ include_directories(
 )
 
 set(SOURCE_FILES
+    code/rankedpreset_table.cpp
+    code/rankedpreset_table_fk.cpp
+    code/rankedrule_table.cpp
+    code/rankedrule_table_fk.cpp
     proto/pettier_table.pb.cc
     code/pettier_table.cpp
     proto/petentry_table.pb.cc
@@ -77,6 +81,8 @@ set(SOURCE_FILES
     code/playmode_table_fk.cpp
     proto/playmode_table.pb.cc
     code/zonegroup_table.cpp
+    proto/rankedpreset_table.pb.cc
+    proto/rankedrule_table.pb.cc
     proto/zonegroup_table.pb.cc
     code/messagelimiter_table.cpp
     code/mirror_table.cpp
@@ -112,6 +118,10 @@ set(SOURCE_FILES
     code/appearanceseries_table.cpp
     code/characterappearance_table.cpp
     code/characterappearance_table_fk.cpp
+    code/cosmeticshowcase_table.cpp
+    code/petcosmetic_table.cpp
+    code/skillvfxcosmetic_table.cpp
+    code/skillvfxcosmetic_table_fk.cpp
     code/seasonrule_table.cpp
     code/seasonseal_table.cpp
     code/seasonseal_table_fk.cpp
@@ -194,6 +204,9 @@ set(SOURCE_FILES
     proto/appearancerule_table.pb.cc
     proto/appearanceseries_table.pb.cc
     proto/characterappearance_table.pb.cc
+    proto/cosmeticshowcase_table.pb.cc
+    proto/petcosmetic_table.pb.cc
+    proto/skillvfxcosmetic_table.pb.cc
     proto/seasonrule_table.pb.cc
     proto/seasonseal_table.pb.cc
     proto/trialjournalentry_table.pb.cc
@@ -210,6 +223,7 @@ set(SOURCE_FILES
     proto/tip/spirit_shop_error_tip.pb.cc
     proto/tip/travel_pass_error_tip.pb.cc
     proto/tip/rewarded_ad_error_tip.pb.cc
+    proto/tip/jianghu_error_tip.pb.cc
     proto/tip/chat_error_tip.pb.cc
     proto/tip/common_error_tip.pb.cc
     proto/tip/cross_server_error_tip.pb.cc
@@ -265,8 +279,17 @@ set(SOURCE_FILES
     code/travelpasstier_table.cpp
     code/travelpasstier_table_fk.cpp
     proto/travelpasstier_table.pb.cc
+    code/playerlevelexp_table.cpp
+    proto/playerlevelexp_table.pb.cc
+    code/battleprogressionreward_table.cpp
+    proto/battleprogressionreward_table.pb.cc
+    code/battleprogressionrule_table.cpp
+    proto/battleprogressionrule_table.pb.cc
     code/rewardedadslot_table.cpp
     proto/rewardedadslot_table.pb.cc
+    code/jianghurule_table.cpp
+    code/jianghurule_table_fk.cpp
+    proto/jianghurule_table.pb.cc
 )
 
 add_library(table STATIC ${SOURCE_FILES})

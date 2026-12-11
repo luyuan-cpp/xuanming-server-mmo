@@ -10,7 +10,7 @@ import (
 
 // 保留期删掉了本组还没处理的记录时不静默跳过(设计见 docs/design/kafka-bound-consumer-group.md §7)。
 //
-// kafka-go 的分区 reader 遇 OffsetOutOfRange(读的位点早于日志起点)会自己跳到日志起点(v0.4.47 reader.go 的 run,
+// kafka-go 的分区 reader 遇 OffsetOutOfRange(读的位点早于日志起点)会自己跳到日志起点(v0.4.50 reader.go 的 run,
 // 经 ErrorLogger 打 `skipping from offset X to Y`),(重新)初始化时位点早于起点也会静默改到起点(initialize,不出声)。
 // owner 打开分区时核过组内已提交位点在保留范围内(dialPartitionReader),但代次中途被保留期追上(消费者卡住、积压逼近
 // retention.bytes)、或 reader 断线重连时起点已被推过,下一条记录都会越过应到的位点,而本组毫不知情。

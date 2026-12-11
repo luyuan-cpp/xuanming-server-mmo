@@ -105,10 +105,6 @@ type SkillIcon_keyComp struct {
     Value string
 }
 
-type SkillCategoryComp struct {
-    Value string
-}
-
 type SkillUnlock_levelComp struct {
     Value uint32
 }
@@ -352,10 +348,6 @@ func MakeSkillDescriptionComp(row *pb.SkillTable) SkillDescriptionComp {
 
 func MakeSkillIcon_keyComp(row *pb.SkillTable) SkillIcon_keyComp {
     return SkillIcon_keyComp{Value: row.IconKey}
-}
-
-func MakeSkillCategoryComp(row *pb.SkillTable) SkillCategoryComp {
-    return SkillCategoryComp{Value: row.Category}
 }
 
 func MakeSkillUnlock_levelComp(row *pb.SkillTable) SkillUnlock_levelComp {

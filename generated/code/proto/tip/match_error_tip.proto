@@ -163,4 +163,6 @@ enum match_error {
 
   kMatchSpectateChatCheckUnavailable = 16078;
 
+  kMatchTournamentLevelTooLow = 16079;
+
 };

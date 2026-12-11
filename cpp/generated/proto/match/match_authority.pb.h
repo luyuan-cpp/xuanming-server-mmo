@@ -1426,7 +1426,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
   // accessors -------------------------------------------------------
   enum : int {
     kSeasonKeyFieldNumber = 2,
-    kSeasonNameFieldNumber = 3,
     kChampionSquadNameFieldNumber = 15,
     kChampionMemberSummaryFieldNumber = 16,
     kChampionMembersBlobFieldNumber = 19,
@@ -1466,21 +1465,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
   const ::std::string& _internal_season_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_season_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_season_key();
-
-  public:
-  // string season_name = 3;
-  void clear_season_name() ;
-  [[nodiscard]] const ::std::string& season_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_season_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_season_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_season_name();
-  void set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_season_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_season_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_season_name();
 
   public:
   // string champion_squad_name = 15;
@@ -1762,8 +1746,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 27,
-                          0, 172,
+      ::google::protobuf::internal::TcParseTable<5, 26,
+                          0, 161,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1792,7 +1776,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchTournamentSeasonRecord final :
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr season_key_;
-    ::google::protobuf::internal::ArenaStringPtr season_name_;
     ::google::protobuf::internal::ArenaStringPtr champion_squad_name_;
     ::google::protobuf::internal::ArenaStringPtr champion_member_summary_;
     ::google::protobuf::internal::ArenaStringPtr champion_members_blob_;
@@ -6917,7 +6900,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
   // accessors -------------------------------------------------------
   enum : int {
     kSeasonKeyFieldNumber = 2,
-    kSeasonNameFieldNumber = 3,
     kChampionNameFieldNumber = 14,
     kSeasonIdFieldNumber = 1,
     kRuleVersionFieldNumber = 6,
@@ -6946,21 +6928,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
   const ::std::string& _internal_season_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_season_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_season_key();
-
-  public:
-  // string season_name = 3;
-  void clear_season_name() ;
-  [[nodiscard]] const ::std::string& season_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_season_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_season_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_season_name();
-  void set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_season_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_season_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_season_name();
 
   public:
   // string champion_name = 14;
@@ -7112,8 +7079,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 16,
-                          0, 88,
+      ::google::protobuf::internal::TcParseTable<4, 15,
+                          0, 69,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -7142,7 +7109,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchRankedSeasonRecord final : pub
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr season_key_;
-    ::google::protobuf::internal::ArenaStringPtr season_name_;
     ::google::protobuf::internal::ArenaStringPtr champion_name_;
     ::uint32_t season_id_;
     ::uint32_t rule_version_;
@@ -26910,7 +26876,7 @@ inline void MatchBattleScriptLoadoutRecord::_internal_set_updated_ms(::uint64_t 
 inline void MatchRankedSeasonRecord::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t MatchRankedSeasonRecord::season_id() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.season_id)
@@ -26918,7 +26884,7 @@ inline ::uint32_t MatchRankedSeasonRecord::season_id() const {
 }
 inline void MatchRankedSeasonRecord::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.season_id)
 }
 inline ::uint32_t MatchRankedSeasonRecord::_internal_season_id() const {
@@ -26994,75 +26960,11 @@ inline void MatchRankedSeasonRecord::set_allocated_season_key(::std::string* PRO
   // @@protoc_insertion_point(field_set_allocated:match.MatchRankedSeasonRecord.season_key)
 }
 
-// string season_name = 3;
-inline void MatchRankedSeasonRecord::clear_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& MatchRankedSeasonRecord::season_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.season_name)
-  return _internal_season_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void MatchRankedSeasonRecord::set_season_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.season_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.season_name)
-}
-inline ::std::string* PROTOBUF_NONNULL MatchRankedSeasonRecord::mutable_season_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_season_name();
-  // @@protoc_insertion_point(field_mutable:match.MatchRankedSeasonRecord.season_name)
-  return _s;
-}
-inline const ::std::string& MatchRankedSeasonRecord::_internal_season_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.season_name_.Get();
-}
-inline void MatchRankedSeasonRecord::_internal_set_season_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL MatchRankedSeasonRecord::_internal_mutable_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.season_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE MatchRankedSeasonRecord::release_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:match.MatchRankedSeasonRecord.season_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.season_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void MatchRankedSeasonRecord::set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.season_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.season_name_.IsDefault()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:match.MatchRankedSeasonRecord.season_name)
-}
-
 // uint64 rank_generation = 4;
 inline void MatchRankedSeasonRecord::clear_rank_generation() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rank_generation_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::rank_generation() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rank_generation)
@@ -27070,7 +26972,7 @@ inline ::uint64_t MatchRankedSeasonRecord::rank_generation() const {
 }
 inline void MatchRankedSeasonRecord::set_rank_generation(::uint64_t value) {
   _internal_set_rank_generation(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rank_generation)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_rank_generation() const {
@@ -27086,7 +26988,7 @@ inline void MatchRankedSeasonRecord::_internal_set_rank_generation(::uint64_t va
 inline void MatchRankedSeasonRecord::clear_source_epoch() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.source_epoch_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::source_epoch() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.source_epoch)
@@ -27094,7 +26996,7 @@ inline ::uint64_t MatchRankedSeasonRecord::source_epoch() const {
 }
 inline void MatchRankedSeasonRecord::set_source_epoch(::uint64_t value) {
   _internal_set_source_epoch(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.source_epoch)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_source_epoch() const {
@@ -27110,7 +27012,7 @@ inline void MatchRankedSeasonRecord::_internal_set_source_epoch(::uint64_t value
 inline void MatchRankedSeasonRecord::clear_rule_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rule_version_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t MatchRankedSeasonRecord::rule_version() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rule_version)
@@ -27118,7 +27020,7 @@ inline ::uint32_t MatchRankedSeasonRecord::rule_version() const {
 }
 inline void MatchRankedSeasonRecord::set_rule_version(::uint32_t value) {
   _internal_set_rule_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rule_version)
 }
 inline ::uint32_t MatchRankedSeasonRecord::_internal_rule_version() const {
@@ -27134,7 +27036,7 @@ inline void MatchRankedSeasonRecord::_internal_set_rule_version(::uint32_t value
 inline void MatchRankedSeasonRecord::clear_state() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.state_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t MatchRankedSeasonRecord::state() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.state)
@@ -27142,7 +27044,7 @@ inline ::uint32_t MatchRankedSeasonRecord::state() const {
 }
 inline void MatchRankedSeasonRecord::set_state(::uint32_t value) {
   _internal_set_state(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.state)
 }
 inline ::uint32_t MatchRankedSeasonRecord::_internal_state() const {
@@ -27158,7 +27060,7 @@ inline void MatchRankedSeasonRecord::_internal_set_state(::uint32_t value) {
 inline void MatchRankedSeasonRecord::clear_rollover_stage() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rollover_stage_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t MatchRankedSeasonRecord::rollover_stage() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rollover_stage)
@@ -27166,7 +27068,7 @@ inline ::uint32_t MatchRankedSeasonRecord::rollover_stage() const {
 }
 inline void MatchRankedSeasonRecord::set_rollover_stage(::uint32_t value) {
   _internal_set_rollover_stage(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rollover_stage)
 }
 inline ::uint32_t MatchRankedSeasonRecord::_internal_rollover_stage() const {
@@ -27182,7 +27084,7 @@ inline void MatchRankedSeasonRecord::_internal_set_rollover_stage(::uint32_t val
 inline void MatchRankedSeasonRecord::clear_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::start_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.start_ms)
@@ -27190,7 +27092,7 @@ inline ::uint64_t MatchRankedSeasonRecord::start_ms() const {
 }
 inline void MatchRankedSeasonRecord::set_start_ms(::uint64_t value) {
   _internal_set_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.start_ms)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_start_ms() const {
@@ -27206,7 +27108,7 @@ inline void MatchRankedSeasonRecord::_internal_set_start_ms(::uint64_t value) {
 inline void MatchRankedSeasonRecord::clear_end_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.end_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::end_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.end_ms)
@@ -27214,7 +27116,7 @@ inline ::uint64_t MatchRankedSeasonRecord::end_ms() const {
 }
 inline void MatchRankedSeasonRecord::set_end_ms(::uint64_t value) {
   _internal_set_end_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.end_ms)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_end_ms() const {
@@ -27230,7 +27132,7 @@ inline void MatchRankedSeasonRecord::_internal_set_end_ms(::uint64_t value) {
 inline void MatchRankedSeasonRecord::clear_rank_board_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rank_board_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::rank_board_id() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.rank_board_id)
@@ -27238,7 +27140,7 @@ inline ::uint64_t MatchRankedSeasonRecord::rank_board_id() const {
 }
 inline void MatchRankedSeasonRecord::set_rank_board_id(::uint64_t value) {
   _internal_set_rank_board_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.rank_board_id)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_rank_board_id() const {
@@ -27254,7 +27156,7 @@ inline void MatchRankedSeasonRecord::_internal_set_rank_board_id(::uint64_t valu
 inline void MatchRankedSeasonRecord::clear_expected_rank_cursor() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.expected_rank_cursor_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::expected_rank_cursor() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.expected_rank_cursor)
@@ -27262,7 +27164,7 @@ inline ::uint64_t MatchRankedSeasonRecord::expected_rank_cursor() const {
 }
 inline void MatchRankedSeasonRecord::set_expected_rank_cursor(::uint64_t value) {
   _internal_set_expected_rank_cursor(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.expected_rank_cursor)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_expected_rank_cursor() const {
@@ -27278,7 +27180,7 @@ inline void MatchRankedSeasonRecord::_internal_set_expected_rank_cursor(::uint64
 inline void MatchRankedSeasonRecord::clear_champion_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::champion_player_id() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.champion_player_id)
@@ -27286,7 +27188,7 @@ inline ::uint64_t MatchRankedSeasonRecord::champion_player_id() const {
 }
 inline void MatchRankedSeasonRecord::set_champion_player_id(::uint64_t value) {
   _internal_set_champion_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.champion_player_id)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_champion_player_id() const {
@@ -27302,7 +27204,7 @@ inline void MatchRankedSeasonRecord::_internal_set_champion_player_id(::uint64_t
 inline void MatchRankedSeasonRecord::clear_champion_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& MatchRankedSeasonRecord::champion_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -27312,13 +27214,13 @@ inline const ::std::string& MatchRankedSeasonRecord::champion_name() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchRankedSeasonRecord::set_champion_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.champion_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.champion_name)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchRankedSeasonRecord::mutable_champion_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_champion_name();
   // @@protoc_insertion_point(field_mutable:match.MatchRankedSeasonRecord.champion_name)
   return _s;
@@ -27338,10 +27240,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchRankedSeasonRecord::_internal_mutabl
 inline ::std::string* PROTOBUF_NULLABLE MatchRankedSeasonRecord::release_champion_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchRankedSeasonRecord.champion_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.champion_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.champion_name_.Set("", GetArena());
@@ -27351,9 +27253,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchRankedSeasonRecord::release_champio
 inline void MatchRankedSeasonRecord::set_allocated_champion_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.champion_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.champion_name_.IsDefault()) {
@@ -27366,7 +27268,7 @@ inline void MatchRankedSeasonRecord::set_allocated_champion_name(::std::string* 
 inline void MatchRankedSeasonRecord::clear_champion_rating_centi() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_rating_centi_ = ::int64_t{0};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::int64_t MatchRankedSeasonRecord::champion_rating_centi() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.champion_rating_centi)
@@ -27374,7 +27276,7 @@ inline ::int64_t MatchRankedSeasonRecord::champion_rating_centi() const {
 }
 inline void MatchRankedSeasonRecord::set_champion_rating_centi(::int64_t value) {
   _internal_set_champion_rating_centi(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.champion_rating_centi)
 }
 inline ::int64_t MatchRankedSeasonRecord::_internal_champion_rating_centi() const {
@@ -27390,7 +27292,7 @@ inline void MatchRankedSeasonRecord::_internal_set_champion_rating_centi(::int64
 inline void MatchRankedSeasonRecord::clear_updated_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint64_t MatchRankedSeasonRecord::updated_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchRankedSeasonRecord.updated_ms)
@@ -27398,7 +27300,7 @@ inline ::uint64_t MatchRankedSeasonRecord::updated_ms() const {
 }
 inline void MatchRankedSeasonRecord::set_updated_ms(::uint64_t value) {
   _internal_set_updated_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:match.MatchRankedSeasonRecord.updated_ms)
 }
 inline ::uint64_t MatchRankedSeasonRecord::_internal_updated_ms() const {
@@ -29186,7 +29088,7 @@ inline void MatchRankedFeaturedBuildRecord::_internal_set_build_key_low(::uint64
 inline void MatchTournamentSeasonRecord::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::season_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.season_id)
@@ -29194,7 +29096,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::season_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.season_id)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_season_id() const {
@@ -29270,75 +29172,11 @@ inline void MatchTournamentSeasonRecord::set_allocated_season_key(::std::string*
   // @@protoc_insertion_point(field_set_allocated:match.MatchTournamentSeasonRecord.season_key)
 }
 
-// string season_name = 3;
-inline void MatchTournamentSeasonRecord::clear_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& MatchTournamentSeasonRecord::season_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.season_name)
-  return _internal_season_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_season_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.season_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.season_name)
-}
-inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_season_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_season_name();
-  // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.season_name)
-  return _s;
-}
-inline const ::std::string& MatchTournamentSeasonRecord::_internal_season_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.season_name_.Get();
-}
-inline void MatchTournamentSeasonRecord::_internal_set_season_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mutable_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.season_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.season_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.season_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void MatchTournamentSeasonRecord::set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.season_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.season_name_.IsDefault()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:match.MatchTournamentSeasonRecord.season_name)
-}
-
 // uint32 rule_version = 4;
 inline void MatchTournamentSeasonRecord::clear_rule_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rule_version_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::rule_version() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.rule_version)
@@ -29346,7 +29184,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::rule_version() const {
 }
 inline void MatchTournamentSeasonRecord::set_rule_version(::uint32_t value) {
   _internal_set_rule_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.rule_version)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_rule_version() const {
@@ -29362,7 +29200,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_rule_version(::uint32_t v
 inline void MatchTournamentSeasonRecord::clear_stage() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.stage_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::stage() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.stage)
@@ -29370,7 +29208,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::stage() const {
 }
 inline void MatchTournamentSeasonRecord::set_stage(::uint32_t value) {
   _internal_set_stage(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.stage)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_stage() const {
@@ -29386,7 +29224,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_stage(::uint32_t value) {
 inline void MatchTournamentSeasonRecord::clear_registration_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.registration_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::registration_start_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.registration_start_ms)
@@ -29394,7 +29232,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::registration_start_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_registration_start_ms(::uint64_t value) {
   _internal_set_registration_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.registration_start_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_registration_start_ms() const {
@@ -29410,7 +29248,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_registration_start_ms(::u
 inline void MatchTournamentSeasonRecord::clear_qualifier_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.qualifier_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::qualifier_start_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.qualifier_start_ms)
@@ -29418,7 +29256,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::qualifier_start_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_qualifier_start_ms(::uint64_t value) {
   _internal_set_qualifier_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.qualifier_start_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_qualifier_start_ms() const {
@@ -29434,7 +29272,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_qualifier_start_ms(::uint
 inline void MatchTournamentSeasonRecord::clear_knockout_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.knockout_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::knockout_start_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.knockout_start_ms)
@@ -29442,7 +29280,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::knockout_start_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_knockout_start_ms(::uint64_t value) {
   _internal_set_knockout_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.knockout_start_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_knockout_start_ms() const {
@@ -29458,7 +29296,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_knockout_start_ms(::uint6
 inline void MatchTournamentSeasonRecord::clear_settle_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.settle_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::settle_start_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.settle_start_ms)
@@ -29466,7 +29304,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::settle_start_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_settle_start_ms(::uint64_t value) {
   _internal_set_settle_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.settle_start_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_settle_start_ms() const {
@@ -29482,7 +29320,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_settle_start_ms(::uint64_
 inline void MatchTournamentSeasonRecord::clear_end_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.end_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::end_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.end_ms)
@@ -29490,7 +29328,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::end_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_end_ms(::uint64_t value) {
   _internal_set_end_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.end_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_end_ms() const {
@@ -29506,7 +29344,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_end_ms(::uint64_t value) 
 inline void MatchTournamentSeasonRecord::clear_battle_team_size() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_team_size_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::battle_team_size() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.battle_team_size)
@@ -29514,7 +29352,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::battle_team_size() const {
 }
 inline void MatchTournamentSeasonRecord::set_battle_team_size(::uint32_t value) {
   _internal_set_battle_team_size(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.battle_team_size)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_battle_team_size() const {
@@ -29530,7 +29368,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_battle_team_size(::uint32
 inline void MatchTournamentSeasonRecord::clear_roster_max_size() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.roster_max_size_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::roster_max_size() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.roster_max_size)
@@ -29538,7 +29376,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::roster_max_size() const {
 }
 inline void MatchTournamentSeasonRecord::set_roster_max_size(::uint32_t value) {
   _internal_set_roster_max_size(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.roster_max_size)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_roster_max_size() const {
@@ -29554,7 +29392,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_roster_max_size(::uint32_
 inline void MatchTournamentSeasonRecord::clear_knockout_team_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.knockout_team_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::knockout_team_count() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.knockout_team_count)
@@ -29562,7 +29400,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::knockout_team_count() const {
 }
 inline void MatchTournamentSeasonRecord::set_knockout_team_count(::uint32_t value) {
   _internal_set_knockout_team_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.knockout_team_count)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_knockout_team_count() const {
@@ -29578,7 +29416,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_knockout_team_count(::uin
 inline void MatchTournamentSeasonRecord::clear_champion_squad_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_squad_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::champion_squad_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.champion_squad_id)
@@ -29586,7 +29424,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::champion_squad_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_champion_squad_id(::uint64_t value) {
   _internal_set_champion_squad_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_squad_id)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_champion_squad_id() const {
@@ -29602,7 +29440,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_champion_squad_id(::uint6
 inline void MatchTournamentSeasonRecord::clear_champion_squad_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_squad_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& MatchTournamentSeasonRecord::champion_squad_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -29612,13 +29450,13 @@ inline const ::std::string& MatchTournamentSeasonRecord::champion_squad_name() c
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_champion_squad_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.champion_squad_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_squad_name)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_champion_squad_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_champion_squad_name();
   // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.champion_squad_name)
   return _s;
@@ -29638,10 +29476,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mu
 inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_champion_squad_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.champion_squad_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.champion_squad_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.champion_squad_name_.Set("", GetArena());
@@ -29651,9 +29489,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_cha
 inline void MatchTournamentSeasonRecord::set_allocated_champion_squad_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.champion_squad_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.champion_squad_name_.IsDefault()) {
@@ -29666,7 +29504,7 @@ inline void MatchTournamentSeasonRecord::set_allocated_champion_squad_name(::std
 inline void MatchTournamentSeasonRecord::clear_champion_member_summary() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_member_summary_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& MatchTournamentSeasonRecord::champion_member_summary() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -29676,13 +29514,13 @@ inline const ::std::string& MatchTournamentSeasonRecord::champion_member_summary
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_champion_member_summary(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.champion_member_summary_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_member_summary)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_champion_member_summary()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_champion_member_summary();
   // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.champion_member_summary)
   return _s;
@@ -29702,10 +29540,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mu
 inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_champion_member_summary() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.champion_member_summary)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.champion_member_summary_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.champion_member_summary_.Set("", GetArena());
@@ -29715,9 +29553,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_cha
 inline void MatchTournamentSeasonRecord::set_allocated_champion_member_summary(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.champion_member_summary_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.champion_member_summary_.IsDefault()) {
@@ -29730,7 +29568,7 @@ inline void MatchTournamentSeasonRecord::set_allocated_champion_member_summary(:
 inline void MatchTournamentSeasonRecord::clear_settled_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.settled_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::settled_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.settled_ms)
@@ -29738,7 +29576,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::settled_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_settled_ms(::uint64_t value) {
   _internal_set_settled_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.settled_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_settled_ms() const {
@@ -29754,7 +29592,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_settled_ms(::uint64_t val
 inline void MatchTournamentSeasonRecord::clear_updated_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.updated_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::updated_ms() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.updated_ms)
@@ -29762,7 +29600,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::updated_ms() const {
 }
 inline void MatchTournamentSeasonRecord::set_updated_ms(::uint64_t value) {
   _internal_set_updated_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.updated_ms)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_updated_ms() const {
@@ -29778,7 +29616,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_updated_ms(::uint64_t val
 inline void MatchTournamentSeasonRecord::clear_champion_members_blob() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_members_blob_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& MatchTournamentSeasonRecord::champion_members_blob() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -29788,13 +29626,13 @@ inline const ::std::string& MatchTournamentSeasonRecord::champion_members_blob()
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_champion_members_blob(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.champion_members_blob_.SetBytes(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_members_blob)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_champion_members_blob()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_champion_members_blob();
   // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.champion_members_blob)
   return _s;
@@ -29814,10 +29652,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mu
 inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_champion_members_blob() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.champion_members_blob)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.champion_members_blob_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.champion_members_blob_.Set("", GetArena());
@@ -29827,9 +29665,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_cha
 inline void MatchTournamentSeasonRecord::set_allocated_champion_members_blob(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.champion_members_blob_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.champion_members_blob_.IsDefault()) {
@@ -29842,7 +29680,7 @@ inline void MatchTournamentSeasonRecord::set_allocated_champion_members_blob(::s
 inline void MatchTournamentSeasonRecord::clear_champion_emblem_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_emblem_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::champion_emblem_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.champion_emblem_id)
@@ -29850,7 +29688,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::champion_emblem_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_champion_emblem_id(::uint32_t value) {
   _internal_set_champion_emblem_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_emblem_id)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_champion_emblem_id() const {
@@ -29866,7 +29704,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_champion_emblem_id(::uint
 inline void MatchTournamentSeasonRecord::clear_third_place_squad_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.third_place_squad_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::third_place_squad_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.third_place_squad_id)
@@ -29874,7 +29712,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::third_place_squad_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_third_place_squad_id(::uint64_t value) {
   _internal_set_third_place_squad_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.third_place_squad_id)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_third_place_squad_id() const {
@@ -29890,7 +29728,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_third_place_squad_id(::ui
 inline void MatchTournamentSeasonRecord::clear_third_place_squad_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.third_place_squad_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& MatchTournamentSeasonRecord::third_place_squad_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -29900,13 +29738,13 @@ inline const ::std::string& MatchTournamentSeasonRecord::third_place_squad_name(
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_third_place_squad_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.third_place_squad_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.third_place_squad_name)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_third_place_squad_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_third_place_squad_name();
   // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.third_place_squad_name)
   return _s;
@@ -29926,10 +29764,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mu
 inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_third_place_squad_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.third_place_squad_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.third_place_squad_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.third_place_squad_name_.Set("", GetArena());
@@ -29939,9 +29777,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_thi
 inline void MatchTournamentSeasonRecord::set_allocated_third_place_squad_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.third_place_squad_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.third_place_squad_name_.IsDefault()) {
@@ -29954,7 +29792,7 @@ inline void MatchTournamentSeasonRecord::set_allocated_third_place_squad_name(::
 inline void MatchTournamentSeasonRecord::clear_third_place_emblem_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.third_place_emblem_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::third_place_emblem_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.third_place_emblem_id)
@@ -29962,7 +29800,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::third_place_emblem_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_third_place_emblem_id(::uint32_t value) {
   _internal_set_third_place_emblem_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.third_place_emblem_id)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_third_place_emblem_id() const {
@@ -29978,7 +29816,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_third_place_emblem_id(::u
 inline void MatchTournamentSeasonRecord::clear_final_mvp_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.final_mvp_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint64_t MatchTournamentSeasonRecord::final_mvp_player_id() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.final_mvp_player_id)
@@ -29986,7 +29824,7 @@ inline ::uint64_t MatchTournamentSeasonRecord::final_mvp_player_id() const {
 }
 inline void MatchTournamentSeasonRecord::set_final_mvp_player_id(::uint64_t value) {
   _internal_set_final_mvp_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.final_mvp_player_id)
 }
 inline ::uint64_t MatchTournamentSeasonRecord::_internal_final_mvp_player_id() const {
@@ -30002,7 +29840,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_final_mvp_player_id(::uin
 inline void MatchTournamentSeasonRecord::clear_final_mvp_player_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.final_mvp_player_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline const ::std::string& MatchTournamentSeasonRecord::final_mvp_player_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -30012,13 +29850,13 @@ inline const ::std::string& MatchTournamentSeasonRecord::final_mvp_player_name()
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MatchTournamentSeasonRecord::set_final_mvp_player_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   _impl_.final_mvp_player_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.final_mvp_player_name)
 }
 inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::mutable_final_mvp_player_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::std::string* _s = _internal_mutable_final_mvp_player_name();
   // @@protoc_insertion_point(field_mutable:match.MatchTournamentSeasonRecord.final_mvp_player_name)
   return _s;
@@ -30038,10 +29876,10 @@ inline ::std::string* PROTOBUF_NONNULL MatchTournamentSeasonRecord::_internal_mu
 inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_final_mvp_player_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:match.MatchTournamentSeasonRecord.final_mvp_player_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   auto* released = _impl_.final_mvp_player_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.final_mvp_player_name_.Set("", GetArena());
@@ -30051,9 +29889,9 @@ inline ::std::string* PROTOBUF_NULLABLE MatchTournamentSeasonRecord::release_fin
 inline void MatchTournamentSeasonRecord::set_allocated_final_mvp_player_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   _impl_.final_mvp_player_name_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.final_mvp_player_name_.IsDefault()) {
@@ -30066,7 +29904,7 @@ inline void MatchTournamentSeasonRecord::set_allocated_final_mvp_player_name(::s
 inline void MatchTournamentSeasonRecord::clear_final_mvp_score() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.final_mvp_score_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::final_mvp_score() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.final_mvp_score)
@@ -30074,7 +29912,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::final_mvp_score() const {
 }
 inline void MatchTournamentSeasonRecord::set_final_mvp_score(::uint32_t value) {
   _internal_set_final_mvp_score(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.final_mvp_score)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_final_mvp_score() const {
@@ -30090,7 +29928,7 @@ inline void MatchTournamentSeasonRecord::_internal_set_final_mvp_score(::uint32_
 inline void MatchTournamentSeasonRecord::clear_champion_honor_bits() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.champion_honor_bits_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint32_t MatchTournamentSeasonRecord::champion_honor_bits() const {
   // @@protoc_insertion_point(field_get:match.MatchTournamentSeasonRecord.champion_honor_bits)
@@ -30098,7 +29936,7 @@ inline ::uint32_t MatchTournamentSeasonRecord::champion_honor_bits() const {
 }
 inline void MatchTournamentSeasonRecord::set_champion_honor_bits(::uint32_t value) {
   _internal_set_champion_honor_bits(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:match.MatchTournamentSeasonRecord.champion_honor_bits)
 }
 inline ::uint32_t MatchTournamentSeasonRecord::_internal_champion_honor_bits() const {

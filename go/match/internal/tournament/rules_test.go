@@ -276,16 +276,16 @@ func TestV4LeylineBansHonorBitsAndHighlightClassification(t *testing.T) {
 	require.NotZero(t, bits&HonorBitChampion)
 
 	// 3. 模块 I：名局录标签与优先级
-	tagF, _, prioF := ClassifyHighlightTag(false, 2, 2, 3, 2, 0)
+	tagF, prioF := ClassifyHighlightTag(false, 2, 2, 3, 2, 0)
 	require.Equal(t, uint32(1), tagF)
 	require.Equal(t, 0, prioF)
-	tagBo3, _, prioBo3 := ClassifyHighlightTag(false, 1, 2, 3, 2, 1)
+	tagBo3, prioBo3 := ClassifyHighlightTag(false, 1, 2, 3, 2, 1)
 	require.Equal(t, uint32(2), tagBo3)
 	require.Equal(t, 1, prioBo3)
-	tag3rd, _, prio3rd := ClassifyHighlightTag(true, 2, 2, 3, 2, 0)
+	tag3rd, prio3rd := ClassifyHighlightTag(true, 2, 2, 3, 2, 0)
 	require.Equal(t, uint32(3), tag3rd)
 	require.Equal(t, 2, prio3rd)
-	tagMvp, _, prioMvp := ClassifyHighlightTag(false, 1, 2, 1, 1, 0)
+	tagMvp, prioMvp := ClassifyHighlightTag(false, 1, 2, 1, 1, 0)
 	require.Equal(t, uint32(4), tagMvp)
 	require.Equal(t, 3, prioMvp)
 }
@@ -310,4 +310,18 @@ func TestRewardMailTextFreezesConfigOrDefaultAndBuildRejectsOverlongText(t *test
 	require.Error(t, err, "标题超长拒绝")
 	_, err = Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailBody: strings.Repeat("奖", maxRewardMailBodyRune+1)}})
 	require.Error(t, err, "正文超长拒绝")
+}
+
+// 不足 2 队不办淘汰赛:孤队没有名次,只按完赛场次拿参与保底,不能拿冠军档(策划 V1 2.2「M < 2」)。
+func TestFinalRankWithoutKnockout(t *testing.T) {
+	require.Equal(t, uint32(0), FinalRankWithoutKnockout(0, 1), "全季只有 1 支队:不排名次")
+	require.Equal(t, uint32(17), FinalRankWithoutKnockout(16, 17), "16 强之外按种子顺位定档")
+	require.Equal(t, uint32(0), FinalRankWithoutKnockout(16, 0), "种子非法不定档")
+
+	cat := DefaultFallback()
+	require.Nil(t, cat.RewardForPlacement(FinalRankWithoutKnockout(0, 1), 0), "孤队一场没打:什么都不发")
+	floor := cat.RewardForPlacement(FinalRankWithoutKnockout(0, 1), cat.Rule().GetParticipationMinMatches())
+	require.NotNil(t, floor)
+	require.Equal(t, uint32(matchpb.TournamentRewardTierKind_TOURNAMENT_REWARD_TIER_PARTICIPANT), floor.GetTierKind(),
+		"孤队完赛达标:只拿参与保底")
 }

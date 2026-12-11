@@ -282,7 +282,8 @@ try {
         $driverPath = (Join-Path $PSScriptRoot '../dev_tools.ps1').Replace("'", "''")
         $command = '[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);try{& ''' + $driverPath + ''' -Command k8s-zone-up -LocalMySQL}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}'
         $info = [Diagnostics.ProcessStartInfo]::new()
-        $info.FileName = Join-Path $PSHOME 'pwsh.exe'
+        # 用正在跑本测试的那个 pwsh:Linux 上可执行文件叫 pwsh,没有 .exe。
+        $info.FileName = (Get-Process -Id $PID).Path
         $info.UseShellExecute = $false; $info.CreateNoWindow = $true
         $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true
         $info.StandardOutputEncoding = [Text.UTF8Encoding]::new($false, $true)

@@ -30,10 +30,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const (
-	jianghuDirectKind uint32 = 7 // 天墉生死状点名成局意图类型
-)
-
 type jianghuRuleConfig struct {
 	enabled                  bool
 	silverWritCost           uint64
@@ -774,7 +770,7 @@ func launchJianghuDuelFormationDefault(
 		return 0, err
 	}
 	key := &matchpb.MatchDirectIntentRecord{
-		Kind:        jianghuDirectKind,
+		Kind:        authority.DirectKindJianghuDuel,
 		OwnerId:     rec.ChallengerCaptainId,
 		RequestHigh: rec.DuelInviteId,
 		RequestLow:  1,
@@ -989,11 +985,14 @@ func (l *JianghuLogic) ownerIdentity(playerID uint64) (string, uint64) {
 	return "", 0
 }
 
+// nextID 发战书号(battle 号段)。发号器没装配时拒绝,调用方回「服务忙」:不退回用当前毫秒当号,
+// 毫秒值单调、同一毫秒会撞号,也违背主键打散的前提(docs/design/horizontal-scale-logical-db.md §8.6)。
+// 同包别的入口(切磋卡、残局、赛事)在发号器缺失时同样直接拒绝。
 func (l *JianghuLogic) nextID() (uint64, error) {
-	if l.svcCtx != nil && l.svcCtx.BattleIDGen != nil {
-		return l.svcCtx.BattleIDGen.Generate()
+	if l.svcCtx == nil || l.svcCtx.BattleIDGen == nil {
+		return 0, errors.New("jianghu duel: battle id generator is not configured")
 	}
-	return jianghuNowMsFn(), nil
+	return l.svcCtx.BattleIDGen.Generate()
 }
 
 func (l *JianghuLogic) pushInvite(toPlayerID uint64, view *matchpb.JianghuDuelInviteView) {

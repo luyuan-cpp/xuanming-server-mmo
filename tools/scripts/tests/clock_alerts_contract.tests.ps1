@@ -85,7 +85,8 @@ Test-Case '接线:每个 Go 服务的 main、C++ Node 启动、两个 Java 服�
     Assert-True -Condition ($mains.Count -ge 15) -Because '打版本行的 Go 服务入口'
     foreach ($main in $mains) {
         $text = ([IO.File]::ReadAllText($main.FullName)) -replace "`r`n", "`n"
-        $service = [regex]::Match($text, 'fmt\.Println\(buildinfo\.StartupLine\("(?<s>[a-z_]+)"\)\)').Groups['s'].Value
+        # 名字里可以有连字符:边车 table-sync 也打版本行、也要核对时钟。
+        $service = [regex]::Match($text, 'fmt\.Println\(buildinfo\.StartupLine\("(?<s>[a-z_-]+)"\)\)').Groups['s'].Value
         Assert-Match -Text $text -Pattern ('clockcheck\.MustPass\("{0}"\)' -f [regex]::Escape($service)) -Because "$($main.Name) 启动时要核对时钟"
     }
     Assert-Match -Text $script:NodeSource -Pattern '(?m)^\s*EnsureClockOrDie\(\);$' -Because 'C++ Node 启动时要核对时钟'

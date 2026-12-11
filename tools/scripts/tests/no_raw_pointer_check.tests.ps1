@@ -1,4 +1,5 @@
 #requires -Version 7
+# ci-linux-skip: 要先在 Windows 上编出 cpp/plugin/build/Release/no_raw_ptr_check.exe 才能跑
 param([string]$CheckerPath = '', [string]$ClangQueryPath = '')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false

@@ -1758,22 +1758,33 @@ switch ($Command) {
         # (player_store_<id>_db from go/login Placement, created by sql-boot-catalog-local; zone databases are retired).
         $zoneList = if ($Zones.Count -gt 0) { $Zones } else { @(1, 2) }
         Write-Host "=== Multi-zone launch: zones [$($zoneList -join ',')] ===" -ForegroundColor Cyan
-        foreach ($z in $zoneList) {
-            Write-Host "`n>>> Zone ${z}: starting Go services (exe) ..." -ForegroundColor Cyan
-            & (Join-Path $ScriptDir "go_services.ps1") -Command start-exe -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $z -ZonePortShift $ZonePortShift -LocalMySQL:$LocalMySQL
-            Write-Host "`n>>> Zone ${z}: starting C++ nodes ..." -ForegroundColor Cyan
-            # battle 是全局池(非 zone-scoped;gate 不连 battle,match 按 etcd 发现它,客户端按分配下发的地址直连,turn-based §22 D66),
-            # 只在第一个 zone 起 $BattleCount 份,其余 zone 传 0 避免重复起。
-            $zoneBattleCount = if ($z -eq $zoneList[0]) { $BattleCount } else { 0 }
-            & (Join-Path $ScriptDir "cpp_nodes.ps1") -Command start -Nodes $CppNodes -GateCount $GateCount -SceneCount $SceneCount -BattleCount $zoneBattleCount -Zone $z -NodeIp $NodeIp
+        # 各区分几次调用两个启动脚本:共用一个启动标识,上一轮的日志就挪进同一个归档目录(lib/previous_run_log_archive.ps1)。
+        # 已经继承到标识就沿用;结束时还原,免得留在交互式会话里被之后的单独启动沿用。
+        $inheritedLogArchiveStamp = $env:MMORPG_LOG_ARCHIVE_STAMP
+        if ([string]::IsNullOrWhiteSpace($inheritedLogArchiveStamp)) { $env:MMORPG_LOG_ARCHIVE_STAMP = Get-Date -Format 'yyyyMMdd-HHmmss-fff' }
+        try {
+            foreach ($z in $zoneList) {
+                Write-Host "`n>>> Zone ${z}: starting Go services (exe) ..." -ForegroundColor Cyan
+                & (Join-Path $ScriptDir "go_services.ps1") -Command start-exe -Services $GoServices -Counts $GoCounts -PortStride $GoPortStride -NoTier:$NoTier -TierReadySeconds $TierReadySeconds -Zone $z -ZonePortShift $ZonePortShift -LocalMySQL:$LocalMySQL
+                Write-Host "`n>>> Zone ${z}: starting C++ nodes ..." -ForegroundColor Cyan
+                # battle 是全局池(非 zone-scoped;gate 不连 battle,match 按 etcd 发现它,客户端按分配下发的地址直连,turn-based §22 D66),
+                # 只在第一个 zone 起 $BattleCount 份,其余 zone 传 0 避免重复起。
+                $zoneBattleCount = if ($z -eq $zoneList[0]) { $BattleCount } else { 0 }
+                & (Join-Path $ScriptDir "cpp_nodes.ps1") -Command start -Nodes $CppNodes -GateCount $GateCount -SceneCount $SceneCount -BattleCount $zoneBattleCount -Zone $z -NodeIp $NodeIp
+            }
+        } finally {
+            $env:MMORPG_LOG_ARCHIVE_STAMP = $inheritedLogArchiveStamp
         }
         Write-Host "`nAll zones launched. Use 'dev status' to inspect." -ForegroundColor Green
     }
     "dev-stop" {
-        Write-Host "=== Stopping Go services ===" -ForegroundColor Cyan
-        & (Join-Path $ScriptDir "go_services.ps1") -Command stop -Services $GoServices
-        Write-Host "`n=== Stopping C++ nodes ==="  -ForegroundColor Cyan
+        # 先停 C++ 节点、再停 Go 服务:scene 停机时逐个玩家退出存盘,存盘直接提交给 go/db;Go 服务先停的话,
+        # 这最后一次存盘提交不出去(docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md §7.9)。
+        # tools/scripts/tests/cpp_nodes_graceful_stop.tests.ps1 钉住这个顺序。
+        Write-Host "=== Stopping C++ nodes ===" -ForegroundColor Cyan
         & (Join-Path $ScriptDir "cpp_nodes.ps1") -Command stop -Nodes $CppNodes
+        Write-Host "`n=== Stopping Go services ===" -ForegroundColor Cyan
+        & (Join-Path $ScriptDir "go_services.ps1") -Command stop -Services $GoServices
     }
     "dev-status" {
         Write-Host "=== C++ nodes ==="  -ForegroundColor Cyan

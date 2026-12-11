@@ -228,6 +228,11 @@ func (s *MatchServiceServer) GetTournamentHighlights(ctx context.Context, in *ma
 	return logic.NewTournamentLogic(ctx, s.svcCtx).GetTournamentHighlights(in)
 }
 
+// GmAdvanceTournamentStage 只在 dev / test 运行模式放行,见 logic/tournament_gm_logic.go。
+func (s *MatchServiceServer) GmAdvanceTournamentStage(ctx context.Context, in *matchpb.GmAdvanceTournamentStageRequest) (*matchpb.GmAdvanceTournamentStageResponse, error) {
+	return logic.NewTournamentLogic(ctx, s.svcCtx).GmAdvanceTournamentStage(in)
+}
+
 // ---- 江湖恩怨与天墉生死状一期(548..554) ----
 
 func (s *MatchServiceServer) CreateJianghuDuelInvite(ctx context.Context, in *matchpb.CreateJianghuDuelInviteRequest) (*matchpb.CreateJianghuDuelInviteResponse, error) {

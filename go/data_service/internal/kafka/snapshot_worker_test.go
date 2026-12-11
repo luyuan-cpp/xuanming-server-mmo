@@ -549,7 +549,7 @@ func TestSnapshotConsumerConfig_ClampsBatchRowsToStoreCap(t *testing.T) {
 // TestIsReaderOffsetTraceLine 钉住 newReader 给 kafka-go 普通 Logger 配的白名单(两条消费者共用):只放行分区 reader
 // (重新)初始化时的两行位点记录,其余一律丢弃。reader 重建 / rebalance / 重连后 kafka-go 静默跳到日志起点,
 // 这两行之差是那条路径上「被保留期删了多少」的唯一精确记录。
-// format 抄自 kafka-go v0.4.47 reader.go:升级 kafka-go 时须重新核对这两行的措辞,否则白名单会静默失效(本用例拦不住)。
+// format 抄自 kafka-go reader.go(v0.4.47 抄入;2026-12-11 升到 v0.4.50 时已重新核对,措辞未变):升级 kafka-go 时须重新核对这两行的措辞,否则白名单会静默失效(本用例拦不住)。
 func TestIsReaderOffsetTraceLine(t *testing.T) {
 	for _, tc := range []struct {
 		format string

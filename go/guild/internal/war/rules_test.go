@@ -366,8 +366,31 @@ func TestValidateWarTables(t *testing.T) {
 		{Id: 1, RequiredGuildMerit: 300, RewardItem1Id: 3403, RewardItem1Count: 2},
 		{Id: 2, RequiredGuildMerit: 1200, RewardItem1Id: 3406, RewardItem1Count: 3},
 	}
-	require.NoError(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, func(uint32) bool { return true }))
-	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return false }, func(uint32) bool { return true }))
+	dungeonWithMonsters := func(id uint32) (*tablepb.DungeonTable, bool) {
+		return &tablepb.DungeonTable{Id: id, Monster: []uint32{id}}, true
+	}
+	require.NoError(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, dungeonWithMonsters))
+	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return false }, dungeonWithMonsters))
+
+	// 灵脉守卫模板缺行或没配怪物组:无主灵脉打不了,校验必须拦住。
+	guardianIDs := map[uint32]bool{}
+	for _, ley := range AllLeylines {
+		guardianIDs[ley.GuardianBattleConfigID] = true
+	}
+	guardianWithoutMonsters := func(id uint32) (*tablepb.DungeonTable, bool) {
+		if guardianIDs[id] {
+			return &tablepb.DungeonTable{Id: id}, true
+		}
+		return dungeonWithMonsters(id)
+	}
+	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, guardianWithoutMonsters))
+	guardianMissing := func(id uint32) (*tablepb.DungeonTable, bool) {
+		if guardianIDs[id] {
+			return nil, false
+		}
+		return dungeonWithMonsters(id)
+	}
+	require.Error(t, validateWarTables(rule, milestones, func(uint32) bool { return true }, guardianMissing))
 }
 
 func TestFeudRulesDiminishBonusWinnerSummaryAndStreakAlerts(t *testing.T) {
@@ -392,18 +415,6 @@ func TestFeudRulesDiminishBonusWinnerSummaryAndStreakAlerts(t *testing.T) {
 	require.Equal(t, uint64(10), ResolveFeudWinner(10, 20, 6, 4, 100, 999))
 	require.Equal(t, uint64(20), ResolveFeudWinner(10, 20, 5, 5, 200, 350))
 	require.Equal(t, uint64(0), ResolveFeudWinner(10, 20, 5, 5, 200, 200))
-
-	sum := FormatFeudSummary(&pb.GuildWarFeudRecord{
-		Status:          uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED),
-		IssuerGuildId:   10,
-		IssuerGuildName: "沧澜盟",
-		TargetGuildId:   20,
-		TargetGuildName: "青云阁",
-		IssuerWins:      12,
-		TargetWins:      8,
-		WinnerGuildId:   10,
-	})
-	require.Equal(t, "约战大捷：沧澜盟 12:8 胜 青云阁", sum)
 
 	require.True(t, ShouldBroadcastStreakAlert(5, 0))
 	require.True(t, ShouldBroadcastStreakAlert(8, 0))

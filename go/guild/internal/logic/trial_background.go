@@ -502,7 +502,10 @@ func (l *GuildLogic) recoverTrialResult(ctx context.Context, d *ActivityDeps, ro
 	key := data.TrialBattleKey{BattleID: row.BattleID, GuildID: row.GuildID}
 	ev := &kafkapb.BattleResultEvent{}
 	cause := ""
-	if err := proto.Unmarshal(payload, ev); err != nil {
+	if len(payload) == 0 {
+		// match 的终局原件过了保留期只留摘要(match completion_payload_purge.go):这一局的结果已经取不回来了。
+		cause = "result record payload was already cleared by match retention, the result can no longer be settled"
+	} else if err := proto.Unmarshal(payload, ev); err != nil {
 		cause = fmt.Sprintf("result record undecodable: %v", err)
 	} else if ev.GetBattleId() != row.BattleID ||
 		ev.GetActivityContext().GetKind() != battlepb.EBattleActivityKind_BATTLE_ACTIVITY_KIND_GUILD_TRIAL {

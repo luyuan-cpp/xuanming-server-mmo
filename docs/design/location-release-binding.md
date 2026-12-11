@@ -171,7 +171,7 @@ scene 侧 `PlayerLifecycleSystem::HandleSessionEndedRelease(playerId, expectedOw
   `PlayerLeaseExpired`,gate 对仍连着的会话 `forceClose` —— 修复前只在 LeaveScene 同步失败时才入队,这条缺陷少见;
   现在"等持有者释放"是常态,必须一并修掉。
 - `handleLeaseExpiry`:LeaveScene 回 `errHolderReleasePending` 时打 INFO,claim 照旧保留、按 claim 超时(30s)重试。
-- 不改 claim / 会话 Lua:清理在途时首次登录 SetSession 仍回 `ErrSessionCleanupPending`(既有屏障)。代价见 §6。
+- 不改 claim / 会话 Lua:清理在途时首次登录 SetSession 仍回 `ErrSessionCleanupPending`(既有屏障)。代价见 §6;2026-12-10 起 login 等这道屏障放开再重做,见 §19。
 
 ### 3.5 gate
 
@@ -311,6 +311,7 @@ Redis 7)。脚本出错时按"刚开始等"返回 0,只会多等。
 
 1. **登出后 ~2s 内的首次登录**可能被清理屏障挡住(`ErrSessionCleanupPending` → 客户端 3023 重试),只在同步 LeaveScene
    早于 A1′ 标记时出现。gate 在收到 LeaveGame 时就代发 ExitGame,多数情况下标记先到。
+   **2026-12-10 收口**:login 遇到这道屏障改成限时等待后重做进场提交,窗口内不再给客户端推 3023,见 §19。
 2. **存盘卡住期间该玩家登不上**,最长到等待上限。这是有意的 fail-closed。
 3. **`legacy` 身份不发释放**:混版窗口里 gate 崩溃留下的僵尸只能等上限兜底(与修复前同样回档,但晚 10 分钟)。全量升级后
    `pending_unproven` 应恒 0。
@@ -1115,3 +1116,128 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 2. **同 slot 的两个键用一条 MGET 读成同一刻的快照**：location 与交接标记挂在玩家自己的 hash tag 上，一条 MGET 在 Redis Cluster 里由一个分片一次执行完，天然是同一刻的读，不用 Lua、也不用 WATCH。分两次读的话，中间来一次回滚就会让后一次读误判通过（§18.5 第 5 条）。
 3. **认不出就按最坏处理**：etcd 里同一实例出现在两个节点号下，或节点号解析不出，一律按「在判死节点上」处理、不释放。注册表出异常只会拖慢释放，不会误踢在线玩家（§18.2 第 1 条）。
 4. **复用已有的计时键与宽限**：直接用 §17 的等待计时（`luaNoteLeaveReleaseWait`，取 Redis 服务端 `TIME`）和 `UnqualifiedHolderRevokeGraceSeconds`，不加新键、新配置；计时取 Redis 服务端时钟，scene_manager 多副本之间不用比各自的墙钟。
+
+## 19. 2026-12-10 清理屏障上的登录：限时等待后重做（§6 第 1 条的收口）
+
+状态：代码与测试已写，**未编译、未运行，待 Gemini 验证**。Java 版待做（服务端内部实现，客户端契约不变）。2026-12-11 补：短重连在租约末尾的窗口也已处理（§19.5），状态相同；只有网关崩溃时清理窗口远长于等待的问题也已处理（§19.8），状态相同。
+
+### 19.1 问题
+
+上一条会话的清理（租约到期后的认领 → 通知 Gate → `SceneManager.LeaveScene` → 确认）在途时，首次登录的 `SetSession` 被 player_locator 拒绝（`ErrSessionCleanupPending`）。§6 第 1 条当时的取舍是让客户端收 3023 自己重试。
+
+2026-12-10 实机抓到一次（事故文档 [incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md](../ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §6.2）：整服重启后孤儿会话的 30 秒租约在 08:30:48.276 到期，清理从 48.131 做到 49.242（约 1.1 秒），玩家在 48.772 进场被拒、48.810 收到 3023，49.865 再点一次才进去。
+
+3023 在客户端不是无感重试：有选角界面且连接还在时退回选角、要玩家再点一次；重定向、短重连或无界面时直接拆连接退回选服。负责人 12-09 反馈的「重启后进场景要登多次」就是同一个体感，所以这道屏障要在服务端消化掉。
+
+### 19.2 做法
+
+1. **player_locator 给这次拒绝一个独立的状态码**。`ErrSessionCleanupPending` 改为 gRPC `FAILED_PRECONDITION`（`session_cas.go`），`SetSession` 原样返回、不再包一层。之前是裸错误，到 login 成了 `Unknown`，与网络故障、Redis 故障分不开。脚本在任何写入之前返回，所以这个码的含义是确定的：这次写入没有发生。
+2. **login 认这个码，限时等待后重做进场提交**。`sessionmanager.SetSession` 把 `FAILED_PRECONDITION` 认成 `ErrSessionCleanupPending`；`commitEnterGameSession` 遇到它就等一会儿，再重读会话、重新判定、重新铸登录代次、再提交。等待依次为 200ms、400ms、800ms、1.6s、2s，合计 5 秒（`sessionCleanupWaits`）。正常窗口是 1~2 秒：实测 1.1 秒；登出路径上持有者释放的第一次重试延后 2 秒（`holderReleaseFirstRetryDelay`）。（12-11 补：只有网关崩溃时，改之前这个窗口是 30~46 秒，见 §19.8。）
+3. **等不到就按原样失败**。5 秒后还在清理，说明清理本身卡住了（存盘卡住、持有节点失联，上限 600 秒，§3.6），仍推 3023，这是有意的 fail-closed（§6 第 2 条）。
+4. **同时在等的进场链有上限**。`maxSessionCleanupWaiters = 64`，超过的不等、直接按原样失败。进场链在固定大小的池里跑（`EnterChainPool.Size` 缺省 512，按一次提交约 100 毫秒定的容量），等待期间占着池里的一个位置；一台场景服卡住时可能有几千名玩家同时处在「清理中」，不设上限的话这些等待会把池占满，把别的玩家的进场一起堵住。64 是池的八分之一。
+5. **等待期间玩家锁照常持有**（进场链自带心跳续锁），同一玩家的并发进场仍被锁挡住；链被取消（客户端断开、链总预算 5 分钟到）时立刻停等。
+
+这次重做与 ABORTED 的重做（`ErrSessionChanged`，[gate-drain-session-migration.md](gate-drain-session-migration.md)）分开计数：ABORTED 最多 3 次、不等待；清理屏障最多 5 次、每次等待。两种拒绝交替出现时各算各的。
+
+### 19.3 安全论证
+
+- 被拒的 `SetSession` 没有写入任何东西（Lua 在写之前返回），所以重做前不需要探测、不需要撤销，也不踢人。
+- 每次重做都重读会话、重新判定：清理做完后记录已经没有了，判成首次登录；清理期间别的连接登录成功了，就判成顶号，走原有的顶号流程。不沿用上一轮的判定。
+- 每次重做重新铸登录代次。登录代次单调递增，上一轮铸出来没用上的代次只是跳号。
+- 屏障本身不变：清理做完之前，首次登录仍然写不进去。改的只是「谁来等」：从客户端改成 login。
+
+### 19.4 不采纳的方案
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| login 按错误文案 `previous session cleanup is still pending` 匹配 | 文案是给人看的，改一个词就失效；跨服务契约要靠状态码 |
+| player_locator 的 `SetSession` 自己阻塞到清理做完 | 一次 RPC 挂几秒，占着 locator 的处理协程和 login 的请求截止；等多久由调用方的预算决定，locator 不知道 |
+| 复用 `ABORTED` | `ABORTED` 的语义是「记录被改过，立刻重读重判」。清理屏障立刻重读还是同一个结果，3 次重做会在几毫秒内用完 |
+| 回 `UNAVAILABLE` | go-zero 的熔断把它计成失败；一批玩家同时撞上屏障会把 login → locator 的熔断打开，连累正常登录。`FAILED_PRECONDITION` 不计入熔断 |
+| 给客户端加一个新的提示码、客户端自动重试 | 要改客户端契约和两版服务端；等待放在服务端，客户端与 Java 版都不用动 |
+| 把租约清理改成先确认再通知，缩短窗口 | 通知 Gate 与离场必须在确认之前（确认之后崩溃就没人再发），窗口只能缩不能消，屏障仍要有人等 |
+
+### 19.5 短重连在租约末尾的窗口（2026-12-11 已处理），以及没有改的地方
+
+状态同本节开头：代码与测试已写，未编译、未运行，待 Gemini 验证；Java 版待做。
+
+12-10 把这个窗口登记成「没有改」，理由是要先改 `Reconnect` 的应答契约。实际做下来不用改协议，现有测试也只有两处依赖旧行为。
+
+**问题**。login 读到的会话在断线态（`DISCONNECTING`）、账号相同，就判成短重连，调 `Reconnect`。30 秒断线租约恰好在这次读与 `Reconnect` 之间到期时，清理已经把会话删掉（或者别的连接已经登录成功），player_locator 用应答里的 `success=false` 加一段文字回绝。login 分不出这是「记录变了，重读就好」还是「这条重连链过时了」，只能按失败处理，玩家收到 3023。
+
+**做法**。
+
+1. player_locator 把 `Reconnect` 的回绝分成两类（`reconnectlogic.go`）：
+   - 调用方读到的那条断线会话已经不是现状：读不到会话；会话已不在断线态；读与写之间记录被改（整字节比较不中）。这三种改回 gRPC `ABORTED`，与 `SetSession` 的 `sessionChangedError` 是同一个约定：这次确定没写，调用方重读重判。
+   - 这条重连链自己过时了：同一个幂等键配了不同的登录代次；账号对不上；登录代次不前进。这三种保持应答里的 `success=false`，不可重做。
+2. login 的 `sessionmanager.Reconnect` 把 `ABORTED` 认成 `ErrSessionChanged`。`commitEnterGameSession` 的重做循环没有改：重读会话、重新判定、重新铸登录代次、再提交，最多 3 遍，计在 `login_enter_session_commit_redo_total{decision="reconnect"}` 上。
+3. 租约到期时的走向：重读读不到记录，判成首次登录；`SetSession` 撞上清理屏障，回 `FAILED_PRECONDITION`，接 §19.2 的限时等待；清理确认之后提交成功。玩家看到的是一次稍慢的进场。
+
+**安全论证**。
+
+- 改回 `ABORTED` 的三种回绝都发生在写入之前：前两种读完就返回，第三种是 Lua 的整字节比较不中、什么都没写。所以「确定没写」成立，重做前不需要探测或撤销。
+- 重做不沿用上一遍的判定：记录没了判首次登录；别的连接已经在线判顶号，走原有的踢线流程；仍在断线态且账号相同才再判短重连。
+- 过时链的三种回绝不能重做。重做会重新铸一个更大的登录代次，让本该被挡住的旧链顶掉更新的会话。所以它们留在应答里，login 不把它们认成 `ErrSessionChanged`。
+- `Reconnect` 结果未知（超时、连接断开）时照旧按链失败，不复读消歧。「未知但已经提交」是既有缺口（[scene-enter-chain-residuals.md](scene-enter-chain-residuals.md) §2.8），不是这次引入的，这次也没有处理。
+
+**没有采纳的做法**。
+
+| 做法 | 原因 |
+|---|---|
+| login 按回绝文案匹配 | 同 §19.4 第一行 |
+| 六种回绝全部改成状态码 | 过时链的三种改了也是失败，行为不变，只多出调用点改动 |
+| player_locator 内部自动重放读改写 | 走不走短重连是调用方按它读到的记录定的，记录变了该由它重读重判 |
+| 改协议，给 `ReconnectResponse` 加原因枚举 | 状态码已经分得开这两类，不值得为它改协议、重新生成 |
+| 为新旧混跑保留旧文案的兼容分支 | 项目未上线，login 与 player_locator 同发。混跑时两个方向都退回 12-10 的行为（推 3023），不会更糟 |
+
+**对别处的影响**（核对过）。协议文件没有改。`ABORTED` 不计入 go-zero 的熔断。player_locator 的 `rpc_duration_seconds` 把处理函数返回的错误记成 `status="transport_error"`，`Reconnect` 的这三种回绝从此落在这个标签下；`SetSession` 的 `ABORTED` 一直如此，`deploy/` 下没有按这个标签告警的规则。
+
+**仍然没有改的**：清理本身的耗时（1.1 秒里主要是 `LeaveScene`）。
+
+### 19.6 可观测性与测试
+
+- login 日志（INFO）：`[enter-session] previous session cleanup is still pending, waiting before redoing the commit`，带玩家、会话、本次等待时长和第几轮。等满仍失败时沿用原有的 `EnterGame apply session failed` ERROR。
+- 没有加指标：这条路径一次进场最多 5 条 INFO，频率由重启和断线决定；要看分布时再加。
+- 测试（`go/login/internal/logic/clientplayerlogin/entergame_session_cleanup_pending_test.go`）：两次被拒后提交成功且不踢人、登录代次递增；等满后失败并带着 `ErrSessionCleanupPending`；链取消时停等；等待者满时不等。`go/login/internal/logic/pkg/sessionmanager/session_manager_set_session_test.go`：`FAILED_PRECONDITION` 认成清理中，别的码不认。`go/player_locator/internal/logic/set_session_changed_test.go`：清理在途时 `SetSession` 回的是 `FAILED_PRECONDITION` 且就是 `ErrSessionCleanupPending` 本身。
+- 短重连（2026-12-11）：`go/player_locator/internal/logic/reconnect_rejection_codes_test.go` 四条：会话已不在断线态时回 `ABORTED` 且记录字节不变；读与写之间被改时回 `ABORTED`，对方的字节与租约都还在；租约到期后重连回 `ABORTED`，随后首次登录先撞清理屏障、确认后写入成功；账号对不上仍是应答内回绝。`go/login/internal/logic/pkg/sessionmanager/session_manager_reconnect_test.go` 四条：`ABORTED` 认成 `ErrSessionChanged`；应答内回绝、超时、不可用、`FAILED_PRECONDITION`、调用取消都不认。`go/login/internal/logic/clientplayerlogin/entergame_reconnect_changed_test.go` 三条：租约到期打断短重连后按首次登录重做并等过清理屏障，不踢人、登录代次逐遍递增；每一遍都回 `ABORTED` 时做满 3 遍后失败；应答内回绝不重做。
+
+### 19.7 验证（Gemini）
+
+本机低核：`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`。
+
+1. `go/player_locator`：`go vet ./...`；`go test ./internal/logic/ -count=1 -run "TestSetSession_|TestReconnect_|TestGateIndex_CleanupPendingDoesNotIndex"`；再 `go test ./... -count=1`。
+2. `go/login`：`go vet ./...`；`go test ./internal/logic/pkg/sessionmanager/ ./internal/logic/clientplayerlogin/ -count=1 -run "TestSetSession_|TestReconnect_|TestEnterGame_"`；再 `go test ./... -count=1`。
+3. 演练：整服重启后，卡在孤儿会话 30 秒租约到期的那一秒进场（player_locator 日志出现 `GateSweeper: orphaned ONLINE session -> DISCONNECTING` 之后数 30 秒）。期望：客户端不出现 3023，一次进场成功；login 日志出现上面那条 INFO 之后成功。（12-11 修订：已做成脚本 `tools/scripts/fault_drill_gate_orphan_lease.ps1`，场景改为只杀网关，时点改为盯清理器的「等持有者释放」日志而不是数 30 秒，理由见 §19.8 与 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C。）
+
+### 19.8 只有网关崩溃时，清理窗口远长于 login 的等待（2026-12-11 修）
+
+状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**。演练脚本 `tools/scripts/fault_drill_gate_orphan_lease.ps1`（[smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C）写演练时查出这个问题，同样未实跑。Java 版没有核对是否有同样的问题，待做。
+
+**问题**。§19.2 的 5 秒等待按事故实测的 1.1 秒定。那一次是整服重启，场景服也换了进程，离场请求一次就成。只有网关崩溃时不一样：没有人替玩家发 `ExitGame`，场景服上的实体还在，断线租约到期后的清理是：
+
+1. `commitLeaseExpiry` 删会话键，从这一刻起首次登录撞上清理屏障；
+2. 通知网关、请 scene_manager 离场；持有节点还没放实体，scene_manager 请它释放，回「等持有者释放」（§3.4）；
+3. 认领保留，按认领超时节拍重试：30 秒（`leaseClaimTTL`）到期后，还要等轮转探到这个 slot（每秒一拍、16 秒轮完全部 slot）。重试时实体早已放掉，离场成功、确认。
+
+清理窗口因此是 30~46 秒。login 等满 5 秒仍在清理，推 3023，客户端退回选角或选服，正是本节要消掉的体感。
+
+**做法**。`handleLeaseExpiry` 第一次处理这条租约、离场回「等持有者释放」时，把认领的截止从 30 秒后提前到 `holderReleaseFirstRetryDelay`（2 秒）后，并到点叫醒本进程的清理器（`hastenFirstHolderReleaseRetry`）。延时与叫醒机制（`wakeLeaseMonitorAt`）都和登出路径 `MarkOffline` 入队的首拍相同。释放通常几十毫秒落地，2 秒后的重试离场成功、确认，窗口约 2 秒，落在 login 的等待之内（它在 0.2 / 0.6 / 1.4 / 3.0 / 5.0 秒处重做）。
+
+- **只提前第一次**。「第一次」按会话键还在判定：删会话键的正是这一次的提交，重试时会话键已经没了，载荷来自认领时钉住的那份。持有节点卡住时，后续重试仍按 30 秒节拍，不会变成每 2 秒敲一次 scene_manager。
+- **提前失败只是退回原节拍**：续期失败（打 ERROR）、叫不醒（通道满了）、这一批认领处理超过 10 秒被认领心跳把截止续回 30 秒，都回到改之前的行为，不丢清理。
+- **屏障本身不变**：清理做完之前首次登录仍然写不进去，改的只是清理多快做完。
+
+**仍会退化的情形**：持有节点 2 秒内没放完实体（存盘卡住、节点过载）时，第二次起按 30 秒节拍，这段时间重登仍会收到 3023，与改之前相同；一批认领处理超过 10 秒时同理。要再缩短，得让 scene_manager 在持有者释放完成时主动通知定位服务，是新的跨服务消息，没有做。
+
+**不采纳的方案**
+
+| 方案 | 不采纳的原因 |
+|---|---|
+| 把 login 的等待拉长到 46 秒以上 | 等待期间占着进场链池里的位置（§19.2 第 4 条），几十秒的等待会把池占满；客户端几十秒没有回应，体感和收到 3023 差不多 |
+| 每次重试都提前到 2 秒 | 持有节点卡住时变成每 2 秒一次离场请求，按卡住的玩家数放大 |
+| 把认领超时整体改小 | 认领超时同时决定「处理这条认领的副本崩溃后多久由别的副本接手」，改小会让慢一点的正常处理被别的副本重复认领 |
+| 网关消失时由场景服主动释放这个网关上的玩家 | 现在实体靠租约到期后的离场释放；改由场景服释放要动 C++，还要和断线托管（挂机月卡续租）的取舍一起定，超出这次的范围 |
+
+**测试**：`go/player_locator/internal/logic/lease_expiry_first_retry_test.go` 的 `TestLeaseExpiry_FirstHolderReleasePendingBringsRetryForward`：第一次处理后认领的截止落在 2 秒后，并在期限内收到这个 slot 的叫醒；会话键已删、重试时仍回「等持有者释放」，截止是认领超时，不再提前。
+
+**验证（Gemini）**：`go/player_locator` 下 `go vet ./...`；`go test ./internal/logic/ -count=1 -run "TestLeaseExpiry_|TestMarkOffline_|TestNotifySceneManagerLeave_|TestIsOnlyHolderReleasePending"`；再 `go test ./... -count=1`。演练：`pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1`，期望退出码 0，结果行的 `cleanup_window_s` 约 2。

@@ -49,7 +49,7 @@ type testTable struct {
 	pk      string
 	index   string
 	unique  string
-	tidb    bool // 带上与 trade 表相同的 TiDB 选项
+	tidb    bool // 带上非聚簇那一套 TiDB 选项(NONCLUSTERED + SHARD_ROW_ID_BITS + PRE_SPLIT_REGIONS);本仓的真表已不用,生成器仍支持
 	fields  []testField
 }
 
@@ -121,7 +121,8 @@ func (tt testTable) withField(f testField) testTable {
 	return tt
 }
 
-// listingTable 形状对齐 proto/trade/trade_table.proto 的 trade_listing(整数主键 + 联合索引 + TiDB 选项)。
+// listingTable 形状取自 proto/trade/trade_table.proto 的 trade_listing(整数主键 + 联合索引),另带非聚簇那一套 TiDB 选项:
+// 真表 2026-12-11 起是聚簇主键、不带这些选项,这里留着它们是为了继续测选项能进建表语句。
 func listingTable() testTable {
 	return testTable{
 		message: "Listing",

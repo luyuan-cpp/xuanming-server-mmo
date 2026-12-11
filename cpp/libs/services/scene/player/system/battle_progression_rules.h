@@ -74,7 +74,6 @@ struct BattleProgressionDelta {
 	uint32_t levelAfter{0};
 	uint64_t totalExpAfter{0};
 	uint64_t nextLevelTotalExp{0};
-	uint64_t weeklySilverUsedAfter{0};
 	uint64_t weeklySilverSoftCap{0};
 	bool silverDiminished{false};
 	bool leveledUp{false};
@@ -424,7 +423,6 @@ inline void PrepareEconomyLedger(const ::BattleEconomyLedger& current, uint64_t 
 
 	deltaOut.expGain = finalExp;
 	deltaOut.silverGain = creditedSilver;
-	deltaOut.weeklySilverUsedAfter = usedAfter;
 	deltaOut.weeklySilverSoftCap = softCap;
 	deltaOut.silverDiminished = diminished;
 	deltaOut.ledgerChanged = weekReset || finalExp > 0 || (tableSilver > 0 && creditedSilver > 0);

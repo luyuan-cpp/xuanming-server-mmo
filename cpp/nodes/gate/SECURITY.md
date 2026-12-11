@@ -143,9 +143,9 @@ scene 的节点号即可。
 > 当时漏了 —— 在补上之前,任何能连到 scene RPC 端口的进程都能停掉持有玩家权威
 > 数据的场景节点。
 
-## 3. GM 客户端指令闸 —— `GATE_RUN_MODE` / `SCENE_RUN_MODE`(默认关闭)
+## 3. GM 客户端指令闸 —— `GATE_RUN_MODE` / `SCENE_RUN_MODE` / `MATCH_RUN_MODE`(默认关闭)
 
-有七条 **GM 指令挂在客户端协议服务上**,也就是说它们和 `GetBag`、`MoveStart`
+有九条 **GM 指令挂在客户端协议服务上**,也就是说它们和 `GetBag`、`MoveStart`
 走的是同一条路径、同一个端口、同一份会话:
 
 | message_id | RPC | 被滥用的后果 |
@@ -156,19 +156,23 @@ scene 的节点号即可。
 | 175 | `SceneAttributeClientPlayer.GmSetPlayerLevel` | 一秒满级(上限 85) |
 | 187 | `ScenePetClientPlayer.GmGrantPet` | 自己发任意宝宝 |
 | 247 | `SceneBagClientPlayer.GmGrantItem` | 自己发任意物品 / 装备(单次至多 99 个;装备照常掷随机属性) |
+| 432 | `SceneAfkPassClientPlayer.GmSetAfkPass` | 自己设挂机月卡剩余时长(本表 2026-12-11 补登;闸内清单早已收录) |
+| 生成器发号 | `MatchService.GmAdvanceTournamentStage` | 把《群仙问道赛》全服赛季推进到下一阶段(2026-12-11,冒烟与联调用) |
 
 前六条在 2026-09-18 收口之前**没有任何鉴权** —— 会话过了令牌校验之后,普通玩家发一个包就能
 执行。聚宝斋要用人民币寄售(`docs/design/jubaozhai-market.md` §12 P0-a),这条口子
 等于把印钞机接到交易所上,是上线阻塞级漏洞。第七条 `GmGrantItem`(2026-10-07,
-`docs/design/equipment-attributes.md` §4.6)落地时就登记在闸内,从未裸奔过。
+`docs/design/equipment-attributes.md` §4.6)落地时就登记在闸内,从未裸奔过;之后的 `GmSetAfkPass`、
+`GmAdvanceTournamentStage` 同样落地即登记。`GmAdvanceTournamentStage` 不在 scene 上,落在 match(Go):
+它动的是全服赛季,一次调用影响所有报名战队,线上绝不能开(设计见 `docs/design/smoke-only-defect-gates.md` 第 7 节 B 第 5 条)。
 
 **这道闸是「prod 关闭」,不是鉴权。** 它只回答"这个环境开不开 GM 指令",不回答"这个人有没有
-资格用":`dev` / `test` 下,任何过了会话校验的客户端都能调这七条。所以它们只能出现在
+资格用":`dev` / `test` 下,任何过了会话校验的客户端都能调这九条。所以它们只能出现在
 本机与测试环境;要在线上给玩家发东西,走下面"运维须知"里那条带签名与审计的运维面。
 
 ### 现在的行为
 
-| `GATE_RUN_MODE` | 客户端发这七条(37/49/94/95/175/187 与 `GmGrantItem`) |
+| `GATE_RUN_MODE` | 客户端发这九条(37/49/94/95/175/187/247/432 与 `GmAdvanceTournamentStage`) |
 | --- | --- |
 | 不设置(默认)/ `prod` / 拼错的值 | **拒绝**:回 `kFeatureUnavailable` tip,计一次非法包(阈值 `GATE_ILLEGAL_PACKET_THRESHOLD` 默认 50 才踢线),gate 打一条 `GM client message refused` WARN |
 | `dev` / `test` | 放行(本地联调与 robot 冒烟) |
@@ -186,19 +190,27 @@ scene 侧有**第二道锁**,判据是它自己的 `SCENE_RUN_MODE`(同样默认
 是通的,gate 的闸对那条路不存在。被拒时 scene 打一条
 `<RpcName> rejected: GM client RPC is disabled outside dev/test` 并回同一个 tip。
 
+match 上的 `GmAdvanceTournamentStage` 由 match 自己做第二道锁,判据是 `MATCH_RUN_MODE`,解析规则与 C++ 的
+`ParseRunMode` 相同(`go/match/internal/svc/run_mode.go`,单测 `run_mode_test.go`):没设、`prod`、拼错都拒绝。
+match 启动时打一行 `[match] GM client RPCs allowed=… (MATCH_RUN_MODE=…)`;被拒时打一条
+`[tournament] GmAdvanceTournamentStage refused player=…` 并回同一个 tip。刻意不用 go-zero 配置里的 `Mode`:
+K8s 的 dev 档也写 `Mode: dev`,能被配置打开的闸不算闸。
+
 实现:清单 `cpp/nodes/gate/gate_gm_client_messages.h`(用生成常量,不写字面量
 消息号)、策略 `gate_security.h` 的 `ClassifyGmClientMessage`、接线
 `handler/rpc/client_session_handler.cpp`、scene 侧
-`cpp/nodes/scene/handler/rpc/player/player_gm_guard.h`。
+`cpp/nodes/scene/handler/rpc/player/player_gm_guard.h`、match 侧
+`go/match/internal/logic/tournament_gm_logic.go`。
 
 ### 运维须知
 
-- **部署链从不注入这两个变量**(`tools/scripts/k8s_deploy.ps1`),所以线上恒为
+- **部署链从不注入这三个变量**(`tools/scripts/k8s_deploy.ps1`),所以线上恒为
   prod、恒关闭。要关掉它们不需要做任何事;**要打开才需要动手**,而线上没有任何
   正当理由打开 —— 线上改玩家数据走 `scene_admin` / `data_service` 那条带 HMAC
   签名与审计日志的运维面(见本文 §2 与 `go/data_service` 的 `x-admin-token`)。
-- 本机启动器(`tools/scripts/cpp_nodes.ps1`、`start_game.ps1`)在这两个变量**没设**
-  时兜底成 `dev`,不覆盖显式值 —— 所以做收口验收时
+- 本机启动器(`tools/scripts/cpp_nodes.ps1`、`start_game.ps1`)在这几个变量**没设**
+  时兜底成 `dev`(`MATCH_RUN_MODE` 只由 `start_game.ps1` 兜底;本机调试 compose
+  `deploy/debug/compose.game.yml` 给 gate / scene / match 写死 `dev`),不覆盖显式值 —— 所以做收口验收时
   `$env:GATE_RUN_MODE='prod'` 再拉一次即可复现"被拒"。
 - ⚠️ 顺带影响:`GATE_RUN_MODE=dev` 同时打开 §1 的"空 `GateTokenSecret` 放行"降级
   路径。本机 `bin/etc/base_deploy_config.yaml` 的 `GateTokenSecret` 是非空占位串,

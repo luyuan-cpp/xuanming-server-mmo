@@ -10,14 +10,13 @@
 #include <vector>
 #include <google/protobuf/message.h>
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 #include "core/security/service_call_auth.h"
 #include "core/type_define/player_guid_comp.h"
 #include "grpc_client/data_service/data_service_grpc_client.h"
 #include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
+#include "network/node_utils.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "player/system/afk_pass.h"
@@ -64,15 +63,12 @@ uint64_t QuotaRetryDelayMs(uint32_t attempts) {
     return std::min<uint64_t>(30000ULL, 2000ULL << shift);
 }
 
-entt::entity PickReadyDataServiceNode() {
-    auto& registry = tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService);
-    for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>()) {
-        const auto& channel = registry.get<MuduoGrpcChannelPtr>(entity);
-        if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady) {
-            return entity;
-        }
-    }
-    return entt::null;
+// 能发的 data_service 节点里取第一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+// 不只认 READY:data_service 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的同步白白没发、
+// 多等一轮退避;IDLE / CONNECTING 上的调用排在通道上连上即发。
+entt::entity PickDataServiceNode() {
+    const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService));
+    return sendable.empty() ? entt::null : sendable.front();
 }
 
 bool SendSyncAccountStage1TradableRpc(data_service::SyncAccountStage1TradableRequest& request, uint64_t nowMs,
@@ -88,9 +84,9 @@ bool SendSyncAccountStage1TradableRpc(data_service::SyncAccountStage1TradableReq
                   << kDirectorySecretEnv;
         return false;
     }
-    const entt::entity node = PickReadyDataServiceNode();
+    const entt::entity node = PickDataServiceNode();
     if (node == entt::null) {
-        LOG_WARN << "[EquipmentMaterialReward] no ready data_service node for SyncAccountStage1Tradable: player_id="
+        LOG_WARN << "[EquipmentMaterialReward] no sendable data_service node for SyncAccountStage1Tradable: player_id="
                  << request.player_id();
         return false;
     }
@@ -367,7 +363,7 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, EquipmentMaterialRewa
 
     const auto& inventory = tlsEcs.actorRegistry.get<PlayerBagsComp>(player).bags[kInventory];
     const auto display = [&](const ItemTable& row, EquipmentCraftMaterial& value) {
-        value.set_config_id(row.id()); value.set_name(row.name()); value.set_icon_key(row.icon_key());
+        value.set_config_id(row.id()); value.set_icon_key(row.icon_key());
         value.set_owned(inventory.GetTotalItemCount(row.id()));
         value.set_available(BagService::RemovableCount(player, inventory, row.id()));
     };

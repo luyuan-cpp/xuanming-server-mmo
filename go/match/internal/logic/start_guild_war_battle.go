@@ -22,7 +22,8 @@ import (
 // StartGuildWarBattleLogic 帮会全天帮战 V2 无匹配池直打入口（MatchInternal.StartGuildWarBattle）。
 // 支持两类模式：
 //   - MATCH_MODE_GUILD_WAR_PVP (9)：真人双方 1..5v1..5 直打（界面活人、野外路战、灵脉攻防、追杀结单）；
-//   - MATCH_MODE_GUILD_WAR_SIEGE (10)：进攻方 1..5 人攻打 AI 托管守旗阵快照（ai_defender_snapshots）。
+//   - MATCH_MODE_GUILD_WAR_SIEGE (10)：进攻方 1..5 人攻打 AI 托管守旗阵快照（ai_defender_snapshots，0..5 个）；
+//     为 0 时守方由 battle_config_id 指向的灵脉守卫副本模板出怪（灵脉镇守使，Dungeon 表配怪物组）。
 //
 // 当任一真人目标已在战斗中时返回 ACTIVITY_BATTLE_REJECT_MEMBER_IN_BATTLE 与 offender_battle_id，
 // 便于客户端直接切换一键实时观战。
@@ -103,9 +104,10 @@ func validateStartGuildWarBattle(in *matchpb.StartGuildWarBattleRequest) string 
 		if len(in.GetDefenderPlayerIds()) != 0 {
 			return "siege mode must not carry human defender_player_ids"
 		}
+		// 没有守旗快照(无主灵脉、敌帮没登记守旗阵)时守方由副本模板出镇守使怪物;模板没配怪物时 battle 开局两侧校验会拒。
 		aiDefenders := in.GetAiDefenderSnapshots()
-		if len(aiDefenders) == 0 || len(aiDefenders) > kMaxBattleTeamSize {
-			return "siege mode requires 1..5 ai_defender_snapshots"
+		if len(aiDefenders) > kMaxBattleTeamSize {
+			return "siege mode allows at most 5 ai_defender_snapshots"
 		}
 		for _, snap := range aiDefenders {
 			if snap == nil || snap.GetPlayerId() == 0 {

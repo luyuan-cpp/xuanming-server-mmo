@@ -131,7 +131,7 @@ message BattlePetSnapshot {
   // kPetActorIdBase 段的局内号,真实 pet_id 存进 BattleActorState.pet_id,结算回写只认它。
   uint64 pet_id = 1;
   uint64 owner_player_id = 2;     // 主人;决定队伍与结算归属
-  string pet_name = 3;
+  string pet_name = 3;     // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌;战斗端据此给灵宠 actor 起名,空则发 Pet 表令牌
   uint32 pet_table_id = 4;
   uint32 level = 5;
   BaseAttributesComp base_attributes = 6;
@@ -361,16 +361,18 @@ message BattleSurrenderVoteState {
 
 // 论剑 V3 战前 15 秒明牌变阵可选赛季印摘要（仅向收信本人下发）。
 message BattlePrepSealOption {
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 3;
+  reserved "name";
   uint32 seal_id = 1;
   uint32 effect_id = 2;
-  string name = 3;
 }
 
 // 论剑 V3 战前 15 秒明牌变阵可选首发灵宠摘要（仅向收信本人下发）。
 message BattlePrepPetOption {
   uint64 pet_id = 1;
   uint32 pet_table_id = 2;
-  string pet_name = 3;
+  string pet_name = 3;     // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
   uint32 level = 4;
   uint64 max_health = 5;
   uint64 speed = 6;
@@ -645,7 +647,7 @@ message FestivalBeastBattleContext {
   uint32 first_heavy_round = 12;     // 首次重击回合（默认 3）
   uint32 telegraph_lead_rounds = 13; // 预告提前回合数（默认 1，即 R2/5/8/11）
   uint32 heavy_damage_percent = 14;  // 重击倍率百分比（默认 180）
-  string boss_name = 15;             // 冻结首领展示名
+  string boss_name = 15;             // 冻结首领展示名：配置表令牌 @@i18n:tbl:FestivalBeastActivity:<id>:boss_name，战斗端原样转进 BattleActorState.name
   uint64 boss_health = 16;           // 冻结档位首领气血上限
   uint64 boss_physical_attack = 17;  // 冻结档位首领物理攻击
   uint64 boss_defense = 18;          // 冻结档位首领防御

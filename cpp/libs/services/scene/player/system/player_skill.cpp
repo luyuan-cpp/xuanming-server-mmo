@@ -962,11 +962,8 @@ void PlayerSkillSystem::FillCatalogEntry(const SkillTable& row, uint32_t rank, u
 	const bool isSeasonal = row.season_id() != 0;
 	const auto nextCost = (!isSeasonal && rank < row.max_rank()) ? classskill::UpgradeCost(rank + 1, row.unlock_level()) : 0;
 	view.set_skill_table_id(row.id());
-	view.set_name(row.name());
-	view.set_description(row.description());
 	view.set_icon_key(row.icon_key());
 	view.set_class_id(row.class_id());
-	view.set_category(row.category());
 	view.set_passive(IsPassiveSkill(row));
 	view.set_target_team(row.target_team());
 	view.set_max_targets(pet && row.battle_model() == 1 ? row.pet_max_targets() : row.max_targets());

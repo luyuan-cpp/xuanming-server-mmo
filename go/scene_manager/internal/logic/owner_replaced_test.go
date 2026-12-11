@@ -77,6 +77,27 @@ func setKnownRegistrationSinceForTest(t *testing.T, key string, since time.Time)
 	knownNodes[key] = entry
 }
 
+// setKnownCreateRevisionForTest 给镜像里一条注册补上 etcd 修订号(夹具登记的条目没有)。凭证据 b 放行之前要拿它向 etcd 核对
+// 这条注册没换过;单测里 etcd 的本 zone 注册表默认就是镜像本身(installTestZoneFakes),补上修订号就等于「etcd 证实」。
+func setKnownCreateRevisionForTest(t *testing.T, key string, createRevision int64) {
+	t.Helper()
+	knownNodesMu.Lock()
+	defer knownNodesMu.Unlock()
+	entry, ok := knownNodes[key]
+	require.True(t, ok, "镜像里没有 %s", key)
+	entry.createRevision = createRevision
+	knownNodes[key] = entry
+}
+
+// resetReplacedLogLimiterForTest 清空 [OwnerReplaced] 日志的限频表(包级全局,30 秒一条):重同步请求跟着日志一起限频,
+// 要断言它发没发,得先让这一条日志放得出去。
+func resetReplacedLogLimiterForTest() {
+	replacedLogLimiter.mu.Lock()
+	defer replacedLogLimiter.mu.Unlock()
+	replacedLogLimiter.last = make(map[string]time.Time)
+	replacedLogLimiter.held = make(map[string]int)
+}
+
 // stubFreshRegistryForTest 替换 etcd 复核:holderPresent 为真时在册集合里有旧实例,否则只有新实例。返回调用计数。
 func stubFreshRegistryForTest(t *testing.T, holderPresent bool, err error) *atomic.Int32 {
 	t.Helper()
@@ -203,7 +224,8 @@ func TestEnterScene_ReplacedOwnerUnverifiedRejectsRetryably(t *testing.T) {
 }
 
 // 2026-12-09 本地日志的形态(§13.11):scene_manager 与 scene 一起重启,本副本从没见过旧实例在册,没有它的消失记录;
-// 但 node 10 的现任实例在本副本镜像里已连续在册满一个屏障 —— 旧实例的占位键在那之前就没了。第一次进场景就接管。
+// 但 node 10 的现任实例在本副本镜像里已连续在册满一个屏障 —— 旧实例的占位键在那之前就没了。etcd 证实镜像里这条注册
+// 没换过,第一次进场景就接管。
 func TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
 	captured := capturingKafkaWriter(sc)
@@ -214,6 +236,7 @@ func TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration(t *testi
 	)
 	seedReplacedHolder(t, sc, mr, playerID, oldScene, targetID)
 	setKnownRegistrationSinceForTest(t, replacedNodeKey, time.Now().Add(-2*sceneReentryBarrier(sc)))
+	setKnownCreateRevisionForTest(t, replacedNodeKey, 7)
 	calls := stubFreshRegistryForTest(t, false, nil)
 
 	resp := enterReplacedForTest(t, sc, playerID, targetID)
@@ -393,6 +416,7 @@ func TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence(t *testing
 			barrier := sceneReentryBarrier(sc)
 			observeInstanceGoneAtForTest(replacedOldInstance, tc.goneBarriersAgo*barrier)
 			setKnownRegistrationSinceForTest(t, replacedNodeKey, time.Now().Add(-tc.sinceBarriersAgo*barrier))
+			setKnownCreateRevisionForTest(t, replacedNodeKey, 7)
 			calls := stubFreshRegistryForTest(t, false, nil)
 			seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceHeld))
 
@@ -400,6 +424,85 @@ func TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence(t *testing
 				barrierSiteReplacedOwnerTakeover)
 			assert.Equal(t, tc.want, verdict)
 			assert.Equal(t, tc.wantRechecks, calls.Load())
+		})
+	}
+}
+
+// 证据 b 出自镜像,而镜像会停住:停住期间这个号可以已经换过一轮,镜像里的「现任」其实是持有实例的前任。凭 b 放行之前
+// 必须由 etcd 证实镜像里那一条注册仍在册、还是同一次存在;证实不了(对不上、读不到)就当没有 b,只按证据 a 判。
+// 每个子用例的镜像都说「node 10 的现任实例已连续在册三个屏障」,只变 etcd 给出的注册表与证据 a。
+func TestPlayerLocationOwnerReplacedRegistrationEvidenceNeedsEtcdConfirmation(t *testing.T) {
+	const (
+		playerID       = uint64(6361)
+		createRevision = int64(7)
+		thirdInstance  = "33333333-3333-4333-8333-333333333333"
+	)
+	loc := &scene_manager.PlayerLocation{SceneId: 7361, NodeId: "10", ZoneId: testZoneId, OwnerEpoch: 1}
+	registration := func(nodeID, instance string, createRevision int64) nodeEntry {
+		entry := nodeEntry{nodeID: nodeID, createRevision: createRevision}
+		entry.reg.ZoneId = testZoneId
+		entry.reg.NodeUuid = instance
+		return entry
+	}
+	same := registration("10", replacedNewInstance, createRevision)
+	cases := []struct {
+		name            string
+		etcd            []nodeEntry   // etcd 此刻给出的本 zone 注册表
+		etcdErr         error         // 读不到
+		goneBarriersAgo time.Duration // 证据 a 距今几个屏障;负数 = 没有消失记录
+		want            ownerReplacedVerdict
+		wantResync      bool // 读到了、对不上 = 镜像滞后,请 load reporter 重同步
+	}{
+		{name: "etcd 里还是同一条", etcd: []nodeEntry{same}, goneBarriersAgo: -1, want: ownerReplacedTakeover},
+		{name: "键删了又建", etcd: []nodeEntry{registration("10", replacedNewInstance, createRevision+1)}, goneBarriersAgo: -1,
+			want: ownerReplacedBarrierPending, wantResync: true},
+		{name: "这个号换了实例", etcd: []nodeEntry{registration("10", thirdInstance, createRevision)}, goneBarriersAgo: -1,
+			want: ownerReplacedBarrierPending, wantResync: true},
+		{name: "这个号已不在册", etcd: []nodeEntry{registration("11", replacedNewInstance, createRevision)}, goneBarriersAgo: -1,
+			want: ownerReplacedBarrierPending, wantResync: true},
+		{name: "这个号有两条注册", etcd: []nodeEntry{same, same}, goneBarriersAgo: -1,
+			want: ownerReplacedBarrierPending, wantResync: true},
+		{name: "读不到 etcd", etcdErr: errors.New("etcd unavailable"), goneBarriersAgo: -1, want: ownerReplacedBarrierPending},
+		{name: "对不上、消失记录还在屏障内", goneBarriersAgo: 0, want: ownerReplacedBarrierPending, wantResync: true},
+		{name: "对不上、消失记录已满一个屏障", goneBarriersAgo: 2, want: ownerReplacedTakeover, wantResync: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			sc, mr := newTestSvcCtxWithWorldScenes(t)
+			clearKnownNodesForTest()
+			t.Cleanup(clearKnownNodesForTest)
+			markKnownNodesSyncedForTest(t)
+			forgetInstanceGoneObservationForTest(t, replacedOldInstance)
+			barrier := sceneReentryBarrier(sc)
+			mirror := same
+			mirror.registeredSince = time.Now().Add(-3 * barrier)
+			knownNodesMu.Lock()
+			knownNodes[replacedNodeKey] = mirror
+			knownNodesMu.Unlock()
+			if tc.goneBarriersAgo >= 0 {
+				observeInstanceGoneAtForTest(replacedOldInstance, tc.goneBarriersAgo*barrier)
+			}
+			stubFreshRegistryForTest(t, false, nil)
+			confirms := &atomic.Int32{}
+			overrideZoneRegistryForTest(t, func(context.Context, uint32) ([]nodeEntry, error) {
+				confirms.Add(1)
+				return tc.etcd, tc.etcdErr
+			})
+			seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceHeld))
+			resetReplacedLogLimiterForTest()
+			takeLoadReporterResyncForTest()
+			t.Cleanup(func() { takeLoadReporterResyncForTest() })
+
+			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+				barrierSiteReplacedOwnerTakeover)
+			assert.Equal(t, tc.want, verdict)
+			assert.Equal(t, int32(1), confirms.Load(), "凭证据 b 放行之前向 etcd 证实一次")
+			assert.Equal(t, tc.wantResync, takeLoadReporterResyncForTest())
+			if tc.goneBarriersAgo < 0 && tc.want == ownerReplacedBarrierPending {
+				at, observed := instanceGoneObservedSince(replacedOldInstance)
+				require.True(t, observed, "没有证据 a 又证实不了 b:以这次复核为首次观察")
+				assert.Less(t, time.Since(at), time.Minute, "屏障从此刻起算,不从镜像里的在册起点算")
+			}
 		})
 	}
 }

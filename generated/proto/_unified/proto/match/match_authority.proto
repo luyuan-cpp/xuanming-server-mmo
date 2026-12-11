@@ -361,7 +361,8 @@ message MatchBattleCompletionRecord {
   uint64 next_retry_ms = 15;
 }
 
-// 与整局原件同一事务登记；稳定身份为battle_id+player_id，保留到显式迁移/恢复流程接管。
+// 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
+// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 message MatchBattleSettlementSourceRecord {
   option (OptionTableName) = "match_battle_settlement_source";
@@ -494,7 +495,8 @@ message MatchRankedSeasonRecord {
   option (OptionIndex) = "state,season_id";
   uint32 season_id = 1;
   string season_key = 2;            // 如 "s1"
-  string season_name = 3;
+  reserved 3;                       // 原 season_name(服务端拼的中文赛季名,2026-12-09 删);客户端按 season_id 本地化渲染,旧库的列只剩迁移器的多余列告警
+  reserved "season_name";
   uint64 rank_generation = 4;       // 排行榜 generation(=season_id)
   uint64 source_epoch = 5;          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
   uint32 rule_version = 6;
@@ -621,7 +623,8 @@ message MatchTournamentSeasonRecord {
   option (OptionIndex) = "stage,season_id";
   uint32 season_id = 1;
   string season_key = 2;
-  string season_name = 3;
+  reserved 3;                       // 原 season_name(服务端拼的中文赛季名,2026-12-09 删);客户端按 season_id 本地化渲染,旧库的列只剩迁移器的多余列告警
+  reserved "season_name";
   uint32 rule_version = 4;
   uint32 stage = 5; // TournamentStage: 1 REGISTRATION / 2 QUALIFIER / 3 KNOCKOUT / 4 SETTLED
   uint64 registration_start_ms = 6;

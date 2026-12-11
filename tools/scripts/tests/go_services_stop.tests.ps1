@@ -37,8 +37,16 @@ $Services = @()
 $ForceStop = $false
 $StopTimeoutSeconds = 0
 
+# 身份核对的真实实现另有专门用例,先留一份再换成桩。
+$realTrackedInstanceIdentity = ${function:Test-TrackedInstanceIdentity}
+
 # ── 桩 ────────────────────────────────────────────────────────────────
 # $script:Processes:PID → 'running' | 'exited';不在表里 = 查不到。
+# $script:ReusedPids:活着、但已不是本实例的 PID(重启后被别的程序重用)。
+function Test-TrackedInstanceIdentity {
+    param([string]$Name, [hashtable]$Info, [string]$InstanceKey, [hashtable]$Entry)
+    return -not ($script:ReusedPids -contains $Entry.Pid)
+}
 function Get-Process {
     [CmdletBinding()] param([int]$Id)
     if (-not $script:Processes.ContainsKey($Id)) { throw "进程桩: PID $Id 不存在" }
@@ -74,6 +82,7 @@ function Reset-TestState {
     $script:WaitTimeouts = @{}
     $script:SendFails = @()
     $script:NeverExits = @()
+    $script:ReusedPids = @()
     $script:Clock = @(0.0)
     $script:ClockIndex = 0
     if (Test-Path -LiteralPath $PidFile) { Remove-Item -LiteralPath $PidFile -Force }
@@ -245,6 +254,55 @@ try {
         Assert-Match $out '\[gone\]\s+chat \(PID 101 already exited\)' '已退出'
         Assert-Match $out '\[gone\]\s+trade \(PID 909 not found\)' '查不到'
         Assert-Equal 0 (Get-TrackedKeys).Count '两条记录都被移除'
+    }
+
+    Test-Case 'PID 被别的程序重用(重启之后):不投递 Ctrl+C、不强杀,输出 [gone],记录清掉;本实例照常停' {
+        Reset-TestState
+        $script:Processes[101] = 'running'
+        $script:Processes[102] = 'running'
+        $script:ReusedPids = @(102)
+        Set-TrackedInstances @{
+            chat  = @{ Pid = 101; Port = 50700; Service = 'chat' }
+            trade = @{ Pid = 102; Port = 50800; Service = 'trade' }
+        }
+        $out = Invoke-StopCaptured
+        Assert-Equal 'send:101,wait:101' ($script:Calls -join ',') '只碰还是本实例的 101'
+        Assert-Match $out '\[gone\]\s+trade \(PID 102 is not this instance any more' '说明没碰它的原因'
+        Assert-Equal 0 (Get-TrackedKeys).Count '两条记录都清掉'
+    }
+
+    Test-Case '身份核对:还是本实例(仓库内 exe、本实例配置)才认;号被别的程序重用、查不到、服务不在目录里都不认;进程查询失败就抛错' {
+        $GoRoot = 'C:\repo\go'
+        $GoBinDir = 'C:\repo\bin\go_services'
+        $DerivedEtcDir = 'C:\repo\run\etc\go_services'
+        $chatExe = Join-Path $GoBinDir 'chat.exe'
+        $chatConfig = Join-Path $GoRoot 'chat/etc/chat.yaml'
+        $script:CimProcesses = @{
+            101 = [pscustomobject]@{ ProcessId = 101; ExecutablePath = $chatExe; CommandLine = "`"$chatExe`" `"-f`" `"$chatConfig`"" }
+            102 = [pscustomobject]@{ ProcessId = 102; ExecutablePath = 'C:\Program Files\Editor\editor.exe'; CommandLine = 'editor.exe --restore' }
+        }
+        $script:CimFails = $false
+        function Get-CimInstance {
+            [CmdletBinding()] param([string]$ClassName, [string]$Filter)
+            if ($script:CimFails) { throw '进程查询失败桩' }
+            if ($Filter -match '^ProcessId = (\d+)$') { return $script:CimProcesses[[int]$Matches[1]] }
+            throw "未预期的进程查询: $Filter"
+        }
+        Assert-Equal $true (& $realTrackedInstanceIdentity -Name chat -Info $ServiceCatalogue.chat -InstanceKey chat -Entry @{ Pid = 101; ConfigPath = '' }) '本实例认'
+        Assert-Equal $false (& $realTrackedInstanceIdentity -Name chat -Info $ServiceCatalogue.chat -InstanceKey chat -Entry @{ Pid = 102; ConfigPath = '' }) '号被别的程序重用不认'
+        Assert-Equal $false (& $realTrackedInstanceIdentity -Name chat -Info $ServiceCatalogue.chat -InstanceKey chat -Entry @{ Pid = 103; ConfigPath = '' }) '查不到不认'
+        Assert-Equal $false (& $realTrackedInstanceIdentity -Name ghost -Info $null -InstanceKey ghost -Entry @{ Pid = 101; ConfigPath = '' }) '目录里没有的服务不认'
+        $script:CimFails = $true
+        $message = try { $null = & $realTrackedInstanceIdentity -Name chat -Info $ServiceCatalogue.chat -InstanceKey chat -Entry @{ Pid = 101; ConfigPath = '' }; '' } catch { $_.Exception.Message }
+        Assert-Match $message '进程查询失败桩' '查询失败不能当成「不是本实例」把记录丢掉'
+    }
+
+    Test-Case '契约:stop、status 认 PID 之前都经 Test-TrackedInstanceIdentity 核对身份' {
+        foreach ($functionName in @('Invoke-Stop', 'Invoke-Status')) {
+            $definition = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName }, $false)
+            $verified = @($definition.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Test-TrackedInstanceIdentity' }, $true))
+            Assert-True ($verified.Count -gt 0) "$functionName 没有核对身份:重启后 PID 可能已被别的程序重用"
+        }
     }
 
     Test-Case '-Services 只停指定服务,其余 PID 记录保留' {

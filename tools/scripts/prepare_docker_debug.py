@@ -188,6 +188,8 @@ def topic_script(base: dict, data: dict, db: dict) -> str:
         (f"chat-world-bcast_g{commands['CommandTopicGeneration']}", CHAT_WORLD_BROADCAST_PARTITIONS, 600000),
         (tx_topic, audit["TransactionLogPartitions"], audit["RetentionMs"]),
         (snapshot_topic, audit["SnapshotPartitions"], audit["RetentionMs"]),
+        # C++ 资产获取异常告警:broker 不自动建,与 deploy/docker-compose.yml 的 kafka-topic-init 同一契约(3 分区、7 天)。
+        ("anomaly_alert_topic", 3, 604800000),
     ]
     script = r"""#!/bin/sh
 set -eu

@@ -40,8 +40,6 @@
 #include "grpc_client/team/team_authority_grpc_client.h"
 #include "player/system/role_admission_system.h"
 #include "time/system/time.h"
-#include "muduo_grpc/channel.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
 #include "modules/scene/comp/scene_comp.h"
 #include "player/comp/player_frozen_comp.h"
 #include "player/comp/player_ownership_comp.h"
@@ -51,6 +49,7 @@
 #include "spatial/comp/scene_node_scene_comp.h" // AoiListComp:归队前判断队员与队长是否互相可见
 #include "spatial/system/movement.h"            // TeleportWithinScene:归队瞬移
 #include "table/code/world_table.h"             // 默认大世界主城配置号(与 Go scene_manager defaultWorldConfID 同源)
+#include "time/comp/timer_task_comp.h"           // MembershipRetryComp:组队读没读成时的退避重试
 
 #include "grpc_client/scene_manager/scene_manager_service_grpc_client.h"
 #include "proto/common/component/actor_comp.pb.h" // Transform:归队时读队长位置
@@ -116,19 +115,28 @@ namespace
 	// key 契约见 player_team.h 头注释;与 Go 侧 go/match/internal/team/keys.go 同一份口径。
 	constexpr std::string_view kTeamReadMethod = "/teampb.TeamAuthority/ReadMembership";
 	struct TeamSnapshotVersion { uint64_t epoch{0}, version{0}; bool isLeader{false}; };
+	// 能发的 team 节点(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)按 node_uuid 排序后按玩家取模。
+	// 不只认 READY:match 进程换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 时这一刻挑不到节点,这次组队读
+	// 白白失败一次;IDLE / CONNECTING 上的调用排在通道上连上即发。真挑不到(全部 TRANSIENT_FAILURE、没有节点)时
+	// RefreshMembership 按退避再读(MembershipRetryComp)。
 	entt::entity TeamAuthorityNode(uint64_t playerId)
 	{
 		auto& registry = tlsNodeContextManager.GetRegistry(common::base::TeamNodeService);
-		std::vector<entt::entity> ready;
-		for (const auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>()) {
-			const auto& channel = registry.get<MuduoGrpcChannelPtr>(entity);
-			if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady) ready.push_back(entity);
-		}
-		std::sort(ready.begin(), ready.end(), [&registry](auto left, auto right) {
+		auto sendable = SendableGrpcNodes(registry);
+		std::sort(sendable.begin(), sendable.end(), [&registry](auto left, auto right) {
 			return registry.get<NodeInfo>(left).node_uuid() < registry.get<NodeInfo>(right).node_uuid();
 		});
-		return ready.empty() ? entt::null : ready[playerId % ready.size()];
+		return sendable.empty() ? entt::null : sendable[playerId % sendable.size()];
 	}
+
+	// 组队读的发出序号,本线程单调递增(同 tlsEnterSceneCorrelationSeq 的用法)。一次读成功时,靠它判断这次读
+	// 是不是在某次失败之后才发出的(SettleMembershipRetry):只有更晚发出的读看到的权威才不会比失败那次该看到的旧。
+	thread_local uint64_t tlsMembershipReadSeq = 0;
+
+	// 组队读没读成时,第 n 次重试之前等 kMembershipRetryDelaySeconds[n] 秒。读是幂等的;短暂故障(换连接、match 滚动
+	// 重启、目录一时读不到)多半几秒内恢复。合计约 31 秒,用尽就放弃,等下一个触发(进场、组队事件、客户端声明跟随、托管心跳)。
+	constexpr double kMembershipRetryDelaySeconds[] = {1.0, 2.0, 4.0, 8.0, 16.0};
+
 	// player:{id}:location 的键名与解析是共享的:player_ownership::LocationRedisKey /
 	// player_ownership::ParsePlayerLocationElement(player_ownership_comp.h / player_lifecycle.h)。
 
@@ -530,6 +538,16 @@ void PlayerTeamSystem::FollowAfterLeaderSettled()
 	}
 }
 
+// 组队读的有界重试(docs/design/team-system.md §F.2 末「读没读成」)。读没读成只说明这一次没拿到权威,不说明成员关系没变;
+// 组队事件只发一次,不重试的话 TeamId 一直停在旧值,直到下一个触发。
+struct PlayerTeamSystem::MembershipRetryComp
+{
+	TimerTaskComp timer;
+	uint32_t retries{0};           // 已排过的重试次数
+	uint64_t lastFailedReadSeq{0}; // 没读成的读里最晚发出的那次;比它晚发出的读成了才算结清
+	FollowMode mode{FollowMode::kRefreshOnly}; // 重试用的 mode:排着期间又失败的,取更强的那一种
+};
+
 void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
 {
     if (!tlsEcs.actorRegistry.valid(player)) return;
@@ -537,8 +555,12 @@ void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
     const auto admission = RoleAdmissionSystem::ConfirmedIdentity(playerId);
     const char* secret = std::getenv("MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE");
     if (!admission || secret == nullptr) return;
+    const uint64_t readSeq = ++tlsMembershipReadSeq;
     const auto node = TeamAuthorityNode(playerId);
-    if (node == entt::null) return;
+    if (node == entt::null) {
+        ScheduleMembershipRetry(player, playerId, mode, readSeq, "no sendable team node");
+        return;
+    }
     teampb::ReadTeamMembershipRequest request;
     *request.mutable_admission() = *admission;
     if (!service_call_auth::Sign(kTeamReadMethod, request, *request.mutable_auth(), "scene", secret,
@@ -546,17 +568,27 @@ void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
     const auto digest = service_call_auth::Digest(request);
     auto& registry = tlsNodeContextManager.GetRegistry(common::base::TeamNodeService);
     teampb::SendTeamAuthorityReadMembership(registry, node, request,
-        [player, playerId, mode, original = *admission, digest](const GrpcCallOutcome& outcome,
-                                                              const teampb::ReadTeamMembershipResponse* reply) {
-            if (!outcome.ok() || reply == nullptr || !IsSamePlayer(player, playerId)) return;
+        [player, playerId, mode, readSeq, original = *admission, digest](const GrpcCallOutcome& outcome,
+                                                                       const teampb::ReadTeamMembershipResponse* reply) {
+            if (!IsSamePlayer(player, playerId)) return;
+            if (!outcome.ok() || reply == nullptr) {
+                ScheduleMembershipRetry(player, playerId, mode, readSeq,
+                    "ReadMembership failed: code=" + std::to_string(outcome.code) + " msg=" + outcome.message);
+                return;
+            }
             const auto current = RoleAdmissionSystem::ConfirmedIdentity(playerId);
             const char* responseSecret = std::getenv("MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE");
             if (!current || current->SerializeAsString() != original.SerializeAsString() || responseSecret == nullptr
                 || reply->request_digest() != digest
                 || !service_call_auth::Verify(std::string(kTeamReadMethod) + "/reply", *reply, reply->auth(),
                                               "team", responseSecret, TimeSystem::NowMillisecondsUTC())) return;
-            // 这一次没读成,队伍字段都是空的,不能当成没有队伍。和调用失败一样,这一轮不更新。
-            if (reply->retry()) return;
+            // 这一次没读成,队伍字段都是空的,不能当成没有队伍。和调用失败一样,这一轮不更新,按退避再读。
+            if (reply->retry()) {
+                ScheduleMembershipRetry(player, playerId, mode, readSeq, "team authority could not read the membership");
+                return;
+            }
+            // 读成了(下面应用与否都算):比它早发出的读失败时排下的重试到此作废。
+            SettleMembershipRetry(player, readSeq);
             const auto* applied = tlsEcs.actorRegistry.try_get<TeamSnapshotVersion>(player);
             if (applied != nullptr && (reply->membership_epoch() < applied->epoch
                 || (reply->membership_epoch() == applied->epoch && reply->version() < applied->version))) return;
@@ -604,6 +636,64 @@ void PlayerTeamSystem::RefreshMembership(entt::entity player, FollowMode mode)
             }
         });
 }
+void PlayerTeamSystem::ScheduleMembershipRetry(entt::entity player, uint64_t playerId, FollowMode mode, uint64_t readSeq,
+											   const std::string& reason)
+{
+	if (!IsSamePlayer(player, playerId))
+	{
+		return;
+	}
+	auto& registry = tlsEcs.actorRegistry;
+	auto& retry = registry.get_or_emplace<MembershipRetryComp>(player);
+	retry.lastFailedReadSeq = std::max(retry.lastFailedReadSeq, readSeq);
+	retry.mode = std::max(retry.mode, mode);
+	if (retry.timer.IsActive())
+	{
+		return; // 已排着一次:到点按更强的 mode 读,读到的是那时的权威
+	}
+	if (retry.retries >= std::size(kMembershipRetryDelaySeconds))
+	{
+		LOG_WARN << "[PlayerTeam] team membership read still not completed after " << retry.retries << " retries ("
+				 << reason << "); giving up until the next refresh trigger, player_id=" << playerId;
+		registry.remove<MembershipRetryComp>(player);
+		return;
+	}
+	const double delaySeconds = kMembershipRetryDelaySeconds[retry.retries];
+	++retry.retries;
+	LOG_INFO << "[PlayerTeam] team membership read not completed (" << reason << "); retry " << retry.retries << "/"
+			 << std::size(kMembershipRetryDelaySeconds) << " in " << delaySeconds << "s, player_id=" << playerId;
+	// 按值捕获实体句柄与玩家号(AGENTS §11.7);到点先核对仍是同一名玩家、重试仍在排(期间可能已被结清)。
+	retry.timer.RunAfter(delaySeconds, [player, playerId] {
+		if (!IsSamePlayer(player, playerId))
+		{
+			return;
+		}
+		const auto* pending = tlsEcs.actorRegistry.try_get<MembershipRetryComp>(player);
+		if (pending == nullptr)
+		{
+			return;
+		}
+		RefreshMembership(player, pending->mode);
+	});
+}
+
+void PlayerTeamSystem::SettleMembershipRetry(entt::entity player, uint64_t readSeq)
+{
+	auto& registry = tlsEcs.actorRegistry;
+	const auto* retry = registry.try_get<MembershipRetryComp>(player);
+	if (retry == nullptr || readSeq <= retry->lastFailedReadSeq)
+	{
+		return; // 没有在排,或这次读比最晚那次失败发得还早:它看到的权威可能更旧,重试照排
+	}
+	registry.remove<MembershipRetryComp>(player);
+}
+
+uint32_t PlayerTeamSystem::MembershipRetriesForTest(entt::entity player)
+{
+	const auto* retry = tlsEcs.actorRegistry.try_get<MembershipRetryComp>(player);
+	return retry != nullptr ? retry->retries : 0;
+}
+
 void PlayerTeamSystem::ApplyMembership(entt::entity player, uint64_t teamId, uint64_t epoch)
 {
 	const auto* current = tlsEcs.actorRegistry.try_get<TeamId>(player);

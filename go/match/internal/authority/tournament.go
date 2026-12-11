@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	tournamentSeasonCols     = "season_id,season_key,season_name,rule_version,stage,registration_start_ms,qualifier_start_ms,knockout_start_ms,settle_start_ms,end_ms,battle_team_size,roster_max_size,knockout_team_count,champion_squad_id,champion_squad_name,champion_member_summary,settled_ms,updated_ms,champion_members_blob,champion_emblem_id,third_place_squad_id,third_place_squad_name,third_place_emblem_id,final_mvp_player_id,final_mvp_player_name,final_mvp_score,champion_honor_bits"
+	tournamentSeasonCols     = "season_id,season_key,rule_version,stage,registration_start_ms,qualifier_start_ms,knockout_start_ms,settle_start_ms,end_ms,battle_team_size,roster_max_size,knockout_team_count,champion_squad_id,champion_squad_name,champion_member_summary,settled_ms,updated_ms,champion_members_blob,champion_emblem_id,third_place_squad_id,third_place_squad_name,third_place_emblem_id,final_mvp_player_id,final_mvp_player_name,final_mvp_score,champion_honor_bits"
 	tournamentSquadCols      = "squad_id,season_id,name,name_norm,captain_player_id,state,member_count,qualifier_points,qualifier_played,qualifier_wins,qualifier_losses,qualifier_draws,seed_rank,final_rank,cheer_count,registered_ms,updated_ms,emblem_id,honor_bits"
 	tournamentMemberCols     = "season_id,player_id,squad_id,role,starter_slot,player_name,zone_id,joined_ms,class_id,gender,appearance_id"
 	tournamentInviteCols     = "squad_id,invitee_player_id,season_id,inviter_player_id,state,created_ms,expires_ms"
@@ -100,7 +100,7 @@ func scanTournamentSeason(row scanner) (*pb.MatchTournamentSeasonRecord, error) 
 	var champEmblem, thirdID, thirdEmblem, finalMvpID, finalMvpScore, champHonorBits sql.NullInt64
 	var thirdName, finalMvpName sql.NullString
 	err := row.Scan(
-		&r.SeasonId, &r.SeasonKey, &r.SeasonName, &r.RuleVersion, &r.Stage,
+		&r.SeasonId, &r.SeasonKey, &r.RuleVersion, &r.Stage,
 		&r.RegistrationStartMs, &r.QualifierStartMs, &r.KnockoutStartMs, &r.SettleStartMs, &r.EndMs,
 		&r.BattleTeamSize, &r.RosterMaxSize, &r.KnockoutTeamCount,
 		&r.ChampionSquadId, &r.ChampionSquadName, &r.ChampionMemberSummary, &r.SettledMs, &r.UpdatedMs,
@@ -267,10 +267,6 @@ func scanTournamentReward(row scanner) (*pb.MatchTournamentRewardRecord, error) 
 	return r, err
 }
 
-func tournamentSeasonName(id uint32) string {
-	return fmt.Sprintf("第%d赛季·群仙问道赛", id)
-}
-
 func buildNewTournamentSeason(seasonID uint32, startMs uint64, cat *tournament.Catalog) *pb.MatchTournamentSeasonRecord {
 	rule := cat.Rule()
 	qStart := startMs + uint64(rule.GetRegistrationDays())*millisPerDay
@@ -280,7 +276,6 @@ func buildNewTournamentSeason(seasonID uint32, startMs uint64, cat *tournament.C
 	return &pb.MatchTournamentSeasonRecord{
 		SeasonId:            seasonID,
 		SeasonKey:           fmt.Sprintf("ts%d", seasonID),
-		SeasonName:          tournamentSeasonName(seasonID),
 		RuleVersion:         rule.GetRuleVersion(),
 		Stage:               uint32(pb.TournamentStage_TOURNAMENT_STAGE_REGISTRATION),
 		RegistrationStartMs: startMs,
@@ -304,8 +299,8 @@ func (s *Store) ensureTournamentSeasonTx(ctx context.Context, tx *sql.Tx, stamp 
 	}
 	s1 := buildNewTournamentSeason(1, stamp, s.TournamentCatalog())
 	_, err = tx.ExecContext(ctx,
-		"INSERT INTO match_tournament_season("+tournamentSeasonCols+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-		s1.SeasonId, s1.SeasonKey, s1.SeasonName, s1.RuleVersion, s1.Stage,
+		"INSERT INTO match_tournament_season("+tournamentSeasonCols+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+		s1.SeasonId, s1.SeasonKey, s1.RuleVersion, s1.Stage,
 		s1.RegistrationStartMs, s1.QualifierStartMs, s1.KnockoutStartMs, s1.SettleStartMs, s1.EndMs,
 		s1.BattleTeamSize, s1.RosterMaxSize, s1.KnockoutTeamCount,
 		s1.ChampionSquadId, s1.ChampionSquadName, s1.ChampionMemberSummary, s1.SettledMs, s1.UpdatedMs,
@@ -359,7 +354,6 @@ func (s *Store) toTournamentSeasonView(r *pb.MatchTournamentSeasonRecord, regist
 	return &pb.TournamentSeasonView{
 		SeasonId:                r.SeasonId,
 		SeasonKey:               r.SeasonKey,
-		SeasonName:              r.SeasonName,
 		RuleVersion:             r.RuleVersion,
 		Stage:                   pb.TournamentStage(r.Stage),
 		Enabled:                 rule.GetEnabled(),
@@ -1345,6 +1339,50 @@ func (s *Store) LoadTournamentOverview(ctx context.Context, playerID uint64, inc
 	return resp, nil
 }
 
+// tournamentStandingsBand 积分榜分段:0 已定冠亚军 → 1 仍在淘汰赛对阵树里(已排种子、未定名次)→ 2 其余已定名次 → 3 没有名次。
+// 对阵树里还在打的队名次只会比已出局的好,所以排在已定名次的队前面;唯一例外是决赛先于季军战打完,
+// 这时还在打的只剩季军战双方,排在冠亚军之后。海选期人人都在第 3 段,即按海选积分序。
+// 这样进了对阵树的队总在榜首连成一片,客户端把晋级线画在最后一支之后(2026-12-11 前已出局的队排在还在打的队前面)。
+func tournamentStandingsBand(sq *pb.MatchTournamentSquadRecord) int {
+	switch {
+	case sq.FinalRank == 1 || sq.FinalRank == 2:
+		return 0
+	case sq.FinalRank == 0 && sq.SeedRank > 0 && sq.State == uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED):
+		return 1
+	case sq.FinalRank > 0:
+		return 2
+	default:
+		return 3
+	}
+}
+
+// tournamentStandingsLess 积分榜确定性排序:先分段,段内按名次或种子,最后按海选积分序兜底。
+func tournamentStandingsLess(a, b *pb.MatchTournamentSquadRecord) bool {
+	bandA, bandB := tournamentStandingsBand(a), tournamentStandingsBand(b)
+	if bandA != bandB {
+		return bandA < bandB
+	}
+	if bandA == 1 && a.SeedRank != b.SeedRank {
+		return a.SeedRank < b.SeedRank
+	}
+	if a.FinalRank != b.FinalRank {
+		return a.FinalRank < b.FinalRank
+	}
+	if a.QualifierPoints != b.QualifierPoints {
+		return a.QualifierPoints > b.QualifierPoints
+	}
+	if a.QualifierWins != b.QualifierWins {
+		return a.QualifierWins > b.QualifierWins
+	}
+	if a.QualifierDraws != b.QualifierDraws {
+		return a.QualifierDraws > b.QualifierDraws
+	}
+	if a.RegisteredMs != b.RegisteredMs {
+		return a.RegisteredMs < b.RegisteredMs
+	}
+	return a.SquadId < b.SquadId
+}
+
 // ListTournamentStandings 分页返回指定赛季的全服战队积分榜与淘汰赛对阵树。
 func (s *Store) ListTournamentStandings(ctx context.Context, seasonID uint32, playerID uint64, page, pageSize uint32) (*pb.ListTournamentStandingsResponse, error) {
 	if page == 0 {
@@ -1394,34 +1432,7 @@ func (s *Store) ListTournamentStandings(ctx context.Context, seasonID uint32, pl
 	}
 	rows.Close()
 
-	sort.Slice(all, func(i, j int) bool {
-		a, b := all[i], all[j]
-		// 已定最终名次按 final_rank 升序排前;其余按确定性海选积分序排。
-		if a.FinalRank > 0 || b.FinalRank > 0 {
-			if a.FinalRank == 0 {
-				return false
-			}
-			if b.FinalRank == 0 {
-				return true
-			}
-			if a.FinalRank != b.FinalRank {
-				return a.FinalRank < b.FinalRank
-			}
-		}
-		if a.QualifierPoints != b.QualifierPoints {
-			return a.QualifierPoints > b.QualifierPoints
-		}
-		if a.QualifierWins != b.QualifierWins {
-			return a.QualifierWins > b.QualifierWins
-		}
-		if a.QualifierDraws != b.QualifierDraws {
-			return a.QualifierDraws > b.QualifierDraws
-		}
-		if a.RegisteredMs != b.RegisteredMs {
-			return a.RegisteredMs < b.RegisteredMs
-		}
-		return a.SquadId < b.SquadId
-	})
+	sort.Slice(all, func(i, j int) bool { return tournamentStandingsLess(all[i], all[j]) })
 
 	start := int((page - 1) * pageSize)
 	end := start + int(pageSize)
@@ -2455,21 +2466,32 @@ func (s *Store) transitionToKnockout(ctx context.Context, seasonID uint32, stamp
 		}
 		rows.Close()
 
-		entries := make([]tournament.StandingEntry, len(squads))
+		// 只有海选打满参与保底场次的达标队排种子、进对阵树(策划 V1 2.2 第 3 点按「海选有效战队数 M」定规模)。
+		// 没打满的队出局且不定名次:否则一场不打也能靠对手缺席判负拿名次奖(project-vision 红线 2「零操作收益倒挂正常游玩」)。
+		rule := s.TournamentCatalog().Rule()
+		minPlayed := rule.GetParticipationMinMatches()
+		if _, err = tx.ExecContext(ctx, "UPDATE match_tournament_squad SET state=?,seed_rank=0,final_rank=0,updated_ms=? WHERE season_id=? AND state=? AND qualifier_played<?",
+			uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_ELIMINATED), stamp, seasonID,
+			uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED), minPlayed); err != nil {
+			return err
+		}
+		entries := make([]tournament.StandingEntry, 0, len(squads))
 		byID := make(map[uint64]*pb.MatchTournamentSquadRecord, len(squads))
-		for i, sq := range squads {
-			entries[i] = tournament.StandingEntry{
+		for _, sq := range squads {
+			if sq.QualifierPlayed < minPlayed {
+				continue
+			}
+			entries = append(entries, tournament.StandingEntry{
 				SquadID:         sq.SquadId,
 				QualifierPoints: sq.QualifierPoints,
 				QualifierWins:   sq.QualifierWins,
 				QualifierDraws:  sq.QualifierDraws,
 				RegisteredMs:    sq.RegisteredMs,
-			}
+			})
 			byID[sq.SquadId] = sq
 		}
 		tournament.SortStandings(entries)
 
-		rule := s.TournamentCatalog().Rule()
 		bracketSize := tournament.KnockoutBracketSize(len(entries), rule.GetKnockoutMaxTeams())
 		// 写入海选种子排名;未入围淘汰赛者定档 final_rank 并标记 ELIMINATED。
 		for idx, ent := range entries {
@@ -2478,9 +2500,9 @@ func (s *Store) transitionToKnockout(ctx context.Context, seasonID uint32, stamp
 			sq.SeedRank = seed
 			if bracketSize == 0 || int(seed) > bracketSize {
 				sq.State = uint32(pb.TournamentSquadState_TOURNAMENT_SQUAD_STATE_ELIMINATED)
-				sq.FinalRank = seed
+				sq.FinalRank = tournament.FinalRankWithoutKnockout(bracketSize, int(seed))
 				if _, err = tx.ExecContext(ctx, "UPDATE match_tournament_squad SET seed_rank=?,final_rank=?,state=?,updated_ms=? WHERE squad_id=?",
-					seed, seed, sq.State, stamp, sq.SquadId); err != nil {
+					seed, sq.FinalRank, sq.State, stamp, sq.SquadId); err != nil {
 					return err
 				}
 			} else {
@@ -2492,7 +2514,7 @@ func (s *Store) transitionToKnockout(ctx context.Context, seasonID uint32, stamp
 		}
 
 		if bracketSize == 0 {
-			// 冷启动不足 2 支队:直接进 KNOCKOUT 且 knockout_team_count=0,随后自动转 SETTLED 发保底奖不流产。
+			// 达标队不足 2 支:直接进 KNOCKOUT 且 knockout_team_count=0,随后自动转 SETTLED 发保底奖不流产。
 			if _, err = tx.ExecContext(ctx, "UPDATE match_tournament_season SET stage=?,knockout_team_count=0,updated_ms=? WHERE season_id=?",
 				uint32(pb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT), stamp, seasonID); err != nil {
 				return err
@@ -2664,7 +2686,18 @@ func (s *Store) resolveOverdueKnockoutMatches(ctx context.Context, seasonID uint
 			overdue = append(overdue, m)
 		}
 		rows.Close()
-		for _, m := range overdue {
+		for _, listed := range overdue {
+			// 按本事务里的最新行裁决,不按上面那次查询的快照:同一批里排在前面的对局刚把胜者(半决赛还有败者)
+			// 填进后面轮次的槽位,快照里那还是空槽。停服跨过几轮截止、或 GM 把时钟一次拨到结算时刻时,几轮会在同一批到期;
+			// 按快照会跳过整场,或把刚填进来的一方当缺席判负(2026-12-11 改正)。
+			m, err := scanTournamentMatch(tx.QueryRowContext(ctx, "SELECT "+tournamentMatchCols+" FROM match_tournament_match WHERE match_id=?", listed.MatchId))
+			if err != nil {
+				return err
+			}
+			if m.State != uint32(pb.TournamentMatchState_TOURNAMENT_MATCH_STATE_WAITING_OPPONENT) &&
+				m.State != uint32(pb.TournamentMatchState_TOURNAMENT_MATCH_STATE_READY) {
+				continue
+			}
 			if m.SquadAId == 0 && m.SquadBId == 0 {
 				continue
 			}
@@ -2909,8 +2942,8 @@ func (s *Store) openNextTournamentSeason(ctx context.Context, currentSeasonID ui
 		}
 		next := buildNewTournamentSeason(currentSeasonID+1, stamp, s.TournamentCatalog())
 		_, err = tx.ExecContext(ctx,
-			"INSERT IGNORE INTO match_tournament_season("+tournamentSeasonCols+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-			next.SeasonId, next.SeasonKey, next.SeasonName, next.RuleVersion, next.Stage,
+			"INSERT IGNORE INTO match_tournament_season("+tournamentSeasonCols+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+			next.SeasonId, next.SeasonKey, next.RuleVersion, next.Stage,
 			next.RegistrationStartMs, next.QualifierStartMs, next.KnockoutStartMs, next.SettleStartMs, next.EndMs,
 			next.BattleTeamSize, next.RosterMaxSize, next.KnockoutTeamCount,
 			0, "", "", 0, stamp, []byte{},
@@ -3833,7 +3866,6 @@ func (s *Store) LoadTournamentHighlights(ctx context.Context, seasonID uint32) (
 	type candidate struct {
 		rec      *pb.MatchTournamentMatchRecord
 		tag      uint32
-		label    string
 		priority int
 		gameIDs  []uint64
 	}
@@ -3843,8 +3875,8 @@ func (s *Store) LoadTournamentHighlights(ctx context.Context, seasonID uint32) (
 		if m.BattleId == 0 && len(gameIDs) == 0 {
 			continue
 		}
-		tag, label, prio := tournament.ClassifyHighlightTag(m.IsThirdPlace, m.RoundIndex, maxRound, m.BestOf, m.WinsA, m.WinsB)
-		cands = append(cands, candidate{rec: m, tag: tag, label: label, priority: prio, gameIDs: gameIDs})
+		tag, prio := tournament.ClassifyHighlightTag(m.IsThirdPlace, m.RoundIndex, maxRound, m.BestOf, m.WinsA, m.WinsB)
+		cands = append(cands, candidate{rec: m, tag: tag, priority: prio, gameIDs: gameIDs})
 	}
 	sort.Slice(cands, func(i, j int) bool {
 		a, b := cands[i], cands[j]
@@ -3866,9 +3898,8 @@ func (s *Store) LoadTournamentHighlights(ctx context.Context, seasonID uint32) (
 	for i := 0; i < limit; i++ {
 		c := cands[i]
 		resp.Highlights = append(resp.Highlights, &pb.TournamentHighlightEntry{
-			Tag:      pb.TournamentHighlightTag(c.tag),
-			TagLabel: c.label,
-			Match:    s.toTournamentMatchView(c.rec, squads, c.gameIDs),
+			Tag:   pb.TournamentHighlightTag(c.tag),
+			Match: s.toTournamentMatchView(c.rec, squads, c.gameIDs),
 		})
 	}
 	if err = tx.Commit(); err != nil {

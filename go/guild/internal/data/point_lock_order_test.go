@@ -5,7 +5,7 @@ package data
 // # 为什么要有它
 //
 // TiDB 悲观事务里,带复核谓词的 UPDATE / DELETE(`op_id = ? AND status = ? …`、`… AND expire_ms <= ?`)不走 Point_Get
-// 快路径,执行期间只读不锁,到语句末尾才把 {行 key, PRIMARY key(非聚簇主键), 唯一 key} 按 region 并行加悲观锁,批内顺序
+// 快路径,执行期间只读不锁,到语句末尾才把 {行 key, PRIMARY key(写这条时是非聚簇主键;2026-12-11 改成聚簇后它和行 key 是同一个键), 唯一 key} 按 region 并行加悲观锁,批内顺序
 // 应用控制不了;同一行上的另一个写者若以 Point_Get(先 PRIMARY key 后行 key)或另一条这样的语句取锁,双方可能各持一半互等。
 // 修法是在同一事务里、写之前先跑一条"完整主键等值 + FOR UPDATE、不带复核条件"的点锁,让所有写者先在 PRIMARY key 上排队
 // (asset_store.go 文件头 TiDB 附加规则、guild_manage_repo.go 文件头 (e))。MySQL 下点锁与随后的写锁同一条聚簇记录,锁集不变。

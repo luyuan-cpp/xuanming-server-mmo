@@ -80,8 +80,10 @@ function Resolve-ImagePullPolicy { param([string]$ImageRef) return 'IfNotPresent
 function Get-GlobalAuthoritySqlSettings { param($Profile, $CanonicalHost, $FriendHost, $TradeHost, $MatchHost, $DevelopmentHost, $Backend) return @{ Host = $CanonicalHost } }
 function Get-DbPlacementPlan { param($SqlHost) return @{ SqlHost = $SqlHost } }
 function ConvertTo-DbPlacementJson { param($Plan) return '{"fixture":"placement"}' }
+# 三个 kubectl 替身的 $Args 都带 [Parameter()](同正式函数):不带时是简单函数,自动变量 $args 会把同名形参盖成空数组,
+# 记下来的 kubectl 参数全是空串(2026-11-27 CI 的六条失败;pwsh 7.6 在 Windows 上同样如此)。
 function Invoke-KubectlWithInputFile {
-    param([string[]]$Args, [string]$InputContent)
+    param([Parameter(Mandatory = $true)][string[]]$Args, [string]$InputContent)
     $script:KubectlCalls.Add([pscustomobject]@{ Args = ($Args -join ' '); InputContent = $InputContent })
 }
 
@@ -250,7 +252,7 @@ function Reset-RetirementStubs {
     Use-RealRetirementFunction -Name $script:RetirementFunctions
 }
 function Invoke-Kubectl {
-    param([string[]]$Args, [switch]$AllowFailure)
+    param([Parameter(Mandatory = $true)][string[]]$Args, [switch]$AllowFailure)
     $script:KubectlCalls.Add([pscustomobject]@{ Args = ($Args -join ' '); InputContent = $null })
     # 真 kubectl 会往标准输出写一行(job.batch/... created),这里照样写:收尾函数的返回值里不能混进它,调用方按真假判断。
     "kubectl-stdout: $($Args -join ' ')"
@@ -261,7 +263,7 @@ function Get-GoSvcMigrateJobState {
     return $script:JobStates.Dequeue()
 }
 function Invoke-GoSvcMigrateKubectl {
-    param([string[]]$Args, [double]$TimeoutSeconds = 10)
+    param([Parameter(Mandatory = $true)][string[]]$Args, [double]$TimeoutSeconds = 10)
     $joined = $Args -join ' '
     if ($joined -like 'get statefulset *') { return $script:LiveReplicasOutput }
     if ($joined -like 'get cronjob *') { return $script:CronJobProbe }

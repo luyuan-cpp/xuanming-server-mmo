@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -666,6 +667,46 @@ TEST_F(PlayerSpiritShopTest, OfficialUnsealAndInheritTalismansAreShelvedAsBoundG
 	ASSERT_EQ(kSuccess, PlayerSpiritShopSystem::Buy(player, buyInherit, kNowMs, resp));
 	EXPECT_EQ(1u, Inventory(player).GetTotalItemCount(3410));
 	EXPECT_EQ(0u, BagService::RemovableTradableCount(player, Inventory(player), 3410));
+}
+
+// 限购记录每个限购商品一人一条、不回收,满 kMaxGoodsRecords 条之后成交一律被拒(spirit_shop_rules::RecordPurchase)。
+// 表里的限购商品行(停售的也算)超过这个数时启动校验必须失败。补的行都停售,不进逐行校验,两次只差行数。
+TEST_F(PlayerSpiritShopTest, MoreLimitedGoodsRowsThanThePlayerCapFailValidation)
+{
+	const auto previous = SpiritShopGoodsTableManager::Instance().CurrentSnapshot();
+	const SpiritShopGoodsTable *limitedTemplate = nullptr;
+	int limitedRows = 0;
+	for (const auto &row : previous->data.data())
+	{
+		if (row.limit_count() > 0)
+		{
+			++limitedRows;
+			limitedTemplate = &row;
+		}
+	}
+	ASSERT_NE(nullptr, limitedTemplate);
+	const auto install = [&](int totalLimitedRows)
+	{
+		auto next = std::make_shared<SpiritShopGoodsTableSnapshot>();
+		next->data = previous->data;
+		for (int i = limitedRows; i < totalLimitedRows; ++i)
+		{
+			auto *copy = next->data.add_data();
+			*copy = *limitedTemplate;
+			copy->set_id(9000000u + static_cast<uint32_t>(i));
+			copy->set_enabled(0u);
+		}
+		for (const auto &row : next->data.data())
+		{
+			next->idMap[row.id()] = &row;
+		}
+		SpiritShopGoodsTableManager::Instance().InstallSnapshot(next);
+	};
+	install(spirit_shop_rules::kMaxGoodsRecords);
+	EXPECT_TRUE(PlayerSpiritShopSystem::ValidateTables()) << "正好 kMaxGoodsRecords 行是允许的";
+	install(spirit_shop_rules::kMaxGoodsRecords + 1);
+	EXPECT_FALSE(PlayerSpiritShopSystem::ValidateTables());
+	SpiritShopGoodsTableManager::Instance().InstallSnapshot(previous);
 }
 
 } // namespace

@@ -117,7 +117,6 @@ uint32_t RewardItems(uint32_t rewardId, ItemCountMap& items,
             auto* shown = display->Add();
             shown->set_item_config_id(id);
             shown->set_count(items.at(id));
-            shown->set_name(item->name());
             shown->set_icon_key(item->icon_key());
         }
     }

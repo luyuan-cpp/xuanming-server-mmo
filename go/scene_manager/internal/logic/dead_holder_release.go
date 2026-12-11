@@ -36,12 +36,12 @@ type judgedDeadLocation struct {
 //     直接走第 3 步:释放还要挡住可能在途的认领。
 //     - H 不在册:走第 3 步。
 //     - H 在册,占着判死的那个节点号,或认不出它占哪个号:判死已经过时。判死看的是本副本的注册表镜像,镜像可能滞后;持有进程
-//       也可能失租后按原节点号、原 UUID 重注册回来(ReRegisterExistingNode),玩家同节点重连复用实体接着玩 —— 这时释放会把
-//       在线玩家踢掉,丢掉他判死之后的进度。不释放,回 FailedPrecondition(与「没拿到释放证据」同一类,player_locator 保留
-//       清理任务重试,不记成故障)。
+//     也可能失租后按原节点号、原 UUID 重注册回来(ReRegisterExistingNode),玩家同节点重连复用实体接着玩 —— 这时释放会把
+//     在线玩家踢掉,丢掉他判死之后的进度。不释放,回 FailedPrecondition(与「没拿到释放证据」同一类,player_locator 保留
+//     清理任务重试,不记成故障)。
 //     - H 在册,占着别的节点号:判死节点在认领之前就死了,写权行停在仍然活着的上一任上,典型是交接源(交接不 release)。
-//       这份 location 的等待计时走过无资格撤销的宽限(UnqualifiedHolderRevokeGraceSeconds)之后,用一条 MGET 同时读 location
-//       与交接标记:location 原文没变、也没有比 location 这一代旧的交接标记,才走第 3 步;否则回 FailedPrecondition。
+//     这份 location 的等待计时走过无资格撤销的宽限(UnqualifiedHolderRevokeGraceSeconds)之后,用一条 MGET 同时读 location
+//     与交接标记:location 原文没变、也没有比 location 这一代旧的交接标记,才走第 3 步;否则回 FailedPrecondition。
 //  3. data_service 在存档库事务里比较并写:写权行还是第 1 步读到的那一份、代次不比 location 这一代新,才抬到 location 这一代 + 1、
 //     清持有者、置 released=1;变了回 FailedPrecondition,下一次重试重读、重新复核。
 //
@@ -59,14 +59,17 @@ type judgedDeadLocation struct {
 //     交接源就再也采纳不到这次回滚。两项必须是同一刻读的,所以用一条 MGET。
 //   - 宽限只管节奏(交接还在途时先不动),正确性不依赖它,也不依赖哪一方的时钟,与无资格撤销(§17.4)同一口径。
 //
-// 第 2 步之后、第 3 步提交之前 H 重注册、玩家同节点重连**复用实体**(复用不调认领,claim_seq 不变)时,释放照样落地、挡住它。
-// 两层收口(player-save-direct-commit.md §5.5、§9 第 13 条):
+// 第 2 步之后、第 3 步提交之前 H 重注册、玩家同节点重连**复用实体**:换了客户端的复用先以本次路由的代次认领一次
+// (C++ HandleEnterGameNode 第 4 步,2026-12-09),claim_seq 加 1,第 3 步的比较并写落空;第 3 步先落地的,认领被拒,
+// 实体当场销毁,玩家重登从库里载入(player-save-direct-commit.md §9 第 13 条「补全」)。
+// 没有重连(同一次登录接着用,或者角色留在节点上没人接)时释放照样落地、挡住它,两层收口(§5.5、§9 第 13 条):
 //   - 持有者存活租约(holder_lease.go,2026-11-12):失租的持有进程在身份不确认期间给内存里的每名玩家续租,LeaveScene 的
 //     释放判定(judgeHolderRelease)看到租约就不判 owner_dead,走不到本函数;重注册之后最后一次续的租约还会留到过期
 //     (至多 15 秒),盖住本副本镜像滞后的那一段。
 //   - 租约续不上(玩家域 Redis 对那个节点也不可达)时释放照样落地,由持有节点的恢复尾段发现(2026-12-08,C++
 //     player_lifecycle.cpp kIdentityRecoveryTailSec):身份恢复之后补存按原节奏再跑一段,最后一轮没有改动也强制写一笔,
 //     被拒就把实体按被废黜销毁。丢失上限仍是补存间隔(5 秒),与身份不确认期间同一个数。
+//
 // 尾段长度按「第 3 步最晚在本服务 zrpc Timeout 到期时发出」定(dead_holder_release_crosslang_test.go 守着),所以第 3 步
 // 必须用请求 ctx:改成 context.Background() 之类不带截止时刻的 ctx,在途的释放就没有上界,尾段盖不住。
 func releaseDeadPlayerStoreHolder(ctx context.Context, svcCtx *svc.ServiceContext, playerID uint64, judged judgedDeadLocation) error {

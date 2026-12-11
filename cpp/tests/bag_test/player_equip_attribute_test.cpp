@@ -587,8 +587,8 @@ void ExpectCombatListWellFormed(const AttributePanelInfo &panel)
 		const auto stat = equiprules::ToCombatStat(line.combat_id());
 		EXPECT_TRUE(stat != CombatStat::kNone) << "combat_id " << line.combat_id() << " is not a CombatStat";
 		const auto display = PlayerEquipSystem::DescribeCombatStat(stat);
-		EXPECT_FALSE(line.name().empty()) << "combat_id " << line.combat_id();
-		EXPECT_EQ(display.name, line.name()) << "combat_id " << line.combat_id();
+		EXPECT_NE(0u, line.attribute_id()) << "combat_id " << line.combat_id();
+		EXPECT_EQ(display.attributeId, line.attribute_id()) << "combat_id " << line.combat_id();
 		EXPECT_EQ(display.percent, line.percent()) << "combat_id " << line.combat_id();
 		EXPECT_EQ(display.sort, line.sort()) << "combat_id " << line.combat_id();
 		if (i > 0)

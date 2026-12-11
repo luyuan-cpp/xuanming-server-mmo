@@ -18,6 +18,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	"player_locator/internal/config"
@@ -1809,12 +1811,14 @@ func TestGateIndex_InvariantHoldsOverRandomSequence(t *testing.T) {
 				}
 			}
 			_ = callSetSession(sc, indexTestSession(pid, nextSessionID, gate, version))
-		case 2: // Reconnect(只有 DISCONNECTING 才会成功,其余被拒)
+		case 2: // Reconnect(只有 DISCONNECTING 才会成功;没有记录或不在断线态回 ABORTED)
 			_, err := NewReconnectLogic(ctx, sc).Reconnect(&pb.ReconnectRequest{
 				PlayerId: pid, NewSessionId: nextSessionID, GateId: "2", GateInstanceId: gate,
 				RequestId: fmt.Sprintf("rc-%d", step),
 			})
-			require.NoError(t, err)
+			if err != nil {
+				require.Equal(t, codes.Aborted, status.Code(err), "step %d: %v", step, err)
+			}
 		case 3: // SetDisconnecting:当前会话号或错号;实例号取记录值、空或别的 gate
 			if current == nil {
 				continue

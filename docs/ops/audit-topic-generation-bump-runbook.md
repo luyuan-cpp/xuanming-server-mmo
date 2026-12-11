@@ -257,7 +257,7 @@ data-service 照常运行,不停:它同时管路由读与号段,停了玩家就�
   投递失败不丢:行留在存档库的发件箱,退避重试。积压、跳过、转发全停、单位没人负责、转发循环卡住与 scene 一侧丢掉的记录,规则都在
   `deploy/k8s/audit-outbox-alerts.yaml`(指标 `db_audit_outbox_*` 与 scene 的 `scene_audit_outbox_*`)。scene 日志 `[SnapshotSystem] Snapshot requested:` 是 LOG_INFO,
   在快照请求**入队**时打,不代表快照已提交或已投递;单条快照多大看消费端 `data_service_kafka_consumer_message_bytes`(§8)。
-- 保留期删掉未消费的消息之后 kafka-go 会自动跳到日志起点。它留下什么日志分两种情形(kafka-go v0.4.47,已按 tag 源码核对,
+- 保留期删掉未消费的消息之后 kafka-go 会自动跳到日志起点。它留下什么日志分两种情形(kafka-go v0.4.50,已按 tag 源码核对,
   组模式与非组模式相同;data_service 把这些行接到了自己的日志,前缀 `[kafka-go] topic=... group=...`):
   - 消费者**运行中**被保留期追上:Error 级的 `... skipping from offset X to Y (N messages)`,N 是精确条数。
   - 分区 reader **(重新)初始化**时(进程重启 / `STOPPED` 冷却后重建 / rebalance / 断线重连)已提交位点早于日志起点:kafka-go
@@ -277,7 +277,7 @@ data-service 照常运行,不停:它同时管路由读与号段,停了玩家就�
     删除线上,一律按丢数据处置,用上面的日志确认条数:
     - ① 瞬时:探针先读 committed 后读 start,消费者正读着分区最老的段、该段恰在两次读之间被删(消费者其实已越过它),只有一轮探针为正。
     - ② 更常见:消费者已读入、尚未提交的消息所在的段被删。读入在前、落库后才提交,读入未提交的量 = kafka-go Reader 的预取队列
-      (两个消费者共用的 `newReader` 未设 `QueueCapacity`,v0.4.47 默认 100 条,由本实例分到的各分区共用)+ 正在攒 / 落库的批
+      (两个消费者共用的 `newReader` 未设 `QueueCapacity`,v0.4.50 默认 100 条,由本实例分到的各分区共用)+ 正在攒 / 落库的批
       (player_snapshot 另有分区 worker 通道)+ 当前 fetch 响应的剩余部分。gauge 一直为正,直到下一次提交越过日志起点,
       可持续多轮探针(库慢时数秒到数分钟);reader 位点在被删段之后,kafka-go 既不打 `skipping from offset` 行、
       也不重新定位(没有 `starting at offset` / `seeking to offset` 两行),日志条数为 0。消费者随后照常落库提交就没丢;

@@ -61,10 +61,11 @@
 3. **淘汰赛对阵树与低人口动态降档**：
    - 按海选有效战队数 $M$ 确定淘汰席位 $K$：
      - $M < 2$：跳过淘汰赛直接进入 `SETTLED`（有 1 支达标队仍发参与保底，绝不报错卡死）；
-     - $2 \le M < 4$：$K = 2$（1 轮，直接总决赛）；
-     - $4 \le M < 8$：$K = 4$（2 轮，半决赛 + 决赛）；
-     - $8 \le M < 16$：$K = 8$（3 轮，八强 + 半决赛 + 决赛）；
-     - $M \ge 16$：$K = 16$（4 轮，十六强 → 总决赛）。
+     - $M = 2$：$K = 2$（1 轮，直接总决赛）；
+     - $3 \le M \le 4$：$K = 4$（2 轮，半决赛 + 决赛）；
+     - $5 \le M \le 8$：$K = 8$（3 轮，八强 + 半决赛 + 决赛）；
+     - $M \ge 9$：$K = 16$（4 轮，十六强 → 总决赛；超过 `knockout_max_teams` 时取不超过它的最大 2 的幂）。
+     - （2026-12-11 订正：原文写「$2 \le M < 4$ 取 2 强、$4 \le M < 8$ 取 4 强、$8 \le M < 16$ 取 8 强」。实现 `KnockoutBracketSize` 与单测 `TestKnockoutBracketSizeAndSeeding` 一直是取不小于 $M$ 的最小 2 的幂、空席由高位种子轮空，以实现为准。）
    - 标准种子对位（例如 8 强为 `1v8, 4v5, 2v7, 3v6`），若实际入围数不足 $K$，空槽记为 `squad_b_id = 0` 并直接置 `BYE` 自动晋级下一轮。
    - **单局平局与回合上限裁决**：
      - 沿用竞技模板 `Dungeon.id = 5`（720 秒 / 120 逻辑回合）；
@@ -269,3 +270,93 @@
 - **为什么这样选**：满箱是唯一一个玩家自己能处理的拒收原因，透传只改一个分支，不碰判重、不碰「拿到 `mail_id` 才落已领取」。
 - **被否决的做法**：把 mail 回的 tip 一律透传。请求冲突、参数非法这类是服务端问题，原样给玩家看只会误导，所以只透传满箱。另一种做法是 match 自己新增「领奖时收件箱满」的 tip，但那是同一件事的第二个码，违反单轴。
 - **代价与边界**：响应里同时带错误和其余已领取的条目时，客户端原来先报错就返回，领到的那几条在界面上仍显示可领；2026-11-27 改成先把已领取的并进概览、再报错误（`mmorpg-client` 的 `TournamentClient.ClaimReward`，只调换两段的先后，没有加用例）。mail 若以后新增别的玩家可处理的拒收原因，要在这里逐个加，不会自动透传。
+
+## 八、参赛等级在服务端校验（2026-12-11，Claude）
+
+### 8.1 需求分析：规则里有等级门槛，服务端没查
+
+`TournamentRule.min_level`（首测 15，经 `TournamentSeasonView.min_level` 下发给客户端）从开赛起就在规则表里，但 match 的建队、邀请、接受邀请、报名都没读过它，客户端也没显示过它。1 级小号可以建队、入队、锁定报名，拿赛季奖励。这是 §7 B 补锦标赛报名写路径冒烟时核对规则发现的。
+
+### 8.2 设计分析：在两个入队点查已落盘的等级
+
+- **只在入队的那一刻查**：成员行只在两处写入——建队（队长成为第一个成员）和接受邀请。这两处在写库前查等级，不够回 `kMatchTournamentLevelTooLow`（`Tip.xlsx` 的 `//match_error` 段，码名 `MatchTournamentLevelTooLow`，补丁脚本 `tools/scripts/tournament_level_tip_xlsx_patch.py`），什么都不写。拒绝邀请不入队，不查。
+- **等级从哪来**：data_service 的 `BatchGetPlayerDisplay`，即最近一次落盘的等级。不用客户端报的等级（不可信），也不去问 scene（match 不知道玩家在哪个 scene，跨区更麻烦，而且落盘的数据本来就归 data_service）。升级当场就落盘：战斗升级与结算同一次存盘，GM 改等级立即请求存盘，正常几秒内可见；兜底还有 60 秒一轮的定时存盘。
+- **不进 SQL 事务**：查等级是一次 RPC，按 `AGENTS.md` §7 不能夹在持锁的事务里，所以在事务前查。等级只升不降（只有 dev 环境的 GM 能调低），查完到写库之间等级不会掉到门槛下，不存在「查时够、写时不够」。
+- **失败就拒绝（fail-closed）**：data_service 不通或超时（1 秒）回 `ErrInternal`，不放行；角色不存在或从没存过盘，等级按 0 算，回等级不足。`min_level` 配成 0 或 1 等于不设门槛，不发 RPC。
+- **水平扩展**：match 不缓存等级、不存任何新状态，每次入队动作多一次只读 RPC；入队是低频操作，match 和 data_service 都照常按 CPU 加减副本。
+- **客户端**：`TournamentClient.DescribeTip` 对这个码显示「角色达到 N 级才能参加群仙问道赛」，N 取已拉到的总览里本季的 `min_level`；还没拉到总览时显示不带数字的「角色等级不足」。文案是 `UiText_Game.xlsx` 的 `GAME_TOURNAMENT_0258`、`GAME_TOURNAMENT_0259`，英文译文另在 `TipText.xlsx`，同一个补丁脚本写入。
+
+### 8.3 思想分析：被否决的做法
+
+- **邀请时查被邀请人的等级**：邀请不入队，被邀请人可能在接受前升到门槛；真正写成员行的是接受那一步，查一次就够，邀请时再查只是多一次 RPC。
+- **match 缓存或订阅玩家等级**：要处理失效、重启和多副本一致，换来的只是省掉低频入队上的一次读，不值得。
+- **scene 把等级推给 match**：多一条跨服务的数据流和顺序问题，而 data_service 已经是落盘数据的唯一出口。
+- **在报名（锁定）时统一查全队**：那时成员早已入队，被拒的玩家只能退队，体验差；而且报名只校验人数，加一轮批量读并不能替代入队时的校验。
+
+### 8.4 漏洞分析
+
+- 刚升级还没落盘的玩家会被拒一次，几秒后重试即可；回的是等级不足，不是内部错误，玩家看得懂。
+- GM 在 dev 环境把已入队成员的等级调低，不会把他踢出战队；这只发生在 dev，不处理。
+- data_service 故障时所有人都入不了队（fail-closed 的代价），与「宁可拒绝也不放过不合格的人」一致。
+
+### 8.5 改动与验证
+
+- 服务端：`go/match/internal/logic/tournamentlogic.go` 的 `tournamentLevelTip`，在 `CreateTournamentSquad` 与 `RespondTournamentInvite`（仅接受）里调用；`constants.ErrTournamentLevelTooLow`；单测 `go/match/internal/logic/tournament_level_gate_test.go`（达标、差一级、没存过盘、角色不存在、读不到、门槛为 1、两个入队点都先查等级）。
+- 客户端：`mmorpg-client` 的 `TournamentClient.DescribeTip` 与 `FailServer`，EditMode 用例补两条断言。
+- 冒烟：`robot/tournament_registration_smoke_scenario.go` 覆盖低等级建队被拒、低等级接受邀请被拒、GM 升级后建队、邀请、排阵、锁定报名（`docs/design/smoke-only-defect-gates.md` §7 B）。
+- 未运行，待 Gemini：导表（Tip、TipText、UiText）、match 单测、客户端生成与编译检查、冒烟门禁。
+- Java 版：同样的校验记为待办，见 Java 仓 `PARITY.md`。
+
+## 九、开发期推进赛季阶段与整季冒烟（2026-12-11，Claude）
+
+### 9.1 需求分析：报名期之后的玩法一直没有冒烟
+
+一季 56 天，报名期就占 42 天（海选 7 天、淘汰 2 天、展示 5 天）。本机等不到海选，所以海选与淘汰赛对局、结算名次、领奖、助威与预测一直没有冒烟，只有报名写路径有（第八节）。需要一个只在开发环境能用、走真实推进代码的办法，把赛季推到下一阶段。由来见 `docs/design/smoke-only-defect-gates.md` §7 B「第二轮补齐」第 5 条。
+
+### 9.2 设计分析：拨时钟，走定时推进的同一个入口
+
+- **指令**：`MatchService.GmAdvanceTournamentStage{season_id, expected_stage}`，回推进之后的赛季视图。实现在 `go/match/internal/logic/tournament_gm_logic.go`。
+- **一次推一步**：把赛季时钟拨到当前阶段的结束时刻，调用定时推进用的同一个入口 `AdvanceTournamentSeason`。四个阶段的结束时刻依次是 `qualifier_start_ms`、`knockout_start_ms`、`settle_start_ms`、`end_ms`。
+  - 每一步做的事与真实日程到点时完全一样：报名截止时，人数够单场出战人数的草稿队转为已报名、不够的作废；海选截止时排对阵树；淘汰赛到 `settle_start_ms` 时，到期未开打的对局按 2.2 的弃权规则裁决，然后结算发奖；展示期满开下一赛季。
+  - 永久 ID 照旧在事务外预分配。
+- **防重**：只有请求里的（赛季号, 阶段）与现状一致才推，否则回 `kMatchTournamentStageClosed` 和现状。所以重发不会连推两步，定时推进先走了一步，GM 也不会再多推一步。
+- **放行**：只在 dev / test 运行模式放行，两道锁与 `GmSetPlayerLevel` 相同：gate 按消息号拦，match 再按 `MATCH_RUN_MODE` 拦。生产 fail-closed，没有配置项能打开。细节见 `cpp/nodes/gate/SECURITY.md` §3。
+- **对玩家没有变化**：不改表、不改赛程配置、不加新 tip 码，客户端只多一个生成出来的 RPC 方法，没有界面入口。
+- **时间副作用**（只在用过它的开发库）：推进一整圈之后，下一赛季从上一季的 `end_ms` 开始，日程整体后移约 56 天，客户端显示的倒计时会变长。所有写入口只看阶段、不看时间，玩法不受影响；要回到真实日程就清库。
+
+### 9.3 思想分析：被否决的做法
+
+- **直接改库的夹具**：要分段手工跑，进不了一键冒烟门禁，而且绕开了推进代码，测不到它。
+- **在规则表里把阶段时长配短**：表是所有环境共用的，会被带上线。
+- **在 match 配置里加赛程覆盖项**：线上误开的风险面，又和 GM 放行链重复。
+- **GM 直接改阶段字段、一次推到底、不带期望阶段**：分别是跳过生产代码、没法在阶段之间打对局、重发会连推两步，见设计文档 §7 B「第三轮补齐」第 6 条。
+
+### 9.4 漏洞分析：补冒烟时查出的两处结算问题（已修）
+
+1. **全季只有 1 支已报名战队时，它拿冠军档**。
+   - 原因：不办淘汰赛时，没进淘汰赛的队按海选种子定名次，唯一一支就成了第 1 名，一场没打就拿冠军档奖励和冠军称号。2.2 第 3 点写的是 $M < 2$ 只发参与保底。
+   - 改法：`tournament.FinalRankWithoutKnockout`。不办淘汰赛时名次为 0，只按完赛场次发参与保底。
+   - 这在开发库很容易出现：报名冒烟每跑一次就留下一支没有对手的队。
+2. **淘汰赛到期裁决按快照判**。
+   - 原因：一批到期的对局是先一次查出、再逐个裁决的。前一场刚把胜者填进后一轮的槽位，快照里那还是空槽，于是后一轮被整场跳过，或者刚晋级的一方被当成缺席、判给另一方。
+   - 何时出现：停服跨过几轮截止，或时钟一次拨到结算时刻，几轮会同批到期。
+   - 改法：每场按事务里的最新行重读再裁决。
+3. **GM 指令在 dev / test 下，任何已登录的客户端都能调**。这与其他 GM 客户端指令相同，只用于开发与冒烟，生产两道锁都关。
+4. **整季冒烟不覆盖的**：四强以上的对阵树（半决赛、季军赛、轮空）、淘汰赛超时判负、BO3 局间超时代开、预测奖励（命中 2 场才发，两队只有一场决赛）。其中对阵树的推进由真库用例覆盖（第 2 条的用例是 3 支队、4 强带一个轮空）。
+
+### 9.5 改动与验证
+
+- 协议：`proto/match/match_service.proto` 的 `GmAdvanceTournamentStage` 与请求、回包两条消息。
+- 服务端：
+  - `go/match/internal/svc/run_mode.go`：`MATCH_RUN_MODE` 的解析。
+  - `go/match/internal/logic/tournament_gm_logic.go`：GM 推进的实现。
+  - `go/match/internal/authority/tournament.go`：两处修正。
+  - `go/match/internal/tournament/rules.go`：`FinalRankWithoutKnockout`。顺带订正 `KnockoutBracketSize` 的注释与上面 2.2 第 3 点的分档，两处都与实现、单测不符。
+  - 单测：`run_mode_test.go`、`tournament_gm_logic_test.go`、`rules_test.go`；真库用例 `tournament_advance_test.go`。
+- gate：`cpp/nodes/gate/gate_gm_client_messages.h` 登记新消息号，说明见 `cpp/nodes/gate/SECURITY.md` §3。本地起服脚本与 debug compose 设 `MATCH_RUN_MODE=dev`。
+- 冒烟：
+  - 新场景 `robot/tournament_season_smoke_scenario.go`：两队报名、海选两场、BO3 决赛、结算、领奖、助威、预测。
+  - 报名冒烟不在报名期时，改用 GM 推到下一个报名期。
+  - 门禁运行清单现在 26 个场景。
+- 未运行，待 Gemini：proto 生成与客户端同步、match 单测与真库用例、robot 编译与单测、gate 编译、冒烟门禁。命令与预期输出见设计文档 §7 B「第三轮补齐」第 8 条。
+- Java 版：GM 指令、两处修正与整季冒烟记为待办，见 Java 仓 `PARITY.md`。

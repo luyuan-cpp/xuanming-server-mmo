@@ -1,4 +1,5 @@
 #requires -Version 7
+# ci-linux-skip: 必填参数 MSBuildPath / EvidenceDir,只在 Windows 上由调用方带参数执行
 param([Parameter(Mandatory)][string]$MSBuildPath, [Parameter(Mandatory)][string]$EvidenceDir)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false

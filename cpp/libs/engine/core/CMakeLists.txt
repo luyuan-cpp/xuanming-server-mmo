@@ -81,6 +81,7 @@ set(SOURCE_FILES
     node/system/etcd/etcd_manager.cpp
     node/system/etcd/etcd_service.cpp
     node/system/etcd/kill_switch_etcd_sync.cpp
+    table_bundle/table_bundle_manager.cpp
     node/system/etcd/etcd_transport.cpp
     node/system/etcd/muduo_etcd_transport.cpp
     node/system/node/node.cpp

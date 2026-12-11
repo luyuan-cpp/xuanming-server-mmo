@@ -2533,11 +2533,11 @@ constexpr MarketOrderView::ParseTableT_ MarketOrderView::InternalGenerateParseTa
     {
       PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_._has_bits_),
       0, // no _extensions_
-      10, 120,  // max_field_number, fast_idx_mask
+      11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966272,  // skipmap
+      4294965248,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      10,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2588,7 +2588,10 @@ constexpr MarketOrderView::ParseTableT_ MarketOrderView::InternalGenerateParseTa
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MarketOrderView, _impl_.created_ms_), 9>(),
        {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.created_ms_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // .trade.CommerceOrderState order_state = 11;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MarketOrderView, _impl_.order_state_), 10>(),
+       {88, 10, 0,
+        PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.order_state_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -2616,6 +2619,8 @@ constexpr MarketOrderView::ParseTableT_ MarketOrderView::InternalGenerateParseTa
       {PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.state_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 created_ms = 10;
       {PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.created_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // .trade.CommerceOrderState order_state = 11;
+      {PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.order_state_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
     }},
     // no aux_entries
     {{
@@ -2645,7 +2650,8 @@ inline constexpr MarketOrderView::Impl_::Impl_(
         unit_price_{::uint64_t{0u}},
         filled_quantity_{0u},
         currency_type_{0u},
-        created_ms_{::uint64_t{0u}} {}
+        created_ms_{::uint64_t{0u}},
+        order_state_{static_cast< ::trade::CommerceOrderState >(0)} {}
 
 template <typename>
 constexpr MarketOrderView::MarketOrderView(::_pbi::ConstantInitialized,
@@ -7340,11 +7346,11 @@ constexpr AuctionLotView::ParseTableT_ AuctionLotView::InternalGenerateParseTabl
     {
       PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_._has_bits_),
       0, // no _extensions_
-      11, 120,  // max_field_number, fast_idx_mask
+      12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294965248,  // skipmap
+      4294963200,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      11,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -7364,8 +7370,8 @@ constexpr AuctionLotView::ParseTableT_ AuctionLotView::InternalGenerateParseTabl
        {16, 3, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.seller_player_id_)}},
       // uint32 currency_type = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AuctionLotView, _impl_.currency_type_), 10>(),
-       {24, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AuctionLotView, _impl_.currency_type_), 8>(),
+       {24, 8, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.currency_type_)}},
       // uint64 opening_price = 4;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AuctionLotView, _impl_.opening_price_), 4>(),
@@ -7384,22 +7390,25 @@ constexpr AuctionLotView::ParseTableT_ AuctionLotView::InternalGenerateParseTabl
        {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.highest_bidder_)}},
       // uint64 end_ms = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AuctionLotView, _impl_.end_ms_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AuctionLotView, _impl_.end_ms_), 10>(),
+       {64, 10, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.end_ms_)}},
       // string state = 9;
       {::_pbi::TcParser::FastUS1,
        {74, 1, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.state_)}},
       // uint64 version = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AuctionLotView, _impl_.version_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AuctionLotView, _impl_.version_), 11>(),
+       {80, 11, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.version_)}},
       // string order_id = 11;
       {::_pbi::TcParser::FastUS1,
        {90, 2, 0,
         PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.order_id_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // .trade.CommerceOrderState order_state = 12;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AuctionLotView, _impl_.order_state_), 9>(),
+       {96, 9, 0,
+        PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.order_state_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -7411,7 +7420,7 @@ constexpr AuctionLotView::ParseTableT_ AuctionLotView::InternalGenerateParseTabl
       // uint64 seller_player_id = 2;
       {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.seller_player_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 currency_type = 3;
-      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.currency_type_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.currency_type_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 opening_price = 4;
       {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.opening_price_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 minimum_increment = 5;
@@ -7421,13 +7430,15 @@ constexpr AuctionLotView::ParseTableT_ AuctionLotView::InternalGenerateParseTabl
       // uint64 highest_bidder = 7;
       {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.highest_bidder_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 end_ms = 8;
-      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.end_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.end_ms_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string state = 9;
       {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.state_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 version = 10;
-      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.version_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.version_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string order_id = 11;
       {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.order_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // .trade.CommerceOrderState order_state = 12;
+      {PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.order_state_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
     }},
     // no aux_entries
     {{
@@ -7459,9 +7470,10 @@ inline constexpr AuctionLotView::Impl_::Impl_(
         minimum_increment_{::uint64_t{0u}},
         highest_bid_{::uint64_t{0u}},
         highest_bidder_{::uint64_t{0u}},
+        currency_type_{0u},
+        order_state_{static_cast< ::trade::CommerceOrderState >(0)},
         end_ms_{::uint64_t{0u}},
-        version_{::uint64_t{0u}},
-        currency_type_{0u} {}
+        version_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr AuctionLotView::AuctionLotView(::_pbi::ConstantInitialized,
@@ -12395,7 +12407,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_._has_bits_),
-        13, // hasbit index offset
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.market_order_id_),
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.market_id_),
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.item_config_id_),
@@ -12406,6 +12418,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.currency_type_),
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.state_),
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.created_ms_),
+        PROTOBUF_FIELD_OFFSET(::trade::MarketOrderView, _impl_.order_state_),
         0,
         2,
         3,
@@ -12416,6 +12429,7 @@ const ::uint32_t
         8,
         1,
         9,
+        10,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::MarketOrderResponse, _impl_._has_bits_),
         5, // hasbit index offset
@@ -12521,7 +12535,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_._has_bits_),
-        14, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.lot_id_),
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.seller_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.currency_type_),
@@ -12533,17 +12547,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.state_),
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.version_),
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.order_id_),
+        PROTOBUF_FIELD_OFFSET(::trade::AuctionLotView, _impl_.order_state_),
         0,
         3,
-        10,
+        8,
         4,
         5,
         6,
         7,
-        8,
+        10,
         1,
-        9,
+        11,
         2,
+        9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::AuctionLotResponse, _impl_._has_bits_),
         6, // hasbit index offset
@@ -12955,51 +12971,51 @@ static const ::_pbi::MigrationSchema
         {225, sizeof(::trade::PlaceMarketOrderRequest)},
         {242, sizeof(::trade::CancelMarketOrderRequest)},
         {247, sizeof(::trade::MarketOrderView)},
-        {270, sizeof(::trade::MarketOrderResponse)},
-        {277, sizeof(::trade::ListMarketOrdersRequest)},
-        {284, sizeof(::trade::ListMarketOrdersResponse)},
-        {293, sizeof(::trade::GetMarketDepthRequest)},
-        {302, sizeof(::trade::MarketDepthLevel)},
-        {309, sizeof(::trade::GetMarketDepthResponse)},
-        {320, sizeof(::trade::TradeMarketView)},
-        {331, sizeof(::trade::ListTradeMarketsRequest)},
-        {332, sizeof(::trade::ListTradeMarketsResponse)},
-        {339, sizeof(::trade::CreateAuctionLotRequest)},
-        {354, sizeof(::trade::PlaceAuctionBidRequest)},
-        {363, sizeof(::trade::GetAuctionLotRequest)},
-        {368, sizeof(::trade::CancelAuctionLotRequest)},
-        {373, sizeof(::trade::AuctionLotView)},
-        {398, sizeof(::trade::AuctionLotResponse)},
-        {407, sizeof(::trade::CreateRmbConsignmentRequest)},
-        {422, sizeof(::trade::GetRmbConsignmentRequest)},
-        {427, sizeof(::trade::ListRmbConsignmentsRequest)},
-        {434, sizeof(::trade::BuyRmbConsignmentRequest)},
-        {441, sizeof(::trade::CancelRmbConsignmentRequest)},
-        {446, sizeof(::trade::RmbConsignmentView)},
-        {477, sizeof(::trade::RmbConsignmentResponse)},
-        {486, sizeof(::trade::ListRmbConsignmentsResponse)},
-        {497, sizeof(::trade::ListSellerIncomesRequest)},
-        {504, sizeof(::trade::RmbSellerIncome)},
-        {525, sizeof(::trade::ListSellerIncomesResponse)},
-        {536, sizeof(::trade::CreateWithdrawalRequest)},
-        {543, sizeof(::trade::GetWithdrawalRequest)},
-        {548, sizeof(::trade::RmbWithdrawalView)},
-        {561, sizeof(::trade::WithdrawalResponse)},
-        {568, sizeof(::trade::WantedSkillBookOrderView)},
-        {601, sizeof(::trade::CreateWantedSkillBookOrderRequest)},
-        {612, sizeof(::trade::FulfillWantedSkillBookOrderRequest)},
-        {621, sizeof(::trade::WantedSkillBookOrderResponse)},
-        {630, sizeof(::trade::ListWantedSkillBookOrdersRequest)},
-        {641, sizeof(::trade::ListWantedSkillBookOrdersResponse)},
-        {652, sizeof(::trade::SellerCreditView)},
-        {689, sizeof(::trade::GetSellerCreditRequest)},
-        {694, sizeof(::trade::SellerCreditResponse)},
-        {703, sizeof(::trade::SubmitSellerReviewRequest)},
-        {712, sizeof(::trade::SubmitSellerReviewResponse)},
-        {725, sizeof(::trade::GetMarketReferencePriceRequest)},
-        {732, sizeof(::trade::GetMarketReferencePriceResponse)},
-        {751, sizeof(::trade::GetPlayerTradeQuotaRequest)},
-        {756, sizeof(::trade::GetPlayerTradeQuotaResponse)},
+        {272, sizeof(::trade::MarketOrderResponse)},
+        {279, sizeof(::trade::ListMarketOrdersRequest)},
+        {286, sizeof(::trade::ListMarketOrdersResponse)},
+        {295, sizeof(::trade::GetMarketDepthRequest)},
+        {304, sizeof(::trade::MarketDepthLevel)},
+        {311, sizeof(::trade::GetMarketDepthResponse)},
+        {322, sizeof(::trade::TradeMarketView)},
+        {333, sizeof(::trade::ListTradeMarketsRequest)},
+        {334, sizeof(::trade::ListTradeMarketsResponse)},
+        {341, sizeof(::trade::CreateAuctionLotRequest)},
+        {356, sizeof(::trade::PlaceAuctionBidRequest)},
+        {365, sizeof(::trade::GetAuctionLotRequest)},
+        {370, sizeof(::trade::CancelAuctionLotRequest)},
+        {375, sizeof(::trade::AuctionLotView)},
+        {402, sizeof(::trade::AuctionLotResponse)},
+        {411, sizeof(::trade::CreateRmbConsignmentRequest)},
+        {426, sizeof(::trade::GetRmbConsignmentRequest)},
+        {431, sizeof(::trade::ListRmbConsignmentsRequest)},
+        {438, sizeof(::trade::BuyRmbConsignmentRequest)},
+        {445, sizeof(::trade::CancelRmbConsignmentRequest)},
+        {450, sizeof(::trade::RmbConsignmentView)},
+        {481, sizeof(::trade::RmbConsignmentResponse)},
+        {490, sizeof(::trade::ListRmbConsignmentsResponse)},
+        {501, sizeof(::trade::ListSellerIncomesRequest)},
+        {508, sizeof(::trade::RmbSellerIncome)},
+        {529, sizeof(::trade::ListSellerIncomesResponse)},
+        {540, sizeof(::trade::CreateWithdrawalRequest)},
+        {547, sizeof(::trade::GetWithdrawalRequest)},
+        {552, sizeof(::trade::RmbWithdrawalView)},
+        {565, sizeof(::trade::WithdrawalResponse)},
+        {572, sizeof(::trade::WantedSkillBookOrderView)},
+        {605, sizeof(::trade::CreateWantedSkillBookOrderRequest)},
+        {616, sizeof(::trade::FulfillWantedSkillBookOrderRequest)},
+        {625, sizeof(::trade::WantedSkillBookOrderResponse)},
+        {634, sizeof(::trade::ListWantedSkillBookOrdersRequest)},
+        {645, sizeof(::trade::ListWantedSkillBookOrdersResponse)},
+        {656, sizeof(::trade::SellerCreditView)},
+        {693, sizeof(::trade::GetSellerCreditRequest)},
+        {698, sizeof(::trade::SellerCreditResponse)},
+        {707, sizeof(::trade::SubmitSellerReviewRequest)},
+        {716, sizeof(::trade::SubmitSellerReviewResponse)},
+        {729, sizeof(::trade::GetMarketReferencePriceRequest)},
+        {736, sizeof(::trade::GetMarketReferencePriceResponse)},
+        {755, sizeof(::trade::GetPlayerTradeQuotaRequest)},
+        {760, sizeof(::trade::GetPlayerTradeQuotaResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -13154,205 +13170,208 @@ const char descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto[] ABSL_ATT
     "derSide\022\020\n\010quantity\030\005 \001(\r\022\022\n\nunit_price\030"
     "\006 \001(\004\022\025\n\rcurrency_type\030\007 \001(\r\"3\n\030CancelMa"
     "rketOrderRequest\022\027\n\017market_order_id\030\001 \001("
-    "\t\"\364\001\n\017MarketOrderView\022\027\n\017market_order_id"
+    "\t\"\244\002\n\017MarketOrderView\022\027\n\017market_order_id"
     "\030\001 \001(\t\022\021\n\tmarket_id\030\002 \001(\r\022\026\n\016item_config"
     "_id\030\003 \001(\r\022$\n\004side\030\004 \001(\0162\026.trade.MarketOr"
     "derSide\022\020\n\010quantity\030\005 \001(\r\022\027\n\017filled_quan"
     "tity\030\006 \001(\r\022\022\n\nunit_price\030\007 \001(\004\022\025\n\rcurren"
     "cy_type\030\010 \001(\r\022\r\n\005state\030\t \001(\t\022\022\n\ncreated_"
-    "ms\030\n \001(\004\"d\n\023MarketOrderResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\005order"
-    "\030\002 \001(\0132\026.trade.MarketOrderView\"8\n\027ListMa"
-    "rketOrdersRequest\022\016\n\006cursor\030\001 \001(\t\022\r\n\005lim"
-    "it\030\002 \001(\r\"\177\n\030ListMarketOrdersResponse\022&\n\r"
-    "error_message\030\001 \001(\0132\017.TipInfoMessage\022&\n\006"
-    "orders\030\002 \003(\0132\026.trade.MarketOrderView\022\023\n\013"
-    "next_cursor\030\003 \001(\t\"Q\n\025GetMarketDepthReque"
-    "st\022\021\n\tmarket_id\030\001 \001(\r\022\026\n\016item_config_id\030"
-    "\002 \001(\r\022\r\n\005limit\030\003 \001(\r\"8\n\020MarketDepthLevel"
-    "\022\022\n\nunit_price\030\001 \001(\004\022\020\n\010quantity\030\002 \001(\004\"\245"
-    "\001\n\026GetMarketDepthResponse\022&\n\rerror_messa"
-    "ge\030\001 \001(\0132\017.TipInfoMessage\022%\n\004asks\030\002 \003(\0132"
-    "\027.trade.MarketDepthLevel\022%\n\004bids\030\003 \003(\0132\027"
-    ".trade.MarketDepthLevel\022\025\n\rserver_now_ms"
-    "\030\004 \001(\004\"b\n\017TradeMarketView\022\021\n\tmarket_id\030\001"
-    " \001(\r\022\026\n\016item_config_id\030\002 \001(\r\022\r\n\005title\030\003 "
-    "\001(\t\022\025\n\rcurrency_type\030\004 \001(\r\"\031\n\027ListTradeM"
-    "arketsRequest\"k\n\030ListTradeMarketsRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\'\n\007markets\030\002 \003(\0132\026.trade.TradeMarketVi"
-    "ew\"\276\001\n\027CreateAuctionLotRequest\022\031\n\021client"
-    "_request_id\030\001 \001(\t\022*\n\006assets\030\002 \001(\0132\032.trad"
-    "e.TradeAssetSelection\022\025\n\rcurrency_type\030\003"
-    " \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031\n\021minimum_i"
-    "ncrement\030\005 \001(\004\022\023\n\013duration_ms\030\006 \001(\004\"S\n\026P"
-    "laceAuctionBidRequest\022\016\n\006lot_id\030\001 \001(\t\022\031\n"
-    "\021client_request_id\030\002 \001(\t\022\016\n\006amount\030\003 \001(\004"
-    "\"&\n\024GetAuctionLotRequest\022\016\n\006lot_id\030\001 \001(\t"
-    "\")\n\027CancelAuctionLotRequest\022\016\n\006lot_id\030\001 "
-    "\001(\t\"\362\001\n\016AuctionLotView\022\016\n\006lot_id\030\001 \001(\t\022\030"
-    "\n\020seller_player_id\030\002 \001(\004\022\025\n\rcurrency_typ"
-    "e\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031\n\021minimu"
-    "m_increment\030\005 \001(\004\022\023\n\013highest_bid\030\006 \001(\004\022\026"
-    "\n\016highest_bidder\030\007 \001(\004\022\016\n\006end_ms\030\010 \001(\004\022\r"
-    "\n\005state\030\t \001(\t\022\017\n\007version\030\n \001(\004\022\020\n\010order_"
-    "id\030\013 \001(\t\"w\n\022AuctionLotResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\"\n\003lot\030\002 "
-    "\001(\0132\025.trade.AuctionLotView\022\025\n\rserver_now"
-    "_ms\030\003 \001(\004\"\307\001\n\033CreateRmbConsignmentReques"
-    "t\022\031\n\021client_request_id\030\001 \001(\t\022*\n\006assets\030\002"
-    " \001(\0132\032.trade.TradeAssetSelection\022\033\n\023char"
-    "acter_player_id\030\003 \001(\004\022\021\n\tprice_fen\030\004 \001(\004"
-    "\022\r\n\005title\030\005 \001(\t\022\"\n\032designated_buyer_play"
-    "er_id\030\006 \001(\004\".\n\030GetRmbConsignmentRequest\022"
-    "\022\n\nlisting_id\030\001 \001(\004\";\n\032ListRmbConsignmen"
-    "tsRequest\022\016\n\006cursor\030\001 \001(\t\022\r\n\005limit\030\002 \001(\r"
-    "\"I\n\030BuyRmbConsignmentRequest\022\022\n\nlisting_"
-    "id\030\001 \001(\004\022\031\n\021client_request_id\030\002 \001(\t\"1\n\033C"
-    "ancelRmbConsignmentRequest\022\022\n\nlisting_id"
-    "\030\001 \001(\004\"\247\002\n\022RmbConsignmentView\022\022\n\nlisting"
-    "_id\030\001 \001(\004\022\030\n\020seller_player_id\030\002 \001(\004\022\023\n\013m"
-    "arket_zone\030\003 \001(\r\022\022\n\nasset_kind\030\004 \001(\t\022\r\n\005"
-    "title\030\005 \001(\t\022\021\n\tprice_fen\030\006 \001(\004\022\017\n\007fee_bp"
-    "s\030\007 \001(\r\022\022\n\ncooling_ms\030\010 \001(\004\022\025\n\rnotice_en"
-    "d_ms\030\t \001(\004\022\023\n\013sale_end_ms\030\n \001(\004\022\r\n\005state"
-    "\030\013 \001(\t\022\r\n\005phase\030\014 \001(\t\022\020\n\010order_id\030\r \001(\t\022"
-    "\027\n\017designated_only\030\016 \001(\010\"\203\001\n\026RmbConsignm"
-    "entResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022*\n\007listing\030\002 \001(\0132\031.trade.Rmb"
-    "ConsignmentView\022\025\n\rserver_now_ms\030\003 \001(\004\"\236"
-    "\001\n\033ListRmbConsignmentsResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022+\n\010listin"
-    "gs\030\002 \003(\0132\031.trade.RmbConsignmentView\022\023\n\013n"
-    "ext_cursor\030\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001(\004\""
-    "9\n\030ListSellerIncomesRequest\022\016\n\006cursor\030\001 "
-    "\001(\t\022\r\n\005limit\030\002 \001(\r\"\313\001\n\017RmbSellerIncome\022\020"
-    "\n\010order_id\030\001 \001(\t\022\021\n\tgross_fen\030\002 \001(\004\022\017\n\007f"
-    "ee_fen\030\003 \001(\004\022\017\n\007net_fen\030\004 \001(\004\022\024\n\014reserve"
-    "d_fen\030\005 \001(\004\022\020\n\010paid_fen\030\006 \001(\004\022\024\n\014availab"
-    "le_ms\030\007 \001(\004\022\032\n\022dispute_frozen_fen\030\010 \001(\004\022"
-    "\027\n\017dispute_case_id\030\t \001(\t\"\230\001\n\031ListSellerI"
-    "ncomesResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022\'\n\007incomes\030\002 \003(\0132\026.trade."
-    "RmbSellerIncome\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\r"
-    "server_now_ms\030\004 \001(\004\"H\n\027CreateWithdrawalR"
-    "equest\022\031\n\021client_request_id\030\001 \001(\t\022\022\n\namo"
-    "unt_fen\030\002 \001(\004\"-\n\024GetWithdrawalRequest\022\025\n"
-    "\rwithdrawal_id\030\001 \001(\t\"v\n\021RmbWithdrawalVie"
-    "w\022\025\n\rwithdrawal_id\030\001 \001(\t\022\022\n\namount_fen\030\002"
-    " \001(\004\022\r\n\005state\030\003 \001(\t\022\017\n\007channel\030\004 \001(\t\022\026\n\016"
-    "transaction_id\030\005 \001(\t\"j\n\022WithdrawalRespon"
+    "ms\030\n \001(\004\022.\n\013order_state\030\013 \001(\0162\031.trade.Co"
+    "mmerceOrderState\"d\n\023MarketOrderResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "%\n\005order\030\002 \001(\0132\026.trade.MarketOrderView\"8"
+    "\n\027ListMarketOrdersRequest\022\016\n\006cursor\030\001 \001("
+    "\t\022\r\n\005limit\030\002 \001(\r\"\177\n\030ListMarketOrdersResp"
+    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
+    "sage\022&\n\006orders\030\002 \003(\0132\026.trade.MarketOrder"
+    "View\022\023\n\013next_cursor\030\003 \001(\t\"Q\n\025GetMarketDe"
+    "pthRequest\022\021\n\tmarket_id\030\001 \001(\r\022\026\n\016item_co"
+    "nfig_id\030\002 \001(\r\022\r\n\005limit\030\003 \001(\r\"8\n\020MarketDe"
+    "pthLevel\022\022\n\nunit_price\030\001 \001(\004\022\020\n\010quantity"
+    "\030\002 \001(\004\"\245\001\n\026GetMarketDepthResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\004ask"
+    "s\030\002 \003(\0132\027.trade.MarketDepthLevel\022%\n\004bids"
+    "\030\003 \003(\0132\027.trade.MarketDepthLevel\022\025\n\rserve"
+    "r_now_ms\030\004 \001(\004\"b\n\017TradeMarketView\022\021\n\tmar"
+    "ket_id\030\001 \001(\r\022\026\n\016item_config_id\030\002 \001(\r\022\r\n\005"
+    "title\030\003 \001(\t\022\025\n\rcurrency_type\030\004 \001(\r\"\031\n\027Li"
+    "stTradeMarketsRequest\"k\n\030ListTradeMarket"
+    "sResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\'\n\007markets\030\002 \003(\0132\026.trade.Trade"
+    "MarketView\"\276\001\n\027CreateAuctionLotRequest\022\031"
+    "\n\021client_request_id\030\001 \001(\t\022*\n\006assets\030\002 \001("
+    "\0132\032.trade.TradeAssetSelection\022\025\n\rcurrenc"
+    "y_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031\n\021m"
+    "inimum_increment\030\005 \001(\004\022\023\n\013duration_ms\030\006 "
+    "\001(\004\"S\n\026PlaceAuctionBidRequest\022\016\n\006lot_id\030"
+    "\001 \001(\t\022\031\n\021client_request_id\030\002 \001(\t\022\016\n\006amou"
+    "nt\030\003 \001(\004\"&\n\024GetAuctionLotRequest\022\016\n\006lot_"
+    "id\030\001 \001(\t\")\n\027CancelAuctionLotRequest\022\016\n\006l"
+    "ot_id\030\001 \001(\t\"\242\002\n\016AuctionLotView\022\016\n\006lot_id"
+    "\030\001 \001(\t\022\030\n\020seller_player_id\030\002 \001(\004\022\025\n\rcurr"
+    "ency_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031"
+    "\n\021minimum_increment\030\005 \001(\004\022\023\n\013highest_bid"
+    "\030\006 \001(\004\022\026\n\016highest_bidder\030\007 \001(\004\022\016\n\006end_ms"
+    "\030\010 \001(\004\022\r\n\005state\030\t \001(\t\022\017\n\007version\030\n \001(\004\022\020"
+    "\n\010order_id\030\013 \001(\t\022.\n\013order_state\030\014 \001(\0162\031."
+    "trade.CommerceOrderState\"w\n\022AuctionLotRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022\"\n\003lot\030\002 \001(\0132\025.trade.AuctionLotVi"
+    "ew\022\025\n\rserver_now_ms\030\003 \001(\004\"\307\001\n\033CreateRmbC"
+    "onsignmentRequest\022\031\n\021client_request_id\030\001"
+    " \001(\t\022*\n\006assets\030\002 \001(\0132\032.trade.TradeAssetS"
+    "election\022\033\n\023character_player_id\030\003 \001(\004\022\021\n"
+    "\tprice_fen\030\004 \001(\004\022\r\n\005title\030\005 \001(\t\022\"\n\032desig"
+    "nated_buyer_player_id\030\006 \001(\004\".\n\030GetRmbCon"
+    "signmentRequest\022\022\n\nlisting_id\030\001 \001(\004\";\n\032L"
+    "istRmbConsignmentsRequest\022\016\n\006cursor\030\001 \001("
+    "\t\022\r\n\005limit\030\002 \001(\r\"I\n\030BuyRmbConsignmentReq"
+    "uest\022\022\n\nlisting_id\030\001 \001(\004\022\031\n\021client_reque"
+    "st_id\030\002 \001(\t\"1\n\033CancelRmbConsignmentReque"
+    "st\022\022\n\nlisting_id\030\001 \001(\004\"\247\002\n\022RmbConsignmen"
+    "tView\022\022\n\nlisting_id\030\001 \001(\004\022\030\n\020seller_play"
+    "er_id\030\002 \001(\004\022\023\n\013market_zone\030\003 \001(\r\022\022\n\nasse"
+    "t_kind\030\004 \001(\t\022\r\n\005title\030\005 \001(\t\022\021\n\tprice_fen"
+    "\030\006 \001(\004\022\017\n\007fee_bps\030\007 \001(\r\022\022\n\ncooling_ms\030\010 "
+    "\001(\004\022\025\n\rnotice_end_ms\030\t \001(\004\022\023\n\013sale_end_m"
+    "s\030\n \001(\004\022\r\n\005state\030\013 \001(\t\022\r\n\005phase\030\014 \001(\t\022\020\n"
+    "\010order_id\030\r \001(\t\022\027\n\017designated_only\030\016 \001(\010"
+    "\"\203\001\n\026RmbConsignmentResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022*\n\007listing\030\002"
+    " \001(\0132\031.trade.RmbConsignmentView\022\025\n\rserve"
+    "r_now_ms\030\003 \001(\004\"\236\001\n\033ListRmbConsignmentsRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022+\n\010listings\030\002 \003(\0132\031.trade.RmbCons"
+    "ignmentView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rserv"
+    "er_now_ms\030\004 \001(\004\"9\n\030ListSellerIncomesRequ"
+    "est\022\016\n\006cursor\030\001 \001(\t\022\r\n\005limit\030\002 \001(\r\"\313\001\n\017R"
+    "mbSellerIncome\022\020\n\010order_id\030\001 \001(\t\022\021\n\tgros"
+    "s_fen\030\002 \001(\004\022\017\n\007fee_fen\030\003 \001(\004\022\017\n\007net_fen\030"
+    "\004 \001(\004\022\024\n\014reserved_fen\030\005 \001(\004\022\020\n\010paid_fen\030"
+    "\006 \001(\004\022\024\n\014available_ms\030\007 \001(\004\022\032\n\022dispute_f"
+    "rozen_fen\030\010 \001(\004\022\027\n\017dispute_case_id\030\t \001(\t"
+    "\"\230\001\n\031ListSellerIncomesResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\007income"
+    "s\030\002 \003(\0132\026.trade.RmbSellerIncome\022\023\n\013next_"
+    "cursor\030\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001(\004\"H\n\027C"
+    "reateWithdrawalRequest\022\031\n\021client_request"
+    "_id\030\001 \001(\t\022\022\n\namount_fen\030\002 \001(\004\"-\n\024GetWith"
+    "drawalRequest\022\025\n\rwithdrawal_id\030\001 \001(\t\"v\n\021"
+    "RmbWithdrawalView\022\025\n\rwithdrawal_id\030\001 \001(\t"
+    "\022\022\n\namount_fen\030\002 \001(\004\022\r\n\005state\030\003 \001(\t\022\017\n\007c"
+    "hannel\030\004 \001(\t\022\026\n\016transaction_id\030\005 \001(\t\"j\n\022"
+    "WithdrawalResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022,\n\nwithdrawal\030\002 \001(\0132\030"
+    ".trade.RmbWithdrawalView\"\203\003\n\030WantedSkill"
+    "BookOrderView\022\020\n\010order_id\030\001 \001(\t\022\030\n\020poste"
+    "r_player_id\030\002 \001(\004\022\023\n\013poster_name\030\003 \001(\t\022\026"
+    "\n\016skill_table_id\030\004 \001(\r\022\022\n\nskill_name\030\005 \001"
+    "(\t\022\021\n\tscroll_id\030\006 \001(\r\022\023\n\013scroll_name\030\007 \001"
+    "(\t\022 \n\030require_master_signature\030\010 \001(\010\022\023\n\013"
+    "reward_gold\030\t \001(\004\022\027\n\017seller_net_gold\030\n \001"
+    "(\004\022/\n\005phase\030\013 \001(\0162 .trade.WantedSkillBoo"
+    "kOrderPhase\022\033\n\023fulfiller_player_id\030\014 \001(\004"
+    "\022\022\n\ncreated_ms\030\r \001(\004\022\017\n\007version\030\016 \001(\004\022\017\n"
+    "\007is_mine\030\017 \001(\010\"\215\001\n!CreateWantedSkillBook"
+    "OrderRequest\022\031\n\021client_request_id\030\001 \001(\t\022"
+    "\026\n\016skill_table_id\030\002 \001(\r\022 \n\030require_maste"
+    "r_signature\030\003 \001(\010\022\023\n\013reward_gold\030\004 \001(\004\"i"
+    "\n\"FulfillWantedSkillBookOrderRequest\022\020\n\010"
+    "order_id\030\001 \001(\t\022\031\n\021client_request_id\030\002 \001("
+    "\t\022\026\n\016sealed_item_id\030\003 \001(\004\"\215\001\n\034WantedSkil"
+    "lBookOrderResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022.\n\005order\030\002 \001(\0132\037.trad"
+    "e.WantedSkillBookOrderView\022\025\n\rserver_now"
+    "_ms\030\003 \001(\004\"s\n ListWantedSkillBookOrdersRe"
+    "quest\022\035\n\025filter_skill_table_id\030\001 \001(\r\022\021\n\t"
+    "only_mine\030\002 \001(\010\022\016\n\006cursor\030\003 \001(\t\022\r\n\005limit"
+    "\030\004 \001(\r\"\250\001\n!ListWantedSkillBookOrdersResp"
+    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
+    "sage\022/\n\006orders\030\002 \003(\0132\037.trade.WantedSkill"
+    "BookOrderView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rse"
+    "rver_now_ms\030\004 \001(\004\"\322\003\n\020SellerCreditView\022\030"
+    "\n\020seller_player_id\030\001 \001(\004\022\026\n\016owner_revisi"
+    "on\030\002 \001(\004\022\031\n\021ownership_changed\030\003 \001(\010\022\037\n\027o"
+    "wnership_changed_at_ms\030\004 \001(\004\022\033\n\023epoch_st"
+    "arted_at_ms\030\005 \001(\004\022\030\n\020completed_orders\030\006 "
+    "\001(\004\022\030\n\020positive_reviews\030\007 \001(\004\022\027\n\017neutral"
+    "_reviews\030\010 \001(\004\022\030\n\020negative_reviews\030\t \001(\004"
+    "\022\027\n\017violation_count\030\n \001(\004\022\032\n\022env_credit_"
+    "cleared\030\013 \001(\010\022\027\n\017env_reset_count\030\014 \001(\004\022\036"
+    "\n\026last_env_changed_at_ms\030\r \001(\004\022\024\n\014credit"
+    "_score\030\016 \001(\r\022\032\n\022star_rating_tenths\030\017 \001(\r"
+    "\022\031\n\021positive_rate_bps\030\020 \001(\r\022\021\n\trisk_tier"
+    "\030\021 \001(\t\"2\n\026GetSellerCreditRequest\022\030\n\020sell"
+    "er_player_id\030\001 \001(\004\"\177\n\024SellerCreditRespon"
     "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022,\n\nwithdrawal\030\002 \001(\0132\030.trade.RmbWithdr"
-    "awalView\"\203\003\n\030WantedSkillBookOrderView\022\020\n"
-    "\010order_id\030\001 \001(\t\022\030\n\020poster_player_id\030\002 \001("
-    "\004\022\023\n\013poster_name\030\003 \001(\t\022\026\n\016skill_table_id"
-    "\030\004 \001(\r\022\022\n\nskill_name\030\005 \001(\t\022\021\n\tscroll_id\030"
-    "\006 \001(\r\022\023\n\013scroll_name\030\007 \001(\t\022 \n\030require_ma"
-    "ster_signature\030\010 \001(\010\022\023\n\013reward_gold\030\t \001("
-    "\004\022\027\n\017seller_net_gold\030\n \001(\004\022/\n\005phase\030\013 \001("
-    "\0162 .trade.WantedSkillBookOrderPhase\022\033\n\023f"
-    "ulfiller_player_id\030\014 \001(\004\022\022\n\ncreated_ms\030\r"
-    " \001(\004\022\017\n\007version\030\016 \001(\004\022\017\n\007is_mine\030\017 \001(\010\"\215"
-    "\001\n!CreateWantedSkillBookOrderRequest\022\031\n\021"
-    "client_request_id\030\001 \001(\t\022\026\n\016skill_table_i"
-    "d\030\002 \001(\r\022 \n\030require_master_signature\030\003 \001("
-    "\010\022\023\n\013reward_gold\030\004 \001(\004\"i\n\"FulfillWantedS"
-    "killBookOrderRequest\022\020\n\010order_id\030\001 \001(\t\022\031"
-    "\n\021client_request_id\030\002 \001(\t\022\026\n\016sealed_item"
-    "_id\030\003 \001(\004\"\215\001\n\034WantedSkillBookOrderRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022.\n\005order\030\002 \001(\0132\037.trade.WantedSkillBoo"
-    "kOrderView\022\025\n\rserver_now_ms\030\003 \001(\004\"s\n Lis"
-    "tWantedSkillBookOrdersRequest\022\035\n\025filter_"
-    "skill_table_id\030\001 \001(\r\022\021\n\tonly_mine\030\002 \001(\010\022"
-    "\016\n\006cursor\030\003 \001(\t\022\r\n\005limit\030\004 \001(\r\"\250\001\n!ListW"
-    "antedSkillBookOrdersResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022/\n\006orders\030\002"
-    " \003(\0132\037.trade.WantedSkillBookOrderView\022\023\n"
-    "\013next_cursor\030\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001("
-    "\004\"\322\003\n\020SellerCreditView\022\030\n\020seller_player_"
-    "id\030\001 \001(\004\022\026\n\016owner_revision\030\002 \001(\004\022\031\n\021owne"
-    "rship_changed\030\003 \001(\010\022\037\n\027ownership_changed"
-    "_at_ms\030\004 \001(\004\022\033\n\023epoch_started_at_ms\030\005 \001("
-    "\004\022\030\n\020completed_orders\030\006 \001(\004\022\030\n\020positive_"
-    "reviews\030\007 \001(\004\022\027\n\017neutral_reviews\030\010 \001(\004\022\030"
-    "\n\020negative_reviews\030\t \001(\004\022\027\n\017violation_co"
-    "unt\030\n \001(\004\022\032\n\022env_credit_cleared\030\013 \001(\010\022\027\n"
-    "\017env_reset_count\030\014 \001(\004\022\036\n\026last_env_chang"
-    "ed_at_ms\030\r \001(\004\022\024\n\014credit_score\030\016 \001(\r\022\032\n\022"
-    "star_rating_tenths\030\017 \001(\r\022\031\n\021positive_rat"
-    "e_bps\030\020 \001(\r\022\021\n\trisk_tier\030\021 \001(\t\"2\n\026GetSel"
-    "lerCreditRequest\022\030\n\020seller_player_id\030\001 \001"
-    "(\004\"\177\n\024SellerCreditResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022(\n\007profile\030\002 "
-    "\001(\0132\027.trade.SellerCreditView\022\025\n\rserver_n"
-    "ow_ms\030\003 \001(\004\"i\n\031SubmitSellerReviewRequest"
-    "\022\020\n\010order_id\030\001 \001(\t\022)\n\006rating\030\002 \001(\0162\031.tra"
-    "de.SellerReviewRating\022\017\n\007comment\030\003 \001(\t\"\262"
-    "\001\n\032SubmitSellerReviewResponse\022&\n\rerror_m"
-    "essage\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021counted"
-    "_for_score\030\002 \001(\010\022\020\n\010replayed\030\003 \001(\010\022(\n\007pr"
-    "ofile\030\004 \001(\0132\027.trade.SellerCreditView\022\025\n\r"
-    "server_now_ms\030\005 \001(\004\"O\n\036GetMarketReferenc"
-    "ePriceRequest\022\026\n\016item_config_id\030\001 \001(\r\022\025\n"
-    "\rcurrency_type\030\002 \001(\r\"\362\001\n\037GetMarketRefere"
-    "ncePriceResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022\026\n\016item_config_id\030\002 \001(\r"
-    "\022\025\n\rcurrency_type\030\003 \001(\r\022\031\n\021median_unit_p"
-    "rice\030\004 \001(\004\022\024\n\014sample_count\030\005 \001(\r\022\033\n\023insu"
-    "fficient_sample\030\006 \001(\010\022\023\n\013window_days\030\007 \001"
-    "(\r\022\025\n\rserver_now_ms\030\010 \001(\004\"3\n\032GetPlayerTr"
-    "adeQuotaRequest\022\025\n\rcurrency_type\030\001 \001(\r\"\342"
-    "\002\n\033GetPlayerTradeQuotaResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\014\n\004mode\030\002"
-    " \001(\t\022\025\n\rcurrency_type\030\003 \001(\r\022\034\n\024daily_cur"
-    "rency_limit\030\004 \001(\004\022\033\n\023daily_currency_used"
-    "\030\005 \001(\004\022 \n\030daily_currency_remaining\030\006 \001(\004"
-    "\022\033\n\023consumable_item_ids\030\007 \003(\r\022\036\n\026min_fri"
-    "end_duration_ms\030\010 \001(\004\022#\n\033max_reference_d"
-    "eviation_pct\030\t \001(\r\022 \n\030cooling_lock_durat"
-    "ion_ms\030\n \001(\004\022\025\n\rserver_now_ms\030\013 \001(\004*\304\002\n\021"
-    "CommerceOrderKind\022#\n\037COMMERCE_ORDER_KIND"
-    "_UNSPECIFIED\020\000\022 \n\034COMMERCE_ORDER_KIND_OF"
-    "FICIAL\020\001\022$\n COMMERCE_ORDER_KIND_PLAYER_T"
-    "RADE\020\002\022#\n\037COMMERCE_ORDER_KIND_CONSIGNMEN"
-    "T\020\003\022$\n COMMERCE_ORDER_KIND_MARKET_MATCH\020"
-    "\004\022#\n\037COMMERCE_ORDER_KIND_AUCTION_LOT\020\005\022\'"
-    "\n#COMMERCE_ORDER_KIND_RMB_CONSIGNMENT\020\006\022"
-    ")\n%COMMERCE_ORDER_KIND_SKILL_BOOK_WANTED"
-    "\020\007*\244\004\n\022CommerceOrderState\022$\n COMMERCE_OR"
-    "DER_STATE_UNSPECIFIED\020\000\022-\n)COMMERCE_ORDE"
-    "R_STATE_WAITING_CONFIRMATION\020\001\022)\n%COMMER"
-    "CE_ORDER_STATE_AWAITING_PAYMENT\020\002\022\"\n\036COM"
-    "MERCE_ORDER_STATE_ESCROWING\020\003\022#\n\037COMMERC"
-    "E_ORDER_STATE_DELIVERING\020\004\022\"\n\036COMMERCE_O"
-    "RDER_STATE_DELIVERED\020\005\022\'\n#COMMERCE_ORDER"
-    "_STATE_CANCEL_PENDING\020\006\022\"\n\036COMMERCE_ORDE"
-    "R_STATE_CANCELLED\020\007\022\'\n#COMMERCE_ORDER_ST"
-    "ATE_REFUND_PENDING\020\010\022!\n\035COMMERCE_ORDER_S"
-    "TATE_REFUNDED\020\t\022\037\n\033COMMERCE_ORDER_STATE_"
-    "MANUAL\020\n\022 \n\034COMMERCE_ORDER_STATE_SETTLED"
-    "\020\013\022\"\n\036COMMERCE_ORDER_STATE_REVERSING\020\014\022!"
-    "\n\035COMMERCE_ORDER_STATE_REVERSED\020\r*k\n\017Mar"
-    "ketOrderSide\022!\n\035MARKET_ORDER_SIDE_UNSPEC"
-    "IFIED\020\000\022\031\n\025MARKET_ORDER_SIDE_BUY\020\001\022\032\n\026MA"
-    "RKET_ORDER_SIDE_SELL\020\002*\253\003\n\031WantedSkillBo"
-    "okOrderPhase\022-\n)WANTED_SKILL_BOOK_ORDER_"
-    "PHASE_UNSPECIFIED\020\000\022+\n\'WANTED_SKILL_BOOK"
-    "_ORDER_PHASE_ESCROWING\020\001\022&\n\"WANTED_SKILL"
-    "_BOOK_ORDER_PHASE_OPEN\020\002\022,\n(WANTED_SKILL"
-    "_BOOK_ORDER_PHASE_FULFILLING\020\003\022,\n(WANTED"
-    "_SKILL_BOOK_ORDER_PHASE_DELIVERING\020\004\022)\n%"
-    "WANTED_SKILL_BOOK_ORDER_PHASE_SETTLED\020\005\022"
-    ",\n(WANTED_SKILL_BOOK_ORDER_PHASE_CANCELL"
-    "ING\020\006\022+\n\'WANTED_SKILL_BOOK_ORDER_PHASE_C"
-    "ANCELLED\020\007\022(\n$WANTED_SKILL_BOOK_ORDER_PH"
-    "ASE_MANUAL\020\010*\242\001\n\022SellerReviewRating\022$\n S"
-    "ELLER_REVIEW_RATING_UNSPECIFIED\020\000\022!\n\035SEL"
-    "LER_REVIEW_RATING_POSITIVE\020\001\022 \n\034SELLER_R"
-    "EVIEW_RATING_NEUTRAL\020\002\022!\n\035SELLER_REVIEW_"
-    "RATING_NEGATIVE\020\003B\007Z\005tradeb\006proto3"
+    "ge\022(\n\007profile\030\002 \001(\0132\027.trade.SellerCredit"
+    "View\022\025\n\rserver_now_ms\030\003 \001(\004\"i\n\031SubmitSel"
+    "lerReviewRequest\022\020\n\010order_id\030\001 \001(\t\022)\n\006ra"
+    "ting\030\002 \001(\0162\031.trade.SellerReviewRating\022\017\n"
+    "\007comment\030\003 \001(\t\"\262\001\n\032SubmitSellerReviewRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022\031\n\021counted_for_score\030\002 \001(\010\022\020\n\010repl"
+    "ayed\030\003 \001(\010\022(\n\007profile\030\004 \001(\0132\027.trade.Sell"
+    "erCreditView\022\025\n\rserver_now_ms\030\005 \001(\004\"O\n\036G"
+    "etMarketReferencePriceRequest\022\026\n\016item_co"
+    "nfig_id\030\001 \001(\r\022\025\n\rcurrency_type\030\002 \001(\r\"\362\001\n"
+    "\037GetMarketReferencePriceResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\026\n\016item"
+    "_config_id\030\002 \001(\r\022\025\n\rcurrency_type\030\003 \001(\r\022"
+    "\031\n\021median_unit_price\030\004 \001(\004\022\024\n\014sample_cou"
+    "nt\030\005 \001(\r\022\033\n\023insufficient_sample\030\006 \001(\010\022\023\n"
+    "\013window_days\030\007 \001(\r\022\025\n\rserver_now_ms\030\010 \001("
+    "\004\"3\n\032GetPlayerTradeQuotaRequest\022\025\n\rcurre"
+    "ncy_type\030\001 \001(\r\"\342\002\n\033GetPlayerTradeQuotaRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022\014\n\004mode\030\002 \001(\t\022\025\n\rcurrency_type\030\003 "
+    "\001(\r\022\034\n\024daily_currency_limit\030\004 \001(\004\022\033\n\023dai"
+    "ly_currency_used\030\005 \001(\004\022 \n\030daily_currency"
+    "_remaining\030\006 \001(\004\022\033\n\023consumable_item_ids\030"
+    "\007 \003(\r\022\036\n\026min_friend_duration_ms\030\010 \001(\004\022#\n"
+    "\033max_reference_deviation_pct\030\t \001(\r\022 \n\030co"
+    "oling_lock_duration_ms\030\n \001(\004\022\025\n\rserver_n"
+    "ow_ms\030\013 \001(\004*\304\002\n\021CommerceOrderKind\022#\n\037COM"
+    "MERCE_ORDER_KIND_UNSPECIFIED\020\000\022 \n\034COMMER"
+    "CE_ORDER_KIND_OFFICIAL\020\001\022$\n COMMERCE_ORD"
+    "ER_KIND_PLAYER_TRADE\020\002\022#\n\037COMMERCE_ORDER"
+    "_KIND_CONSIGNMENT\020\003\022$\n COMMERCE_ORDER_KI"
+    "ND_MARKET_MATCH\020\004\022#\n\037COMMERCE_ORDER_KIND"
+    "_AUCTION_LOT\020\005\022\'\n#COMMERCE_ORDER_KIND_RM"
+    "B_CONSIGNMENT\020\006\022)\n%COMMERCE_ORDER_KIND_S"
+    "KILL_BOOK_WANTED\020\007*\244\004\n\022CommerceOrderStat"
+    "e\022$\n COMMERCE_ORDER_STATE_UNSPECIFIED\020\000\022"
+    "-\n)COMMERCE_ORDER_STATE_WAITING_CONFIRMA"
+    "TION\020\001\022)\n%COMMERCE_ORDER_STATE_AWAITING_"
+    "PAYMENT\020\002\022\"\n\036COMMERCE_ORDER_STATE_ESCROW"
+    "ING\020\003\022#\n\037COMMERCE_ORDER_STATE_DELIVERING"
+    "\020\004\022\"\n\036COMMERCE_ORDER_STATE_DELIVERED\020\005\022\'"
+    "\n#COMMERCE_ORDER_STATE_CANCEL_PENDING\020\006\022"
+    "\"\n\036COMMERCE_ORDER_STATE_CANCELLED\020\007\022\'\n#C"
+    "OMMERCE_ORDER_STATE_REFUND_PENDING\020\010\022!\n\035"
+    "COMMERCE_ORDER_STATE_REFUNDED\020\t\022\037\n\033COMME"
+    "RCE_ORDER_STATE_MANUAL\020\n\022 \n\034COMMERCE_ORD"
+    "ER_STATE_SETTLED\020\013\022\"\n\036COMMERCE_ORDER_STA"
+    "TE_REVERSING\020\014\022!\n\035COMMERCE_ORDER_STATE_R"
+    "EVERSED\020\r*k\n\017MarketOrderSide\022!\n\035MARKET_O"
+    "RDER_SIDE_UNSPECIFIED\020\000\022\031\n\025MARKET_ORDER_"
+    "SIDE_BUY\020\001\022\032\n\026MARKET_ORDER_SIDE_SELL\020\002*\253"
+    "\003\n\031WantedSkillBookOrderPhase\022-\n)WANTED_S"
+    "KILL_BOOK_ORDER_PHASE_UNSPECIFIED\020\000\022+\n\'W"
+    "ANTED_SKILL_BOOK_ORDER_PHASE_ESCROWING\020\001"
+    "\022&\n\"WANTED_SKILL_BOOK_ORDER_PHASE_OPEN\020\002"
+    "\022,\n(WANTED_SKILL_BOOK_ORDER_PHASE_FULFIL"
+    "LING\020\003\022,\n(WANTED_SKILL_BOOK_ORDER_PHASE_"
+    "DELIVERING\020\004\022)\n%WANTED_SKILL_BOOK_ORDER_"
+    "PHASE_SETTLED\020\005\022,\n(WANTED_SKILL_BOOK_ORD"
+    "ER_PHASE_CANCELLING\020\006\022+\n\'WANTED_SKILL_BO"
+    "OK_ORDER_PHASE_CANCELLED\020\007\022(\n$WANTED_SKI"
+    "LL_BOOK_ORDER_PHASE_MANUAL\020\010*\242\001\n\022SellerR"
+    "eviewRating\022$\n SELLER_REVIEW_RATING_UNSP"
+    "ECIFIED\020\000\022!\n\035SELLER_REVIEW_RATING_POSITI"
+    "VE\020\001\022 \n\034SELLER_REVIEW_RATING_NEUTRAL\020\002\022!"
+    "\n\035SELLER_REVIEW_RATING_NEGATIVE\020\003B\007Z\005tra"
+    "deb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2ftrade_2fcommerce_2eproto_deps[1] = {
@@ -13362,7 +13381,7 @@ static ::absl::once_flag descriptor_table_proto_2ftrade_2fcommerce_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2ftrade_2fcommerce_2eproto = {
     false,
     false,
-    11114,
+    11210,
     descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto,
     "proto/trade/commerce.proto",
     &descriptor_table_proto_2ftrade_2fcommerce_2eproto_once,
@@ -20215,9 +20234,9 @@ MarketOrderView::MarketOrderView(
                offsetof(Impl_, market_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, market_id_),
-           offsetof(Impl_, created_ms_) -
+           offsetof(Impl_, order_state_) -
                offsetof(Impl_, market_id_) +
-               sizeof(Impl_::created_ms_));
+               sizeof(Impl_::order_state_));
 
   // @@protoc_insertion_point(copy_constructor:trade.MarketOrderView)
 }
@@ -20233,9 +20252,9 @@ inline void MarketOrderView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, market_id_),
            0,
-           offsetof(Impl_, created_ms_) -
+           offsetof(Impl_, order_state_) -
                offsetof(Impl_, market_id_) +
-               sizeof(Impl_::created_ms_));
+               sizeof(Impl_::order_state_));
 }
 MarketOrderView::~MarketOrderView() {
   // @@protoc_insertion_point(destructor:trade.MarketOrderView)
@@ -20300,10 +20319,10 @@ PROTOBUF_NOINLINE void MarketOrderView::Clear() {
         reinterpret_cast<char*>(&_impl_.filled_quantity_) -
         reinterpret_cast<char*>(&_impl_.market_id_)) + sizeof(_impl_.filled_quantity_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     ::memset(&_impl_.currency_type_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.created_ms_) -
-        reinterpret_cast<char*>(&_impl_.currency_type_)) + sizeof(_impl_.created_ms_));
+        reinterpret_cast<char*>(&_impl_.order_state_) -
+        reinterpret_cast<char*>(&_impl_.currency_type_)) + sizeof(_impl_.order_state_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -20420,6 +20439,15 @@ PROTOBUF_NOINLINE void MarketOrderView::Clear() {
     }
   }
 
+  // .trade.CommerceOrderState order_state = 11;
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (this_._internal_order_state() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          11, this_._internal_order_state(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -20503,7 +20531,7 @@ PROTOBUF_NOINLINE void MarketOrderView::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 currency_type = 8;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_currency_type() != 0) {
@@ -20516,6 +20544,13 @@ PROTOBUF_NOINLINE void MarketOrderView::Clear() {
       if (this_._internal_created_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_created_ms());
+      }
+    }
+    // .trade.CommerceOrderState order_state = 11;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_order_state() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_order_state());
       }
     }
   }
@@ -20586,7 +20621,7 @@ void MarketOrderView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_currency_type() != 0) {
         _this->_impl_.currency_type_ = from._impl_.currency_type_;
@@ -20595,6 +20630,11 @@ void MarketOrderView::MergeImpl(::google::protobuf::MessageLite& to_msg,
     if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_created_ms() != 0) {
         _this->_impl_.created_ms_ = from._impl_.created_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_order_state() != 0) {
+        _this->_impl_.order_state_ = from._impl_.order_state_;
       }
     }
   }
@@ -20620,8 +20660,8 @@ void MarketOrderView::InternalSwap(MarketOrderView* PROTOBUF_RESTRICT PROTOBUF_N
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.market_order_id_, &other->_impl_.market_order_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.state_, &other->_impl_.state_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.created_ms_)
-      + sizeof(MarketOrderView::_impl_.created_ms_)
+      PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.order_state_)
+      + sizeof(MarketOrderView::_impl_.order_state_)
       - PROTOBUF_FIELD_OFFSET(MarketOrderView, _impl_.market_id_)>(
           reinterpret_cast<char*>(&_impl_.market_id_),
           reinterpret_cast<char*>(&other->_impl_.market_id_));
@@ -23971,9 +24011,9 @@ AuctionLotView::AuctionLotView(
                offsetof(Impl_, seller_player_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, seller_player_id_),
-           offsetof(Impl_, currency_type_) -
+           offsetof(Impl_, version_) -
                offsetof(Impl_, seller_player_id_) +
-               sizeof(Impl_::currency_type_));
+               sizeof(Impl_::version_));
 
   // @@protoc_insertion_point(copy_constructor:trade.AuctionLotView)
 }
@@ -23990,9 +24030,9 @@ inline void AuctionLotView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, seller_player_id_),
            0,
-           offsetof(Impl_, currency_type_) -
+           offsetof(Impl_, version_) -
                offsetof(Impl_, seller_player_id_) +
-               sizeof(Impl_::currency_type_));
+               sizeof(Impl_::version_));
 }
 AuctionLotView::~AuctionLotView() {
   // @@protoc_insertion_point(destructor:trade.AuctionLotView)
@@ -24061,10 +24101,10 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
         reinterpret_cast<char*>(&_impl_.highest_bidder_) -
         reinterpret_cast<char*>(&_impl_.seller_player_id_)) + sizeof(_impl_.highest_bidder_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    ::memset(&_impl_.end_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.currency_type_) -
-        reinterpret_cast<char*>(&_impl_.end_ms_)) + sizeof(_impl_.currency_type_));
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.currency_type_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.version_) -
+        reinterpret_cast<char*>(&_impl_.currency_type_)) + sizeof(_impl_.version_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -24109,7 +24149,7 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
   }
 
   // uint32 currency_type = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24154,7 +24194,7 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
   }
 
   // uint64 end_ms = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_end_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -24173,7 +24213,7 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
   }
 
   // uint64 version = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_version() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -24188,6 +24228,15 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
           _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.AuctionLotView.order_id");
       target = stream->WriteStringMaybeAliased(11, _s, target);
+    }
+  }
+
+  // .trade.CommerceOrderState order_state = 12;
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (this_._internal_order_state() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          12, this_._internal_order_state(), target);
     }
   }
 
@@ -24274,26 +24323,33 @@ PROTOBUF_NOINLINE void AuctionLotView::Clear() {
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    // uint64 end_ms = 8;
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    // uint32 currency_type = 3;
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (this_._internal_currency_type() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_currency_type());
+      }
+    }
+    // .trade.CommerceOrderState order_state = 12;
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (this_._internal_order_state() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_order_state());
+      }
+    }
+    // uint64 end_ms = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_end_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_end_ms());
       }
     }
     // uint64 version = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_version() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_version());
-      }
-    }
-    // uint32 currency_type = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (this_._internal_currency_type() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_currency_type());
       }
     }
   }
@@ -24368,20 +24424,25 @@ void AuctionLotView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_currency_type() != 0) {
+        _this->_impl_.currency_type_ = from._impl_.currency_type_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_order_state() != 0) {
+        _this->_impl_.order_state_ = from._impl_.order_state_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_end_ms() != 0) {
         _this->_impl_.end_ms_ = from._impl_.end_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_version() != 0) {
         _this->_impl_.version_ = from._impl_.version_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_currency_type() != 0) {
-        _this->_impl_.currency_type_ = from._impl_.currency_type_;
       }
     }
   }
@@ -24408,8 +24469,8 @@ void AuctionLotView::InternalSwap(AuctionLotView* PROTOBUF_RESTRICT PROTOBUF_NON
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.state_, &other->_impl_.state_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.order_id_, &other->_impl_.order_id_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.currency_type_)
-      + sizeof(AuctionLotView::_impl_.currency_type_)
+      PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.version_)
+      + sizeof(AuctionLotView::_impl_.version_)
       - PROTOBUF_FIELD_OFFSET(AuctionLotView, _impl_.seller_player_id_)>(
           reinterpret_cast<char*>(&_impl_.seller_player_id_),
           reinterpret_cast<char*>(&other->_impl_.seller_player_id_));

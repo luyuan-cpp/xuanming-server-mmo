@@ -202,10 +202,6 @@ struct FCfgSkillRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	FString icon_key;
 
-	/** 展示分类(主动 / 被动),只用于展示 */
-	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
-	FString category;
-
 	/** 学习所需角色等级;等级上限 = min(max_rank, 1 + (角色等级 - unlock_level) / 2),未到解锁等级为 0 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Skill")
 	int32 unlock_level = 0;

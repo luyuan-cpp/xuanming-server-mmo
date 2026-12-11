@@ -66,7 +66,7 @@ public final class SkillTableOuterClass extends com.google.protobuf.GeneratedFil
       "urce\022\036\n\026required_resource_type\030\001 \001(\r\022\037\n\027" +
       "required_resource_value\030\002 \001(\r\"J\n\022Skillco" +
       "st_resource\022\030\n\020cost_resource_id\030\001 \001(\r\022\032\n" +
-      "\022cost_resource_cost\030\002 \001(\r\"\336\013\n\nSkillTable" +
+      "\022cost_resource_cost\030\002 \001(\r\"\314\013\n\nSkillTable" +
       "\022\n\n\002id\030\001 \001(\r\022\022\n\nskill_type\030\002 \003(\r\022\026\n\016targ" +
       "eting_mode\030\003 \003(\r\022\026\n\016require_target\030\004 \001(\r" +
       "\022\025\n\rtarget_status\030\005 \001(\r\022\022\n\ncast_point\030\006 " +
@@ -80,34 +80,33 @@ public final class SkillTableOuterClass extends com.google.protobuf.GeneratedFil
       "mage\030\024 \001(\t\022\023\n\013damage_type\030\030 \001(\r\022\031\n\021attac" +
       "k_multiplier\030\031 \001(\001\022\020\n\010class_id\030\032 \001(\r\022\014\n\004" +
       "name\030\033 \001(\t\022\023\n\013description\030\034 \001(\t\022\020\n\010icon_" +
-      "key\030\035 \001(\t\022\020\n\010category\030\036 \001(\t\022\024\n\014unlock_le" +
-      "vel\030\037 \001(\r\022\020\n\010max_rank\030  \001(\r\022\023\n\013target_te" +
-      "am\030! \001(\r\022\023\n\013max_targets\030\" \001(\r\022\024\n\014mana_pe" +
-      "rcent\030# \001(\001\022\027\n\017cooldown_rounds\030$ \001(\r\022\027\n\017" +
-      "heal_multiplier\030% \001(\001\022\026\n\016heal_per_level\030" +
-      "& \001(\001\022\036\n\026execute_heal_threshold\030\' \001(\001\022\032\n" +
-      "\022execute_heal_bonus\030( \001(\001\022\034\n\024restore_man" +
-      "a_percent\030) \001(\001\022\024\n\014dispel_count\030* \001(\r\022\022\n" +
-      "\ninitiative\030+ \001(\005\022\024\n\014passive_stat\030, \001(\t\022" +
-      "\027\n\017passive_percent\030- \001(\001\022\024\n\014buff_percent" +
-      "\030. \001(\001\022\024\n\014battle_model\030/ \001(\r\022\023\n\013caster_m" +
-      "ask\0300 \001(\r\022\024\n\014ability_kind\0301 \001(\r\022\027\n\017pet_m" +
-      "ax_targets\0302 \001(\r\022\023\n\013init_effect\0303 \003(\r\022\026\n" +
-      "\016prototype_code\0304 \001(\t\022\027\n\017max_battle_uses" +
-      "\0305 \001(\r\022\030\n\020health_cost_mode\0306 \001(\r\022\023\n\013acti" +
-      "on_tags\0307 \001(\r\022\031\n\021allow_dead_target\0308 \001(\r" +
-      "\022\023\n\013forbid_copy\0309 \001(\r\022\021\n\tseason_id\030: \001(\r" +
-      "\022\021\n\tscroll_id\030; \001(\r\022\023\n\013rarity_tier\030< \001(\r" +
-      "\022\037\n\027secondary_target_policy\030= \001(\r\022\027\n\017exc" +
-      "lusive_group\030> \001(\r\022\031\n\021ban_pool_category\030" +
-      "? \001(\r\022\027\n\017clone_pool_mask\030@ \001(\r\022*\n\rrequir" +
-      "ed_item\030\025 \003(\0132\023.Skillrequired_item\0222\n\021re" +
-      "quired_resource\030\026 \003(\0132\027.Skillrequired_re" +
-      "source\022*\n\rcost_resource\030\027 \003(\0132\023.Skillcos" +
-      "t_resource\"+\n\016SkillTableData\022\031\n\004data\030\001 \003" +
-      "(\0132\013.SkillTableB<\n\016com.game.tableB\024Skill" +
-      "TableOuterClassP\001Z\022generated/pb/tableb\006p" +
-      "roto3"
+      "key\030\035 \001(\t\022\024\n\014unlock_level\030\037 \001(\r\022\020\n\010max_r" +
+      "ank\030  \001(\r\022\023\n\013target_team\030! \001(\r\022\023\n\013max_ta" +
+      "rgets\030\" \001(\r\022\024\n\014mana_percent\030# \001(\001\022\027\n\017coo" +
+      "ldown_rounds\030$ \001(\r\022\027\n\017heal_multiplier\030% " +
+      "\001(\001\022\026\n\016heal_per_level\030& \001(\001\022\036\n\026execute_h" +
+      "eal_threshold\030\' \001(\001\022\032\n\022execute_heal_bonu" +
+      "s\030( \001(\001\022\034\n\024restore_mana_percent\030) \001(\001\022\024\n" +
+      "\014dispel_count\030* \001(\r\022\022\n\ninitiative\030+ \001(\005\022" +
+      "\024\n\014passive_stat\030, \001(\t\022\027\n\017passive_percent" +
+      "\030- \001(\001\022\024\n\014buff_percent\030. \001(\001\022\024\n\014battle_m" +
+      "odel\030/ \001(\r\022\023\n\013caster_mask\0300 \001(\r\022\024\n\014abili" +
+      "ty_kind\0301 \001(\r\022\027\n\017pet_max_targets\0302 \001(\r\022\023" +
+      "\n\013init_effect\0303 \003(\r\022\026\n\016prototype_code\0304 " +
+      "\001(\t\022\027\n\017max_battle_uses\0305 \001(\r\022\030\n\020health_c" +
+      "ost_mode\0306 \001(\r\022\023\n\013action_tags\0307 \001(\r\022\031\n\021a" +
+      "llow_dead_target\0308 \001(\r\022\023\n\013forbid_copy\0309 " +
+      "\001(\r\022\021\n\tseason_id\030: \001(\r\022\021\n\tscroll_id\030; \001(" +
+      "\r\022\023\n\013rarity_tier\030< \001(\r\022\037\n\027secondary_targ" +
+      "et_policy\030= \001(\r\022\027\n\017exclusive_group\030> \001(\r" +
+      "\022\031\n\021ban_pool_category\030? \001(\r\022\027\n\017clone_poo" +
+      "l_mask\030@ \001(\r\022*\n\rrequired_item\030\025 \003(\0132\023.Sk" +
+      "illrequired_item\0222\n\021required_resource\030\026 " +
+      "\003(\0132\027.Skillrequired_resource\022*\n\rcost_res" +
+      "ource\030\027 \003(\0132\023.Skillcost_resource\"+\n\016Skil" +
+      "lTableData\022\031\n\004data\030\001 \003(\0132\013.SkillTableB<\n" +
+      "\016com.game.tableB\024SkillTableOuterClassP\001Z" +
+      "\022generated/pb/tableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -136,7 +135,7 @@ public final class SkillTableOuterClass extends com.google.protobuf.GeneratedFil
     internal_static_SkillTable_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_SkillTable_descriptor,
-        new java.lang.String[] { "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "Category", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "RequiredItem", "RequiredResource", "CostResource", });
+        new java.lang.String[] { "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "RequiredItem", "RequiredResource", "CostResource", });
     internal_static_SkillTableData_descriptor =
       getDescriptor().getMessageType(4);
     internal_static_SkillTableData_fieldAccessorTable = new

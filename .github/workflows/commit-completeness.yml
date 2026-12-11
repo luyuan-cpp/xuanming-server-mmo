@@ -1,0 +1,31 @@
+name: 提交完整性守卫
+
+# 2026-12-10 main 上「Go 全模块门禁」红了 11 个模块,其中三类是提交时漏了东西,在 Windows 开发机上都看不出来:
+# 被 import 的包目录没入库(被 .gitignore 忽略)、robot/vendor 里本仓模块的副本落后、入库的文件名大小写与磁盘不一样。
+# tools/scripts/check_commit_completeness.py 不编译就能查出这三类;规则、不在范围的内容、红了怎么办都只写在
+# 该脚本的头注释里,这里不重复。只读仓库文件,不编译、不联网,秒级完成。
+# 「Go 全模块门禁」同样会因为这些问题而红,但要等十几分钟的编译,报的也是编译错误;这里先给出直接的原因。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  commit-completeness:
+    name: 入库内容够 Linux 上编译
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_commit_completeness*' -v
+
+      - name: 全仓扫描
+        run: python3 tools/scripts/check_commit_completeness.py

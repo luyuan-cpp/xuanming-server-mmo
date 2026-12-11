@@ -54,10 +54,10 @@ const accountRoleRenameDDL = "CREATE TABLE IF NOT EXISTS `account_role_rename` (
 	"  `renamed_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:8',\n" +
 	"  `held_until_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:9',\n" +
 	"  `updated_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:10',\n" +
-	"  PRIMARY KEY (`player_id`) /*T![clustered_index] NONCLUSTERED */,\n" +
+	"  PRIMARY KEY (`player_id`) /*T![clustered_index] CLUSTERED */,\n" +
 	"  KEY `idx_account_role_rename_open` (`state`, `updated_ms`)\n" +
 	") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin" +
-	" /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */ COMMENT='account_role_rename';"
+	" COMMENT='account_role_rename';"
 
 // 改名记录的状态(account_role_rename.state)。1、2、4 是没收完的,后台按它们找。
 const (

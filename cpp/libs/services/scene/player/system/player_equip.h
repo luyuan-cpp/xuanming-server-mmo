@@ -382,14 +382,14 @@ public:
 
 	// 属性面板「战斗属性」区一行的显示信息。
 	struct CombatStatDisplay {
-		std::string name;
+		uint32_t attributeId{0};  // 提供名字的 EquipAttribute 行 id;0 = 没有显示行。名字由客户端按它查表
 		bool percent{false};
 		uint32_t sort{0};
 	};
 
-	// 反查 EquipAttribute 表里 effect == 5 且 effect_param == stat 的行,取它的 name / percent / sort。
+	// 反查 EquipAttribute 表里 effect == 5 且 effect_param == stat 的行,取它的 id / percent / sort。
 	// 多行命中取 sort 最小的(再并列取 id 最小的);没有命中(含 stat 为 kNone / kCount)→ 返回
-	// name 为空、percent = false、sort = 0,由调用方决定该项显示与否。纯读。
+	// attributeId = 0、percent = false、sort = 0,由调用方决定该项显示与否。纯读。
 	static CombatStatDisplay DescribeCombatStat(equiprules::CombatStat stat);
 
 	// 该 config 是不是装备:Item 表有此行且 equip_kind != 0。查不到表返回 false,不打日志(静默查询)。

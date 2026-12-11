@@ -500,9 +500,9 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
       0, // no _extensions_
       64, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      0,  // skipmap
+      536870912,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      64,  // num_field_entries
+      63,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -514,8 +514,8 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.id_), 11>(),
-       {8, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.id_), 10>(),
+       {8, 10, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.id_)}},
       // repeated uint32 skill_type = 2;
       {::_pbi::TcParser::FastV32P1,
@@ -526,68 +526,68 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
        {26, 1, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.targeting_mode_)}},
       // uint32 require_target = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.require_target_), 12>(),
-       {32, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.require_target_), 11>(),
+       {32, 11, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.require_target_)}},
       // uint32 target_status = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.target_status_), 14>(),
-       {40, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.target_status_), 13>(),
+       {40, 13, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.target_status_)}},
       // double cast_point = 6;
       {::_pbi::TcParser::FastF64S1,
-       {49, 13, 0,
+       {49, 12, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cast_point_)}},
       // double recovery_time = 7;
       {::_pbi::TcParser::FastF64S1,
-       {57, 16, 0,
+       {57, 15, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.recovery_time_)}},
       // uint32 immediate = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.immediate_), 15>(),
-       {64, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.immediate_), 14>(),
+       {64, 14, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.immediate_)}},
       // repeated uint32 effect = 9;
       {::_pbi::TcParser::FastV32P1,
        {74, 2, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.effect_)}},
       // uint32 channel_think = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_think_), 17>(),
-       {80, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_think_), 16>(),
+       {80, 16, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_think_)}},
       // uint32 channel_finish = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_finish_), 18>(),
-       {88, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_finish_), 17>(),
+       {88, 17, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_finish_)}},
       // uint32 think_interval = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.think_interval_), 19>(),
-       {96, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.think_interval_), 18>(),
+       {96, 18, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.think_interval_)}},
       // uint32 channel_time = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_time_), 20>(),
-       {104, 20, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillTable, _impl_.channel_time_), 19>(),
+       {104, 19, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_time_)}},
       // double range = 14;
       {::_pbi::TcParser::FastF64S1,
-       {113, 21, 0,
+       {113, 20, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.range_)}},
       // double max_range = 15;
       {::_pbi::TcParser::FastF64S1,
-       {121, 22, 0,
+       {121, 21, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_range_)}},
       // double min_range = 16;
       {::_pbi::TcParser::FastF64S2,
-       {385, 23, 0,
+       {385, 22, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.min_range_)}},
       // uint32 self_status = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 24, 0,
+       {392, 23, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.self_status_)}},
       // uint32 required_status = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 25, 0,
+       {400, 24, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.required_status_)}},
       // uint32 cooldown_id = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 26, 0,
+       {408, 25, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cooldown_id_)}},
       // string damage = 20;
       {::_pbi::TcParser::FastUS2,
@@ -607,15 +607,15 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cost_resource_)}},
       // uint32 damage_type = 24;
       {::_pbi::TcParser::FastV32S2,
-       {448, 27, 0,
+       {448, 26, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.damage_type_)}},
       // double attack_multiplier = 25;
       {::_pbi::TcParser::FastF64S2,
-       {457, 28, 0,
+       {457, 27, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.attack_multiplier_)}},
       // uint32 class_id = 26;
       {::_pbi::TcParser::FastV32S2,
-       {464, 29, 0,
+       {464, 28, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.class_id_)}},
       // string name = 27;
       {::_pbi::TcParser::FastUS2,
@@ -629,58 +629,58 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
       {::_pbi::TcParser::FastUS2,
        {490, 9, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.icon_key_)}},
-      // string category = 30;
-      {::_pbi::TcParser::FastUS2,
-       {498, 10, 0,
-        PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.category_)}},
+      // double buff_percent = 46;
+      {::_pbi::TcParser::FastF64S2,
+       {753, 30, 0,
+        PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.buff_percent_)}},
       // uint32 unlock_level = 31;
       {::_pbi::TcParser::FastV32S2,
-       {504, 30, 0,
+       {504, 29, 0,
         PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.unlock_level_)}},
     }}, {{
       33, 0, 2,
-      0, 32,
-      0, 48,
+      0, 31,
+      0, 47,
       65535, 65535
     }}, {{
       // uint32 id = 1;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 skill_type = 2;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.skill_type_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // repeated uint32 targeting_mode = 3;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.targeting_mode_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint32 require_target = 4;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.require_target_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.require_target_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 target_status = 5;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.target_status_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.target_status_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // double cast_point = 6;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cast_point_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cast_point_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // double recovery_time = 7;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.recovery_time_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.recovery_time_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 immediate = 8;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.immediate_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.immediate_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 effect = 9;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.effect_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // uint32 channel_think = 10;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_think_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_think_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 channel_finish = 11;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_finish_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_finish_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 think_interval = 12;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.think_interval_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.think_interval_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 channel_time = 13;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_time_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.channel_time_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // double range = 14;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.range_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.range_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // double max_range = 15;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_range_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_range_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // double min_range = 16;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.min_range_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.min_range_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 self_status = 17;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.self_status_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.self_status_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 required_status = 18;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.required_status_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.required_status_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cooldown_id = 19;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cooldown_id_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cooldown_id_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string damage = 20;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.damage_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // repeated .Skillrequired_item required_item = 21;
@@ -690,21 +690,19 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
       // repeated .Skillcost_resource cost_resource = 23;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.cost_resource_), _Internal::kHasBitsOffset + 5, 2, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 damage_type = 24;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.damage_type_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.damage_type_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // double attack_multiplier = 25;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.attack_multiplier_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.attack_multiplier_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 class_id = 26;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.class_id_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.class_id_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string name = 27;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.name_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string description = 28;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.description_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string icon_key = 29;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.icon_key_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string category = 30;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.category_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 unlock_level = 31;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.unlock_level_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.unlock_level_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_rank = 32;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_rank_), _Internal::kHasBitsOffset + 34, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 target_team = 33;
@@ -734,43 +732,43 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
       // double passive_percent = 45;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.passive_percent_), _Internal::kHasBitsOffset + 46, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // double buff_percent = 46;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.buff_percent_), _Internal::kHasBitsOffset + 47, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.buff_percent_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 battle_model = 47;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.battle_model_), _Internal::kHasBitsOffset + 48, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.battle_model_), _Internal::kHasBitsOffset + 47, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 caster_mask = 48;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.caster_mask_), _Internal::kHasBitsOffset + 49, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.caster_mask_), _Internal::kHasBitsOffset + 48, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 ability_kind = 49;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.ability_kind_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.ability_kind_), _Internal::kHasBitsOffset + 49, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pet_max_targets = 50;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.pet_max_targets_), _Internal::kHasBitsOffset + 51, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.pet_max_targets_), _Internal::kHasBitsOffset + 50, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 init_effect = 51;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.init_effect_), _Internal::kHasBitsOffset + 31, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
       // string prototype_code = 52;
       {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.prototype_code_), _Internal::kHasBitsOffset + 33, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 max_battle_uses = 53;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_battle_uses_), _Internal::kHasBitsOffset + 52, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.max_battle_uses_), _Internal::kHasBitsOffset + 51, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 health_cost_mode = 54;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.health_cost_mode_), _Internal::kHasBitsOffset + 53, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.health_cost_mode_), _Internal::kHasBitsOffset + 52, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 action_tags = 55;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.action_tags_), _Internal::kHasBitsOffset + 54, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.action_tags_), _Internal::kHasBitsOffset + 53, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 allow_dead_target = 56;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.allow_dead_target_), _Internal::kHasBitsOffset + 55, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.allow_dead_target_), _Internal::kHasBitsOffset + 54, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 forbid_copy = 57;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.forbid_copy_), _Internal::kHasBitsOffset + 56, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.forbid_copy_), _Internal::kHasBitsOffset + 55, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 season_id = 58;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.season_id_), _Internal::kHasBitsOffset + 57, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.season_id_), _Internal::kHasBitsOffset + 56, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scroll_id = 59;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.scroll_id_), _Internal::kHasBitsOffset + 58, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.scroll_id_), _Internal::kHasBitsOffset + 57, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rarity_tier = 60;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 59, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 58, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 secondary_target_policy = 61;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.secondary_target_policy_), _Internal::kHasBitsOffset + 60, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.secondary_target_policy_), _Internal::kHasBitsOffset + 59, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 exclusive_group = 62;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.exclusive_group_), _Internal::kHasBitsOffset + 61, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.exclusive_group_), _Internal::kHasBitsOffset + 60, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 ban_pool_category = 63;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.ban_pool_category_), _Internal::kHasBitsOffset + 62, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.ban_pool_category_), _Internal::kHasBitsOffset + 61, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 clone_pool_mask = 64;
-      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.clone_pool_mask_), _Internal::kHasBitsOffset + 63, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.clone_pool_mask_), _Internal::kHasBitsOffset + 62, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -790,13 +788,12 @@ constexpr SkillTable::ParseTableT_ SkillTable::InternalGenerateParseTable_(const
         #endif
     }},
     {{
-      "\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\6\0\0\0\0\0\0\4\13\10\10\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\16\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\6\0\0\0\0\0\0\4\13\10\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\16\0\0\0\0\0\0\0\0\0\0\0\0"
       "SkillTable"
       "damage"
       "name"
       "description"
       "icon_key"
-      "category"
       "passive_stat"
       "prototype_code"
     }},
@@ -853,9 +850,6 @@ inline constexpr SkillTable::Impl_::Impl_(
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        category_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         id_{0u},
         require_target_{0u},
         cast_point_{0},
@@ -876,6 +870,7 @@ inline constexpr SkillTable::Impl_::Impl_(
         attack_multiplier_{0},
         class_id_{0u},
         unlock_level_{0u},
+        buff_percent_{0},
         init_effect_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::SkillTable,
             PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.init_effect_)>()
@@ -901,7 +896,6 @@ inline constexpr SkillTable::Impl_::Impl_(
         dispel_count_{0u},
         initiative_{0},
         passive_percent_{0},
-        buff_percent_{0},
         battle_model_{0u},
         caster_mask_{0u},
         ability_kind_{0u},
@@ -1192,7 +1186,7 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_._has_bits_),
-        67, // hasbit index offset
+        66, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.id_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.skill_type_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.targeting_mode_),
@@ -1219,7 +1213,6 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.category_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.unlock_level_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.max_rank_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.target_team_),
@@ -1257,15 +1250,16 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.required_item_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.required_resource_),
         PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.cost_resource_),
-        11,
+        10,
         0,
         1,
-        12,
-        14,
+        11,
         13,
-        16,
+        12,
         15,
+        14,
         2,
+        16,
         17,
         18,
         19,
@@ -1275,16 +1269,14 @@ const ::uint32_t
         23,
         24,
         25,
-        26,
         6,
+        26,
         27,
         28,
-        29,
         7,
         8,
         9,
-        10,
-        30,
+        29,
         34,
         35,
         37,
@@ -1299,13 +1291,14 @@ const ::uint32_t
         45,
         32,
         46,
+        30,
         47,
         48,
         49,
         50,
-        51,
         31,
         33,
+        51,
         52,
         53,
         54,
@@ -1317,7 +1310,6 @@ const ::uint32_t
         60,
         61,
         62,
-        63,
         3,
         4,
         5,
@@ -1334,7 +1326,7 @@ static const ::_pbi::MigrationSchema
         {7, sizeof(::Skillrequired_resource)},
         {14, sizeof(::Skillcost_resource)},
         {21, sizeof(::SkillTable)},
-        {152, sizeof(::SkillTableData)},
+        {150, sizeof(::SkillTableData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1352,7 +1344,7 @@ const char descriptor_table_protodef_skill_5ftable_2eproto[] ABSL_ATTRIBUTE_SECT
     "urce\022\036\n\026required_resource_type\030\001 \001(\r\022\037\n\027"
     "required_resource_value\030\002 \001(\r\"J\n\022Skillco"
     "st_resource\022\030\n\020cost_resource_id\030\001 \001(\r\022\032\n"
-    "\022cost_resource_cost\030\002 \001(\r\"\336\013\n\nSkillTable"
+    "\022cost_resource_cost\030\002 \001(\r\"\314\013\n\nSkillTable"
     "\022\n\n\002id\030\001 \001(\r\022\022\n\nskill_type\030\002 \003(\r\022\026\n\016targ"
     "eting_mode\030\003 \003(\r\022\026\n\016require_target\030\004 \001(\r"
     "\022\025\n\rtarget_status\030\005 \001(\r\022\022\n\ncast_point\030\006 "
@@ -1366,40 +1358,39 @@ const char descriptor_table_protodef_skill_5ftable_2eproto[] ABSL_ATTRIBUTE_SECT
     "mage\030\024 \001(\t\022\023\n\013damage_type\030\030 \001(\r\022\031\n\021attac"
     "k_multiplier\030\031 \001(\001\022\020\n\010class_id\030\032 \001(\r\022\014\n\004"
     "name\030\033 \001(\t\022\023\n\013description\030\034 \001(\t\022\020\n\010icon_"
-    "key\030\035 \001(\t\022\020\n\010category\030\036 \001(\t\022\024\n\014unlock_le"
-    "vel\030\037 \001(\r\022\020\n\010max_rank\030  \001(\r\022\023\n\013target_te"
-    "am\030! \001(\r\022\023\n\013max_targets\030\" \001(\r\022\024\n\014mana_pe"
-    "rcent\030# \001(\001\022\027\n\017cooldown_rounds\030$ \001(\r\022\027\n\017"
-    "heal_multiplier\030% \001(\001\022\026\n\016heal_per_level\030"
-    "& \001(\001\022\036\n\026execute_heal_threshold\030\' \001(\001\022\032\n"
-    "\022execute_heal_bonus\030( \001(\001\022\034\n\024restore_man"
-    "a_percent\030) \001(\001\022\024\n\014dispel_count\030* \001(\r\022\022\n"
-    "\ninitiative\030+ \001(\005\022\024\n\014passive_stat\030, \001(\t\022"
-    "\027\n\017passive_percent\030- \001(\001\022\024\n\014buff_percent"
-    "\030. \001(\001\022\024\n\014battle_model\030/ \001(\r\022\023\n\013caster_m"
-    "ask\0300 \001(\r\022\024\n\014ability_kind\0301 \001(\r\022\027\n\017pet_m"
-    "ax_targets\0302 \001(\r\022\023\n\013init_effect\0303 \003(\r\022\026\n"
-    "\016prototype_code\0304 \001(\t\022\027\n\017max_battle_uses"
-    "\0305 \001(\r\022\030\n\020health_cost_mode\0306 \001(\r\022\023\n\013acti"
-    "on_tags\0307 \001(\r\022\031\n\021allow_dead_target\0308 \001(\r"
-    "\022\023\n\013forbid_copy\0309 \001(\r\022\021\n\tseason_id\030: \001(\r"
-    "\022\021\n\tscroll_id\030; \001(\r\022\023\n\013rarity_tier\030< \001(\r"
-    "\022\037\n\027secondary_target_policy\030= \001(\r\022\027\n\017exc"
-    "lusive_group\030> \001(\r\022\031\n\021ban_pool_category\030"
-    "\? \001(\r\022\027\n\017clone_pool_mask\030@ \001(\r\022*\n\rrequir"
-    "ed_item\030\025 \003(\0132\023.Skillrequired_item\0222\n\021re"
-    "quired_resource\030\026 \003(\0132\027.Skillrequired_re"
-    "source\022*\n\rcost_resource\030\027 \003(\0132\023.Skillcos"
-    "t_resource\"+\n\016SkillTableData\022\031\n\004data\030\001 \003"
-    "(\0132\013.SkillTableB<\n\016com.game.tableB\024Skill"
-    "TableOuterClassP\001Z\022generated/pb/tableb\006p"
-    "roto3"
+    "key\030\035 \001(\t\022\024\n\014unlock_level\030\037 \001(\r\022\020\n\010max_r"
+    "ank\030  \001(\r\022\023\n\013target_team\030! \001(\r\022\023\n\013max_ta"
+    "rgets\030\" \001(\r\022\024\n\014mana_percent\030# \001(\001\022\027\n\017coo"
+    "ldown_rounds\030$ \001(\r\022\027\n\017heal_multiplier\030% "
+    "\001(\001\022\026\n\016heal_per_level\030& \001(\001\022\036\n\026execute_h"
+    "eal_threshold\030\' \001(\001\022\032\n\022execute_heal_bonu"
+    "s\030( \001(\001\022\034\n\024restore_mana_percent\030) \001(\001\022\024\n"
+    "\014dispel_count\030* \001(\r\022\022\n\ninitiative\030+ \001(\005\022"
+    "\024\n\014passive_stat\030, \001(\t\022\027\n\017passive_percent"
+    "\030- \001(\001\022\024\n\014buff_percent\030. \001(\001\022\024\n\014battle_m"
+    "odel\030/ \001(\r\022\023\n\013caster_mask\0300 \001(\r\022\024\n\014abili"
+    "ty_kind\0301 \001(\r\022\027\n\017pet_max_targets\0302 \001(\r\022\023"
+    "\n\013init_effect\0303 \003(\r\022\026\n\016prototype_code\0304 "
+    "\001(\t\022\027\n\017max_battle_uses\0305 \001(\r\022\030\n\020health_c"
+    "ost_mode\0306 \001(\r\022\023\n\013action_tags\0307 \001(\r\022\031\n\021a"
+    "llow_dead_target\0308 \001(\r\022\023\n\013forbid_copy\0309 "
+    "\001(\r\022\021\n\tseason_id\030: \001(\r\022\021\n\tscroll_id\030; \001("
+    "\r\022\023\n\013rarity_tier\030< \001(\r\022\037\n\027secondary_targ"
+    "et_policy\030= \001(\r\022\027\n\017exclusive_group\030> \001(\r"
+    "\022\031\n\021ban_pool_category\030\? \001(\r\022\027\n\017clone_poo"
+    "l_mask\030@ \001(\r\022*\n\rrequired_item\030\025 \003(\0132\023.Sk"
+    "illrequired_item\0222\n\021required_resource\030\026 "
+    "\003(\0132\027.Skillrequired_resource\022*\n\rcost_res"
+    "ource\030\027 \003(\0132\023.Skillcost_resource\"+\n\016Skil"
+    "lTableData\022\031\n\004data\030\001 \003(\0132\013.SkillTableB<\n"
+    "\016com.game.tableB\024SkillTableOuterClassP\001Z"
+    "\022generated/pb/tableb\006proto3"
 };
 static ::absl::once_flag descriptor_table_skill_5ftable_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_skill_5ftable_2eproto = {
     false,
     false,
-    1885,
+    1867,
     descriptor_table_protodef_skill_5ftable_2eproto,
     "skill_table.proto",
     &descriptor_table_skill_5ftable_2eproto_once,
@@ -2162,7 +2153,6 @@ PROTOBUF_NDEBUG_INLINE SkillTable::Impl_::Impl_(
         name_(arena, from.name_),
         description_(arena, from.description_),
         icon_key_(arena, from.icon_key_),
-        category_(arena, from.category_),
         init_effect_ {
           visibility, ::_pbi::InternalMetadataOffset::Build<
               ::SkillTable,
@@ -2192,9 +2182,9 @@ SkillTable::SkillTable(
                offsetof(Impl_, id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, id_),
-           offsetof(Impl_, unlock_level_) -
+           offsetof(Impl_, buff_percent_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::unlock_level_));
+               sizeof(Impl_::buff_percent_));
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, max_rank_),
            reinterpret_cast<const char*>(&from._impl_) +
@@ -2246,7 +2236,6 @@ PROTOBUF_NDEBUG_INLINE SkillTable::Impl_::Impl_(
         name_(arena),
         description_(arena),
         icon_key_(arena),
-        category_(arena),
         init_effect_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::SkillTable,
             PROTOBUF_FIELD_OFFSET(::SkillTable, _impl_.init_effect_)>()
@@ -2261,9 +2250,9 @@ inline void SkillTable::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, id_),
            0,
-           offsetof(Impl_, unlock_level_) -
+           offsetof(Impl_, buff_percent_) -
                offsetof(Impl_, id_) +
-               sizeof(Impl_::unlock_level_));
+               sizeof(Impl_::buff_percent_));
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, max_rank_),
            0,
@@ -2286,7 +2275,6 @@ inline void SkillTable::SharedDtor(MessageLite& self) {
   this_._impl_.name_.Destroy();
   this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.category_.Destroy();
   this_._impl_.passive_stat_.Destroy();
   this_._impl_.prototype_code_.Destroy();
   this_._impl_.~Impl_();
@@ -2352,31 +2340,28 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
       _impl_.name_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       _impl_.description_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      _impl_.category_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000f800U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000fc00U)) {
     ::memset(&_impl_.id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.immediate_) -
-        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.immediate_));
+        reinterpret_cast<char*>(&_impl_.recovery_time_) -
+        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.recovery_time_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.recovery_time_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.min_range_) -
-        reinterpret_cast<char*>(&_impl_.recovery_time_)) + sizeof(_impl_.min_range_));
+    ::memset(&_impl_.channel_think_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.self_status_) -
+        reinterpret_cast<char*>(&_impl_.channel_think_)) + sizeof(_impl_.self_status_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    ::memset(&_impl_.self_status_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.unlock_level_) -
-        reinterpret_cast<char*>(&_impl_.self_status_)) + sizeof(_impl_.unlock_level_));
+    ::memset(&_impl_.required_status_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.buff_percent_) -
+        reinterpret_cast<char*>(&_impl_.required_status_)) + sizeof(_impl_.buff_percent_));
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       _impl_.init_effect_.Clear();
     }
@@ -2397,18 +2382,18 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.heal_per_level_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.buff_percent_) -
-        reinterpret_cast<char*>(&_impl_.heal_per_level_)) + sizeof(_impl_.buff_percent_));
+        reinterpret_cast<char*>(&_impl_.battle_model_) -
+        reinterpret_cast<char*>(&_impl_.heal_per_level_)) + sizeof(_impl_.battle_model_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.battle_model_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.allow_dead_target_) -
-        reinterpret_cast<char*>(&_impl_.battle_model_)) + sizeof(_impl_.allow_dead_target_));
+    ::memset(&_impl_.caster_mask_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.forbid_copy_) -
+        reinterpret_cast<char*>(&_impl_.caster_mask_)) + sizeof(_impl_.forbid_copy_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    ::memset(&_impl_.forbid_copy_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
+    ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.clone_pool_mask_) -
-        reinterpret_cast<char*>(&_impl_.forbid_copy_)) + sizeof(_impl_.clone_pool_mask_));
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.clone_pool_mask_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2434,7 +2419,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2465,7 +2450,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 require_target = 4;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_require_target() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2474,7 +2459,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 target_status = 5;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_target_status() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2483,7 +2468,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double cast_point = 6;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_cast_point()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2492,7 +2477,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double recovery_time = 7;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_recovery_time()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2501,7 +2486,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 immediate = 8;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_immediate() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2521,7 +2506,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 channel_think = 10;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_channel_think() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2530,7 +2515,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 channel_finish = 11;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_channel_finish() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2539,7 +2524,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 think_interval = 12;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_think_interval() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2548,7 +2533,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 channel_time = 13;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_channel_time() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2557,7 +2542,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double range = 14;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_range()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2566,7 +2551,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double max_range = 15;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_max_range()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2575,7 +2560,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double min_range = 16;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_min_range()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2584,7 +2569,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 self_status = 17;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_self_status() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2593,7 +2578,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 required_status = 18;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_required_status() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2602,7 +2587,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 cooldown_id = 19;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_cooldown_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2660,7 +2645,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 damage_type = 24;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_damage_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2669,7 +2654,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // double attack_multiplier = 25;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_attack_multiplier()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2678,7 +2663,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 class_id = 26;
-  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
     if (this_._internal_class_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2716,18 +2701,8 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
     }
   }
 
-  // string category = 30;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-    if (!this_._internal_category().empty()) {
-      const ::std::string& _s = this_._internal_category();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillTable.category");
-      target = stream->WriteStringMaybeAliased(30, _s, target);
-    }
-  }
-
   // uint32 unlock_level = 31;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
     if (this_._internal_unlock_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2863,8 +2838,9 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[0];
   // double buff_percent = 46;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_buff_percent()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2872,8 +2848,9 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
     }
   }
 
+  cached_has_bits = this_._impl_._has_bits_[1];
   // uint32 battle_model = 47;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_battle_model() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2882,7 +2859,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 caster_mask = 48;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_caster_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2891,7 +2868,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 ability_kind = 49;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_ability_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2900,7 +2877,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 pet_max_targets = 50;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_pet_max_targets() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2932,7 +2909,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 max_battle_uses = 53;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_max_battle_uses() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2941,7 +2918,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 health_cost_mode = 54;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_health_cost_mode() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2950,7 +2927,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 action_tags = 55;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_action_tags() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2959,7 +2936,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 allow_dead_target = 56;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_allow_dead_target() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2968,7 +2945,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 forbid_copy = 57;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_forbid_copy() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2977,7 +2954,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 season_id = 58;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2986,7 +2963,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 scroll_id = 59;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_scroll_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2995,7 +2972,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 rarity_tier = 60;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_rarity_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3004,7 +2981,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 secondary_target_policy = 61;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (this_._internal_secondary_target_policy() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3013,7 +2990,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 exclusive_group = 62;
-  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
     if (this_._internal_exclusive_group() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3022,7 +2999,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 ban_pool_category = 63;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
     if (this_._internal_ban_pool_category() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3031,7 +3008,7 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
   }
 
   // uint32 clone_pool_mask = 64;
-  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
     if (this_._internal_clone_pool_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3137,149 +3114,148 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
                                         this_._internal_icon_key());
       }
     }
-    // string category = 30;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (!this_._internal_category().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_category());
-      }
-    }
     // uint32 id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_id());
       }
     }
     // uint32 require_target = 4;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_require_target() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_require_target());
       }
     }
     // double cast_point = 6;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_cast_point()) != 0) {
         total_size += 9;
       }
     }
     // uint32 target_status = 5;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_target_status() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_status());
       }
     }
     // uint32 immediate = 8;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_immediate() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_immediate());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // double recovery_time = 7;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_recovery_time()) != 0) {
         total_size += 9;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 channel_think = 10;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_channel_think() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_channel_think());
       }
     }
     // uint32 channel_finish = 11;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_channel_finish() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_channel_finish());
       }
     }
     // uint32 think_interval = 12;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_think_interval() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_think_interval());
       }
     }
     // uint32 channel_time = 13;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_channel_time() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_channel_time());
       }
     }
     // double range = 14;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_range()) != 0) {
         total_size += 9;
       }
     }
     // double max_range = 15;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_max_range()) != 0) {
         total_size += 9;
       }
     }
     // double min_range = 16;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_min_range()) != 0) {
         total_size += 10;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint32 self_status = 17;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_self_status() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_self_status());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint32 required_status = 18;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_required_status() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_required_status());
       }
     }
     // uint32 cooldown_id = 19;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_cooldown_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cooldown_id());
       }
     }
     // uint32 damage_type = 24;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_damage_type() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_damage_type());
       }
     }
     // double attack_multiplier = 25;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_attack_multiplier()) != 0) {
         total_size += 10;
       }
     }
     // uint32 class_id = 26;
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (this_._internal_class_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_class_id());
       }
     }
     // uint32 unlock_level = 31;
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (this_._internal_unlock_level() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_unlock_level());
+      }
+    }
+    // double buff_percent = 46;
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (::absl::bit_cast<::uint64_t>(this_._internal_buff_percent()) != 0) {
+        total_size += 10;
       }
     }
     // repeated uint32 init_effect = 51;
@@ -3392,123 +3368,117 @@ PROTOBUF_NOINLINE void SkillTable::Clear() {
         total_size += 10;
       }
     }
-    // double buff_percent = 46;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (::absl::bit_cast<::uint64_t>(this_._internal_buff_percent()) != 0) {
-        total_size += 10;
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 battle_model = 47;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_battle_model() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_battle_model());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 caster_mask = 48;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_caster_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_caster_mask());
       }
     }
     // uint32 ability_kind = 49;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_ability_kind() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_ability_kind());
       }
     }
     // uint32 pet_max_targets = 50;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_pet_max_targets() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pet_max_targets());
       }
     }
     // uint32 max_battle_uses = 53;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_max_battle_uses() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_max_battle_uses());
       }
     }
     // uint32 health_cost_mode = 54;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_health_cost_mode() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_health_cost_mode());
       }
     }
     // uint32 action_tags = 55;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_action_tags() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_action_tags());
       }
     }
     // uint32 allow_dead_target = 56;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_allow_dead_target() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_allow_dead_target());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint32 forbid_copy = 57;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_forbid_copy() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_forbid_copy());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
     // uint32 season_id = 58;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_season_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_season_id());
       }
     }
     // uint32 scroll_id = 59;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_scroll_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_scroll_id());
       }
     }
     // uint32 rarity_tier = 60;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_rarity_tier() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_rarity_tier());
       }
     }
     // uint32 secondary_target_policy = 61;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (this_._internal_secondary_target_policy() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_secondary_target_policy());
       }
     }
     // uint32 exclusive_group = 62;
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (this_._internal_exclusive_group() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_exclusive_group());
       }
     }
     // uint32 ban_pool_category = 63;
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (this_._internal_ban_pool_category() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_ban_pool_category());
       }
     }
     // uint32 clone_pool_mask = 64;
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       if (this_._internal_clone_pool_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_clone_pool_mask());
@@ -3597,116 +3567,112 @@ void SkillTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (!from._internal_category().empty()) {
-        _this->_internal_set_category(from._internal_category());
-      } else {
-        if (_this->_impl_.category_.IsDefault()) {
-          _this->_internal_set_category("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_id() != 0) {
         _this->_impl_.id_ = from._impl_.id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_require_target() != 0) {
         _this->_impl_.require_target_ = from._impl_.require_target_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_cast_point()) != 0) {
         _this->_impl_.cast_point_ = from._impl_.cast_point_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_target_status() != 0) {
         _this->_impl_.target_status_ = from._impl_.target_status_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_immediate() != 0) {
         _this->_impl_.immediate_ = from._impl_.immediate_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (::absl::bit_cast<::uint64_t>(from._internal_recovery_time()) != 0) {
+        _this->_impl_.recovery_time_ = from._impl_.recovery_time_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (::absl::bit_cast<::uint64_t>(from._internal_recovery_time()) != 0) {
-        _this->_impl_.recovery_time_ = from._impl_.recovery_time_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_channel_think() != 0) {
         _this->_impl_.channel_think_ = from._impl_.channel_think_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_channel_finish() != 0) {
         _this->_impl_.channel_finish_ = from._impl_.channel_finish_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_think_interval() != 0) {
         _this->_impl_.think_interval_ = from._impl_.think_interval_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_channel_time() != 0) {
         _this->_impl_.channel_time_ = from._impl_.channel_time_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_range()) != 0) {
         _this->_impl_.range_ = from._impl_.range_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_max_range()) != 0) {
         _this->_impl_.max_range_ = from._impl_.max_range_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_min_range()) != 0) {
         _this->_impl_.min_range_ = from._impl_.min_range_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_self_status() != 0) {
+        _this->_impl_.self_status_ = from._impl_.self_status_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
-      if (from._internal_self_status() != 0) {
-        _this->_impl_.self_status_ = from._impl_.self_status_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_required_status() != 0) {
         _this->_impl_.required_status_ = from._impl_.required_status_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_cooldown_id() != 0) {
         _this->_impl_.cooldown_id_ = from._impl_.cooldown_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_damage_type() != 0) {
         _this->_impl_.damage_type_ = from._impl_.damage_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_attack_multiplier()) != 0) {
         _this->_impl_.attack_multiplier_ = from._impl_.attack_multiplier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (from._internal_class_id() != 0) {
         _this->_impl_.class_id_ = from._impl_.class_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (from._internal_unlock_level() != 0) {
         _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (::absl::bit_cast<::uint64_t>(from._internal_buff_percent()) != 0) {
+        _this->_impl_.buff_percent_ = from._impl_.buff_percent_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
@@ -3801,90 +3767,85 @@ void SkillTable::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (::absl::bit_cast<::uint64_t>(from._internal_buff_percent()) != 0) {
-        _this->_impl_.buff_percent_ = from._impl_.buff_percent_;
+      if (from._internal_battle_model() != 0) {
+        _this->_impl_.battle_model_ = from._impl_.battle_model_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_battle_model() != 0) {
-        _this->_impl_.battle_model_ = from._impl_.battle_model_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_caster_mask() != 0) {
         _this->_impl_.caster_mask_ = from._impl_.caster_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_ability_kind() != 0) {
         _this->_impl_.ability_kind_ = from._impl_.ability_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_pet_max_targets() != 0) {
         _this->_impl_.pet_max_targets_ = from._impl_.pet_max_targets_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_max_battle_uses() != 0) {
         _this->_impl_.max_battle_uses_ = from._impl_.max_battle_uses_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_health_cost_mode() != 0) {
         _this->_impl_.health_cost_mode_ = from._impl_.health_cost_mode_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_action_tags() != 0) {
         _this->_impl_.action_tags_ = from._impl_.action_tags_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_allow_dead_target() != 0) {
         _this->_impl_.allow_dead_target_ = from._impl_.allow_dead_target_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (from._internal_forbid_copy() != 0) {
         _this->_impl_.forbid_copy_ = from._impl_.forbid_copy_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_scroll_id() != 0) {
         _this->_impl_.scroll_id_ = from._impl_.scroll_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_rarity_tier() != 0) {
         _this->_impl_.rarity_tier_ = from._impl_.rarity_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (from._internal_secondary_target_policy() != 0) {
         _this->_impl_.secondary_target_policy_ = from._impl_.secondary_target_policy_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (from._internal_exclusive_group() != 0) {
         _this->_impl_.exclusive_group_ = from._impl_.exclusive_group_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (from._internal_ban_pool_category() != 0) {
         _this->_impl_.ban_pool_category_ = from._impl_.ban_pool_category_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       if (from._internal_clone_pool_mask() != 0) {
         _this->_impl_.clone_pool_mask_ = from._impl_.clone_pool_mask_;
       }
@@ -3920,10 +3881,9 @@ void SkillTable::InternalSwap(SkillTable* PROTOBUF_RESTRICT PROTOBUF_NONNULL oth
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.category_, &other->_impl_.category_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.unlock_level_)
-      + sizeof(SkillTable::_impl_.unlock_level_)
+      PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.buff_percent_)
+      + sizeof(SkillTable::_impl_.buff_percent_)
       - PROTOBUF_FIELD_OFFSET(SkillTable, _impl_.id_)>(
           reinterpret_cast<char*>(&_impl_.id_),
           reinterpret_cast<char*>(&other->_impl_.id_));

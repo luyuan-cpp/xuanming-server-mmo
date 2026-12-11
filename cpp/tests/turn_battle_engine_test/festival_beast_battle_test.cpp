@@ -130,7 +130,7 @@ protected:
         fb->set_first_heavy_round(3);
         fb->set_telegraph_lead_rounds(1);
         fb->set_heavy_damage_percent(180);
-        fb->set_boss_name("春禧兽");
+        fb->set_boss_name("@@i18n:tbl:FestivalBeastActivity:202601:boss_name");
         fb->set_boss_health(bossHp);
         fb->set_boss_physical_attack(bossAtk);
         fb->set_boss_defense(bossDef);

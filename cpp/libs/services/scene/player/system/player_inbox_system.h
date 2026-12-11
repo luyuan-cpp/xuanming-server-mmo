@@ -39,7 +39,7 @@
 //     与捕获值不同即丢弃;回显为 0 时按捕获值处理。PING 回调也只捕获 player_id / domain。
 //   * **不阻断进场**(IB-7):收件箱不进 DependencyGate;不可用时只退避(1s→60s,UNIMPLEMENTED 10 分钟)。
 //   * **前置闸**(设计 §7.5)在拉取前与应用前各判一次:consumer_enabled、未停用、可改(player_mutability.h)、
-//     账本有效、域规格要求时不在战斗中、有 READY 节点。**确认不受前置闸限制**:Ack 只报告已落盘的事实。
+//     账本有效、域规格要求时不在战斗中、有能发的节点(SendableGrpcNodes)。**确认不受前置闸限制**:Ack 只报告已落盘的事实。
 //     应用前不过闸就丢掉本地条目、下次重拉(看得到期间新挂的 VOID);只有执行器 DEFER 才在本地续做(评审 L1)。
 //   * **判定顺序**(评审 M1):先按账本分类(回放 / UNKNOWN / MISMATCH),新条目再看指令(VOID 直接 SKIPPED),
 //     最后才查执行器;见 player_inbox_rules::PlanItem。战斗结算域的新条目在调执行器之前再按最近结局环认一次同局重投
@@ -141,7 +141,7 @@ public:
 	using NowMsFn = uint64_t (*)();
 	static void SetNowFnForTest(NowMsFn fn);
 
-	// 默认:挑一个 READY 的 PlayerInboxNodeService 节点,用自带完成回调的生成客户端发出;false = 没有可用节点。
+	// 默认:经 SendableGrpcNodes 挑一个能发的 PlayerInboxNodeService 节点,用自带完成回调的生成客户端发出;false = 没有可用节点。
 	using SendFetchFn = bool (*)(const player_inbox::FetchPlayerInboxRequest &);
 	using SendAckFn = bool (*)(const player_inbox::AckPlayerInboxRequest &);
 	static void SetTransportForTest(SendFetchFn sendFetch, SendAckFn sendAck);

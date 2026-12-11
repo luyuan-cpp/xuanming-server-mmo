@@ -38,7 +38,7 @@
 1. **目标形态 = 全区全服**。物理 zone(≈10 gate + 20 scene 的集群)只是**部署单位**;玩家归属用 **home_zone(逻辑区)** 表达(现状已存在: data_service 的 Redis `player:zone:{player_id}` 映射)。玩家可自由跨区;跨区动作 = **客户端重连目标区 gate**(复用现有 `handleCrossZoneRedirect` 的 HMAC token redirect 机制),**数据不搬家**。同 zone 内 gate↔scene 保持全连接 mesh(10×20=200 条内网连接,量级无压力)。
 2. **玩家数据层收敛为一个 TiDB 集群**,表以 `player_id`(Snowflake uint64)为主键。"按 player_id 全局分片"由 TiDB region 自动切分承担,应用层不做分片路由。**合服 = `RemapHomeZoneForMerge` 改逻辑归属 + 业务数据合并(榜单/市场),零玩家主数据迁移**。
 3. **proto2mysql 直接接 TiDB: 可行**。go-sql-driver 官方 Full 支持;库生成的 DML(`INSERT`/`INSERT ... ON DUPLICATE KEY UPDATE`/`REPLACE INTO`/`SELECT ... FOR UPDATE`)、`STRICT_TRANS_TABLES` 会话参数、`CREATE DATABASE IF NOT EXISTS`、多子句 `ALTER TABLE`(v6.2+)在 TiDB v8.5 LTS 上全部兼容。但**必须落三件事**,缺一不可:
-   - **建表方言**: snowflake 主键时间戳在高位、单调递增,在 TiDB 默认聚簇表下是官方点名的写热点场景。玩家表必须建成 `PRIMARY KEY ... /*T![clustered_index] NONCLUSTERED */` + `/*T! SHARD_ROW_ID_BITS=N PRE_SPLIT_REGIONS=N */`(TiDB 扩展注释语法,MySQL 视为注释忽略,**同一份 DDL 双方言可用**)。proto2mysql 需新增对应表选项(见 §D6)。
+   - **建表方言**: snowflake 主键时间戳在高位、单调递增,在 TiDB 默认聚簇表下是官方点名的写热点场景。玩家表必须建成 `PRIMARY KEY ... /*T![clustered_index] NONCLUSTERED */` + `/*T! SHARD_ROW_ID_BITS=N PRE_SPLIT_REGIONS=N */`(TiDB 扩展注释语法,MySQL 视为注释忽略,**同一份 DDL 双方言可用**)。proto2mysql 需新增对应表选项(见 §D6)。**(2026-12-11 更正:这一条的处方不再使用,所有表改回 TiDB 默认的聚簇主键,见 §D3 末尾的同日更正。)**
    - **集群配置**: TiDB `txn-entry-size-limit` 默认 6MB,而玩家存档列是 MEDIUMBLOB(上限 16MB)——**默认配置下大存档写入直接报 `entry too large`**。上线配置须调到 ≥33554432(32MB,留一倍余量),并压测验证 TiKV `raft-entry-max-size`(默认 8MB)是否需同步调整。
    - **服务器升级 proto2mysql 新版**: go/db 现钉 `v0.0.18`(2026-10-12 更正:已升级,`go/db/go.mod` 与 `go/data_service/go.mod` 现钉 `v0.2.0`,本条保留作历史),是旧世系;GitHub main 已重写(`NewPbMysqlDB`→`NewDB`、raw binary 存储、descriptor schema sync)。**迁移时必须逐表显式锁定表名**(新版默认表名 = proto 全名含点号,不锁表名 schema sync 会建出一套新表,旧表数据"消失")。
 4. **分阶段实施,不一步到位**:
@@ -143,6 +143,13 @@ CREATE TABLE IF NOT EXISTS `player_database` (
 > **2026-10-13 更正**:已核对 proto2mysql v0.2.0 源码,`Save` 按主键先 UPDATE,未命中再 INSERT,重复键再 UPDATE 并核对,既不是 REPLACE 也不是普通 ODKU。上段的 REPLACE 风险是假设,不能作为当前实现事实;具体 SQL 往返与条件写遗留见 [db-task-pipeline-bottlenecks.md](./db-task-pipeline-bottlenecks.md) §6.6 / §8。本次未编译或运行真库测试。
 >
 > 开服首日的完整瓶颈排序与开服前清单见 [tidb-phase1-and-launch-readiness.md](./tidb-phase1-and-launch-readiness.md)。
+>
+> **2026-12-11 更正:本节的处方(`NONCLUSTERED` + `SHARD_ROW_ID_BITS` + `PRE_SPLIT_REGIONS`)不再使用,所有表改回 TiDB 默认的聚簇主键。**
+> - 处方的前提是主键单调递增。2026-10-30 起永久 ID 由发号器发、过一遍 63 位内的双射打散(上面第 5 条的第一种解法),主键在 [0, 2^63) 上均匀,前提没有了。
+> - 留着它只剩代价:每次按主键的写和加锁多一个键;行数据的插入只落在 16 条 `_tidb_rowid` 尾巴上;同一行的行键和主键索引键还会被两个事务反序加锁(交易库 2026-10-18 在真 TiDB 上的 1213 就是这样来的)。
+> - 72 张 proto 表去掉了这三个选项,9 条手写建表语句改成显式 `CLUSTERED`。聚簇与否建表后改不了,所以在上线前改;已有的 TiDB 环境清库重建,迁移时会核真实布局、把没重建的拦下来。
+> - 三个 proto 选项(§D6)保留在 proto2mysql 和 `proto/db/proto_option.proto` 里,给以后主键确实单调的表用。
+> - 结论、逐表判断、预切规则和守卫见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6。未编译,未在 TiDB 上实测。
 
 ### D4: 集群配置硬要求
 
@@ -215,7 +222,7 @@ TiDB 方言在 proto2mysql 侧新增表选项(生成 §D3 的 DDL 形态):
 
 | # | 风险 | 等级 | 缓解 |
 |---|---|---|---|
-| 1 | snowflake 主键写热点(默认聚簇表) | P0 | §D3 NONCLUSTERED+SHARD,压测看 region 热点面板 |
+| 1 | snowflake 主键写热点(默认聚簇表) | P0 | §D3 NONCLUSTERED+SHARD,压测看 region 热点面板(2026-12-11 更正:主键已改由发号器打散,处方换成聚簇主键加预切,见 §D3 末尾) |
 | 2 | 单行 6MB 默认上限,16MB 存档写失败 | P0 | §D4 配置;上线前用最大存档样本做写入冒烟 |
 | 3 | 新版库默认表名变更 → 数据"消失" | P0 | 逐表锁表名;verifier 工具加表名断言 |
 | 4 | 表名/DDL 漂移导致 schema sync 建错表 | P1 | 上线前 `GetCreateTableSQL` dump 与线上 `SHOW CREATE TABLE` diff |

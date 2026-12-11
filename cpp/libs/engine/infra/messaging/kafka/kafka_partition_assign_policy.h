@@ -13,9 +13,10 @@
 struct KafkaPartitionAssignPolicy {
 	// >0:启动时向 broker 核对 topic 的分区数。broker **答了一个不同的数字**就起不来。
 	//
-	// 这是分区契约的门禁,不是洁癖:broker 开着 auto.create.topics.enable 且
-	// num.partitions=1,任何生产者抢在 topic-init 之前发一条消息,topic 就被建成
-	// 1 分区;此时 partition = node_id % 256 算出来的 200 号分区根本不存在,
+	// 这是分区契约的门禁,不是洁癖:topic 一旦被建成别的分区数(2026-12-11 之前 broker 开着
+	// auto.create.topics.enable 且 num.partitions=1,任何生产者抢在 topic-init 之前发一条消息就会建成
+	// 1 分区;现在 broker 与客户端都关了自动建,剩下的是手工建错或更早留下的 topic),
+	// partition = node_id % 256 算出来的 200 号分区就根本不存在,
 	// assign 之后消费者永远收不到任何东西,而 Kafka 一个错都不报 ——
 	// 症状是"登录卡在分配场景",排查成本极高。宁可起不来。
 	//

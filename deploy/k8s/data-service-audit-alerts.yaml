@@ -82,14 +82,14 @@ spec:
         #     ① 瞬时:探针先读 committed 后读 start,消费者正读着分区里最老的段、该段恰在探针两次读之间被删(消费者其实已越过它),
         #        只有一轮探针为正。
         #     ② 更常见:消费者已读入、尚未提交的消息所在的段被删。读入在前、落库后才提交,读入未提交的量 = kafka-go Reader 的预取队列
-        #        (两个消费者共用的 newReader 未设 QueueCapacity,v0.4.47 默认 100 条,由本实例分到的各分区共用)+ 正在攒 / 落库的批
+        #        (两个消费者共用的 newReader 未设 QueueCapacity,v0.4.50 默认 100 条,由本实例分到的各分区共用)+ 正在攒 / 落库的批
         #        (player_snapshot 另有分区 worker 通道)+ 当前 fetch 响应的剩余部分。gauge 一直为正,直到下一次提交越过日志起点,可持续多轮探针(库慢时数秒到数分钟);
         #        kafka-go 的 reader 位点在被删段之后,既不打 skipping 行、也不重新定位(没有 starting / seeking 两行),日志条数为 0。
         #        消费者随后照常落库提交就没丢;提交之前停机 / 重建时,其中没落库的才真丢,看那次重建的 starting / seeking 两行。
         #   - 消费者越过缺口并提交后 gauge 自行归零,告警还会再挂约 15 分钟;resolve 只说明窗口里不再有正值,不代表数据找回。
         # 仍会漏的:缺口整段落在两次探针之间(短于一个探针间隔;多实例各自探测、相位不同时采样更密,但不保证)时 gauge 从未为正,
         # 本告警无从触发,只剩日志 —— 所以积压事故收尾时不论告警响没响都按下面的口径 grep 一遍。
-        # 「丢了多少」以日志为准,不以 gauge 为准。日志口径(kafka-go v0.4.47,已按 tag 源码核对;data_service 日志前缀 `[kafka-go]`):
+        # 「丢了多少」以日志为准,不以 gauge 为准。日志口径(kafka-go v0.4.50,已按 tag 源码核对;data_service 日志前缀 `[kafka-go]`):
         #   - 消费者运行中被保留期追上:`skipping from offset X to Y (N messages)` 行,N 是精确条数;
         #   - 分区 reader (重新)初始化时(进程重启 / STOPPED 冷却后重建 / rebalance / 断线重连)kafka-go **静默**跳到日志起点,没有上面那一行,
         #     看同一分区的 `starting at offset A` 与 `seeking to offset B` 两行(A 非负且 B > A 时,B − A 即被跳过的条数)。

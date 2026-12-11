@@ -8,8 +8,8 @@
 # 由 go/player_inbox 的 data.Tables() 建;**不在** mysql_database_table.proto 里,不进 zone 库)。
 # 库本身由 mysql-init-sql 预建,本 Job 不建库(库不存在时以 1 退出,日志里点名库名;存量 PVC 的补建命令见
 # deploy/k8s/README.md「玩家收件箱 player-inbox」)。
-# TiDB 上的索引预切(PRE_SPLIT_REGIONS 只切行数据,主键 / 唯一键 / 二级索引各只有 1 个 Region)不在本 Job 里做:
-# 见 docs/ops/player-inbox-runbook.md「TiDB 索引预切」,MySQL 上不需要。
+# TiDB 上的预切与禁止合并由本 Job 跑的 -migrate 自己做(go/player_inbox/internal/inbox/presplit.go,2026-12-11 起;
+# 此前要另跑手工 SQL)。做了什么、怎么核对见 docs/ops/player-inbox-runbook.md「TiDB 索引预切」,MySQL 上什么都不做。
 #
 # 放置与调用:与 trade-migrate.yaml 相同 —— k8s_deploy.ps1 的 $GoSvcCatalogue['player-inbox'] 用 MigrateJob 字段登记本文件;
 # Apply-OneGoSvc 在 apply 服务 ConfigMap 之后、player-inbox Deployment 之前调用 Apply-GoSvcMigrateJob:

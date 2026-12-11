@@ -42,6 +42,10 @@ import (
 //       b. location 那个节点号的现任实例在本副本镜像里连续在册的起点(nodeEntry.registeredSince)。现任实例占到这个号,
 //          说明持有实例的占位键在那之前已经删掉;C++ 失租重注册只认领原号(etcd_service.cpp 重注册不重新选号),
 //          号被占就冲突关停,持有实例此后不会以任何号回来。所以 b 不早于真实消失时刻,方向与 a 一样安全。
+//          这一条的前提是「现任实例从那个起点起一直占着这个号」,而镜像会停住(own_zone_gone_recheck.go 文件头):
+//          停住期间这个号可以已经换过一轮,镜像里的「现任」其实是持有实例的前任,它的在册起点早于持有实例的消失。
+//          所以拿 b 放行之前还要向 etcd 线性一致读证实镜像里那一条注册仍在册、还是同一次存在
+//          (incumbentRegistrationUnchanged);证实不了就当没有 b,只按 a 判。
 //     两种都没有(别的 zone、镜像没有起点)时,以本次复核为首次观察。只有 a 的时候,与 scene 一起重启的
 //     scene_manager 看不到旧实例消失,玩家第一次进场景才开始计屏障,整服重启后每名玩家都要被 17 挡一个屏障
 //     (2026-12-09 本地日志,cross-zone-scene-travel.md §13.11);
@@ -149,9 +153,9 @@ func knownInstanceRegistered(instance string) bool {
 	return false
 }
 
-// knownNodeRegisteredInstance 返回本副本镜像里 (zone,node) 唯一一条注册的实例 UUID,以及这条注册在本副本连续在册的起点
-// (nodeEntry.registeredSince,没有时为零值)。没有注册(走 playerLocationOwnerDead)、身份歧义、或注册不带 UUID(旧版本)时返回 false。
-func knownNodeRegisteredInstance(zoneID uint32, nodeID string) (string, time.Time, bool) {
+// knownNodeRegistration 返回本副本镜像里 (zone,node) 唯一一条注册。没有注册(走 playerLocationOwnerDead)、身份歧义、
+// 或注册不带 UUID(旧版本)时返回 false。
+func knownNodeRegistration(zoneID uint32, nodeID string) (nodeEntry, bool) {
 	knownNodesMu.RLock()
 	defer knownNodesMu.RUnlock()
 	var found nodeEntry
@@ -162,7 +166,14 @@ func knownNodeRegisteredInstance(zoneID uint32, nodeID string) (string, time.Tim
 			matches++
 		}
 	}
-	return found.reg.NodeUuid, found.registeredSince, matches == 1 && found.reg.NodeUuid != ""
+	return found, matches == 1 && found.reg.NodeUuid != ""
+}
+
+// knownNodeRegisteredInstance 返回 knownNodeRegistration 那条注册的实例 UUID,以及它在本副本连续在册的起点
+// (nodeEntry.registeredSince,没有时为零值)。
+func knownNodeRegisteredInstance(zoneID uint32, nodeID string) (string, time.Time, bool) {
+	entry, ok := knownNodeRegistration(zoneID, nodeID)
+	return entry.reg.NodeUuid, entry.registeredSince, ok
 }
 
 // registrationSeenSince 给即将写进镜像的一条注册定 registeredSince:旧镜像里同一个键是同一个 createRevision、同一个实例时
@@ -178,6 +189,32 @@ func registrationSeenSince(key string, entry nodeEntry, now time.Time) time.Time
 		return prev.registeredSince
 	}
 	return now
+}
+
+// incumbentRegistrationUnchanged 向 etcd 线性一致读证实:镜像里的这一条注册(incumbent)此刻仍在册,而且还是同一次存在
+// (同一个节点号、同一个实例、同一个 createRevision)。这是证据 b 放行前的复核,理由见本文件开头;读的是本 zone 的注册表,
+// 与本 zone 判死接管共用一份合并读(own_zone_gone_recheck.go freshOwnZoneRegistry)。
+//
+// 为什么这样就够:createRevision 没变,说明这个注册键从镜像第一次看到它起没删过,它挂的租约一直活着;占位键与它挂同一个
+// 租约、先于它写入(etcd_manager.cpp RegisterNodeService 两段式),所以这个节点号从那时起一直被现任实例占着,持有实例
+// 只可能在那之前就让出了号。对不上(键没了、换了实例、删了再建、同号两条)或镜像条目没有修订号时返回 false;读不到返回错误。
+func incumbentRegistrationUnchanged(ctx context.Context, svcCtx *svc.ServiceContext, incumbent nodeEntry) (bool, error) {
+	if incumbent.createRevision == 0 {
+		return false, nil
+	}
+	entries, err := freshOwnZoneRegistry(ctx, svcCtx)
+	if err != nil {
+		return false, err
+	}
+	matches, unchanged := 0, false
+	for _, entry := range entries {
+		if entry.nodeID != incumbent.nodeID {
+			continue
+		}
+		matches++
+		unchanged = entry.reg.NodeUuid == incumbent.reg.NodeUuid && entry.createRevision == incumbent.createRevision
+	}
+	return matches == 1 && unchanged, nil
 }
 
 // allocationInstances 把占位键集合成「在册实例 UUID → 它占的节点号」。值是 UUID 原文,空值跳过(不是任何进程)。
@@ -382,6 +419,8 @@ const (
 // 都成立之后看再入屏障:起点取本文件开头 a、b 两种证据里早的那个(都没有时以本次复核为首次观察),
 // 满一个屏障时长才是 ownerReplacedTakeover,否则是 ownerReplacedBarrierPending。
 // 屏障未过且已有起点时不再复核 etcd,重试期间不给 etcd 加压。
+// 证据 b 出自镜像,凭它放行之前再向 etcd 证实一次(incumbentRegistrationUnchanged);证实不了就当没有它,只按证据 a 判。
+// 两次复核共用一个 freshRegistryReadTimeout 的等待期限。
 // 例外:资格是 F(持有者已在同一段 Lua 里原子写出交接标记、不再写这一代)时,屏障内不拦,交给换手门凭标记判断
 // —— 否则失租进程的疏散改派会在屏障内全部被 17 挡住。
 func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scene_manager.PlayerLocation,
@@ -394,15 +433,16 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	// (docs/design/control-plane-zone-scoping-20261105.md §3.5)。读不到按「没有证据」处理。
 	foreign := !ownsControlZone(l.svcCtx, zoneID)
 	var (
-		registered      string
-		registeredSince time.Time // 证据 b,只有本 zone 的镜像有;别的 zone 直读注册表,没有它
-		ok              bool
-		foreignEntries  []nodeEntry
+		registered     string
+		incumbent      nodeEntry // 本 zone 镜像里这个节点号的那一条注册,证据 b 的来源;别的 zone 直读注册表,没有它
+		ok             bool
+		foreignEntries []nodeEntry
 	)
 	if foreign {
 		registered, foreignEntries, ok = foreignRegisteredInstance(l.ctx, l.svcCtx, zoneID, nodeID)
 	} else if knownNodesSynced.Load() {
-		registered, registeredSince, ok = knownNodeRegisteredInstance(zoneID, nodeID)
+		incumbent, ok = knownNodeRegistration(zoneID, nodeID)
+		registered = incumbent.reg.NodeUuid
 	}
 	if !ok {
 		return ownerNotReplaced
@@ -427,23 +467,33 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	frozenWithMarker := fence.State == handofffence.HandoffFenceFrozen
 
 	barrier := sceneReentryBarrier(l.svcCtx)
+	withinBarrier := func(since time.Time) bool {
+		elapsed := time.Since(since)
+		return elapsed < 0 || elapsed < barrier
+	}
+	// barrierPending:屏障未过时的结论。资格是 F 时不拦(函数注释里的例外)。
+	barrierPending := func() ownerReplacedVerdict {
+		if frozenWithMarker {
+			return ownerNotReplaced
+		}
+		metrics.ObserveReentryBarrierBlocked(zoneID, site)
+		return ownerReplacedBarrierPending
+	}
 	// 屏障起点 goneBy:证据 a(本副本的消失记录)与证据 b(同号现任实例的在册起点)取早的。a 可能被重同步保守地后推
 	// (reconcileInstanceGoneObservationsAfterResync),b 只要这个键没断过就不动。
-	goneBy, observed := instanceGoneObservedSince(holder)
-	countedFromRegistration := !registeredSince.IsZero() && (!observed || registeredSince.Before(goneBy))
+	observedAt, observed := instanceGoneObservedSince(holder)
+	goneBy := observedAt
+	countedFromRegistration := !incumbent.registeredSince.IsZero() && (!observed || incumbent.registeredSince.Before(observedAt))
 	if countedFromRegistration {
-		goneBy = registeredSince
+		goneBy = incumbent.registeredSince
 	}
-	if observed || countedFromRegistration {
-		if elapsed := time.Since(goneBy); elapsed < 0 || elapsed < barrier {
-			if frozenWithMarker {
-				return ownerNotReplaced
-			}
-			metrics.ObserveReentryBarrierBlocked(zoneID, site)
-			return ownerReplacedBarrierPending
-		}
+	if (observed || countedFromRegistration) && withinBarrier(goneBy) {
+		return barrierPending()
 	}
-	instances, err := freshRegistryInstances(l.ctx, l.svcCtx)
+	// 下面至多两次 etcd 复核,共用一个等待期限:EnterScene 的超时预算只按一个 freshRegistryReadTimeout 给复核留了余量。
+	recheckCtx, cancelRecheck := context.WithTimeout(l.ctx, freshRegistryReadTimeout)
+	defer cancelRecheck()
+	instances, err := freshRegistryInstances(recheckCtx, l.svcCtx)
 	if err != nil {
 		metrics.ObserveOwnerReplacedRecheck(zoneID, metrics.OwnerReplacedRecheckError)
 		if allowed, suppressed := allowReplacedLog(holder); allowed {
@@ -461,6 +511,23 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 		return ownerNotReplaced
 	}
 	metrics.ObserveOwnerReplacedRecheck(zoneID, metrics.OwnerReplacedRecheckAbsent)
+	if countedFromRegistration {
+		// 证据 b 出自镜像,凭它放行之前同样要 etcd 证实。证实不了(对不上、读不到)就当没有它,只按证据 a 判。
+		if unchanged, err := incumbentRegistrationUnchanged(recheckCtx, l.svcCtx, incumbent); !unchanged {
+			if allowed, suppressed := allowReplacedLog(holder); allowed {
+				l.Logger.Errorf("[OwnerReplaced] etcd does not confirm that node %s is still held by the registration in this replica's mirror (instance %s, create_revision %d); the reentry barrier is not counted from that registration: player=%d zone=%d holder_instance=%s owner_epoch=%d suppressed=%d err=%v",
+					nodeID, registered, incumbent.createRevision, playerID, zoneID, holder, observedEpoch, suppressed, err)
+				if err == nil {
+					// 读到了、对不上:镜像滞后,请 load reporter 尽快重同步(与 own_zone_gone_recheck.go 同一处理,同样限频)。
+					RequestLoadReporterResync()
+				}
+			}
+			countedFromRegistration = false
+			if observed && withinBarrier(observedAt) {
+				return barrierPending()
+			}
+		}
+	}
 	if !observed && !countedFromRegistration {
 		// 两种证据都没有,本副本第一次确认它不在册:屏障从此刻起算(实际消失只会更早,方向安全)。
 		noteInstanceGoneFromRegistry(holder)
@@ -468,11 +535,7 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 			l.Logger.Infof("[OwnerReplaced] holder instance is gone from etcd while node %s is now registered by instance %s; reentry barrier %v starts now: player=%d zone=%d holder_instance=%s owner_epoch=%d suppressed=%d",
 				nodeID, registered, barrier, playerID, zoneID, holder, observedEpoch, suppressed)
 		}
-		if frozenWithMarker {
-			return ownerNotReplaced
-		}
-		metrics.ObserveReentryBarrierBlocked(zoneID, site)
-		return ownerReplacedBarrierPending
+		return barrierPending()
 	}
 	if countedFromRegistration {
 		if allowed, suppressed := allowReplacedLog(holder); allowed {

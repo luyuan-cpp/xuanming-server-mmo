@@ -604,7 +604,7 @@ TEST_F(ChannelLoopbackTest, TwoPhaseGoawayDrainsOldConnectionAndMovesNewCallsToN
     Connection &old = this->server->connection(0);
     const int32_t firstStream = old.peer.StreamIds().at(0);
 
-    // 第一段:last_stream_id = 2^31-1(go-zero MaxConnectionIdle 的优雅关闭)。
+    // 第一段:last_stream_id = 2^31-1(grpc-go 的优雅关闭;Go 服务端按 MaxConnectionAge 换连接时就这样发,grpc-muduo-transport.md §4.5)。
     ASSERT_TRUE(old.peer.SendShutdownNotice()) << old.peer.LastError();
     this->server->Flush(old);
     ASSERT_TRUE(RunUntil([&] { return channel->GetState(false) == ConnectivityState::kIdle; }, 5s))

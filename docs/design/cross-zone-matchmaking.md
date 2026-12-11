@@ -810,6 +810,7 @@ Cancel与ReserveDirect在同一direct主键事务锁上二选一提交：Cancel�
        - **每拍只挑一次通道。** `PumpSqlOutcomes` 拆成两遍。第一遍按冻结时长推进全部房间的越界 / 放弃，并收集这一拍到期的局。这一遍与能不能发无关，每拍都走完：要是没有 READY 通道就整轮跳过，match 长期不可达时房间永远走不到放弃那一步。第二遍才查密钥，并且只调一次 `PickSqlOutcomeSend`。原来每局各扫一遍 match 注册表，而泵除了每秒一拍，每次 `BeginResultCommit` 也会调一次，所以 match 断开期间的扫描量是「待提交数 ×（1 + 每秒打完的局数）」。现在每拍至多扫一遍，没有到期的局时不扫。
        - **恢复时的积压按每拍上限摊开**（`kSqlOutcomeSendsPerPump` = 64，停机排空窗口外）。旧代码每查一次就推后 5s，待提交房间按冻结时刻碰巧散在 5 个相位上（慢速重放散在 60 个相位上）。只推后真正发出的局之后，match 全部不可达期间积下的终局会在恢复后第一拍一起发出（慢速重放的也在内），多个 battle 副本同时打向刚恢复的 match，突发比原来大 5～60 倍。现在每拍至多发 64 局，最早到期的先发：从没发过的局到期时刻是初值，排在最前，所以每一局都轮得到。发出的局各按自己的发送时刻推后，之后的重放也就错开在不同的拍上。代价是恢复后积压要多拍才能发完（积压 2000 局约 30 拍），这期间排在后面的局，结算晚到几十秒。64 是估算值，没有压测数据，match 提交吞吐实测之后再调。上限按拍算，`BeginResultCommit` 也会立即泵一拍，所以恢复期每个 battle 副本每秒至多发 64 ×（1 + 每秒新打完的局数）局。
        - **停机排空窗口内不推后、不设上限**（`outcomeShutdownFlush_`，`BeginRoomShutdown` 置位，只升不降）。原来 `AbortAllRooms` 只清零不在途房间的下次尝试时刻。在途那次是窗口之前按 5s 推后发出的，match 副本滚动重启时它很快回 GOAWAY / UNAVAILABLE，回调只清在途，于是在 15s 预算里白等最多 5s，浪费的还是本条要消除的那段时间。现在在途那次的下次尝试时刻也清零。窗口内要补提交的局（同一判据 `NeedsShutdownOutcomeFlush`）发出时不推后：在途闸挡住重复发送，这次没拿到决定（失败或 UNKNOWN）就在下一拍换一个 READY 副本重发，每局每秒至多一次，有界于排空预算。窗口内也不受每拍上限约束，因为预算内拿不到决定的局会在截止后整局作废；这时的突发只来自正在停机的副本。窗口外的失败照旧按 5s / 60s 推后，不会每拍重发。
+       - **2026-12-11 修订：「READY 的 match 通道」改为「能发的 match 通道」。** `PickSqlOutcomeSend` 改经 `SendableGrpcNodes`：有 READY 只挑 READY，没有再挑 IDLE / CONNECTING（调用排在通道上，连上即发），TRANSIENT_FAILURE 不挑，全不能发时返回空。match 约 15 分钟换一次连接（GOAWAY `max_age`），换后通道回 IDLE、不自己重连；只认 READY 时那一拍白白跳过，上文「通道还在 CONNECTING、几百毫秒后就绪」的情形现在当拍就发出。上文与下文冒烟步骤里「没有 READY 通道」一律读作「没有能发的通道」：match 停着时通道拒连、进 TRANSIENT_FAILURE，仍是每拍再挑、不推后，冒烟步骤不变。代价：对端拒连之前那一下（通道刚被踢起、还在 CONNECTING）若被挑中，那次调用很快以 UNAVAILABLE 失败、按已发出处理，窗口外推后 5s，窗口内下一拍重发；对端整机消失（没有 RST）时那次调用等到 7s 截止。单测名 `OutcomeRetryIsNotDeferredWhileNoMatchChannelIsReady` 未改，它经替身模拟「没有能发的通道」。逐处结论见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19。
      - 2026-11-05 同批核对，本节原有两条说法已过时、已从下文删去：「battle 仍接受 outcome_protocol 0 的 Create」——`HandleCreateBattle` 开头对 `outcome_protocol_version≠1`、缺 `placement_operation_id` 或缺 `target_instance_id` 一律回 `kInvalidParameter`（回归 `BattleObserverContract.CreateRejectsAnythingOtherThanOutcomeProtocolV1`），旧确认模式落库代码已删；「停机编排没有单测接缝」——`BattleRoomManager` 这一层可经 `BattleRoomManagerTestAccess` 与 `AssertInFreshOutcomeProcess`（停止闸只升不降，放独立子进程）驱动，行为用例见下文「测试」。
      - 与下文并行轨道「停机后的迟到回包」一段的接缝：那段的验收探针是「排空窗口内先装停止闸，再放行真实 COMPLETE 回复，核对进入停止分支且无副作用」。停止闸改到拆除前钩子之后，排空窗口内的 COMPLETE 走正常收尾（v1 收尾只推公共终局帧、关直连、删房，没有业务副作用）；停机路径上停止闸装上时出站通道已关，不会再有成功回复，但在途调用的失败回调仍可能晚于停止闸到达，停止分支负责把它们吞掉（单测 `BattleObserverContract.StoppedOutcomesSendNothingAndLateRepliesHaveNoEffect` 直接回放一份签名 COMPLETE 核对无副作用）。该探针要改为核对「排空窗口内 COMPLETE 正常收尾、拆除前钩子之后无回调副作用」，由该轨道与主会话裁决；同时本修复在有待提交终局时会把排空拉长到最多 15s 预算，与该段「不延长生产排空时间」的表述不同。按上下文那句读作「不为验收而改排空」，本修复是为业务补提交；如该轨道另有约束，以主会话裁决为准。
   2. **帮会释放规则收成一处**（`go/guild/internal/data/trial_launch_repo.go` 的 `TrialCancelReceiptIsTerminal`，`recoverOne` 与 `FinishCancelledTrialLaunch` 共用）：只认零 battle 取消墓碑，或 formation=5 且不是 COMPLETE（发房前中止，或截止后的 SQL ABORT）。formation=5 却带 COMPLETE 的自相矛盾回执，原来会被当作废按 LOSS 收尾，现在 fail-closed 拒绝、等结果事件，恢复器对它报错、不登记。
@@ -952,3 +953,42 @@ Scene退出时的异步SQL确认必须继续核原实体和原入场身份。原
   - 作废条目已 APPLIED 而发件箱还没查到，最多差 5 分钟退避，期间过户也是同样结果。这一行的 `dispatch_state` 仍是 1，由同一个挡点挡住。
   - 索引：`MatchBattleSettlementSourceRecord` 第二条索引 `player_id,dispatch_state,battle_id`，冻结事务里按玩家查，不全表扫；同时列入 `CheckCandidateIndexes` 的必需索引，缺了拒绝接流，先跑 `match -f <配置> -migrate`。
   - 用例：`TestPendingTiDBInFlightSettlementBlocksTransferOnly`（在途挡过户、不挡删角；0/2/3 不挡；未知状态两边挡；同局别人的在途行不影响他）、`TestPendingTiDBNullSettlementDispatchBlocksBoth`。
+
+### 2026-12-10：点名成局意图的类型号与「由谁发起」收到一处定义
+
+（Go，未编译、未运行，待 Gemini；Java 待核，已登记 Java 仓 `PARITY.md`。做玩家数据瘦身、核对 `match_direct_intent` 各类型的主人时查出）
+
+- **问题**：`match_direct_intent.kind` 的号由各玩法文件各自写数字，而「这种意图要不要核调用者」在准入链路上分三处各写一份名单，三份对不上：
+
+  | 位置 | 之前的写法 | 后果 |
+  |---|---|---|
+  | `findDirectOnce`（查原件，`store.go`） | 只有 2、6 不锁调用者 | 4、5、7 被当成「调用者就是 `owner_id` 这名玩家」去锁护栏，真实护栏下回 `ErrOriginalPlayer` |
+  | `validateDirectActor`（准入时定主人，`direct_admission.go`） | 2、4、5、6 不核调用者 | 7 被当成玩家本人发起 |
+  | `prepareDirectAdmissionOnce`（准入） | 只收 1–6 | 7 一律 `ErrDirectConflict` |
+
+  - 群仙问道赛（4）：`owner_id` 是对局号，不是玩家，查原件必败。
+  - 瑞兽迎春（5）：由 scene 签名的内部调用发起，内部调用没有玩家会话（`roleidentity.EntryInterceptor` 只给客户端方法放会话），查原件必败。
+  - 天墉生死状（7）：`owner_id` 是挑战方队长，开局却由最后一个确认的队员触发；查原件只有队长本人最后确认才过，准入又因类型号大于 6 被拒。
+  - 万象残局坊：类型号也写成了 7，与生死状撞号，准入同样被拒。
+- **为什么一直没红**：authority 的普通夹具用放行的护栏替身（`roleGuard` 恒放行）；生死状的逻辑用例把开局换成桩（`launchJianghuBattleFn`）；残局坊只测了 authority 为空的分支。没有一条用例让这几类意图在真实护栏下走完「查原件 → 准入」。
+- **改动**：
+  1. 类型号全集定在 `go/match/internal/authority/direct_admission.go`（`DirectKindPlayerLaunch` … `DirectKindTacticalPuzzle`，1–8）。残局坊改用 8；生死状与残局坊的逻辑文件不再各写数字，引用这里的常量。
+  2. 「由谁发起」只有一个判定 `directIntentOwnedBySession`，上面三处都用它；准入的取值范围用 `validDirectIntentKind`。
+- **规则**（加新入口时照这个定）：
+  - **玩家本人发起**（1 整队与单人试炼、3 切磋应战、8 残局坊）：`owner_id` 就是调用者。查原件与准入都锁调用者的护栏、核他仍是角色现主人，原件的主人列记他这一次归属；过户之后查到前主人留下的原件回 `ErrForeignOriginal`。
+  - **服务端代全员发起**（2 帮会活动、4 赛事、5 瑞兽迎春、6 帮战、7 生死状）：调用里没有 `owner_id` 这名玩家的会话，有的 `owner_id` 根本不是玩家。不核调用者，主人列留空。
+  - 两类都不放松全员归属：准入事务按票据上的原件逐人锁护栏（`lockOriginalPlayers`），票据的归属取自各人的网络档案，对不上整笔拒绝。「不核调用者」只是不要求调用者是某一名玩家，不是不核参与者。
+- **用例**（`direct_admission_native_test.go`，真实护栏）：`TestDirectIntentKindsInUseAndWhoStartsThem`（号与规则的表）、`TestDirectTiDBServerStartedIntentsNeedNoCallerSession`（4 / 5 / 6 / 7 无会话可查原件，4 / 6 / 7 可准入且主人列为空）、`TestDirectTiDBPlayerStartedIntentStillRequiresTheOwnerSession`（残局坊：无会话、别人的会话都被拒，本人会话准入后原件记他的归属）。
+- **没覆盖的**：瑞兽迎春的准入还要成局原件里的活动开放时间窗，用例只核到查原件；四个玩法的整条开局链路（建房、进场）要靠 Gemini 的冒烟确认。
+
+### 2026-12-10：请求收据的保留期（客户端与服务端各守一半）
+
+（Go 与客户端 C#，未编译、未运行，待 Gemini；Java 待做，已登记 Java 仓 `PARITY.md`。完整设计、逐表的可删条件与不清的原因见 [player-data-capacity-and-slimming-audit.md](./player-data-capacity-and-slimming-audit.md) §9.1）
+
+- **做了什么**：`match_join_intent`、`team_action_receipt`、玩家本人发起的 `match_direct_intent`（kind 1、8）、已关单的 `team_launch`（连同 `team_launch_role`）终态满 30 天整行删。循环 `match.request_receipt.purge`，代码在 `go/match/internal/authority/request_receipt_purge.go`。
+- **依赖的约定**：客户端的原件从第一次落盘起只留 7 天，过期不再重放（`mmorpg-client` 的 `DurableRequestFileStore.MatchRequestMaxAge`）。过了保留期的 `request_id` 再来，服务端按新请求办，照常过准入。
+- **以后改这一块要守的**：
+  - 给这几张表加新的读者之前，先确认它在行被删之后的表现。现有读者都是「同一请求按主键重放」，查不到就按新请求或「结果未知」处理。
+  - 新加一种由客户端持久保存原件、靠服务端收据判重的请求时，客户端的保留期必须远短于服务端收据的保留期，两个数写在同一次改动里。
+  - 由服务端业务持有原件的意图类型（kind 2、4、5、6、7）不在清理范围：那些业务的重放没有期限。要清它们，先给各自的发起方定期限。
+  - 只删终态行；`created_ms` / `enqueued_ms` 为 0 的行不删。新加写入点必须填时间列，漏填只会让那一行永远留着。

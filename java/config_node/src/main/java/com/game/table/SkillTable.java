@@ -35,7 +35,6 @@ private static final long serialVersionUID = 0L;
     name_ = "";
     description_ = "";
     iconKey_ = "";
-    category_ = "";
     passiveStat_ = "";
     initEffect_ = emptyIntList();
     prototypeCode_ = "";
@@ -511,45 +510,6 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
       iconKey_ = b;
-      return b;
-    } else {
-      return (com.google.protobuf.ByteString) ref;
-    }
-  }
-
-  public static final int CATEGORY_FIELD_NUMBER = 30;
-  @SuppressWarnings("serial")
-  private volatile java.lang.Object category_ = "";
-  /**
-   * <code>string category = 30;</code>
-   * @return The category.
-   */
-  @java.lang.Override
-  public java.lang.String getCategory() {
-    java.lang.Object ref = category_;
-    if (ref instanceof java.lang.String) {
-      return (java.lang.String) ref;
-    } else {
-      com.google.protobuf.ByteString bs = 
-          (com.google.protobuf.ByteString) ref;
-      java.lang.String s = bs.toStringUtf8();
-      category_ = s;
-      return s;
-    }
-  }
-  /**
-   * <code>string category = 30;</code>
-   * @return The bytes for category.
-   */
-  @java.lang.Override
-  public com.google.protobuf.ByteString
-      getCategoryBytes() {
-    java.lang.Object ref = category_;
-    if (ref instanceof java.lang.String) {
-      com.google.protobuf.ByteString b = 
-          com.google.protobuf.ByteString.copyFromUtf8(
-              (java.lang.String) ref);
-      category_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -1242,9 +1202,6 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(iconKey_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 29, iconKey_);
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(category_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 30, category_);
-    }
     if (unlockLevel_ != 0) {
       output.writeUInt32(31, unlockLevel_);
     }
@@ -1512,9 +1469,6 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(iconKey_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(29, iconKey_);
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(category_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(30, category_);
-    }
     if (unlockLevel_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(31, unlockLevel_);
@@ -1523,14 +1477,14 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(32, maxRank_);
     }
-    return size;
-  }
-  private int computeSerializedSize_1() {
-    int size = 0;
     if (targetTeam_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(33, targetTeam_);
     }
+    return size;
+  }
+  private int computeSerializedSize_1() {
+    int size = 0;
     if (maxTargets_ != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeUInt32Size(34, maxTargets_);
@@ -1746,8 +1700,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDescription())) return false;
     if (!getIconKey()
         .equals(other.getIconKey())) return false;
-    if (!getCategory()
-        .equals(other.getCategory())) return false;
     if (getUnlockLevel()
         != other.getUnlockLevel()) return false;
     if (getMaxRank()
@@ -1905,8 +1857,6 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getDescription().hashCode();
     hash = (37 * hash) + ICON_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getIconKey().hashCode();
-    hash = (37 * hash) + CATEGORY_FIELD_NUMBER;
-    hash = (53 * hash) + getCategory().hashCode();
     hash = (37 * hash) + UNLOCK_LEVEL_FIELD_NUMBER;
     hash = (53 * hash) + getUnlockLevel();
     hash = (37 * hash) + MAX_RANK_FIELD_NUMBER;
@@ -2155,7 +2105,6 @@ private static final long serialVersionUID = 0L;
       name_ = "";
       description_ = "";
       iconKey_ = "";
-      category_ = "";
       unlockLevel_ = 0;
       maxRank_ = 0;
       targetTeam_ = 0;
@@ -2196,21 +2145,21 @@ private static final long serialVersionUID = 0L;
         requiredItem_ = null;
         requiredItemBuilder_.clear();
       }
-      bitField1_ = (bitField1_ & ~0x20000000);
+      bitField1_ = (bitField1_ & ~0x10000000);
       if (requiredResourceBuilder_ == null) {
         requiredResource_ = java.util.Collections.emptyList();
       } else {
         requiredResource_ = null;
         requiredResourceBuilder_.clear();
       }
-      bitField1_ = (bitField1_ & ~0x40000000);
+      bitField1_ = (bitField1_ & ~0x20000000);
       if (costResourceBuilder_ == null) {
         costResource_ = java.util.Collections.emptyList();
       } else {
         costResource_ = null;
         costResourceBuilder_.clear();
       }
-      bitField1_ = (bitField1_ & ~0x80000000);
+      bitField1_ = (bitField1_ & ~0x40000000);
       return this;
     }
 
@@ -2246,27 +2195,27 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartialRepeatedFields(com.game.table.SkillTable result) {
       if (requiredItemBuilder_ == null) {
-        if (((bitField1_ & 0x20000000) != 0)) {
+        if (((bitField1_ & 0x10000000) != 0)) {
           requiredItem_ = java.util.Collections.unmodifiableList(requiredItem_);
-          bitField1_ = (bitField1_ & ~0x20000000);
+          bitField1_ = (bitField1_ & ~0x10000000);
         }
         result.requiredItem_ = requiredItem_;
       } else {
         result.requiredItem_ = requiredItemBuilder_.build();
       }
       if (requiredResourceBuilder_ == null) {
-        if (((bitField1_ & 0x40000000) != 0)) {
+        if (((bitField1_ & 0x20000000) != 0)) {
           requiredResource_ = java.util.Collections.unmodifiableList(requiredResource_);
-          bitField1_ = (bitField1_ & ~0x40000000);
+          bitField1_ = (bitField1_ & ~0x20000000);
         }
         result.requiredResource_ = requiredResource_;
       } else {
         result.requiredResource_ = requiredResourceBuilder_.build();
       }
       if (costResourceBuilder_ == null) {
-        if (((bitField1_ & 0x80000000) != 0)) {
+        if (((bitField1_ & 0x40000000) != 0)) {
           costResource_ = java.util.Collections.unmodifiableList(costResource_);
-          bitField1_ = (bitField1_ & ~0x80000000);
+          bitField1_ = (bitField1_ & ~0x40000000);
         }
         result.costResource_ = costResource_;
       } else {
@@ -2358,113 +2307,110 @@ private static final long serialVersionUID = 0L;
         result.iconKey_ = iconKey_;
       }
       if (((from_bitField0_ & 0x04000000) != 0)) {
-        result.category_ = category_;
-      }
-      if (((from_bitField0_ & 0x08000000) != 0)) {
         result.unlockLevel_ = unlockLevel_;
       }
-      if (((from_bitField0_ & 0x10000000) != 0)) {
+      if (((from_bitField0_ & 0x08000000) != 0)) {
         result.maxRank_ = maxRank_;
       }
-      if (((from_bitField0_ & 0x20000000) != 0)) {
+      if (((from_bitField0_ & 0x10000000) != 0)) {
         result.targetTeam_ = targetTeam_;
       }
-      if (((from_bitField0_ & 0x40000000) != 0)) {
+      if (((from_bitField0_ & 0x20000000) != 0)) {
         result.maxTargets_ = maxTargets_;
       }
-      if (((from_bitField0_ & 0x80000000) != 0)) {
+      if (((from_bitField0_ & 0x40000000) != 0)) {
         result.manaPercent_ = manaPercent_;
+      }
+      if (((from_bitField0_ & 0x80000000) != 0)) {
+        result.cooldownRounds_ = cooldownRounds_;
       }
     }
 
     private void buildPartial1(com.game.table.SkillTable result) {
       int from_bitField1_ = bitField1_;
       if (((from_bitField1_ & 0x00000001) != 0)) {
-        result.cooldownRounds_ = cooldownRounds_;
-      }
-      if (((from_bitField1_ & 0x00000002) != 0)) {
         result.healMultiplier_ = healMultiplier_;
       }
-      if (((from_bitField1_ & 0x00000004) != 0)) {
+      if (((from_bitField1_ & 0x00000002) != 0)) {
         result.healPerLevel_ = healPerLevel_;
       }
-      if (((from_bitField1_ & 0x00000008) != 0)) {
+      if (((from_bitField1_ & 0x00000004) != 0)) {
         result.executeHealThreshold_ = executeHealThreshold_;
       }
-      if (((from_bitField1_ & 0x00000010) != 0)) {
+      if (((from_bitField1_ & 0x00000008) != 0)) {
         result.executeHealBonus_ = executeHealBonus_;
       }
-      if (((from_bitField1_ & 0x00000020) != 0)) {
+      if (((from_bitField1_ & 0x00000010) != 0)) {
         result.restoreManaPercent_ = restoreManaPercent_;
       }
-      if (((from_bitField1_ & 0x00000040) != 0)) {
+      if (((from_bitField1_ & 0x00000020) != 0)) {
         result.dispelCount_ = dispelCount_;
       }
-      if (((from_bitField1_ & 0x00000080) != 0)) {
+      if (((from_bitField1_ & 0x00000040) != 0)) {
         result.initiative_ = initiative_;
       }
-      if (((from_bitField1_ & 0x00000100) != 0)) {
+      if (((from_bitField1_ & 0x00000080) != 0)) {
         result.passiveStat_ = passiveStat_;
       }
-      if (((from_bitField1_ & 0x00000200) != 0)) {
+      if (((from_bitField1_ & 0x00000100) != 0)) {
         result.passivePercent_ = passivePercent_;
       }
-      if (((from_bitField1_ & 0x00000400) != 0)) {
+      if (((from_bitField1_ & 0x00000200) != 0)) {
         result.buffPercent_ = buffPercent_;
       }
-      if (((from_bitField1_ & 0x00000800) != 0)) {
+      if (((from_bitField1_ & 0x00000400) != 0)) {
         result.battleModel_ = battleModel_;
       }
-      if (((from_bitField1_ & 0x00001000) != 0)) {
+      if (((from_bitField1_ & 0x00000800) != 0)) {
         result.casterMask_ = casterMask_;
       }
-      if (((from_bitField1_ & 0x00002000) != 0)) {
+      if (((from_bitField1_ & 0x00001000) != 0)) {
         result.abilityKind_ = abilityKind_;
       }
-      if (((from_bitField1_ & 0x00004000) != 0)) {
+      if (((from_bitField1_ & 0x00002000) != 0)) {
         result.petMaxTargets_ = petMaxTargets_;
       }
-      if (((from_bitField1_ & 0x00008000) != 0)) {
+      if (((from_bitField1_ & 0x00004000) != 0)) {
         initEffect_.makeImmutable();
         result.initEffect_ = initEffect_;
       }
-      if (((from_bitField1_ & 0x00010000) != 0)) {
+      if (((from_bitField1_ & 0x00008000) != 0)) {
         result.prototypeCode_ = prototypeCode_;
       }
-      if (((from_bitField1_ & 0x00020000) != 0)) {
+      if (((from_bitField1_ & 0x00010000) != 0)) {
         result.maxBattleUses_ = maxBattleUses_;
       }
-      if (((from_bitField1_ & 0x00040000) != 0)) {
+      if (((from_bitField1_ & 0x00020000) != 0)) {
         result.healthCostMode_ = healthCostMode_;
       }
-      if (((from_bitField1_ & 0x00080000) != 0)) {
+      if (((from_bitField1_ & 0x00040000) != 0)) {
         result.actionTags_ = actionTags_;
       }
-      if (((from_bitField1_ & 0x00100000) != 0)) {
+      if (((from_bitField1_ & 0x00080000) != 0)) {
         result.allowDeadTarget_ = allowDeadTarget_;
       }
-      if (((from_bitField1_ & 0x00200000) != 0)) {
+      if (((from_bitField1_ & 0x00100000) != 0)) {
         result.forbidCopy_ = forbidCopy_;
       }
-      if (((from_bitField1_ & 0x00400000) != 0)) {
+      if (((from_bitField1_ & 0x00200000) != 0)) {
         result.seasonId_ = seasonId_;
       }
-      if (((from_bitField1_ & 0x00800000) != 0)) {
+      if (((from_bitField1_ & 0x00400000) != 0)) {
         result.scrollId_ = scrollId_;
       }
-      if (((from_bitField1_ & 0x01000000) != 0)) {
+      if (((from_bitField1_ & 0x00800000) != 0)) {
         result.rarityTier_ = rarityTier_;
       }
-      if (((from_bitField1_ & 0x02000000) != 0)) {
+      if (((from_bitField1_ & 0x01000000) != 0)) {
         result.secondaryTargetPolicy_ = secondaryTargetPolicy_;
       }
-      if (((from_bitField1_ & 0x04000000) != 0)) {
+      if (((from_bitField1_ & 0x02000000) != 0)) {
         result.exclusiveGroup_ = exclusiveGroup_;
       }
-      if (((from_bitField1_ & 0x08000000) != 0)) {
+      if (((from_bitField1_ & 0x04000000) != 0)) {
         result.banPoolCategory_ = banPoolCategory_;
       }
-      if (((from_bitField1_ & 0x10000000) != 0)) {
+      if (((from_bitField1_ & 0x08000000) != 0)) {
         result.clonePoolMask_ = clonePoolMask_;
       }
     }
@@ -2591,11 +2537,6 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x02000000;
         onChanged();
       }
-      if (!other.getCategory().isEmpty()) {
-        category_ = other.category_;
-        bitField0_ |= 0x04000000;
-        onChanged();
-      }
       if (other.getUnlockLevel() != 0) {
         setUnlockLevel(other.getUnlockLevel());
       }
@@ -2637,7 +2578,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getPassiveStat().isEmpty()) {
         passiveStat_ = other.passiveStat_;
-        bitField1_ |= 0x00000100;
+        bitField1_ |= 0x00000080;
         onChanged();
       }
       if (java.lang.Double.doubleToRawLongBits(other.getPassivePercent()) != 0) {
@@ -2662,7 +2603,7 @@ private static final long serialVersionUID = 0L;
         if (initEffect_.isEmpty()) {
           initEffect_ = other.initEffect_;
           initEffect_.makeImmutable();
-          bitField1_ |= 0x00008000;
+          bitField1_ |= 0x00004000;
         } else {
           ensureInitEffectIsMutable();
           initEffect_.addAll(other.initEffect_);
@@ -2671,7 +2612,7 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getPrototypeCode().isEmpty()) {
         prototypeCode_ = other.prototypeCode_;
-        bitField1_ |= 0x00010000;
+        bitField1_ |= 0x00008000;
         onChanged();
       }
       if (other.getMaxBattleUses() != 0) {
@@ -2714,7 +2655,7 @@ private static final long serialVersionUID = 0L;
         if (!other.requiredItem_.isEmpty()) {
           if (requiredItem_.isEmpty()) {
             requiredItem_ = other.requiredItem_;
-            bitField1_ = (bitField1_ & ~0x20000000);
+            bitField1_ = (bitField1_ & ~0x10000000);
           } else {
             ensureRequiredItemIsMutable();
             requiredItem_.addAll(other.requiredItem_);
@@ -2727,7 +2668,7 @@ private static final long serialVersionUID = 0L;
             requiredItemBuilder_.dispose();
             requiredItemBuilder_ = null;
             requiredItem_ = other.requiredItem_;
-            bitField1_ = (bitField1_ & ~0x20000000);
+            bitField1_ = (bitField1_ & ~0x10000000);
             requiredItemBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetRequiredItemFieldBuilder() : null;
@@ -2740,7 +2681,7 @@ private static final long serialVersionUID = 0L;
         if (!other.requiredResource_.isEmpty()) {
           if (requiredResource_.isEmpty()) {
             requiredResource_ = other.requiredResource_;
-            bitField1_ = (bitField1_ & ~0x40000000);
+            bitField1_ = (bitField1_ & ~0x20000000);
           } else {
             ensureRequiredResourceIsMutable();
             requiredResource_.addAll(other.requiredResource_);
@@ -2753,7 +2694,7 @@ private static final long serialVersionUID = 0L;
             requiredResourceBuilder_.dispose();
             requiredResourceBuilder_ = null;
             requiredResource_ = other.requiredResource_;
-            bitField1_ = (bitField1_ & ~0x40000000);
+            bitField1_ = (bitField1_ & ~0x20000000);
             requiredResourceBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetRequiredResourceFieldBuilder() : null;
@@ -2766,7 +2707,7 @@ private static final long serialVersionUID = 0L;
         if (!other.costResource_.isEmpty()) {
           if (costResource_.isEmpty()) {
             costResource_ = other.costResource_;
-            bitField1_ = (bitField1_ & ~0x80000000);
+            bitField1_ = (bitField1_ & ~0x40000000);
           } else {
             ensureCostResourceIsMutable();
             costResource_.addAll(other.costResource_);
@@ -2779,7 +2720,7 @@ private static final long serialVersionUID = 0L;
             costResourceBuilder_.dispose();
             costResourceBuilder_ = null;
             costResource_ = other.costResource_;
-            bitField1_ = (bitField1_ & ~0x80000000);
+            bitField1_ = (bitField1_ & ~0x40000000);
             costResourceBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetCostResourceFieldBuilder() : null;
@@ -3016,109 +2957,104 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x02000000;
               break;
             } // case 234
-            case 242: {
-              category_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x04000000;
-              break;
-            } // case 242
             case 248: {
               unlockLevel_ = input.readUInt32();
-              bitField0_ |= 0x08000000;
+              bitField0_ |= 0x04000000;
               break;
             } // case 248
             case 256: {
               maxRank_ = input.readUInt32();
-              bitField0_ |= 0x10000000;
+              bitField0_ |= 0x08000000;
               break;
             } // case 256
             case 264: {
               targetTeam_ = input.readUInt32();
-              bitField0_ |= 0x20000000;
+              bitField0_ |= 0x10000000;
               break;
             } // case 264
             case 272: {
               maxTargets_ = input.readUInt32();
-              bitField0_ |= 0x40000000;
+              bitField0_ |= 0x20000000;
               break;
             } // case 272
             case 281: {
               manaPercent_ = input.readDouble();
-              bitField0_ |= 0x80000000;
+              bitField0_ |= 0x40000000;
               break;
             } // case 281
             case 288: {
               cooldownRounds_ = input.readUInt32();
-              bitField1_ |= 0x00000001;
+              bitField0_ |= 0x80000000;
               break;
             } // case 288
             case 297: {
               healMultiplier_ = input.readDouble();
-              bitField1_ |= 0x00000002;
+              bitField1_ |= 0x00000001;
               break;
             } // case 297
             case 305: {
               healPerLevel_ = input.readDouble();
-              bitField1_ |= 0x00000004;
+              bitField1_ |= 0x00000002;
               break;
             } // case 305
             case 313: {
               executeHealThreshold_ = input.readDouble();
-              bitField1_ |= 0x00000008;
+              bitField1_ |= 0x00000004;
               break;
             } // case 313
             case 321: {
               executeHealBonus_ = input.readDouble();
-              bitField1_ |= 0x00000010;
+              bitField1_ |= 0x00000008;
               break;
             } // case 321
             case 329: {
               restoreManaPercent_ = input.readDouble();
-              bitField1_ |= 0x00000020;
+              bitField1_ |= 0x00000010;
               break;
             } // case 329
             case 336: {
               dispelCount_ = input.readUInt32();
-              bitField1_ |= 0x00000040;
+              bitField1_ |= 0x00000020;
               break;
             } // case 336
             case 344: {
               initiative_ = input.readInt32();
-              bitField1_ |= 0x00000080;
+              bitField1_ |= 0x00000040;
               break;
             } // case 344
             case 354: {
               passiveStat_ = input.readStringRequireUtf8();
-              bitField1_ |= 0x00000100;
+              bitField1_ |= 0x00000080;
               break;
             } // case 354
             case 361: {
               passivePercent_ = input.readDouble();
-              bitField1_ |= 0x00000200;
+              bitField1_ |= 0x00000100;
               break;
             } // case 361
             case 369: {
               buffPercent_ = input.readDouble();
-              bitField1_ |= 0x00000400;
+              bitField1_ |= 0x00000200;
               break;
             } // case 369
             case 376: {
               battleModel_ = input.readUInt32();
-              bitField1_ |= 0x00000800;
+              bitField1_ |= 0x00000400;
               break;
             } // case 376
             case 384: {
               casterMask_ = input.readUInt32();
-              bitField1_ |= 0x00001000;
+              bitField1_ |= 0x00000800;
               break;
             } // case 384
             case 392: {
               abilityKind_ = input.readUInt32();
-              bitField1_ |= 0x00002000;
+              bitField1_ |= 0x00001000;
               break;
             } // case 392
             case 400: {
               petMaxTargets_ = input.readUInt32();
-              bitField1_ |= 0x00004000;
+              bitField1_ |= 0x00002000;
               break;
             } // case 400
             case 408: {
@@ -3139,67 +3075,67 @@ private static final long serialVersionUID = 0L;
             } // case 410
             case 418: {
               prototypeCode_ = input.readStringRequireUtf8();
-              bitField1_ |= 0x00010000;
+              bitField1_ |= 0x00008000;
               break;
             } // case 418
             case 424: {
               maxBattleUses_ = input.readUInt32();
-              bitField1_ |= 0x00020000;
+              bitField1_ |= 0x00010000;
               break;
             } // case 424
             case 432: {
               healthCostMode_ = input.readUInt32();
-              bitField1_ |= 0x00040000;
+              bitField1_ |= 0x00020000;
               break;
             } // case 432
             case 440: {
               actionTags_ = input.readUInt32();
-              bitField1_ |= 0x00080000;
+              bitField1_ |= 0x00040000;
               break;
             } // case 440
             case 448: {
               allowDeadTarget_ = input.readUInt32();
-              bitField1_ |= 0x00100000;
+              bitField1_ |= 0x00080000;
               break;
             } // case 448
             case 456: {
               forbidCopy_ = input.readUInt32();
-              bitField1_ |= 0x00200000;
+              bitField1_ |= 0x00100000;
               break;
             } // case 456
             case 464: {
               seasonId_ = input.readUInt32();
-              bitField1_ |= 0x00400000;
+              bitField1_ |= 0x00200000;
               break;
             } // case 464
             case 472: {
               scrollId_ = input.readUInt32();
-              bitField1_ |= 0x00800000;
+              bitField1_ |= 0x00400000;
               break;
             } // case 472
             case 480: {
               rarityTier_ = input.readUInt32();
-              bitField1_ |= 0x01000000;
+              bitField1_ |= 0x00800000;
               break;
             } // case 480
             case 488: {
               secondaryTargetPolicy_ = input.readUInt32();
-              bitField1_ |= 0x02000000;
+              bitField1_ |= 0x01000000;
               break;
             } // case 488
             case 496: {
               exclusiveGroup_ = input.readUInt32();
-              bitField1_ |= 0x04000000;
+              bitField1_ |= 0x02000000;
               break;
             } // case 496
             case 504: {
               banPoolCategory_ = input.readUInt32();
-              bitField1_ |= 0x08000000;
+              bitField1_ |= 0x04000000;
               break;
             } // case 504
             case 512: {
               clonePoolMask_ = input.readUInt32();
-              bitField1_ |= 0x10000000;
+              bitField1_ |= 0x08000000;
               break;
             } // case 512
             default: {
@@ -4368,78 +4304,6 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private java.lang.Object category_ = "";
-    /**
-     * <code>string category = 30;</code>
-     * @return The category.
-     */
-    public java.lang.String getCategory() {
-      java.lang.Object ref = category_;
-      if (!(ref instanceof java.lang.String)) {
-        com.google.protobuf.ByteString bs =
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        category_ = s;
-        return s;
-      } else {
-        return (java.lang.String) ref;
-      }
-    }
-    /**
-     * <code>string category = 30;</code>
-     * @return The bytes for category.
-     */
-    public com.google.protobuf.ByteString
-        getCategoryBytes() {
-      java.lang.Object ref = category_;
-      if (ref instanceof String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        category_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
-    }
-    /**
-     * <code>string category = 30;</code>
-     * @param value The category to set.
-     * @return This builder for chaining.
-     */
-    public Builder setCategory(
-        java.lang.String value) {
-      if (value == null) { throw new NullPointerException(); }
-      category_ = value;
-      bitField0_ |= 0x04000000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>string category = 30;</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearCategory() {
-      category_ = getDefaultInstance().getCategory();
-      bitField0_ = (bitField0_ & ~0x04000000);
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>string category = 30;</code>
-     * @param value The bytes for category to set.
-     * @return This builder for chaining.
-     */
-    public Builder setCategoryBytes(
-        com.google.protobuf.ByteString value) {
-      if (value == null) { throw new NullPointerException(); }
-      checkByteStringIsUtf8(value);
-      category_ = value;
-      bitField0_ |= 0x04000000;
-      onChanged();
-      return this;
-    }
-
     private int unlockLevel_ ;
     /**
      * <code>uint32 unlock_level = 31;</code>
@@ -4457,7 +4321,7 @@ private static final long serialVersionUID = 0L;
     public Builder setUnlockLevel(int value) {
 
       unlockLevel_ = value;
-      bitField0_ |= 0x08000000;
+      bitField0_ |= 0x04000000;
       onChanged();
       return this;
     }
@@ -4466,7 +4330,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearUnlockLevel() {
-      bitField0_ = (bitField0_ & ~0x08000000);
+      bitField0_ = (bitField0_ & ~0x04000000);
       unlockLevel_ = 0;
       onChanged();
       return this;
@@ -4489,7 +4353,7 @@ private static final long serialVersionUID = 0L;
     public Builder setMaxRank(int value) {
 
       maxRank_ = value;
-      bitField0_ |= 0x10000000;
+      bitField0_ |= 0x08000000;
       onChanged();
       return this;
     }
@@ -4498,7 +4362,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearMaxRank() {
-      bitField0_ = (bitField0_ & ~0x10000000);
+      bitField0_ = (bitField0_ & ~0x08000000);
       maxRank_ = 0;
       onChanged();
       return this;
@@ -4521,7 +4385,7 @@ private static final long serialVersionUID = 0L;
     public Builder setTargetTeam(int value) {
 
       targetTeam_ = value;
-      bitField0_ |= 0x20000000;
+      bitField0_ |= 0x10000000;
       onChanged();
       return this;
     }
@@ -4530,7 +4394,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearTargetTeam() {
-      bitField0_ = (bitField0_ & ~0x20000000);
+      bitField0_ = (bitField0_ & ~0x10000000);
       targetTeam_ = 0;
       onChanged();
       return this;
@@ -4553,7 +4417,7 @@ private static final long serialVersionUID = 0L;
     public Builder setMaxTargets(int value) {
 
       maxTargets_ = value;
-      bitField0_ |= 0x40000000;
+      bitField0_ |= 0x20000000;
       onChanged();
       return this;
     }
@@ -4562,7 +4426,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearMaxTargets() {
-      bitField0_ = (bitField0_ & ~0x40000000);
+      bitField0_ = (bitField0_ & ~0x20000000);
       maxTargets_ = 0;
       onChanged();
       return this;
@@ -4585,7 +4449,7 @@ private static final long serialVersionUID = 0L;
     public Builder setManaPercent(double value) {
 
       manaPercent_ = value;
-      bitField0_ |= 0x80000000;
+      bitField0_ |= 0x40000000;
       onChanged();
       return this;
     }
@@ -4594,7 +4458,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearManaPercent() {
-      bitField0_ = (bitField0_ & ~0x80000000);
+      bitField0_ = (bitField0_ & ~0x40000000);
       manaPercent_ = 0D;
       onChanged();
       return this;
@@ -4617,7 +4481,7 @@ private static final long serialVersionUID = 0L;
     public Builder setCooldownRounds(int value) {
 
       cooldownRounds_ = value;
-      bitField1_ |= 0x00000001;
+      bitField0_ |= 0x80000000;
       onChanged();
       return this;
     }
@@ -4626,7 +4490,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearCooldownRounds() {
-      bitField1_ = (bitField1_ & ~0x00000001);
+      bitField0_ = (bitField0_ & ~0x80000000);
       cooldownRounds_ = 0;
       onChanged();
       return this;
@@ -4649,7 +4513,7 @@ private static final long serialVersionUID = 0L;
     public Builder setHealMultiplier(double value) {
 
       healMultiplier_ = value;
-      bitField1_ |= 0x00000002;
+      bitField1_ |= 0x00000001;
       onChanged();
       return this;
     }
@@ -4658,7 +4522,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearHealMultiplier() {
-      bitField1_ = (bitField1_ & ~0x00000002);
+      bitField1_ = (bitField1_ & ~0x00000001);
       healMultiplier_ = 0D;
       onChanged();
       return this;
@@ -4681,7 +4545,7 @@ private static final long serialVersionUID = 0L;
     public Builder setHealPerLevel(double value) {
 
       healPerLevel_ = value;
-      bitField1_ |= 0x00000004;
+      bitField1_ |= 0x00000002;
       onChanged();
       return this;
     }
@@ -4690,7 +4554,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearHealPerLevel() {
-      bitField1_ = (bitField1_ & ~0x00000004);
+      bitField1_ = (bitField1_ & ~0x00000002);
       healPerLevel_ = 0D;
       onChanged();
       return this;
@@ -4713,7 +4577,7 @@ private static final long serialVersionUID = 0L;
     public Builder setExecuteHealThreshold(double value) {
 
       executeHealThreshold_ = value;
-      bitField1_ |= 0x00000008;
+      bitField1_ |= 0x00000004;
       onChanged();
       return this;
     }
@@ -4722,7 +4586,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearExecuteHealThreshold() {
-      bitField1_ = (bitField1_ & ~0x00000008);
+      bitField1_ = (bitField1_ & ~0x00000004);
       executeHealThreshold_ = 0D;
       onChanged();
       return this;
@@ -4745,7 +4609,7 @@ private static final long serialVersionUID = 0L;
     public Builder setExecuteHealBonus(double value) {
 
       executeHealBonus_ = value;
-      bitField1_ |= 0x00000010;
+      bitField1_ |= 0x00000008;
       onChanged();
       return this;
     }
@@ -4754,7 +4618,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearExecuteHealBonus() {
-      bitField1_ = (bitField1_ & ~0x00000010);
+      bitField1_ = (bitField1_ & ~0x00000008);
       executeHealBonus_ = 0D;
       onChanged();
       return this;
@@ -4777,7 +4641,7 @@ private static final long serialVersionUID = 0L;
     public Builder setRestoreManaPercent(double value) {
 
       restoreManaPercent_ = value;
-      bitField1_ |= 0x00000020;
+      bitField1_ |= 0x00000010;
       onChanged();
       return this;
     }
@@ -4786,7 +4650,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearRestoreManaPercent() {
-      bitField1_ = (bitField1_ & ~0x00000020);
+      bitField1_ = (bitField1_ & ~0x00000010);
       restoreManaPercent_ = 0D;
       onChanged();
       return this;
@@ -4809,7 +4673,7 @@ private static final long serialVersionUID = 0L;
     public Builder setDispelCount(int value) {
 
       dispelCount_ = value;
-      bitField1_ |= 0x00000040;
+      bitField1_ |= 0x00000020;
       onChanged();
       return this;
     }
@@ -4818,7 +4682,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearDispelCount() {
-      bitField1_ = (bitField1_ & ~0x00000040);
+      bitField1_ = (bitField1_ & ~0x00000020);
       dispelCount_ = 0;
       onChanged();
       return this;
@@ -4841,7 +4705,7 @@ private static final long serialVersionUID = 0L;
     public Builder setInitiative(int value) {
 
       initiative_ = value;
-      bitField1_ |= 0x00000080;
+      bitField1_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -4850,7 +4714,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearInitiative() {
-      bitField1_ = (bitField1_ & ~0x00000080);
+      bitField1_ = (bitField1_ & ~0x00000040);
       initiative_ = 0;
       onChanged();
       return this;
@@ -4899,7 +4763,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       if (value == null) { throw new NullPointerException(); }
       passiveStat_ = value;
-      bitField1_ |= 0x00000100;
+      bitField1_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -4909,7 +4773,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearPassiveStat() {
       passiveStat_ = getDefaultInstance().getPassiveStat();
-      bitField1_ = (bitField1_ & ~0x00000100);
+      bitField1_ = (bitField1_ & ~0x00000080);
       onChanged();
       return this;
     }
@@ -4923,7 +4787,7 @@ private static final long serialVersionUID = 0L;
       if (value == null) { throw new NullPointerException(); }
       checkByteStringIsUtf8(value);
       passiveStat_ = value;
-      bitField1_ |= 0x00000100;
+      bitField1_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -4945,7 +4809,7 @@ private static final long serialVersionUID = 0L;
     public Builder setPassivePercent(double value) {
 
       passivePercent_ = value;
-      bitField1_ |= 0x00000200;
+      bitField1_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -4954,7 +4818,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearPassivePercent() {
-      bitField1_ = (bitField1_ & ~0x00000200);
+      bitField1_ = (bitField1_ & ~0x00000100);
       passivePercent_ = 0D;
       onChanged();
       return this;
@@ -4977,7 +4841,7 @@ private static final long serialVersionUID = 0L;
     public Builder setBuffPercent(double value) {
 
       buffPercent_ = value;
-      bitField1_ |= 0x00000400;
+      bitField1_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -4986,7 +4850,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearBuffPercent() {
-      bitField1_ = (bitField1_ & ~0x00000400);
+      bitField1_ = (bitField1_ & ~0x00000200);
       buffPercent_ = 0D;
       onChanged();
       return this;
@@ -5009,7 +4873,7 @@ private static final long serialVersionUID = 0L;
     public Builder setBattleModel(int value) {
 
       battleModel_ = value;
-      bitField1_ |= 0x00000800;
+      bitField1_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -5018,7 +4882,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearBattleModel() {
-      bitField1_ = (bitField1_ & ~0x00000800);
+      bitField1_ = (bitField1_ & ~0x00000400);
       battleModel_ = 0;
       onChanged();
       return this;
@@ -5041,7 +4905,7 @@ private static final long serialVersionUID = 0L;
     public Builder setCasterMask(int value) {
 
       casterMask_ = value;
-      bitField1_ |= 0x00001000;
+      bitField1_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -5050,7 +4914,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearCasterMask() {
-      bitField1_ = (bitField1_ & ~0x00001000);
+      bitField1_ = (bitField1_ & ~0x00000800);
       casterMask_ = 0;
       onChanged();
       return this;
@@ -5073,7 +4937,7 @@ private static final long serialVersionUID = 0L;
     public Builder setAbilityKind(int value) {
 
       abilityKind_ = value;
-      bitField1_ |= 0x00002000;
+      bitField1_ |= 0x00001000;
       onChanged();
       return this;
     }
@@ -5082,7 +4946,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearAbilityKind() {
-      bitField1_ = (bitField1_ & ~0x00002000);
+      bitField1_ = (bitField1_ & ~0x00001000);
       abilityKind_ = 0;
       onChanged();
       return this;
@@ -5105,7 +4969,7 @@ private static final long serialVersionUID = 0L;
     public Builder setPetMaxTargets(int value) {
 
       petMaxTargets_ = value;
-      bitField1_ |= 0x00004000;
+      bitField1_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -5114,7 +4978,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearPetMaxTargets() {
-      bitField1_ = (bitField1_ & ~0x00004000);
+      bitField1_ = (bitField1_ & ~0x00002000);
       petMaxTargets_ = 0;
       onChanged();
       return this;
@@ -5125,7 +4989,7 @@ private static final long serialVersionUID = 0L;
       if (!initEffect_.isModifiable()) {
         initEffect_ = makeMutableCopy(initEffect_);
       }
-      bitField1_ |= 0x00008000;
+      bitField1_ |= 0x00004000;
     }
     /**
      * <code>repeated uint32 init_effect = 51;</code>
@@ -5162,7 +5026,7 @@ private static final long serialVersionUID = 0L;
 
       ensureInitEffectIsMutable();
       initEffect_.setInt(index, value);
-      bitField1_ |= 0x00008000;
+      bitField1_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -5175,7 +5039,7 @@ private static final long serialVersionUID = 0L;
 
       ensureInitEffectIsMutable();
       initEffect_.addInt(value);
-      bitField1_ |= 0x00008000;
+      bitField1_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -5189,7 +5053,7 @@ private static final long serialVersionUID = 0L;
       ensureInitEffectIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, initEffect_);
-      bitField1_ |= 0x00008000;
+      bitField1_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -5199,7 +5063,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearInitEffect() {
       initEffect_ = emptyIntList();
-      bitField1_ = (bitField1_ & ~0x00008000);
+      bitField1_ = (bitField1_ & ~0x00004000);
       onChanged();
       return this;
     }
@@ -5247,7 +5111,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       if (value == null) { throw new NullPointerException(); }
       prototypeCode_ = value;
-      bitField1_ |= 0x00010000;
+      bitField1_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -5257,7 +5121,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearPrototypeCode() {
       prototypeCode_ = getDefaultInstance().getPrototypeCode();
-      bitField1_ = (bitField1_ & ~0x00010000);
+      bitField1_ = (bitField1_ & ~0x00008000);
       onChanged();
       return this;
     }
@@ -5271,7 +5135,7 @@ private static final long serialVersionUID = 0L;
       if (value == null) { throw new NullPointerException(); }
       checkByteStringIsUtf8(value);
       prototypeCode_ = value;
-      bitField1_ |= 0x00010000;
+      bitField1_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -5293,7 +5157,7 @@ private static final long serialVersionUID = 0L;
     public Builder setMaxBattleUses(int value) {
 
       maxBattleUses_ = value;
-      bitField1_ |= 0x00020000;
+      bitField1_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -5302,7 +5166,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearMaxBattleUses() {
-      bitField1_ = (bitField1_ & ~0x00020000);
+      bitField1_ = (bitField1_ & ~0x00010000);
       maxBattleUses_ = 0;
       onChanged();
       return this;
@@ -5325,7 +5189,7 @@ private static final long serialVersionUID = 0L;
     public Builder setHealthCostMode(int value) {
 
       healthCostMode_ = value;
-      bitField1_ |= 0x00040000;
+      bitField1_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5334,7 +5198,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearHealthCostMode() {
-      bitField1_ = (bitField1_ & ~0x00040000);
+      bitField1_ = (bitField1_ & ~0x00020000);
       healthCostMode_ = 0;
       onChanged();
       return this;
@@ -5357,7 +5221,7 @@ private static final long serialVersionUID = 0L;
     public Builder setActionTags(int value) {
 
       actionTags_ = value;
-      bitField1_ |= 0x00080000;
+      bitField1_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5366,7 +5230,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearActionTags() {
-      bitField1_ = (bitField1_ & ~0x00080000);
+      bitField1_ = (bitField1_ & ~0x00040000);
       actionTags_ = 0;
       onChanged();
       return this;
@@ -5389,7 +5253,7 @@ private static final long serialVersionUID = 0L;
     public Builder setAllowDeadTarget(int value) {
 
       allowDeadTarget_ = value;
-      bitField1_ |= 0x00100000;
+      bitField1_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5398,7 +5262,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearAllowDeadTarget() {
-      bitField1_ = (bitField1_ & ~0x00100000);
+      bitField1_ = (bitField1_ & ~0x00080000);
       allowDeadTarget_ = 0;
       onChanged();
       return this;
@@ -5421,7 +5285,7 @@ private static final long serialVersionUID = 0L;
     public Builder setForbidCopy(int value) {
 
       forbidCopy_ = value;
-      bitField1_ |= 0x00200000;
+      bitField1_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5430,7 +5294,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearForbidCopy() {
-      bitField1_ = (bitField1_ & ~0x00200000);
+      bitField1_ = (bitField1_ & ~0x00100000);
       forbidCopy_ = 0;
       onChanged();
       return this;
@@ -5453,7 +5317,7 @@ private static final long serialVersionUID = 0L;
     public Builder setSeasonId(int value) {
 
       seasonId_ = value;
-      bitField1_ |= 0x00400000;
+      bitField1_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5462,7 +5326,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearSeasonId() {
-      bitField1_ = (bitField1_ & ~0x00400000);
+      bitField1_ = (bitField1_ & ~0x00200000);
       seasonId_ = 0;
       onChanged();
       return this;
@@ -5485,7 +5349,7 @@ private static final long serialVersionUID = 0L;
     public Builder setScrollId(int value) {
 
       scrollId_ = value;
-      bitField1_ |= 0x00800000;
+      bitField1_ |= 0x00400000;
       onChanged();
       return this;
     }
@@ -5494,7 +5358,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearScrollId() {
-      bitField1_ = (bitField1_ & ~0x00800000);
+      bitField1_ = (bitField1_ & ~0x00400000);
       scrollId_ = 0;
       onChanged();
       return this;
@@ -5517,7 +5381,7 @@ private static final long serialVersionUID = 0L;
     public Builder setRarityTier(int value) {
 
       rarityTier_ = value;
-      bitField1_ |= 0x01000000;
+      bitField1_ |= 0x00800000;
       onChanged();
       return this;
     }
@@ -5526,7 +5390,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearRarityTier() {
-      bitField1_ = (bitField1_ & ~0x01000000);
+      bitField1_ = (bitField1_ & ~0x00800000);
       rarityTier_ = 0;
       onChanged();
       return this;
@@ -5549,7 +5413,7 @@ private static final long serialVersionUID = 0L;
     public Builder setSecondaryTargetPolicy(int value) {
 
       secondaryTargetPolicy_ = value;
-      bitField1_ |= 0x02000000;
+      bitField1_ |= 0x01000000;
       onChanged();
       return this;
     }
@@ -5558,7 +5422,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearSecondaryTargetPolicy() {
-      bitField1_ = (bitField1_ & ~0x02000000);
+      bitField1_ = (bitField1_ & ~0x01000000);
       secondaryTargetPolicy_ = 0;
       onChanged();
       return this;
@@ -5581,7 +5445,7 @@ private static final long serialVersionUID = 0L;
     public Builder setExclusiveGroup(int value) {
 
       exclusiveGroup_ = value;
-      bitField1_ |= 0x04000000;
+      bitField1_ |= 0x02000000;
       onChanged();
       return this;
     }
@@ -5590,7 +5454,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearExclusiveGroup() {
-      bitField1_ = (bitField1_ & ~0x04000000);
+      bitField1_ = (bitField1_ & ~0x02000000);
       exclusiveGroup_ = 0;
       onChanged();
       return this;
@@ -5613,7 +5477,7 @@ private static final long serialVersionUID = 0L;
     public Builder setBanPoolCategory(int value) {
 
       banPoolCategory_ = value;
-      bitField1_ |= 0x08000000;
+      bitField1_ |= 0x04000000;
       onChanged();
       return this;
     }
@@ -5622,7 +5486,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearBanPoolCategory() {
-      bitField1_ = (bitField1_ & ~0x08000000);
+      bitField1_ = (bitField1_ & ~0x04000000);
       banPoolCategory_ = 0;
       onChanged();
       return this;
@@ -5645,7 +5509,7 @@ private static final long serialVersionUID = 0L;
     public Builder setClonePoolMask(int value) {
 
       clonePoolMask_ = value;
-      bitField1_ |= 0x10000000;
+      bitField1_ |= 0x08000000;
       onChanged();
       return this;
     }
@@ -5654,7 +5518,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearClonePoolMask() {
-      bitField1_ = (bitField1_ & ~0x10000000);
+      bitField1_ = (bitField1_ & ~0x08000000);
       clonePoolMask_ = 0;
       onChanged();
       return this;
@@ -5663,9 +5527,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<com.game.table.Skillrequired_item> requiredItem_ =
       java.util.Collections.emptyList();
     private void ensureRequiredItemIsMutable() {
-      if (!((bitField1_ & 0x20000000) != 0)) {
+      if (!((bitField1_ & 0x10000000) != 0)) {
         requiredItem_ = new java.util.ArrayList<com.game.table.Skillrequired_item>(requiredItem_);
-        bitField1_ |= 0x20000000;
+        bitField1_ |= 0x10000000;
        }
     }
 
@@ -5815,7 +5679,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearRequiredItem() {
       if (requiredItemBuilder_ == null) {
         requiredItem_ = java.util.Collections.emptyList();
-        bitField1_ = (bitField1_ & ~0x20000000);
+        bitField1_ = (bitField1_ & ~0x10000000);
         onChanged();
       } else {
         requiredItemBuilder_.clear();
@@ -5892,7 +5756,7 @@ private static final long serialVersionUID = 0L;
         requiredItemBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             com.game.table.Skillrequired_item, com.game.table.Skillrequired_item.Builder, com.game.table.Skillrequired_itemOrBuilder>(
                 requiredItem_,
-                ((bitField1_ & 0x20000000) != 0),
+                ((bitField1_ & 0x10000000) != 0),
                 getParentForChildren(),
                 isClean());
         requiredItem_ = null;
@@ -5903,9 +5767,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<com.game.table.Skillrequired_resource> requiredResource_ =
       java.util.Collections.emptyList();
     private void ensureRequiredResourceIsMutable() {
-      if (!((bitField1_ & 0x40000000) != 0)) {
+      if (!((bitField1_ & 0x20000000) != 0)) {
         requiredResource_ = new java.util.ArrayList<com.game.table.Skillrequired_resource>(requiredResource_);
-        bitField1_ |= 0x40000000;
+        bitField1_ |= 0x20000000;
        }
     }
 
@@ -6055,7 +5919,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearRequiredResource() {
       if (requiredResourceBuilder_ == null) {
         requiredResource_ = java.util.Collections.emptyList();
-        bitField1_ = (bitField1_ & ~0x40000000);
+        bitField1_ = (bitField1_ & ~0x20000000);
         onChanged();
       } else {
         requiredResourceBuilder_.clear();
@@ -6132,7 +5996,7 @@ private static final long serialVersionUID = 0L;
         requiredResourceBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             com.game.table.Skillrequired_resource, com.game.table.Skillrequired_resource.Builder, com.game.table.Skillrequired_resourceOrBuilder>(
                 requiredResource_,
-                ((bitField1_ & 0x40000000) != 0),
+                ((bitField1_ & 0x20000000) != 0),
                 getParentForChildren(),
                 isClean());
         requiredResource_ = null;
@@ -6143,9 +6007,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<com.game.table.Skillcost_resource> costResource_ =
       java.util.Collections.emptyList();
     private void ensureCostResourceIsMutable() {
-      if (!((bitField1_ & 0x80000000) != 0)) {
+      if (!((bitField1_ & 0x40000000) != 0)) {
         costResource_ = new java.util.ArrayList<com.game.table.Skillcost_resource>(costResource_);
-        bitField1_ |= 0x80000000;
+        bitField1_ |= 0x40000000;
        }
     }
 
@@ -6295,7 +6159,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearCostResource() {
       if (costResourceBuilder_ == null) {
         costResource_ = java.util.Collections.emptyList();
-        bitField1_ = (bitField1_ & ~0x80000000);
+        bitField1_ = (bitField1_ & ~0x40000000);
         onChanged();
       } else {
         costResourceBuilder_.clear();
@@ -6372,7 +6236,7 @@ private static final long serialVersionUID = 0L;
         costResourceBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             com.game.table.Skillcost_resource, com.game.table.Skillcost_resource.Builder, com.game.table.Skillcost_resourceOrBuilder>(
                 costResource_,
-                ((bitField1_ & 0x80000000) != 0),
+                ((bitField1_ & 0x40000000) != 0),
                 getParentForChildren(),
                 isClean());
         costResource_ = null;

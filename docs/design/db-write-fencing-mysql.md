@@ -1870,7 +1870,7 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
 3. **加库是扩写吞吐的手段**：写热点按库分摊，不提高单个闸门的吞吐。2026-12-07 改正：原文说「玩家档每 zone 一个库，是 `NewPlayerStorageId` 的静态规则」，已经过期。A17b 删了 `NewPlayerStorageId`，A17c 起存档库和区脱钩。现在的口径是：
    - 存档库每个地域固定 K 个，生产的 TiDB 档 K=64，也就是 64 个闸门分摊全地域的存盘（[玩家数据 TiDB 扩容方案](player-data-tidb-scaling-plan.md) §7.2）。K 上线后不能改，所以只能在上线前把库数定够：`k8s_deploy.ps1` 的 `Resolve-PlayerStoreShards` 在 prod 的 TiDB 档只认 64，和目录片数同一道闸。
    - 目录同样分 64 片，有 64 个闸门。
-   - 不分片的业务库（流水库 `mmorpg_global_ledger`、交易、公会等）各只有一个闸门。整库搬到专用集群提不高这个上限；要加库只能按业务键分库，目前没有实现。哪个库先撞上，要等下面的压测给出数据。撞上时先按第 2 条的路线预切 `writer_slot`，不够再分库（[全层水平扩展](horizontal-scale-logical-db.md) §8.4）。（2026-12-07 更正：闸门表已按槽号分成 16 区，一个闸门的上限从 1 个 Region 提到 16 个，不再等压测；业务库在 TiDB 上不做应用层分库，见下一节与 §8.4。）
+   - 不分片的业务库（流水库 `mmorpg_global_ledger`、交易、公会等）各只有一个闸门。整库搬到专用集群提不高这个上限；要加库只能按业务键分库，目前没有实现。哪个库先撞上，要等下面的压测给出数据。撞上时先按第 2 条的路线预切 `writer_slot`，不够再分库（[全层水平扩展](horizontal-scale-logical-db.md) §8.4）。（2026-12-07 更正：闸门表已按槽号分成 16 区，一个闸门的上限从 1 个 Region 提到 16 个（12-10 复核后改成 64 区、64 个），不再等压测；业务库在 TiDB 上不做应用层分库，见下一节与 §8.4。）
 4. **不做：去掉 BEGIN 之前那次 `route_meta` 读。** 它给 `LOCK_TOUCH` 档的条件写提供 epoch，这是一次当前读的 epoch 校验；挪进事务就落进了 RR 快照（见 `beginLocked` 注释）。要动它，得连锁原语资格一起重新论证。
 
 **之后的压测验证**（交 Gemini，按 AGENTS §6 全流程，对比表用 `stress_summarize.ps1` 出）：
@@ -1882,7 +1882,7 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
   - 用 Dashboard 的流量可视化（KeyViz）看 `writer_slot`、`route_meta` 所在 Region 的读写热度；
   - 用 `information_schema.tidb_hot_regions` 和 `SHOW TABLE writer_slot REGIONS` 看这几张表落在几个 Region、leader 在哪几台 TiKV 上。
 - **看什么**：
-  - 加副本后，存档 TPS 是否随副本数近似线性增长，热点 Region 的写 QPS 是否顶住不涨（顶住就按上面第 2 条的路线重新评估预切分；12-07 起已分区，改看 `writer_slot` 的 16 个 Region 热度是否分散、leader 是否分在不同 TiKV）；
+  - 加副本后，存档 TPS 是否随副本数近似线性增长，热点 Region 的写 QPS 是否顶住不涨（顶住就按上面第 2 条的路线重新评估预切分；12-07 起已分区，改看 `writer_slot` 的各个 Region（12-10 起 64 个）热度是否分散、leader 是否分在不同 TiKV）；
   - `before_begin` 与 `enter` 两段的 p50 之和占写事务 p50 的比例，与 11-10 之前的四条 / 三条语句相比降了多少。
 - 不预先宣称有提升，对比表出来之后结论记在本节。
 
@@ -1902,6 +1902,8 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
    - 合并读改成内连接之后，注册行缺失时一行都读不到，同样判拒绝。单测的假连接不解析 SQL，这一点只能由第 2 步的真库用例覆盖。
 
 ### 2026-12-07 闸门表按槽号哈希分区（推翻 11-11 第 2 条；已落码，未编译、未运行）
+
+> **2026-12-10 更正**：分区数已由 16 改为 64（一个槽一个分区）。本节保留 12-07 的原文，文中的「16」「每区 4 个槽」按 64、每区 1 个槽读；原因和核实过的 TiDB 事实见下一节「2026-12-10 复核」。
 
 **为什么不等压测**：负责人 12-07 要求「先按最标准的定，不等压测」。这处热点从结构上就推得出来，不用量：
 
@@ -1956,6 +1958,57 @@ SQL_RELEASED 后只允许同 run 的新一代注册：账号是预先批准的�
    - `TestWriterSlotLayoutOnRealDatabase`（门控同 `twoLogicalDBFixture`：设 `MMORPG_SQL_FIXTURE_ADMIN_DSN`，带 `MAIL_RANK_REQUIRE_TESTS=1`）。MySQL 上没有分区；TiDB 上有 16 个 HASH 分区，`information_schema.attributes` 里有 `merge_option=deny`。
    - 在 TiDB 上用迁移账号实跑一次 go/db 的 `cmd/migrate -command up`：`SHOW TABLE player_store REGIONS` 约 16 个，输出里没有 `NEEDS-REVIEW pre-split`，顺带确认 SPLIT 不要额外权限。再跑一次，确认没有新的 DDL 任务（`ADMIN SHOW DDL JOBS` 里不再出现 `alter table attributes`）。
 6. 压测（AGENTS §6）：上一节「之后的压测验证」照跑，多看一项：`SHOW TABLE writer_slot REGIONS` 有 16 个，KeyViz 上闸门的热度分散在这 16 个 Region 上。
+
+### 2026-12-10 复核：分区数改为 64，补记核实过的 TiDB 事实（已落码，未编译、未运行）
+
+负责人 12-10 换 Fable 5.2 Max 之后要求把 12-07～12-08 这几条独立复核一遍。结论：分区加防合并的推导成立，代码没有查出错；改一个参数，补几条当时没核实的事实。
+
+**一、分区数 16 → 64**
+
+- 12-07 取 16 的理由是「每区 4 个槽，再多分收益不大」。12-08 按王者量级核算（[总体方案](player-data-tidb-scaling-plan.md) §7.2）之后，这个理由不够了：
+  - 立即存盘的量没有实测。按「三成在线玩家每 5 秒一笔」估，全地域每秒 120 万笔，每个存档库约 1.9 万笔。16 区时每个闸门 Region 约 1,170 笔/s，到了单 Region 写预算假设（1k～3k 笔/s）的下沿，没有余量。
+  - 不分片的业务库（流水、交易、公会等）各只有一个闸门，没有 64 个库替它分摊，量也没有实测。
+- 12-08 的处置是「超了再把分区数调到 64」。这一步上线后不能随手做：
+  - 校验要求分区数恰好等于常量（`verifyWriterSlotPartitions`）。新旧程序对同一张表的判定相反，滚动升级期间必有一边拒绝启动。
+  - TiDB 支持在线改哈希分区数（`ALTER TABLE … ADD PARTITION PARTITIONS n`），做法是把整张表拷进新的分区【文 partitioned-table：“reorganizes the partitions by copying the whole table to the new number of partitions online”】。行换了分区就换了键。重组期间闸门的两种锁原语（尤其 `SELECT … FOR UPDATE`）还能不能互斥，没有核实；这张表是写者资格的唯一凭据，不在它上面试。
+  - 所以上线后要改，只能停写重建这张表。上线前改没有代价（尚未上线，见文末「上线状态」）。
+- 取 64：和槽数相同，一个槽一个分区、一个 Region。槽只有 64 个，这就是上限，以后不用再调。
+  - 每个闸门 Region 的量：王者量级的基线 42～86 笔/s；上面那个最坏估计 293 笔/s，是预算下沿的三分之一。
+  - 一个闸门的上限从 16 个 Region 提到 64 个，按同一个预算假设是每库 6.4 万～19 万笔/s。
+  - 代价：Region 数从约 2,400 涨到约 9,600（64 × 约 150 个逻辑库）。王者量级的存档数据本身有几万到几十万个 Region，多这几千个可以忽略。写者注册一次插 64 行，从跨 16 个 Region 变成跨 64 个，只在进程启动时发生。
+  - 热路径不受影响：`lockSlot` 的两种语句都带 `writer_key` 和 `slot`，裁剪到一个分区。只按 `writer_key` 查的语句（注册核对、退休、推进 epoch、搬库比对）要扫全部分区，都不在每笔事务上。
+- 立即存盘要不要按价值分级节流，从此和闸门脱钩：它只影响集群要多大，不再影响闸门够不够（总体方案 §7.2 第 2 条同日更正）。
+  - **2026-12-11 定案**：不做分级，货币和物品统一约 1 秒内提交；机器不够先统一放宽窗口常量，不分档。理由见[总体方案](./player-data-tidb-scaling-plan.md) §7.2 第 2 条「2026-12-11 定案」。
+- 改动：`WriterSlotPartitions`（`writer.go`）、建表语句（`catalog.go`）、迁移池放行的那一条注释（`statement.go`）、`deploy/mysql-init/gateway_tables.sql`（要和目录逐字相同，`TestGatewayTablesCarryWriterGate` 守着）、`catalog_verify_test.go`（旧的 16 区写法现在是被拒绝的用例）。
+- 已经按 16 区建好的 TiDB 库：`VerifyCatalogSchema` 会报 `errWriterSlotNotPartitioned`，删库重建。MySQL 库不受影响（分区子句是注释）。
+
+**二、核实过的 TiDB 事实**（12-10 对着官方文档和主干源码核的，方括号里是页面名或源码文件）
+
+| 12-07 的说法 | 核实结果 |
+|---|---|
+| 表属性的 ID 是 `schema/<库>/<表>`，小写 | 成立。ID 由前缀 `schema` 和 `库/表` 拼成，表名取小写；分区级是 `schema/<库>/<表>/<分区>`【源 tidb `pkg/ddl/label/rule.go`】。**新发现**：keyspace 模式（NextGen）下 ID 前面多一段 `keyspace/<id>/`。那种部署下 `DenyRegionMerge` 的「设过就不发」查不到，每次都会发一条 DDL；结果仍然正确，只是每次部署多一次 schema 版本变更。目前不用这种部署，不改。 |
+| 表级属性对全部分区生效 | 成立【文 table-attributes：“The attribute configured to a table takes effect on all partitions of the table”】。规则里表本身和每个分区各占一段键范围 `[t<id>, t<id+1>)`【源 同上，`Reset`】，行和索引都在这段范围里（后半句是按范围推的）。 |
+| 不设防合并，PD 过 1 小时就合回去 | 成立。`split-merge-interval` 默认 1h，`enable-cross-table-merge` 默认 true；合并上限 `max-merge-region-size` 54 MiB、`max-merge-region-keys` 540000（v8.4.0 之前是 20 MiB、200000）【文 pd-configuration-file】。相邻两个 Region 里任意一个带 `merge_option=deny`，这次合并就不做【源 pd `pkg/schedule/checker/merge_checker.go`】。 |
+| Load Base Split 管不到写热点 | 成立。它只看读：读 QPS、读流量、统一读池的 CPU【文 configure-load-base-split】。 |
+| BR、TiCDC 不带表属性 | 成立，两者都跳过这条 DDL【文 table-attributes】。 |
+| （12-07 没提） | **新发现**：PD 会在标签规则的边界上主动分裂 Region【源 pd `pkg/schedule/checker/split_checker.go`：“splits regions when the key range spans across rule/label boundary”】。分区表的 Region 就算已经被合过，补设表属性之后 PD 会按分区边界重新切开。所以搬库切换前在目标上补设（`cutoverPreflight`）不只是防止以后合并，也把已经合掉的切回来。这只对分区表成立：不分区的表整张只有一段范围，表内的预切点被合掉之后，补设属性切不回来，要重发 `SPLIT`（[全层水平扩展](horizontal-scale-logical-db.md) §8.4 第 3 条）。 |
+| （12-07 没提） | 非聚簇主键的索引预切写成 ``SPLIT TABLE t INDEX `PRIMARY` …``，`PRIMARY` 要用反引号括住【文 sql-statement-split-region，带例句】。`PRE_SPLIT_REGIONS=N` 只切出 2^N 段行数据，每条索引建表时另占 1 个 Region（同页例子：`PRE_SPLIT_REGIONS=2` 加一条索引是 4 + 1 个）。同页写明切出的 Region 要靠表属性或调 PD 的合并配置才不会很快被合回去。页面没有写 SPLIT 需要的权限。据此给 `role_fence` 补了预切，见[全层水平扩展](horizontal-scale-logical-db.md) §8.4 第 3 条「再更正」。 |
+
+**三、仍未核实，由真库用例取证**
+
+- 建表时每个分区是不是各占一个 Region。TiDB 的 `split-table` 默认 true，文档只说每张表一个 Region，没提分区；「每个分区一个」是按源码印象写的。就算建表时没切开，上表最后一行的规则边界分裂也会把它们切开，只是要等 PD 巡检到。取证：真 TiDB 上迁移之后 `SHOW TABLE writer_slot REGIONS` 应有 64 行。
+- `information_schema.attributes` 的 `attributes` 列原样带不带引号。代码用 `LIKE '%merge_option=deny%'`，两种都认。
+- `SPLIT TABLE`、`ALTER TABLE … ATTRIBUTES` 在目标版本上要的权限（12-07 按源码读的是 SPLIT 不登记权限、ATTRIBUTES 要 ALTER）。
+- 自动统计信息收集会不会反复分析闸门表。这张表行数固定，`LOCK_TOUCH` 档每笔写事务改一行，修改比例一直超过 `tidb_auto_analyze_ratio`；它的语句全是点查，不需要统计信息。取证：压测时看 `SHOW ANALYZE STATUS` 里 `writer_slot` 出现得多不多，多的话对它执行 `LOCK STATS`（这条语句的版本和权限没核）。
+
+**验证**（交 Gemini）：
+
+1. 在 `go/shared` 下（`GOTOOLCHAIN=local`）跑 `gofmt -l authoritysql/`、`go vet ./authoritysql/`、`go test -count=1 ./authoritysql/`。
+   - `TestWriterSlotPartitionClause`、`TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB`（多了「16 区被拒」一条）、`TestGatewayTablesCarryWriterGate` 要过。
+   - `gofmt -l` 可能列出 `catalog_verify_test.go`：那是文件里 55～57 行三个单行函数的旧排版，本机 gofmt 对 HEAD 版本同样报，不是这次改出来的。
+2. 真库（门控同上一节第 5 条）：先删掉按 16 区建的旧库。`TestWriterSlotLayoutOnRealDatabase` 在 TiDB 上应看到 64 个 HASH 分区和 `merge_option=deny`；再手工 `SHOW TABLE writer_slot REGIONS` 数一下是不是 64 行。
+3. 上一节验证里的「16」都按 64 核。
+4. （同日补，`role_fence` 预切）在 `go/shared` 下再跑 `gofmt -l rolefence/`、`go vet ./rolefence/`、`go test -count=1 ./authoritysql/ ./rolefence/`：新增的 `TestPresplitByScatteredIDStatements`、`TestPresplitByScatteredIDActsOnTiDBOnly` 要过。真库：TiDB 上 `rolefence_tidb_test.go` 的用例要过（它连跑两遍 `EnsureSchema`，第二遍不应报错）；再对任一参与库手工核 ``SHOW TABLE role_fence INDEX `PRIMARY` REGIONS`` 是 16 行，`information_schema.attributes` 里有 `schema/<库>/role_fence` 的 `merge_option=deny`。好友、帮会、邮件、匹配、收件箱、交易和 data_service 流水库里带 `rolefence.EnsureSchema` 的集成用例也各跑一轮。
 
 ### 2026-11-12 连接复用时不再重放会话固定（存盘规格 §9 第 1 条的①②；已落码，未编译、未运行）
 

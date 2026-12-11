@@ -7,7 +7,8 @@ import (
 	"github.com/luyuancpp/proto2mysql"
 )
 
-// 直接用本服务的真实描述符生成 DDL,防止代理缓存或依赖回退静默丢掉 TiDB 选项。
+// 直接用本服务的真实描述符生成 DDL,钉住主键和主键布局:主键一律聚簇(docs/design/horizontal-scale-logical-db.md §8.6),
+// 建表语句里不许再出现非聚簇那一套 TiDB 选项。聚簇属性建表后改不了,有人把选项加回 proto 时这里先红。
 // bootstrapTables 里的表(player_name 与路由表)走手写 DDL,proto2mysql 生成的建表语句
 // 对它们不作数;这里只验证它们能通过迁移前的表名守卫。
 //
@@ -41,17 +42,15 @@ func TestGlobalTableDDLContract(t *testing.T) {
 			}
 			key, ok := primaryKeys[name]
 			if !ok {
-				t.Fatalf("新增自动迁移表 %q 必须补齐主键与 TiDB 契约", name)
+				t.Fatalf("新增自动迁移表 %q 必须在 primaryKeys 里登记主键", name)
 			}
 			ddl := model.GetCreateTableSQL(table)
-			for _, want := range []string{
-				"PRIMARY KEY (`" + key + "`)",
-				"/*T![clustered_index] NONCLUSTERED */",
-				"SHARD_ROW_ID_BITS=4",
-				"PRE_SPLIT_REGIONS=4",
-			} {
-				if !strings.Contains(ddl, want) {
-					t.Errorf("建表语句丢失 %q:\n%s", want, ddl)
+			if want := "PRIMARY KEY (`" + key + "`)"; !strings.Contains(ddl, want) {
+				t.Errorf("建表语句丢失 %q:\n%s", want, ddl)
+			}
+			for _, banned := range []string{"NONCLUSTERED", "SHARD_ROW_ID_BITS", "PRE_SPLIT_REGIONS"} {
+				if strings.Contains(ddl, banned) {
+					t.Errorf("建表语句不许带 %q(主键一律聚簇):\n%s", banned, ddl)
 				}
 			}
 		})

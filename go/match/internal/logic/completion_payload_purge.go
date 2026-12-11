@@ -10,17 +10,18 @@ import (
 	"match/internal/svc"
 )
 
-// 已发布终局原件的保留期清空(2026-12-09,docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」;
-// 数据面见 authority/completion_payload_purge.go)。写法同剧本审核流水的保留期清理:StartRelayLoop 管 safego 点位、每轮 recover、
-// 活性与停机排空;一轮连续清页(retention_purge.go)。片按 battle_id 分给各副本,总吞吐随副本数增长。
+// 终局已落定的局的两份原件(终局原件与成局表里的建房原件)的保留期清空(2026-12-09,
+// docs/design/player-data-capacity-and-slimming-audit.md「外围表清理」;数据面见 authority/completion_payload_purge.go)。
+// 写法同剧本审核流水的保留期清理:StartRelayLoop 管 safego 点位、每轮 recover、活性与停机排空;一轮连续清页
+// (retention_purge.go)。片按 battle_id 分给各副本,总吞吐随副本数增长。
 const (
-	// completionPayloadRetention 整局原件在结果发布后保留 30 天,供客诉与排查;过期后可签发试炼约战帖的局原件留着,其余清空
+	// completionPayloadRetention 两份原件在终局落定后保留 30 天,供客诉与排查;过期后可签发试炼约战帖的局原件留着,其余清空
 	// (authority/completion_payload_purge.go)。更早的资产流水查 transaction_log(保留 180 天)。
 	completionPayloadRetention     = 30 * 24 * time.Hour
 	completionPayloadPurgeInterval = time.Minute
 	// completionPayloadPurgeBudget 是一步(清一页:一次读加一次改;或读最老一行)的时间预算,同剧本审核流水清理。
 	completionPayloadPurgeBudget = 3 * time.Second
-	// completionPayloadPurgeBatch 每页最多清的行数。原件单行上限 960 KiB,改写要读整行,页比别的清理小。
+	// completionPayloadPurgeBatch 每页最多处置的局数。终局原件单行上限 960 KiB,改写要读整行,页比别的清理小。
 	completionPayloadPurgeBatch = 100
 )
 

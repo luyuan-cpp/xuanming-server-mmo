@@ -56,11 +56,16 @@ function Get-ComposeServiceBlock {
         [Parameter(Mandatory = $true)][string]$Service
     )
     $lines = $Text -split "`n"
+    # 只在顶层 services: 段里找(与 etcd_maintenance_contract.tests.ps1 同一处修正):x-* 锚点里可能有同样缩进的同名键。
     $start = -1
+    $inServices = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^services:\s*$') { $inServices = $true; continue }
+        if (-not $inServices) { continue }
+        if ($lines[$i] -match '^[^\s#]') { break }
         if ($lines[$i] -match ('^  ' + [regex]::Escape($Service) + ':\s*$')) { $start = $i; break }
     }
-    if ($start -lt 0) { throw "compose 里找不到服务 $Service" }
+    if ($start -lt 0) { throw "compose 的 services 段里找不到服务 $Service" }
 
     $body = [System.Collections.Generic.List[string]]::new()
     $body.Add($lines[$start])

@@ -249,7 +249,7 @@ func itSetup(t *testing.T) (context.Context, *itSide, *itSide, *mover, *fakeStor
 			if role == roleTarget {
 				dsn = target.dsn
 			}
-			view, err := openChecksumView(ctx, dsn, schema, backend, snapshot)
+			view, err := openChecksumView(ctx, dsn, schema, backend, snapshot, "")
 			if err != nil {
 				return nil, err
 			}
@@ -378,7 +378,7 @@ func TestITChecksumMatchesAndCatchesDifference(t *testing.T) {
 		t.Fatal(err)
 	}
 	target.exec(ctx, t, "UPDATE {db}.it_business SET val='later' WHERE id=1")
-	view, err := openChecksumView(ctx, target.dsn, target.schema, target.backend, fmt.Sprint(tso))
+	view, err := openChecksumView(ctx, target.dsn, target.schema, target.backend, fmt.Sprint(tso), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -387,7 +387,7 @@ func TestITChecksumMatchesAndCatchesDifference(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	current, err := openChecksumView(ctx, target.dsn, target.schema, target.backend, "")
+	current, err := openChecksumView(ctx, target.dsn, target.schema, target.backend, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -551,7 +551,7 @@ func TestITTableDefinitionsOnRealDatabases(t *testing.T) {
 	if err != nil || len(mismatches) != 0 {
 		t.Fatalf("同一份定义要一致(闸门表、业务表都在内): %v %v", mismatches, err)
 	}
-	view, err := openChecksumView(ctx, source.dsn, source.schema, source.backend, "")
+	view, err := openChecksumView(ctx, source.dsn, source.schema, source.backend, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

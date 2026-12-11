@@ -471,7 +471,6 @@ func buildView(row *tablepb.GuildActivityTable, in ViewInput, rewardOf func(uint
 	view := &guildpb.GuildActivityView{
 		ActivityId:              row.GetId(),
 		Type:                    guildpb.GuildActivityType(typ),
-		Name:                    row.GetName(),
 		State:                   guildpb.GuildActivityState(state),
 		StartAtMs:               row.GetStartAtMs(),
 		EndAtMs:                 row.GetEndAtMs(),

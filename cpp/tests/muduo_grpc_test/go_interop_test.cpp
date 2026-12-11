@@ -18,8 +18,11 @@
 //   SessionDetails { uint32 session_id = 1; uint64 player_id = 2; uint32 gate_node_id = 3; string gate_instance_id = 4; ... }
 //                                                                             proto/common/base/session.proto
 //
-// 空闲用例再设 MUDUO_GRPC_INTEROP_IDLE=1 才跑(约 6 分钟):go-zero 服务端 MaxConnectionIdle = 5min 会发两段式 GOAWAY,
-// 之后的下一次调用仍须成功。run_cpp_tests.ps1 默认 120s 超时,这个用例要直接跑 exe(见交付说明)。
+// 换连接用例再设 MUDUO_GRPC_INTEROP_MAX_AGE=1 才跑(约 17 分钟):Go 服务端 MaxConnectionAge = 15min(grpc-go 再加 ±10% 抖动,
+// grpckeepalive.ServerOption)到点发两段式 GOAWAY max_age,之后的下一次调用仍须成功。run_cpp_tests.ps1 默认 120s 超时,
+// 这个用例要直接跑 exe(见交付说明)。
+// 2026-12-11 修订:原来按 go-zero 缺省 MaxConnectionIdle = 5min 等 6 分钟;2026-11-24 起 Go 服务端不再有空闲超时
+// (grpc-muduo-transport.md §4.5),6 分钟内等不到 GOAWAY,用例名、开关名与等待时长随之改。
 
 #include <gtest/gtest.h>
 
@@ -403,19 +406,20 @@ TEST_F(GoRouterInteropTest, TwoHundredConcurrentCallsAllSucceed)
     }
 }
 
-TEST_F(GoRouterInteropTest, CallAfterServerIdleTimeoutStillSucceeds)
+TEST_F(GoRouterInteropTest, CallAfterServerConnectionAgeGoawayStillSucceeds)
 {
-    const char *idle = std::getenv("MUDUO_GRPC_INTEROP_IDLE");
-    if (idle == nullptr || std::string_view(idle) != "1")
+    const char *maxAge = std::getenv("MUDUO_GRPC_INTEROP_MAX_AGE");
+    if (maxAge == nullptr || std::string_view(maxAge) != "1")
     {
-        GTEST_SKIP() << "set MUDUO_GRPC_INTEROP_IDLE=1 to run the 6-minute idle case";
+        GTEST_SKIP() << "set MUDUO_GRPC_INTEROP_MAX_AGE=1 to run the 17-minute connection-age case";
     }
     const auto first = Call(MakeForward(51, true));
     ExpectRejectedEnvelope(first->result, 51);
 
-    muduo_grpc_test::RunLoopFor(loop, 6min);
-    // 收到 go-zero 的空闲 GOAWAY 后连接被退役,通道回 IDLE;只打印,不作断言(服务端配置可能不同)。
-    std::cout << "[ INFO     ] channel state after 6 minutes idle: "
+    // 15min × 1.1 = 16.5min 内一定收到 GOAWAY max_age,再留 30s 宽限期。
+    muduo_grpc_test::RunLoopFor(loop, 17min);
+    // 收到 GOAWAY max_age 后连接被退役,通道回 IDLE;只打印,不作断言(服务端配置可能不同)。
+    std::cout << "[ INFO     ] channel state after 17 minutes: "
               << muduo_grpc::ConnectivityStateName(channel->GetState(false)) << std::endl;
 
     const auto second = Call(MakeForward(52, true));

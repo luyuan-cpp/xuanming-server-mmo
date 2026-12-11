@@ -1465,6 +1465,65 @@ TEST(GuildWarBattleTest, RejectsMissingGuildWarActivityContext) {
     EXPECT_FALSE(engine.Initialize(req));
 }
 
+// 攻旗局没带守旗快照(无主灵脉、敌帮没登记守旗阵):守方是灵脉守卫副本模板里的镇守使怪物,
+// 不再由 guild 伪造玩家快照;模板没配怪物组时拒绝开局,不回落成通用野怪。
+TEST(GuildWarBattleTest, GuardianSiegeSpawnsTemplateMonsterWhenNoDefenderSnapshot) {
+    constexpr uint32_t kGuardianDungeonId = 401;
+    constexpr uint32_t kGuardianMonsterId = 401;
+    auto data = std::make_shared<MemoryBattleDataProvider>();
+    auto& dungeon = data->AddDungeon(kGuardianDungeonId);
+    dungeon.set_round_limit(14);
+    dungeon.set_time_limit(600);
+    dungeon.set_max_team_size(5);
+    auto& monster = data->AddMonster(kGuardianMonsterId);
+    monster.set_health(7875);
+    monster.set_strength(395);
+    monster.set_armor(320);
+    monster.set_resistance(255);
+    monster.set_speed(195);
+
+    CreateBattleRequest req;
+    req.set_battle_id(99003);
+    req.set_battle_config_id(kGuardianDungeonId);
+    req.set_match_mode(turnbattle::kMatchModeGuildWarSiege);
+    req.set_seed(445566);
+    auto* actx = req.mutable_activity_context();
+    actx->set_kind(BATTLE_ACTIVITY_KIND_GUILD_WAR);
+    auto* gw = actx->mutable_guild_war();
+    gw->set_war_battle_kind(2);
+    gw->set_leyline_id(1);
+    gw->set_attacker_guild_id(100);
+    auto* p1 = req.add_players();
+    p1->set_player_id(1001);
+    p1->set_team_index(0);
+    p1->set_player_name("Attacker");
+    p1->set_class_id(1);
+    p1->set_level(50);
+    p1->set_max_health(9000);
+    p1->mutable_base_attributes()->set_health(9000);
+    p1->mutable_base_attributes()->set_speed(100);
+
+    data->SetDungeonMonsters(kGuardianDungeonId, {});
+    TurnBattleEngine noMonsterGroup(data);
+    EXPECT_FALSE(noMonsterGroup.Initialize(req));
+
+    data->SetDungeonMonsters(kGuardianDungeonId, {kGuardianMonsterId});
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(req));
+    uint32_t guardians = 0;
+    for (const auto& actor : engine.BuildStateSnapshot().actors()) {
+        if (actor.team_index() != 1) {
+            continue;
+        }
+        ++guardians;
+        EXPECT_EQ(actor.actor_type(), BATTLE_ACTOR_TYPE_MONSTER);
+        EXPECT_EQ(actor.monster_table_id(), kGuardianMonsterId);
+        EXPECT_EQ(actor.max_health(), 7875u);
+        EXPECT_EQ(actor.capture_pet_table_id(), 0u);
+    }
+    EXPECT_EQ(guardians, 1u);
+}
+
 TEST(RankedBattleTest, PrepThreeSkillBanFullFlowCopyBlockAutoFallbackAndTeamAggregation) {
     auto data = std::make_shared<MemoryBattleDataProvider>();
     auto& dungeon = data->AddDungeon(5);

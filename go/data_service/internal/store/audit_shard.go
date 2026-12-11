@@ -13,7 +13,7 @@ import (
 // 加 TiKV 也只有那一个 leader 在写。在时间列前面插一列 shard,每条按时间的索引就从「一个末尾」变成「16 段各自的末尾」。
 // 索引清单的真源是 proto/common/database/rollback_database_table.proto 的 OptionIndex。
 
-// AuditShardCount 是分桶数,与两张表的 SHARD_ROW_ID_BITS=4 相同(2^4 = 16)。
+// AuditShardCount 是分桶数。(原先与两张表的 SHARD_ROW_ID_BITS=4 同数;2026-12-11 两张表改成聚簇主键,不再有那个选项,分桶数不变。)
 // **改它 = 改已落库行的 shard 含义**:按段删的清理与按段扫的查询都会漏掉落在新编号之外的老行。
 // 上线后不能改;开发期改了要重建流水库(项目未上线,数据可清)。
 const AuditShardCount = 16

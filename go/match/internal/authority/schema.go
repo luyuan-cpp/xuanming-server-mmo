@@ -54,9 +54,11 @@ func Tables() []proto.Message {
 // match_spectator_intent 的索引给已关闭意图的 7 天保留期清理用(PurgeClosedSpectatorIntents 按 (created_ms, 主键) 翻页):
 // 缺了它每轮清理都是全表扫描加排序,3 秒预算内跑不完,清理永远不前进(观战第二轮评审 R2-GO 一般-4)。
 // match_battle_script_review 的索引同理,给审核流水的保留期清理用(PurgeExpiredBattleScriptReviews 按 (reviewed_ms, 主键) 翻页)。
+// 请求收据的保留期清理(PurgeExpiredRequestReceipts,request_receipt_purge.go)同理,四张表各一条:team_action_receipt 与 match_join_intent 的
+// (created_ms, 主键)、match_direct_intent 的 (kind, created_ms, 主键其余列)、team_launch 的 (state, enqueued_ms, 主键)。
 func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `SELECT table_name,index_name,column_name FROM information_schema.statistics
-		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_battle_settlement_source','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
+		WHERE table_schema=DATABASE() AND table_name IN ('match_authority_ticket','match_battle_settlement_source','match_challenge_invitation','match_direct_intent','match_formation','match_join_intent','match_ranked_battle','match_ranked_featured_build','match_ranked_rivalry','team_authority','team_invite_index','team_application_index','team_action_receipt','team_launch','team_launch_role','match_spectator','match_spectator_intent','match_battle_script_review','match_grudge_relation')
 		ORDER BY table_name,index_name,seq_in_index`)
 	if err != nil {
 		return err
@@ -84,9 +86,9 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 		// 票表的 formation_id 与 (state,mode,team_id,…) 两条没有读者,2026-11-12 已从 proto 删掉(§6),这里不再要求。
 		"match_authority_ticket":      {"state,enqueued_ms,player_id", "state,mode,config_id,team_size,team_id,enqueued_ms,player_id", "state,mode,config_id,team_size,team_id,pool_region,enqueued_ms,player_id"},
 		"match_challenge_invitation":  {"target_player_id,state,expires_ms,challenge_id", "challenger_player_id,state,expires_ms,challenge_id"},
-		"match_direct_intent":         {"exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low"},
+		"match_direct_intent":         {"exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low", "kind,created_ms,owner_id,request_high,request_low"},
 		"match_formation":             {"state,retry_at_ms", "ranked_season_id,state,battle_id"},
-		"match_join_intent":           {"state,player_id,request_high,request_low"},
+		"match_join_intent":           {"state,player_id,request_high,request_low", "created_ms,player_id,request_high,request_low"},
 		"match_ranked_battle":         {"player_id,settled_at_ms,battle_id"},
 		"match_ranked_featured_build": {"season_id,high_tier_wins,wins,featured_rating_centi", "featured_battle_id"},
 		"match_ranked_rivalry":        {"season_id,player_id,updated_ms"},
@@ -94,6 +96,7 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 		"match_spectator_intent":      {"state,created_ms,player_id,request_high,request_low"},
 		"match_battle_script_review":  {"reviewed_ms,script_id,revision"},
 		"match_grudge_relation":       {"peer_player_id"}, // 删角收尾找别人恩怨录里指向他的镜像行(purgeJianghuGrudgesTx);缺了就在清理事务里全表扫描
+		"team_action_receipt":         {"created_ms,actor_id,request_high,request_low"},
 		"team_authority":              {"state,idle_expires_ms,team_id"},
 		"team_invite_index":           {"invitee_id,expires_ms,team_id"},
 		"team_application_index":      {"applicant_id,expires_ms,team_id"},

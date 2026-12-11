@@ -1,8 +1,8 @@
 # 《五行奇谈》90 分成品标杆 · 策划文档与 84 张配表万局数值仿真与合规审计报告（2026-12-10）
 
 > **审计基准日期**：2026-12-10  
-> **数据事实源**：`xuanming-server-mmo-cpp/data/*.xlsx` 全量 **84 张配表** + `cpp/libs/services/` 权威战斗/属性/经济逻辑  
-> **仿真工具套件**：`xuanming-server-mmo-cpp/tools/balance_sim/`（总计 **12,650 局**基准蒙特卡洛战斗 + **2,000 次**装备强化蒙特卡洛 + **4 类画像 × 30 天 × 400 局**经济闭环仿真 + 调表反事实回归验证）  
+> **数据事实源**：`data/*.xlsx` 全量 **84 张配表** + `cpp/libs/services/` 权威战斗/属性/经济逻辑  
+> **仿真工具套件**：`tools/balance_sim/`（总计 **12,650 局**基准蒙特卡洛战斗 + **2,000 次**装备强化蒙特卡洛 + **4 类画像 × 30 天 × 400 局**经济闭环仿真 + 调表反事实回归验证）  
 > **总控红线遵循**：反「像上班」（零每日打卡/定点在线）、零 Pay-to-Win（零数值售卖）、零应用商店拒审（广告默认关闭与四重隐藏兜底、仅绑定收益）
 
 ---
@@ -30,24 +30,25 @@
 
 | 模块路径 | 职责与 C++ 源码对齐点 |
 |---|---|
-| [xlsx_loader.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/xlsx_loader.py) | 复用 `tools/data_table_exporter/core` + `openpyxl` 原表扫描全量加载 `data/` 下 84 张 `.xlsx`（`data_begin_row: 6`，前 5 行为表头/Owner/注释） |
-| [combat_sim.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/combat_sim.py) | 对齐 `turn_battle_engine.cpp`、`configured_battle_effects.cpp`、`player_attribute.cpp`、`ranked_preset_rules.h`、`player_pet.cpp`、`wuxing_expansion_rules.h` 的确定性回合制战斗仿真器（含主目标 `1.20x`、PvP `0.3` 系数、第 13 回合起递增伤害、BossTrial 线性 `hpScale=party_size` 与双护卫/架势/剧毒机制、Pet 缺失 `armor/strength/crit/resistance` 快照行为、`BattleEffectOp 1..29`） |
-| [progression_audit.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/progression_audit.py) | `1–85(100)` 级经验斜率断点检测、`Class 1..4` 全等级 EHP/ATK 战力曲线、`Monster 1..16` 倒挂审计、2,000 次 `+11~+15` 强化消耗蒙特卡洛 |
-| [economy_sim.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/economy_sim.py) | 4 类玩家画像 × 30 天 × 400 局蒙特卡洛（对齐 `BattleProgressionRule` 30k 软上限/20% 衰减/45k 硬上限、`economy-95to5-time-value-v1.md` 两阶段材料蓄水池、`TravelPass`、`GuildDonate/GuildWar`、`TournamentReward`、`SkillScrollCraft`、`SpiritShopGoods`） |
-| [compliance_audit.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/compliance_audit.py) | 84 张配表逐表反「像上班」、零 P2W、广告/合规与数据卫生扫描（含 `GlobalVariable` 空 Owner 丢列预警） |
-| [run_all.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/run_all.py) | 一键 CLI 编排器，支持 `--counterfactual` 内存态调表回归验证，结果输出至 `tools/balance_sim/out/simulation_results.json` |
-| [test_balance_sim.py](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/test_balance_sim.py) | 4 项公式对齐与确定性回归单测（`test_all_84_tables_load`、`test_cpp_formula_parity`、`test_deterministic_combat_and_boss_scale`、`test_compliance_audit_detects_known_anomalies`） |
+| [xlsx_loader.py](../../tools/balance_sim/xlsx_loader.py) | 复用 `tools/data_table_exporter/core` + `openpyxl` 原表扫描全量加载 `data/` 下 84 张 `.xlsx`（`data_begin_row: 6`，前 5 行为表头/Owner/注释） |
+| [combat_sim.py](../../tools/balance_sim/combat_sim.py) | 对齐 `turn_battle_engine.cpp`、`configured_battle_effects.cpp`、`player_attribute.cpp`、`ranked_preset_rules.h`、`player_pet.cpp`、`wuxing_expansion_rules.h` 的确定性回合制战斗仿真器（含主目标 `1.20x`、PvP `0.3` 系数、第 13 回合起递增伤害、BossTrial 线性 `hpScale=party_size` 与双护卫/架势/剧毒机制、Pet 缺失 `armor/strength/crit/resistance` 快照行为、`BattleEffectOp 1..29`） |
+| [progression_audit.py](../../tools/balance_sim/progression_audit.py) | `1–85(100)` 级经验斜率断点检测、`Class 1..4` 全等级 EHP/ATK 战力曲线、`Monster 1..16` 倒挂审计、2,000 次 `+11~+15` 强化消耗蒙特卡洛 |
+| [economy_sim.py](../../tools/balance_sim/economy_sim.py) | 4 类玩家画像 × 30 天 × 400 局蒙特卡洛（对齐 `BattleProgressionRule` 30k 软上限/20% 衰减/45k 硬上限、`economy-95to5-time-value-v1.md` 两阶段材料蓄水池、`TravelPass`、`GuildDonate/GuildWar`、`TournamentReward`、`SkillScrollCraft`、`SpiritShopGoods`） |
+| [compliance_audit.py](../../tools/balance_sim/compliance_audit.py) | 84 张配表逐表反「像上班」、零 P2W、广告/合规与数据卫生扫描（含 `GlobalVariable` 空 Owner 丢列预警） |
+| [run_all.py](../../tools/balance_sim/run_all.py) | 一键 CLI 编排器，支持 `--counterfactual` 内存态调表回归验证，结果输出至 `tools/balance_sim/out/simulation_results.json` |
+| [test_balance_sim.py](../../tools/balance_sim/test_balance_sim.py) | 4 项公式对齐与确定性回归单测（`test_all_84_tables_load`、`test_cpp_formula_parity`、`test_deterministic_combat_and_boss_scale`、`test_compliance_audit_detects_known_anomalies`） |
 
 ### 2.2 一键复现命令与最新实测运行回执
 
 > 注：本机 `C:\Python314` 未安装 `pytest`，单测直接由 Python 独立运行。以下命令于最后一次代码编辑后完整实测通过（退出码 `0`）：
 
 ```powershell
+# 在本仓根目录执行
 # 1. 运行 C++ 公式对齐与 84 表加载单元测试（4/4 用例通过）
-python -X utf8 xuanming-server-mmo-cpp/tools/balance_sim/test_balance_sim.py
+python -X utf8 tools/balance_sim/test_balance_sim.py
 
 # 2. 运行全量 12,650 局基准仿真 + 30 天经济仿真 + 84 表审计 + 调表反事实对比
-python -X utf8 xuanming-server-mmo-cpp/tools/balance_sim/run_all.py `
+python -X utf8 tools/balance_sim/run_all.py `
   --seed 20261210 --pve-battles 5200 --pvp-battles 5200 `
   --econ-days 30 --econ-trials 400 --counterfactual
 ```
@@ -60,7 +61,7 @@ python -X utf8 xuanming-server-mmo-cpp/tools/balance_sim/run_all.py `
 - `Level cap in table: 85 (ABSENT_FROM_PLAYERLEVELEXP)`
 - `+11~+15 4-pc mean materials: 14002.6 (93.4 F2P wks)`
 - `Compliance verdicts (84 tables): {'total_tables': 84, 'pass': 72, 'warn': 7, 'action_required': 5}`
-- 产出文件：[simulation_results.json](file:///f:/work/xuanming-ai-workspace/xuanming-server-mmo-cpp/tools/balance_sim/out/simulation_results.json)
+- 产出文件：[simulation_results.json](../../tools/balance_sim/out/simulation_results.json)
 
 ---
 
@@ -404,7 +405,7 @@ python -X utf8 xuanming-server-mmo-cpp/tools/balance_sim/run_all.py `
 
 ## 八、精准调表与工程修补方案（按优先级 P0 → P2 排序）
 
-> 以下所有【当前值】均已在 `xuanming-server-mmo-cpp/data/*.xlsx` 实表逐行核实。由于本窗口写边界限制，未直接修改 `.xlsx` 二进制；交付后需使用项目标准 Python 补丁脚本改表并执行 `data_table_exporter` 导出与三服/双端同步。
+> 以下所有【当前值】均已在 `data/*.xlsx` 实表逐行核实。由于本窗口写边界限制，未直接修改 `.xlsx` 二进制；交付后需使用项目标准 Python 补丁脚本改表并执行 `data_table_exporter` 导出与三服/双端同步。
 
 ### 8.1 精准调表方案清单（【表名 | 行ID | 字段 | 当前值 | 建议值 | 理由】）
 

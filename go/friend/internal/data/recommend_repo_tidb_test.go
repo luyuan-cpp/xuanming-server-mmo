@@ -25,7 +25,7 @@ package data
 //  2. 计划:在三种统计状态下(新鲜 / 声称空表 / 停在表还很小的时候),TiDB 文本的 EXPLAIN 里
 //     - 没有任何整表扫描或全索引扫描(算子名含 FullScan);
 //     - 五条排除、RecommendByMutual 的 f2、兜底查询里数共同好友的 m2,都是"按连接键定位的主键范围读"
-//     (access object 是 index:PRIMARY,operator info 里有 range: decided by);
+//     (operator info 里有 range: decided by;主键聚簇时算子是 TableRangeScan,非聚簇时 access object 是 index:PRIMARY);
 //     - 没有任何警告 —— 提示写错别名时 TiDB 不报错,只给一条 1815,然后悄悄退回代价估算。
 //     后两种统计状态正是不加提示时会退化成整表扫描的状态(2026-10-10 在 v8.5.2 上实测:同一批数据、MySQL 那份文本,
 //     兜底查询的 b_in 全索引扫描,RecommendByMutual 的 b_in 与 f2 全索引扫描)。用例把 MySQL 文本在同一状态下的
@@ -130,15 +130,15 @@ func openFriendTiDBTestPool(t *testing.T, dsn string) *sql.DB {
 	return db
 }
 
-// resetFriendTiDBSchema 把四张表重建成生产形态:主键 NONCLUSTERED + SHARD_ROW_ID_BITS / PRE_SPLIT_REGIONS,
-// 与 proto/friend/friend_table.proto 的 TiDB 选项一致(聚簇与否会改变 TiDB 的访问路径,计划用例必须按生产形态测)。
+// resetFriendTiDBSchema 把四张表重建成生产形态:主键聚簇。这里显式写 CLUSTERED,不依赖集群的 tidb_enable_clustered_index。
+// 与 proto/friend/friend_table.proto 一致:2026-12-11 起四张表不再声明非聚簇(docs/design/horizontal-scale-logical-db.md §8.6)。
+// 聚簇与否会改变 TiDB 的访问路径,计划用例必须按生产形态测。
 // 二级索引的名字沿用 MySQL 那组夹具的写法;推荐查询只用主键(FORCE INDEX (PRIMARY)),名字不影响结论。
 func resetFriendTiDBSchema(t *testing.T, ctx context.Context, db *sql.DB) {
 	t.Helper()
 	// 上一轮异常退出可能留下被锁住的统计:先解锁。表不存在时这条会报错,忽略即可。
 	_, _ = db.ExecContext(ctx, "UNLOCK STATS "+friendTiDBStatsTables)
 
-	const tidbTableOptions = " /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */"
 	statements := []string{
 		"DROP TABLE IF EXISTS friend_block",
 		"DROP TABLE IF EXISTS friend_capacity",
@@ -148,9 +148,9 @@ func resetFriendTiDBSchema(t *testing.T, ctx context.Context, db *sql.DB) {
             player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             friend_player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             since_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            PRIMARY KEY (player_id, friend_player_id) /*T![clustered_index] NONCLUSTERED */,
+            PRIMARY KEY (player_id, friend_player_id) /*T![clustered_index] CLUSTERED */,
             KEY idx_friend_player (friend_player_id)
-        )` + tidbTableOptions,
+        )`,
 		`CREATE TABLE friend_request (
             from_player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             to_player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
@@ -158,25 +158,25 @@ func resetFriendTiDBSchema(t *testing.T, ctx context.Context, db *sql.DB) {
             status INT UNSIGNED NOT NULL DEFAULT 0,
             updated_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
             request_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            PRIMARY KEY (from_player_id, to_player_id) /*T![clustered_index] NONCLUSTERED */,
+            PRIMARY KEY (from_player_id, to_player_id) /*T![clustered_index] CLUSTERED */,
             KEY idx_to_player (to_player_id, status),
             KEY idx_status_updated (status, updated_ms),
             KEY idx_request_id (request_id)
-        )` + tidbTableOptions,
+        )`,
 		`CREATE TABLE friend_capacity (
             player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             friend_count INT UNSIGNED NOT NULL DEFAULT 0,
             created_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            PRIMARY KEY (player_id) /*T![clustered_index] NONCLUSTERED */,
+            PRIMARY KEY (player_id) /*T![clustered_index] CLUSTERED */,
             KEY idx_count_created (friend_count, created_ms)
-        )` + tidbTableOptions,
+        )`,
 		`CREATE TABLE friend_block (
             player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             blocked_player_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
             since_ms BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            PRIMARY KEY (player_id, blocked_player_id) /*T![clustered_index] NONCLUSTERED */,
+            PRIMARY KEY (player_id, blocked_player_id) /*T![clustered_index] CLUSTERED */,
             KEY idx_blocked_player (blocked_player_id)
-        )` + tidbTableOptions,
+        )`,
 	}
 	for _, stmt := range statements {
 		_, err := db.ExecContext(ctx, stmt)
@@ -283,8 +283,10 @@ func explainOnTiDB(t *testing.T, ctx context.Context, db *sql.DB, stmt string) t
 		if strings.Contains(operator, "FullScan") {
 			summary.fullScans = append(summary.fullScans, operator+"@"+table)
 		}
-		if hasTable && strings.Contains(row["access object"], "index:PRIMARY") &&
-			strings.Contains(row["operator info"], "range: decided by") {
+		// 主键聚簇时"按连接键定位的主键范围读"是 TableRangeScan(行就按主键排,access object 可以只有 table:别名);
+		// 非聚簇时是主键索引上的范围读(access object 带 index:PRIMARY)。两种都认,判据都是 range: decided by。
+		if hasTable && strings.Contains(row["operator info"], "range: decided by") &&
+			(strings.Contains(operator, "TableRangeScan") || strings.Contains(row["access object"], "index:PRIMARY")) {
 			summary.located[table] = true
 		}
 	}

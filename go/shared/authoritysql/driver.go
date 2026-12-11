@@ -24,6 +24,15 @@ var (
 	errUnsupportedDriver = errors.New("authority SQL driver lacks a required capability")
 )
 
+// ErrReadOnlyTxOnWriterPool:在写者池上开了只读事务(事务选项的 ReadOnly 为 true)。
+//
+// 写者池上的每一笔事务都要先占写者槽位:SELECT_ONLY 档是一条加锁读,LOCK_TOUCH 档是一条对 writer_slot 的写(writer.go 的
+// runtimeAttempt.enter)。MySQL 的只读事务里这两条都被拒绝(1792),别的后端怎么处理没有核对。所以这种池支持不了只读事务,
+// 按 database/sql/driver 对 ConnBeginTx 的约定(支持不了就返回错误)在 BEGIN 之前拒绝,一条语句都不发。
+// 以前是原样交给库去拒绝,只有起服真跑到那条路径才看得到(2026-12-10 事故 B3:打开论剑面板就报 1792)。
+// 纯读不要开事务:事务外的读只核一次路由(admitRead),不碰槽位。读者、建表、运维这三种池没有槽位,不受影响。
+var ErrReadOnlyTxOnWriterPool = errors.New("authority SQL writer pool cannot run a read-only transaction: every transaction on it takes the writer slot; read without a transaction instead")
+
 // unknownError故意没有Unwrap/As；底层ErrBadConn及其Join链均不可达。
 // 不保留底层错误文本，避免SQL、参数或连接串进入错误和日志。
 type unknownError struct {
@@ -241,6 +250,9 @@ func (c *guardedConn) beginLocked(ctx context.Context, opts driver.TxOptions, au
 	begin, hasContext := c.raw.(driver.ConnBeginTx)
 	if !hasContext && (opts.Isolation != 0 || opts.ReadOnly) {
 		return nil, errUnsupportedDriver
+	}
+	if opts.ReadOnly && c.permission.kind == permissionWriter {
+		return nil, ErrReadOnlyTxOnWriterPool
 	}
 	// 必须在BEGIN之前；不能挪入RR快照再读。
 	attempt, err := c.gate.beforeBegin(ctx, c.raw)

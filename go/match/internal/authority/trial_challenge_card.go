@@ -51,16 +51,20 @@ func trialCardEligibleFor(event *kafkapb.BattleResultEvent, settlement *battlepb
 
 // 同一 (owner_player_id, battle_id) 若已有未过期约战帖则幂等复用，不重复增加录像引用计数；
 // 新签发时在同事务内给 match_battle_report.ref_count +1，并淘汰过期或超出 10 张的最旧约战帖。
+// newCardID 由调用方在事务外发好(发号可能要 RPC 到 data_service,不能夹在事务里);幂等复用已有约战帖时不用它。
 func (s *Store) CreateTrialChallengeCard(
 	ctx context.Context,
 	ownerPlayerID, battleID uint64,
-	nextCardID func() (uint64, error),
+	newCardID uint64,
 ) (*pb.TrialChallengeCardView, error) {
 	if s == nil || s.DB == nil {
 		return nil, errors.New("trial challenge card store is not configured")
 	}
-	if ownerPlayerID == 0 || battleID == 0 || nextCardID == nil {
+	if ownerPlayerID == 0 || battleID == 0 {
 		return nil, ErrTrialChallengeBattleNotEligible
+	}
+	if newCardID == 0 {
+		return nil, errors.New("trial challenge card: the card id must be minted before the transaction")
 	}
 	var out *pb.TrialChallengeCardView
 	err := s.Fenced(ctx, func() error {
@@ -69,7 +73,7 @@ func (s *Store) CreateTrialChallengeCard(
 			return err
 		}
 		defer tx.Rollback()
-		view, err := s.createTrialChallengeCardTx(ctx, tx, ownerPlayerID, battleID, nextCardID)
+		view, err := s.createTrialChallengeCardTx(ctx, tx, ownerPlayerID, battleID, newCardID)
 		if err != nil {
 			return err
 		}
@@ -86,7 +90,7 @@ func (s *Store) createTrialChallengeCardTx(
 	ctx context.Context,
 	tx *sql.Tx,
 	ownerPlayerID, battleID uint64,
-	nextCardID func() (uint64, error),
+	newCardID uint64,
 ) (*pb.TrialChallengeCardView, error) {
 	if err := s.lockActor(ctx, tx, ownerPlayerID); err != nil {
 		return nil, err
@@ -227,10 +231,7 @@ func (s *Store) createTrialChallengeCardTx(
 		}
 	}
 
-	cardID, err := nextCardID()
-	if err != nil {
-		return nil, err
-	}
+	cardID := newCardID
 	facts := mySettlement.GetTrialFacts()
 	artifacts := append([]uint32(nil), facts.GetUsedArtifactEffectIds()...)
 	sort.Slice(artifacts, func(i, j int) bool { return artifacts[i] < artifacts[j] })

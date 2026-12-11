@@ -40,8 +40,8 @@ import (
 	"shared/clockcheck"
 	"shared/contentguard"
 	"shared/generated/clientrpc"
-	"shared/grpcstats"
 	"shared/grpckeepalive"
+	"shared/grpcstats"
 	"shared/killswitch"
 	sharedregistry "shared/noderegistry"
 	"shared/releasetrack"
@@ -245,6 +245,10 @@ func main() {
 		svcCtx.Stop()
 		os.Exit(1)
 	}
+	// 原执行进程失效的提前作废(battle-instance-loss-early-abort.md §4):补签、建房、恢复问不到原实例时记可疑,按实例两次确认后写 ABORT。
+	// 两条轨道都起:它只处理本副本自己记下的局,全员金丝雀的对局只会向 canary 副本补签。
+	// 排在撮合与恢复循环(StartMatcherLoop)之前:恢复循环第一拍就可能记可疑,那时可疑表必须已经开好。
+	matchlogic.StartBattleInstanceLossWatcher(ctx, svcCtx)
 	if globalBackground {
 		teamService.StartSQLMaintenance(ctx)
 		matchlogic.StartGlobalSpectatorRecovery(ctx, svcCtx)
@@ -256,9 +260,6 @@ func main() {
 		matchlogic.InitGatherSlots(svcCtx)
 		logx.Infof("[match] release_track=%s: matcher, recovery, team maintenance and result consumer disabled (canary serves client RPCs only)", releaseTrack)
 	}
-	// 原执行进程失效的提前作废(battle-instance-loss-early-abort.md §4):补签问不到原实例时记可疑,按实例两次确认后写 ABORT。
-	// 两条轨道都起:它只处理本副本收到的补签记下的局(数据面),全员金丝雀的对局只会向 canary 副本补签。
-	matchlogic.StartBattleInstanceLossWatcher(ctx, svcCtx)
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		matchpb.RegisterMatchServiceServer(grpcServer, server.NewMatchServiceServer(svcCtx))

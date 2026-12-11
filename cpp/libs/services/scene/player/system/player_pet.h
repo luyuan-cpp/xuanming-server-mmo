@@ -125,7 +125,7 @@ public:
 
 	// 客户端改名入口:先做全部检查(不落地),再把名字送内容安全服务;通过后才扣钱、改名并推送新列表(PushList),
 	// 被拒绝或服务不可用时推一条提示。返回 kSuccess 只表示「已受理」,名字此刻还没变;
-	// 检查没过或没有就绪的内容安全节点时返回对应的错误码,什么都没发生。
+	// 检查没过或没有能发的内容安全节点时返回对应的错误码,什么都没发生。
 	static uint32_t RequestRename(entt::entity player, uint64_t petId, const std::string& name);
 
 	static constexpr uint32_t kStarterPetTableId = 6; // 绛铃：新角色一次性起步自用首宠

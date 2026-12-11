@@ -226,7 +226,6 @@ func (c *Catalog) RewardTierViews() []*matchpb.TournamentRewardTierView {
 			GoldAmount: r.GetGoldAmount(),
 			TitleCode:  r.GetTitleCode(),
 			BadgeCode:  r.GetBadgeCode(),
-			Desc:       r.GetDesc(),
 		}
 		ids := r.GetItemIds()
 		cnts := r.GetItemCounts()

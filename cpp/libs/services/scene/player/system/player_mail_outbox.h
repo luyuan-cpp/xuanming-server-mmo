@@ -120,10 +120,10 @@ public:
 	enum class SendStart : uint8_t
 	{
 		kSent,
-		kNoReadyNode,  // 发现里没有就绪的 mail 节点:多是短暂不可达
-		kNoSecret,     // 没配 MAIL_PRODUCER_SECRET_BATTLE(条目是别的环境带来的):部署问题,要人处理
-		kInvalidEntry, // 条目形状不合法(加载时已打过 mail_outbox_invalid):邮件不会收,要人处理
-		kSignFailed,   // 签名失败:要人处理
+		kNoSendableNode, // 没有能发的 mail 节点(注册表里没有,或通道全在 TRANSIENT_FAILURE):多是短暂不可达
+		kNoSecret,       // 没配 MAIL_PRODUCER_SECRET_BATTLE(条目是别的环境带来的):部署问题,要人处理
+		kInvalidEntry,   // 条目形状不合法(加载时已打过 mail_outbox_invalid):邮件不会收,要人处理
+		kSignFailed,     // 签名失败:要人处理
 
 		kCount
 	};
@@ -143,7 +143,7 @@ public:
 	{
 		// 发不发得出邮件(IsSenderConfigured 的实现)。生产:读发件密钥环境变量。
 		std::function<bool()> senderConfigured;
-		// 发一封。生产:签名后经发现里就绪的 mail 节点调 MailAdmin.SendPersonalMail。
+		// 发一封。生产:签名后经 SendableGrpcNodes 挑一个能发的 mail 节点调 MailAdmin.SendPersonalMail。
 		std::function<SendStart(uint64_t playerId, const MailOutboxEntry& entry, SendDone done)> send;
 		// 这一条是否已在最近一次已提交的存档快照里(可以寄)。生产:PlayerLastPersistedSnapshotComp + IsSnapshotCommitted。
 		std::function<bool(entt::entity player, uint64_t requestId)> isDurable;

@@ -32,10 +32,8 @@ message TradeListingRecord {
   option(OptionPrimaryKey) = "listing_id";
   // 三条联合索引:本区浏览 / 全服浏览 / 卖家货架。
   option(OptionIndex) = "market_zone,status,category,subcategory,price_fen;status,category,subcategory,price_fen;seller_player_id,listing_id";
-  // 号段发号的整数主键 + 追加写为主,按 TiDB 决策 D3 处方 NONCLUSTERED + 打散。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 号段发号的整数主键,已经打散、不单调,用默认的聚簇主键(2026-12-11 去掉 D3 的 NONCLUSTERED + 打散,
+  // docs/design/horizontal-scale-logical-db.md §8.6)。
 
   uint64 listing_id = 1;              // data_service 号段,biz_tag = trade_listing
   uint64 seller_player_id = 2;
@@ -62,9 +60,6 @@ message TradeFavoriteRecord {
   option(OptionTableName) = "trade_favorite";
   option(OptionPrimaryKey) = "player_id,listing_id";
   option(OptionIndex) = "listing_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 listing_id = 2;
@@ -87,9 +82,6 @@ message TradeFavoriteRecord {
 message TradePlayerOpSeqRecord {
   option(OptionTableName) = "trade_player_op_seq";
   option(OptionPrimaryKey) = "player_id,stream";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   // AssetOpStream 的**数值**(3 = TRADE_DEBIT,4 = TRADE_CREDIT)。刻意不 import
@@ -110,14 +102,11 @@ message TradeAssetOpRecord {
   option(OptionPrimaryKey) = "op_id";
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";
   // idx_trade_asset_op_0 = 重投循环领取(ListDue),也是终态行清理的候选读;列是 (status, next_attempt_ms, op_id, player_id)
-  //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(TiDB 上主键非聚簇,
-  //   不带它就要整段读完再排序),player_id 让按玩家分片的条件在索引上判,别的副本的行不回表;
+  //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,
+  //   不带它就要整段读完再排序;2026-12-11 主键改成聚簇,这一列照留,不动索引定义),player_id 让按玩家分片的条件在索引上判,别的副本的行不回表;
   // idx_..._1 = 分配 seq 时数本纪元未决行(I5),也是落地唤醒按玩家列未决行(ListPendingByPlayer);
   // idx_..._2 = 按商品 / 订单查它的资产指令(货架与客服排障)。
   option(OptionIndex) = "status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 op_id = 1;          // 号段,biz_tag = trade_asset_op;**同时就是**请求的 correlation_id
   uint64 player_id = 2;      // 资产的主人:托管扣的是卖家,交付发的是买家
@@ -171,9 +160,6 @@ message TradeCommerceRecord {
   option(OptionUniqueKey) = "request_key";
   // 第 4 条是材料盘口:撮合选对手单与深度都走它,on_book 排在 unit_price 之前,价格仍能走范围。
   option(OptionIndex) = "status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 commerce_id = 1;
   string request_key = 2;
   bytes request_digest = 3;
@@ -390,9 +376,6 @@ enum TradeAssetOpRefKind {
 message TradeSellerCreditRecord {
   option(OptionTableName) = "trade_seller_credit";
   option(OptionPrimaryKey) = "seller_player_id,owner_revision";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 seller_player_id = 1;
   uint64 owner_revision = 2;
@@ -423,9 +406,6 @@ message TradeSellerCompletedOrderRecord {
   option(OptionPrimaryKey) = "record_id";
   option(OptionUniqueKey) = "order_id";
   option(OptionIndex) = "seller_player_id,owner_revision";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 record_id = 1;
   string order_id = 2;
@@ -439,9 +419,6 @@ message TradeSellerReviewRecord {
   option(OptionPrimaryKey) = "review_id";
   option(OptionUniqueKey) = "order_id";
   option(OptionIndex) = "seller_player_id,seller_owner_revision,created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 review_id = 1;
   string order_id = 2;
@@ -462,9 +439,6 @@ message TradeSellerViolationRecord {
   option(OptionPrimaryKey) = "violation_id";
   option(OptionUniqueKey) = "case_id";
   option(OptionIndex) = "seller_player_id,seller_owner_revision";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 violation_id = 1;
   string case_id = 2;

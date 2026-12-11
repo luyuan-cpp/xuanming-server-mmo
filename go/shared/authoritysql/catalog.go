@@ -1097,6 +1097,140 @@ func DenyRegionMerge(ctx context.Context, db *sql.DB, schema, table string) erro
 	return nil
 }
 
+// scatteredIDSplitRegions 是按打散 ID 预切的段数。它不是上线后改不了的参数:数据多了 TiKV 按大小继续分裂,也可以随时在线加切点。
+const scatteredIDSplitRegions = 16
+
+// PresplitByScatteredID 是 PresplitResidentTable 的单列形式:主键只有一列、是发号器的 63 位打散 ID,没有要切的二级索引。role_fence 用它。
+func PresplitByScatteredID(ctx context.Context, db *sql.DB, schema, table string) error {
+	return PresplitResidentTable(ctx, db, schema, table, 1, scatteredIDCuts(), nil)
+}
+
+// SplitIndex 是 PresplitResidentTable 要切的一条二级索引。
+// Name 是库里的索引名:proto2mysql 建的表,普通索引叫 idx_<表名>_<在 OptionIndex 里的序号,从 0 起>,唯一键叫 uk_<表名>。
+// Columns 是这条索引的列数:SPLIT … INDEX 的每个切点要给全每一列,首列之后补 0。
+type SplitIndex struct {
+	Name    string
+	Columns int
+}
+
+// PresplitResidentTable 在 TiDB 上给 schema 库的 table 设 merge_option=deny,再把行数据和 indexes 里的每条索引按首列的值 leadingCuts 切开。
+// MySQL 上什么都不做。可重复执行:属性已设就不再发,对已有的边界再切不产生新 Region。
+//
+// 为什么要做:新表的行数据和每条索引各只有一个 Region,开服流量全压在上面;空表上切出的段过了 PD 的 split-merge-interval(默认 1 小时)
+// 又会被合回去,所以先设禁止合并再切。BR 恢复与 TiCDC 都不带表属性和切点,恢复或搬库之后重跑迁移补回。
+//
+// 表要满足三条(出处与取舍见 docs/design/horizontal-scale-logical-db.md §8.6):
+//   - 主键聚簇。行数据按主键值切,primaryKeyColumns 是主键列数:多列聚簇主键的每个切点要给全每一列,只给首列 TiDB 报 ERROR 1136。
+//     不是聚簇就报错、一条 SPLIT 都不发:聚簇属性建表后改不了,只能重建表。
+//   - 主键和 indexes 里每条索引的首列是同一种值,在 leadingCuts 上均匀:打散 ID 传 i×2^59,片号传片号的等分点。
+//     首列是时间、状态、名字的索引不要传进来。聚簇表没有单独的主键索引,indexes 里不要写 PRIMARY。
+//   - 行和每条索引都不会有一段键范围被成片删空。表属性管整张表的键范围(行和全部索引),删空的 Region 禁止合并之后只增不减。
+//     聚簇加打散主键的行数据满足;索引要逐条看,时间在前、旧条目会删的不满足。
+//
+// 权限同 DenyRegionMerge。
+func PresplitResidentTable(ctx context.Context, db *sql.DB, schema, table string, primaryKeyColumns int, leadingCuts []uint64, indexes []SplitIndex) error {
+	if db == nil || !validIdentifier(schema) || !validIdentifier(table) || primaryKeyColumns < 1 || len(leadingCuts) == 0 {
+		return ErrWriterDenied
+	}
+	for _, index := range indexes {
+		if !validIdentifier(index.Name) || strings.EqualFold(index.Name, "PRIMARY") || index.Columns < 1 {
+			return ErrWriterDenied
+		}
+	}
+	tidb, err := serverIsTiDB(ctx, db)
+	if err != nil || !tidb {
+		return err
+	}
+	if err := requireClusteredPrimaryKey(ctx, db, schema, table); err != nil {
+		return err
+	}
+	if err := DenyRegionMerge(ctx, db, schema, table); err != nil {
+		return err
+	}
+	for _, statement := range presplitStatements(schema, table, primaryKeyColumns, leadingCuts, indexes) {
+		if err := execSplit(ctx, db, statement); err != nil {
+			return fmt.Errorf("pre-split %s.%s: %w", schema, table, err)
+		}
+	}
+	return nil
+}
+
+// RequireClusteredPrimaryKeys 核 TiDB 上 schema 库里 tables 这些表的主键都是聚簇的,MySQL 上什么都不做。
+// 聚簇属性建表后改不了:不走 go/schemamigrate 的迁移入口(data_service 的目录库、流水库)在建完表、
+// 或跳过一个表齐全的库时调它,把按旧布局(非聚簇)建的表、或者集群改了默认值建出来的表拦下来。
+func RequireClusteredPrimaryKeys(ctx context.Context, db *sql.DB, schema string, tables []string) error {
+	if db == nil || !validIdentifier(schema) {
+		return ErrWriterDenied
+	}
+	tidb, err := serverIsTiDB(ctx, db)
+	if err != nil || !tidb {
+		return err
+	}
+	for _, table := range tables {
+		if err := requireClusteredPrimaryKey(ctx, db, schema, table); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// requireClusteredPrimaryKey 核 TiDB 上 schema.table 的主键是聚簇的(information_schema.tables 的 TIDB_PK_TYPE)。
+func requireClusteredPrimaryKey(ctx context.Context, db *sql.DB, schema, table string) error {
+	var pkType string
+	if err := db.QueryRowContext(ctx, "SELECT TIDB_PK_TYPE FROM information_schema.tables WHERE table_schema=? AND table_name=?", schema, table).Scan(&pkType); err != nil {
+		return fmt.Errorf("read TIDB_PK_TYPE of %s.%s: %w", schema, table, err)
+	}
+	if !strings.EqualFold(pkType, "CLUSTERED") {
+		return fmt.Errorf("table %s.%s has TIDB_PK_TYPE=%q, want CLUSTERED: TiDB cannot convert a primary key between clustered and non-clustered in place, drop and recreate the table (if it was just created, @@global.tidb_enable_clustered_index is not ON)", schema, table, pkType)
+	}
+	return nil
+}
+
+// scatteredIDCuts 把 63 位 ID 空间等分成 scatteredIDSplitRegions 段的 15 个切点 i×2^59。
+func scatteredIDCuts() []uint64 {
+	const step = (uint64(1) << 63) / scatteredIDSplitRegions
+	cuts := make([]uint64, 0, scatteredIDSplitRegions-1)
+	for i := uint64(1); i < scatteredIDSplitRegions; i++ {
+		cuts = append(cuts, i*step)
+	}
+	return cuts
+}
+
+// presplitStatements 是 PresplitResidentTable 发的 SPLIT:先行数据(按主键值),后各条索引。
+// 形状要过 statement.go 的 schemaSplitStatement(迁移账号的语句白名单只放行数字边界的 SPLIT)。
+func presplitStatements(schema, table string, primaryKeyColumns int, leadingCuts []uint64, indexes []SplitIndex) []string {
+	statements := []string{"SPLIT TABLE " + qualified(schema, table) + " BY " + splitBounds(leadingCuts, primaryKeyColumns)}
+	for _, index := range indexes {
+		statements = append(statements, "SPLIT TABLE "+qualified(schema, table)+" INDEX `"+index.Name+"` BY "+splitBounds(leadingCuts, index.Columns))
+	}
+	return statements
+}
+
+// splitBounds 把首列的切点写成 SPLIT … BY 的边界列表,每个边界 columns 列,首列之后补 0。
+func splitBounds(leadingCuts []uint64, columns int) string {
+	bounds := make([]string, 0, len(leadingCuts))
+	for _, cut := range leadingCuts {
+		bounds = append(bounds, fmt.Sprintf("(%d%s)", cut, strings.Repeat(",0", columns-1)))
+	}
+	return strings.Join(bounds, ", ")
+}
+
+// execSplit 发一条 SPLIT 并读它的结果行。读不到结果行按失败算:看不到结果不能当作切过了。
+func execSplit(ctx context.Context, db *sql.DB, statement string) error {
+	rows, err := db.QueryContext(ctx, statement)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		return errors.New("SPLIT returned no result row")
+	}
+	return rows.Err()
+}
+
 // VerifyCatalogSchema 只读核正式proto字段、完整主键及防复用唯一键，normal不得修补。
 func VerifyCatalogSchema(ctx context.Context, db *sql.DB, schema string) error {
 	if db == nil || !validIdentifier(schema) {
@@ -1346,7 +1480,7 @@ const catalogWriterSlotBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_slot (
  CONSTRAINT chk_writer_slot_state CHECK(state IN (1,2)),
  CONSTRAINT chk_writer_slot_epoch CHECK(writer_epoch>0),
  CONSTRAINT chk_writer_slot_touch CHECK(lock_touch IN (0,1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot' /*T! PARTITION BY HASH(slot) PARTITIONS 16 */;`
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='writer_slot' /*T! PARTITION BY HASH(slot) PARTITIONS 64 */;`
 
 const catalogWriterLifecycleReceiptBootstrapDDL = `CREATE TABLE IF NOT EXISTS writer_lifecycle_receipt (
  request_id BINARY(16) NOT NULL COMMENT 'pb:1',

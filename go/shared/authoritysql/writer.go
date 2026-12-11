@@ -19,8 +19,10 @@ const WriterSlotCount = 64
 
 // WriterSlotPartitions 是 TiDB 上 writer_slot 按 slot 哈希分出的分区数:建表 DDL 里的 /*T! */ 子句写死同一个数,
 // VerifyCatalogSchema 核它。每笔写事务的第一把锁落在一行 slot 上,是 2PC 的 primary;不分区时全库写事务都压在一个 Region 上。
-// 64 个槽轮转,每个分区恰好 4 个槽,负载均分。见 docs/design/db-write-fencing-mysql.md「2026-12-07 闸门表按槽号哈希分区」。
-const WriterSlotPartitions = 16
+// 取 64,和槽数相同:一个槽一个分区、一个 Region,64 个槽轮转,负载均分;槽只有 64 个,再多分没有意义。
+// 上线后改它要停写重建这张表,所以上线前就取到上限(2026-12-10 由 16 改成 64)。
+// 见 docs/design/db-write-fencing-mysql.md「2026-12-07 闸门表按槽号哈希分区」与「2026-12-10 复核」。
+const WriterSlotPartitions = 64
 
 var ErrWriterDenied = errors.New("SQL writer generation, epoch, principal, or ACTIVE qualification mismatch")
 

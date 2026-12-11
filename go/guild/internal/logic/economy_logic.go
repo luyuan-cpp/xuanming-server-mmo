@@ -1308,7 +1308,6 @@ func (l *GuildLogic) getGuildDonateOptions(ctx context.Context, _ *pb.GetGuildDo
 	for _, row := range sortedDonateRows() {
 		resp.Options = append(resp.Options, &pb.GuildDonateOptionView{
 			DonateId:         row.GetId(),
-			Name:             row.GetName(),
 			CurrencyType:     row.GetCurrencyType(),
 			CostAmount:       row.GetCostAmount(),
 			ContributionGain: row.GetContributionGain(),
@@ -1391,7 +1390,6 @@ func (l *GuildLogic) getGuildShop(ctx context.Context, _ *pb.GetGuildShopRequest
 		}
 		resp.Goods = append(resp.Goods, &pb.GuildShopGoodsView{
 			GoodsId:            row.GetId(),
-			Name:               row.GetName(),
 			Category:           row.GetCategory(),
 			ItemId:             row.GetItemId(),
 			ItemCount:          row.GetItemCount(),

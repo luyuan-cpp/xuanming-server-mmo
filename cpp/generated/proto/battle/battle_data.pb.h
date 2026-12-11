@@ -84,6 +84,8 @@ enum eBattleHitKind : int;
 extern const uint32_t eBattleHitKind_internal_data_[];
 enum eBattleOutcome : int;
 extern const uint32_t eBattleOutcome_internal_data_[];
+enum eBattleSkillBlockReason : int;
+extern const uint32_t eBattleSkillBlockReason_internal_data_[];
 enum eSpectateTier : int;
 extern const uint32_t eSpectateTier_internal_data_[];
 enum eSpectateVisibility : int;
@@ -143,6 +145,14 @@ extern BattleActorState_RoundEffectUsageEntry_DoNotUseGlobalsTypeInternal Battle
 extern const ::google::protobuf::internal::ClassDataFull BattleActorState_RoundEffectUsageEntry_DoNotUse_class_data_;
 #else
 extern const BattleActorState_RoundEffectUsageEntry_DoNotUseGlobalsTypeInternal BattleActorState_RoundEffectUsageEntry_DoNotUse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class BattleActorState_SkillBlockReasonsEntry_DoNotUse;
+struct BattleActorState_SkillBlockReasonsEntry_DoNotUseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern BattleActorState_SkillBlockReasonsEntry_DoNotUseGlobalsTypeInternal BattleActorState_SkillBlockReasonsEntry_DoNotUse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull BattleActorState_SkillBlockReasonsEntry_DoNotUse_class_data_;
+#else
+extern const BattleActorState_SkillBlockReasonsEntry_DoNotUseGlobalsTypeInternal BattleActorState_SkillBlockReasonsEntry_DoNotUse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 class BattleActorState_SkillCooldownRoundsEntry_DoNotUse;
 struct BattleActorState_SkillCooldownRoundsEntry_DoNotUseGlobalsTypeInternal;
@@ -521,6 +531,9 @@ template <>
 internal::EnumTraitsT<::eBattleOutcome_internal_data_>
     internal::EnumTraitsImpl::value<::eBattleOutcome>;
 template <>
+internal::EnumTraitsT<::eBattleSkillBlockReason_internal_data_>
+    internal::EnumTraitsImpl::value<::eBattleSkillBlockReason>;
+template <>
 internal::EnumTraitsT<::eSpectateTier_internal_data_>
     internal::EnumTraitsImpl::value<::eSpectateTier>;
 template <>
@@ -569,6 +582,60 @@ template <>
 [[nodiscard]] inline bool eBattleActorType_Parse(
     ::absl::string_view name, eBattleActorType* PROTOBUF_NONNULL value) {
   return ::google::protobuf::internal::ParseNamedEnum<eBattleActorType>(eBattleActorType_descriptor(), name,
+                                           value);
+}
+enum eBattleSkillBlockReason : int {
+  BATTLE_SKILL_BLOCK_NONE = 0,
+  BATTLE_SKILL_BLOCK_ACTION_LOCKED = 1,
+  BATTLE_SKILL_BLOCK_SEALED_ACTIVE = 2,
+  BATTLE_SKILL_BLOCK_SEALED_PHYSICAL = 3,
+  BATTLE_SKILL_BLOCK_SEALED_MAGIC = 4,
+  BATTLE_SKILL_BLOCK_SILENCED = 5,
+  BATTLE_SKILL_BLOCK_MANA = 6,
+  BATTLE_SKILL_BLOCK_HEALTH = 7,
+  BATTLE_SKILL_BLOCK_COOLDOWN = 8,
+  BATTLE_SKILL_BLOCK_USES_EXHAUSTED = 9,
+  BATTLE_SKILL_BLOCK_CHARGING = 10,
+  BATTLE_SKILL_BLOCK_BANNED = 11,
+  BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL = 12,
+  BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL = 13,
+  BATTLE_SKILL_BLOCK_NO_TARGET = 14,
+  BATTLE_SKILL_BLOCK_UNAVAILABLE = 15,
+  eBattleSkillBlockReason_INT_MIN_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::min(),
+  eBattleSkillBlockReason_INT_MAX_SENTINEL_DO_NOT_USE_ =
+      ::std::numeric_limits<::int32_t>::max(),
+};
+
+extern const uint32_t eBattleSkillBlockReason_internal_data_[];
+inline constexpr eBattleSkillBlockReason eBattleSkillBlockReason_MIN =
+    static_cast<eBattleSkillBlockReason>(0);
+inline constexpr eBattleSkillBlockReason eBattleSkillBlockReason_MAX =
+    static_cast<eBattleSkillBlockReason>(15);
+[[nodiscard]] inline bool eBattleSkillBlockReason_IsValid(int value) {
+  return 0 <= value && value <= 15;
+}
+inline constexpr int eBattleSkillBlockReason_ARRAYSIZE = 15 + 1;
+[[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
+eBattleSkillBlockReason_descriptor();
+[[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(eBattleSkillBlockReason) {
+  return eBattleSkillBlockReason_descriptor();
+}
+template <typename T>
+[[nodiscard]] const ::std::string& eBattleSkillBlockReason_Name(T value) {
+  static_assert(::std::is_same<T, eBattleSkillBlockReason>::value ||
+                    ::std::is_integral<T>::value,
+                "Incorrect type passed to eBattleSkillBlockReason_Name().");
+  return eBattleSkillBlockReason_Name(static_cast<eBattleSkillBlockReason>(value));
+}
+template <>
+[[nodiscard]] inline const ::std::string& eBattleSkillBlockReason_Name(eBattleSkillBlockReason value) {
+  return ::google::protobuf::internal::NameOfDenseEnum<eBattleSkillBlockReason_descriptor, 0, 15>(
+      static_cast<int>(value));
+}
+[[nodiscard]] inline bool eBattleSkillBlockReason_Parse(
+    ::absl::string_view name, eBattleSkillBlockReason* PROTOBUF_NONNULL value) {
+  return ::google::protobuf::internal::ParseNamedEnum<eBattleSkillBlockReason>(eBattleSkillBlockReason_descriptor(), name,
                                            value);
 }
 enum eBattleActionType : int {
@@ -1129,7 +1196,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerSettlementEcho final : p
   [[nodiscard]] static const WuxingTowerSettlementEcho& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<WuxingTowerSettlementEcho>(&WuxingTowerSettlementEcho_globals_);
   }
-  static constexpr int kIndexInFileMessages = 43;
+  static constexpr int kIndexInFileMessages = 44;
   friend void swap(WuxingTowerSettlementEcho& a, WuxingTowerSettlementEcho& b) { a.Swap(&b); }
   inline void Swap(WuxingTowerSettlementEcho* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1402,7 +1469,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WuxingTowerBattleContext final : pu
   [[nodiscard]] static const WuxingTowerBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<WuxingTowerBattleContext>(&WuxingTowerBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 42;
+  static constexpr int kIndexInFileMessages = 43;
   friend void swap(WuxingTowerBattleContext& a, WuxingTowerBattleContext& b) { a.Swap(&b); }
   inline void Swap(WuxingTowerBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1710,7 +1777,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialBattleContext final : public :
   [[nodiscard]] static const TrialBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TrialBattleContext>(&TrialBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 39;
+  static constexpr int kIndexInFileMessages = 40;
   friend void swap(TrialBattleContext& a, TrialBattleContext& b) { a.Swap(&b); }
   inline void Swap(TrialBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -1971,7 +2038,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TournamentBattleContext final : pub
   [[nodiscard]] static const TournamentBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TournamentBattleContext>(&TournamentBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 41;
+  static constexpr int kIndexInFileMessages = 42;
   friend void swap(TournamentBattleContext& a, TournamentBattleContext& b) { a.Swap(&b); }
   inline void Swap(TournamentBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2362,7 +2429,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TacticalPuzzleEnemySpec final : pub
   [[nodiscard]] static const TacticalPuzzleEnemySpec& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TacticalPuzzleEnemySpec>(&TacticalPuzzleEnemySpec_globals_);
   }
-  static constexpr int kIndexInFileMessages = 47;
+  static constexpr int kIndexInFileMessages = 48;
   friend void swap(TacticalPuzzleEnemySpec& a, TacticalPuzzleEnemySpec& b) { a.Swap(&b); }
   inline void Swap(TacticalPuzzleEnemySpec* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2611,7 +2678,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedRivalryEncounter final : publ
   [[nodiscard]] static const RankedRivalryEncounter& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RankedRivalryEncounter>(&RankedRivalryEncounter_globals_);
   }
-  static constexpr int kIndexInFileMessages = 21;
+  static constexpr int kIndexInFileMessages = 22;
   friend void swap(RankedRivalryEncounter& a, RankedRivalryEncounter& b) { a.Swap(&b); }
   inline void Swap(RankedRivalryEncounter* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -2877,7 +2944,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedPresetSelection final : publi
   [[nodiscard]] static const RankedPresetSelection& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RankedPresetSelection>(&RankedPresetSelection_globals_);
   }
-  static constexpr int kIndexInFileMessages = 34;
+  static constexpr int kIndexInFileMessages = 35;
   friend void swap(RankedPresetSelection& a, RankedPresetSelection& b) { a.Swap(&b); }
   inline void Swap(RankedPresetSelection* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3139,7 +3206,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelBattleContext final : pu
   [[nodiscard]] static const JianghuDuelBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuDuelBattleContext>(&JianghuDuelBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 46;
+  static constexpr int kIndexInFileMessages = 47;
   friend void swap(JianghuDuelBattleContext& a, JianghuDuelBattleContext& b) { a.Swap(&b); }
   inline void Swap(JianghuDuelBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3516,7 +3583,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GuildWarBattleContext final : publi
   [[nodiscard]] static const GuildWarBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GuildWarBattleContext>(&GuildWarBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 31;
+  static constexpr int kIndexInFileMessages = 32;
   friend void swap(GuildWarBattleContext& a, GuildWarBattleContext& b) { a.Swap(&b); }
   inline void Swap(GuildWarBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -3871,7 +3938,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastBattleContext final : 
   [[nodiscard]] static const FestivalBeastBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<FestivalBeastBattleContext>(&FestivalBeastBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 32;
+  static constexpr int kIndexInFileMessages = 33;
   friend void swap(FestivalBeastBattleContext& a, FestivalBeastBattleContext& b) { a.Swap(&b); }
   inline void Swap(FestivalBeastBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4351,7 +4418,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CustomDuelRules final : public ::go
   [[nodiscard]] static const CustomDuelRules& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CustomDuelRules>(&CustomDuelRules_globals_);
   }
-  static constexpr int kIndexInFileMessages = 44;
+  static constexpr int kIndexInFileMessages = 45;
   friend void swap(CustomDuelRules& a, CustomDuelRules& b) { a.Swap(&b); }
   inline void Swap(CustomDuelRules* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -4660,7 +4727,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTrialJournalFacts final : pub
   [[nodiscard]] static const BattleTrialJournalFacts& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleTrialJournalFacts>(&BattleTrialJournalFacts_globals_);
   }
-  static constexpr int kIndexInFileMessages = 40;
+  static constexpr int kIndexInFileMessages = 41;
   friend void swap(BattleTrialJournalFacts& a, BattleTrialJournalFacts& b) { a.Swap(&b); }
   inline void Swap(BattleTrialJournalFacts* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -5225,7 +5292,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleTacticalPing final : public :
   [[nodiscard]] static const BattleTacticalPing& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleTacticalPing>(&BattleTacticalPing_globals_);
   }
-  static constexpr int kIndexInFileMessages = 23;
+  static constexpr int kIndexInFileMessages = 24;
   friend void swap(BattleTacticalPing& a, BattleTacticalPing& b) { a.Swap(&b); }
   inline void Swap(BattleTacticalPing* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -5462,7 +5529,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSurrenderVoteState final : pu
   [[nodiscard]] static const BattleSurrenderVoteState& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleSurrenderVoteState>(&BattleSurrenderVoteState_globals_);
   }
-  static constexpr int kIndexInFileMessages = 17;
+  static constexpr int kIndexInFileMessages = 18;
   friend void swap(BattleSurrenderVoteState& a, BattleSurrenderVoteState& b) { a.Swap(&b); }
   inline void Swap(BattleSurrenderVoteState* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6041,7 +6108,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleRandomItemReward final : publ
   [[nodiscard]] static const BattleRandomItemReward& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleRandomItemReward>(&BattleRandomItemReward_globals_);
   }
-  static constexpr int kIndexInFileMessages = 26;
+  static constexpr int kIndexInFileMessages = 27;
   friend void swap(BattleRandomItemReward& a, BattleRandomItemReward& b) { a.Swap(&b); }
   inline void Swap(BattleRandomItemReward* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6266,7 +6333,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepSealOption final : public
   [[nodiscard]] static const BattlePrepSealOption& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattlePrepSealOption>(&BattlePrepSealOption_globals_);
   }
-  static constexpr int kIndexInFileMessages = 18;
+  static constexpr int kIndexInFileMessages = 19;
   friend void swap(BattlePrepSealOption& a, BattlePrepSealOption& b) { a.Swap(&b); }
   inline void Swap(BattlePrepSealOption* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6496,7 +6563,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPlayerState final : publi
   [[nodiscard]] static const BattlePrepPlayerState& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattlePrepPlayerState>(&BattlePrepPlayerState_globals_);
   }
-  static constexpr int kIndexInFileMessages = 20;
+  static constexpr int kIndexInFileMessages = 21;
   friend void swap(BattlePrepPlayerState& a, BattlePrepPlayerState& b) { a.Swap(&b); }
   inline void Swap(BattlePrepPlayerState* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6832,7 +6899,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepPetOption final : public 
   [[nodiscard]] static const BattlePrepPetOption& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattlePrepPetOption>(&BattlePrepPetOption_globals_);
   }
-  static constexpr int kIndexInFileMessages = 19;
+  static constexpr int kIndexInFileMessages = 20;
   friend void swap(BattlePrepPetOption& a, BattlePrepPetOption& b) { a.Swap(&b); }
   inline void Swap(BattlePrepPetOption* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7304,7 +7371,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePetSettlementData final : pub
   [[nodiscard]] static const BattlePetSettlementData& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattlePetSettlementData>(&BattlePetSettlementData_globals_);
   }
-  static constexpr int kIndexInFileMessages = 30;
+  static constexpr int kIndexInFileMessages = 31;
   friend void swap(BattlePetSettlementData& a, BattlePetSettlementData& b) { a.Swap(&b); }
   inline void Swap(BattlePetSettlementData* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7541,7 +7608,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleParticipationFact final : pub
   [[nodiscard]] static const BattleParticipationFact& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleParticipationFact>(&BattleParticipationFact_globals_);
   }
-  static constexpr int kIndexInFileMessages = 38;
+  static constexpr int kIndexInFileMessages = 39;
   friend void swap(BattleParticipationFact& a, BattleParticipationFact& b) { a.Swap(&b); }
   inline void Swap(BattleParticipationFact* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7790,7 +7857,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleMonsterDefeat final : public 
   [[nodiscard]] static const BattleMonsterDefeat& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleMonsterDefeat>(&BattleMonsterDefeat_globals_);
   }
-  static constexpr int kIndexInFileMessages = 24;
+  static constexpr int kIndexInFileMessages = 25;
   friend void swap(BattleMonsterDefeat& a, BattleMonsterDefeat& b) { a.Swap(&b); }
   inline void Swap(BattleMonsterDefeat* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8216,7 +8283,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleEventItem final : public ::go
   [[nodiscard]] static const BattleEventItem& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleEventItem>(&BattleEventItem_globals_);
   }
-  static constexpr int kIndexInFileMessages = 16;
+  static constexpr int kIndexInFileMessages = 17;
   friend void swap(BattleEventItem& a, BattleEventItem& b) { a.Swap(&b); }
   inline void Swap(BattleEventItem* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -8731,7 +8798,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleCurrencyGain final : public :
   [[nodiscard]] static const BattleCurrencyGain& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleCurrencyGain>(&BattleCurrencyGain_globals_);
   }
-  static constexpr int kIndexInFileMessages = 25;
+  static constexpr int kIndexInFileMessages = 26;
   friend void swap(BattleCurrencyGain& a, BattleCurrencyGain& b) { a.Swap(&b); }
   inline void Swap(BattleCurrencyGain* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -9375,7 +9442,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleArtifactState final : public 
   [[nodiscard]] static const BattleArtifactState& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleArtifactState>(&BattleArtifactState_globals_);
   }
-  static constexpr int kIndexInFileMessages = 14;
+  static constexpr int kIndexInFileMessages = 15;
   friend void swap(BattleArtifactState& a, BattleArtifactState& b) { a.Swap(&b); }
   inline void Swap(BattleArtifactState* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -9678,6 +9745,55 @@ class PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState_SkillCooldownRounds
 };
 // -------------------------------------------------------------------
 
+class PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState_SkillBlockReasonsEntry_DoNotUse final
+    : public ::google::protobuf::internal::MapEntry<::uint32_t, ::eBattleSkillBlockReason,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_UINT32,
+                             ::google::protobuf::internal::WireFormatLite::TYPE_ENUM> {
+ public:
+  using SuperType =
+      ::google::protobuf::internal::MapEntry<::uint32_t, ::eBattleSkillBlockReason,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_UINT32,
+                      ::google::protobuf::internal::WireFormatLite::TYPE_ENUM>;
+  BattleActorState_SkillBlockReasonsEntry_DoNotUse();
+  template <typename = void>
+  explicit constexpr BattleActorState_SkillBlockReasonsEntry_DoNotUse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+  explicit BattleActorState_SkillBlockReasonsEntry_DoNotUse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr const void* PROTOBUF_NONNULL internal_message_globals() {
+    return &BattleActorState_SkillBlockReasonsEntry_DoNotUse_globals_;
+  }
+
+
+  static constexpr auto InternalGenerateClassData_(
+      const ::google::protobuf::MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+ private:
+  friend class ::google::protobuf::MessageLite;
+  friend struct ::TableStruct_proto_2fbattle_2fbattle_5fdata_2eproto;
+  friend ::google::protobuf::internal::PrivateAccess;
+  friend BattleActorState_SkillBlockReasonsEntry_DoNotUseGlobalsTypeInternal;
+
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+};
+// -------------------------------------------------------------------
+
 class PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState_RoundEffectUsageEntry_DoNotUse final
     : public ::google::protobuf::internal::MapEntry<::uint32_t, ::uint64_t,
                              ::google::protobuf::internal::WireFormatLite::TYPE_UINT32,
@@ -9881,7 +9997,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorBuildSummary final : pub
   [[nodiscard]] static const BattleActorBuildSummary& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleActorBuildSummary>(&BattleActorBuildSummary_globals_);
   }
-  static constexpr int kIndexInFileMessages = 45;
+  static constexpr int kIndexInFileMessages = 46;
   friend void swap(BattleActorBuildSummary& a, BattleActorBuildSummary& b) { a.Swap(&b); }
   inline void Swap(BattleActorBuildSummary* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -10270,7 +10386,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleAction final : public ::googl
   [[nodiscard]] static const BattleAction& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleAction>(&BattleAction_globals_);
   }
-  static constexpr int kIndexInFileMessages = 15;
+  static constexpr int kIndexInFileMessages = 16;
   friend void swap(BattleAction& a, BattleAction& b) { a.Swap(&b); }
   inline void Swap(BattleAction* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -10519,7 +10635,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TacticalPuzzleSpec final : public :
   [[nodiscard]] static const TacticalPuzzleSpec& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TacticalPuzzleSpec>(&TacticalPuzzleSpec_globals_);
   }
-  static constexpr int kIndexInFileMessages = 48;
+  static constexpr int kIndexInFileMessages = 49;
   friend void swap(TacticalPuzzleSpec& a, TacticalPuzzleSpec& b) { a.Swap(&b); }
   inline void Swap(TacticalPuzzleSpec* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -10851,7 +10967,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMemberLoadout final : public 
   [[nodiscard]] static const RankedMemberLoadout& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RankedMemberLoadout>(&RankedMemberLoadout_globals_);
   }
-  static constexpr int kIndexInFileMessages = 35;
+  static constexpr int kIndexInFileMessages = 36;
   friend void swap(RankedMemberLoadout& a, RankedMemberLoadout& b) { a.Swap(&b); }
   inline void Swap(RankedMemberLoadout* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11070,7 +11186,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleRewardProfile final : public 
   [[nodiscard]] static const BattleRewardProfile& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleRewardProfile>(&BattleRewardProfile_globals_);
   }
-  static constexpr int kIndexInFileMessages = 27;
+  static constexpr int kIndexInFileMessages = 28;
   friend void swap(BattleRewardProfile& a, BattleRewardProfile& b) { a.Swap(&b); }
   inline void Swap(BattleRewardProfile* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11358,7 +11474,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepState final : public ::go
   [[nodiscard]] static const BattlePrepState& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattlePrepState>(&BattlePrepState_globals_);
   }
-  static constexpr int kIndexInFileMessages = 22;
+  static constexpr int kIndexInFileMessages = 23;
   friend void swap(BattlePrepState& a, BattlePrepState& b) { a.Swap(&b); }
   inline void Swap(BattlePrepState* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11850,7 +11966,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActivityContext final : publi
   [[nodiscard]] static const BattleActivityContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleActivityContext>(&BattleActivityContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 33;
+  static constexpr int kIndexInFileMessages = 34;
   friend void swap(BattleActivityContext& a, BattleActivityContext& b) { a.Swap(&b); }
   inline void Swap(BattleActivityContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12159,7 +12275,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TacticalPuzzleBattleContext final :
   [[nodiscard]] static const TacticalPuzzleBattleContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TacticalPuzzleBattleContext>(&TacticalPuzzleBattleContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 49;
+  static constexpr int kIndexInFileMessages = 50;
   friend void swap(TacticalPuzzleBattleContext& a, TacticalPuzzleBattleContext& b) { a.Swap(&b); }
   inline void Swap(TacticalPuzzleBattleContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12448,7 +12564,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RankedMatchContext final : public :
   [[nodiscard]] static const RankedMatchContext& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RankedMatchContext>(&RankedMatchContext_globals_);
   }
-  static constexpr int kIndexInFileMessages = 37;
+  static constexpr int kIndexInFileMessages = 38;
   friend void swap(RankedMatchContext& a, RankedMatchContext& b) { a.Swap(&b); }
   inline void Swap(RankedMatchContext* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12843,7 +12959,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleRewardConfig final : public :
   [[nodiscard]] static const BattleRewardConfig& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleRewardConfig>(&BattleRewardConfig_globals_);
   }
-  static constexpr int kIndexInFileMessages = 28;
+  static constexpr int kIndexInFileMessages = 29;
   friend void swap(BattleRewardConfig& a, BattleRewardConfig& b) { a.Swap(&b); }
   inline void Swap(BattleRewardConfig* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -13499,7 +13615,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSettlementData final : public
   [[nodiscard]] static const BattleSettlementData& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleSettlementData>(&BattleSettlementData_globals_);
   }
-  static constexpr int kIndexInFileMessages = 29;
+  static constexpr int kIndexInFileMessages = 30;
   friend void swap(BattleSettlementData& a, BattleSettlementData& b) { a.Swap(&b); }
   inline void Swap(BattleSettlementData* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15238,7 +15354,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
   [[nodiscard]] static const BattleActorState& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleActorState>(&BattleActorState_globals_);
   }
-  static constexpr int kIndexInFileMessages = 13;
+  static constexpr int kIndexInFileMessages = 14;
   friend void swap(BattleActorState& a, BattleActorState& b) { a.Swap(&b); }
   inline void Swap(BattleActorState* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15367,6 +15483,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
     kRoundEffectUsageFieldNumber = 35,
     kArtifactStatesFieldNumber = 37,
     kEquippedSkillVfxFieldNumber = 47,
+    kSkillBlockReasonsFieldNumber = 51,
     kPetCosmeticArtKeyFieldNumber = 46,
     kEquipmentEffectsFieldNumber = 36,
     kSupportEffectsFieldNumber = 40,
@@ -15851,6 +15968,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
   ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL _internal_mutable_equipped_skill_vfx();
 
   public:
+  // map<uint32, .eBattleSkillBlockReason> skill_block_reasons = 51;
+  [[nodiscard]] int skill_block_reasons_size()
+      const;
+  private:
+  int _internal_skill_block_reasons_size() const;
+
+  public:
+  void clear_skill_block_reasons() ;
+  [[nodiscard]] const ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>& skill_block_reasons() const;
+  [[nodiscard]] ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>* PROTOBUF_NONNULL mutable_skill_block_reasons();
+
+  private:
+  const ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>& _internal_skill_block_reasons() const;
+  ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>* PROTOBUF_NONNULL _internal_mutable_skill_block_reasons();
+
+  public:
   // string pet_cosmetic_art_key = 46;
   void clear_pet_cosmetic_art_key() ;
   [[nodiscard]] const ::std::string& pet_cosmetic_art_key() const;
@@ -16008,8 +16141,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 50,
-                          13, 110,
+      ::google::protobuf::internal::TcParseTable<5, 51,
+                          14, 110,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -16076,6 +16209,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleActorState final : public ::g
     ::google::protobuf::internal::MapField<BattleActorState_RoundEffectUsageEntry_DoNotUse, ::uint32_t, ::uint64_t> round_effect_usage_;
     ::google::protobuf::RepeatedPtrField< ::BattleArtifactState > artifact_states_;
     ::google::protobuf::internal::MapField<BattleActorState_EquippedSkillVfxEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_skill_vfx_;
+    ::google::protobuf::internal::MapField<BattleActorState_SkillBlockReasonsEntry_DoNotUse, ::uint32_t, ::eBattleSkillBlockReason> skill_block_reasons_;
     ::google::protobuf::internal::ArenaStringPtr pet_cosmetic_art_key_;
     ::EquipmentEffects* PROTOBUF_NULLABLE equipment_effects_;
     ::SupportEffectSummary* PROTOBUF_NULLABLE support_effects_;
@@ -19115,6 +19249,8 @@ inline void BattlePetSnapshot::set_allocated_cosmetic_art_key(::std::string* PRO
 
 // -------------------------------------------------------------------
 
+// -------------------------------------------------------------------
+
 // BattleActorState
 
 // uint64 actor_id = 1;
@@ -20237,7 +20373,7 @@ BattleActorState::_internal_mutable_runtime_skills() {
 inline void BattleActorState::clear_withdraw_until_round() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.withdraw_until_round_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
 }
 inline ::uint32_t BattleActorState::withdraw_until_round() const {
   // @@protoc_insertion_point(field_get:BattleActorState.withdraw_until_round)
@@ -20245,7 +20381,7 @@ inline ::uint32_t BattleActorState::withdraw_until_round() const {
 }
 inline void BattleActorState::set_withdraw_until_round(::uint32_t value) {
   _internal_set_withdraw_until_round(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
   // @@protoc_insertion_point(field_set:BattleActorState.withdraw_until_round)
 }
 inline ::uint32_t BattleActorState::_internal_withdraw_until_round() const {
@@ -20290,7 +20426,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint64_t>* PROTOBUF_NONNULL BattleA
 
 // .EquipmentEffects equipment_effects = 36;
 inline bool BattleActorState::has_equipment_effects() const {
-  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000040U);
+  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000080U);
   PROTOBUF_ASSUME(!value || _impl_.equipment_effects_ != nullptr);
   return value;
 }
@@ -20311,16 +20447,16 @@ inline void BattleActorState::unsafe_arena_set_allocated_equipment_effects(
   }
   _impl_.equipment_effects_ = reinterpret_cast<::EquipmentEffects*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000080U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:BattleActorState.equipment_effects)
 }
 inline ::EquipmentEffects* PROTOBUF_NULLABLE BattleActorState::release_equipment_effects() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
   ::EquipmentEffects* released = _impl_.equipment_effects_;
   _impl_.equipment_effects_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -20340,7 +20476,7 @@ inline ::EquipmentEffects* PROTOBUF_NULLABLE BattleActorState::unsafe_arena_rele
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattleActorState.equipment_effects)
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
   ::EquipmentEffects* temp = _impl_.equipment_effects_;
   _impl_.equipment_effects_ = nullptr;
   return temp;
@@ -20355,7 +20491,7 @@ inline ::EquipmentEffects* PROTOBUF_NONNULL BattleActorState::_internal_mutable_
 }
 inline ::EquipmentEffects* PROTOBUF_NONNULL BattleActorState::mutable_equipment_effects()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
   ::EquipmentEffects* _msg = _internal_mutable_equipment_effects();
   // @@protoc_insertion_point(field_mutable:BattleActorState.equipment_effects)
   return _msg;
@@ -20372,9 +20508,9 @@ inline void BattleActorState::set_allocated_equipment_effects(::EquipmentEffects
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000080U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
   }
 
   _impl_.equipment_effects_ = reinterpret_cast<::EquipmentEffects*>(value);
@@ -20440,7 +20576,7 @@ BattleActorState::_internal_mutable_artifact_states() {
 inline void BattleActorState::clear_entry_max_health() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entry_max_health_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000400U);
 }
 inline ::uint64_t BattleActorState::entry_max_health() const {
   // @@protoc_insertion_point(field_get:BattleActorState.entry_max_health)
@@ -20448,7 +20584,7 @@ inline ::uint64_t BattleActorState::entry_max_health() const {
 }
 inline void BattleActorState::set_entry_max_health(::uint64_t value) {
   _internal_set_entry_max_health(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000400U);
   // @@protoc_insertion_point(field_set:BattleActorState.entry_max_health)
 }
 inline ::uint64_t BattleActorState::_internal_entry_max_health() const {
@@ -20464,7 +20600,7 @@ inline void BattleActorState::_internal_set_entry_max_health(::uint64_t value) {
 inline void BattleActorState::clear_entry_max_mana() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entry_max_mana_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000800U);
 }
 inline ::uint64_t BattleActorState::entry_max_mana() const {
   // @@protoc_insertion_point(field_get:BattleActorState.entry_max_mana)
@@ -20472,7 +20608,7 @@ inline ::uint64_t BattleActorState::entry_max_mana() const {
 }
 inline void BattleActorState::set_entry_max_mana(::uint64_t value) {
   _internal_set_entry_max_mana(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000800U);
   // @@protoc_insertion_point(field_set:BattleActorState.entry_max_mana)
 }
 inline ::uint64_t BattleActorState::_internal_entry_max_mana() const {
@@ -20486,7 +20622,7 @@ inline void BattleActorState::_internal_set_entry_max_mana(::uint64_t value) {
 
 // .PetCultivationEffects pet_cultivation = 41;
 inline bool BattleActorState::has_pet_cultivation() const {
-  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000100U);
+  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000200U);
   PROTOBUF_ASSUME(!value || _impl_.pet_cultivation_ != nullptr);
   return value;
 }
@@ -20507,16 +20643,16 @@ inline void BattleActorState::unsafe_arena_set_allocated_pet_cultivation(
   }
   _impl_.pet_cultivation_ = reinterpret_cast<::PetCultivationEffects*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000200U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:BattleActorState.pet_cultivation)
 }
 inline ::PetCultivationEffects* PROTOBUF_NULLABLE BattleActorState::release_pet_cultivation() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
   ::PetCultivationEffects* released = _impl_.pet_cultivation_;
   _impl_.pet_cultivation_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -20536,7 +20672,7 @@ inline ::PetCultivationEffects* PROTOBUF_NULLABLE BattleActorState::unsafe_arena
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattleActorState.pet_cultivation)
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
   ::PetCultivationEffects* temp = _impl_.pet_cultivation_;
   _impl_.pet_cultivation_ = nullptr;
   return temp;
@@ -20551,7 +20687,7 @@ inline ::PetCultivationEffects* PROTOBUF_NONNULL BattleActorState::_internal_mut
 }
 inline ::PetCultivationEffects* PROTOBUF_NONNULL BattleActorState::mutable_pet_cultivation()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
   ::PetCultivationEffects* _msg = _internal_mutable_pet_cultivation();
   // @@protoc_insertion_point(field_mutable:BattleActorState.pet_cultivation)
   return _msg;
@@ -20568,9 +20704,9 @@ inline void BattleActorState::set_allocated_pet_cultivation(::PetCultivationEffe
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000200U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
   }
 
   _impl_.pet_cultivation_ = reinterpret_cast<::PetCultivationEffects*>(value);
@@ -20579,7 +20715,7 @@ inline void BattleActorState::set_allocated_pet_cultivation(::PetCultivationEffe
 
 // .SupportEffectSummary support_effects = 40;
 inline bool BattleActorState::has_support_effects() const {
-  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000080U);
+  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000100U);
   PROTOBUF_ASSUME(!value || _impl_.support_effects_ != nullptr);
   return value;
 }
@@ -20600,16 +20736,16 @@ inline void BattleActorState::unsafe_arena_set_allocated_support_effects(
   }
   _impl_.support_effects_ = reinterpret_cast<::SupportEffectSummary*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:BattleActorState.support_effects)
 }
 inline ::SupportEffectSummary* PROTOBUF_NULLABLE BattleActorState::release_support_effects() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::SupportEffectSummary* released = _impl_.support_effects_;
   _impl_.support_effects_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -20629,7 +20765,7 @@ inline ::SupportEffectSummary* PROTOBUF_NULLABLE BattleActorState::unsafe_arena_
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattleActorState.support_effects)
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::SupportEffectSummary* temp = _impl_.support_effects_;
   _impl_.support_effects_ = nullptr;
   return temp;
@@ -20644,7 +20780,7 @@ inline ::SupportEffectSummary* PROTOBUF_NONNULL BattleActorState::_internal_muta
 }
 inline ::SupportEffectSummary* PROTOBUF_NONNULL BattleActorState::mutable_support_effects()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   ::SupportEffectSummary* _msg = _internal_mutable_support_effects();
   // @@protoc_insertion_point(field_mutable:BattleActorState.support_effects)
   return _msg;
@@ -20661,9 +20797,9 @@ inline void BattleActorState::set_allocated_support_effects(::SupportEffectSumma
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000100U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
   }
 
   _impl_.support_effects_ = reinterpret_cast<::SupportEffectSummary*>(value);
@@ -20674,7 +20810,7 @@ inline void BattleActorState::set_allocated_support_effects(::SupportEffectSumma
 inline void BattleActorState::clear_competitive_temporary() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.competitive_temporary_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
 }
 inline bool BattleActorState::competitive_temporary() const {
   // @@protoc_insertion_point(field_get:BattleActorState.competitive_temporary)
@@ -20682,7 +20818,7 @@ inline bool BattleActorState::competitive_temporary() const {
 }
 inline void BattleActorState::set_competitive_temporary(bool value) {
   _internal_set_competitive_temporary(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
   // @@protoc_insertion_point(field_set:BattleActorState.competitive_temporary)
 }
 inline bool BattleActorState::_internal_competitive_temporary() const {
@@ -20698,7 +20834,7 @@ inline void BattleActorState::_internal_set_competitive_temporary(bool value) {
 inline void BattleActorState::clear_is_boss() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_boss_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
 }
 inline bool BattleActorState::is_boss() const {
   // @@protoc_insertion_point(field_get:BattleActorState.is_boss)
@@ -20706,7 +20842,7 @@ inline bool BattleActorState::is_boss() const {
 }
 inline void BattleActorState::set_is_boss(bool value) {
   _internal_set_is_boss(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
   // @@protoc_insertion_point(field_set:BattleActorState.is_boss)
 }
 inline bool BattleActorState::_internal_is_boss() const {
@@ -20820,7 +20956,7 @@ inline void BattleActorState::set_allocated_season_seal_state(::BattleArtifactSt
 inline void BattleActorState::clear_charging_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.charging_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
 }
 inline ::uint32_t BattleActorState::charging_skill_id() const {
   // @@protoc_insertion_point(field_get:BattleActorState.charging_skill_id)
@@ -20828,7 +20964,7 @@ inline ::uint32_t BattleActorState::charging_skill_id() const {
 }
 inline void BattleActorState::set_charging_skill_id(::uint32_t value) {
   _internal_set_charging_skill_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
   // @@protoc_insertion_point(field_set:BattleActorState.charging_skill_id)
 }
 inline ::uint32_t BattleActorState::_internal_charging_skill_id() const {
@@ -20844,7 +20980,7 @@ inline void BattleActorState::_internal_set_charging_skill_id(::uint32_t value) 
 inline void BattleActorState::clear_pet_cosmetic_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_cosmetic_art_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
 }
 inline const ::std::string& BattleActorState::pet_cosmetic_art_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -20854,13 +20990,13 @@ inline const ::std::string& BattleActorState::pet_cosmetic_art_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void BattleActorState::set_pet_cosmetic_art_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
   _impl_.pet_cosmetic_art_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:BattleActorState.pet_cosmetic_art_key)
 }
 inline ::std::string* PROTOBUF_NONNULL BattleActorState::mutable_pet_cosmetic_art_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
   ::std::string* _s = _internal_mutable_pet_cosmetic_art_key();
   // @@protoc_insertion_point(field_mutable:BattleActorState.pet_cosmetic_art_key)
   return _s;
@@ -20880,10 +21016,10 @@ inline ::std::string* PROTOBUF_NONNULL BattleActorState::_internal_mutable_pet_c
 inline ::std::string* PROTOBUF_NULLABLE BattleActorState::release_pet_cosmetic_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:BattleActorState.pet_cosmetic_art_key)
-  if (!CheckHasBit(_impl_._has_bits_[1], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[1], 0x00000040U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
   auto* released = _impl_.pet_cosmetic_art_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.pet_cosmetic_art_key_.Set("", GetArena());
@@ -20893,9 +21029,9 @@ inline ::std::string* PROTOBUF_NULLABLE BattleActorState::release_pet_cosmetic_a
 inline void BattleActorState::set_allocated_pet_cosmetic_art_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[1], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
   }
   _impl_.pet_cosmetic_art_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.pet_cosmetic_art_key_.IsDefault()) {
@@ -20939,7 +21075,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL BattleA
 inline void BattleActorState::clear_win_streak() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.win_streak_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
 }
 inline ::uint32_t BattleActorState::win_streak() const {
   // @@protoc_insertion_point(field_get:BattleActorState.win_streak)
@@ -20947,7 +21083,7 @@ inline ::uint32_t BattleActorState::win_streak() const {
 }
 inline void BattleActorState::set_win_streak(::uint32_t value) {
   _internal_set_win_streak(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
   // @@protoc_insertion_point(field_set:BattleActorState.win_streak)
 }
 inline ::uint32_t BattleActorState::_internal_win_streak() const {
@@ -20963,7 +21099,7 @@ inline void BattleActorState::_internal_set_win_streak(::uint32_t value) {
 inline void BattleActorState::clear_formation_skin_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.formation_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
 }
 inline ::uint32_t BattleActorState::formation_skin_id() const {
   // @@protoc_insertion_point(field_get:BattleActorState.formation_skin_id)
@@ -20971,7 +21107,7 @@ inline ::uint32_t BattleActorState::formation_skin_id() const {
 }
 inline void BattleActorState::set_formation_skin_id(::uint32_t value) {
   _internal_set_formation_skin_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
   // @@protoc_insertion_point(field_set:BattleActorState.formation_skin_id)
 }
 inline ::uint32_t BattleActorState::_internal_formation_skin_id() const {
@@ -20987,7 +21123,7 @@ inline void BattleActorState::_internal_set_formation_skin_id(::uint32_t value) 
 inline void BattleActorState::clear_entrance_victory_skin_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entrance_victory_skin_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
 }
 inline ::uint32_t BattleActorState::entrance_victory_skin_id() const {
   // @@protoc_insertion_point(field_get:BattleActorState.entrance_victory_skin_id)
@@ -20995,7 +21131,7 @@ inline ::uint32_t BattleActorState::entrance_victory_skin_id() const {
 }
 inline void BattleActorState::set_entrance_victory_skin_id(::uint32_t value) {
   _internal_set_entrance_victory_skin_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
   // @@protoc_insertion_point(field_set:BattleActorState.entrance_victory_skin_id)
 }
 inline ::uint32_t BattleActorState::_internal_entrance_victory_skin_id() const {
@@ -21005,6 +21141,37 @@ inline ::uint32_t BattleActorState::_internal_entrance_victory_skin_id() const {
 inline void BattleActorState::_internal_set_entrance_victory_skin_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entrance_victory_skin_id_ = value;
+}
+
+// map<uint32, .eBattleSkillBlockReason> skill_block_reasons = 51;
+inline int BattleActorState::_internal_skill_block_reasons_size() const {
+  return _internal_skill_block_reasons().size();
+}
+inline int BattleActorState::skill_block_reasons_size() const {
+  return _internal_skill_block_reasons_size();
+}
+inline void BattleActorState::clear_skill_block_reasons() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.skill_block_reasons_.Clear();
+  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+}
+inline const ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>& BattleActorState::_internal_skill_block_reasons() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.skill_block_reasons_.GetMap();
+}
+inline const ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>& BattleActorState::skill_block_reasons() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_map:BattleActorState.skill_block_reasons)
+  return _internal_skill_block_reasons();
+}
+inline ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>* PROTOBUF_NONNULL BattleActorState::_internal_mutable_skill_block_reasons() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _impl_.skill_block_reasons_.MutableMap();
+}
+inline ::google::protobuf::Map<::uint32_t, ::eBattleSkillBlockReason>* PROTOBUF_NONNULL BattleActorState::mutable_skill_block_reasons()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  // @@protoc_insertion_point(field_mutable_map:BattleActorState.skill_block_reasons)
+  return _internal_mutable_skill_block_reasons();
 }
 
 // -------------------------------------------------------------------
@@ -32541,6 +32708,12 @@ struct is_proto_enum<::eBattleActorType> : std::true_type {};
 template <>
 inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::eBattleActorType>() {
   return ::eBattleActorType_descriptor();
+}
+template <>
+struct is_proto_enum<::eBattleSkillBlockReason> : std::true_type {};
+template <>
+inline const EnumDescriptor* PROTOBUF_NONNULL GetEnumDescriptor<::eBattleSkillBlockReason>() {
+  return ::eBattleSkillBlockReason_descriptor();
 }
 template <>
 struct is_proto_enum<::eBattleActionType> : std::true_type {};

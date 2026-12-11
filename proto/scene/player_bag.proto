@@ -13,7 +13,9 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 // 客户端零配表:名称、上限、是否百分比全部由服务器下发。
 message EquipAttrLineInfo {
   uint32 attr_id = 1;   // EquipAttribute 表 id
-  string name = 2;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipAttribute 表，按 attr_id）。
+  reserved 2;
+  reserved "name";
   uint32 tier = 3;      // 0 基础属性 / 1 蓝 / 2 粉 / 3 黄 / 4 绿(预留)
   uint64 value = 4;     // 当前值(已按当前表上限夹取)
   uint64 cap = 5;       // 上限;基础属性行为 0,客户端不显示「/上限」
@@ -28,7 +30,9 @@ message EquipAttrLineInfo {
 message EquipSlotInfo {
   uint32 slot = 1;
   uint32 equip_kind = 2;
-  string name = 3;      // 部位名(武器 / 帽子 …);只有「没配名字却被占着」的槽才会为空
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipSlot 表，按 slot；表里没名字的占用槽由客户端显示本地化占位）。
+  reserved 3;
+  reserved "name";
 }
 
 // 装备上的一个宝石孔(设计文档 docs/design/equipment-enhance-inlay.md §3.3)。
@@ -38,12 +42,14 @@ message EquipGemSocketInfo {
   uint32 socket = 1;           // 孔位号(0 起)
   uint32 gem_type = 2;         // 该孔接纳的宝石类型,0 = 任意
   uint32 gem_config_id = 3;    // 占着这个孔的宝石 config;0 = 空孔。**「是否占用」只看它**
-  string gem_name = 4;         // 宝石名(空孔为空;宝石的 Item 行查不到时也为空)
-  string gem_icon_key = 5;     // 宝石图标(规则同 gem_name)
+  // 原 gem_name/name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（宝石名查 Item 表，孔位名查 EquipGemSocket 表）。
+  reserved 4, 7;
+  reserved "gem_name", "name";
+  string gem_icon_key = 5;     // 宝石图标(空孔为空;宝石的 Item 行查不到时也为空)
   // 宝石**当前生效**的属性。gem_config_id != 0 却不带 attr = 已镶但当前不生效(仍可取下)。
   // tier 恒 0、cap 恒 0、seq 恒 0。
   EquipAttrLineInfo attr = 6;
-  string name = 7;             // 孔位显示名(可为空,客户端空名时显示「孔位 N」)
+  uint32 socket_config_id = 8; // 本孔的 EquipGemSocket 行 id;客户端按它取孔位名,名字为空时显示「孔位 N」
 }
 
 // 下一次强化的预览(客户端零配表)。金币 / 材料成败都扣。
@@ -52,7 +58,9 @@ message EquipEnhancePreview {
   uint32 success_rate = 2;        // 万分比
   uint64 cost_gold = 3;
   uint32 material_config_id = 4;  // 0 = 不要材料
-  string material_name = 5;       // 材料的 Item 行查不到时为空
+  // 原 material_name/extra_material_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Item 表）。
+  reserved 5, 16;
+  reserved "material_name", "extra_material_name";
   uint32 material_count = 6;
   uint32 bonus_permyriad = 7;     // 升到 next_level 后基础属性的总加成(万分比)
   uint32 fail_level_loss = 8;     // 失败时掉几级,0 = 不掉
@@ -63,7 +71,6 @@ message EquipEnhancePreview {
   bool will_bind_on_enhance = 13; // true = 当前装备可交易但存在需消耗绑定材料（如绑定百炼石或永久绑定天工淬灵符），需长按确认混用并转为绑定
   uint64 tradable_material_available = 14; // 当前背包中可用的可交易主强化材料数量（不含战斗预留）
   uint32 extra_material_config_id = 15;    // 0 = 无需第二配套材料；+11..+15 官方 7:3 双轨为 3421 天工淬灵符
-  string extra_material_name = 16;         // 第二配套材料名（查不到为空）
   uint32 extra_material_count = 17;        // 第二配套材料单次消耗数量（成败都扣）
   string extra_material_icon_key = 18;     // 第二配套材料图标
   uint64 tradable_extra_material_available = 19; // 当前背包中可用的可交易第二配套材料数量（永久绑定道具恒为 0）
@@ -72,9 +79,10 @@ message EquipEnhancePreview {
 // 实例与布局分离；显示信息不写入玩家持久化记录。
 message SealedSkillBookInfo {
   uint32 skill_table_id = 1;
-  string skill_name = 2;
+  // 原 skill_name/scroll_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Skill 表、SkillScrollCraft 表）。
+  reserved 2, 4;
+  reserved "skill_name", "scroll_name";
   uint32 scroll_id = 3;
-  string scroll_name = 4;
   uint32 rarity_tier = 5;
   string crafter_name = 6;
   uint64 crafter_player_id = 7;
@@ -86,13 +94,13 @@ message BagItemInfo {
   uint32 count = 3;
   uint32 max_stack = 4;
   uint32 equip_kind = 5;
-  string name = 6;        // 来自物品表;缺配时为空,客户端不许编造。
-  string description = 7;
+  // 原 name/description/equip_class_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（物品名与说明查 Item 表，职业名查 Class 表）。
+  reserved 6, 7, 11;
+  reserved "name", "description", "equip_class_name";
   string icon_key = 8;
   // ── 以下仅装备(equip_kind != 0)有意义 ──
   uint32 equip_level = 9;                       // 佩戴等级
   uint32 equip_class = 10;                      // 职业要求,0 = 不限
-  string equip_class_name = 11;                 // 职业名;职业表无名称列时为空
   repeated EquipAttrLineInfo base_attrs = 12;   // 基础属性,seq 升序
   repeated EquipAttrLineInfo affixes = 13;      // 随机属性,已按 (tier, seq) 排好
   // ── 强化与镶嵌(docs/design/equipment-enhance-inlay.md §3.3)。14–17、20 仅装备;18、19 仅宝石物品 ──
@@ -280,8 +288,9 @@ message RetrieveTemporaryItemsResponse {
 message EquipFixedAffixInfo {
   uint32 affix_id = 1;
   uint32 pool = 2; // 1方向、2效能、3通用。
-  string name = 3;
-  string description = 4;
+  // 原 name/description/quality_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（词缀查 EquipV1Affix 表，品相名查 EquipAffixQuality 表）。
+  reserved 3, 4, 13;
+  reserved "name", "description", "quality_name";
   uint32 value_bps = 5;
   uint32 source_cap_bps = 6;
   uint32 effect = 7;
@@ -290,7 +299,6 @@ message EquipFixedAffixInfo {
   uint32 material_config_id = 10;
   uint32 material_count = 11;
   uint32 quality_tier = 12;               // 5 档品相（1凡品..5极品，0 = 规则目录展示满值）。
-  string quality_name = 13;               // 品相展示名（凡品/良品/上品/珍品/极品）。
   uint32 quality_ratio_pct = 14;          // 占满值百分比（80/85/90/95/100）。
   uint32 max_value_bps = 15;              // 该词条满值万分比（与表 value_permyriad 一致）。
   uint32 polish_pity_count = 16;          // 当前累计未出极品次数（0..7）。
@@ -305,7 +313,9 @@ message EquipFixedAffixInfo {
 }
 message EquipAffixQualityInfo {
   uint32 quality_tier = 1;
-  string name = 2;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipAffixQuality 表，按 quality_tier）。
+  reserved 2;
+  reserved "name";
   uint32 ratio_pct = 3;
   uint32 apprentice_rate_bps = 4;
   uint32 artisan_rate_bps = 5;
@@ -325,8 +335,9 @@ message EquipFixedAffixSlotInfo {
 }
 message EquipArtifactInfo {
   uint32 effect_id = 1;
-  string name = 2;
-  string description = 3;
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipArtifact 表，按 effect_id）。
+  reserved 2, 3;
+  reserved "name", "description";
   uint32 bonus_bps = 4;
   uint32 cap_bps = 5;
   uint32 per_round_limit = 6;
@@ -367,7 +378,9 @@ message PolishStepTrace {
 }
 message EquipmentCraftMaterial {
   uint32 config_id = 1;
-  string name = 2;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Item 表）。
+  reserved 2;
+  reserved "name";
   string icon_key = 3;
   uint32 count = 4;
   uint64 owned = 5;
@@ -513,7 +526,9 @@ enum EquipLoadoutSlotStatus {
 
 message EquipLoadoutSlotView {
   uint32 slot = 1;                    // EquipSlot.xlsx 正式槽位号（3..10）
-  string slot_name = 2;               // 部位显示名（武器/帽子/衣服/鞋子/首饰一/首饰二/法宝一/法宝二）
+  // 原 slot_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipSlot 表，按 slot）。
+  reserved 2;
+  reserved "slot_name";
   uint32 equip_kind = 3;              // 该槽位接受的 equip_kind
   uint64 item_guid = 4;               // 方案绑定的装备永久 guid（0 表示留空）
   EquipLoadoutSlotStatus status = 5;  // 实时状态
@@ -542,7 +557,7 @@ message EquipLoadoutLinkedOption {
 message EquipLoadoutLinkedPetOption {
   uint64 pet_id = 1;       // 永久灵宠实例 ID
   uint32 pet_table_id = 2; // 灵宠种类表 ID
-  string name = 3;         // 展示名（自定义名优先，否则 PetTable.name）
+  string name = 3;         // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
   bool active = 4;         // 当前是否为首发灵宠
 }
 

@@ -65,6 +65,7 @@ func tipCodes() map[string]uint32 {
 		"ErrTournamentMatchNotReady":           ErrTournamentMatchNotReady,
 		"ErrTournamentAlreadyCheered":          ErrTournamentAlreadyCheered,
 		"ErrTournamentRewardUnavailable":       ErrTournamentRewardUnavailable,
+		"ErrTournamentLevelTooLow":             ErrTournamentLevelTooLow,
 		"ErrTournamentSpectateCheerCooldown":   ErrTournamentSpectateCheerCooldown,
 		"ErrTournamentSpectateCheerInvalid":    ErrTournamentSpectateCheerInvalid,
 		"ErrTournamentEmblemInvalid":           ErrTournamentEmblemInvalid,

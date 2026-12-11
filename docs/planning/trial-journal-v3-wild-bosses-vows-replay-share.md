@@ -108,6 +108,7 @@
     2. 校验 `match_player_battle_report` 中存在 `(player_id, battle_id)`（只能分享自己打过的局），读取建房原件与终局结算确认该局为试炼志 PVE **有效胜局**；
     3. 在同一事务内：若 `match_battle_report` 存在该 `battle_id`，执行 `ref_count = ref_count + 1`（锁定该份回放不随个人 100 条列表被提前挤删）；插入 `match_trial_challenge_card`；检查该玩家有效约战帖数上限 **`MaxTrialChallengeCardsPerPlayer = 10`**，超出则按最旧 `created_ms` 淘汰多余行并经同一段 `releaseBattleReportsTx` 减引用数归零删除正文！
     4. 若同一玩家对同一 `battle_id` 重复点分享，直接幂等返回已有未过期 `card_id`（不重复占额度、不多加 `ref_count`）。
+    5. **`card_id` 在事务外发号**（2026-12-11 修正）：原先在第 3 步的事务里调发号函数，号段用完时要 RPC 到 data_service，违反 `AGENTS.md` §7「事务内不调 RPC」。现在 logic 层在事务前发好号传进去；走第 4 步幂等返回或被上限拒绝时，这个号作废不用（永久 ID 不要求连续）。
   - `GetTrialChallengeCard(card_id)`（只读无锁）：返回权威 `TrialChallengeCardView`；过期或不存在回 `ErrBattleReportNotFound`。
   - `GetSharedTrialReplay(card_id)`（只读无锁）：核验 `card_id` 在 `match_trial_challenge_card` 存在且未过期 → 读取对应 `match_battle_report.envelope` 返回给任意登录玩家播放！**原有 `GetBattleReport(battle_id)` 的 `BR-9` 私有权限原封不动**，未显式签发约战帖的私密对局绝不可被他人拉取。
   - **删角清理**：`RoleFencePurge` 中新增 `purgeTrialChallengeCardsTx(ctx, tx, player)`，删掉已删角色的全部约战帖并把对应 `battle_id` 合并进 `released` 经 `releaseBattleReportsTx` 统一释放 `ref_count`。

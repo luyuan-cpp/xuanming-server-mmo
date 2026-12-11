@@ -120,6 +120,9 @@ type Config struct {
 	// only one of the two legs needs to actually mutate the balance.
 	CurrencyCrash CurrencyCrashConfig `yaml:"currency_crash"`
 
+	// FaultDrill 是 "fault-drill" 模式的参数(见 FaultDrillConfig / fault_drill_scenario.go)。
+	FaultDrill FaultDrillConfig `yaml:"fault_drill"`
+
 	// Auth type for login: "" or "password" (default), "satoken" (requires satoken_addr).
 	AuthType    string `yaml:"auth_type"`
 	SaTokenAddr string `yaml:"satoken_addr"` // SA-Token dev-login endpoint, e.g. "http://127.0.0.1:18080"
@@ -1106,10 +1109,10 @@ func (c *Config) validate() error {
 		return err
 	}
 	switch c.Mode {
-	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "equip-forge-topup", "asset-arrival-prepare":
+	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "ranked-tournament-read-smoke", "tournament-registration-smoke", "tournament-season-smoke", "tactical-puzzle-smoke", "fault-drill", "equip-forge-topup", "asset-arrival-prepare":
 		// valid
 	default:
-		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
+		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, ranked-tournament-read-smoke, tournament-registration-smoke, tournament-season-smoke, tactical-puzzle-smoke, fault-drill, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
 	}
 	if c.Mode == "asset-arrival-prepare" {
 		return c.ValidateAssetArrivalPrepare()

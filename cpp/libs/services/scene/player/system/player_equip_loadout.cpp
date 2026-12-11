@@ -44,7 +44,6 @@
 #include "services/battle/constants/wuxing_expansion_rules.h"
 #include "table/code/equipslot_table.h"
 #include "table/code/item_table.h"
-#include "table/code/pet_table.h"
 #include "table/proto/tip/attribute_error_tip.pb.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/equip_error_tip.pb.h"
@@ -159,8 +158,6 @@ void FillSlotViewItemMeta(const ItemComp &item, EquipLoadoutSlotView &view)
 	{
 		out->set_max_stack(row->max_stack_size());
 		out->set_equip_kind(row->equip_kind());
-		out->set_name(row->name());
-		out->set_description(row->description());
 		out->set_icon_key(row->icon_key());
 	}
 	PlayerEquipSystem::FillItemDisplay(item, *out);
@@ -171,20 +168,20 @@ void FillSlotHeader(uint32_t slot, EquipLoadoutSlotView &view)
 	view.set_slot(slot);
 	if (const auto [row, err] = EquipSlotTableManager::Instance().FindByIdSilent(slot); row != nullptr)
 	{
-		view.set_slot_name(row->name());
 		view.set_equip_kind(row->equip_kind());
 		return;
 	}
+	// 表里缺这一行时按正式槽位号兜底 equip_kind;部位名由客户端按 slot 查 EquipSlot 表,查不到显示本地化部位名。
 	switch (slot)
 	{
-	case 3u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotWeapon)); view.set_equip_kind(11u); break;
-	case 4u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotHat)); view.set_equip_kind(12u); break;
-	case 5u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArmor)); view.set_equip_kind(13u); break;
-	case 6u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotBoots)); view.set_equip_kind(14u); break;
-	case 7u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotAccessory1)); view.set_equip_kind(15u); break;
-	case 8u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotAccessory2)); view.set_equip_kind(15u); break;
-	case 9u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArtifact1)); view.set_equip_kind(16u); break;
-	case 10u: view.set_slot_name(localization::Encode(localization::kServerEquipSlotArtifact2)); view.set_equip_kind(16u); break;
+	case 3u: view.set_equip_kind(11u); break;
+	case 4u: view.set_equip_kind(12u); break;
+	case 5u: view.set_equip_kind(13u); break;
+	case 6u: view.set_equip_kind(14u); break;
+	case 7u: view.set_equip_kind(15u); break;
+	case 8u: view.set_equip_kind(15u); break;
+	case 9u: view.set_equip_kind(16u); break;
+	case 10u: view.set_equip_kind(16u); break;
 	default: break;
 	}
 }
@@ -325,21 +322,6 @@ bool PetExists(entt::entity player, uint64_t petId)
 		}
 	}
 	return false;
-}
-
-std::string PetDisplayName(const PetInstance &pet)
-{
-	if (!pet.name().empty())
-	{
-		return pet.name();
-	}
-	if (const auto [row, ok] = PetTableManager::Instance().FindByIdSilent(pet.pet_table_id());
-		ok && row != nullptr && !row->name().empty())
-	{
-		return row->name();
-	}
-	const std::string petIdStr = std::to_string(pet.pet_table_id());
-	return localization::Encode(localization::kServerPetFallbackNameFmt, {petIdStr});
 }
 
 std::string FormationDisplayName(uint32_t formationId)
@@ -499,7 +481,7 @@ uint32_t PlayerEquipLoadoutSystem::BuildSnapshotAt(entt::entity player, uint64_t
 			auto *opt = snapshot.add_pets();
 			opt->set_pet_id(pet.pet_id());
 			opt->set_pet_table_id(pet.pet_table_id());
-			opt->set_name(PetDisplayName(pet));
+			opt->set_name(pet.name());  // 只发玩家起的名;物种名由客户端按 pet_table_id 查表
 			opt->set_active(pet.pet_id() != 0 && pet.pet_id() == petComp->active_pet_id());
 		}
 	}

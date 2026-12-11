@@ -27,8 +27,7 @@
 #include "node_config_manager.h"
 #include "thread_context/node_context_manager.h"
 #include "core/utils/random/random.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
-#include "muduo_grpc/channel.h"
+#include "network/node_utils.h"
 #include "core/security/service_call_auth.h"
 #include "grpc_client/match/match_internal_grpc_client.h"
 #include "proto/match/match_internal.pb.h"
@@ -2055,7 +2054,7 @@ void BattleRoomManager::PumpSqlOutcomes()
     if (outcomeStopping) return;
     const auto now = std::chrono::steady_clock::now();
     // 第一遍:按冻结时长推进每局的重放阶段,收集这一拍到期(不在途、已到下次尝试时刻)的房间。放弃 / 越界只看时长,
-    // 与此刻能不能发无关,所以每拍都要走完这一遍:要是没有 READY 通道就整轮跳过,match 长期不可达时房间永远走不到放弃
+    // 与此刻能不能发无关,所以每拍都要走完这一遍:要是没有能发的通道就整轮跳过,match 长期不可达时房间永远走不到放弃
     // 那一步(2026-11-05 第二轮评审)。按 (下次尝试时刻, battle_id) 记下,第二遍超出每拍上限时最早到期的先发。
     std::vector<std::pair<std::chrono::steady_clock::time_point, uint64_t>> due;
     const std::vector<uint64_t> ids(sqlOutcomeRooms.begin(), sqlOutcomeRooms.end());
@@ -2088,10 +2087,11 @@ void BattleRoomManager::PumpSqlOutcomes()
     if (sqlOutcomeRooms.empty()) sqlOutcomeTimer.Cancel();
     if (due.empty()) return;
 
-    // 第二遍:发。缺密钥、此刻没有 READY 的 match 通道都不算一次尝试、不推后,下一拍(1s)再试;只有真正发出才推后
+    // 第二遍:发。缺密钥、此刻没有能发的 match 通道都不算一次尝试、不推后,下一拍(1s)再试;只有真正发出才推后
     // (2026-11-05 修复,r2-battle#2 评审)。原来一进来就推后 5s:停机补提交时 match 通道恰好还在 CONNECTING
     // (GetState(true) 才刚触发连接),几百毫秒后就绪也要白等 5s,15s 排空预算里只够发 1~2 次。
-    // READY 的 match 副本每拍只挑一次,每局再从中随机选一个(第二轮评审:原来每局各扫一遍 match 注册表)。
+    // 2026-12-11 起 IDLE / CONNECTING 的通道也算能发(调用排在通道上连上即发,见 PickSqlOutcomeSend),这种情形当拍就发出。
+    // 能发的 match 副本每拍只挑一次,每局再从中随机选一个(第二轮评审:原来每局各扫一遍 match 注册表)。
     const char* rawSecret = std::getenv("MMORPG_MATCH_OUTCOME_SECRET_BATTLE");
     const std::string_view secret = rawSecret ? rawSecret : "";
     if (!OutcomeSigningKeyReady(secret)) return;
@@ -2130,7 +2130,7 @@ void BattleRoomManager::SendSqlOutcome(BattleRoom &room, const SqlOutcomeSend &s
     // 在途状态与下次尝试时刻都在发送之前记好;发送之后不再碰 room,回复只按 battle_id 重查房间。
     room.outcomeInFlight = true;
     // 停机排空窗口内要补提交的局不推后(2026-11-05 第二轮评审补):在途闸挡住重复发送,这次没拿到决定(失败或 UNKNOWN)
-    // 就在下一拍换一个 READY 副本重发,每局每秒至多一次,有界于 Node 的排空预算。match 副本滚动重启时回 GOAWAY /
+    // 就在下一拍换一个能发的副本重发,每局每秒至多一次,有界于 Node 的排空预算。match 副本滚动重启时回 GOAWAY /
     // UNAVAILABLE 很快,按 5s 推后会在 15s 预算里白等。窗口外按 SqlOutcomeRetryInterval 推后。
     const bool shutdownFlush = outcomeShutdownFlush &&
         turnbattle::NeedsShutdownOutcomeFlush(room.outcomePending, room.outcomeComplete, room.outcomeExhausted);
@@ -2168,17 +2168,15 @@ BattleRoomManager::SqlOutcomeSend BattleRoomManager::PickSqlOutcomeSend()
 {
     if (sqlOutcomeRoute) return sqlOutcomeRoute();
     auto& registry = tlsNodeContextManager.GetRegistry(common::base::MatchNodeService);
-    std::vector<entt::entity> ready;
-    // GetState(true) 顺带让 IDLE 通道开始连接:这一拍没有 READY 的,下一拍通常就有了。
-    for (const auto node : registry.view<NodeInfo, MuduoGrpcChannelPtr>()) {
-        const auto& channel = registry.get<MuduoGrpcChannelPtr>(node);
-        if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady) ready.push_back(node);
-    }
-    if (ready.empty()) return {};
-    // 沿Inbox相同的READY候选随机选择:每局各自随机选一个副本,跨Match副本仍只重放同一SQL原件,不固定首个实例。
-    return [&registry, ready = std::move(ready)](const match::CommitBattleOutcomeRequest& request,
-                                                 GrpcDone<match::CommitBattleOutcomeResponse> done) {
-        const auto target = ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+    // SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING(调用排在通道上连上即发),TRANSIENT_FAILURE 不挑。
+    // 不只认 READY:match 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 时那一拍白白跳过;顺带的
+    // GetState(true) 把 IDLE 通道踢去重连。
+    auto sendable = SendableGrpcNodes(registry);
+    if (sendable.empty()) return {};
+    // 与收件箱同样在能发的候选里随机选择:每局各自随机选一个副本,跨Match副本仍只重放同一SQL原件,不固定首个实例。
+    return [&registry, sendable = std::move(sendable)](const match::CommitBattleOutcomeRequest& request,
+                                                       GrpcDone<match::CommitBattleOutcomeResponse> done) {
+        const auto target = sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
         match::SendMatchInternalCommitBattleOutcome(registry, target, request, std::move(done));
     };
 }
@@ -2653,7 +2651,7 @@ void BattleRoomManager::BeginRoomShutdown(const std::string &reason)
     // 从这里起是停机排空窗口(outcomeShutdownFlush_,只升不降):补提交不受每拍上限约束,没拿到决定就下一拍重发
     // (SendSqlOutcome)。不打断在途的那一次,但它的下次尝试时刻也清零(2026-11-05 第二轮评审补):它是窗口之前按 5s
     // 推后发出的,若很快失败(match 副本滚动重启回 GOAWAY / UNAVAILABLE),原来要等满 5s,现在回调清掉在途之后下一拍就换
-    // 一个 READY 副本重发;在途闸照旧挡住重复发送。
+    // 一个能发的副本重发;在途闸照旧挡住重复发送。
     outcomeShutdownFlush = true;
     std::size_t flushing = 0;
     for (const auto battleId : sqlOutcomeRooms)

@@ -47,9 +47,10 @@ func TestMainBindsDeadlineAbortEvidenceBeforeLoopsAndRPC(t *testing.T) {
 }
 
 // 原执行进程失效的提前作废(logic.StartBattleInstanceLossWatcher,2026-11-11,battle-instance-loss-early-abort.md §4)的取证循环
-// 两条轨道都要起:可疑表只由本副本收到的补签驱动,全员金丝雀的对局只会向 canary 副本补签。没起时不报错,只是 battle 崩溃后
+// 两条轨道都要起:可疑表只由本副本自己记下的局驱动,全员金丝雀的对局只会向 canary 副本补签。没起时不报错,只是 battle 崩溃后
 // 全员要等到截止才放人。按源码结构机械核对:main 必须调它,而且不能放在只给 stable 走的 `if globalBackground` 里
-// (含它的 else 分支);还要排在 BindDeadlineAbortEvidence(装配)之后、MustNewServer(开始收补签)之前。
+// (含它的 else 分支);还要排在 BindDeadlineAbortEvidence(装配)之后、StartMatcherLoop(恢复循环第一拍就可能记可疑,
+// 2026-12-10)与 MustNewServer(开始收补签)之前。
 func TestMainStartsBattleInstanceLossWatcherOnEveryTrack(t *testing.T) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "match_service.go", nil, 0)
@@ -87,6 +88,9 @@ func TestMainStartsBattleInstanceLossWatcherOnEveryTrack(t *testing.T) {
 	bind, ok := first["BindDeadlineAbortEvidence"]
 	require.True(t, ok)
 	require.Less(t, int(bind), int(start), "先装配(BindDeadlineAbortEvidence)再起取证循环")
+	matcher, ok := first["StartMatcherLoop"]
+	require.True(t, ok, "main 里找不到 StartMatcherLoop;改了写法就同步改这里")
+	require.Less(t, int(start), int(matcher), "取证循环要在恢复循环之前起好:恢复第一拍记下的可疑局不能被丢掉")
 	server, ok := first["MustNewServer"]
 	require.True(t, ok, "main 里找不到 MustNewServer;改了写法就同步改这里")
 	require.Less(t, int(start), int(server), "取证循环要在开始收补签之前起好")

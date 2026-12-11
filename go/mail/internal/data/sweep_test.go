@@ -55,8 +55,7 @@ func TestTerminalAssetOpSweepQueryPutsShardFilterBeforeLimit(t *testing.T) {
 	owned := workshard.SQLFilter(func(key string) bool { return mine[key] }, SweepWorkKind, AssetOpSweepShardColumn)
 	query := assetOpSweepCandidateQuery(owned)
 	if !strings.HasSuffix(query, " AND MOD(o.player_id,64) IN(?) LIMIT ?") {
-		t.Fatalf("分片条件应按 player_id 取模、在 LIMIT 之前:
-  %s", query)
+		t.Fatalf("分片条件应按 player_id 取模、在 LIMIT 之前:\n  %s", query)
 	}
 	if got, want := strings.Count(query, "?"), 1+len(owned.Args())+1; got != want {
 		t.Fatalf("候选读占位符 %d 个,SweepTerminalAssetOps 传 %d 个实参", got, want)

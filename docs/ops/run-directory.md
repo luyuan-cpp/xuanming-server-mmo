@@ -14,7 +14,7 @@ development: logs, PID files, and scratch dumps. It is separate from `bin/`
 run/
 ├── logs/
 │   ├── go_services/          # Go service stdout/stderr (per service)
-│   │   └── archive/<ts>/     # Previous run's stdout/stderr, moved aside before each start
+│   │   └── archive/<ts>/     # Previous runs' stdout/stderr, moved aside before each start (newest 20 / 32 MiB per file)
 │   ├── cpp_nodes/            # C++ node stdout/stderr (per instance)
 │   │   └── archive/<ts>/     # Same, for C++ nodes
 │   ├── robot/                # Robot load-test client logs
@@ -31,5 +31,19 @@ run/
 - `tools/scripts/go_services.ps1`  → `run/logs/go_services/`, `run/pids/go_services.pid.json`
 - `tools/scripts/cpp_nodes.ps1`    → `run/logs/cpp_nodes/`, `run/pids/cpp_nodes.pid.json`
 - `dev.bat` (SA-Token start/stop)  → `run/logs/sa_token.log`, `run/pids/sa_token.pid`
+
+## PID 文件里的号不能直接信(2026-12-11)
+
+重启之后,PID 文件里记的号可能已经发给了别的程序。`start` 把它当成「节点已在运行」就不起节点;`stop` 照号去杀,杀掉的是别人的进程。
+这台开发机一天意外重启十几次,这不是假想情形。
+
+- `go_services.pid.json` 每条记了 PID、可执行文件路径与哈希、进程启动时刻和配置路径,`go_services.ps1` 认之前逐项核对(`Test-InstanceProcessIdentity`)。
+- `cpp_nodes.pid.json` 只记 PID(`start_game.ps1`、`stress_snap.ps1`、故障演练与冒烟门禁的脚本都按这个格式读,格式不改)。
+  `cpp_nodes.ps1` 的 `start`、`stop`、`status` 认之前先核对进程的可执行文件就是本仓 `bin\` 下这个节点的 exe(`Get-TrackedNodeProcess`),
+  与 `start_game.ps1` 修 PID 记录时同一判据。对不上的不跳过、不杀、不报 RUNNING,记录照样清掉。
+- 起服时起一个进程就写一次 PID 文件:同一批后面的实例抛错时,已经起来的进程照样有记录,`stop` 停得到。
+- 演练脚本同样只碰本仓的进程:`currency_crash_window.ps1` 强杀 scene 时只杀可执行文件是本仓 `bin\scene.exe` 的进程(只按进程名会连另一份检出的 scene 一起杀),
+  也不再删整个 `cpp_nodes.pid.json`(删了 gate、battle 的记录也一起没了,它们还在跑,`cpp_nodes.ps1 stop` 却停不到)。被杀的 scene 那条记录留着,按上面的核对显示为 GONE,下次 `start` 照常起。
+- 检查:`tools/scripts/tests/cpp_nodes_pid_identity.tests.ps1`(不起服;号被重用时 `stop` 不杀,`start`、`stop`、`status` 不直接按 PID 查进程)。
 
 See `docs/ops/log-management.md` and `bin/README.md` for the rationale.

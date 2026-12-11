@@ -53,7 +53,9 @@ type bridgeMemConn struct {
 
 func (c *bridgeMemConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New("unsupported") }
 func (c *bridgeMemConn) Close() error                        { return nil }
-func (c *bridgeMemConn) Begin() (driver.Tx, error)           { return c.BeginTx(context.Background(), driver.TxOptions{}) }
+func (c *bridgeMemConn) Begin() (driver.Tx, error) {
+	return c.BeginTx(context.Background(), driver.TxOptions{})
+}
 func (c *bridgeMemConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {
 	c.st.mu.Lock()
 	c.locked = true

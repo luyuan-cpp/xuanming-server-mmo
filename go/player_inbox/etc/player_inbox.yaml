@@ -60,8 +60,8 @@ MySQL:
   MaxOpenConn: 20
   MaxIdleConn: 5
 
-# 建表策略(D-14 第 4 条):不写或 true = 启动时跑 schemamigrate.Up;false = 只跑只读 plan,不一致即拒启,
-# 补救命令 player_inbox -f etc/player_inbox.yaml -migrate。K8s 非 dev 档由 ConfigMap 固定 false。
+# 建表策略(D-14 第 4 条):不写或 false = 启动时只跑只读 plan,不一致即拒启;true = 直接拒启(常驻进程不做 DDL)。
+# 建表、补列和 TiDB 预切只走 player_inbox -f etc/player_inbox.yaml -migrate。K8s 非 dev 档由 ConfigMap 固定 false。
 Schema:
   AutoMigrate: false
 

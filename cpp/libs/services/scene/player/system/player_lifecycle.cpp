@@ -5786,6 +5786,9 @@ namespace
 			}
 			PlayerLifecycleSystem::HandlePlayerStoreClaimed(playerId, response);
 		};
+		// 实体还在的认领只有换了客户端的复用(载入的实体在认领之后才建):实体手里的进度按哪个代次写、要不要销毁,都等这个结论,
+		// 结果未知不按预算放弃(player-save-direct-commit.md §9 第 13 条)。玩家这期间等着;客户端断开按载入期间断线取消入场。
+		options.claimOutcomeRequired = [](Guid playerId) { return tlsEcs.GetPlayer(playerId) != entt::null; };
 		// 只顺带的行(位置)最多被定时存盘推迟多少秒(player-save-direct-commit.md §1.1)。缺省 300 秒,2026-11-12 定案
 		// (理由在 player-data-tidb-scaling-plan.md §4.5);环境变量留给运维和压测对照。
 		// 0 = 不推迟,定时存盘遇到位置变化也写。不是非负整数就按缺省并报错,不静默关掉。
@@ -5909,7 +5912,8 @@ void PlayerLifecycleSystem::HandlePlayerStoreClaimed(Guid playerId, const player
 		HandlePlayerAsyncLoadFailed(playerId, PlayerLoadFailureReason::kStoreError);
 		if (reusedPlayer != entt::null)
 		{
-			// 认领没有结论,也许已经落地。实体不采纳新代次,保持复用之前的样子,由补存那一笔的结局定去留。
+			// 实体在时结果未知不会走到这里(存盘状态机一直重试到有结论,Options::claimOutcomeRequired),走到这里的是没有可用的结果:
+			// 行坏了、组不出请求。实体不采纳新代次,保持复用之前的样子,由补存那一笔的结局定去留。
 			ResaveAfterAbandonedReuse(reusedPlayer, playerId);
 		}
 		return;
@@ -6027,7 +6031,7 @@ void PlayerLifecycleSystem::CompleteReuseAfterClaim(entt::entity player, Guid pl
 
 void PlayerLifecycleSystem::ResaveAfterAbandonedReuse(entt::entity player, Guid playerId)
 {
-	// 复用没成(认领没有结论,或者认领成功而入场作废):实体还是复用之前的样子,登录身份与交接资格都是上一次的。等认领期间
+	// 复用没成(认领没有可用的结果,或者认领成功而入场作废):实体还是复用之前的样子,登录身份与交接资格都是上一次的。等认领期间
 	// 落地的退出存盘、被拒的存盘都留给了认领(FinishExitAfterPersist、HandlePlayerSaveRejected),没有别人再来收。
 	// 这里强制写一笔:退出中的借它的落地回调收尾(带 release),其余的借它核对一次写权,被拒照常按被废黜处置。
 	const SaveResult saveResult = SavePlayerImpl(player, /*allowSkipWhenPersisted=*/false);
@@ -6358,7 +6362,7 @@ void PlayerLifecycleSystem::HandlePlayerSaveRejected(Guid playerId, const std::s
 {
 	// 换了客户端的复用正在等认领:这一笔被拒交给认领的结论(HandlePlayerStoreClaimed)。认领成功说明写权还能归本实例,
 	// 比如无资格撤销先把写权行围成「E、无持有者」,E−1 的退出存盘因此被拒,以 E 认领照样成功,复用内存接着写,一点不丢;
-	// 认领被拒才按被废黜销毁;没有结论就强制补存一笔,由它的结局定去留。当场销毁的话,本可以成功的复用就丢了进度。
+	// 认领被拒才按被废黜销毁;没有可用的结果就强制补存一笔,由它的结局定去留。当场销毁的话,本可以成功的复用就丢了进度。
 	if (IsReuseClaimPending(playerId))
 	{
 		LOG_WARN << "HandlePlayerSaveRejected: save of player " << playerId << " at owner_epoch " << rejectedEpoch
@@ -6793,8 +6797,9 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 			 << " hosted=" << (hostedTravel && !HasLiveGateSession(player, playerId));
 
 	// 已排队由落地回调接手;只有已确认落盘相等才直接交接。拒绝保存不能借无回调分支写标记。
-	// BeginTravelHandoff 内部的失败分支(无 epoch / Redis 断连)会同步解冻并回 tip,这里仍返回
-	// "已受理":对调用方而言就是"受理后未成",与异步失败同一种形态。
+	// BeginTravelHandoff 内部的失败分支(无 epoch / Redis 断连)走 AbortTravelHandoff:先撤销交接资格,Redis 回 1 才解冻并
+	// 回 tip(断连时撤销发不出,保持冻结,由 1s 冻结扫描重放、冻结上限兜底)。这里仍返回"已受理":对调用方而言就是
+	// "受理后未成",与异步失败同一种形态。
 	auto saveResult = SavePlayerImpl(player, /*allowSkipWhenPersisted=*/true);
 	if (saveResult == SaveResult::kRejected)
 	{
@@ -6830,7 +6835,7 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 		// 存盘在途。Redis 断连时这次写会留在重试队列里,落地回调可能很久都不来,而应答看门狗要到
 		// EnterScene 发出之后才挂 —— 存盘看门狗是这一段的主兜底;它没能按时触发时(例如 loop 长时间阻塞推迟了 muduo
 		// 定时器),存盘晚于 35s 才落地的由晚发闸(set_mark 阶段)拦下不写标记,一直不落地的由 70s 冻结上限的
-		// "标记未发出 → 解冻"分支收住。
+		// "标记未发出"分支收口:不解冻,等存盘落定之后不存盘销毁(ExpireTravelFreeze,交接资格的撤销没确认不能解冻)。
 		ArmTravelSaveWatchdog(playerId, frozenAtMs);
 	}
 	else if (saveResult == SaveResult::kAlreadyPersisted)
@@ -6864,9 +6869,10 @@ void PlayerLifecycleSystem::ArmTravelSaveWatchdog(Guid playerId, int64_t frozenA
 		{
 			return; // 已经发起(归应答看门狗管)/ 已结束 / 已是另一次交接
 		}
-		// requestedAtMs 仍为 0 = 标记没写、EnterScene 没发,不可能被放行,可以直接解冻(不需要
-		// ResolveTravelOutcome)。那次存盘之后照常落地也无妨:届时实体上已没有交接意图,
-		// HandlePlayerAsyncSaved 按普通存盘处理。
+		// requestedAtMs 仍为 0 = 标记没写、EnterScene 没发,不可能被放行,不需要 ResolveTravelOutcome 取证。
+		// AbortTravelHandoff 先撤销这次交接的资格(kRevokeFenceLua),Redis 回 1 才解冻(契约见头文件)。那次存盘之后才落地
+		// 也无妨:撤销确认之后实体上已没有交接意图,HandlePlayerAsyncSaved 按普通存盘处理;撤销确认之前落地的,
+		// 发布与撤销的竞争见 cross-zone-scene-travel.md「2026-12-07 撤销结果未知重放」。
 		travel_handoff_stats::Inc(travel_handoff_stats::Get().saveWatchdogFired);
 		AbortTravelHandoff(playerId, "handoff save did not land in time");
 	});
@@ -7818,7 +7824,8 @@ void PlayerLifecycleSystem::ResolveTravelOutcome(Guid playerId, uint64_t request
 	// 判定表第一刀(travel_freeze_cap::IsHandoffMarkSent):本函数只裁决"handoff 标记的 SET 已发出"的交接。调用方都在
 	// SET 发出之后才进来(SET 回调 / 应答 / 应答看门狗 / EnterScene 3.2 都先判 requestedAtMs != 0),传进 0 是调用方的 bug。
 	// 不走下面的取证:SET 没发出时读到别人推进的 epoch 会把一个本可原地恢复(冻结态那次存盘还可能没落地)的玩家销毁。
-	// 也不在这里解冻:不动交接,交给存盘看门狗 / 冻结上限的"标记未发出"分支按判定表 A1 解冻。
+	// 也不在这里解冻:不动交接。存盘看门狗按判定表 A1 走 AbortTravelHandoff(交接资格的撤销确认之后才解冻);撤销一直
+	// 确认不了的,由冻结上限的"标记未发出"分支不解冻、不存盘销毁。
 	if (!travel_freeze_cap::IsHandoffMarkSent(requestedAtMs))
 	{
 		LOG_ERROR << "[ZoneTravel] ResolveTravelOutcome called for player " << playerId << " (" << reason
@@ -9149,8 +9156,8 @@ void PlayerLifecycleSystem::AbortTravelHandoff(Guid playerId, const char *reason
 	// 让客户端收起"传送中 / 切换中"遮罩。跨 zone 传送未成一律归"目标区繁忙"(含目标区不存在、
 	// 无可用 gate、scene_manager 拒绝、应答超时):这些在 scene 侧分不清,也都是"稍后再试"。
 	// 同 zone 换图未成沿用通用的进场失败码。
-	// 退出中的实体只可能经存盘看门狗或冻结上限的"标记未发出"分支走到这里(其余情形由退出流程先作废交接并销毁
-	// 实体):tip 发往已断开的会话,无害。
+	// 退出中的实体只可能经存盘看门狗(含 1s 冻结扫描对撤销的重放)走到这里(冻结上限的"标记未发出"分支不解冻、直接
+	// 不存盘销毁,不经这里;其余情形由退出流程先作废交接并销毁实体):tip 发往已断开的会话,无害。
 	PlayerTipSystem::SendToPlayer(playerEntity,
 								  crossZone ? static_cast<uint32_t>(kZoneTravelTargetBusy)
 											: static_cast<uint32_t>(kEnterSceneFailed),

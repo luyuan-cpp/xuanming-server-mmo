@@ -14,8 +14,7 @@
 #include "core/utils/random/random.h"
 #include "grpc_client/match/match_internal_grpc_client.h"
 #include "localization/server_text_ids.h"
-#include "muduo_grpc/channel.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
+#include "network/node_utils.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
 #include "player/comp/player_ownership_comp.h"
 #include "player/system/festival_beast_rules.h"
@@ -285,16 +284,13 @@ uint32_t ValidateActivePetForBattle(entt::entity player, uint64_t requiredLocked
     return kSuccess;
 }
 
-entt::entity PickReadyMatchNode(entt::registry& registry) {
-    std::vector<entt::entity> ready;
-    for (const auto node : registry.view<NodeInfo, MuduoGrpcChannelPtr>()) {
-        const auto& channel = registry.get<MuduoGrpcChannelPtr>(node);
-        if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady) {
-            ready.push_back(node);
-        }
-    }
-    if (ready.empty()) return entt::null;
-    return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+// 能发的 match 节点里随机挑一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+// 不只认 READY:match 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的开战白白回
+// 「服务不可用」;IDLE / CONNECTING 上的调用排在通道上连上即发,结果未知时走 UNKNOWN 与同一 client UUID 的幂等重发。
+entt::entity PickMatchNode(entt::registry& registry) {
+    const auto sendable = SendableGrpcNodes(registry);
+    if (sendable.empty()) return entt::null;
+    return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
 }
 
 bool SendStartActivityToMatch(const match::StartActivityBattleRequest& unsignedReq,
@@ -308,9 +304,9 @@ bool SendStartActivityToMatch(const match::StartActivityBattleRequest& unsignedR
         return false;
     }
     auto& registry = tlsNodeContextManager.GetRegistry(common::base::MatchNodeService);
-    const auto node = PickReadyMatchNode(registry);
+    const auto node = PickMatchNode(registry);
     if (node == entt::null) {
-        LOG_WARN << "[FestivalBeast] StartActivityBattle not sent: no ready match node";
+        LOG_WARN << "[FestivalBeast] StartActivityBattle not sent: no sendable match node";
         return false;
     }
     match::StartActivityBattleRequest signedReq = unsignedReq;
@@ -448,7 +444,7 @@ void PlayerFestivalBeastSystem::AppendActivityCatalogEntry(entt::entity player, 
         ? localization::EncodeTable("FestivalBeastActivity", detail.activity_instance_id(), "boss_name")
         : (detail.reward_pet_table_id() != 0u
             ? localization::EncodeTable("Pet", detail.reward_pet_table_id(), "name")
-            : detail.boss_name());
+            : std::string());
     const std::string requiredWinsStr = std::to_string(detail.required_wins());
     entry->set_description(localization::Encode(
         localization::kServerFestivalBeastCatalogDescFmt, {bossNameArg, requiredWinsStr}));
@@ -518,8 +514,8 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
             if (const auto* petRow = FindPetRow(unclaimedAny->reward_pet_table_id());
                 festival_beast_rules::IsValidRewardPetRow(petRow)) {
                 response.set_reward_pet_model_id(petRow->model_id());
-                response.set_reward_pet_name(petRow->name());
-                response.set_boss_name(petRow->name());
+                response.set_reward_pet_name(localization::EncodeTable("Pet", petRow->id(), "name"));
+                response.set_boss_name(localization::EncodeTable("Pet", petRow->id(), "name"));
                 response.set_activity_name(localization::Encode(localization::kServerFestivalBeastName));
                 const bool writable = PlayerLifecycleSystem::IsPlayerMutable(player);
                 const bool inBattle = PlayerBattleSystem::IsInBattle(player);
@@ -555,8 +551,8 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
     response.set_phase(phase);
     response.set_activity_instance_id(row.id());
     response.set_config_revision(row.config_revision());
-    response.set_activity_name(row.activity_name());
-    response.set_boss_name(row.boss_name());
+    response.set_activity_name(localization::EncodeTable("FestivalBeastActivity", row.id(), "activity_name"));
+    response.set_boss_name(localization::EncodeTable("FestivalBeastActivity", row.id(), "boss_name"));
     response.set_banner_asset_key(row.banner_asset_key());
     response.set_icon_key(row.icon_key());
     response.set_effective_start_at_ms(row.effective_start_at_ms());
@@ -589,7 +585,7 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
     response.set_reward_pet_table_id(effectiveRewardPetId);
     if (const auto* petRow = FindPetRow(effectiveRewardPetId); petRow != nullptr) {
         response.set_reward_pet_model_id(petRow->model_id());
-        response.set_reward_pet_name(petRow->name());
+        response.set_reward_pet_name(localization::EncodeTable("Pet", petRow->id(), "name"));
     }
 
     if (elig != nullptr) {
@@ -665,9 +661,7 @@ uint32_t PlayerFestivalBeastSystem::GetDetail(entt::entity player, uint64_t nowM
         response.set_can_claim_reward(false);
         response.set_claim_block_code(FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE);
         const std::string requiredWinsStr = std::to_string(row.required_wins());
-        const std::string bossNameArg = row.id() != 0u
-            ? localization::EncodeTable("FestivalBeastActivity", row.id(), "boss_name")
-            : row.boss_name();
+        const std::string bossNameArg = localization::EncodeTable("FestivalBeastActivity", row.id(), "boss_name");
         const std::string currentWinsStr = std::to_string(response.current_wins());
         response.set_claim_block_reason(localization::Encode(
             localization::kServerFestivalBeastProgressNeededFmt,
@@ -769,7 +763,7 @@ uint32_t PlayerFestivalBeastSystem::StartChallenge(entt::entity player, uint64_t
         fb->set_first_heavy_round(cfg.row.first_heavy_round());
         fb->set_telegraph_lead_rounds(cfg.row.telegraph_lead_rounds());
         fb->set_heavy_damage_percent(cfg.row.heavy_damage_percent());
-        fb->set_boss_name(cfg.row.boss_name());
+        fb->set_boss_name(localization::EncodeTable("FestivalBeastActivity", cfg.row.id(), "boss_name"));
         fb->set_boss_health(tier->boss_health());
         fb->set_boss_physical_attack(tier->boss_physical_attack());
         fb->set_boss_defense(tier->boss_defense());
@@ -867,7 +861,7 @@ uint32_t PlayerFestivalBeastSystem::StartChallenge(entt::entity player, uint64_t
     fb->set_first_heavy_round(cfg.row.first_heavy_round());
     fb->set_telegraph_lead_rounds(cfg.row.telegraph_lead_rounds());
     fb->set_heavy_damage_percent(cfg.row.heavy_damage_percent());
-    fb->set_boss_name(cfg.row.boss_name());
+    fb->set_boss_name(localization::EncodeTable("FestivalBeastActivity", cfg.row.id(), "boss_name"));
     fb->set_boss_health(tier->boss_health());
     fb->set_boss_physical_attack(tier->boss_physical_attack());
     fb->set_boss_defense(tier->boss_defense());
@@ -1126,7 +1120,6 @@ uint32_t PlayerFestivalBeastSystem::PrepareBattleCredit(const PlayerFestivalBeas
     if (winsAfter > winsBefore) {
         period->set_wins(winsAfter);
         period->set_required_wins(fb.required_wins());
-        period->set_last_win_at_ms(nowMs);
         period->set_reward_identity(fb.reward_identity());
         deltaOut.winsAfter = winsAfter;
         deltaOut.changed = true;
@@ -1140,7 +1133,6 @@ uint32_t PlayerFestivalBeastSystem::PrepareBattleCredit(const PlayerFestivalBeas
         elig->set_reward_pet_table_id(fb.reward_pet_table_id());
         elig->set_source_activity_instance_id(fb.activity_instance_id());
         elig->set_earned_at_ms(nowMs);
-        elig->set_earned_battle_id(settlement.battle_id());
         deltaOut.newlyEligible = true;
         deltaOut.changed = true;
     }

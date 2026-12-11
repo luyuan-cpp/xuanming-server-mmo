@@ -397,6 +397,8 @@ type Config struct {
 	// SavePlayer 的那段 drain,调低等于把双写窗口重新打开。低于安全
 	// 下限的配置会在启动时被钳回下限并打一条 Error 日志。
 	// 只有在 C++ 侧真的把 kDrainBudget 调大之后,才需要在这里跟着调。
+	// 调到 25 秒以上时,login 入场链等这道屏障的预算(enter_scene_retry.go 的 enterSceneRetryBudget)不够,
+	// 超出的那段玩家照旧收 3023、退回选角;两边要一起调,且 login 的预算受客户端等进场通知的 60 秒约束。
 	SceneReentryBarrierSeconds int64 `json:",optional"`
 
 	// KillSwitchPrefix: RPC 级热关停规则在 etcd 里的前缀(shared/killswitch)。

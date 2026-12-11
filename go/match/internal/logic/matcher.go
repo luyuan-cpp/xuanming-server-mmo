@@ -37,4 +37,6 @@ func StartMatcherLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	startBattleScriptReviewPurge(ctx, svcCtx)
 	// 已发布终局原件的保留期清空(completion_payload_purge.go)。
 	startCompletionPayloadPurge(ctx, svcCtx)
+	// 玩家请求收据的保留期清理(request_receipt_purge.go)。
+	startRequestReceiptPurge(ctx, svcCtx)
 }

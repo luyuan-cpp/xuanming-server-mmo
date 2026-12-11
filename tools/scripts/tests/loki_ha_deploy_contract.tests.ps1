@@ -197,7 +197,7 @@ Test-Case '3 副本:StatefulSet、PDB、memberlist、S3 配置都对;访问密�
             'object_store: s3', 'delete_request_store: s3', 'access_key_id: \$\{LOKI_S3_ACCESS_KEY_ID\}')) {
         Assert-Match -Text $config -Pattern $pattern -Because "Loki 配置要有 $pattern"
     }
-    Assert-NotMatch -Text $run.Output -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $run.Output -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     foreach ($secret in @($S3Env.MMORPG_LOKI_S3_ACCESS_KEY_ID, $S3Env.MMORPG_LOKI_S3_SECRET_ACCESS_KEY)) {
         Assert-NotMatch -Text $run.Output -Pattern ([regex]::Escape($secret)) -Because '访问密钥不进 ConfigMap,也不进 DryRun 输出'
     }
@@ -210,7 +210,9 @@ Test-Case 'dev 夹具:SeaweedFS 先于 Loki 渲染,Loki 指向它、按路径寻
     Assert-Equal -Expected 0 -Actual $run.ExitCode -Because "输出: $($run.Output)"
     $deployment = Get-KindBlock -Output $run.Output -Kind 'Deployment' -Name 'seaweedfs'
     Assert-Match -Text $deployment -Pattern 'image: chrislusf/seaweedfs:\d+\.\d+' -Because '钉具体版本'
-    Assert-Match -Text $deployment -Pattern 's3\.bucket\.create -name loki' -Because '建桶'
+    # 建桶是一个循环(seaweedfs-dev.yaml:桶名来自两个占位,表包夹具的桶排第二个),按循环核对,不找写死的「-name loki」。
+    Assert-Match -Text $deployment -Pattern 'for bucket in loki \S+; do' -Because 'Loki 的桶在要建的桶里'
+    Assert-Match -Text $deployment -Pattern 's3\.bucket\.create -name \$bucket' -Because '建桶'
     $config = Get-KindBlock -Output $run.Output -Kind 'ConfigMap' -Name 'loki-config'
     Assert-Match -Text $config -Pattern "endpoint: seaweedfs-s3\.${Infra}:8333" -Because 'Loki 指向夹具'
     Assert-Match -Text $config -Pattern 's3forcepathstyle: true' -Because '夹具按路径寻址'

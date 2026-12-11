@@ -534,9 +534,41 @@ func runBattleSmokeFighter(cfg *config.Config, bot *battleSmokeBot, stats *metri
 				direct.summary()),
 			battleId: battleId, outcome: outcome, turns: turns}
 	}
+	if err := battleSmokeSoloRewardError(battleId, outcome, bot.player.BattleEndPush()); err != nil {
+		return battleSmokeFighterResult{step: "a-battle-reward", err: err, battleId: battleId, outcome: outcome, turns: turns}
+	}
 	zap.L().Info("[battle-smoke] A battle finished",
 		zap.Uint64("battle_id", battleId),
 		zap.String("outcome", battle.EBattleOutcome(outcome).String()),
 		zap.Int("a_turns", turns), zap.Int("a_direct_turns", directTurns))
 	return battleSmokeFighterResult{battleId: battleId, outcome: outcome, turns: turns, directTurns: directTurns}
+}
+
+// battleSmokeSoloRewardError 核对单人 PvE 这一局的结算收益(BattleEndS2C 里与近期战斗结果同源的那几个字段)。
+// 收益规则见 docs/planning/player-leveling-and-battle-economy-v1.md §2.4:赢了的经验取 battleprogressionreward 表
+// (PVE_SOLO、胜)与怪物经验的较大者,满级照加,所以一定大于 0;银两受每周上限,封顶后可以是 0,但会带衰减标记。
+// 输了或打平,经验和银两都是 0。结束推送没带收益字段、收益与胜负对不上,都说明 scene 的结算链路坏了。
+func battleSmokeSoloRewardError(battleId uint64, outcome int32, push *battle.BattleEndS2C) error {
+	if push == nil || push.GetBattleId() != battleId {
+		return fmt.Errorf("battle_id=%d: the BattleEndS2C body was not recorded (got battle_id=%d)", battleId, push.GetBattleId())
+	}
+	exp, silver := push.GetExpGain(), push.GetSilverGain()
+	if battle.EBattleOutcome(outcome) != battle.EBattleOutcome_BATTLE_OUTCOME_SIDE_A_WIN {
+		if exp != 0 || silver != 0 {
+			return fmt.Errorf("battle_id=%d ended %s but credited exp=%d silver=%d; a PvE loss or draw earns nothing",
+				battleId, battle.EBattleOutcome(outcome), exp, silver)
+		}
+		return nil
+	}
+	if exp == 0 || push.GetTotalExpAfter() < exp {
+		return fmt.Errorf("battle_id=%d was won but exp_gain=%d total_exp_after=%d; a PvE win always earns exp", battleId, exp, push.GetTotalExpAfter())
+	}
+	if push.GetLevelBefore() == 0 || push.GetLevelAfter() < push.GetLevelBefore() {
+		return fmt.Errorf("battle_id=%d: level_before=%d level_after=%d (want level_before >= 1 and no level loss)",
+			battleId, push.GetLevelBefore(), push.GetLevelAfter())
+	}
+	if silver == 0 && !push.GetBattleSilverDiminished() {
+		return fmt.Errorf("battle_id=%d was won but silver_gain=0 without the weekly-cap flag battle_silver_diminished", battleId)
+	}
+	return nil
 }

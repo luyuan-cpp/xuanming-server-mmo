@@ -181,7 +181,7 @@ def test_schema_digest_ignores_non_layout_metadata_and_client_columns(cfg):
             fields=[
                 Field(name="id", options="key", comment="changed comment"),
                 Field(name="item_id", options="idx"),
-                Field(name="client_tip", data_type="string", owner="client"),
+                Field(name="client_tip", type="string", owner="client"),
             ],
             rows=[[1, 101, "x"]],
         ),
@@ -199,7 +199,7 @@ def test_schema_digest_ignores_non_layout_metadata_and_client_columns(cfg):
     changed_type = build_tables(cfg, [
         TableSpec(
             name="Reward",
-            fields=[Field(name="id", options="key"), Field(name="item_id", data_type="uint64")],
+            fields=[Field(name="id", options="key"), Field(name="item_id", type="uint64")],
             rows=[[1, 101]],
         ),
         TableSpec(

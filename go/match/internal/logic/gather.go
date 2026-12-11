@@ -282,7 +282,8 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 			return fail("internal", 0)
 		}
 		var gwReq matchpb.StartGuildWarBattleRequest
-		if err := proto.Unmarshal(rawIntent, &gwReq); err != nil || len(gwReq.GetAiDefenderSnapshots()) == 0 {
+		// 快照可以为空:没有守旗阵时守方由 battle_config_id 的灵脉守卫副本模板出镇守使怪物(battle 按模板刷怪)。
+		if err := proto.Unmarshal(rawIntent, &gwReq); err != nil {
 			logx.Errorf("[gather] Invalid guild war AI defender payload battle=%d: %v", battleId, err)
 			return fail("internal", 0)
 		}
@@ -352,6 +353,12 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 		return fail("not_allocatable", 0)
 	}
 	if cerr != nil {
+		// 问不到这台节点,或在它的地址上应答的不是登记的那个实例(进程崩了、注册还没过期):原件同样还没落库,本局干净失败、
+		// 全员保留原入队时刻回队。也要熔断这个实例:不熔断的话它在注册过期之前每一次成局都会被再选中(同负载取 NodeId 小者),
+		// 战斗服崩溃重启后的这段时间(本机注册 TTL 180 秒)一局都开不出来,作废的局放出来的人也排不进新局。
+		if svcCtx.Placement != nil {
+			svcCtx.Placement.MarkUnavailable(f.TargetInstanceId)
+		}
 		return fail("outcome_capability_missing", 0)
 	}
 	payload, merr := proto.MarshalOptions{Deterministic: true}.Marshal(createReq)
@@ -390,6 +397,9 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 		}
 		_ = svcCtx.Authority.Unknown(ctx, f)
 		cancel()
+		// 建房没成:原实例也许已经不在了。记成可疑,不等工作租约到期后的恢复才第一次怀疑(最长 120 秒);取证循环只做只读查询,
+		// 原实例应答就撤出(准入拒绝、业务拒绝都属于这种),确认不在才提前作废(global_instance_loss.go)。
+		suspectBattleInstanceLoss(svcCtx, f.BattleId)
 		return false
 	}
 	// 负载随应答捎回(R6):记下这台节点此刻的房间数,本副本后续在同机房选点时据此比较负载。

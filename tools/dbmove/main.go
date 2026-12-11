@@ -4,10 +4,10 @@ package main
 //
 //	dbmove plan     -db <逻辑库> -target-cluster <集群> [-run-id <id>] [-roster <名册>[,<名册>]]
 //	dbmove prepare  -db <逻辑库> -target-cluster <集群> -run-id <id> -roster <名册>[,<名册>]
-//	dbmove verify   -db <逻辑库> -run-id <id> -sync <复制>
+//	dbmove verify   -db <逻辑库> -run-id <id> -sync <复制> [-resource-group <资源组>]
 //	dbmove cutover  -db <逻辑库> -run-id <id> -sync <复制> -roster <名册>[,<名册>] -metrics-targets host:port[,host:port] [-budget 30s] [-compare-budget 30s] [-max-lag 3s] [-verify-max-age 6h] [-skip-final-compare]
 //	dbmove rollback -db <逻辑库> -run-id <id> [-target-lost]
-//	dbmove audit    -db <逻辑库> -run-id <id> -metrics-targets host:port[,host:port]
+//	dbmove audit    -db <逻辑库> -run-id <id> -metrics-targets host:port[,host:port] [-resource-group <资源组>]
 //	dbmove cleanup  -db <逻辑库> -run-id <id> -sync <复制> -confirm-drop [-retention 168h]
 //
 // 退出码:
@@ -110,6 +110,7 @@ type options struct {
 	allowSharedAccounts bool
 	targetLost          bool
 	skipFinalCompare    bool
+	resourceGroup       string
 	metricsTargets      []string
 	rosterFiles         []string
 	logDir              string
@@ -154,6 +155,7 @@ func parseOptions(args []string, errOut io.Writer) (options, error) {
 	fs.DurationVar(&o.budget, "budget", 30*time.Second, "cutover: longest the source stays frozen before the tool rolls back, not counting the final comparison")
 	fs.DurationVar(&o.compareBudget, "compare-budget", 30*time.Second, "cutover: longest the comparison of the frozen source with the target may take; the source stays frozen meanwhile, on top of -budget")
 	fs.BoolVar(&o.skipFinalCompare, "skip-final-compare", false, "cutover: do not compare the frozen source with the target before the flip (a database too large for the freeze window); audit is then the only check")
+	fs.StringVar(&o.resourceGroup, "resource-group", "", "verify, audit: TiDB resource group the comparison sessions join (SET RESOURCE GROUP), so the long table scans yield to online traffic; the group must exist. Empty keeps the account's own group; the mysql backend ignores it")
 	fs.DurationVar(&o.rollbackBudget, "rollback-budget", 15*time.Second, "cutover: when the window aborts, time to invalidate the flip, and again to unfreeze the source")
 	fs.DurationVar(&o.verifyMaxAge, "verify-max-age", 6*time.Hour, "cutover: refuse when the last successful verify started longer ago than this")
 	fs.DurationVar(&o.retention, "retention", 7*24*time.Hour, "cleanup: refuse to drop the source until this long after the flip")
@@ -174,6 +176,9 @@ func parseOptions(args []string, errOut io.Writer) (options, error) {
 	}
 	if !identifierRe.MatchString(o.db) {
 		return options{}, errors.New("-db must name a logical database (letters, digits, underscore)")
+	}
+	if o.resourceGroup != "" && !identifierRe.MatchString(o.resourceGroup) {
+		return options{}, errors.New("-resource-group must name a TiDB resource group (letters, digits, underscore)")
 	}
 	if o.command != cmdPlan || o.runID != "" {
 		raw, err := hex.DecodeString(o.runID)
@@ -516,7 +521,7 @@ func wire(ctx context.Context, o options, getenv func(string) string, out, errOu
 				return fail(refusedf("the mysql backend verifies on a replica of the source, CHECKSUM TABLE takes a read lock: set %s", envVerifySourceDSN))
 			}
 		}
-		m.openView = viewOpener(o.db, backend, sourceDSN, getenv(envTargetAdminDSN))
+		m.openView = viewOpener(o.db, backend, sourceDSN, getenv(envTargetAdminDSN), o.resourceGroup)
 	case cmdCutover:
 		if m.source, err = gateSideFrom(openGateFrom(envSourceDSN)); err != nil {
 			return fail(err)
@@ -548,7 +553,8 @@ func wire(ctx context.Context, o options, getenv func(string) string, out, errOu
 		}
 		m.repl = repl
 		// 窗口里的静止比对读两侧主库的当前数据:源库冻结着,目标还没开放,mysql 档这一次也不用副本。
-		m.openView = viewOpener(o.db, backend, getenv(envSourceAdminDSN), getenv(envTargetAdminDSN))
+		// 不进 -resource-group 的资源组:这一次越快越好,业务等着它比完。
+		m.openView = viewOpener(o.db, backend, getenv(envSourceAdminDSN), getenv(envTargetAdminDSN), "")
 	case cmdRollback:
 		if m.source, err = gateSideFrom(openGateFrom(envSourceDSN)); err != nil {
 			return fail(err)
@@ -580,7 +586,7 @@ func wire(ctx context.Context, o options, getenv func(string) string, out, errOu
 		} else if err := addrOf(&m.o.targetAdminAddr, envTargetAdminDSN); err != nil {
 			return fail(err)
 		}
-		m.openView = viewOpener(o.db, backend, getenv(envSourceAdminDSN), targetDSN)
+		m.openView = viewOpener(o.db, backend, getenv(envSourceAdminDSN), targetDSN, o.resourceGroup)
 	case cmdCleanup:
 		if m.sourceAdmin, err = adminSideFrom(openAdminFrom(envSourceAdminDSN)); err != nil {
 			return fail(err)
@@ -618,7 +624,7 @@ func adminSideFrom(admin *sqlAdmin, err error) (adminSide, error) {
 	return admin, nil
 }
 
-func viewOpener(schema string, backend authoritysql.Backend, sourceDSN, targetDSN string) func(context.Context, string, string) (checksumView, error) {
+func viewOpener(schema string, backend authoritysql.Backend, sourceDSN, targetDSN, resourceGroup string) func(context.Context, string, string) (checksumView, error) {
 	return func(ctx context.Context, role, snapshot string) (checksumView, error) {
 		dsn := sourceDSN
 		if role == roleTarget {
@@ -627,7 +633,7 @@ func viewOpener(schema string, backend authoritysql.Backend, sourceDSN, targetDS
 		if dsn == "" {
 			return nil, refusedf("no DSN for the %s side", role)
 		}
-		view, err := openChecksumView(ctx, dsn, schema, backend, snapshot)
+		view, err := openChecksumView(ctx, dsn, schema, backend, snapshot, resourceGroup)
 		if err != nil {
 			return nil, err
 		}

@@ -891,7 +891,9 @@ TEST_F(PlayerEquipLoadoutTest, SwitchAppliesLinkedPetAndWuxingFormationWithGrace
 		ASSERT_EQ(2, getResp.snapshot().pets_size());
 		EXPECT_EQ(770001u, getResp.snapshot().pets(0).pet_id());
 		EXPECT_TRUE(getResp.snapshot().pets(0).active());
-		EXPECT_EQ("群攻绛铃", getResp.snapshot().pets(0).name());
+		// 没起过名只发空串，物种名由客户端按 pet_table_id 查 Pet 表。
+		EXPECT_TRUE(getResp.snapshot().pets(0).name().empty());
+		EXPECT_NE(0u, getResp.snapshot().pets(0).pet_table_id());
 		EXPECT_EQ(770002u, getResp.snapshot().pets(1).pet_id());
 		EXPECT_FALSE(getResp.snapshot().pets(1).active());
 		ASSERT_EQ(5, getResp.snapshot().formations_size());

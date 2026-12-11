@@ -8,7 +8,8 @@
 
 namespace id_segment_detail
 {
-// 所有种类共用一个在途槽。客户端的兜底超时已经判失败，但通道仍给原 RPC 留一个认领窗口。
+// 一个在途槽:Transport 给每种各持一张(2026-12-11 起;之前所有种类共用一张)。客户端的兜底超时已经判失败，
+// 但这一种的槽仍给原 RPC 留一个认领窗口。
 class RequestTable final
 {
 public:
@@ -30,11 +31,6 @@ public:
 		GuidKind kind;
 		bool late;
 	};
-
-	std::optional<GuidKind> InFlightKind() const
-	{
-		return inflight ? std::optional{inflight->kind} : std::nullopt;
-	}
 
 	Check BeforeSend(double now, double timeout)
 	{

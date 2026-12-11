@@ -70,7 +70,7 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
 
 | 步 | 动作 | 验收 |
 |---|---|---|
-| 1 | 收件箱库与表就位(K8s:`infra-up` 的 `player-inbox-migrate` Job;本地:启动期 AutoMigrate 或 `player_inbox -f etc/player_inbox.yaml -migrate`);TiDB 上做 §12 的索引预切 | `plan` 只出现 `inbox_ledger`(以及已放行的 `fence_*`)的 ADD COLUMN;`SHOW COLUMNS FROM zone_<N>_db.player_database` 末列是 `inbox_ledger`;`kubectl -n mmorpg-infra get job player-inbox-migrate` 为 1/1;`-migrate` 输出里有 `row shard layout check OK` |
+| 1 | 收件箱库与表就位(K8s:`infra-up` 的 `player-inbox-migrate` Job;本地:`player_inbox -f etc/player_inbox.yaml -migrate`。常驻进程只核对表结构、不建表,`Schema.AutoMigrate: true` 会拒启(`player_inbox.go` 的 `ensureSchema`);2026-12-11 更正,原文写本地可以靠启动期 AutoMigrate);TiDB 上的索引预切由 `-migrate` 自动做(§12) | `plan` 只出现 `inbox_ledger`(以及已放行的 `fence_*`)的 ADD COLUMN;`SHOW COLUMNS FROM zone_<N>_db.player_database` 末列是 `inbox_ledger`;`kubectl -n mmorpg-infra get job player-inbox-migrate` 为 1/1;`-migrate` 输出里有 `row shard layout check OK` |
 | 2 | 全部 zone 的 go/db 升到认识新字段的版本 | `kubectl get statefulset db -o jsonpath='{..image}'` 各 zone 一致 |
 | 3 | 部署收件箱服务,`EnqueueTypes` **为空** | `player-inbox` 两副本 Ready;etcd 有 `PlayerInboxNodeService.rpc/...` 键;`GmSanctionPlayer` 返回 `kPlayerInboxDisabled`;写路径打印 `player-inbox consumer gate: consumer_enabled=false ... enqueue_types=0 ... OK` |
 | 4 | 全部 scene 升级,`consumer_enabled=false`(`bin/etc/game_config.yaml` 仓库默认是 `true`,要走这一步先改成 `false` 并提交;K8s:逐 zone `zone-up`) | **这就是回滚下限**。存档能原样往返 `inbox_ledger`,scene 不发 Fetch(收件箱 `player_inbox_fetch_total` 不涨)。每个 scene 启动时打一行 WARN `[PlayerInbox] metric=inbox_consumer_disabled`,之后每 5 分钟补打一行:这一步出现它是预期的 |
@@ -852,49 +852,47 @@ FIGHTING 的 `battle:lock` 从开局起就活到续冻上限之后,结算一直�
 
 ## 12. TiDB 索引预切(设计 §4.2,D8)
 
-`PRE_SPLIT_REGIONS` 只预切**行数据**;主键(非聚簇时就是一个唯一索引)、唯一键与二级索引建表时各只有 1 个 Region,
-写入尾部(按 64 个 shard 打散)在首日仍压在同一个 Region 上。player_route 为此有 `route_tool tidb-prepare`,但那是 data_service 自己的工具
-(读 data_service 的配置、只认它的两张表),**收件箱没有现成的命令**;这里给手工 SQL,MySQL 上**不要执行**(MySQL 没有 Region)。
+**2026-12-11 起不用手工做**:`player_inbox -migrate` 在 TiDB 上自动完成(代码 `go/player_inbox/internal/inbox/presplit.go`;为什么是这三张表、为什么能设禁止合并,见 [全层水平扩展](../design/horizontal-scale-logical-db.md) §8.5)。MySQL 上什么都不做。
 
-何时做:TiDB 上建表之后、开服之前(低峰);BR / PITR 恢复之后、TRUNCATE 之后重做一次。
+它做的事,三张表(`player_inbox_stream`、`player_inbox_item`、`player_inbox_audit`)各一遍:
+
+0. 先核表的主键是聚簇的(`TIDB_PK_TYPE`)。不是就报错,后面两步都不做:那张表是 2026-12-11 之前按非聚簇建的,要重建(见下面「不对的时候」)。
+1. 设 `merge_option=deny`(已经设过就不再发)。不设的话,切出的空段过一小时就被 PD 合回去。
+2. 行数据按主键值切:主键是聚簇的、以 `shard`(0..63)开头,按片号每 4 片切一刀,切成 16 段。
+3. 唯一键、每条普通索引同样按片号每 4 片切一刀,切成 16 段。聚簇表没有单独的主键索引。切点只给片号,其余列补 0。
+
+何时要重跑 `-migrate`(K8s 上是 `player-inbox-migrate` Job;重跑幂等,对已有的切点再切不产生新 Region):
+
+- BR / PITR 恢复之后、整库搬到另一套集群之后:表属性和切点都不跟着过去。
+- `TRUNCATE` 之后:换了表 ID,属性和切点都没了。
+
+怎么核对(谁跑:做部署的那一方,在迁移 Job 成功之后跑一次;开服前再看一眼):
 
 ```sql
--- 0) 先核对索引名(proto2mysql 命名:普通索引 idx_<表名>_<序号>,唯一键 uk_<表名>;以 SHOW INDEX 的实际结果为准)
-SHOW INDEX FROM mmorpg_player_inbox.player_inbox_stream;
-SHOW INDEX FROM mmorpg_player_inbox.player_inbox_item;
-SHOW INDEX FROM mmorpg_player_inbox.player_inbox_audit;
-
--- 1) 预切出来的空 Region 不许被合并回去(与 route_tool tidb-prepare 同一做法)
-ALTER TABLE mmorpg_player_inbox.player_inbox_stream ATTRIBUTES 'merge_option=deny';
-ALTER TABLE mmorpg_player_inbox.player_inbox_item   ATTRIBUTES 'merge_option=deny';
-ALTER TABLE mmorpg_player_inbox.player_inbox_audit  ATTRIBUTES 'merge_option=deny';
-
--- 2) 每条索引按 shard(0..63)每 4 片切一刀 → 16 段。所有键都以 shard 开头,切点只给 shard,其余列补 0。
---    stream:PRIMARY(shard, player_id, domain)、idx_player_inbox_stream_1(shard, notify_due_ms)
-SPLIT TABLE mmorpg_player_inbox.player_inbox_stream INDEX `PRIMARY`
-  BY (4,0,0),(8,0,0),(12,0,0),(16,0,0),(20,0,0),(24,0,0),(28,0,0),(32,0,0),(36,0,0),(40,0,0),(44,0,0),(48,0,0),(52,0,0),(56,0,0),(60,0,0);
-SPLIT TABLE mmorpg_player_inbox.player_inbox_stream INDEX `idx_player_inbox_stream_1`
-  BY (4,0),(8,0),(12,0),(16,0),(20,0),(24,0),(28,0),(32,0),(36,0),(40,0),(44,0),(48,0),(52,0),(56,0),(60,0);
---    item:PRIMARY(shard, player_id, domain, seq)、uk_player_inbox_item(shard, player_id, producer_kind, request_id)、
---          idx_player_inbox_item_1(shard, state, updated_ms)
-SPLIT TABLE mmorpg_player_inbox.player_inbox_item INDEX `PRIMARY`
-  BY (4,0,0,0),(8,0,0,0),(12,0,0,0),(16,0,0,0),(20,0,0,0),(24,0,0,0),(28,0,0,0),(32,0,0,0),(36,0,0,0),(40,0,0,0),(44,0,0,0),(48,0,0,0),(52,0,0,0),(56,0,0,0),(60,0,0,0);
-SPLIT TABLE mmorpg_player_inbox.player_inbox_item INDEX `uk_player_inbox_item`
-  BY (4,0,0,0),(8,0,0,0),(12,0,0,0),(16,0,0,0),(20,0,0,0),(24,0,0,0),(28,0,0,0),(32,0,0,0),(36,0,0,0),(40,0,0,0),(44,0,0,0),(48,0,0,0),(52,0,0,0),(56,0,0,0),(60,0,0,0);
-SPLIT TABLE mmorpg_player_inbox.player_inbox_item INDEX `idx_player_inbox_item_1`
-  BY (4,0,0),(8,0,0),(12,0,0),(16,0,0),(20,0,0),(24,0,0),(28,0,0),(32,0,0),(36,0,0),(40,0,0),(44,0,0),(48,0,0),(52,0,0),(56,0,0),(60,0,0);
---    audit:PRIMARY(shard, player_id, domain, seq, action)
-SPLIT TABLE mmorpg_player_inbox.player_inbox_audit INDEX `PRIMARY`
-  BY (4,0,0,0,0),(8,0,0,0,0),(12,0,0,0,0),(16,0,0,0,0),(20,0,0,0,0),(24,0,0,0,0),(28,0,0,0,0),(32,0,0,0,0),(36,0,0,0,0),(40,0,0,0,0),(44,0,0,0,0),(48,0,0,0,0),(52,0,0,0,0),(56,0,0,0,0),(60,0,0,0,0);
-
--- 3) 核对:每条索引应有约 16 个 Region
+-- 四张表的主键都应是 CLUSTERED
+SELECT TABLE_NAME, TIDB_PK_TYPE FROM information_schema.tables WHERE TABLE_SCHEMA = 'mmorpg_player_inbox';
+-- 三张表都应有 merge_option=deny
+SELECT id, attributes FROM information_schema.attributes WHERE id LIKE 'schema/mmorpg_player_inbox/%';
+-- 行数据约 16 个 Region(按主键值切);每条索引约 16 个 Region
+SHOW TABLE mmorpg_player_inbox.player_inbox_item REGIONS;
+SHOW TABLE mmorpg_player_inbox.player_inbox_stream REGIONS;
+SHOW TABLE mmorpg_player_inbox.player_inbox_audit REGIONS;
 SHOW TABLE mmorpg_player_inbox.player_inbox_item INDEX `uk_player_inbox_item` REGIONS;
+SHOW TABLE mmorpg_player_inbox.player_inbox_item INDEX `idx_player_inbox_item_0` REGIONS;
+SHOW TABLE mmorpg_player_inbox.player_inbox_item INDEX `idx_player_inbox_item_1` REGIONS;
+SHOW TABLE mmorpg_player_inbox.player_inbox_stream INDEX `idx_player_inbox_stream_0` REGIONS;
 ```
 
-- 切点密度(每 4 片一段)是按 GM 域「写入量小、读多」取的,未压测;落地拉取的快路径是流行的主键点读,压力主要在 `player_inbox_stream` 的 `PRIMARY`。
-  指标显示热点时再加密切点。
-- 行片模数 64 与 `placement.RouteRowShards` 同值但**常量独立**(设计 §4.2),这里的切点按 64 写。改模数 = 新建表,不在这里改。
-- 以后若给 go/player_inbox 加 `tidb-prepare` 子命令(照 route_tool,MySQL 上自动跳过),本节改为调用它。
+不对的时候:
+
+- 迁移 Job 失败,日志里有 `pre-split mmorpg_player_inbox.<表>`:预切按迁移失败算。常见原因是索引名对不上(`SHOW INDEX FROM <表>` 看实际的名字)或迁移账号没有表的 `ALTER` 权限。修好之后重跑 Job。
+- 属性在、Region 数却只有 1:表属性是在切点被合掉之后才补上的,重跑一次 `-migrate` 重发 `SPLIT` 即可。
+- 迁移 Job 失败,日志里有 `has TIDB_PK_TYPE="NONCLUSTERED", want CLUSTERED`(或 `primary key layout mismatch`):表是 2026-12-11 之前按非聚簇主键建的。聚簇属性建表后改不了;项目未上线,把这个库的表删掉重跑 Job。上线后不会新出现,真出现说明有人手工重建过表。
+- 条目表、流表各有一条按时间往后移的索引(`idx_player_inbox_item_0`、`idx_player_inbox_stream_0`)。长期看这两张表的空 Region 明显变多时,执行 `ALTER TABLE mmorpg_player_inbox.<表> ATTRIBUTES DEFAULT;` 撤掉属性,PD 会把空段合掉;这不动数据。撤掉之后下次 `-migrate` 会重新设上,要长期撤掉得同时改 `presplit.go` 的表清单。
+
+- 切点密度(每 4 片一段)未压测;指标显示热点时再加密切点(改 `presplit.go` 的 `presplitShardStep`)。
+- 行片模数 64 与 `placement.RouteRowShards` 同值但**常量独立**(设计 §4.2)。改模数 = 新建表。
+- 修订记录:本节原来是一段手工 SQL。它的索引名写错了(`idx_player_inbox_stream_1`、`idx_player_inbox_item_1`,实际从 0 起编号),也漏了后加的 `(shard, player_id, state)` 索引,2026-12-11 整段换成上面的自动步骤;原文在 git 历史里。同日这几张表的主键改成聚簇,第 0、2、3 步和核对 SQL 跟着改了([全层水平扩展](../design/horizontal-scale-logical-db.md) §8.6)。
 
 ---
 
@@ -914,7 +912,7 @@ SHOW TABLE mmorpg_player_inbox.player_inbox_item INDEX `uk_player_inbox_item` RE
   强制终结取证读的 `GetPlayerInboxLedger` 也是存档库里已提交的账本。剩下的残余只有整库 PITR 到更早时刻(交接 §6 M7,设计 §7.10;处置按 PITR 手册 §4.1a 核账)。
 - **审计对不到人**(§3):要靠 kube-apiserver 的 `pods/portforward` 审计日志;由凭据推出 operator 未做。
 - **回档预检自动化**随单人回档栅栏接线同批做(§9)。
-- **TiDB 索引预切**只有手工 SQL(§12);收件箱库迁到 TiDB 后的 BR / PITR 未纳入备份。
+- **TiDB 索引预切**已由 `-migrate` 自动做(§12,2026-12-11;原来只有手工 SQL);收件箱库迁到 TiDB 后的 BR / PITR 未纳入备份。
 - **robot 的 GM 处置冒烟场景**(设计 §11.6)未做。
 - ~~**scene 日志告警**只是值班固定查询:Loki ruler 还没挂规则目录(§5)。~~ 2026-11-27 起 scene 侧信号导出成指标、改成 PromQL 规则(§5),
   指标名、标签取值与规则由 `tools/scripts/tests/player_inbox_alerts_contract.tests.ps1` 对照 C++ 源码钉住;日志行保留供按人排查。

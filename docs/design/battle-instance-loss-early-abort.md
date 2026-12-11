@@ -1,6 +1,8 @@
 # 战斗进程失效的提前作废与作废通知
 
 > 状态：2026-11-11 起草并定案，11-12 服务端与客户端代码写完，**未编译、未测试，待 Gemini 验证**（第 12 节）。Java 版待做。
+> 2026-12-10 补「建房结果未知」的触发与启动顺序（事故 A2，见 4.1、第 7 节、第 9 节末尾与第 12 节第 9 条）：**未编译、未测试，待 Gemini 验证**。
+> 2026-12-11 补：故障演练查出「战斗服崩溃后立刻重启，死实例的注册过期之前开不出新局」，建房前的能力查询失败也熔断该实例（第 9 节末尾）；第 7 节末尾补按新实例就绪起算的作废时长口径；演练做成脚本（第 12 节第 10 条）。**未编译、未运行，待 Gemini 验证。**
 > 关联：场景服冻结到期与续冻见 [turn-battle-gap-closure.md](./turn-battle-gap-closure.md) §11；截止作废先取证（B5）见 [cross-zone-matchmaking.md](./cross-zone-matchmaking.md) §13.3；缺口 e2e-3 见 [turn-based-battle-server.md](./turn-based-battle-server.md) §22.6；作废时释放道具见 [battle-item-reservation.md](./battle-item-reservation.md)；近期战斗结果见 [battle-result-recovery.md](./battle-result-recovery.md)。
 
 ## 1. 改之前的问题
@@ -51,10 +53,20 @@
 
 - **补签**：`globalRequestBattleTicket` 向原实例的查询失败，或回了空包，就把这一局记进本副本的可疑表。直连一断，参战者的客户端会立刻补签，在线玩家几秒内触发。
 - **发房收尾**：`globalAbortPrepared` 没能证明原实例不会建房时同样记入。
+- **建房结果未知**（2026-12-10 补，事故 A2）：建房途中战斗服崩溃的局停在 state 2/3，参战者没拿到过战斗服地址，不会来补签，上面两条都触发不到，改之前只能冻到权威截止（事故那一局 32 分钟）。补两处：
+  - `runFormationGather` 的建房请求没成时记入。不补这一处，第一次怀疑要等工作租约到期后的恢复，最长多等 120 秒。准入拒绝、业务拒绝也走这里，第一次取证原实例应答就撤出，多一次只读查询。
+  - `runGlobalFormation` 恢复时向原实例查询失败，或回了空包（原地址上应答的不是原实例）时记入。匹配服重启后可疑表是空的，没建成的局靠它重新触发。回了 UNKNOWN 但回显了原实例号（同一 battle_id 记着别的操作）说明原实例还活着，不记。记可疑放在这一轮的 `Unknown` 之后，本轮对成局行的写做完了再让取证循环看到它。
 
-可疑表在内存里，按 battle_id 去重，上限 16384。副本重启会丢：下一次补签或重登会再触发，最差回到截止兜底。两条发布轨道的副本都跑取证循环，因为全员金丝雀的对局只会向金丝雀副本补签。
+启动顺序（2026-12-10 补）：可疑表在取证循环跑过第一轮之前不收（没起循环的进程里表只进不出）。恢复循环 500 毫秒一拍，取证循环 1 秒一拍，匹配服重启后恢复第一拍记下的可疑局会被丢掉，要等下一次工作租约到期（120 秒）才再记。所以 `StartBattleInstanceLossWatcher` 先同步跑一轮空表把可疑表开好再起循环，`main` 里它排在 `StartMatcherLoop` 之前；两处各有一条按源码结构核对的测试。
 
-不拿注册中心摘除当触发（180 秒太慢），也不做全量巡检（截止作废已经兜底）。
+可疑表在内存里，按 battle_id 去重，上限 16384。副本重启会丢：没建成的局由工作租约到期后的恢复再触发，已开打的局由下一次补签或重登再触发，最差回到截止兜底。两条发布轨道的副本都跑取证循环：可疑表只由本副本自己记下的局驱动，而全员金丝雀的对局只会向金丝雀副本补签。
+
+不拿注册中心摘除当触发（180 秒太慢），也不做全量巡检（截止作废已经兜底）。上面两处只在本来就要推进这一局的路径上顺带记一笔，不新增扫描。
+
+评审时否决的做法（2026-12-10）：
+
+- **排队状态轮询（`GetQueueStatus`）时触发**：客户端每 3 秒轮询一次，是最热的读路径；这类局已有恢复循环按工作租约逐局推进，再加轮询触发等于按玩家数放大的全量巡检。
+- **拨号失败（`discovery.DialEndpoint` 出错）时触发**：它底下是 `grpc.NewClient`，不建连，只在地址写坏时出错；地址写坏的局取证循环同样拨不出去，永远拿不到证据，只会在可疑表里空转到截止。原实例不可达表现为查询失败，已在上面覆盖。
 
 ### 4.2 一次观察认什么
 
@@ -161,10 +173,14 @@
 | 崩溃，参战者在线，E1 或 E3 | 崩溃后约 6~20 分钟（缺省模板） | 约 40~50 秒 |
 | 崩溃后不重启、Pod 还在（E2） | 同上 | 约 3.5~4 分钟 |
 | 崩溃，参战者都离线 | 同上 | 有人重登补签时触发；没人回来就和以前一样 |
+| 建房途中崩溃（没人拿到战斗服地址），匹配服没重启 | 冻到权威截止 | 建房失败当场记可疑；战斗服重启后（E1）或 Pod 消失后（E3）约 30~40 秒 |
+| 建房途中崩溃，匹配服也重启了 | 冻到权威截止 | 恢复循环第一次推进时记可疑（工作租约早已到期，启动后即推进），之后同上 |
 | 截止作废、帮会取消、人工处置 | 作废落库后还要等冻结到期再来查 | 落库后几秒 |
 | 整机失联 | 截止 + 11~17 分钟 | 不变 |
 
 40~50 秒 = 补签触发几秒 + 复核 30 秒 + 取证与作废事务几秒 + 发件箱节拍不超过 2 秒 + 收件箱与存档确认几秒。
+
+2026-12-11 补（演练口径）：上表 E1 的时长都从「原地址上已经有新实例应答」算起。战斗服崩溃后补起要几十秒（本机用 `start_game.ps1`），这段时间原地址拒连、旧注册还在册，每次观察都判不了（E2 要求已不在册），取证节拍已按 4.3 从 5 秒翻倍退避到 30 秒；新实例就绪后的第一次观察最多再晚 30 秒，加复核 30 秒、到点没问到的重试 5 秒和事务，**按新实例就绪起算的上界约 70 秒**。「建房途中崩溃，匹配服也重启了」一行写的「工作租约早已到期」，指的是匹配服很久以后才重启的情形；两者同时被杀时，新进程要等旧进程持着的工作租约（120 秒）到期才恢复这一局，再加 120 秒。这是口径，不是缺陷，代码不改；演练脚本按这个上界判，并打印实测值（[smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C）。
 
 ## 8. 剩余风险
 
@@ -187,6 +203,16 @@
 - **robot**：两个战斗冒烟。
 - **部署**：新增 RBAC 清单，修改 `match.yaml`、`k8s_deploy.ps1`、两个契约测试。
 - **客户端**：`BattleClient.cs`、`BattleResultPanel.cs`、`BattleScreen.cs`、`BattleUiRoot.cs`、`BattleClientStateMachineTests.cs`。
+- **2026-12-10 补（事故 A2，只动 go/match）**：
+  - `logic/gather.go`：建房请求没成时记可疑；
+  - `logic/global_match.go`：恢复时查询失败或回空包记可疑，放在本轮 `Unknown` 之后；拨号失败不记（Gemini 当天加在拨号分支的那一处已撤掉，理由见 4.1 末尾）；
+  - `logic/global_instance_loss.go`：`StartBattleInstanceLossWatcher` 先同步跑一轮再起循环；
+  - `match_service.go`：`StartBattleInstanceLossWatcher` 提到 `StartMatcherLoop` 之前；
+  - 测试：新增 `logic/instance_loss_suspect_wiring_test.go`（两处记可疑的接线），`deadline_evidence_wiring_test.go` 补启动顺序。
+- **2026-12-11 补（故障演练查出，只动 go/match）**：
+  - 问题：战斗服崩溃后立刻重启，死实例的注册要等租约过期才消失（本机最长 180 秒）。这期间选点在同机房负载相同时取节点号小的，重启出来的新进程拿到的是更大的号，死实例会一再被选中；建房前的能力查询（`queryOutcomeCapability`）打到原地址，拒连或者应答的是新实例，本局干净失败回队，但不熔断，下一拍又选中它，一局都开不出来，作废的局放出来的人也排不进新局。
+  - `logic/gather.go`：能力查询失败时也 `Placement.MarkUnavailable` 这个实例，与「节点不接新房」同一处理。已知代价：熔断 30 秒到期后死实例会再被选中、再失败一次，直到注册过期。
+  - 测试：新增 `logic/capability_failure_cooldown_wiring_test.go`（按源码结构核对这处接线；行为要连库、场景服和战斗服才跑得起来，靠演练脚本 `tools/scripts/fault_drill_battle_crash.ps1` 的「作废后 60 秒内开出新局」）。
 
 ## 10. 定案（负责人 2026-11-11）
 
@@ -220,3 +246,9 @@
    - 杀掉后不重启：约 3.5~4 分钟（等租约过期）。
    - 正常停机（Ctrl+C）时在打的局：不得在排空的 15 秒内被作废。
    - K8s：Agones 下删一个在打的 GameServer，核对 E3 生效；另核对 match 日志没有 `battle pod lookup disabled`。
+9. **2026-12-10 补的部分**（工作目录 `go/match`，本机低核：`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`）：
+   - `go test ./internal/logic/ . -count=1 -v -run "TestCreateOutcomeUnknownSuspectsBattleInstanceLoss|TestMainStartsBattleInstanceLossWatcherOnEveryTrack|TestMainBindsDeadlineAbortEvidenceBeforeLoopsAndRPC|TestInstanceLoss"`，再 `go test ./... -count=1`。
+   - 演练：建房途中（客户端停在「连接战斗中」时）杀掉战斗服并重启，匹配服不重启，约 30~40 秒内作废；再做一次同时重启匹配服，结论相同。匹配服日志有 `confirmed gone` 与 `aborted early`，不得再出现冻到权威截止（事故那一局 32 分钟）。（12-11 修订：时长按新实例就绪起算的上界约 70 秒，见第 7 节末尾；演练已做成脚本，见第 10 条。）
+10. **2026-12-11 补的部分**（工作目录 `go/match`，同上低核）：
+   - `go vet ./...`；`go test ./internal/logic/ -count=1 -v -run "TestCapabilityQueryFailureCoolsDownTheInstance|TestCreateOutcomeUnknownSuspectsBattleInstanceLoss|TestInstanceLoss"`，再 `go test ./... -count=1`。
+   - 演练（仓库根，服已用 `start_game.ps1` 起好）：`pwsh -NoProfile -File tools/scripts/fault_drill_battle_crash.ps1`。覆盖第 8 条第一项与第 9 条的演练：建房前、中、后各杀一次战斗服，再各做一次同时重启匹配服，共六格，约 20~35 分钟，期望最后一行 `FAULT_DRILL_PASS scenario=battle-crash cells=6 … passed=6`。做法、建房中的卡点与判定见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C。

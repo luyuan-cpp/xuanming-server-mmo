@@ -19,11 +19,19 @@ import (
 )
 
 // ErrSessionChanged:会话记录在调用方读取之后被别的写者改过,player_locator 以 gRPC ABORTED 拒绝了这次写入
-// (go/player_locator/internal/logic/setsessionlogic.go 的 sessionChangedError)。
+// (go/player_locator/internal/logic/setsessionlogic.go 的 sessionChangedError)。SetSession 与 Reconnect 都会带它:
+// 后者是记录已经不是调用方读到的那条断线会话(租约到期被清理、已不在断线态、读写之间被改过)。
 //
 // 写入确定没有发生,不是结果未知;调用方应重读会话、重新走登录决策再写,不要原样重发
-// (clientplayerlogin 的 commitEnterGameSession)。其余错误一律不带这个值,调用方不得重做。
+// (clientplayerlogin 的 commitEnterGameSession)。其余错误一律不带这个值;除了下面的 ErrSessionCleanupPending,调用方不得重做。
 var ErrSessionChanged = errors.New("player session changed since it was read")
+
+// ErrSessionCleanupPending:上一条会话的清理(断线租约到期、登出之后的 Gate / Scene 收尾)还没做完,player_locator 以
+// gRPC FAILED_PRECONDITION 拒绝了这次首次写入(go/player_locator/internal/logic/session_cas.go 的同名错误)。
+//
+// 写入确定没有发生;清理做完之后同样的登录就能写进去。调用方限时等待后从读开始重做,等不到就按登录失败处理
+// (clientplayerlogin 的 commitEnterGameSession)。马上重做没有用:重读还是同一个结果。
+var ErrSessionCleanupPending = errors.New("previous player session cleanup is still pending")
 
 // PlayerSession is the Login-side view of a player session.
 // It mirrors player_locator.PlayerSession for local decision logic.
@@ -130,14 +138,18 @@ func GetSession(ctx context.Context, plClient plpb.PlayerLocatorClient, playerID
 
 // SetSession writes/overwrites a player session via player_locator.
 //
-// 记录在调用方读取之后变了(locator 回 ABORTED)时返回的错误带 ErrSessionChanged,原错误一并保留。
+// 记录在调用方读取之后变了(locator 回 ABORTED)时返回的错误带 ErrSessionChanged;上一条会话的清理还没做完
+// (locator 回 FAILED_PRECONDITION)时带 ErrSessionCleanupPending。原错误一并保留。
 func SetSession(ctx context.Context, plClient plpb.PlayerLocatorClient, session *PlayerSession) error {
 	_, err := plClient.SetSession(ctx, &plpb.SetSessionRequest{Session: toProto(session)})
 	if err == nil {
 		return nil
 	}
-	if status.Code(err) == codes.Aborted {
+	switch status.Code(err) {
+	case codes.Aborted:
 		return fmt.Errorf("player_locator SetSession: %w: %w", ErrSessionChanged, err)
+	case codes.FailedPrecondition:
+		return fmt.Errorf("player_locator SetSession: %w: %w", ErrSessionCleanupPending, err)
 	}
 	return fmt.Errorf("player_locator SetSession: %w", err)
 }
@@ -176,6 +188,10 @@ func SetSessionDisconnecting(ctx context.Context, plClient plpb.PlayerLocatorCli
 // 所以调用方下游一律用自己铸出的值,不用返回值里的(scene-enter-session-fence.md §3.4)。
 // sessionIncarnation 与 gateZoneID 分别是发起重连的 gate 连接的会话代次与所在区号,player_locator 原样写进会话记录。
 // minorPlayDeadlineMs 是这次登录的未成年人截止时刻(0 = 不限),同样原样写进会话记录,不沿用上一条连接的值。
+//
+// 被拒分两类(go/player_locator/internal/logic/reconnectlogic.go):locator 回 gRPC ABORTED 时返回的错误带 ErrSessionChanged,
+// 原错误一并保留;应答里 success=false 的回绝(账号对不上、登录代次不前进、同一幂等键配了不同代次)是这条重连链自己
+// 不该成功,不带 ErrSessionChanged,调用方不得重做。
 func Reconnect(ctx context.Context, plClient plpb.PlayerLocatorClient, playerID uint64,
 	newSessionID uint32, gateID string, gateInstanceID string, sessionIncarnation uint64, gateZoneID uint32,
 	account string, requestID string, loginGeneration uint64, minorPlayDeadlineMs uint64,
@@ -193,6 +209,9 @@ func Reconnect(ctx context.Context, plClient plpb.PlayerLocatorClient, playerID 
 		MinorPlayDeadlineMs: minorPlayDeadlineMs,
 	})
 	if err != nil {
+		if status.Code(err) == codes.Aborted {
+			return nil, fmt.Errorf("player_locator Reconnect: %w: %w", ErrSessionChanged, err)
+		}
 		return nil, fmt.Errorf("player_locator Reconnect: %w", err)
 	}
 	if !resp.Success {

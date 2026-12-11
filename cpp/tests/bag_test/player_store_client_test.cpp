@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cstdio>
 #include <deque>
 #include <functional>
 #include <optional>
@@ -10,6 +11,7 @@
 #include "core/system/scene_task_scope.h"
 #include "modules/audit/audit_outbox.h"
 #include "modules/audit/audit_outbox_stats.h"
+#include "muduo/base/Logging.h" // Logger::setOutput:数存盘重试那一行的级别(见 ScopedSaveRetryLogCapture)
 #include "muduo/net/EventLoop.h"
 #include "player/system/player_store_claim_stats.h"
 #include "player/system/player_store_client.h"
@@ -400,6 +402,100 @@ TEST(PlayerStoreClientTest, NoNodeRetriesWithoutConsumingTheRequest)
     f.FireTimers();
     ASSERT_EQ(1u, f.sent.size());
     EXPECT_EQ(1001u, f.sent.front().request.save_seq()) << "序号不因为发不出去而变化";
+}
+
+namespace
+{
+    std::vector<std::string> gSaveRetryLogLines;
+
+    void CaptureSaveRetryLogLine(const char *msg, int len)
+    {
+        gSaveRetryLogLines.emplace_back(msg, static_cast<std::size_t>(len));
+        std::fwrite(msg, 1, static_cast<std::size_t>(len), stdout);
+    }
+
+    void WriteSaveRetryLogToStdout(const char *msg, int len)
+    {
+        std::fwrite(msg, 1, static_cast<std::size_t>(len), stdout);
+    }
+
+    // 作用域内把 muduo 的输出接进 gSaveRetryLogLines(照抄到 stdout),级别至少放到 WARN;析构时还给 stdout、还原级别。
+    // muduo 没有「取当前出口」的接口,它的默认出口同样是写 stdout,所以还成等价的这一个。
+    class ScopedSaveRetryLogCapture
+    {
+    public:
+        ScopedSaveRetryLogCapture() : previousLevel(muduo::Logger::logLevel())
+        {
+            gSaveRetryLogLines.clear();
+            if (previousLevel > muduo::Logger::WARN)
+            {
+                muduo::Logger::setLogLevel(muduo::Logger::WARN);
+            }
+            muduo::Logger::setOutput(&CaptureSaveRetryLogLine);
+        }
+        ~ScopedSaveRetryLogCapture()
+        {
+            muduo::Logger::setOutput(&WriteSaveRetryLogToStdout);
+            muduo::Logger::setLogLevel(previousLevel);
+        }
+        ScopedSaveRetryLogCapture(const ScopedSaveRetryLogCapture &) = delete;
+        ScopedSaveRetryLogCapture &operator=(const ScopedSaveRetryLogCapture &) = delete;
+
+    private:
+        muduo::Logger::LogLevel previousLevel;
+    };
+
+    // 某个级别的存盘重试行数。级别字段定宽:"WARN  "、"ERROR "(muduo Logging.cc 的 LogLevelName)。
+    std::size_t SaveRetryLines(const char *levelField)
+    {
+        std::size_t count = 0;
+        for (const auto &line : gSaveRetryLogLines)
+        {
+            if (line.find(levelField) != std::string::npos && line.find("metric=player_store_save_retry") != std::string::npos)
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
+}
+
+// 没发出去和发出去没结论分开记。go/db 按连接寿命换连接之后,下一笔存盘必然没发出去、退避后就发出去了,这是常态,
+// 只记 WARN;持续发不出去(第 13 次)才记 ERROR。发出去而没有结论第一次就记 ERROR,不被前面没发出去的次数节流。
+// 冒烟门禁按 ERROR 级别的这一行判红(docs/design/smoke-only-defect-gates.md 第 7 节 B 规则 cpp-player-store-save-retry)。
+TEST(PlayerStoreClientTest, UnsentRetryWarnsFirstAndErrorsOnlyWhenItPersists)
+{
+    Fixture f;
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 0, Rows("h0")));
+    ScopedSaveRetryLogCapture capture;
+
+    f.nodeAvailable = false;
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+    EXPECT_EQ(1u, SaveRetryLines("WARN  "));
+    EXPECT_EQ(0u, SaveRetryLines("ERROR ")) << "换连接之后第一笔没发出去是常态";
+    f.nodeAvailable = true;
+    f.FireTimers();
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED);
+    ASSERT_FALSE(client.HasUnsettled(kPlayer));
+    EXPECT_EQ(0u, SaveRetryLines("ERROR "));
+
+    f.nodeAvailable = false;
+    client.Submit(kPlayer, Rows("h2"), {}, nullptr);
+    EXPECT_EQ(2u, SaveRetryLines("WARN  ")) << "下一笔从第一次重新数";
+    for (int attempt = 2; attempt <= 13; ++attempt)
+    {
+        f.FireTimers();
+    }
+    EXPECT_TRUE(f.sent.empty());
+    EXPECT_EQ(2u, SaveRetryLines("WARN  "));
+    EXPECT_EQ(1u, SaveRetryLines("ERROR ")) << "第 13 次还发不出去";
+
+    f.nodeAvailable = true;
+    f.FireTimers();
+    ASSERT_EQ(1u, f.sent.size());
+    f.ReplyUnknown();
+    EXPECT_EQ(2u, SaveRetryLines("ERROR ")) << "发出去而没有结论";
 }
 
 // 被拒绝之前结果未知的那次可能已经提交:这些行必须并入脏集,否则改回原值的行不写。
@@ -1650,6 +1746,37 @@ TEST(PlayerStoreClientTest, HeldSnapshotIsSentWhenTheClaimEndsWithoutAConclusion
     EXPECT_FALSE(f.claimed.front().second.has_value());
     ASSERT_EQ(1u, f.sent.size());
     EXPECT_EQ(kEpoch, f.sent.front().request.owner_epoch());
+    EXPECT_EQ("h1", PayloadOf(f.sent.front().request, kCharacter));
+}
+
+// 结论有人等着用(复用实体,Options::claimOutcomeRequired):结果未知不按预算收尾,同一个代次按退避接着认领,
+// 压着的快照一直等;有了结论再按认领的代次发。认领也许已经落地,按旧代次发出去会被拒,实体手里的进度就丢了。
+TEST(PlayerStoreClientTest, ClaimWhoseOutcomeIsRequiredKeepsRetryingPastTheBudget)
+{
+    Fixture f;
+    f.options.claimOutcomeRequired = [](Guid) { return true; };
+    PlayerStoreClient client(f.options);
+    ASSERT_TRUE(client.Seed(kPlayer, 1, kEpoch, 5, Rows("h0")));
+    f.claimEpoch = kEpoch + 1;
+    client.RequestClaim(kPlayer);
+    client.Submit(kPlayer, Rows("h1"), {}, nullptr);
+
+    f.clock += std::chrono::seconds(31);
+    f.ReplyClaimUnknown();
+
+    EXPECT_TRUE(f.claimed.empty()) << "越过预算也不收尾";
+    EXPECT_TRUE(client.HasPendingClaim(kPlayer));
+    EXPECT_TRUE(f.sent.empty()) << "压着的快照接着等结论";
+    ASSERT_EQ(1u, f.timers.size()) << "按退避再试";
+    f.FireTimers();
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(kEpoch + 1, f.sentClaims.front().request.owner_epoch()) << "同一个代次再认领";
+
+    f.ReplyClaimed(1, kEpoch + 1, 5, Rows("h0"));
+    ASSERT_EQ(1u, f.claimed.size());
+    EXPECT_EQ(playerstore::LOAD_AND_CLAIM_CLAIMED, f.claimed.front().second);
+    ASSERT_EQ(1u, f.sent.size());
+    EXPECT_EQ(kEpoch + 1, f.sent.front().request.owner_epoch());
     EXPECT_EQ("h1", PayloadOf(f.sent.front().request, kCharacter));
 }
 

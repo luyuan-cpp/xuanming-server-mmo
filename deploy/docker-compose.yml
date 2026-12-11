@@ -53,6 +53,11 @@ services:
       # 持久化 800+ 分区后冷启加载 LogManager 叠加默认 128MiB SkimpyOffsetMap 会触发 256m 堆 OOM；仅 __consumer_offsets 走压缩，16MiB 充裕。
       - KAFKA_LOG_CLEANER_DEDUPE_BUFFER_SIZE=16777216
       - KAFKA_NUM_PARTITIONS=1
+      # 不许自动建 topic(2026-12-11,docs/design/control-plane-topic-partitioning-20260908.md §10):自动建出来的 topic
+      # 分区数、保留期、副本数全是 broker 缺省值,按分区寻址的 topic 契约会被永久破坏。所有 topic 由下面的
+      # kafka-topic-init 或服务启动时的 kafkautil.EnsureTopics 按契约建;漏建的 topic 写入直接报错,不会被悄悄建坏。
+      # 消费位点等内部 topic 由 broker 自己建,不受这一项影响。
+      - KAFKA_AUTO_CREATE_TOPICS_ENABLE=false
       # 显式指向下方持久化卷 kafka-data 挂载点：apache/kafka 4.x 未设此项时会回落到 /tmp/kafka-logs（被下方 tmpfs 覆盖），导致每次重启丢全部主题。
       - KAFKA_LOG_DIRS=/tmp/kraft-combined-logs
     deploy:
@@ -79,10 +84,10 @@ services:
   # Also pre-creates data_service's two audit topics with at least their configured
   # partition counts (go/data_service/etc/data_service.yaml:
   # Kafka.TransactionLogPartitions=6 / Kafka.SnapshotPartitions=3) and
-  # retention.ms=2592000000 (30d, Kafka.RetentionMs). The broker above runs
-  # auto.create.topics.enable with KAFKA_NUM_PARTITIONS=1, so a C++ message sent
-  # before this init would auto-create a 1-partition topic; ensure_min_partitions
-  # grows it in place. Audit topics are the one exception to "partition counts are
+  # retention.ms=2592000000 (30d, Kafka.RetentionMs). Since 2026-12-11 the broker
+  # above runs with auto.create.topics.enable=false, so a message sent before this
+  # init fails instead of auto-creating a 1-partition topic; ensure_min_partitions
+  # still grows an audit topic that an older setup created with fewer partitions. Audit topics are the one exception to "partition counts are
   # immutable": both tables dedupe on a primary/unique key and never rely on
   # arrival order, so re-hashing key=player_id onto new partitions is harmless
   # (docs/design/audit-pipeline-horizontal-scale-20261106.md §2.A). They only grow;
@@ -240,6 +245,13 @@ services:
         create_topic "player_snapshot_topic_g$$g" 3 "retention.ms=2592000000"
         ensure_min_partitions "player_snapshot_topic_g$$g" 3
         ensure_retention "player_snapshot_topic_g$$g" 2592000000
+        # C++ 资产获取异常告警(cpp/libs/modules/transaction_log/anomaly_detector.cpp,key = player_id)。broker 不自动建,
+        # 必须在这里建。仓里还没有消费者:3 分区与 match-results 同档(只决定将来消费者最多几个副本并行),
+        # 保留 7 天同 match-results,给将来的消费者与人工排查留余量。
+        echo "Pre-creating anomaly alert topic..."
+        create_topic "anomaly_alert_topic" 3 "retention.ms=604800000"
+        assert_partitions "anomaly_alert_topic" 3
+        ensure_retention "anomaly_alert_topic" 604800000
         echo "Kafka topic init done."
     restart: "no"
 

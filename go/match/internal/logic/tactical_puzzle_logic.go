@@ -21,8 +21,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const directIntentKindTacticalPuzzle uint32 = 7
-
 // TacticalPuzzleLogic 实现万象残局坊 V1 的 7 条客户端 RPC（575..581）。
 // 所有接口仅认 gate 注入的权威会话 player_id；出题文本强走 ContentGuard（fail-closed）；
 // 开战走统一 direct formation + gather 管线，确定性种子 + 免费公平预设 + 作者验题录播。
@@ -145,8 +143,16 @@ func (l *TacticalPuzzleLogic) SaveTacticalPuzzleDraft(in *matchpb.SaveTacticalPu
 		return &matchpb.SaveTacticalPuzzleDraftResponse{ErrorMessage: tipErr(code)}, nil
 	}
 	authorName := challengePublicName(l.ctx, l.svcCtx, playerID)
+	// 新题的 id 在事务外先发好:号段用完时发号要 RPC 到 data_service,不能夹在持锁的 SQL 事务里(AGENTS.md §7)。
+	var newPuzzleID uint64
+	if in.GetPuzzleId() == 0 {
+		if newPuzzleID, err = l.svcCtx.BattleIDGen.Generate(); err != nil {
+			l.Errorf("[tactical_puzzle] SaveTacticalPuzzleDraft id generate failed player=%d: %v", playerID, err)
+			return &matchpb.SaveTacticalPuzzleDraftResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
+		}
+	}
 	view, err := l.svcCtx.Authority.SaveTacticalPuzzleDraft(
-		l.ctx, playerID, authorName, in.GetPuzzleId(), title, hint, in.GetTagMask(), in.GetSpec(), l.svcCtx.BattleIDGen.Generate,
+		l.ctx, playerID, authorName, in.GetPuzzleId(), title, hint, in.GetTagMask(), in.GetSpec(), newPuzzleID,
 	)
 	if err != nil {
 		code := puzzleErrorCode(err)
@@ -192,7 +198,7 @@ func (l *TacticalPuzzleLogic) StartTacticalPuzzleBattle(in *matchpb.StartTactica
 		reqUUID = uuid.New()
 	}
 	key := &matchpb.MatchDirectIntentRecord{
-		Kind:        directIntentKindTacticalPuzzle,
+		Kind:        authority.DirectKindTacticalPuzzle,
 		OwnerId:     playerID,
 		RequestHigh: binary.BigEndian.Uint64(reqUUID[:8]),
 		RequestLow:  binary.BigEndian.Uint64(reqUUID[8:]),

@@ -1,6 +1,6 @@
 # 玩家满数据容量核算、全库存储审计与瘦身设计清单
 
-> **状态**：2026-12-08 只读审计与设计提案；**2026-12-09 第一批已落代码**（负责人定：未上线、数据可全清、全部在 main 上改、按最标准做法定、不等压测），执行记录、设计理由与剩余项见文末 §7–§9。代码**未编译、未跑测、未压测**，编译 / 跑测 / 清档交 Gemini（[交接单](../handoff/player-data-slimming-handoff-20261209.md)）。
+> **状态**：2026-12-08 只读审计与设计提案；**2026-12-09 第一批已落代码**（负责人定：未上线、数据可全清、全部在 main 上改、按最标准做法定、不等压测），2026-12-10 补上成局表建房原件（§7.6）、请求收据的保留期清理（服务端加客户端，§9.1），并给剩余各表定了结论（§9.2、§9.3）。2026-12-11：已提交快照只留证据（§9.4），删掉 10 个没人读的存档字段（§9.5），灵市与游历手记的表行数加了启动校验，P1 清单逐项定了结论（§9.3），并给运营列了每个玩家的内存和存档花在哪（§9.6）。执行记录、设计理由与没做的部分见文末 §7–§9。代码**未编译、未跑测、未压测**，编译 / 跑测 / 清档交 Gemini（[交接单](../handoff/player-data-slimming-handoff-20261209.md)）。
 > **上线状态前提**（`AGENTS.md` 门禁）：项目**尚未上线**，无线上存量存档包袱，凡需调整 `OptionPersistGroup` / 删除兼容投影 / 重排表结构或上限的条目，**必须在开服前收口**；上线后均只能走 expand/contract 灰度迁移。
 > **双版本状态**（`AGENTS.md §12`）：本清单以权威契约源 C++/Go 版（`xuanming-server-mmo-cpp`）代码与配置表为准；Java 版（`xuanming-server-mmo`）与 Python 版（`xuanming-server-mmo-python`）共享同一套客户端可见 proto 与部分业务上限（如 `BattleReportsKeptPerPlayer=100`），进入实施批时须同步登记 `PARITY.md` 并对账。
 > **关联文档**：[player-save-direct-commit.md](./player-save-direct-commit.md)、[player-data-tidb-scaling-plan.md](./player-data-tidb-scaling-plan.md)、[capacity-model-hok-scale.md](./capacity-model-hok-scale.md)、[mixed-version-persist-field-protection.md](./mixed-version-persist-field-protection.md)、[docs/rules/bit-storage-and-table-ids.md](../rules/bit-storage-and-table-ids.md)。
@@ -45,7 +45,7 @@
 
 1. **核心矛盾一：把「历史/幂等大表」塞进了高频热行 `WALLET(7)`**。
    - TiDB 一行是一个 KV，改 1 字节也要整行重写并 Raft 3 副本复制（`player-save-direct-commit.md §1.1`）。
-   - 现有架构把 `asset_op_ledger`（4~6 流 × 1024 条 32B 高熵 SHA-256 摘要，不可压缩，~202~569 KiB）和 `travel_pass`（至多 64 期字符串数组，硬顶 271 KiB）与高频变动的 `currency` 放进同一行 `WALLET(7)`；结果每次战斗加银两/商店消费都要写 200+ KiB 不可压缩数据，既吃满写带宽又在硬上限下达到 84.5%（866 KiB），逼近 `playerstore.DefaultLimits().MaxRowBytes = 1 MiB` 拒存红线。
+   - 现有架构把 `asset_op_ledger`（4~6 流 × 1024 条 32B 高熵 SHA-256 摘要，不可压缩，~202~569 KiB）和 `travel_pass`（至多 64 期字符串数组，硬顶 271 KiB；2026-12-11 核实这是保险丝上限，真实占用不到 1 KiB，见 §9.3 末尾）与高频变动的 `currency` 放进同一行 `WALLET(7)`；结果每次战斗加银两/商店消费都要写 200+ KiB 不可压缩数据，既吃满写带宽又在硬上限下达到 84.5%（866 KiB），逼近 `playerstore.DefaultLimits().MaxRowBytes = 1 MiB` 拒存红线。
    - **设计思想**：I3 原子性靠的是「同一笔 TiDB 事务同时提交多行脏行」，**不要求放进同一行**。热行只放高频小状态；低频大账本独立裁剪或拆行；幂等窗口宽度必须与上游真实并发未决上限（`MaxPending = 16`）成正比，绝不无依据拍 `1024`。
 2. **核心矛盾二：在线实体内存 3 份冗余放大**。
    - 在线玩家在 Scene 同时持：① ECS 实时组件、② `PlayerLastPersistedSnapshotComp`（整份 `PlayerAllData` Protobuf 树，用于证明“某账本/结算已落库”）、③ `PlayerStoreClient::State::confirmed`（6 行序列化字节用于按字节判脏）。因此主档每膨胀 100 KiB，Scene 常驻内存至少放大 **~750 KiB~900 KiB**（Protobuf 堆结构体 + Map 节点 + 双份对象树 + 序列化字节）。压小主档是降内存杠杆最高的一步。
@@ -83,7 +83,7 @@
 | 审核维度 | 现状事实（代码出处） |
 |---|---|
 | 所属库 & 定义 | 全局审计库 `<base>_ledger`，[rollback_database_table.proto:64-111](../../proto/common/database/rollback_database_table.proto) |
-| 主键 & 索引（4 条） | `PK(id)`（NONCLUSTERED + 16 预切）；索引：`player_id`、`snapshot_guid`（另加生成列唯一键 `uk_snapshot_guid_nz`）、`(zone_id, shard, created_at)`、`(shard, created_at)` |
+| 主键 & 索引（4 条） | `PK(id)`（审计时是 NONCLUSTERED + 16 预切；2026-12-11 起改为聚簇主键，见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6）；索引：`player_id`、`snapshot_guid`（另加生成列唯一键 `uk_snapshot_guid_nz`）、`(zone_id, shard, created_at)`、`(shard, created_at)` |
 | 单行大小 | 元数据+4 索引 ~450 B + `data MEDIUMBLOB`（= 整份 `PlayerSnapshotEntry` 原字节，含完整 `player_database`：普通活跃 ~51 KiB，满养成 ~333 KiB，硬顶 ~1.4 MiB） |
 | 触发频率 | `bin/etc/game_config.yaml:55-58` 默认 **`login_enabled: true` + `logout_enabled: true` + `sample_per_mille: 1000`（100% 全量）**；且每次**跨 scene 节点切图**也触发进/离场快照（`player_lifecycle.cpp`） |
 | 保留与清理 | ✅ 有清理：`go/data_service/internal/store/snapshot_store.go:1021`，默认保留 **`SnapshotDays = 30` 天**（`go/data_service/internal/config/config.go:901`），每小时按 `BatchSize = 2000` 清理 |
@@ -95,7 +95,7 @@
 | 审核维度 | 现状事实（代码出处） |
 |---|---|
 | 所属库 & 定义 | 全局审计库 `<base>_ledger`，[rollback_database_table.proto:12-56](../../proto/common/database/rollback_database_table.proto) |
-| 主键 & 索引（**7 条**！） | `PK(tx_id)`（NONCLUSTERED + 16 预切）；7 条二级索引：① `(from_player, timestamp_sec)` ② `(to_player, timestamp_sec)` ③ `(item_config_id, shard, timestamp_sec)` ④ `(tx_type, shard, timestamp_sec)` ⑤ `(shard, timestamp_sec)` ⑥ `(item_uuid)` ⑦ `(to_player, correlation_id)` |
+| 主键 & 索引（**7 条**！） | `PK(tx_id)`（审计时是 NONCLUSTERED + 16 预切；2026-12-11 起改为聚簇主键，见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6）；7 条二级索引：① `(from_player, timestamp_sec)` ② `(to_player, timestamp_sec)` ③ `(item_config_id, shard, timestamp_sec)` ④ `(tx_type, shard, timestamp_sec)` ⑤ `(shard, timestamp_sec)` ⑥ `(item_uuid)` ⑦ `(to_player, correlation_id)` |
 | 单行大小 | 16 列行体 ~150 B + **7 条二级索引 KV 约 200~240 B** ≈ **~350~400 B/行**（若 `extra` 写长 JSON 则更大） |
 | 产生频率 | 战斗掉落/消耗、货币增减、道具整理销毁、强化、交易、帮会、邮件均落流水；活跃玩家日均约 100~300 条 |
 | 保留与清理 | ✅ 有清理：`go/data_service/internal/store/transaction_log_store.go:101`，默认保留 **`TransactionLogDays = 180` 天**（`go/data_service/internal/config/config.go:902`） |
@@ -136,21 +136,21 @@
 | 所属行 | 字段名（字段号） | 满养成大小 | 代码硬顶大小 | 当前上限 / 增长规律 | 审核状态 |
 |---|---|---:|---:|---|---|
 | **WALLET(7)** | **`asset_op_ledger`(#16)** | **201.66 KiB** | **568.57 KiB** | 6 流 × 1024 窗（全存 32B SHA-256）+ 256 KiB 快照 | 🔴 **P0-1 必改** |
-| WALLET(7) | **`travel_pass`(#35)** | 1.04 KiB | **271.06 KiB** | 64 期 × 64 个 64B 字符串 key + 64 bonus key | 🟠 **P1-3 改位图** |
+| WALLET(7) | **`travel_pass`(#35)** | 1.04 KiB | **271.06 KiB** | 64 期 × 64 个 64B 字符串 key + 64 bonus key（保险丝上限；真实每期 3 个键，领奖记录本来就是位图） | ✅ 2026-12-11 核实后不改（原判 P1-3 改位图，见 §9.3 末尾） |
 | WALLET(7) | `mail_outbox`(#27) | 0 B（正常空） | 11.50 KiB | 最多 32 封 × 16 物品 + 4 货币 + 标题正文 | ⚠️ 瞬态队列，上限 32 可压至 16 |
-| WALLET(7) | `spirit_shop`(#34) | 0.50 KiB | 10.11 KiB | 512 商品 + 128 组限购；周限购永不清理 | 🟠 **P1-6 过期周记录自动清** |
+| WALLET(7) | `spirit_shop`(#34) | 0.50 KiB | 10.11 KiB | 512 商品 + 128 组限购；周限购永不清理 | ✅ 2026-12-11 核实后不剔除记录，加了表行数启动校验（原判 P1-6 过期周记录自动清，见 §9.3） |
 | WALLET(7) | `inbox_ledger`(#20) | 2.39 KiB | 2.39 KiB | 3 域 × 32 条近期结局 | ✅ 有界合理 |
 | WALLET(7) | `client_request_ledger`(#25) | 1.86 KiB | 1.86 KiB | 32 条（57 字段稀疏，但 C++ 内存占 ~13 KiB）+ 3 个周账本 | ✅ 线体积小，注意 C++ `oneof` 瘦身 |
 | WALLET(7) | `currency`(#8) / `mystery_merchant`(#22) | 0.08 KiB | 0.35 KiB | 4 币种 + 欠款 / 6 格限购（换轮覆盖） | ✅ 极小 |
 | **BAG(8)** | **`bag_component`(#13)** | **73.37 KiB** | **155.39 KiB** | 100 背包 + 300 仓库 + 11 装备 + **200 临时格**；**每件写 2 遍** | 🔴 **P0-2 去双写 + P1-6 缩临时格** |
-| **GROWTH(3)** | **`mission_component`(#14)** | 4.33 KiB | **304.20 KiB** | 3 scope；已完成用位图（优），但 **`PlayerActivityLedger` 上限 4096** | 🟠 **P1-4 上限压到 128~256** |
-| GROWTH(3) | **`pet_component`(#12)** | **22.18 KiB** | 22.18 KiB | 22 只宝宝，每只含 8 个 Map（`entry_last_target` 与 `entry_allocated` 重复） | 🟠 **P1-7 去冗余字段** |
-| GROWTH(3) | `trial_journal_component`(#31) | 6.65 KiB | 13.26 KiB+ | 42 格 × 多规则版本（含 4 队友名）；**`season_records` 无上限** | 🟠 **P1-8 季档封顶/位图** |
-| GROWTH(3) | `season_component`(#30) | 8.29 KiB | 8.43 KiB+ | 48 条战报配装收藏；**`records` 历史赛季永不删** | 🟠 **P1-8 历史赛季封顶/归档** |
-| GROWTH(3) | `craft_component`(#32) | 3.79 KiB | 3.99 KiB | 100 本未学技能书（含署名）；`book_unlocked_skill_ids` 用 `repeated uint32` | 🟠 **P1-8 已解锁改位图** |
-| GROWTH(3) | `festival_beast_component`(#33) | 0.75 KiB | 3.72 KiB+ | **`period_progress` / `eligibilities` / `claim_receipts` 均无上限** | 🟠 **P1-8 过期进度清理+回执封顶** |
+| **GROWTH(3)** | **`mission_component`(#14)** | 4.33 KiB | **304.20 KiB** | 3 scope；已完成用位图（优），但 **`PlayerActivityLedger` 上限 4096** | ✅ 2026-12-11 核实后不改（原判 P1-4 上限压到 128~256，见 §9.3） |
+| GROWTH(3) | **`pet_component`(#12)** | **22.18 KiB** | 22.18 KiB | 22 只宝宝，每只含 8 个 Map（`entry_last_target` 与 `entry_allocated` 重复） | ✅ 2026-12-11 核实后不改（原判 P1-7 去冗余字段，两者不是副本，见 §9.3） |
+| GROWTH(3) | `trial_journal_component`(#31) | 6.65 KiB | 13.26 KiB+ | 42 格 × 多规则版本（含 4 队友名）；**`season_records` 无上限** | ✅ 2026-12-11 核实后不改（原判 P1-8 季档封顶/位图，见 §9.3） |
+| GROWTH(3) | `season_component`(#30) | 8.29 KiB | 8.43 KiB+ | 48 条战报配装收藏；**`records` 历史赛季永不删** | ✅ 2026-12-11 核实后不改（原判 P1-8 历史赛季封顶/归档，见 §9.3） |
+| GROWTH(3) | `craft_component`(#32) | 3.79 KiB | 3.99 KiB | 100 本未学技能书（含署名）；`book_unlocked_skill_ids` 用 `repeated uint32` | ✅ 2026-12-11 核实后不改（原判 P1-8 已解锁改位图，见 §9.3） |
+| GROWTH(3) | `festival_beast_component`(#33) | 0.75 KiB | 3.72 KiB+ | **`period_progress` / `eligibilities` / `claim_receipts` 均无上限** | ✅ 2026-12-11 核实后不改（原判 P1-8 过期进度清理+回执封顶，见 §9.3） |
 | GROWTH(3) | `skill_list`(#4) / `equip_loadout`(#36) / `attribute`(#11) | 2.85 KiB | 5.05 KiB | 192 技能 + 7 技能方案 + 7 装备方案 + 3 属性方案 | ✅ 有界可控 |
-| **PROFILE(4)** | **`item_holds`(#26)** | 0.12 KiB | **16.23 KiB** | **上限 8 份 × 256 种物品**（实际最多 1 战 + 1 改名） | 🟠 **P1-5 压至 2 份 × 32 种** |
+| **PROFILE(4)** | **`item_holds`(#26)** | 0.12 KiB | **16.23 KiB** | **上限 8 份 × 256 种物品**（实际最多 1 战 + 1 改名） | ✅ 2026-12-11 核实后不改（原判 P1-5 压至 2 份 × 32 种，见 §9.3） |
 | PROFILE(4) | `battle_results`(#23) | 3.00 KiB | 4.36 KiB | 最近 10 局 × 32 物品行（54 字段） | ✅ 可压至最近 5 局 |
 | PROFILE(4) | `profile`(#15) / `uint64`(#3) / `uint32`(#5) / `jianghu`(#37) / `item_gain_block`(#24) | 0.65 KiB | 1.15 KiB | 外观全部已用位图（规范典范），仅少量标量与待送赠礼 | ✅ 紧凑 |
 | **CHARACTER(6)** | `vitals`(#6) / `level`(#7) / `skill_cooldowns`(#28) / `saved_buffs`(#29) | 0.18 KiB | 0.29 KiB | 仅血蓝、等级、9 冷却组、下线保留 Buff | ✅ 极小 |
@@ -255,7 +255,7 @@
 |---|---|---|---|---|
 | **P1-1** | **`match_battle_report` 留 100 局 + 48 永久 pin**（`battle_report.go:30`、`player_season.h:125`） | 改为最近 **20 局** + 非 pin **30 天过期**；`pin_replay` 上限独立收口为 **10~12 局**（48 收藏仍可留纯配装摘要，不必全锁 512 KiB 录像） | 回放盘量 **-75%~80%**（8.4 MiB → ~1.5 MiB RF3/人）。注意：需与 Java 版同步 `BattleReportsKeptPerPlayer` 常量（红线 C10）。 | `[ ]` |
 | **P1-2** | **`transaction_log` 180 天 + 7 条二级索引**（`rollback_database_table.proto:25`、`config.go:902`） | TiDB 热保留 **30 天**，30~180 天走 Kafka 旁路落 ClickHouse/OSS；评估移除 TiDB 上仅离线统计用的索引 | 审计流水 TiDB 盘量与写 IO **-80%**（26.4 MiB → ~4.5 MiB RF3/人）。注意：GM 批量回收 `gm_recall` 默认查近 30 天内流水，若需查超 30 天须从冷库导出。 | `[ ]` |
-| **P1-3** | **`PlayerTravelPassComp` 64 期 × 64 个 64B 字符串 key 挂在 `WALLET` 行**（`travel_pass_rules.h:15-20`，硬顶 **271 KiB**） | 纪念头像框/称谓改按 `PlayerProfileComp` 规范走导表 `cfg_bit_index` 位图 `bytes`；已完成且全领的旧期次压缩为期次位图或迁出高频 `WALLET` 行 | 硬顶 **271 KiB → < 2 KiB（-99%）**，彻底消除 `WALLET` 行被运营期次顶爆的风险。遵守红线 C3（上线前调整组）与 C7（位图映射）。 | `[ ]` |
+| **P1-3** | **`PlayerTravelPassComp` 64 期 × 64 个 64B 字符串 key 挂在 `WALLET` 行**（`travel_pass_rules.h:15-20`，硬顶 **271 KiB**） | 纪念头像框/称谓改按 `PlayerProfileComp` 规范走导表 `cfg_bit_index` 位图 `bytes`；已完成且全领的旧期次压缩为期次位图或迁出高频 `WALLET` 行 | 硬顶 **271 KiB → < 2 KiB（-99%）**，彻底消除 `WALLET` 行被运营期次顶爆的风险。遵守红线 C3（上线前调整组）与 C7（位图映射）。**2026-12-11 核实后不做**：271 KiB 是保险丝常数相乘，现有 6 期全领完只有 0.70 KiB，见 §9.3 末尾。 | `[ ]` |
 | **P1-4** | **`PlayerActivityLedger` 上限 `kMaxLedgerRecords = 4096`**（`player_activity.cpp:31`，硬顶 **304 KiB**） | 当前 `mission.json` 仅 17 行、阈值上限 64；将 `kMaxLedgerRecords` 下调至 **256**，`kKeptPastClaims` 从 64 下调至 **16~32** | `GROWTH` 行理论硬顶从 **361 KiB → ~70 KiB**。遵守红线 C8（若上线后改，加载校验须容忍旧上限）。 | `[ ]` |
 | **P1-5** | **`PlayerItemHoldComp` 允许 8 份 × 256 种物品**（`item_hold.h:48-50`，硬顶 **16.2 KiB**） | 下调为 **`kMaxHolds = 3`（1 战 + 1 改名 + 1 余量）× `kMaxLinesPerHold = 64`** | 消除 `PROFILE` 行理论膨胀，减少战斗备战扫描。 | `[ ]` |
 | **P1-6** | **临时格 200 格 + `PlayerSpiritShopComp` 512 条永不清理**（`bag_system.h:52`、`spirit_shop_rules.h:27`） | 临时格 `kTempBagMaxCapacity` 从 **200 → 40~50**（已有溢出转邮件兜底）；`spirit_shop` 写入时自动剔除已过期且仅周限购（`lifetime_bought` 不受限）的历史行 | 背包理论上限 611→451 格（-26%）；消除 `spirit_shop` `ValidateComp` 的 `O(N^2)` 扫描与 `WALLET` 行垃圾残留。 | `[ ]` |
@@ -313,6 +313,7 @@
 
 - 审计快照 `player_snapshot` 保留期 30 → **14 天**（`go/data_service/internal/config/config.go` `defaultAuditSnapshotDays`）。快照只用于客诉回看与回档比对，两周够用。
 - 审计流水 `transaction_log` **保持 180 天，不采纳 P1-2 的 30 天建议**：它是虚拟货币消费与产出的记录，追责、退款争议与合规检查要按月往回查。容量靠快照与外围表瘦身解决，不靠缩流水。
+- `transaction_log` 的 7 条二级索引**一条都不删**（2026-12-10 逐条对了查询）：按玩家的两条、`(item_config_id, shard, timestamp_sec)`、`(tx_type, shard, timestamp_sec)` 对应 GM 回收的按玩家 / 按物品 / 按流水类型查询（`go/data_service/internal/store/transaction_log_store.go` 的 `TransactionLogQuery`，调用方 `recall_logic.go`）；`(shard, timestamp_sec)` 给保留期按段清理；`item_uuid` 追单件物品流向；`(to_player, correlation_id)` 给回收按指令补查。删任何一条，对应的查询就退回全表扫。
 
 ### 7.5 收件箱终态载荷（P0-3）
 
@@ -328,10 +329,20 @@
 | `mail_asset_op` | 终态（APPLIED / REJECTED / ABANDONED）删行；PENDING、MANUAL 永不删 | 30 天（`Sweep.AssetOpRetentionDays`） | `go/mail/internal/data/sweep.go` `SweepTerminalAssetOps`；[mail-system.md](./mail-system.md) §4.6 |
 | `match_battle_settlement_source` | 落到终态（2 已入账 / 3 随角色作废）的**同一条语句**清空 `settlement_proto`，留摘要与收据列 | 无（终态即清） | `outcome_outbox.go`、`completion.go` |
 | `match_battle_completion` | 已发布的 COMPLETE 原件过期清空；可签发试炼约战帖的局保留原件 | 30 天 | `go/match/internal/authority/completion_payload_purge.go`、`logic/completion_payload_purge.go` |
+| `match_formation` | 终局落定的局过期清空建房原件 `create_request`（全员战斗快照，成局行里最大的一列），成局行留作收据；与终局原件同一步、同一个判定；COMPLETE 与 ABORT 都清（2026-12-10） | 30 天 | 同上 |
 
 要点：
 - **个人结算原件终态即清**：读 `settlement_proto` 的路径都限 `dispatch_state = 1`，终态行再没有人读它；收件箱那份载荷与整局原件各有保留期。不需要后台循环、不需要索引，强一致（与状态迁移同一条语句）。
-- **整局原件按局处置**：读者只剩终局 RPC 重放（改为只核摘要）与试炼约战帖签发核验。玩家的最佳誓约纪录可以是很久以前的一局，所以可签发约战帖的局（PVE 胜局里有带试炼志条目的胜者，判定与签发共用 `trialCardEligibleFor`）原件留着，其余清空。约战帖签发还读 `match_formation.create_request`，以后清成局表时同样要留这些局。
+- **整局原件按局处置**：终局落定之后还读两份原件的只有三处。
+  - 终局 RPC 重放：改为只核摘要，不读成局。
+  - 试炼约战帖签发核验：两份原件都读，而且玩家的最佳誓约纪录可以是很久以前的一局。所以可签发约战帖的局（PVE 胜局里有带试炼志条目的胜者，判定与签发共用 `trialCardEligibleFor`）两份原件都留着，其余清空。
+  - guild 历练巡检的兜底结算（`MatchInternal.GetBattleCompletion`）：只在 guild 没消费到 Kafka 结果时读终局原件。保留期 30 天，长于 `match-results` 的 Kafka 保留期（7 天）。一局过了 30 天还没结算，guild 把它记成 POISON，原因写明「原件已过保留期」，不会按空结果结算（`go/guild/internal/logic/trial_background.go` `recoverTrialResult`）。
+- **建房原件跟着终局原件一起清（2026-12-10）**：
+  - 判定必须在同一步做：能不能签发约战帖要读终局原件，终局原件一清就再也判不了。所以同一页里先清 `match_formation.create_request`，再处置终局行。终局行一处置就离开扫描区间，反过来写、中途失败会把建房原件永远留下；按这个顺序，中途失败的局下一轮整页重来，两条写都幂等，不需要事务。
+  - ABORT 的局没有终局原件、没有要发的结果，以前终局行的 `next_retry_ms` 恒为 0，扫不到。现在 `commitAbortTx` 把落库时刻写进这一列，ABORT 局和 COMPLETE 局走同一个清理：一轮里先扫 COMPLETE，再扫 ABORT。
+  - ABORT 的建房原件**不在作废的那一刻清**：作废的局正是要排查的局（建房失败、执行进程失效），原件要留给排查，同样留 30 天。
+  - 只清终局已落定的成局（state 5，或 state 4 且排期已退休，与 `FormationOutcomeDecided` 同一个条件）。到保留期还没落定的只会是等人工处置的异常局，原件留着。排位换季检查要数「本季还没落定的成局」，条件里带 `LENGTH(create_request) > 0`，所以没落定的成局绝不能清。
+  - 清空之后各读者的表现：观战列表、观战准入先判终局（已落定直接回「不可观战」），不读原件；观战聊天室遇到空原件回「没有这个房间」；活动取消先读终局行，不走到原件。
 - **guild / trade 的终态清理**早已出厂开启（见 §8 勘误），本批不动。
 
 ### 7.7 可水平扩展的清理范式（本批反复用到的做法）
@@ -354,7 +365,241 @@ B1、B2 让旧存档按新格式 fail-closed，所以要全清：MySQL 全部逻
 - 背包上限：仓库是 200 格，所以存档里背包条目的上限是 511 条，不是正文估的数；P1-6 的「511 → 361」按这个口径理解。
 - P0-5 ② 说 guild / trade 清理默认 `CleanupEnabled = false`：不对。`go/guild/etc/guild.yaml` 与 `go/trade/etc/trade.yaml` 已写 `CleanupEnabled: true`；K8s 的 trade ConfigMap 不镜像 `Cleanup*` 是有意的：K8s 上交易资产通道 `AssetOp.Enabled` 固定 false、没有行可清，打开通道时要把这些键连同 `Enabled: true` 一起补进 ConfigMap（`go/trade/etc/trade.yaml` 第 156–158 行的说明）。
 - 邮件过期清理配置在 `go/mail/etc/mail.yaml` 的 `Sweep` 段（第 60 行起）。
+- （2026-12-11 补）P1-3 把行旅通行证写成「64 期 × 64 个 64B 字符串 key」：这是 `travel_pass_rules.h` 的保险丝常数相乘，不是实际存的量；领奖记录本来就是位图。核实记录在 §9.3 末尾。
+- （2026-12-11 补）§4.5.1-B 里 P1-4 到 P1-8 各行的判断（上限要压、字段重复、数组无上限）是按常数和字段名判的。逐项读代码之后的结论见 §9.3：都不改存储结构，灵市加了启动校验。
 
-## 9. 剩余项（交 Gemini，按 §7.7 的范式做）
+## 9. 请求收据的保留期、在线内存与没人读的字段，以及没做的部分（2026-12-10～12-11）
 
-逐表的读者清单、约束与验收写在[交接单](../handoff/player-data-slimming-handoff-20261209.md)：`match_formation`、`match_*_intent` 与各类邀约 / 收据表、`team_action_receipt` / `team_launch*`、`match_ranked_battle` / `match_rating_applied` / `match_grudge_applied`、`trade_commerce`、`mail_request_receipt`、`guild_trial_*` / `guild_war_battle`、`transaction_log` 索引复核，以及 §5.2 的 P1 上限收紧。
+大块载荷（收件箱终态载荷、个人结算原件、整局终局原件、建房原件、邮件资产指令）已经清完，见 §7.5–§7.6。请求收据类表在 2026-12-10 连客户端一起做了（§9.1）。剩下的表按 §9.2、§9.3 定了结论。2026-12-11 又做了三件：已提交快照只留证据（§9.4）、删掉没人读的存档字段（§9.5）、给运营列了每个玩家的内存和存档花在哪（§9.6）。
+
+### 9.1 请求收据类表：两端各守一半的保留期（2026-12-10 已实现，未编译、未运行）
+
+涉及的表：`match_join_intent`、`match_direct_intent`、`team_action_receipt`、`team_launch` / `team_launch_role`。
+
+**问题**
+- 这些行是「持久原件」协议的服务端半边。客户端把入队、整队开战、组队动作的原件写在本机文件里，结果不明就带着原 `request_id` 回来问；服务端靠收据行认出「这是同一个请求」，回同一个结论。
+- 以前两边都没有期限：服务端每个请求永久留一行（整队和点名成局意图还带整份原件），客户端的原件也一直留到服务端给出确定答复。
+- 只在服务端按时间删是把容量问题换成正确性问题：离线很久的客户端带着旧原件回来，服务端查不到收据，就把它当新请求再办一遍。
+
+**约定：两边各守一半**
+
+| 一方 | 守什么 | 数值 |
+|---|---|---|
+| 客户端 | 原件从第一次落盘起只留这么久，过期不再重放（本机文件和进程里还挂着的那份都算） | 7 天（`DurableRequestFileStore.MatchRequestMaxAge`） |
+| 服务端 | 终态收据从请求第一次落库起留够这么久再删 | 30 天（`requestReceiptRetention`） |
+
+- 余量：客户端按「现在与落盘时刻的距离」判过期，往前往后都算。本机时钟被拨回时原件看起来来自未来，距离不超过 7 天的仍有效，所以真实寿命最多 14 天，比服务端短至少 16 天。时钟整体不准没有影响，只有原件存活期间改时钟才有影响。
+- 过了保留期的 `request_id` 再来，服务端按一个新请求办，照常过全部准入校验（与观战意图的保留期同口径）。
+- 这条约定防的是老实的客户端隔了很久把旧请求再办一次，不是防攻击：想多办一次的人随时可以发新请求，走的是同一套准入。所以不需要服务端去验客户端的时钟。
+
+**客户端做法**（`mmorpg-client`）
+- `Assets/Scripts/Net/DurableRequestFileStore.cs` 加了可选的保留期。给了保留期的存储把「第一次落盘的时刻」记在文件首部（`@first-saved-utc-ms:` 一行，排在归属修订号那一行之后），超过保留期的记录和「角色换主人之前留下的记录」走同一条作废路径：读不到、不占槽位、不参与比对、持锁读到就地删。
+- 时刻记在文件内容里，不用文件修改时间：换设备、备份恢复、复制都会刷新修改时间；撤销入队这类状态转换是整文件替换，也会刷新，等于每转换一次续一次期。
+- 保留期从这笔请求第一次落盘算起：重发前再存一次同一份不改时刻，状态转换沿用原时刻。
+- 只有三处存储开了保留期：入队（`match-intents`，在 `FileMatchJoinRecovery` 里设）、整队开战（`team-match-intents`）、组队动作（`team-action-intents`）。聚宝斋、打造、活动领奖、瑞兽、帮会经济等其余存储不变，文件格式也不变：它们对应的服务端收据这次没有清，帮会经济另有自己的 6 天重放窗口。
+- 进程里还挂着的原件同样受限（进程不退出、电脑休眠很久再回来的情况）。存储提供 `Retired(player, value)`，`TeamClient` 在两个重放点先问它：
+  - 整队开战：玩家再点开战时，作废的原件放下，这一次按新请求发。
+  - 组队动作：自动重放前放下。这里有个容易写错的地方：重放走的是和新操作同一个 `Send`，原件一旦在 `Send` 里才被放下，就会被当成一笔新操作、配上新 `request_id` 发出去，正好是要防的事。所以放下之后当场判断「这一发重放的是不是它」，是就到此为止；玩家新点的别的操作照常继续。
+- 入队请求不用管：客户端从不重放入队原件，只带着 `request_id` 查排队状态、发撤销。万象残局每次点击都是新 `request_id`，不落盘。
+- 没记时刻的记录（内容损坏的，或者不限期的存储写的）不按时间作废，保住原有的「损坏记录挡住新操作、等玩家处理」。游戏没上线，玩家设备上没有旧格式记录。
+
+**服务端做法**（`go/match`）
+
+一个循环 `match.request_receipt.purge`，五类收据共用一个游标和一轮的时间上限：一类扫到末尾接着清下一类，上限先到就停在当前这一类，下一轮接着清。片按发起请求的玩家 id 分给各副本（§7.7 的范式）。
+
+| 收据 | 能删的行 | 时间列 | 为什么删了没事 |
+|---|---|---|---|
+| `team_action_receipt` | 全部（写入即终态） | `created_ms` | 读者只有同请求重放 |
+| `match_join_intent` | `state IN (2, 3)`；`state = 1` 还在恢复游标里，不删 | 新加 `created_ms` | 入队先按主键查意图，查不到就走新入队，票据占用照常校验；撤销墓碑删掉后，还握着原件的客户端再问会重发撤销、重新立墓碑 |
+| `match_direct_intent` kind 1 | 已成局或已关闭 | 新加 `created_ms` | 五行幻境、试炼誓约的单人开局走入队请求进来；读者都是同请求按主键重放。恢复扫描只扫没成局也没关闭的行 |
+| `match_direct_intent` kind 8 | 同上 | 同上 | 万象残局，`request_id` 由客户端每次新发 |
+| `team_launch` state 5 | 已关单 | `enqueued_ms`（创建时写，之后不变） | 恢复循环只扫 state 1–4；state 5 的读者只有同请求重放 |
+
+- **整队关单要连着两样东西一起删，放在一个事务里**：
+  - 成员占用行 `team_launch_role`：入队和开局的占用判定把「成员行在、整队行不在」当成还占着，只删整队行会把这些玩家永久卡在占用里。
+  - 同主键的 kind 1 点名成局意图：只删整队行、留下意图，同一请求再来会走到意图那一步，按字节比对原件，对不上就永远报冲突。
+  - 加锁顺序与开局写入一致：整队行 → 意图 → 成员行。
+- **只删终态的行**。还在恢复游标里的多久都不删；时间列是 0 的行年龄未知，也不删。漏改一个写入点只会多留，不会早删。
+- **不清的意图类型**：kind 2、4、5、6、7（帮会活动、赛事、瑞兽、帮战、生死状）的原件由发起它的业务持有，可能很久之后重放；kind 3（切磋）跟着邀请表走，拒战墓碑也没有终态标记。
+- **翻页与删除**：按 `(时间列, 玩家 id, request_high, request_low)` 的游标翻页，不每轮从头取前 N 条；删除按主键列表，并复核终态条件和时间条件。
+- **不报「最老一行」**：收据积压只多占存储，没有对玩家的保留期承诺。清理坏了由失败轮数（`MatchRetentionPurgeFailing`，`purge="request_receipt"`）和循环停摆告警报。
+- **表结构变化**：`match_join_intent`、`match_direct_intent` 各加一列 `created_ms`；这两张表和 `team_action_receipt` 各加一条给清理翻页用的索引（`match_direct_intent` 的以 `kind` 开头，另两条以时间列开头）。`CheckCandidateIndexes` 启动时核这三条索引在，缺了拒绝启动：没有索引每一页都是全表扫描，清理永远不前进。迁移器不给已有的表补普通索引，所以要清掉 match 库重建（见交接单）。
+
+**顺带的好处**：`team_launch_role` 不再无限增长，入队和开局的占用判定按玩家连这张表时，不用再翻这名玩家的全部开局历史。
+
+**同一类里不清的表**
+
+| 表 | 结论 | 原因 |
+|---|---|---|
+| `match_challenge_invitation`、`match_jianghu_duel_invitation` | 不清 | 每次邀约一行，量小；切磋邀请的表定义写明原件不删除，重放按它回原结论 |
+| `mail_request_receipt` | 不清 | 它是服务端各发件方（scene 待寄邮件、rank、trade、match）寄信的判重收据，不是客户端请求。邮件行清掉之后同一请求再来，仍靠它回原 `mail_id`、不建第二封（[mail-system.md](./mail-system.md) §2.4.1，表定义写明过期清理不删它）。发件方会一直重试到成功，没有重放期限；删了收据，迟到的重寄会多发一封信。一行不到 200 字节，按 2000 日活、每人每天几封估，每年不到 1 GiB（估算，没有实测） |
+
+### 9.2 明确不清的表
+
+| 表 | 结论 | 原因 |
+|---|---|---|
+| `match_rating_applied` | 不清 | 排位换季检查要数「本季有 COMPLETE 终局、却没有这张表里的行」的成局（`ranked_rollover.go`）。按时间删掉本季的行，换季会被永久挡住。每行约 60 字节 |
+| `match_grudge_applied` | 不清 | 每局一行、约 20 字节，是结果重放时「这一局只入账一次」的闸门。为它加索引和清理循环，比它占的盘还贵 |
+| `match_ranked_battle` | 不清 | 每局每人一行，估约 250 字节。按 `battle_id` 查询时缺行回「尚未落账」的占位（`ranked.go` `GetRankedBattleResult`），删了旧行，旧局会显示成没结算 |
+| `match_formation`（成局行本身） | 留作收据 | 建房原件清空后一行约几百字节。重放、取消、整队关单都按 `battle_id` 读它 |
+| `trade_commerce`、`trade_listing`、`guild_trial_*`、`guild_war_battle` | 本批不动 | 是成交、历练、帮战的业务记录，写入频率低。没有逐个核读者；删或归档之前要先定玩家能看到多久的历史 |
+
+### 9.3 §5.2 的 P1 上限收紧
+
+2026-12-11 逐项读了代码和策划表，每一项都有了结论。只剩两处改的是玩家看得见的上限，要负责人定：P1-1 战报条数（100 条是负责人 2026-11-06 定的）、P1-6 里的临时格数。
+
+| 编号 | 结论 | 理由 |
+|---|---|---|
+| P1-1 战报条数 | 不动 | 玩家看得见，100 条是负责人定的 |
+| P1-2 流水保留与索引 | 已定 | 保留 180 天、7 条索引都留（§7.4） |
+| P1-3 行旅通行证 | 不做（2026-12-11 读代码和策划表后改判；12-10 写的「值得做，单独立项」是按 §5.2 的描述判的） | 领奖记录本来就是每期两个 64 位位图。字符串键存的是纪念头像框 / 称谓，每期 3 个。现有 6 期全领完 0.70 KiB，配满 64 期也只有 6.4 KiB，是 §5.2 所写硬顶 271 KiB 的 2.4%。核实记录在本节末尾 |
+| P1-4 活跃账本上限 | 不改 | 上限只是保险丝，实际占用由任务表决定：已结束周期的来源全删，过去周期的领取记录只留 64 条（`player_activity.cpp`）。改小不省空间，反而有拒收的风险 |
+| P1-5 道具预留上限 | 不改 | 平时只有 0 或 1 份预留（`item_hold.h`），上限不决定占用 |
+| P1-6 临时格、灵市限购记录 | 临时格由负责人定；灵市不剔除记录，加了启动校验 | 灵市每个限购商品、每个共享组一人一条记录，换周时就地清零周计数，不按周累积；条数由表里的行数决定（现在 2 个限购商品、1 个共享组）。真正的风险是表行数超过上限 512 / 128 之后，买全的玩家再也买不了新的限购商品。所以 2026-12-11 起 `PlayerSpiritShopSystem::ValidateTables` 在表超限时让 scene 拒绝启动（用例 `PlayerSpiritShopTest.MoreLimitedGoodsRowsThanThePlayerCapFailValidation`） |
+| P1-7 宠物字段 | 不改 | 见下 |
+| P1-8 无上界数组 | 不改 | 见下 |
+
+P1-7 宠物字段，§5.2 的三条建议逐条核过：
+- `entry_last_target` 不是 `entry_allocated` 的副本。它是上一次「保存条目」请求带来的目标分配，用来认出同一请求的重发（请求号相同、内容也相同才按重发处理）；`entry_allocated` 是保存之后的结果，还带着本版本不认识的条目，切方案之后也会变。可以改成存请求内容的摘要（32 字节），但条目总点数是 20、一只宠物最多 20 项，每只最多省约 100 字节，22 只合计约 2 KiB，不值得为它改协议和判重逻辑。
+- `entry_last_request_id` 不并进通用的请求账本：通用账本只有 32 格，别的请求会把它挤掉，挤掉之后同一请求的重发就认不出来了。它每只宠物一条，有上界。
+- `skill_table_ids` 与 `skill_ranks` 不合并：前者是这只宠物拥有的技能，后者是公共技能原型学到的等级，是两件事。
+
+P1-8 无上界数组，逐个核过，都按内容的数量增长，不按游玩次数增长：
+- 瑞兽（`festival_beast_component`）：每期活动一条进度、每个奖励一条资格、每个奖励一条终身领取回执，每条 20–60 字节。按一年十来期活动算，一年在 1 KiB 以内。回执是防止重复领取的依据，不能删。
+- 赛季（`season_component.records`）、试炼手记的季档（`trial_journal_component.season_records`）：每个赛季一条，每条几十字节。
+- 研习解锁的技能（`craft_component.book_unlocked_skill_ids`）：每个已解锁的技能一个号，上界是能用技能书解锁的技能数。改成位图最多省约 0.25 KiB，代价是给技能表加位序列；位图规范写的是「优先」，不是必须，所以不改。
+- `mail_request_receipt` 不在玩家存档里，结论见 §9.1 末尾。
+
+**P1-3 行旅通行证：核实记录（2026-12-11）**
+
+读了存档协议 `proto/common/component/player_travel_pass_comp.proto`、规则 `travel_pass_rules.h`、scene 逻辑 `player_travel_pass.cpp`、三张策划表（`TravelPassSeason`、`TravelPassTier`、`AfkPassRule`）和客户端的展示代码。结论是存储结构不改（不改位图、不压缩、不迁行）。
+
+存的是什么：
+- **领奖记录本来就是位图**。每期一条 `TravelPassSeasonProgress`，里面两个 `uint64`（`free_claimed_mask`、`premium_claimed_mask`），第 `tier_index − 1` 位表示这一档领过。这正是位图规范 §1 给按期轮换活动的做法：按期次独立存档，期内用小位图。
+- **字符串键是纪念头像框 / 称谓的解锁记录，不是领奖记录**：每期的 `unlocked_cosmetic_keys`、轻享卡和季享卡附赠的 `bonus_cosmetic_keys`，加上当前佩戴的两个键。键只来自策划表（`TravelPassTier` 的档位奖励、`AfkPassRule` 的开卡附赠），玩家造不出来。
+- **参加过的期次一直留着**，C++ scene 里没有删除期次的路径。
+
+271 KiB 是怎么来的：`travel_pass_rules.h` 里几个保险丝常数相乘，64 期 × 每期 64 个键 × 每键 64 字节，再加 64 个附赠键。要到这个数，策划表得配出 4096 个不同的纪念头像框 / 称谓。
+
+真实占用（按 2026-12-11 的 `data/TravelPassSeason.xlsx` 6 期、`data/TravelPassTier.xlsx` 60 行，照协议编码算出，不是实测）：
+
+| 情形 | 大小 |
+|---|---:|
+| 一期满点、两条轨全领 | 97–107 B（其中 3 个键共 68–78 B） |
+| 现有 6 期全领完，带两个附赠头像框、佩戴两件 | 712 B（0.70 KiB） |
+| 假设配满 64 期，每期同样 3 个键 | 6.4 KiB（硬顶的 2.4%） |
+| 同上，键改成位图 | 约 1.8 KiB |
+
+它确实随期次增长：每参加一期多约 100 字节，不回收。按一个月出一期算，一年 1.2 KiB。
+
+为什么不做：
+- **键改位图不值**。每期能省的只有那 3 个键，约 70 字节，现有 6 期合计 430 字节。代价是新开一张带位序的纪念外观表，改 `TravelPassTier`、`AfkPassRule` 两张策划表的列，改存档协议、scene 逻辑和单测，Java 版跟做。
+- **已领完的期次不压缩**。手记是书架制，期次不下架，每期的点数、典藏态、两个位图一直在用。渠道退款会把已解锁的典藏翻回未解锁（`RevokePremiumFromChargeback`），这时领过哪些典藏档必须还在，再买一次才不会重领。压成「这一期已完成」一位之后，退款要把它展开回去，等于在退款路径上多一套状态转换，换来的是每期不到 100 字节。
+- **不迁出 `WALLET` 行**。0.70 KiB 不值得换 `OptionPersistGroup`。手记的每次变化（战斗积点、解锁扣灵石、领奖进银两）本来就和货币同一笔存盘。
+- 和 P1-4、P1-5 同一个道理：上限是保险丝，占用由策划表决定。
+
+**顺带修掉的一处**（不是容量问题）：`kMaxSeasons = 64` 到顶是拒收。期次表超过 64 行之后，参加满 64 期的玩家进不了新的一期：战斗积点不加也不报错（`PrepareBattleCredit`），解锁典藏在扣灵石之前回 `kTravelPassUnavailable`，好友赠礼被拒收并退款。以前 `ValidateTables` 不查期次行数；2026-12-11 起表超过 `kMaxSeasons` 行时 scene 拒绝启动，日志写明要调大哪个常数（用例 `PlayerTravelPassTest.MoreSeasonRowsThanThePlayerCapFailValidation`）。现在 6 期。
+
+期次进度里的 `last_updated_at_ms` 只写不读，同日作为没人读的字段删掉（§9.5）。
+
+**同一次核实又修了三处**（2026-12-11，P1-3 子会话补；未编译、未运行）。三处都是 scene 本地的表校验或单个玩家的购买预检，不引入跨实例状态：
+- **每期纪念键数**。一期领到的纪念键都记在这一期的 `unlocked_cosmetic_keys` 里，满 `kMaxCosmeticsPerSeason`（64）个之后再领带键的档位一律失败（`AddCosmeticKey`），那几档永远领不到。以前不查。现在 `ValidateTables` 数每期「档位 × 轨道」里带键的格子，超过 64 时 scene 拒绝启动；热更校验的是候选表、走同一个函数，不过就整包不换。
+  - 数格子而不数不同的键：领取位一次性，一个格子对一个玩家最多记一个键，格子数就是玩家这一期键数的上界，策划把某一格的键换掉也不会多记。
+  - 唯一会少算的是「已发布的格子去掉键、再加一个带键的新格」，那属于改已发布档位的奖励。现在每期 3 格，离 64 很远。
+  - 用例 `PlayerTravelPassTest.MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`：正好 64 格通过，65 格不通过。
+- **开卡附赠的头像框**。轻享卡、季享卡开卡送的头像框记在 `bonus_cosmetic_keys`（上限 `kMaxBonusCosmetics` 64）。原来扣款之后才记、记不进去也不管（`(void)GrantBonusCosmetic`）：附赠键已满 64 个又没有这个框的玩家，灵石扣了、天数加了，框静默丢了。
+  - 现在 `AfkPassSystem::Buy` 在第一段只读预检里先问 `PlayerTravelPassSystem::CanGrantBonusCosmetic`（与记框同一判定、不改组件），记不进去就整单拒绝（`kAfkPassUnavailable`），和满包零扣费同一原则。第二段记框的结果也检查，失败打 ERROR。
+  - 附赠键的个数没法在表上核：每期都可以换新框，玩家几年累积的键数不受现表行数约束，所以靠购买时的预检兜住。按每期换两个新框算，32 期才会碰到，在那之前调大常数。
+  - 用例 `AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`：附赠键满了被拒、零扣费；已经有这个框时照常开卡。
+- **期次 id 与档位 id 钉死**。存档按期次 id 记进度、按档位序号记领取位（第 `tier_index − 1` 位）。策划给已发布档位换了序号，或者把退役期次的 id 给了新的一期，玩家身上的领取位、典藏态、纪念键就对到别的内容上：该领的领不到，领过的能再领。两道防线：
+  - 两张表加表级 `(cfg_ids_permanent)`：导表器把出现过的 id 记进台账，删行或复用退役 id 整批不产出，`table-bundle rollback` 也拒绝丢行的回滚。台账 `tools/data_table_exporter/state/permanent_ids/travelpassseason_ids.txt`、`travelpasstier_ids.txt` 由下一次导表按现表初始化（6 行、60 行），和导出产物一起提交。
+  - 档位 id 固定为「期次 id × 100 + 序号」（现有 60 行全部符合），`ResolveTierRow` 校验，启动与热更都过。想改序号只能换 id，旧 id 一消失导表就失败。用例 `PlayerTravelPassTest.TierIndexChangedUnderTheSameIdFailsValidation`；期次数上限的用例同步改成按这条规则生成档位 id。
+  - 改已发布档位的奖励内容（同 id、同序号）不拦：那是策划的内容决定，不会让存档错位。
+- Java 版、Python 版照做，登记在 Java 仓 `PARITY.md`。
+
+### 9.4 已提交快照只留证据（2026-12-11，在线内存）
+
+**问题**：每个在线玩家在 scene 里有三份整份存档：ECS 里的实时数据、`PlayerStoreClient` 的已确认字节（`confirmed`）、`PlayerLastPersistedSnapshotComp` 里的已提交快照。第三份每次确认提交都整份深拷贝一次，占在线内存的三分之一以上（§1.2 的估算）。
+
+**读者到底读什么**（2026-12-11 逐个核了全部生产代码，只有下面这些）：
+
+| 读者 | 读的字段 | 用途 |
+|---|---|---|
+| 资产通道 `asset_op_system.cpp` | `asset_op_ledger` | 一笔资产指令的结局是否已落盘 |
+| 收件箱（含战斗结算）`player_inbox_system.cpp` | `inbox_ledger` | 回收件箱确认之前核「已落盘」 |
+| 待寄邮件 `player_mail_outbox.cpp` | `mail_outbox` | 寄出之前核「这一条已落盘」 |
+| 活跃领奖 `player_activity.cpp` | `mission_component`（里面的活跃账本） | 领取结果是否已落盘 |
+| 装备打造 `player_equipment_v1.cpp`、材料领取 `player_equipment_material_reward.cpp` | `client_request_ledger` 的 `forge_revision`、`material_reward` | 提交水位是否已落盘 |
+| 瑞兽领取 `player_festival_beast.cpp` | `festival_beast_component` 的领取回执，宠物的 `pet_id`、`pet_table_id` | 领到的宠物是否已落盘 |
+| 以上全部，加角色准入 `role_admission_system.cpp` | `player_id` | 核这份快照是这名玩家的 |
+
+背包、技能、赛季、手记、外观、货币等其余字段没有读者。存盘判脏不读快照（逐行比 `confirmed` 字节），退出收敛也不读。
+
+**改法**：`PlayerLastPersistedSnapshotComp::Replace` 只拷上表这些字段，名单只在 `CopyEvidence` 一处。请求账本只留两个提交水位，逐条请求记录不拷；宠物只留身份。代次与提交序号（`committed_owner_epoch` / `committed_save_seq`）照旧。
+
+**为什么安全**：
+- 读者读的字段一个不少，判定结果和改动前一样。
+- 没拷的字段在快照里读出来是空的。以后谁要从快照读新字段，得先加进 `CopyEvidence`；忘了加的话读到空值、判成「还没落盘」，后果是迟迟不确认，不会错误确认。
+- 用例 `SaveSeq.SnapshotKeepsOnlyCommitEvidence`（`cpp/tests/cross_zone_test/save_seq_test.cpp`）钉住名单：保留的字段逐个断言；背包、赛季、货币、宠物名字等断言为空；再提交一份更小的存档时，上一份的证据不残留。
+
+**省多少**（估算，没有实测）：满养成玩家第一批瘦身后的存档约 147 KiB，其中证据字段约 58 KiB（资产账本约 50 KiB 是大头）。快照从一整份降到这几样，在线内存每人约省 0.2–0.27 MiB。
+
+**另外两份不能这样砍**：
+- `confirmed` 字节不能换成摘要：结果不明的行要拿它原样重写，只带释放的那一笔也拿它当行内容（`player_store_client.cpp`）。
+- 资产账本里每条回执的 32 字节请求摘要是 Go 侧核到账、GM 回收取证的依据，不能再裁。
+
+### 9.5 删掉没人读的存档字段（2026-12-11）
+
+**怎么找的**：从 `player_database` 出发，把存档里能到达的 100 个消息、686 个字段列全，再在 C++（`cpp/libs`、`cpp/nodes`）、Go（`go/`）、客户端（`mmorpg-client/Assets/Scripts`）里找每个字段的读取写法（C++ 的取值、`_size`、`has_`、`mutable_`，Go 与 C# 的属性名），生成物不算。口径偏保守：同名字段的误命中只会让结果漏报，不会把有读者的字段报成没人读。F: 盘掉线之后，用「读失败就退出」的版本重跑了一遍，读了 2921 个文件，结果不变。
+
+**删了的 10 个**（字段号和名字都写进 `reserved`，以后不复用）：
+
+| 消息.字段（字段号） | 原来谁写 | 为什么能删 |
+|---|---|---|
+| `PlayerProfileComp.celebration_week_start_ms`（20）、`celebration_bind_gold_claimed`（21） | 没有写入方 | 全城同乐早已改成不发银两，这本周账本没有用处 |
+| `PlayerRenameOp.started_ms`（6） | 改名发起时 | 改名的期限记在物品预留上（`kHoldReviewAfterMs`），不读这个时刻 |
+| `PlayerBattleResult.battle_silver_weekly_used`（44）、`battle_silver_weekly_soft_cap`（45） | 战斗结算 | 客户端不显示；本周银两的权威值在 `client_request_ledger.battle_economy` |
+| `FestivalBeastPeriodProgress.last_win_at_ms`（4） | 瑞兽胜场 | 没有读者 |
+| `FestivalBeastPermanentEligibility.earned_battle_id`（6） | 瑞兽达标 | 没有读者 |
+| `TrialJournalSoloRecord.achieved_at_ms`（2）、`TrialJournalCoopRecord.achieved_at_ms`（3） | 试炼手记刷新纪录 | 客户端不显示纪录时刻 |
+| `TravelPassSeasonProgress.last_updated_at_ms`（8） | 游历手记五处 | 没有读者；`RevokePremiumFromChargeback` 因此不再需要时刻参数 |
+
+一起删掉的：C++ 里的写入、只为这些写入存在的 `BattleProgressionDelta::weeklySilverUsedAfter`、单测里给这些字段赋值和断言的行。
+
+**扫到但留着的 3 个**：
+- `BaseAttributesComp.stamina`：C++ 不写也不读，存盘前已清掉（`player_database_loader.cpp`），存档里本来就是 0 字节。但它在客户端可见的公共属性组件里，Java 版的战斗引擎里有它，删了要两版一起改，换来的只是每个实体 8 字节。
+- `PlayerStressTestProbe.test_seq` / `test_sig`：压测探针，只在开了 `STRESS_TEST_PROBE` 的构建里写，比较存盘内容之前剔掉，属于压测设施。
+
+**旧存档**：被删字段在旧存档里会当未知字段原样带着走；上线前本来就要全量清档（§7.8），不用为它们单独清。持久字段台账 `proto/persist_schema_gen.txt` 由生成器补 `retired=` 行，不手改。
+
+**省多少**：都是几字节的时间戳或计数，合起来每个满养成玩家几百字节。删它们是为了不留没人用的数据，不是为了省空间。
+
+### 9.6 每个玩家的内存和存档花在哪（2026-12-11，给运营）
+
+下面的数都是估算，没有实测：存档按 §4.5.1-B 的满养成玩家，在线内存按「protobuf 对象约是序列化大小的 2.5–3 倍」折算。实测办法：Gemini 跑 `cpp/tests/bag_test/player_save_cost_test.cpp` 的 `PlayerSaveCostTest.ReportsStageCostsForThreeTiers`，它按三档玩家打印每一行的字节数（`[SaveCost] ... row_bytes`），结果回填本节。
+
+**存档（每个满养成玩家）**
+
+| 内容 | 第一批之前 | 现在 | 要不要存 |
+|---|---:|---:|---|
+| 资产到账回执（`asset_op_ledger`） | 202 KiB | 约 50 KiB | 要。跨服务核到账、GM 回收取证靠它；窗口 1024 → 256（§7.1） |
+| 背包、仓库、装备（`bag_component`） | 73 KiB | 约 39 KiB | 要。每件物品原来存两遍，重复的那份删了（§7.2） |
+| 宠物（22 只） | 22 KiB | 22 KiB | 要（§9.3 P1-7） |
+| 赛季、试炼手记、任务、技能书、战斗结果等 | 约 37 KiB | 约 37 KiB | 要。每项几 KiB，按内容的数量增长（§9.3 P1-8） |
+| 合计 | 334 KiB | 约 147 KiB | |
+
+**在线内存（每个在线的满养成玩家，scene 进程）**
+
+| 阶段 | 每人 | 说明 |
+|---|---:|---|
+| 第一批之前 | 约 2.6 MiB | §1.2，三份整份存档 |
+| 第一批之后（12-09） | 约 1 MiB | 存档从 334 KiB 降到约 147 KiB，三份跟着变小 |
+| 现在（12-11） | 约 0.7 MiB | 已提交快照只留约 58 KiB 的证据（§9.4） |
+
+按满养成算，1 万人在线的 scene 合计约 7 GiB（第一批之前约 25 GiB，§1.3）。这是上界，普通活跃玩家的存档小得多。
+
+**别的进程**：每个在线玩家在 gate 约 12 KiB、Redis 约 1.5 KiB（§1.2），存档不在 Redis 里。
+
+**库里的外围数据**（不在玩家存档行里，按保留期清）：收件箱终态载荷 14 天（§7.5）、审计快照 14 天、流水 180 天（§7.4）、成局原件 30 天（§7.6）、匹配的请求收据 30 天（§9.1）。
+
+**还能再省、这次不做的**：宠物条目的上一次请求改存摘要，每人约 2 KiB（§9.3 P1-7）；研习解锁的技能改位图，每人约 0.25 KiB（§9.3 P1-8）。两项都要改协议，省下的不到现在存档的 2%。

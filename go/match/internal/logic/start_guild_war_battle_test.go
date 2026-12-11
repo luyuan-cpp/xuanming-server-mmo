@@ -70,13 +70,28 @@ func TestValidateStartGuildWarBattle(t *testing.T) {
 		require.NotEmpty(t, validateStartGuildWarBattle(req))
 	})
 
-	t.Run("siege without ai defender rejected", func(t *testing.T) {
+	// 没有守旗快照时守方由灵脉守卫副本模板出镇守使怪物(battle_config_id 指向模板),不再由 guild 伪造玩家快照。
+	t.Run("siege without ai defender uses the guardian template", func(t *testing.T) {
+		req := &matchpb.StartGuildWarBattleRequest{
+			BattleConfigId:    401,
+			MatchMode:         uint32(matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE),
+			AttackerPlayerIds: []uint64{101},
+			ActivityContext:   validCtx,
+			RequestId:         4,
+		}
+		require.Empty(t, validateStartGuildWarBattle(req))
+	})
+
+	t.Run("siege with more than five ai defenders rejected", func(t *testing.T) {
 		req := &matchpb.StartGuildWarBattleRequest{
 			BattleConfigId:    1,
 			MatchMode:         uint32(matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE),
 			AttackerPlayerIds: []uint64{101},
 			ActivityContext:   validCtx,
-			RequestId:         4,
+			RequestId:         5,
+		}
+		for pid := uint64(9001); pid <= 9006; pid++ {
+			req.AiDefenderSnapshots = append(req.AiDefenderSnapshots, &battlepb.BattlePlayerSnapshot{PlayerId: pid, TeamIndex: 1, AiControlled: true})
 		}
 		require.NotEmpty(t, validateStartGuildWarBattle(req))
 	})

@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 
 #include <node_config_manager.h>
 #include "battle/system/player_battle.h"
@@ -22,10 +21,8 @@
 #include "player/system/role_admission_system.h"
 #include "time/system/time.h"
 #include "grpc_client/player_inbox/player_inbox_grpc_client.h"
-#include "muduo_grpc/channel.h"                 // 选点读 muduo_grpc::Channel::GetState / ConnectivityState
-#include "network/node_utils.h"                 // GetNodeInfo:Fetch 带上本节点 node_id(只用于对端日志)
+#include "network/node_utils.h"                 // GetNodeInfo:Fetch 带上本节点 node_id(只用于对端日志);SendableGrpcNodes 选点
 #include "node/system/grpc_call_deadline.h"     // 在途超时从 PlayerInboxNodeService 的 gRPC deadline 派生
-#include "node/system/node/muduo_grpc_channel_slot.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
 #include "player/comp/player_inbox_runtime_comp.h"
 #include "player/comp/player_ownership_comp.h"
@@ -65,28 +62,19 @@ namespace
 										 .count());
 	}
 
-	// 只在候选里挑**挂着 muduo_grpc 通道且通道 READY** 的节点(照 id_segment_bootstrap.cpp 的 PickReadyDataServiceNode):
-	// ConnectToGrpcNode 先 emplace MuduoGrpcChannelPtr 再 emplace NodeInfo,两者同在才是可用连接。
-	// 通道不 READY 时发出去,TRANSIENT_FAILURE 立即换回 UNAVAILABLE,IDLE / CONNECTING 则排队等连接、连不上就占着在途状态
-	// 直到 deadline;直接回"发不出去",由调用方退避。
-	// GetState(true) 顺手把 READY 连接断开后回到 IDLE 的通道踢回 CONNECTING。收件箱是全局服务,不比对 zone。
-	entt::entity PickReadyPlayerInboxNode()
+	// 能发的收件箱节点里随机挑一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING,
+	// TRANSIENT_FAILURE 不挑;都没有回 null,调用方按"发不出去"退避)。
+	// 不只认 READY:player_inbox 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的拉取 / 确认
+	// 白白多等一轮退避。IDLE / CONNECTING 上的调用排在通道上连上即发;对端整机消失时它占着在途状态直到 deadline,
+	// 与发出后丢包同一收尾(OnFetchFailed / 确认失败退避)。收件箱是全局服务,不比对 zone。
+	entt::entity PickPlayerInboxNode()
 	{
-		auto &registry = tlsNodeContextManager.GetRegistry(common::base::PlayerInboxNodeService);
-		std::vector<entt::entity> ready;
-		for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-		{
-			const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
-			if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady)
-			{
-				ready.push_back(entity);
-			}
-		}
-		if (ready.empty())
+		const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::PlayerInboxNodeService));
+		if (sendable.empty())
 		{
 			return entt::null;
 		}
-		return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+		return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
 	}
 
 	bool DefaultSendFetch(const player_inbox::FetchPlayerInboxRequest &request)
@@ -98,7 +86,7 @@ namespace
 		*signedRequest.mutable_admission() = *admission;
 		if (!service_call_auth::Sign("/player_inbox.PlayerInbox/FetchItems", signedRequest,
 			*signedRequest.mutable_auth(), "scene", secret, TimeSystem::NowMillisecondsUTC())) return false;
-		const entt::entity node = PickReadyPlayerInboxNode();
+		const entt::entity node = PickPlayerInboxNode();
 		if (node == entt::null)
 		{
 			return false;
@@ -131,7 +119,7 @@ namespace
 		*signedRequest.mutable_admission() = *admission;
 		if (!service_call_auth::Sign("/player_inbox.PlayerInbox/AckItems", signedRequest,
 			*signedRequest.mutable_auth(), "scene", secret, TimeSystem::NowMillisecondsUTC())) return false;
-		const entt::entity node = PickReadyPlayerInboxNode();
+		const entt::entity node = PickPlayerInboxNode();
 		if (node == entt::null)
 		{
 			return false;
@@ -628,7 +616,7 @@ namespace
 				++state.ackFailStreak;
 			}
 			state.nextAckMs = nowMs + player_inbox_rules::BackoffMs(state.ackFailStreak, JitterPermille());
-			LOG_DEBUG << "[PlayerInbox] Ack not sent: no READY PlayerInboxNodeService node player_id=" << playerId
+			LOG_DEBUG << "[PlayerInbox] Ack not sent (no sendable PlayerInboxNodeService node, or admission / signing unavailable) player_id=" << playerId
 					  << " domain=" << state.domain << " streak=" << state.ackFailStreak;
 			return;
 		}

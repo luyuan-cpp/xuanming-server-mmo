@@ -160,6 +160,27 @@ enum eBattleActorType {
   BATTLE_ACTOR_TYPE_PET = 3;     // 宝宝:与主人同队,无客户端行动权,由默认行动路径代打
 }
 
+// 主动技能此刻不可施放的原因(docs/design/battle-skill-cast-verdict.md)。
+// 服务端用提交校验的同一条判定链算出,只回填给本人与本人宝宝;客户端只做展示,不自行推断。
+enum eBattleSkillBlockReason {
+  BATTLE_SKILL_BLOCK_NONE = 0;              // 可施放(不会出现在 skill_block_reasons 里)
+  BATTLE_SKILL_BLOCK_ACTION_LOCKED = 1;     // 受控:眩晕 / 冰冻 / 昏睡 / 混乱,本回合不接受指令
+  BATTLE_SKILL_BLOCK_SEALED_ACTIVE = 2;     // 被封灵:全部主动技能被封
+  BATTLE_SKILL_BLOCK_SEALED_PHYSICAL = 3;   // 被封物(含禁物理修正):物攻技能不可用
+  BATTLE_SKILL_BLOCK_SEALED_MAGIC = 4;      // 被封法(含禁法术修正):法攻技能不可用
+  BATTLE_SKILL_BLOCK_SILENCED = 5;          // 被沉默(旧沉默状态按 SkillPermission 表禁用)
+  BATTLE_SKILL_BLOCK_MANA = 6;              // 法力不足(按减耗后的实际耗蓝)
+  BATTLE_SKILL_BLOCK_HEALTH = 7;            // 气血不足以支付气血消耗
+  BATTLE_SKILL_BLOCK_COOLDOWN = 8;          // 冷却中
+  BATTLE_SKILL_BLOCK_USES_EXHAUSTED = 9;    // 本场可用次数已用完
+  BATTLE_SKILL_BLOCK_CHARGING = 10;         // 蓄力中,不能再起蓄力技能
+  BATTLE_SKILL_BLOCK_BANNED = 11;           // 本局禁用(战前禁招)
+  BATTLE_SKILL_BLOCK_DUEL_RULE_NO_CONTROL = 12; // 切磋规则禁用控制技能
+  BATTLE_SKILL_BLOCK_TRIAL_VOW_NO_CONTROL = 13; // 试炼誓约「禁控硬破」禁用控制技能(只约束立誓一方)
+  BATTLE_SKILL_BLOCK_NO_TARGET = 14;        // 场上没有合法目标
+  BATTLE_SKILL_BLOCK_UNAVAILABLE = 15;      // 其他原因不可用(未学会 / 不是本单位可用的技能 / 表数据异常)
+}
+
 message BattleActorState {
   uint64 actor_id = 1;              // 玩家 = player_id;怪物 / 宝宝 = 引擎局内序号(bit63 打标,见 kEngineLocalActorIdFlag)
   eBattleActorType actor_type = 2;
@@ -190,13 +211,14 @@ message BattleActorState {
   // 战斗类属性的装备加成(来自快照;怪物 / 宝宝全 0)。只供引擎判定用:
   // 下发给客户端的状态快照里会被清空,不暴露对手的装备概率。
   CombatAttributes combat = 27;
-  // 本局职业技能生效等级(来自快照 skill_ranks,引擎复核后的值;怪物 / 宝宝为空)。
+  // 本局技能生效等级(职业技能与配置技能,来自快照 skill_ranks 经引擎复核;怪物为空)。
+  // 仅本人与本人宝宝可见,节点脱敏时对其他单位清空。
   map<uint32, uint32> skill_ranks = 28;
   uint32 capture_pet_table_id = 29; // 仅可捕捉的普通野怪填写，0表示不可捕捉。
   uint64 captured_by_player_id = 30; // 成功捕捉者；不计为击杀，不产生怪物掉落。
   uint32 capture_min_level = 31;
   map<uint32, uint32> ability_use_counts = 32; // 本场限次；技能表定义上限。
-  repeated uint32 runtime_skills = 33; // 非主动技能也保留，供被动、追击、开场查询。
+  repeated uint32 runtime_skills = 33; // 本局生效的配置技能(含被动、追击、开场);仅本人与本人宝宝可见。
   uint32 withdraw_until_round = 34; // 劝退返回边界；与阵亡分开。
   map<uint32, uint64> round_effect_usage = 35; // 来源技能的全体目标共享回合预算，下一回合清零。
   EquipmentEffects equipment_effects = 36;
@@ -214,6 +236,9 @@ message BattleActorState {
   uint32 win_streak = 48; // 正式排位开局前本季连胜数（>=3 时展示「连胜势 ×N」并供终局破势终结判定，非排位/未达 3 为 0）。
   uint32 formation_skin_id = 49;        // 仅玩家有效：权威脚底五行阵纹外观 ID（0=默认，敌我与观战可见，零数值）。
   uint32 entrance_victory_skin_id = 50; // 仅玩家有效：权威入场与胜利演出横幅 ID（0=默认，零数值）。
+  // 仅本人与本人宝宝可见:此刻不可施放的主动技能 -> 原因(skill_table_ids 里不在本表的即可施放)。
+  // 由节点在脱敏后按收信人回填(TurnBattleEngine::FillSkillCastStateForViewer)。
+  map<uint32, eBattleSkillBlockReason> skill_block_reasons = 51;
 }
 
 // 法宝按物品实例记录次数；死亡不刷新已用次数，仅清除待用补偿。
@@ -838,9 +863,9 @@ message JianghuDuelBattleContext {
   uint64 duel_invite_id = 1;           // 发号器永久 ID（兼作幂等扣费与退费键）
   uint32 writ_tier = 2;                // 1=普通 500 银两战书, 2=金帖生死状(Item 3415)
   uint64 challenger_captain_id = 3;    // A 方（发起方）队长 player_id
-  string challenger_captain_name = 4;  // A 方队长展示名
+  string challenger_captain_name = 4;  // A 方队长展示名；空串 = 发战书时没查到昵称（客户端显示本地化占位，全服播报跳过）
   uint64 target_captain_id = 5;        // B 方（应战方）队长 player_id
-  string target_captain_name = 6;      // B 方队长展示名
+  string target_captain_name = 6;      // B 方队长展示名；空串同上
   uint64 side_a_guild_id = 7;          // 若 A 方全员同帮则为该帮 guild_id，否则 0
   string side_a_guild_name = 8;
   uint64 side_b_guild_id = 9;          // 若 B 方全员同帮则为该帮 guild_id，否则 0

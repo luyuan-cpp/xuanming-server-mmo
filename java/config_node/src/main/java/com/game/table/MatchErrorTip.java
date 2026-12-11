@@ -343,6 +343,10 @@ public final class MatchErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kMatchSpectateChatCheckUnavailable = 16078;</code>
      */
     kMatchSpectateChatCheckUnavailable(16078),
+    /**
+     * <code>kMatchTournamentLevelTooLow = 16079;</code>
+     */
+    kMatchTournamentLevelTooLow(16079),
     UNRECOGNIZED(-1),
     ;
 
@@ -667,6 +671,10 @@ public final class MatchErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kMatchSpectateChatCheckUnavailable = 16078;</code>
      */
     public static final int kMatchSpectateChatCheckUnavailable_VALUE = 16078;
+    /**
+     * <code>kMatchTournamentLevelTooLow = 16079;</code>
+     */
+    public static final int kMatchTournamentLevelTooLow_VALUE = 16079;
 
 
     public final int getNumber() {
@@ -771,6 +779,7 @@ public final class MatchErrorTip extends com.google.protobuf.GeneratedFile {
         case 16076: return kMatchSpectateChatRoomBusy;
         case 16077: return kMatchSpectateChatContentRejected;
         case 16078: return kMatchSpectateChatCheckUnavailable;
+        case 16079: return kMatchTournamentLevelTooLow;
         default: return null;
       }
     }
@@ -836,7 +845,7 @@ public final class MatchErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\025match_error_tip.proto*\254\024\n\013match_error\022" +
+      "\n\025match_error_tip.proto*\316\024\n\013match_error\022" +
       "\022\n\016kMatch_errorOK\020\000\022\023\n\016kMatchInBattle\020\200}" +
       "\022\030\n\023kMatchAlreadyQueued\020\201}\022\026\n\021kMatchMode" +
       "NotOpen\020\202}\022 \n\033kMatchTeamSizeNotConfigure" +
@@ -901,8 +910,9 @@ public final class MatchErrorTip extends com.google.protobuf.GeneratedFile {
       "\020\312}\022\037\n\032kMatchSpectateChatCooldown\020\313}\022\037\n\032" +
       "kMatchSpectateChatRoomBusy\020\314}\022&\n!kMatchS" +
       "pectateChatContentRejected\020\315}\022\'\n\"kMatchS" +
-      "pectateChatCheckUnavailable\020\316}B$\n\016com.ga" +
-      "me.tableZ\022generated/pb/tableb\006proto3"
+      "pectateChatCheckUnavailable\020\316}\022 \n\033kMatch" +
+      "TournamentLevelTooLow\020\317}B$\n\016com.game.tab" +
+      "leZ\022generated/pb/tableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

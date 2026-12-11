@@ -212,7 +212,9 @@ GateDrain:
 - **新连接的进场提交撞上旧连接的断线通知。** 旧 gate 的断线通知（`SetDisconnecting` 让会话版本加一）恰好落在新连接那次 EnterGame 的 GetSession 与 SetSession 之间时，player_locator 按版本拒绝这次写入。窗口是毫秒级的（RedirectFlow 先关旧连接，再验票、再 Login，旧 gate 的断线通知通常早于新的 EnterGame 到达 login），但整台 gate 迁移时次数会累积，所以按标准的乐观并发处理：读、判定、写，写的时候发现记录被改过就重读重做（2026-11-12）。
   - player_locator 把「读到之后记录被改过」（版本落后、CAS 冲突）回成 gRPC `ABORTED`（`setsessionlogic.go` 的 `sessionChangedError`）；别的拒绝（例如登录代次不前进）仍是普通错误。
   - login 把 `ABORTED` 认成 `sessionmanager.ErrSessionChanged`。`entergamelogic.go` 的 `commitEnterGameSession` 遇到它就重读会话、按新记录重新判定（这时旧连接已经断开，通常判成 ShortReconnect）、重新铸登录代次再提交，最多 3 次（`enterGameSessionCommitAttempts`），计 `login_enter_session_commit_redo_total{decision}`。重做不探测、不踢、不等旧会话收尾：被改过的记录说明本次写入根本没落地。
-  - 别的写入失败不重做，照旧按失败处理。走短重连分支（`Reconnect`）时的冲突也不重做：那条路已经在租约末尾附近，重做多半撞上「清理中」。
+  - 上一条会话的清理还没做完时，player_locator 回 `FAILED_PRECONDITION`（`ErrSessionCleanupPending`），login 认成 `sessionmanager.ErrSessionCleanupPending`，限时等待后重做（2026-12-10，最多等 5 秒，与上面的 3 次分开计），见 [位置释放绑定](location-release-binding.md) §19。
+  - 走短重连分支（`Reconnect`）时同理（2026-12-11）：player_locator 把「调用方读到的那条断线会话已经不是现状」的三种回绝改回 `ABORTED`，login 认成同一个 `ErrSessionChanged`，计在上面的 3 次里；重连链自己过时的回绝（幂等键配了不同代次、账号对不上、登录代次不前进）仍在应答里，不重做。见 [位置释放绑定](location-release-binding.md) §19.5。
+  - 别的写入失败不重做，照旧按失败处理。
   - 3 次都撞上是极端情形，仍给新连接推 3023，客户端按 3023 的现有契约处理（§10 第 4 条）。之前这里一撞上就推 3023。
 
 ## 6. 水平扩展与容量

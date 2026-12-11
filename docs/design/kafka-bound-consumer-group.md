@@ -243,6 +243,7 @@ label 只有组名(配置常量)与固定的 stage / cause,不含分区、offset
 reader 模式连续自己结束代次时退避;owner 终止而代次还在时只差提交的记录先短重试提交(handler 与 reader 两种模式);死信单条上限。
 另有 `go/shared/cmd/kafka_dlq/main_test.go`、guild `trial_result_bound_test.go`、match `result_consumer_test.go`,
 以及 `tools/scripts/tests/k8s_deploy_contract.tests.ps1` 的三份告警契约。
+go 模块要求的 kafka-go 版本有下限检查 `go/shared/kafkautil/kafka_go_version_test.go`(§16.5)。
 
 ## 12. 残余与取舍
 
@@ -257,6 +258,7 @@ reader 模式连续自己结束代次时退避;owner 终止而代次还在时只
 Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用 KafkaConsumer:提交失败只记日志,消费循环出异常时由监督逻辑重建消费者。
 本文的机制两版各自实现,不共享代码。待做(登记在本仓 `docs/PROGRESS.md` 2026-11-12 条目,Java 仓 `PARITY.md` 按其口径登记):
 历练结果消费组的 lag 告警、历练结果的有界重试后转死信(含 handler 异常)、保留期越过已提交位点时停取并告警、维护排空收尾按组内位点核交还记录。
+§16 的 JoinGroup 版本问题与 Java 版无关:Java 版用 kafka-clients 3.9.2,入组前先按 ApiVersions 协商版本。
 
 ## 14. 修订历史
 
@@ -270,6 +272,8 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
   死信 topic 与写入端的单条上限放到 2MiB(§5.3);死信写不进的告警改成连续失败才响;滚出窗口的代次结局不平计入 HOLD 指标;
   死信重放工具写到一半失败时报出死信 offset;打开分区时发现提交点落在日志起点之前也计入保留期丢失指标(§2、§9)。
   各项的问题、取舍与边界见 §15。
+- 2026-12-11:查明本机三个组从没入过组(kafka-go v0.4.47 只发 JoinGroup v1,本机 broker 是 Kafka 4.0.0);13 个模块升到 kafka-go v0.4.50,
+  go/shared 加 kafka-go 版本下限检查(§16)。
 
 ## 15. 设计记录:2026-11-26 收掉的评审建议项
 
@@ -348,3 +352,102 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
   只延长原 topic 的保留期,所有消息都多占盘,而要留的只是极少数坏消息。
 - **代价与边界**:死信写不进时这一批的好消息也暂停落库,直到 Kafka 恢复(与库故障时一样宁可积压)。重放走 `cmd/kafka_dlq` 并要带
   `-allow-unprocessable`:原件本身处理不了,先修生产端或解码。停机重放时同一条坏消息可能写进死信两次,重放工具按原位置去重。
+
+## 16. 2026-12-11 查明:本机三个组从没入过组(kafka-go v0.4.47 只发 JoinGroup v1,本机 broker 是 Kafka 4.0.0)
+
+**现象**:冒烟门禁窗口在一次没注入故障的本机启动里,看到 data_service 两个审计组(`data_service-transaction-log`、`data_service-player-snapshot`)
+与 guild 的 `guild-trial` 各打一百多行 error 级别的 `[kafka-bound] group=<组>: waiting for the next generation failed; consumer keeps running, retry in about <d>: EOF`
+(§2 等下一代次失败的分支)。
+
+**结论:是缺陷,不是启动期的正常重试**。这三个组在本机从没入过组,一条也没消费。
+
+### 16.1 证据
+
+读 `run/logs/go_services/` 的当前一轮与 `archive/` 下 2026-12-09 至 12-10 的各轮(共 11 轮;`archive/` 共 20 个目录、加当前一轮的全部日志里,这一行 982 次,原因全是 `EOF`):
+
+- **贯穿整轮**:每一轮、三个组都从进程第 1 秒打到退出前约 20 秒。当前一轮 transaction-log 107 行、player-snapshot 108 行(11:44:32–12:23:42)、guild-trial 106 行。
+  前几行间隔约 5 秒(kafka-go 组循环自己的 `JoinGroupBackoff`,缺省 5s),之后 15–30 秒(§2 的退避封顶 30s、带抖动)。
+- **一次都没成功**:退避只在拿到代次后清零,所以 `retry in about 1s` 只在每次入组成功之后才会再出现;11 轮里每组都恰好一行。
+- **没消费**:data_service 每轮都没有 `[kafka-go] ... starting at offset` 行,一个分区都没打开。lag 探针每轮都报
+  `6 of 6 partition(s) of topic transaction_log_topic_g1 have no committed offset for group data_service-transaction-log yet`,快照组是 `3 of 3`:
+  组内位点从没动过,流水与快照审计没有落进 data_service。guild-trial 也没消费 `match-results`,历练结算只剩 sweeper 兜底
+  (登记过的对局 7 分钟后按 match 库里的结果结算)。
+- **对照**:同一轮、同一个 broker 上,match 的 `match-rating`(kafka-go v0.4.50)在所有日志里 0 行,正常消费。
+- 本机日志里没有别的客户端(C++ 的 librdkafka、Java 的 kafka-clients)报协议版本不支持。Go 里用消费组的只有这四个组;sarama 只用于管理请求与生产。
+
+### 16.2 原因
+
+1. **客户端只会发 v1**:kafka-go v0.4.47 的 `(*Conn).joinGroup` 把 JoinGroup 写死成 v1(`conn.go` 第 376 行 `c.writeRequest(joinGroup, v1, id, request)`)。
+   v0.4.50 先协商,在 v1、v2 里取 broker 支持的较高版本(第 372 行 `c.negotiateVersion(joinGroup, v1, v2)`)。
+   消费组路径上两版只差这一处:SyncGroup v0、Heartbeat v0、LeaveGroup v0、FindCoordinator v0、OffsetFetch v1、OffsetCommit v2 都没变。
+2. **broker 4.0.0 不收 v1**:Apache Kafka 4.0.0 按 KIP-896 删掉了 JoinGroup v0–v1(tag 4.0.0 的 `JoinGroupRequest.json` 是 `"validVersions": "2-9"`),
+   4.0.1 与 4.1.0 因 KAFKA-19444 又加了回来(之后各分支是 `0-9`)。broker 收到不支持的版本就关掉连接,客户端读到 EOF。
+   kafka-go issue #1360 记的是同一现象(v0.4.47 连 Kafka 4.0:`Failed to join group ...: EOF`),v0.4.48 的「Kafka 4.0 support」(#1384)修了它。
+3. **本机 broker 为什么是 4.0.0,不是 compose 钉的 4.3.1**:launcher 日志里的 `docker inspect kafka`
+   (`run/logs/game-launcher/20261210-114229-771/e15e376f43ba4a05b1cae11e7bb54560.stdout.log`)显示容器的 `Image` 是 `apache/kafka:latest`,
+   镜像构建于 2025-03-14、`JAVA_VERSION=jdk-21.0.6+7`,即 4.0.0。容器的 compose 标签 `config_files` 里有一份仓库外的
+   `%LOCALAPPDATA%\Temp\kafka-local-image-override.yml`:有人在 compose 文件上手工叠了这份覆盖,用本地缓存的 `latest` 建了容器。
+   这份文件已经不在了,仓库里没有脚本写它,`docs/PROGRESS.md` 里也没有记录。此前 2026-11-30 的启动日志(`run/logs/game-launcher/20261130-054222-030/docker.log`)
+   有 `No such image: apache/kafka:4.3.1@sha256:77e3…`;2026-12-03 起的 36 轮启动用的都是这个容器。
+   `start_game.ps1` 起基础设施用 `up -d --no-recreate --pull never`,对已存在的容器也不查镜像(`Ensure-LocalComposeImages -SkipExistingContainers`),
+   所以已存在的容器会一直被沿用,compose 里的钉版和其它配置改动都到不了它。这段时间各窗口在本机做的「Kafka 4.3.1」核对,实际跑在 4.0.0 上。
+4. **线上没遇到,但隐患在客户端**:K8s 清单同样钉 4.3.1,4.3.1 接受 v1。可只要 broker 是 4.0.0 这一版,v0.4.47 的消费组就整组不消费;
+   问题在于客户端只会发一个版本,能不能工作取决于 broker 恰好是哪一版。
+
+### 16.3 为什么持续 8 天没人发现
+
+本机不跑告警。线上同样的情形会被停滞告警兜住:lag 探针把从没提交过的分区按日志起点算积压(`PartitionOffsets.Backlog`),
+`CommitStall` 见已提交位点不动就计时,有流量时 `DataServiceAuditConsumerStalled`、`GuildTrialResultConsumerLagging`(§9)会响。
+本机这一层靠冒烟门禁的日志判红([smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 B)。
+
+### 16.4 修法
+
+- **13 个模块升到 kafka-go v0.4.50**:原来要求 v0.4.47 的 chat、client_rpc_router、data_service、db、friend、guild、login、mail、payment、
+  player_locator、rank、shared、trade,与 match、scene_manager、player_inbox 一致。仓库没有 go.work,每个服务按自己的 go.mod 定版,所以逐个改;
+  go.sum 换成 v0.4.50 的两行(与 match 的相同,按本机模块缓存重算过)。kafka-go v0.4.50 自己要求的版本(compress v1.15.9、lz4 v4.1.15、
+  x/net v0.38.0、x/text v0.23.0、scram v1.1.2 等)都不高于这些模块已列的版本,不会连带别的依赖变化。
+- **升级面按模块缓存里两版的源码核过**:
+  - 导出标识符没有删的。
+  - `(*reader).run`、`initialize`、`CommitMessages` 逐字相同。data_service 日志白名单认的三行措辞不变,只是行号后移 2 行。
+  - `QueueCapacity` 缺省 100、消费组 `RetentionTime` 缺省 -1ms 不变。
+  - 生产路径(`produce.go`、`transport.go`、`protocol/produce`)相同,`kafkacmd` 的 `TestKafkaGoRejectsProduceToPartitionMissingFromMetadata` 钉住的行为不变。
+  - 其余差别是:CreateTopics、DeleteTopics 改为协商版本;ListGroups 多了 ProtocolType,并修了错误检查;OffsetFetch 修了错误检查;
+    OffsetCommit 的 `CommittedLeaderEpoch` 最低版本从 v5 改成 v6。都不影响本仓的用法。
+  - 代码、告警规则与运维手册里「按 v0.4.47 源码核对」的注释改成 v0.4.50。
+- **日志级别不变**:这一行保持 error,`kafka_bound_consumer_retry_total{stage="join"}` 照旧计数。健康启动应为 0 行(match 在同一个 broker 上一直是 0 行),
+  出现就说明协调者不可达或 broker 拒绝。现有日志里没有出现过别的原因;以后健康启动里若见到非 EOF 的暂时原因
+  (Kafka 刚清空时协调者未就绪、几个成员同时入组时的 RebalanceInProgress),再按存盘重试的做法分级(头几次记 info,持续失败才记 error)。
+
+### 16.5 不用起服的检查
+
+`go/shared/kafkautil/kafka_go_version_test.go` 的 `TestGoModulesRequireKafkaGoThatSendsJoinGroupV2` 扫 go/ 下的每个 go.mod,三种情况判红:
+
+- 要求的 kafka-go 低于 v0.4.50(v0.4.50 的预发布与伪版本也算低于);
+- replace 了 kafka-go(看不出实际编进哪一版);
+- 一个都没扫到(扫描根写错时不能空过)。
+
+下限取 v0.4.50 而不是 v0.4.48:v0.4.48 的发布说明写了支持 Kafka 4.0,但它的源码没有在本机核过。
+
+| 谁跑 | 何时 | 红了怎么办 |
+|---|---|---|
+| CI `go-modules-ci.yml` 中 go/shared 那一格 | 每次推 main,以及改到 `go/**` 的 PR | 把报出的模块的 kafka-go 升到 v0.4.50 或更高(或去掉 replace),go.sum 换成对应的两行 |
+| Gemini | 本次交付验收(命令见 `docs/PROGRESS.md` 2026-12-11 同主题条目) | 同上 |
+
+### 16.6 被否决的做法
+
+- **把这一行降成 info**:11 轮里只有它说明这三个组整轮没消费,降级等于把缺陷藏起来。
+- **只升 shared**:其余 12 个模块的 go.mod 仍列着 v0.4.47,与 shared 的新要求对不上,`-mod=readonly` 构建会报 go.mod 需要更新。
+- **把本机 broker 换回 4.3.1 就算修好**:4.3.1 接受 v1,但客户端只会发一个版本这件事还在,碰上 4.0.0 或以后再删 v0–v1 的版本,又会整组不消费。
+- **入组失败太久就让 owner 退出**:进程重启解决不了协议不兼容,线上已经有停滞告警。
+
+### 16.7 本机 kafka 容器与 compose 定义不一致(要负责人定,本窗口没改)
+
+- **现状**:本机 `kafka` 容器是 4.0.0。客户端升级之后它不再引起这个缺陷,但它不是 compose 钉的版本;`--no-recreate` 也让之后对 compose 中
+  kafka 服务的改动都到不了它,包括同日「Kafka 写入收口」条目改的 `auto.create.topics.enable=false`。
+- **恢复本机**(需负责人同意:会删掉旧容器并联网拉镜像):`docker rm -f kafka` 删容器、保留命名卷 `deploy_kafka-data`,再跑 `start_game.ps1`。
+  容器不存在时,`Ensure-LocalComposeImages` 会按钉版拉 `apache/kafka:4.3.1@sha256:77e3…` 并新建容器。新 broker 若因 cluster id 不一致起不来,
+  卷也要删,本机 Kafka 数据随之清空(游戏未上线,可以清)。
+- **启动脚本该补的检查**:已有的基础设施容器与 compose 当前定义不一致就停下,并给出上面的恢复步骤。比对容器标签 `com.docker.compose.config-hash`
+  与 `docker compose config --hash <服务>`,镜像和环境变量的改动都能查出来。本窗口没做,原因有两条:
+  - 一加上,本机下一次启动就会停在 kafka 上,直到有人重建容器;要不要这样做、什么时候做,由负责人定。
+  - `start_game.ps1` 里有别的窗口还没提交的改动。

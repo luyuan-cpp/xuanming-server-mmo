@@ -26,7 +26,10 @@ import (
 // 截止裁决作废(长模板一个多小时),全员一直被冻着、排不了队,也收不到任何结局。现在:
 //   - 触发:补签向原实例查询失败或回空包(globalRequestBattleTicket)、发房失败后没能证明原实例不会建房(globalAbortPrepared)时,
 //     把这一局记进本副本的可疑表(instanceLossWatcher.Suspect)。参战者的客户端在直连断开后会立刻补签,在线玩家几秒内就触发。
-//     可疑表在内存里:副本重启丢了由下一次补签(含重登后的重连提示)重新触发;没有人补签的局没有人在等,由截止裁决兜底。
+//     建房途中 battle 崩溃的局没有客户端来补签(它们没拿到过战斗服地址),另有两处触发(2026-12-10 事故之后):建房请求没成
+//     (runFormationGather),以及恢复时向原实例查询失败或回空包(runGlobalFormation)。
+//     可疑表在内存里:副本重启丢了,没建成的局由工作租约到期后的恢复重新触发,已开打的局由下一次补签(含重登后的重连提示)
+//     重新触发;已开打而没有人补签的局没有人在等,由截止裁决兜底。
 //   - 取证:与截止作废同一套旁证(originalInstanceWitness),但只向原实例做只读查询(queryOriginalInstance)。结论是实例级的,
 //     按实例复核(instanceLossTracker),同一个实例上的各局共用:一台 battle 崩溃时,它上面的几千局只需要两次取证。
 //   - 提交:authority.AbortInstanceGone 逐局在锁内复读终局再写 ABORT;作废结算由 commitAbortTx 同一事务写给每名成员。
@@ -474,7 +477,7 @@ func (w *instanceLossWatcher) check(ctx context.Context, battleID uint64) (relea
 	case instanceVerdictGone:
 		return w.abort(ctx, f)
 	case instanceVerdictAnswered:
-		// 原实例还活着:这一局不归提前作废。它之后再出事,下一次补签会重新记可疑。
+		// 原实例还活着:这一局不归提前作废。它之后再出事,下一次触发(补签、建房恢复)会重新记可疑。
 		metrics.ObserveGlobalFlow("instance_loss", "answered")
 		return true, time.Time{}
 	}
@@ -520,16 +523,19 @@ func (w *instanceLossWatcher) abort(ctx context.Context, f *pb.MatchFormationRec
 }
 
 // StartBattleInstanceLossWatcher 启动提前作废的取证循环(每秒一轮,StartRelayLoop 管生命周期与排空)。
-// stable 与 canary 副本都起:可疑表只由本副本收到的补签驱动,是随请求走的数据面工作,不是按片分工的全局巡检;
+// stable 与 canary 副本都起:可疑表只由本副本自己记下的局驱动(收到的补签、自己推进的建房与恢复),不是按片分工的全局巡检;
 // 全员金丝雀的对局只会向 canary 副本补签,不起就没有副本替它们提前作废。
 func StartBattleInstanceLossWatcher(ctx context.Context, s *svc.ServiceContext) {
 	if s.BattleInstanceLoss == nil {
 		return
 	}
+	// 先同步跑一轮(表是空的,只把可疑表开成可收):恢复循环 500 毫秒一拍,比这里的第一拍(1 秒)早;不先开,match 重启后
+	// 第一次恢复记下的可疑局会被丢掉,要等下一次工作租约到期(120 秒)才再记(2026-12-10)。
+	s.BattleInstanceLoss.Round(ctx)
 	s.StartRelayLoop(ctx, "match.battle_instance_loss", time.Second, s.BattleInstanceLoss.Round)
 }
 
-// suspectBattleInstanceLoss 把一局记成可疑(没装配提前作废时什么都不做)。只在问不到原实例时调,见文件头的触发。
+// suspectBattleInstanceLoss 把一局记成可疑(没装配提前作废时什么都不做)。只在问不到原实例或建房没成时调,见文件头的触发。
 func suspectBattleInstanceLoss(s *svc.ServiceContext, battleID uint64) {
 	if s != nil && s.BattleInstanceLoss != nil {
 		s.BattleInstanceLoss.Suspect(battleID)

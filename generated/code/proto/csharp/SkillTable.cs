@@ -27,7 +27,7 @@ public static partial class SkillTableReflection {
           "dWUYAiABKAQiWQoWU2tpbGxyZXF1aXJlZF9yZXNvdXJjZRIeChZyZXF1aXJl",
           "ZF9yZXNvdXJjZV90eXBlGAEgASgNEh8KF3JlcXVpcmVkX3Jlc291cmNlX3Zh",
           "bHVlGAIgASgNIkoKElNraWxsY29zdF9yZXNvdXJjZRIYChBjb3N0X3Jlc291",
-          "cmNlX2lkGAEgASgNEhoKEmNvc3RfcmVzb3VyY2VfY29zdBgCIAEoDSLeCwoK",
+          "cmNlX2lkGAEgASgNEhoKEmNvc3RfcmVzb3VyY2VfY29zdBgCIAEoDSLMCwoK",
           "U2tpbGxUYWJsZRIKCgJpZBgBIAEoDRISCgpza2lsbF90eXBlGAIgAygNEhYK",
           "DnRhcmdldGluZ19tb2RlGAMgAygNEhYKDnJlcXVpcmVfdGFyZ2V0GAQgASgN",
           "EhUKDXRhcmdldF9zdGF0dXMYBSABKA0SEgoKY2FzdF9wb2ludBgGIAEoARIV",
@@ -40,37 +40,37 @@ public static partial class SkillTableReflection {
           "DgoGZGFtYWdlGBQgASgJEhMKC2RhbWFnZV90eXBlGBggASgNEhkKEWF0dGFj",
           "a19tdWx0aXBsaWVyGBkgASgBEhAKCGNsYXNzX2lkGBogASgNEgwKBG5hbWUY",
           "GyABKAkSEwoLZGVzY3JpcHRpb24YHCABKAkSEAoIaWNvbl9rZXkYHSABKAkS",
-          "EAoIY2F0ZWdvcnkYHiABKAkSFAoMdW5sb2NrX2xldmVsGB8gASgNEhAKCG1h",
-          "eF9yYW5rGCAgASgNEhMKC3RhcmdldF90ZWFtGCEgASgNEhMKC21heF90YXJn",
-          "ZXRzGCIgASgNEhQKDG1hbmFfcGVyY2VudBgjIAEoARIXCg9jb29sZG93bl9y",
-          "b3VuZHMYJCABKA0SFwoPaGVhbF9tdWx0aXBsaWVyGCUgASgBEhYKDmhlYWxf",
-          "cGVyX2xldmVsGCYgASgBEh4KFmV4ZWN1dGVfaGVhbF90aHJlc2hvbGQYJyAB",
-          "KAESGgoSZXhlY3V0ZV9oZWFsX2JvbnVzGCggASgBEhwKFHJlc3RvcmVfbWFu",
-          "YV9wZXJjZW50GCkgASgBEhQKDGRpc3BlbF9jb3VudBgqIAEoDRISCgppbml0",
-          "aWF0aXZlGCsgASgFEhQKDHBhc3NpdmVfc3RhdBgsIAEoCRIXCg9wYXNzaXZl",
-          "X3BlcmNlbnQYLSABKAESFAoMYnVmZl9wZXJjZW50GC4gASgBEhQKDGJhdHRs",
-          "ZV9tb2RlbBgvIAEoDRITCgtjYXN0ZXJfbWFzaxgwIAEoDRIUCgxhYmlsaXR5",
-          "X2tpbmQYMSABKA0SFwoPcGV0X21heF90YXJnZXRzGDIgASgNEhMKC2luaXRf",
-          "ZWZmZWN0GDMgAygNEhYKDnByb3RvdHlwZV9jb2RlGDQgASgJEhcKD21heF9i",
-          "YXR0bGVfdXNlcxg1IAEoDRIYChBoZWFsdGhfY29zdF9tb2RlGDYgASgNEhMK",
-          "C2FjdGlvbl90YWdzGDcgASgNEhkKEWFsbG93X2RlYWRfdGFyZ2V0GDggASgN",
-          "EhMKC2ZvcmJpZF9jb3B5GDkgASgNEhEKCXNlYXNvbl9pZBg6IAEoDRIRCglz",
-          "Y3JvbGxfaWQYOyABKA0SEwoLcmFyaXR5X3RpZXIYPCABKA0SHwoXc2Vjb25k",
-          "YXJ5X3RhcmdldF9wb2xpY3kYPSABKA0SFwoPZXhjbHVzaXZlX2dyb3VwGD4g",
-          "ASgNEhkKEWJhbl9wb29sX2NhdGVnb3J5GD8gASgNEhcKD2Nsb25lX3Bvb2xf",
-          "bWFzaxhAIAEoDRIqCg1yZXF1aXJlZF9pdGVtGBUgAygLMhMuU2tpbGxyZXF1",
-          "aXJlZF9pdGVtEjIKEXJlcXVpcmVkX3Jlc291cmNlGBYgAygLMhcuU2tpbGxy",
-          "ZXF1aXJlZF9yZXNvdXJjZRIqCg1jb3N0X3Jlc291cmNlGBcgAygLMhMuU2tp",
-          "bGxjb3N0X3Jlc291cmNlIisKDlNraWxsVGFibGVEYXRhEhkKBGRhdGEYASAD",
-          "KAsyCy5Ta2lsbFRhYmxlQjwKDmNvbS5nYW1lLnRhYmxlQhRTa2lsbFRhYmxl",
-          "T3V0ZXJDbGFzc1ABWhJnZW5lcmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
+          "FAoMdW5sb2NrX2xldmVsGB8gASgNEhAKCG1heF9yYW5rGCAgASgNEhMKC3Rh",
+          "cmdldF90ZWFtGCEgASgNEhMKC21heF90YXJnZXRzGCIgASgNEhQKDG1hbmFf",
+          "cGVyY2VudBgjIAEoARIXCg9jb29sZG93bl9yb3VuZHMYJCABKA0SFwoPaGVh",
+          "bF9tdWx0aXBsaWVyGCUgASgBEhYKDmhlYWxfcGVyX2xldmVsGCYgASgBEh4K",
+          "FmV4ZWN1dGVfaGVhbF90aHJlc2hvbGQYJyABKAESGgoSZXhlY3V0ZV9oZWFs",
+          "X2JvbnVzGCggASgBEhwKFHJlc3RvcmVfbWFuYV9wZXJjZW50GCkgASgBEhQK",
+          "DGRpc3BlbF9jb3VudBgqIAEoDRISCgppbml0aWF0aXZlGCsgASgFEhQKDHBh",
+          "c3NpdmVfc3RhdBgsIAEoCRIXCg9wYXNzaXZlX3BlcmNlbnQYLSABKAESFAoM",
+          "YnVmZl9wZXJjZW50GC4gASgBEhQKDGJhdHRsZV9tb2RlbBgvIAEoDRITCgtj",
+          "YXN0ZXJfbWFzaxgwIAEoDRIUCgxhYmlsaXR5X2tpbmQYMSABKA0SFwoPcGV0",
+          "X21heF90YXJnZXRzGDIgASgNEhMKC2luaXRfZWZmZWN0GDMgAygNEhYKDnBy",
+          "b3RvdHlwZV9jb2RlGDQgASgJEhcKD21heF9iYXR0bGVfdXNlcxg1IAEoDRIY",
+          "ChBoZWFsdGhfY29zdF9tb2RlGDYgASgNEhMKC2FjdGlvbl90YWdzGDcgASgN",
+          "EhkKEWFsbG93X2RlYWRfdGFyZ2V0GDggASgNEhMKC2ZvcmJpZF9jb3B5GDkg",
+          "ASgNEhEKCXNlYXNvbl9pZBg6IAEoDRIRCglzY3JvbGxfaWQYOyABKA0SEwoL",
+          "cmFyaXR5X3RpZXIYPCABKA0SHwoXc2Vjb25kYXJ5X3RhcmdldF9wb2xpY3kY",
+          "PSABKA0SFwoPZXhjbHVzaXZlX2dyb3VwGD4gASgNEhkKEWJhbl9wb29sX2Nh",
+          "dGVnb3J5GD8gASgNEhcKD2Nsb25lX3Bvb2xfbWFzaxhAIAEoDRIqCg1yZXF1",
+          "aXJlZF9pdGVtGBUgAygLMhMuU2tpbGxyZXF1aXJlZF9pdGVtEjIKEXJlcXVp",
+          "cmVkX3Jlc291cmNlGBYgAygLMhcuU2tpbGxyZXF1aXJlZF9yZXNvdXJjZRIq",
+          "Cg1jb3N0X3Jlc291cmNlGBcgAygLMhMuU2tpbGxjb3N0X3Jlc291cmNlIisK",
+          "DlNraWxsVGFibGVEYXRhEhkKBGRhdGEYASADKAsyCy5Ta2lsbFRhYmxlQjwK",
+          "DmNvbS5nYW1lLnRhYmxlQhRTa2lsbFRhYmxlT3V0ZXJDbGFzc1ABWhJnZW5l",
+          "cmF0ZWQvcGIvdGFibGViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillrequired_item), global::Skillrequired_item.Parser, new[]{ "RequiredItemType", "RequiredItemValue" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillrequired_resource), global::Skillrequired_resource.Parser, new[]{ "RequiredResourceType", "RequiredResourceValue" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Skillcost_resource), global::Skillcost_resource.Parser, new[]{ "CostResourceId", "CostResourceCost" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::SkillTable), global::SkillTable.Parser, new[]{ "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "Category", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "RequiredItem", "RequiredResource", "CostResource" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::SkillTable), global::SkillTable.Parser, new[]{ "Id", "SkillType", "TargetingMode", "RequireTarget", "TargetStatus", "CastPoint", "RecoveryTime", "Immediate", "Effect", "ChannelThink", "ChannelFinish", "ThinkInterval", "ChannelTime", "Range", "MaxRange", "MinRange", "SelfStatus", "RequiredStatus", "CooldownId", "Damage", "DamageType", "AttackMultiplier", "ClassId", "Name", "Description", "IconKey", "UnlockLevel", "MaxRank", "TargetTeam", "MaxTargets", "ManaPercent", "CooldownRounds", "HealMultiplier", "HealPerLevel", "ExecuteHealThreshold", "ExecuteHealBonus", "RestoreManaPercent", "DispelCount", "Initiative", "PassiveStat", "PassivePercent", "BuffPercent", "BattleModel", "CasterMask", "AbilityKind", "PetMaxTargets", "InitEffect", "PrototypeCode", "MaxBattleUses", "HealthCostMode", "ActionTags", "AllowDeadTarget", "ForbidCopy", "SeasonId", "ScrollId", "RarityTier", "SecondaryTargetPolicy", "ExclusiveGroup", "BanPoolCategory", "ClonePoolMask", "RequiredItem", "RequiredResource", "CostResource" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::SkillTableData), global::SkillTableData.Parser, new[]{ "Data" }, null, null, null, null)
         }));
   }
@@ -844,7 +844,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     name_ = other.name_;
     description_ = other.description_;
     iconKey_ = other.iconKey_;
-    category_ = other.category_;
     unlockLevel_ = other.unlockLevel_;
     maxRank_ = other.maxRank_;
     targetTeam_ = other.targetTeam_;
@@ -1197,18 +1196,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     get { return iconKey_; }
     set {
       iconKey_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-    }
-  }
-
-  /// <summary>Field number for the "category" field.</summary>
-  public const int CategoryFieldNumber = 30;
-  private string category_ = "";
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public string Category {
-    get { return category_; }
-    set {
-      category_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
@@ -1693,7 +1680,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (Name != other.Name) return false;
     if (Description != other.Description) return false;
     if (IconKey != other.IconKey) return false;
-    if (Category != other.Category) return false;
     if (UnlockLevel != other.UnlockLevel) return false;
     if (MaxRank != other.MaxRank) return false;
     if (TargetTeam != other.TargetTeam) return false;
@@ -1764,7 +1750,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (Name.Length != 0) hash ^= Name.GetHashCode();
     if (Description.Length != 0) hash ^= Description.GetHashCode();
     if (IconKey.Length != 0) hash ^= IconKey.GetHashCode();
-    if (Category.Length != 0) hash ^= Category.GetHashCode();
     if (UnlockLevel != 0) hash ^= UnlockLevel.GetHashCode();
     if (MaxRank != 0) hash ^= MaxRank.GetHashCode();
     if (TargetTeam != 0) hash ^= TargetTeam.GetHashCode();
@@ -1917,10 +1902,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (IconKey.Length != 0) {
       output.WriteRawTag(234, 1);
       output.WriteString(IconKey);
-    }
-    if (Category.Length != 0) {
-      output.WriteRawTag(242, 1);
-      output.WriteString(Category);
     }
     if (UnlockLevel != 0) {
       output.WriteRawTag(248, 1);
@@ -2163,10 +2144,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
       output.WriteRawTag(234, 1);
       output.WriteString(IconKey);
     }
-    if (Category.Length != 0) {
-      output.WriteRawTag(242, 1);
-      output.WriteString(Category);
-    }
     if (UnlockLevel != 0) {
       output.WriteRawTag(248, 1);
       output.WriteUInt32(UnlockLevel);
@@ -2382,9 +2359,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     if (IconKey.Length != 0) {
       size += 2 + pb::CodedOutputStream.ComputeStringSize(IconKey);
     }
-    if (Category.Length != 0) {
-      size += 2 + pb::CodedOutputStream.ComputeStringSize(Category);
-    }
     if (UnlockLevel != 0) {
       size += 2 + pb::CodedOutputStream.ComputeUInt32Size(UnlockLevel);
     }
@@ -2571,9 +2545,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
     }
     if (other.IconKey.Length != 0) {
       IconKey = other.IconKey;
-    }
-    if (other.Category.Length != 0) {
-      Category = other.Category;
     }
     if (other.UnlockLevel != 0) {
       UnlockLevel = other.UnlockLevel;
@@ -2814,10 +2785,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
         }
         case 234: {
           IconKey = input.ReadString();
-          break;
-        }
-        case 242: {
-          Category = input.ReadString();
           break;
         }
         case 248: {
@@ -3093,10 +3060,6 @@ public sealed partial class SkillTable : pb::IMessage<SkillTable>
         }
         case 234: {
           IconKey = input.ReadString();
-          break;
-        }
-        case 242: {
-          Category = input.ReadString();
           break;
         }
         case 248: {

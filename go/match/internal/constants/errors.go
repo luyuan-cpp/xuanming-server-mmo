@@ -140,6 +140,9 @@ const (
 	ErrTournamentMatchNotReady     = uint32(table.MatchError_kMatchTournamentMatchNotReady)
 	ErrTournamentAlreadyCheered    = uint32(table.MatchError_kMatchTournamentAlreadyCheered)
 	ErrTournamentRewardUnavailable = uint32(table.MatchError_kMatchTournamentRewardUnavailable)
+	// ErrTournamentLevelTooLow:建队或接受邀请时,已落盘的角色等级低于 TournamentRule.min_level
+	// (服务端校验,2026-12-11 补;docs/planning/season-team-tournament-v1.md 第八节)。
+	ErrTournamentLevelTooLow = uint32(table.MatchError_kMatchTournamentLevelTooLow)
 
 	// ---- 全服赛季战队锦标赛《群仙问道赛》V2(docs/planning/season-team-tournament-v2.md) ----
 	ErrTournamentSpectateCheerCooldown = uint32(table.MatchError_kMatchTournamentSpectateCheerCooldown)

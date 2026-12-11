@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验并烘焙 2026-11-29 批次双节正式地图（2 八景岛 / 11 轩辕坟二层 / 12 荷风水榭 / 13 玄潮泽 / 14 听竹里 / 15 云隐仙府 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 24 无名小镇 / 8000 / 8200 / 19000）的服务端严格导航（MSET + FMASK + SHA256）。"""
+"""校验并烘焙 2026-11-29 批次双节正式地图（2 八景岛 / 11 轩辕坟二层 / 12 荷风水榭 / 14 听竹里 / 15 云隐仙府 / 16 宫观阶台 / 22 轩辕坟三层 / 23 北海沙滩 / 24 无名小镇 / 8000 / 8200 / 19000）的服务端严格导航（MSET + FMASK + SHA256）。"""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +26,6 @@ BATCH_SPECS = [
     {"key": "xuanyuan-tomb-f1", "sceneId": 10, "revision": "xuanyuan-tomb-f1-hd4x-20261202-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "xuanyuan-tomb-f2", "sceneId": 11, "revision": "xuanyuan-tomb-f2-hd4x-20261202-v002", "hasAlpha": False, "cs": 0.125},
     {"key": "hefeng-water-pavilion", "sceneId": 12, "revision": "hefeng-water-pavilion-20261128-v002", "hasAlpha": False, "cs": 0.125},
-    {"key": "xuanchao-marsh", "sceneId": 13, "revision": "xuanchao-marsh-20261128-v001", "hasAlpha": False, "cs": 0.25},
     {"key": "tingzhu-village", "sceneId": 14, "revision": "tingzhu-village-20261128-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "yunyin-estate", "sceneId": 15, "revision": "yunyin-estate-20261128-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "palace-gallery", "sceneId": 16, "revision": "palace-gallery-hd4-20261202-v001", "hasAlpha": False, "cs": 0.125},
@@ -62,7 +61,6 @@ BATCH_SPECS = [
     {"key": "map03000", "sceneId": 3000, "revision": "pc03000-festivals-hd8-20261205-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "map07000", "sceneId": 7000, "revision": "pc07000-hd4x-20261202", "hasAlpha": False, "cs": 0.125},
     {"key": "map07001", "sceneId": 7001, "revision": "pc07001-festivals-20261123-v001", "hasAlpha": False, "cs": 0.125},
-    {"key": "map33009", "sceneId": 33009, "revision": "pc33009-festivals-20261123-v001", "hasAlpha": True, "cs": 0.125},
     {"key": "map41081", "sceneId": 41081, "revision": "pc41081-festivals-20261123-v001", "hasAlpha": False, "cs": 0.125},
     {"key": "waterfall-town", "sceneId": 34, "revision": "pc01000-map01-native-20261204", "hasAlpha": False, "cs": 0.125},
     {"key": "windmoon-garden", "sceneId": 35, "revision": "pc07000-spring-255-20261203-v001", "hasAlpha": False, "cs": 0.0625, "appearances": ("spring",)},

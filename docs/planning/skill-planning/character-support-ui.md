@@ -320,7 +320,7 @@
 
 ## 11. 2026-11-18：人物来源与中立数值接口接入
 
-本节更新第5、6节此前的接口缺口描述；历史样例不作为正式数值。当前正式表 A10/A12/A26 的独立基础分别为等级×20/17.5/6，A40 为等级×16，再乘既有技能重数系数；不读取法攻。参数仍为首测待平衡，生成来源为 tools/scripts/skill_catalog.py，完整数值见 first-test-parameters.md。
+本节更新第5、6节此前的接口缺口描述；历史样例不作为正式数值。当前正式表 A10/A12/A26 的独立基础分别为等级×20/17.5/6，A40 为等级×16，再乘既有技能重数系数；不读取法攻。参数仍为首测待平衡，现值以 `data/Skill.xlsx`、`data/Buff.xlsx` 为准；first-test-parameters.md 第 3、4 节是 2026-11-23 的初始化快照（2026-12-10 修订：原生成脚本 skill_catalog.py 已退役，见该页第 5 节）。
 
 新增 AttributePanelInfo.support_effects、SkillCatalogEntry.support_preview，以及本人 BattleActorState.support_effects：治疗/盾分开下发总修正、装备来源上限、逐实物词缀/合法被动/临时状态/条件法宝及中立预览。装备上限不是全部来源总上限；条件法宝单列条件与次数可用性，不计入无指定目标常驻总值。P05与其他同类修正沿实际最强正项加最强负项规则，仅生效项计入一次。
 

@@ -157,8 +157,10 @@ message MarketOrderView {
   uint32 filled_quantity = 6;
   uint64 unit_price = 7;
   uint32 currency_type = 8;
-  string state = 9;
+  string state = 9;                     // 合同阶段名（机器码），客户端查本地化表显示
   uint64 created_ms = 10;
+  // 合同订单状态，与 CommerceOrderView.state 同源。state 为 done 时据此区分全部成交（SETTLED）与撤单后余量退回（CANCELLED）。
+  CommerceOrderState order_state = 11;
 }
 message MarketOrderResponse { TipInfoMessage error_message = 1; MarketOrderView order = 2; }
 message ListMarketOrdersRequest { string cursor = 1; uint32 limit = 2; }
@@ -199,9 +201,12 @@ message AuctionLotView {
   uint64 highest_bid = 6;
   uint64 highest_bidder = 7;
   uint64 end_ms = 8;
-  string state = 9;
+  string state = 9;                     // 合同阶段名（机器码），客户端查本地化表显示
   uint64 version = 10;
   string order_id = 11;
+  // 合同订单状态，与 CommerceOrderView.state 同源。state 为 done 时据此区分售出（SETTLED）与退回（CANCELLED）；
+  // 不能看 highest_bidder 猜：人工作废拍卖或交付失败整单退回后，出价人还在，拍品却已退回。
+  CommerceOrderState order_state = 12;
 }
 message AuctionLotResponse {
   TipInfoMessage error_message = 1;

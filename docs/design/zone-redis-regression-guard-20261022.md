@@ -316,6 +316,7 @@ go/db 只在 SQL 提交了版本 V 之后才发布 `ACK = V`，而 V 来自 C++ 
 
 - 只在持有者变化时付出：首次登录、跨节点交接、跨 zone 第一条腿、等待落点的第二条腿、同节点 epoch 0。同节点换图、同落点重连不铸造，不受影响。
 - 单实例：本地确认要等下一次后台 fsync，平均约 0.5s、最坏约 1s。高可用：平均约 1s、最坏近 2s（上一条）。`EnterSceneStageUpdateLoc` 子阶段的耗时含这段等待；`scene_manager_owner_epoch_mint_durable_seconds` 单独给出整条 pipeline 的往返。
+  - **本机观测（2026-12-09～12-10，单实例、单人、4 次铸造，不是压测）**：铸造到组出第一条路由命令之间隔了 97 / 403 / 592 / 951ms，同期 72 次不铸造的进场都在 21～45ms，与上面的推断相符。样本太少，不替代 R-b 压测，也不据此对延迟下结论。等落盘期间不打日志，紧跟其后的第一行日志是推路由那一侧的，这段等待曾被误记成「启动后第一次 Kafka 命令慢」。数据与认法见[进场事故复盘 §7.6](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)。2026-12-11 起确认落盘成功后记一行 INFO `[OwnerEpochMint] player=… epoch=… zone=… durable confirm round trip …ms (mint EVAL + WAITAOF)`（`changesceneutil.go` 的 `placePlayerLocationCtx`），进程退出后指标没了，也能从日志归因。
 - **吞吐与连接（2026-11-12 定，不等压测）**：每条连接在 WAITAOF 期间被占住，并发铸造数 ≈ 铸造速率 × 占用时长（Little 定律），池按它定。
   - `ownerEpochMintPoolSize` = ⌈每个 SM 的铸造速率 × 占用上限 ÷ 最少主节点数⌉ = ⌈194/s × 2s ÷ 3⌉ = **130**（每节点，原 32）。194/s 是[容量模型](capacity-model-hok-scale.md)里每个 SM 实例 EnterScene 的上限，全部按铸造算（偏保守：同节点换图、同落点重连不铸造）；2s 是 `MaxOwnerEpochMintWaitAOFTimeoutMs`；3 是玩家域集群主节点数的下限（`-PlayerRedisMasters ≥ 3`），铸造的键按 slot 均摊。单测 `TestOwnerEpochMintPoolSizeFollowsLittlesLaw` 钉住算式，连接总账 scene-manager 行的 `PlayerFixed` 同步为 130。
   - 池是懒建的，平时连接数随负载走，130 是上限，也是总账按满额记的数。按规划档（4 个 zone，每 zone 2 个 SM 副本加滚动多出的 1 个）每节点多记约 1200 条，离 maxclients 40000 的 80% 水位还很远。
@@ -323,6 +324,11 @@ go/db 只在 SQL 提交了版本 V 之后才发布 `ACK = V`，而 V 来自 C++ 
   - 容量靠水平扩展：加 SM 副本摊薄每个副本的速率，加主节点摊薄每个节点的连接，入口还有排队与限流（[登录排队](login-queue-2026-05.md)）把进场速率压在容量之内。
 - **不上组提交**（2026-11-12 定，原稿把它列为升级路线）：组提交指一批铸造共用一条连接、一次 WAITAOF 覆盖整批。everysec 下 WAITAOF 本身不触发 fsync，各连接上并发的 WAITAOF 本来就在等同一次后台刷盘；有一个 WAITAOF 阻塞时发出的 GETACK 也让所有等待者一起受益。所以组提交省不下刷盘，也省不下副本上报，只省连接数。代价是凑批：一轮在等的时候到达的铸造要排到下一轮，最坏多等一个刷盘周期，高可用下 `numreplicas=1` 本来最坏就近 2s，再多等就超出 2000ms、回滚变多。连接数按上一条定、靠水平扩展解决，比引入凑批更简单，延迟也更好（owner_epoch 独立审核会话 2026-11-12 的分析）。
 - R-b 压测（§8.3）不再是定池子的前提，只用来核对上面的推算：铸造耗时分布、`not_durable` 比例与连接峰值。拿到对比表之前，不对延迟下结论。
+- **不改 `appendfsync always`（2026-12-11 定，不等压测；负责人要求「先按最标准的定」）**：这段等待不靠改刷盘策略去掉。理由都出自 vendored Redis 8.10.2 源码：
+  - 生产拓扑（redis-ha、玩家域 Cluster）是 `numreplicas=1`，等的是副本上报，不是刷盘本身。副本只在三处上报已刷盘偏移：每秒一次的 `replicationCron`、收到主节点的 GETACK、全量同步完成（`replication.c` 三处 `replicationSendAck()`）。刷盘完成不触发上报：`server.c` `beforeSleep` 里已刷盘偏移变了只唤醒本机的 WAITAOF 客户端。GETACK 与铸造的写入同批到达副本，副本处理 GETACK 时还没走到 `beforeSleep` 的刷盘，答的是刷盘前的偏移。所以主从都开 `always`，低负载下高可用照样要等下一次每秒上报（最坏约 1s），省不掉；只有单实例（本机、dev）能省。
+  - `always` 把 fsync 放进主线程：每轮事件循环对本实例的全部写刷一次盘（`aof.c` `flushAppendOnlyFile`），C++ 存盘 Lua、持有者租约续期这些高频写全部跟着磁盘延迟走；写盘或刷盘失败时 Redis 直接退出（`aof.c` 两处 `exit(1)`，`everysec` 下只是暂停接写），一次磁盘抖动就把整台实例打掉。影响面是整台实例，不只是铸造。
+  - 这段等待只在持有者变化时付，有上限（`WaitAOFTimeoutMs`），连接池按 Little 定律定好（上面两条）。为了让 dev 单实例少等一秒，把本机配置改得和生产不同，也不值得。
+  - 让这段等待退休的路线是可线性化的 SQL 归属权威（[linearizable-owner-authority.md](linearizable-owner-authority.md)，目前 shadow），不是改刷盘策略。结论：单实例保持 `everysec` + WAITAOF `1 0`，高可用与 Cluster 保持 `everysec` + `1 1`。§10 的同名一行按本条改。
 
 **三种拓扑下的取值**
 
@@ -634,7 +640,7 @@ INFO 相关的 Lua 只能在真 Redis 上测（miniredis 不支持 `INFO server`
 |---|---|
 | 每次登录都和 SQL 交叉校验 | 快路径失去意义：每次登录多两个 Kafka 往返读任务。身份戳只在可能回退之后才付这份代价 |
 | C++ 存盘 Lua 加 WAITAOF | hiredis 单连接异步管线，WAITAOF 会把整条连接阻塞到下一次刷盘（§0 第 2 条） |
-| 核心实例改 `appendfsync always` | 全实例每条写都刷盘，代价未测，影响所有用途的键。可作为 G4a 拆分后、存盘控制面小实例的候选，不在本稿 |
+| 核心实例改 `appendfsync always` | **2026-12-11 定论，理由见 §4.3.3「不改 `appendfsync always`」**：高可用与 Cluster 下省不掉等副本上报的那段；fsync 进主线程拖慢全实例的写，写盘失败直接退出。原稿写的「代价未测……可作为 G4a 拆分后、存盘控制面小实例的候选」不再成立：小实例同样是 `numreplicas=1`，一样省不掉 |
 | 以 SQL `fence_owner_epoch` 作铸造地板 | SM 不直连 zone 玩家库。EnterScene 已有的 DS `LookupAccountRole` 强读（`location-release-binding.md` §16）读的是全局账号目录，不含 zone 库行围栏，加 SQL 往返代价更高。而且它和墙钟地板一样堵不住旧内容覆盖 |
 | C++ 存盘被拒时前推计数器到缓存值再写 | 回退丢掉源端冻结存盘、却留下铸造时，目标节点载入的是旧父键；前推让旧内容以更高 epoch 写穿 SQL 行围栏（§4.4） |
 | 被拒持有者把内存态直接发一笔「救援 DBTask」进 SQL | 同上：持有者无法自证载入的内容不旧，救援会把旧内容写穿行围栏 |

@@ -63,7 +63,7 @@
 | 发布轨道 | `MMORPG_RELEASE_TRACK`、`NodeInfo.release_track`，全局服务有 `<svc>-canary`，战斗按整局分轨道 | 指针按轨道分 |
 | 原生 sidecar | 每个 C++ Pod 的 Alloy 日志 sidecar（`initContainers` + `restartPolicy: Always`），含 Agones Fleet | `table-sync` 用同一种挂法 |
 | 对象存储 | 生产接外部 S3 兼容存储（Loki 三副本、TiDB 备份已在用），dev 有 SeaweedFS 夹具 | 表包另开一个桶 |
-| 表行只增不删 | `(cfg_ids_permanent)`，`Item`、`Pet` | 混版本窗口里「查不到的 id」可以判成「还没更新到」 |
+| 表行只增不删 | `(cfg_ids_permanent)`，`Item`、`Pet` 与全部位序表等（以 `data/schema` 为准） | 混版本窗口里「查不到的 id」可以判成「还没更新到」 |
 | 只存 id、不存行指针 | `data/AGENTS.md`，生成的头文件里也写着 | 继续是硬规则 |
 | 战斗表指纹 | `BattleTableFingerprint`，scene 出快照时带、match 比对、battle 开局再比 | 战斗按指纹选哪一套表 |
 

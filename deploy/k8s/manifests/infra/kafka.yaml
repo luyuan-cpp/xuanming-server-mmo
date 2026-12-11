@@ -4,7 +4,7 @@
 # 为什么换:
 #   - 旧写法是单副本 Deployment,数据目录是 emptyDir。broker 一重启(漂移 / OOM / 升级)
 #     **全部 topic、分区元数据与已提交 offset 一起消失**。消费者会静默地把 topic 自动
-#     重建成 1 分区(broker 开着 auto.create.topics.enable + num.partitions=1),
+#     重建成 1 分区(当时 broker 开着 auto.create.topics.enable + num.partitions=1;2026-12-11 起已关,见下方 env),
 #     而停机窗口里产出的每一条控制面命令在 librdkafka 的 5 分钟消息超时后直接丢掉;
 #     审计 topic 的预建 Job 还必须手工重跑一遍(deploy/k8s/AGENTS.md)。
 #   - 更糟的是旧 manifest 把 emptyDir 挂在 `/tmp/kafka-logs`,而 apache/kafka 镜像
@@ -238,8 +238,14 @@ spec:
               value: "__KAFKA_CONTROLLER_QUORUM_VOTERS__"
             - name: KAFKA_INTER_BROKER_LISTENER_NAME
               value: "PLAINTEXT"
+            # 不许自动建 topic(2026-12-11,docs/design/control-plane-topic-partitioning-20260908.md §10):
+            # 自动建出来的 topic 分区数、保留期全是 broker 缺省值,按分区寻址的 topic 契约会被永久破坏。
+            # 所有 topic 由 kafka-topic-init Job 或服务启动时的 kafkautil.EnsureTopics 按契约建;漏建的写入直接报错。
+            # 消费位点、事务状态这些内部 topic 由 broker 自己建,不受这一项影响。
+            - name: KAFKA_AUTO_CREATE_TOPICS_ENABLE
+              value: "false"
             # 副本数与最小同步副本数:单 broker 是 1 / 1,多 broker 是 3 / 2。
-            # 内部 topic(消费位点、事务状态)与 auto-create 出来的 topic 都吃这一组,
+            # 内部 topic(消费位点、事务状态)与不显式指定副本数建出来的 topic 都吃这一组,
             # 否则业务 topic 有三份、消费位点只有一份,倒一个 broker 照样全体消费者停摆。
             - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
               value: "__KAFKA_REPLICATION_FACTOR__"

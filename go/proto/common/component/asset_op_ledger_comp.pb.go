@@ -74,8 +74,9 @@ func (x *AssetOpRejection) GetReasonTipId() uint32 {
 	return 0
 }
 
-// 托管扣出结果随资产和幂等账本一起保存；丢回包时可重取原始实例。
-// 与 1024 位窗口同寿命，流分配端 MaxSpan=512，未决操作不会被提前淘汰。
+// 请求身份回执：窗口内每个已记账 seq 一条（32 字节请求摘要 + 关联号），有托管实例时另带 snapshot，
+// 随资产和幂等账本一起保存；丢回包时可重取原始结果。
+// 与 256 位窗口同寿命，流分配端 MaxSpan=128，未决操作不会被提前淘汰。
 type AssetOpReceipt struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Seq           uint64                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
@@ -144,19 +145,19 @@ func (x *AssetOpReceipt) GetCorrelationId() uint64 {
 	return 0
 }
 
-// 单条流的账本。窗口覆盖 (watermark, watermark + 1024]。
-// 位 i(i∈[0,1024))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
+// 单条流的账本。窗口宽度 W = 256(C++ kAssetOpWindowBits / Go assetop.WindowBits),覆盖 (watermark, watermark + W]。
+// 位 i(i∈[0,W))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
 type AssetOpStreamLedger struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Stream        asset.AssetOpStream    `protobuf:"varint,1,opt,name=stream,proto3,enum=AssetOpStream" json:"stream,omitempty"`
 	Watermark     uint64                 `protobuf:"varint,2,opt,name=watermark,proto3" json:"watermark,omitempty"`                                // 窗口下沿;<= watermark 的 seq 结局不可知
-	SeenBits      []uint64               `protobuf:"fixed64,3,rep,packed,name=seen_bits,json=seenBits,proto3" json:"seen_bits,omitempty"`          // 恰好 16 个
-	AppliedBits   []uint64               `protobuf:"fixed64,4,rep,packed,name=applied_bits,json=appliedBits,proto3" json:"applied_bits,omitempty"` // 恰好 16 个;applied ⊆ seen
+	SeenBits      []uint64               `protobuf:"fixed64,3,rep,packed,name=seen_bits,json=seenBits,proto3" json:"seen_bits,omitempty"`          // 恰好 W/64 = 4 个
+	AppliedBits   []uint64               `protobuf:"fixed64,4,rep,packed,name=applied_bits,json=appliedBits,proto3" json:"applied_bits,omitempty"` // 恰好 W/64 = 4 个;applied ⊆ seen
 	Rejections    []*AssetOpRejection    `protobuf:"bytes,5,rep,name=rejections,proto3" json:"rejections,omitempty"`                               // 按 seq 升序,<= 64 条,只收窗口内的 REJECTED
-	MaxSeq        uint64                 `protobuf:"varint,6,opt,name=max_seq,json=maxSeq,proto3" json:"max_seq,omitempty"`                        // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + 1024
+	MaxSeq        uint64                 `protobuf:"varint,6,opt,name=max_seq,json=maxSeq,proto3" json:"max_seq,omitempty"`                        // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + W
 	StreamEpoch   uint64                 `protobuf:"varint,7,opt,name=stream_epoch,json=streamEpoch,proto3" json:"stream_epoch,omitempty"`         // 本账本所属纪元;请求纪元更大时整条流重置(§4.29)
-	PartialSeqs   []uint64               `protobuf:"varint,8,rep,packed,name=partial_seqs,json=partialSeqs,proto3" json:"partial_seqs,omitempty"`  // 升序，保留完整1024位窗口；不得因首次回包丢失而忘记部分发放
-	Receipts      []*AssetOpReceipt      `protobuf:"bytes,9,rep,name=receipts,proto3" json:"receipts,omitempty"`                                   // 按 seq 升序，只保存本窗口内有实例的结果
+	PartialSeqs   []uint64               `protobuf:"varint,8,rep,packed,name=partial_seqs,json=partialSeqs,proto3" json:"partial_seqs,omitempty"`  // 升序，保留整个窗口；不得因首次回包丢失而忘记部分发放
+	Receipts      []*AssetOpReceipt      `protobuf:"bytes,9,rep,name=receipts,proto3" json:"receipts,omitempty"`                                   // 按 seq 升序，窗口内每个已记账 seq 一条，滑出窗口即删
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

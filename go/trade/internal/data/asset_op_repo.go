@@ -430,7 +430,7 @@ func insertLastSendMs(rec *tradepb.TradeAssetOpRecord) uint64 {
 // **先**跑 sqlLockAssetOp(完整主键等值 FOR UPDATE,不带任何复核条件),**再**跑带复核谓词
 // (`status = PENDING` / 令牌 / 保留期)的主键点改或点删。
 //   - 为什么:TiDB 悲观事务里带复核谓词的 UPDATE / DELETE 不走 Point_Get 快路径,执行期间只读不锁,到语句末尾才把
-//     {行 key, PRIMARY key(本表是非聚簇主键), 唯一键 (player_id, stream, stream_epoch, seq) 的 key} 按 region **并行**加锁
+//     {行 key, PRIMARY key(写这条时本表是非聚簇主键;2026-12-11 改成聚簇后它和行 key 是同一个键), 唯一键 (player_id, stream, stream_epoch, seq) 的 key} 按 region **并行**加锁
 //     (tidb_lock_unchanged_keys 默认 ON,没改的唯一 key 也锁)。两个这样的写者(终结 ‖ 人工终结、过期租约持有者的终结 ‖ 放弃)
 //     在此之前没有更早取到的公共锁时,可能各拿到一部分 key 再互等 —— 检测器看得见的 1213,会被重试吸收,但仍是死锁。
 //     先点锁:Point_Get 的加锁顺序固定为"PRIMARY key → 行 key",同一 op 行的全部悲观写者先在 PRIMARY key 上排成一列。
@@ -1429,6 +1429,7 @@ func (r *AssetOpRepo) deleteTerminalOp(ctx context.Context, opID, cutoffMs uint6
 // 两边在同一行的两把 key 上反序,真 TiDB v8.5.2 受控编排 5/5 报 1213、自然竞态 246 次里 10 次(2026-10-18,事故文档 §9.7)。
 // 现在的形状:候选普通读(按 idx_2 拿 op_id,不加锁)→ 按 op_id 升序逐行 lockAssetOpRow → 主键点改,
 // 锁序变成「合同行 → op 行(PRIMARY → 行 key)」,与终结同向,同组实验 0/5、0/246。
+// (2026-12-11:本表主键改成聚簇后,PRIMARY 与行 key 是同一个键,「同一行的两把 key 上反序」不再可能;写法不变,docs/design/horizontal-scale-logical-db.md §8.6。)
 // 候选读不漏行:同一合同的 op 行只由 advance 在锁住合同行之后插入,调用方已持有合同行锁。
 const (
 	sqlListOpIDsByCommerce = "SELECT `op_id` FROM " + AssetOpTableName + " WHERE `ref_kind` = 2 AND `ref_id` = ? ORDER BY `op_id`"

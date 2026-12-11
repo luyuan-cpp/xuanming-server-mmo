@@ -249,7 +249,7 @@
    - scene_manager 一侧(`internal/logic/holder_lease.go`):EnterScene 的整 zone 下线、单节点判死、同号进程顶替三个接管点,以及 LeaveScene 的判死释放,在判定成立之后再读租约。租约在就不按判死处理,位置记录与 owner_epoch 不动,请求照旧被 18 / 17 暂拒;读失败按「在」处理。持有者为当前代写出的落盘标记优先于租约(疏散改派、退出释放照常进行)。
    - 2026-12-04 补(r2 第 5 轮 r2-sm#4,未编译、未复核):租约只在节点身份不确认期间续。节点失租后几秒内重新注册、身份确认,最后一次续的租约至多再留 15 秒,短于 20 秒的再入屏障;这时若领导者副本的注册表镜像停住(够不着 etcd 而仍连着控制域 Redis,或全量同步被存活集闸门压住),它看不到重新注册,会把活节点判死接管,只丢不盖。本 zone 的单节点判死与整区下线因此在镜像、观察屏障、负载集、`death_at` 都放行之后再向 etcd 做一次线性一致读,还在册或读不到都不接管。设计见 [cross-zone-scene-travel.md](cross-zone-scene-travel.md) §11.6。
    - 2026-12-05～07 补(同一窗口,未编译、未复核):判死只认 etcd 一个来源,镜像、负载集、屏障、`death_at` 都只是放行的前置。世界频道按「属主已死」处理的五处(init 改派、均衡搬迁、懒改派、`resolveScene` 死节点自愈、缩容排空的死属主收尾)放行前做同一道复核(§11.7;不动存档写权,防的是同一 scene_id 两个节点各有一份活实体)。读不到本 zone 注册表的副本不当领导者,连续 10 秒读不到让位(§11.8)。`fullSync` 读注册表加 2 秒期限(原来 etcd 连不上时一直挂着),复核持续读不到告警 `SceneManagerRegistryRecheckFailing`(§11.6「同批订正」)。etcd 读不到期间真死节点的玩家与频道也接管不了,这是定下的取舍:死亡的证据只有 etcd,宁可暂拒也不接管活节点。
-   - 效果:只和 etcd 失联的节点,名下玩家留在原节点接着玩,不丢进度;等玩家离开或进程退出、租约过期(至多 15 秒,短于 20 秒的再入屏障)之后才接管。`dead_holder_release.go` 记的「复核之后持有进程重注册、玩家同节点重连复用实体」的窗口也由它收口。
+   - 效果:只和 etcd 失联的节点,名下玩家留在原节点接着玩,不丢进度;等玩家离开或进程退出、租约过期(至多 15 秒,短于 20 秒的再入屏障)之后才接管。`dead_holder_release.go` 记的「复核之后持有进程重注册、玩家同节点重连复用实体」的窗口也由它收口;2026-12-09 起换了客户端的复用先认领,重连这一支完全闭合(`player-save-direct-commit.md` §9 第 13 条「补全」)。
    - 为什么放在 Redis 而不是 TiDB:它是协调用途,不是存档。存档的围栏仍只有写权行;租约丢了、读错了最坏回到「只丢不盖、最多丢 5 秒」。归属的其余协调状态(owner_epoch、location、交接资格)本来就在玩家域 Redis。
    - 为什么不在失租时冻结或疏散:2026-09-08 定了「失租只重注册、不关停」(`node.h` 的 `NodeIdConflictReason`),etcd 整体抖动时所有节点会同时停摆。租约不改这一条,只是不让别的节点去抢。
    - 指标 `scene_manager_holder_lease_blocked_total{zone_id,site,state}`,告警 `SceneManagerHolderAliveButUnregistered`、`SceneManagerHolderLeaseUnreadable`。设计见 `scene-owner-reentry-barrier.md` §3.4。

@@ -1,6 +1,12 @@
 package constants
 
 // Scene manager business error codes returned in gRPC response fields.
+//
+// 别处有手抄副本,改名或改值要同步(号不复用):
+//   - C++ cpp/libs/services/scene/player/system/player_lifecycle.h 的 kSmErr*:交接与改派按码判定;
+//   - login go/login/internal/logic/clientplayerlogin/enter_scene_retry.go 的 15 / 17 / 18 / 19:入场链遇到这四个
+//     「可重试的瞬时拒绝」时限时等待、重发同一个请求,它的单测直接读本文件逐个核对。
+//     新增一个「上游退避重试」的码时,要判断它该不该进 login 的重发集合;不加的后果是玩家照旧收 3023。
 const (
 	ErrNoAvailableNode   uint32 = 1
 	ErrSceneLookupFailed uint32 = 2

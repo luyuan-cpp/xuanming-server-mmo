@@ -286,6 +286,23 @@ data_service 收到任何一次触发
 - 本链的改动在 F: 上都还在。和 12-07 备份不一样的地方都是别的窗口改的，和本链无关：login 入场链的线程池改名（`PreloadPool` → `EnterChainPool`）、主城庆典改成零绑银、data_service 的错误值改成英文、发号源改名（`IdSegmentStore` → `IdSegmentSource`）、`horizontal-scale-logical-db.md` 的别的章节。
 - 别的窗口把 `player_appearance.cpp` 里目录同步的三行日志（`OnDirectorySyncAttemptFailed` 两行、`OnDirectorySyncRejected` 一行）从 `<< reason` 改成了 `<< std::string(reason)`。原因是 `reason` 的类型是 `std::string_view`，而 muduo 的 `LogStream` 没有 `std::string_view` 的重载，原写法编不过。这个改法是对的，行为不变。以后往 muduo 日志里输出 `std::string_view`，都要这样包一层。
 
+2026-12-10 核对（本链没有新改代码）：
+- 本链 12-04～12-08 的改动已随 `17b25fe83` 提交，提交进去的就是 12-08 的样子。之后变的只有别的窗口的两处：login 两条中文错误值已由错误值英文化窗口改成英文；`entergamelogic.go` 里一段讲客户端行为的注释被订正了。
+- `17b25fe83` 里的玩家数据瘦身第一批（[player-data-capacity-and-slimming-audit.md](player-data-capacity-and-slimming-audit.md)）没动存档资料行的 `appearance_id`，也没动目录的 `account_role.role_proto`。本链读写的两份数据形状不变。
+- scene 侧挂钩都还在原位：
+  - `OnSaveCommitted` 仍在存盘结局回调里调用，只在已提交 / 无需写时调，排在可能销毁实体的退出收尾之前；
+  - `OnPlayerLoaded`、`OnPlayerDestroyed` 仍在载入、销毁出口调用；
+  - `Tick` 仍挂在 1s 的重试定时器上。
+- 顺带改准了跨节点交接冻结上限的过期说法（本链结果 JSON 排除项第 27 条记过它）。2026-12-05 起，冻结满 70s 时「标记未发出」那一支已不解冻，改为等存盘落定之后不存盘销毁（交接资格的撤销没确认，不能解冻）。但有 9 处还写着那一支会解冻，都已改准，行为不变：
+  - `player_lifecycle.cpp` 4 处注释、`player_lifecycle.h` 1 处注释；
+  - [cross-zone-scene-travel.md](cross-zone-scene-travel.md) 判定表 A1 行、「与定稿规格的偏离与残余」第 1 条，都用 2026-12-10 更正的形式写，原文保留；
+  - [cross-zone-failure-test-runbook.md](../ops/cross-zone-failure-test-runbook.md) 两行。
+  - 另有 `player_lifecycle.cpp` 1 处注释说 `BeginTravelHandoff` 的失败分支「会同步解冻」。现在要等撤销确认之后才解冻，也一并改准。
+- 结果 JSON 排除项里带行号的 13 条，逐条在提交 `2209dc302` 上重核：
+  - 结论都还成立；
+  - 行号改成了该提交上的位置。提交不会再变，这些行号就不会再漂移；
+  - 第 11 条的迟到变种 12-05 已被存盘直连窗口关掉（同一玩家的空行释放至多一笔在途），那半句已改写。
+
 ### 6.2 已做的检查
 
 只读预检两项通过：`tools/scripts/tests/test_cpp_no_raw_pointer_member.py`、`tools/scripts/tests/test_cpp_async_callback_capture.py`（各 13 项）。Go 文件 `gofmt -l` 无输出，`git diff --check` 无输出。
@@ -305,6 +322,17 @@ data_service 收到任何一次触发
   - 为免两边同时改同一行，本链没动这两条。
 - 没有编译，没有跑测试。
 
+2026-12-10 核对：
+- 用 12-07、12-08 三份备份的 sha256 清单逐个比对本链 26 个文件：
+  - 17 个一致；
+  - 6 个的差异段与 12-08 记下的逐段相同，大小也没变；
+  - login 的 3 个只多了上一节说的别的窗口的改动。
+- 全部文件已提交，没有 0 字节，也没有 NUL。
+- `check_log_text_english.py` 主会话 12-09 全仓复跑通过（exit 0）；复核窗口 12-09 19:40 也复核过本链，结论一致。
+- 交接冻结那 10 处改的是注释和文档，同时有别的窗口在改 `player_lifecycle.cpp/.h` 的认领部分。改前改后都核过，两边的改动并存，没有互相覆盖。
+- 两项 C++ 只读预检各 13 项通过；改过的 4 个文件 `git diff --check` 无输出，仍是整份 CRLF，没有 NUL。
+- 没有编译，没有跑测试。
+
 自查过的两点（12-05）：
 - 不随实体销毁而删的条目会不会永久卡在「在途」：不会。生成的 gRPC 客户端每次调用都带截止时间（没指定就用默认值），本地失败（序列化失败、通道不在）也会排队回调，回调一定会来。
 - 退出存盘提交时条目建不建得出来：建得出来。`OnPlayerStoreSaveDone` 里三个提交钩子排在可能销毁实体的退出收尾之前。回执到达时实体已经不在的情形（没有实体就不知道上一次已提交的外观，钩子直接返回）由下次载入的对账补。
@@ -314,7 +342,7 @@ data_service 收到任何一次触发
 1. 编译 scene 与 `bag_test`，跑 `PlayerAppearanceSystemTest.*`。新增用例：`LoadReconcilesDirectoryOnceWithoutRetry`、`CommittedSwitchKeepsSyncingDirectoryAfterPlayerDestroyed`、`SwitchCommittedDuringLoadReconcileIsRetriedUntilAcked`。
 2. `go build ./...` 与 `go test ./internal/store/ -run TestTiDBUpdateRoleAppearance`、`go test ./internal/server/ -run TestUpdateRoleAppearance`（在 `go/data_service` 下；真库用例要 TiDB）。
    §3.5 另加：`go/shared` 下 `go test ./accountdirectory/ -run TestProjectRoleAppearance`；`go/login` 下 `go build ./...` 与 `go test ./internal/logic/clientplayerlogin/ -run "RemovedAppearance|RoleListRechecks"`，再把这个包的全部用例跑一遍（`roleListWithCurrentHomeZone` 与 `EnterGame` 都动了）。
-3. 别的测试二进制凡是走完整载入的，现在每次载入会多一行 `failed to sign UpdateRoleAppearance` 或 `no ready data_service node` 日志（没配密钥、没有 data_service 节点时），不影响结果；若有用例断言日志为空要放开这一行。
+3. 别的测试二进制凡是走完整载入的，现在每次载入会多一行 `failed to sign UpdateRoleAppearance` 或 `no_sendable_data_service_node` 日志（没配密钥、没有 data_service 节点时），不影响结果；若有用例断言日志为空要放开这一行。（2026-12-11 修订：原文写 `no ready data_service node`；选点改经 `SendableGrpcNodes`、不再只认 READY 后，失败原因改为 `no_sendable_data_service_node`，见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19。）
 4. 冒烟：改外观后立刻下线，停掉 data_service 再拉起，确认目录副本最终变成新外观；改外观后杀掉 scene，重登，确认载入后副本被改正。
    §3.5 的冒烟要造一个「副本落在删除名单里、存档是现役外观」的角色：直接把某个角色 `account_role.role_proto` 里的 `appearance_id` 改成 `04_mountain_guardian_boy`，登录确认选角列表里仍有这名角色、能进游戏，且目录里的值被改回存档里的外观。
 5. 跑 `python tools/scripts/gen_docs_index.py` 更新文档索引。

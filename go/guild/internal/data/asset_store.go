@@ -38,6 +38,12 @@ package data
 // 本文件用的 assetop.WithTxRetry(DefaultTxRetryConfig)都固定 RC,改隔离级之前先回来重判这里。
 // 退款分支那把 seq 行锁管的是**计数行**(C6,TiDB 下 IODKU 与 Point_Get 在计数行上各持一半互等),与上面这条无关。
 //
+// 【2026-12-11 现状】本库的表已改成聚簇主键(docs/design/horizontal-scale-logical-db.md §8.6):主键索引键和行 key 是同一个键。
+// 下文凡写「PRIMARY key → 行 key」的两步,在 TiDB 上现在是一步;语句末尾并行加锁的那一批里也不再有单独的 PRIMARY key;
+// 「7 张表都是 SHARD_ROW_ID_BITS + PRE_SPLIT_REGIONS」不再成立,行 key 与各唯一键、索引的 key 仍然落在不同 region。
+// 规则和代码照旧:每条语句锁到的键只少不多,原来不成环的现在也不成环,「同一行上 PRIMARY key 与行 key 各持一半」那一类不再可能。
+// 这是读代码的推演,本文件对应的真库死锁用例要在重建后的表上重跑(交 Gemini)。
+//
 // TiDB 附加规则(2026-09-21 死锁复核 G-C2 / C5 / V1):**凡是悲观事务会锁到的行(行 key 或任一唯一 key,含非聚簇 PRIMARY),
 // 多 key 写(改到二级索引列、删行)一律进显式 RC 事务,且先用快路径主键点锁**,不走自动提交。
 // TiDB 默认 pessimistic-auto-commit=false,自动提交语句按乐观两阶段提交;7 张表都是 SHARD_ROW_ID_BITS + PRE_SPLIT_REGIONS,

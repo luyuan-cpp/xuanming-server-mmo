@@ -164,7 +164,8 @@ bool PlayerStoreClient::Seed(Guid playerId, uint32_t storageId, uint64_t ownerEp
     state.committedOwnerEpoch = ownerEpoch;
     state.committedSaveSeq = committedSaveSeq;
     state.backoffSec = options.retryMinSec;
-    state.failedAttempts = 0;
+    state.sentFailures = 0;
+    state.unsentAttempts = 0;
     return true;
 }
 
@@ -468,7 +469,8 @@ PlayerStoreClient::StartResult PlayerStoreClient::Start(Guid playerId, State &st
     inflight.commitMark = commitMark;
     state.inflight.emplace(std::move(inflight));
     state.backoffSec = options.retryMinSec;
-    state.failedAttempts = 0;
+    state.sentFailures = 0;
+    state.unsentAttempts = 0;
     if (const std::size_t requestBytes = state.inflight->request.ByteSizeLong(); requestBytes > options.maxRequestBytes)
     {
         // 和 go/db 回 TOO_LARGE 走同一条路。排到下一轮:调用方可能还在自己的栈上,回调里的处置可能销毁它正在用的实体。
@@ -531,7 +533,7 @@ boost::cobalt::task<void> PlayerStoreClient::RunSaveAttempt(std::weak_ptr<Lifeti
             // 这一次发送之后还可能落库,哪怕重试先拿到了「被拒」:记下序号,下一次认领带给 go/db 作废(头文件类注释)。
             owner->NoteUnconfirmedSaveSeq(playerId, saveSeq);
         }
-        owner->ScheduleRetry(playerId, state);
+        owner->ScheduleRetry(playerId, state, outcome->accepted);
         co_return;
     }
     owner->UpdateUnconfirmedSaveSeqOnReply(playerId, saveSeq, *outcome->reply);
@@ -539,13 +541,31 @@ boost::cobalt::task<void> PlayerStoreClient::RunSaveAttempt(std::weak_ptr<Lifeti
 }
 
 
-void PlayerStoreClient::ScheduleRetry(Guid playerId, State &state)
+void PlayerStoreClient::ScheduleRetry(Guid playerId, State &state, bool sent)
 {
-    if (state.failedAttempts++ % kFailureLogEveryN == 0)
+    // 发出去没结论的和没发出去的各自第一次、此后每 kFailureLogEveryN 次打一条,互不节流。
+    uint32_t &attemptsOfThisKind = sent ? state.sentFailures : state.unsentAttempts;
+    if (attemptsOfThisKind++ % kFailureLogEveryN == 0)
     {
-        LOG_ERROR << "[player_store] save of player " << playerId << " seq " << state.inflight->request.save_seq()
-                  << " has not reached a definite result after " << state.failedAttempts
-                  << " attempt(s); keeping the snapshot and retrying (metric=player_store_save_retry)";
+        const uint64_t saveSeq = state.inflight->request.save_seq();
+        if (sent)
+        {
+            LOG_ERROR << "[player_store] save of player " << playerId << " seq " << saveSeq << " has not reached a definite result after "
+                      << state.sentFailures + state.unsentAttempts << " attempt(s); keeping the snapshot and retrying (metric=player_store_save_retry)";
+        }
+        else if (attemptsOfThisKind == 1)
+        {
+            // go/db 按连接寿命(MaxConnectionAge)送 GOAWAY 换连接,通道回到 IDLE,下一笔存盘必然碰上一次;退避后就发出去了(规格 §5.2「go/db 换连接之后」)。
+            LOG_WARN << "[player_store] save of player " << playerId << " seq " << saveSeq
+                     << " was not sent (no READY player store node, or the request could not be signed); keeping the snapshot and retrying"
+                     << " (metric=player_store_save_retry)";
+        }
+        else
+        {
+            LOG_ERROR << "[player_store] save of player " << playerId << " seq " << saveSeq << " still could not be sent after "
+                      << attemptsOfThisKind << " attempt(s) (no READY player store node, or the request could not be signed);"
+                      << " keeping the snapshot and retrying (metric=player_store_save_retry)";
+        }
     }
     const double delay = Jittered(state.backoffSec);
     state.backoffSec = std::min(state.backoffSec * 2.0, options.retryMaxSec);
@@ -596,12 +616,12 @@ void PlayerStoreClient::HandleSaveResponse(Guid playerId, State &state, const pl
     case playerstore::SAVE_PLAYER_SCHEMA_TOO_NEW:
     case playerstore::SAVE_PLAYER_RESULT_UNSPECIFIED:
         // 写权行还没有,或者 go/db 比 scene 旧(发布顺序问题)。这笔没有提交,等它好了再试。日志和结果未知同一个节流。
-        if (state.failedAttempts % kFailureLogEveryN == 0)
+        if (state.sentFailures % kFailureLogEveryN == 0)
         {
             LOG_ERROR << "[player_store] save of player " << playerId << " seq " << request.save_seq()
                       << " will retry: " << playerstore::SavePlayerResult_Name(response.result());
         }
-        ScheduleRetry(playerId, state);
+        ScheduleRetry(playerId, state, /*sent=*/true);
         return;
     default:
         // 这一笔明确没有提交,但之前结果未知的那次发送可能已经提交了,库里是哪一份不知道,
@@ -1060,11 +1080,24 @@ void PlayerStoreClient::ScheduleClaimRetry(Guid playerId, Claim &claim)
 {
     if (Now() >= claim.deadline)
     {
-        LOG_ERROR << "[player_store] claim of player " << playerId << " has no usable result after " << claim.failedAttempts + 1
-                  << " attempt(s) (outcome unknown, or its save_seq_floor missed a save recorded while it was in flight);"
-                  << " giving up this entry (metric=player_store_claim_budget_exhausted)";
-        FinishClaim(playerId, nullptr);
-        return;
+        // 结论有人等着用(Options::claimOutcomeRequired):认领也许已经落地,按没有结论收尾,调用方就得猜代次。按退避接着试。
+        if (options.claimOutcomeRequired && options.claimOutcomeRequired(playerId))
+        {
+            if (!claim.pastBudget)
+            {
+                claim.pastBudget = true;
+                LOG_WARN << "[player_store] claim of player " << playerId << " has no usable result after " << claim.failedAttempts + 1
+                         << " attempt(s), but a live entity depends on its outcome; retrying until the store answers";
+            }
+        }
+        else
+        {
+            LOG_ERROR << "[player_store] claim of player " << playerId << " has no usable result after " << claim.failedAttempts + 1
+                      << " attempt(s) (outcome unknown, or its save_seq_floor missed a save recorded while it was in flight);"
+                      << " giving up this entry (metric=player_store_claim_budget_exhausted)";
+            FinishClaim(playerId, nullptr);
+            return;
+        }
     }
     ++claim.failedAttempts;
     const double delay = Jittered(claim.backoffSec);

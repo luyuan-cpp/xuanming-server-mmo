@@ -149,7 +149,7 @@ func observeFlushAttempt(ctx context.Context, consumer string, start time.Time, 
 }
 
 // isReaderOffsetTraceLine 判断 kafka-go 普通 Logger(不是 ErrorLogger)上的一行是不是分区 reader (重新)初始化时的位点记录。
-// 按 format 子串放行两行(kafka-go v0.4.47 reader.go,已按 tag 源码核对,两行都只经 Logger):
+// 按 format 子串放行两行(kafka-go v0.4.50 reader.go,已按 tag 源码核对,两行都只经 Logger):
 // (*reader).run 每次初始化前的 "initializing kafka reader for partition %d of %s starting at offset %d"(传入的起读位点)
 // 与 (*reader).initialize 里的 "the kafka reader for partition %d of %s is seeking to offset %d"(实际起读位点)。
 // Logger 上其余输出一律不放行(全集未核实,白名单与全集无关)。其中 fetch 超时的 "no messages received ..." 一行
@@ -173,7 +173,7 @@ func newReader(brokers []string, topic, group string, relay *drainproof.Session)
 			// CommitInterval=0:同步提交,由消费循环自己决定何时提交(插库成功之后)。
 			CommitInterval: 0,
 			// 保留期删掉未消费的消息之后 kafka-go 会自动跳到日志起点。它留下什么记录分两种情形
-			// (v0.4.47 reader.go,已按 tag 源码核对;组 / 非组模式的分区 reader 同走 (*reader).run):
+			// (v0.4.50 reader.go,已按 tag 源码核对;组 / 非组模式的分区 reader 同走 (*reader).run):
 			//   - 运行中被保留期追上(fetch 返回 OffsetOutOfRange 且 offset < first):经 ErrorLogger 打
 			//     `... skipping from offset X to Y (N messages)`,是该情形的精确记录;
 			//   - 分区 reader 每次(重新)initialize(进程重启 / STOPPED 冷却后重建 / rebalance / 断线重连)时,已提交位点早于

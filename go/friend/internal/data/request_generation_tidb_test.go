@@ -147,7 +147,7 @@ func TestTiDBFriendReplicas_AcceptBlockAndHardLimit(t *testing.T) {
 }
 
 // MySQL锁回归不能证明TiDB事务契约；此组单独连真实TiDB、每物理连接pessimistic+RC，
-// 使用NONCLUSTERED主键夹具验证代次与并发容量。没有DSN明确跳过，不冒充验收通过。
+// 使用与生产相同的聚簇主键夹具(resetFriendTiDBSchema)验证代次与并发容量。没有DSN明确跳过，不冒充验收通过。
 func TestTiDBRequestGeneration_TransactionsAndHardLimit(t *testing.T) {
 	db, ctx := openFriendTiDBTestDB(t, friendTiDBTestDSN(t))
 	repo := newFriendTiDBTestRepo(t, db)

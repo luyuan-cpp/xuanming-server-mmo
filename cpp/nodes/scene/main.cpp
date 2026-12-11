@@ -71,7 +71,7 @@ namespace
     {
         TimerTaskComp worldTimer;
         // 玩家持久收件箱的 1 秒 tick(PlayerInboxSystem::Tick)。刻意不挂在 DependencyGate 之后:
-        // 收件箱不可用不得阻断进场(IB-7),它自己按退避处理"没有 READY 节点"。
+        // 收件箱不可用不得阻断进场(IB-7),它自己按退避处理"没有能发的节点"。
         TimerTaskComp playerInboxTimer;
         // 待寄邮件的 1 秒 tick(PlayerMailOutboxSystem::Tick,docs/design/battle-overflow-mail.md)。同样不挂在
         // DependencyGate 之后:邮件不可用只让条目按退避留着。与收件箱 tick 同一组停机路径取消。

@@ -74,7 +74,8 @@ Test-Case '规则引用的指标与 outcome 都是 Java 用 Micrometer 注册的
         Assert-Match -Text $counter.Source -Pattern '\.tag\("outcome", outcome\.label\)' -Because "$($counter.File) 按 outcome 标签逐个预置"
     }
     foreach ($gauge in @('gateway.zone.role_count', 'gateway.zone.role_capacity')) {
-        Assert-Match -Text $script:Alerts -Pattern ([regex]::Escape($gauge -replace '\.', '_')) -Because "文件头登记了 $gauge"
+        # 方法调用的实参里逗号分隔参数,-replace 的两个操作数要先用括号括成一个表达式。
+        Assert-Match -Text $script:Alerts -Pattern ([regex]::Escape(($gauge -replace '\.', '_'))) -Because "文件头登记了 $gauge"
         Assert-Match -Text $script:Guard -Pattern ('Gauge\.builder\("{0}"' -f [regex]::Escape($gauge)) -Because "RoleCapacityGuard 注册 $gauge"
     }
 }

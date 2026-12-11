@@ -261,7 +261,7 @@ func TestLeaveScene_OwnerDeadStillRenewingHolderLeaseKeepsLocationAndClaim(t *te
 	)
 	holders := &fakePlayerStoreHolders{holder: deadHolderRow()}
 	sc, mr, raw := seedDeadHolderLeave(t, playerID, sceneID, holders)
-	stubDeadHolderRegistryForTest(t, nil, "44444444-4444-4444-8444-444444444444")
+	stubDeadHolderRegistryForTest(t, nil, map[string]string{"44444444-4444-4444-8444-444444444444": "11"})
 	holderLeaseHold(mr, playerID)
 	heldBefore := holderLeaseBlockedCount(t, holderLeaseSiteLeaveRelease, holderLeaseHeld.String())
 
@@ -287,7 +287,7 @@ func TestLeaveScene_OwnerDeadHolderLeaseYieldsToCurrentEpochMarker(t *testing.T)
 	)
 	holders := &fakePlayerStoreHolders{holder: deadHolderRow()}
 	sc, mr, _ := seedDeadHolderLeave(t, playerID, sceneID, holders)
-	stubDeadHolderRegistryForTest(t, nil, "44444444-4444-4444-8444-444444444444")
+	stubDeadHolderRegistryForTest(t, nil, map[string]string{"44444444-4444-4444-8444-444444444444": "11"})
 	holderLeaseHold(mr, playerID)
 	writeHandoffMarker(t, sc, playerID, 3) // seedDeadHolderLeave 的 owner_epoch 是 3
 

@@ -61,6 +61,7 @@ set(SOURCE_FILES
     handler/rpc/player/player_service_interface.cpp
     logic/battle_room_manager.cpp
     logic/battle_spectate_relay.cpp
+    logic/pve_llm_director.cpp
     client/battle_client_edge.cpp
     client/battle_connection_admission.cpp
     main.cpp

@@ -37,13 +37,15 @@ type commandPartitioner struct {
 
 func (p *commandPartitioner) Partition(msg *sarama.ProducerMessage, numPartitions int32) (int32, error) {
 	if msg.Partition < 0 || msg.Partition >= numPartitions {
-		// broker 上的分区数与契约不符,最常见的原因是 topic 没被预建、被某个抢先
-		// 发消息的生产者 auto-create 成了 1 分区。这条命令无论落到哪个分区都不会被
+		// topic 在,分区数却与契约不符(topic 不存在时 sarama 取元数据就回错,走不到分区器)。成因是 topic 被建成了
+		// 别的分区数:2026-12-11 之前多是被抢先发消息的生产者 auto-create 成 1 分区;现在 broker 与客户端都关了自动建,
+		// 剩下手工建错或更早留下的 topic。这条命令无论落到哪个分区都不会被
 		// 目标节点读到,所以**不降级、直接报错**:静默丢控制面命令的表现是"登录卡在
 		// 分配场景"这类最难查的故障,宁可让调用方拿到错误。
 		logx.Errorf("kafka: command topic %s partition %d out of broker range [0,%d); "+
-			"Partition contract mismatch; target node will not receive this command. Run topic precreation first "+
-			"(deploy/docker-compose.yml kafka-topic-init / k8s_deploy.ps1 -Command infra-kafka-topics),"+
+			"Partition contract mismatch; target node will not receive this command. "+
+			"The topic exists with a different partition count: delete it and rerun topic precreation "+
+			"(deploy/docker-compose.yml kafka-topic-init / k8s_deploy.ps1 -Command infra-kafka-topics);"+
 			" if changing the partition count intentionally, use a new %s generation.",
 			p.topic, msg.Partition, numPartitions, kafkacmd.EnvCommandTopicGeneration)
 		return 0, fmt.Errorf("command topic %s: partition %d out of broker range [0,%d)",

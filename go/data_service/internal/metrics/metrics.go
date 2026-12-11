@@ -83,7 +83,7 @@ var (
 	}, []string{"consumer"})
 
 	// 保留期已经删掉、而这个组还没消费到的消息条数:> 0 = 审计数据已经丢了。
-	// 消费者越过缺口并提交之后它会自行归零 —— 「丢了多少」以日志为准(kafka-go v0.4.47,已按源码核对,见 kafka.newReader 的说明):
+	// 消费者越过缺口并提交之后它会自行归零 —— 「丢了多少」以日志为准(kafka-go v0.4.50,已按源码核对,见 kafka.newReader 的说明):
 	// 运行中被保留期追上是 [kafka-go] 的 `skipping from offset X to Y (N messages)` 行(精确);reader (重新)初始化时
 	// (进程重启 / 停机冷却后重建 / rebalance / 断线重连)kafka-go 静默跳到日志起点,看 [kafka-go] 的 `starting at offset` 与
 	// `seeking to offset` 两行之差;lag 探针的 `AUDIT DATA LOST` 行是 30s 采样值,只是下界。

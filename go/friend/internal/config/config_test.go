@@ -119,7 +119,8 @@ func TestEtcYamlContractValues(t *testing.T) {
 		ListReadHardLimit:     1000,
 		CacheTTL:              30 * time.Minute,
 		Sweep: SweepConf{
-			Mode:          SweepModeReportOnly,
+			// 出厂即 delete(2026-12-09,player-data-capacity-and-slimming-audit.md §7.6);代码缺省仍是 report_only,只在漏配时兜底。
+			Mode:          SweepModeDelete,
 			Interval:      5 * time.Minute,
 			RetentionDays: 7,
 			BatchLimit:    1000,

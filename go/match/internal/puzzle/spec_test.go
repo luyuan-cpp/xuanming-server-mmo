@@ -105,12 +105,10 @@ func TestDeterministicSeedAndHonor(t *testing.T) {
 	if s1 == 0 || s1 != s2 || s1 == s3 {
 		t.Fatalf("unexpected seeds: %d %d %d", s1, s2, s3)
 	}
-	tier, name := DeriveHonor(3, 10, 20)
-	if tier != 4 || name != "奇局宗师" {
-		t.Fatalf("unexpected honor: %d %q", tier, name)
+	if tier := DeriveHonor(3, 10, 20); tier != 4 {
+		t.Fatalf("unexpected honor tier: %d", tier)
 	}
-	tier, name = DeriveHonor(0, 1, 0)
-	if tier != 1 || name != "初试棋局" {
-		t.Fatalf("unexpected honor: %d %q", tier, name)
+	if tier := DeriveHonor(0, 1, 0); tier != 1 {
+		t.Fatalf("unexpected honor tier: %d", tier)
 	}
 }

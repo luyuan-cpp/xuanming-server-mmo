@@ -277,7 +277,7 @@ message player_audit_outbox
 {
   option(OptionTableName) = "player_audit_outbox";
   option(OptionPrimaryKey) = "shard,kind,created_ms,player_id,record_id";
-  uint32 shard = 1;        // player_id % 16:转发按 (存档库, 片) 分工、按片扫描
+  uint32 shard = 1;        // Mix64(player_id) % 16(playerstore.AuditShardOf):转发按 (存档库, 片) 分工、按片扫描
   uint32 kind = 2;         // playerstore.PlayerAuditKind:1 流水、2 快照
   uint64 created_ms = 3;   // 写入它的 go/db 在提交事务里取的墙钟毫秒;片内按它扫,积压年龄按它算
   uint64 player_id = 4;    // Kafka key

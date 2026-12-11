@@ -321,8 +321,10 @@ bool PlayerSpiritShopSystem::ValidateTables()
 {
 	bool allValid = true;
 	uint32_t validGroups = 0;
+	uint32_t groupRows = 0;
 	for (const auto &groupRow : SpiritShopLimitGroupTableManager::Instance().FindAll().data())
 	{
+		++groupRows;
 		spirit_shop_rules::ResolvedLimitGroup group;
 		const char *reason = "";
 		if (!ResolveLimitGroup(groupRow.id(), group, reason))
@@ -335,8 +337,14 @@ bool PlayerSpiritShopSystem::ValidateTables()
 	}
 
 	uint32_t sellableGoods = 0;
+	uint32_t limitedGoodsRows = 0;
 	for (const auto &goodsRow : SpiritShopGoodsTableManager::Instance().FindAll().data())
 	{
+		// 停售的行也算:它卖出过的限购记录还留在玩家身上。
+		if (goodsRow.limit_count() > 0)
+		{
+			++limitedGoodsRows;
+		}
 		if (goodsRow.enabled() == 0)
 		{
 			continue;
@@ -350,6 +358,17 @@ bool PlayerSpiritShopSystem::ValidateTables()
 			continue;
 		}
 		++sellableGoods;
+	}
+	// 限购记录每个商品、每个共享组一人一条,不回收,到顶是拒绝成交(spirit_shop_rules::RecordPurchase)。
+	// 表里的行数一旦超过上限,买全的玩家就再也买不了新的限购商品,而且没有任何报错指向表;所以在启动时拦住。
+	if (limitedGoodsRows > static_cast<uint32_t>(spirit_shop_rules::kMaxGoodsRecords) ||
+		groupRows > static_cast<uint32_t>(spirit_shop_rules::kMaxGroupRecords))
+	{
+		LOG_ERROR << "[SpiritShop] Limit record capacity exceeded: limited_goods_rows=" << limitedGoodsRows
+				  << " max=" << spirit_shop_rules::kMaxGoodsRecords << " group_rows=" << groupRows
+				  << " max=" << spirit_shop_rules::kMaxGroupRecords
+				  << "; raise kMaxGoodsRecords / kMaxGroupRecords in spirit_shop_rules.h before adding rows";
+		allValid = false;
 	}
 	LOG_INFO << "[SpiritShop] Table check finished: valid_groups=" << validGroups
 			 << " sellable_goods=" << sellableGoods << " ok=" << (allValid ? "true" : "false");

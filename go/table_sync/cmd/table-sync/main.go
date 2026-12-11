@@ -29,6 +29,7 @@ import (
 	clientv3 "go.etcd.io/etcd/client/v3"
 
 	"shared/buildinfo"
+	"shared/clockcheck"
 	"shared/etcdwatch"
 	"table_sync/internal/bundle"
 	"table_sync/internal/pointer"
@@ -126,6 +127,7 @@ func parseConfig() (syncConfig, error) {
 	if *showVersion {
 		os.Exit(0)
 	}
+	clockcheck.MustPass("table-sync")
 
 	var endpoints []string
 	for _, ep := range strings.Split(*etcdFlag, ",") {

@@ -4453,8 +4453,6 @@ TEST_F(PlayerBattleProgressionTest, FirstPveSoloBossWinJumpsLv1ToLv4UpdatesPanel
     EXPECT_EQ(600u, res.currencies(0).amount());
     EXPECT_EQ(1000u, res.total_exp_after());
     EXPECT_EQ(1400u, res.next_level_total_exp());
-    EXPECT_EQ(600u, res.battle_silver_weekly_used());
-    EXPECT_EQ(30000u, res.battle_silver_weekly_soft_cap());
     EXPECT_FALSE(res.battle_silver_diminished());
 }
 

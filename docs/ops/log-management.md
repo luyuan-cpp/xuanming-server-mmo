@@ -6,8 +6,8 @@ Runtime artifacts live under `run/`, separate from build outputs in `bin/`:
 
 | Path | Purpose |
 |------|---------|
-| `run/logs/go_services/` | Go service stdout/stderr logs;上一轮的在 `archive/<启动时刻>/`(见下文「上一轮的启动器日志」) |
-| `run/logs/cpp_nodes/`   | C++ node stdout/stderr logs;上一轮的在 `archive/<启动时刻>/` |
+| `run/logs/go_services/` | Go service stdout/stderr logs;上一轮的在 `archive/<启动标识>/`(见下文「上一轮的启动器日志」) |
+| `run/logs/cpp_nodes/`   | C++ node stdout/stderr logs;上一轮的在 `archive/<启动标识>/` |
 | `run/logs/sa_token.log` | SA-Token (Java) dev server log |
 | `run/logs/robot/`       | Robot load-test client logs |
 | `run/pids/*.pid.json`   | PID files for tracked processes |
@@ -26,20 +26,97 @@ dev obs           # Grafana + Loki + Alloy: 三种语言的日志合在一个网
 dev obs-down      # 停掉上面的观测台
 ```
 
-### 上一轮的启动器日志(2026-12-09)
+### 上一轮的启动器日志(2026-12-09 落地,2026-12-11 补齐)
 
-`go_services.ps1` 和 `cpp_nodes.ps1` 用 `Start-Process` 把每个实例的 stdout / stderr 重定向到 `<实例>.stdout.log / .stderr.log`,
-重定向会截断同名文件,上一轮的日志在新进程起来那一刻就没了。[本地重启进场事故](incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)
-复盘时,上午那一轮的 Go 日志就是这样被之后的启动冲掉的。现在两个脚本起每个实例之前,先把这个实例上一轮的两个文件挪进
-`archive/<本次启动时刻>/`,例如 `run/logs/go_services/archive/20261209-111123-133/login.stdout.log`。
-代码在 `tools/scripts/lib/previous_run_log_archive.ps1`,单测 `tools/scripts/tests/previous_run_log_archive.tests.ps1`。
+本机的 `go_services.ps1`、`cpp_nodes.ps1` 和 Linux 预发的 `deploy-staging.sh` 起每个实例之前,先把这个实例上一轮的日志挪进
+`archive/<启动标识>/`,每个日志文件各留最近 20 代、合计至多 32 MiB。例如 `run/logs/go_services/archive/20261210-081425-480/login.stdout.log`。
 
-- 目录名是挪走的时刻,也就是下一轮启动的时刻,不是被挪走那一轮开始的时刻。找某一轮的日志,看名字比它开始时刻晚的第一个目录;文件的修改时间原样保留。
-- 一次 `go_services.ps1` / `cpp_nodes.ps1` 调用用一个目录。`start_game.ps1` 一次启动会调用它们好几次,所以一次重启可能留下几个时间相近的目录。
-- 已在运行、这次被跳过的实例,日志不动。
-- 上一轮的进程没记在 PID 文件里却还开着文件时,文件挪不动:改为复制已有内容并打一条 warning,原文件照旧被新进程截断重写。复制也失败就报错停下,不让这次启动把日志冲掉。
-- 放子目录而不在同目录改名:Alloy 只采日志目录顶层的 `*.stdout.log` / `*.stderr.log`,改了名留在顶层会被当成新文件重送一遍 Loki。观测台(`dev obs`)开着的话,归档里的行在文件还在顶层时已经送过。
-- 不自动删旧归档,与 `run/logs/game-launcher/<时间戳>/`、`bin/logs/cpp_nodes/` 的本机惯例一致;一轮 Go 日志约 1 MB。`dev clean-logs` 连 `archive\` 一起删,`stress_round19.ps1` 的清场也会删到。
+#### 需求分析
+
+- **起因**:三个启动脚本都把实例输出重定向到固定文件名(本机是 `Start-Process -RedirectStandardOutput`,预发是 `> 文件`)。
+  重定向会清空同名文件,上一轮的日志在新进程起来那一刻就没了。[本地重启进场事故](incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)
+  复盘时,上午那一轮的 Go 日志就是这样被之后的启动冲掉的。
+- **要什么**:
+  - 重启之后还能看到前几轮的日志,出事的那一轮通常就在其中;
+  - 实时文件名不变:`dev logs`、`start_game.ps1` 的启动检查和退出提示、日志台(Alloy)都按固定文件名读;
+  - 占用有上限,不用人记着去清;
+  - 整理日志出了岔子不能让服务起不来,也不能反过来把旧日志弄丢。
+- **不在此列**:C++ 的 muduo 文件(`bin/logs/cpp_nodes/`)自带时间和 pid,本来就不覆盖;`start_game.ps1` 自己的记录、网关日志、
+  Java 写者授权日志都写进每次运行各自的目录;`dev.bat` 起 SA-Token 用的是追加(`>>`)。
+
+#### 设计分析:定下的做法
+
+照 logrotate 的模型做,七条:
+
+1. **实时文件名不变,起进程前把旧文件改名挪走**。挪进同一日志目录下的 `archive/<启动标识>/`,文件的修改时间原样保留。
+2. **归档紧挨着启动**。归档调用就是那条重定向 `Start-Process`(预发是那条 `> 文件`)的上一条语句。
+   前面的步骤(取配置、注入密钥、找可执行文件)失败时什么都不挪,顶层留的还是上一轮的日志。
+3. **每个日志文件各留最新的一段:至多 20 代,合计至多 32 MiB**。从新到旧数,第一份放不下(超代数或超字节)的那一代起,它和更旧的都删,删空的目录一并删。
+   代数是 logrotate 的 `rotate N`,字节上限对应 Docker 日志驱动的「份数 × 单份大小」:两样都限,磁盘占用才有上界。
+   - 最新的一代无论多大都留:它就是刚结束、最可能要查的那一轮。
+   - 按文件算而不按目录算:只重启一个服务时,不会把别的服务的旧日志挤掉。
+   - 新旧按文件最后写入时间排,不按目录名:目录名只是启动标识,沿用了旧标识或手工挪过目录时它不代表先后。
+   - 20 代的来历:12-10 一天启动了 10 次,20 代约等于重度调试两天;一次启动的全部日志约 0.6 MB,20 代约 12 MB。
+   - 32 MiB 的来历:平常一个文件一轮几百 KB(12-09 最大的是 scene 的 stdout,约 290 KB),20 代远不到 32 MiB,平常起作用的是代数;
+     开着 DEBUG 跑大量请求时字节上限才起作用。一个日志目录的归档总量因此至多「日志文件数 × 32 MiB」:本机 Go 约 50 个文件、C++ 约 20 个(三区全开)。
+4. **从不覆盖已有归档**。归档目录里已经有同名文件时,换一个带序号的目录(`<启动标识>-2`、`-3`……)。
+5. **挪不动就复制**(logrotate 的 `copytruncate`)。上一轮的进程没记在 PID 文件里却还开着文件时,Windows 上改名会失败:
+   改为复制已有内容并打一条 warning,原文件照旧由新进程的重定向清空重写。复制也失败就报错停下,不让这次启动把日志冲掉;
+   这时文件是被独占打开的,新进程本来也写不进去。Linux 上开着的文件照样能改名,旧进程若还活着会接着写进归档里的那一份。
+6. **一次启动只留一个目录**。`start_game.ps1` 一次启动会分几批调用两个启动脚本(Go 两批,gate、scene、battle 各一次)。
+   它把自己的启动标识经环境变量 `MMORPG_LOG_ARCHIVE_STAMP` 传下去,这几批挪走的日志就落在同名目录里,
+   并且和本次的启动记录目录 `run/logs/game-launcher/<启动标识>/` 同名:知道是哪次启动之前出的事,三处按同一个名字找。
+   `dev_tools.ps1 -Command dev-start-zones` 逐区调用两个启动脚本,同样先定一个标识传下去,各区的日志进同一个目录。
+   启动脚本单独调用时没有这个变量,取当前时刻。设它的两个入口结束时都还原它。
+   变量的值会成为目录名,形状不是 `yyyyMMdd-HHmmss-fff` 就不用它(不拿来拼路径),改用当前时刻并打一条 warning。
+   不抛错:两个启动脚本的每条命令(含 `stop`、`status`)一开头都要算它,不能因为一个目录名停不了服。
+7. **清旧归档失败只告警**。删不掉(文件被查看器开着)打一条 warning,下次启动再试,不拦启动。
+   预发脚本开着 `set -e` 与 `pipefail`,清理那条管道(`find | sort | while`)末尾带 `|| true`:有目录读不了、`find` 返回非零时,部署照样往下走。
+
+目录名是挪走的时刻,也就是下一轮启动的时刻,不是被挪走那一轮开始的时刻(logrotate 的 `dateext` 也按轮转时刻命名)。
+找某一轮的日志,看名字比它开始时刻晚的第一个目录。已在运行、这次被跳过的实例,日志不动。
+
+#### 思想分析:没选的做法
+
+| 做法 | 为什么没选 |
+|---|---|
+| 每轮直接写进带时间的目录,不存在「挪」这一步 | 最干净,但 `dev logs`、`start_game.ps1` 的启动检查与退出提示、Alloy 的采集路径都按固定文件名读,全要跟着改 |
+| 追加写,不清空 | `Start-Process` 的重定向不支持追加;几轮混在一个文件里,也分不清哪一轮 |
+| 在同一目录里改名加后缀 | Alloy 只采顶层的 `*.stdout.log` / `*.stderr.log`,改了名留在顶层会被当成新文件重送一遍 Loki |
+| 按目录留最近 N 个 | 反复只重启一个服务,会把整轮的归档挤掉 |
+| 按天数删 | 隔几天没开机再启动,会把上次留下的一次删光;调试密集的一天又不设上限 |
+| 整个归档目录一个总字节上限(journald 的 `SystemMaxUse`) | 要跨文件挑最旧的删,还得护住这次启动刚挪进来的那几份;按文件限字节规则一样、上界照样有,代码只是在原来那次排序上多数一个字节数 |
+| 启动标识用参数传 | 要穿过 `dev_tools.ps1` 的多处转发;`start_game.ps1` 现有的跨进程设置都是靠子进程继承环境变量 |
+| 启动标识形状不对就报错 | 两个启动脚本的每条命令一开头都要算归档目录,报错会连 `stop`、`status` 一起拦住;它只是目录名,不用它、改用当前时刻就够 |
+| 用持久化的递增序号排新旧,不依赖时钟 | 要多一份状态文件,并发起服时还要加锁;这台机器频繁断电,写到一半的文件会变成全零,状态文件坏了又要一套恢复逻辑,新的故障面比它要防的情形大 |
+
+#### 漏洞分析:现在还挡不住什么
+
+- **系统时钟往回拨过,「最新的一段」会挑错**。新旧按最后写入时间排,某一轮跑的时候时钟是错的(比如断电后主板时钟复位、还没对时),
+  那一轮的归档会排错位置,超出上限时可能删掉它而留下更旧的。修不了的原因:能拿来排先后的只有时钟或一个持久化的序号,
+  后者的代价见上表最后一行;logrotate 按日期命名、journald 按时间清理,也都有同样的前提。后果只是多删或少删一代归档,不影响服务。
+- Java 版的本机脚本(`tools/local/start-slice.sh`、`battle-crash-window.sh`)同样用 `> run/logs/<实例>.log` 起进程,还没改,记在 Java 仓 `PARITY.md` 待做。
+
+#### 步骤分析与执行步骤
+
+- **代码**:本机的函数在 `tools/scripts/lib/previous_run_log_archive.ps1`(`Get-PreviousRunLogArchiveStamp`、`Move-PreviousRunLog`、`Remove-ExpiredPreviousRunLog`),
+  预发的在 `deploy-staging.sh` 的 `archive_previous_log`,两边规则相同。
+- **挡住这一类的检查**(`tools/scripts/tests/previous_run_log_archive.tests.ps1`,不用起服):
+  - `tools/scripts` 下每一处把子进程输出重定向到文件的 `Start-Process`,要么上一条语句就是归档同一对文件,要么登记了为什么冲不掉旧日志(写进每次运行各自的目录)。新加一处两边都不沾的,这条就红。
+  - `tools/scripts` 下的 shell 脚本,每一处 `> "….log" 2>&1 &` 之前必须对同一路径调用过 `archive_previous_log`。
+  - `start_game.ps1` 在第一次起服务之前注入启动标识,结束时还原。
+- **谁跑、何时跑、红了怎么办**:
+  - Gemini 在提交前跑 `pwsh -NoProfile -File tools/scripts/tests/previous_run_log_archive.tests.ps1`。共 15 条,Windows 上跑 12 条(少三条只在 Linux 跑的预发函数用例)。
+  - CI「部署配置契约测试」每次推送改到 `tools/scripts/**` 时会跑整个目录,Linux 上跑 14 条(少一条只在 Windows 跑的真实占用用例)。截至 12-11 这个任务每次都撞 20 分钟超时被取消,还跑不到这份文件,修它的事在「修绿主分支 CI」那一路。
+  - 行为用例红了:看用例名,分别对应挪动、限代数、限字节、不覆盖、挪不动改复制、启动标识。登记类契约红了:按报错里的文件名和行号,给新加的重定向补归档或补登记。
+
+#### 实测与运行证据
+
+- 12-10(限代数、合并目录之前的版本,随 `17b25fe83` 提交):本机当天有 10 次启动生成了归档;第一批归档里就是 12-09 11:12 那一轮的 26 个 Go 日志文件,
+  文件名和大小与挪走前逐个相同;当天 12 份启动记录里没有出现挪不动改复制的告警;10 次启动共留下 50 个目录、6 MB(Go 3.3 MB、C++ 2.7 MB)。
+- 12-11 补齐的部分(限代数、限字节、不覆盖、一次启动一个目录、启动标识形状不对时的退路、预发脚本、三条契约)只做了语法解析检查,没有运行。
+- 没验证过的环境行为:观测台开着时,Alloy 经 Docker 的文件共享读这些文件,会不会挡住 Windows 上的改名。两种结果代码都接得住:
+  挡不住就照常挪;挡住了走第 5 条,复制加一条 warning,日志不丢。冒烟时开着 `dev obs` 重启一次,看启动输出里有没有那条 warning 就知道。
 
 ### 本地 Grafana / Loki 日志台(2026-09-13)
 

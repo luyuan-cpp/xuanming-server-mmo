@@ -35,6 +35,7 @@
 #include "player/system/player_craft.h"
 #include "player/system/player_appearance.h"
 #include "player/system/player_skill.h"
+#include "player/system/scheme_name_rules.h"
 #include "services/battle/system/class_skill_rules.h"
 
 #include "rpc/service_metadata/player_pet_service_metadata.h"
@@ -331,6 +332,10 @@ bool IsPetNameValid(const std::string& name) {
 	if (name.empty()) {
 		return false;
 	}
+	// 战斗里没起名的灵宠按 @@i18n 表令牌显示,客户端对灵宠 actor 名解析令牌;玩家起的名不能冒充系统文字。
+	if (schemename::HasReservedTokenPrefix(name)) {
+		return false;
+	}
 	const auto* rule = RuleRow();
 	const uint32_t maxLen = (rule != nullptr && rule->name_max_len() > 0) ? rule->name_max_len() : 8;
 	uint32_t codePoints = 0;
@@ -512,11 +517,10 @@ void FillPetInfo(entt::entity player, const PlayerPetComp& comp, const PetInstan
 	info.set_is_active(comp.active_pet_id() == pet.pet_id());
 	info.set_pool_id(pool.id());
 
-	info.set_name(!pet.name().empty() ? pet.name() : (row != nullptr ? row->name() : std::string()));
+	info.set_name(pet.name());  // 只发玩家起的名;没起过为空,物种名由客户端按 pet_table_id 查表
 	if (row != nullptr) {
 		info.set_quality(row->quality());
 		info.set_model_id(row->model_id());
-		info.set_desc(row->desc());
 		for (const auto skillTableId : ResolveSkills(pet, *row)) {
 			info.add_skill_table_ids(skillTableId);
 		}
@@ -535,8 +539,6 @@ void FillPetInfo(entt::entity player, const PlayerPetComp& comp, const PetInstan
 		auto* dimensionInfo = info.add_dimensions();
 		dimensionInfo->set_dimension_id(dim->id());
 		dimensionInfo->set_pool_id(dim->pool_id());
-		dimensionInfo->set_name(dim->name());
-		dimensionInfo->set_desc(dim->desc());
 		// allocated 下发存储值(加点不生效时也照实显示);value 只算生效的那部分。
 		dimensionInfo->set_allocated(AllocatedIn(pet, dim->id()));
 		dimensionInfo->set_cap(pool.dimension_cap());
@@ -1070,14 +1072,9 @@ uint32_t RenamePet(entt::entity player, uint64_t petId, const std::string& name,
 	if (pet == nullptr) {
 		return kPetNotFound;
 	}
-	// 名字没变就不收钱(客户端连点 / 重发同一个名字不该反复扣 rename_cost_gold)
-	std::string currentName = pet->name();
-	if (currentName.empty()) {
-		if (const auto* petRow = PetRow(pet->pet_table_id()); petRow != nullptr) {
-			currentName = petRow->name();
-		}
-	}
-	if (currentName == name) {
+	// 名字没变就不收钱(客户端连点 / 重发同一个名字不该反复扣 rename_cost_gold)。
+	// 只比已存的自定义名:物种名随客户端语种显示,服务端不拿某一种语言的表文字当基准。
+	if (pet->name() == name) {
 		return kPetNothingToChange;
 	}
 	const auto* rule = RuleRow();
@@ -1135,7 +1132,7 @@ uint32_t PetSystem::RequestRename(entt::entity player, uint64_t petId, const std
 			}
 			PushList(current);
 		});
-	// 没有就绪的内容安全节点:当场回不可用,不放行没检过的名字。
+	// 没有能发的内容安全节点:当场回不可用,不放行没检过的名字。
 	return sent ? kSuccess : kServiceUnavailable;
 }
 
@@ -1360,11 +1357,9 @@ uint32_t PetSystem::BuildShop(entt::entity player, GetPetShopResponse& response)
             row.shop_price_gold() > static_cast<uint64_t>(std::numeric_limits<int64_t>::max())) continue;
         auto* offer = response.add_offers();
         offer->set_pet_table_id(row.id());
-        offer->set_name(row.name());
         offer->set_model_id(row.model_id());
         offer->set_unlock_level(row.unlock_level());
         offer->set_price_gold(row.shop_price_gold());
-        offer->set_desc(row.desc());
     }
     response.set_gold(CurrencySystem::GetBalance(player, kCurrencyGold));
     response.set_next_purchase_sequence(NextPurchaseSequence(player));
@@ -1578,7 +1573,7 @@ bool BuildSinglePetBattleSnapshot(entt::entity player, const PetInstance& pet, u
 	else snapshot.clear_pet_cultivation();
 	snapshot.set_pet_id(pet.pet_id());
 	snapshot.set_owner_player_id(tlsEcs.GetPlayerId(player));
-	snapshot.set_pet_name(!pet.name().empty() ? pet.name() : row->name());
+	snapshot.set_pet_name(pet.name());  // 只带玩家起的名,战斗端为空时按 pet_table_id 发 Pet 表令牌
 	snapshot.set_pet_table_id(pet.pet_table_id());
 	{
 		uint32_t cosmeticId = 0;

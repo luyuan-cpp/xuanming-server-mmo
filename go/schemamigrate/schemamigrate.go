@@ -232,6 +232,9 @@ const (
 	FindingMissingUniqueKey
 	// FindingDriftReappeared 漂移迁移在台账里记为完成,库结构却仍与 proto 不符(表或列被人工删除 / 回退)。进 Manual。
 	FindingDriftReappeared
+	// FindingPrimaryKeyLayoutMismatch TiDB 上主键的聚簇属性(TIDB_PK_TYPE)与 proto 声明的不符。进 Manual:
+	// 聚簇与非聚簇建表后不能互转,只能重建表。MySQL 上不会出现。
+	FindingPrimaryKeyLayoutMismatch
 )
 
 // needsManual 报告这一类项进 Manual(ExitCode=4)还是 Warnings。只点名不阻断的三类,

@@ -1,0 +1,31 @@
+name: 上线单向门参数守卫
+
+# 存档库数、目录片数、各张表的分片函数、发号计数器布局与打散常量、账号键前缀这些值,上线后改了就找不到老数据
+# 或者发出重号。总表在 docs/design/launch-irreversible-parameters.md;本 workflow 每次提交都跑
+# tools/scripts/check_launch_irreversible_parameters.py,把「代码里的值」「总表里的行」「总表点名的守卫」钉在一起。
+# 判定和红了怎么办都只写在该脚本的头注释里,这里不重复。
+# 只读仓库文件,不编译、不联网,秒级完成;和 Go 全模块门禁分开,不会被别的红淹掉。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch-irreversible-parameters:
+    name: 上线后改不了的参数与总表一致
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible_parameters*' -v
+
+      - name: 核对代码、总表与守卫登记表
+        run: python3 tools/scripts/check_launch_irreversible_parameters.py

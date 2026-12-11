@@ -13,8 +13,9 @@ message AssetOpRejection {
   uint32 reason_tip_id = 2;   // 0 = 中止占位
 }
 
-// 托管扣出结果随资产和幂等账本一起保存；丢回包时可重取原始实例。
-// 与 1024 位窗口同寿命，流分配端 MaxSpan=512，未决操作不会被提前淘汰。
+// 请求身份回执：窗口内每个已记账 seq 一条（32 字节请求摘要 + 关联号），有托管实例时另带 snapshot，
+// 随资产和幂等账本一起保存；丢回包时可重取原始结果。
+// 与 256 位窗口同寿命，流分配端 MaxSpan=128，未决操作不会被提前淘汰。
 message AssetOpReceipt {
   uint64 seq = 1;
   bytes request_digest = 2;
@@ -22,18 +23,18 @@ message AssetOpReceipt {
   uint64 correlation_id = 4;
 }
 
-// 单条流的账本。窗口覆盖 (watermark, watermark + 1024]。
-// 位 i(i∈[0,1024))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
+// 单条流的账本。窗口宽度 W = 256(C++ kAssetOpWindowBits / Go assetop.WindowBits),覆盖 (watermark, watermark + W]。
+// 位 i(i∈[0,W))对应 seq = watermark + 1 + i;第 i/64 个字、第 i%64 位。
 message AssetOpStreamLedger {
   AssetOpStream stream = 1;
   uint64 watermark = 2;               // 窗口下沿;<= watermark 的 seq 结局不可知
-  repeated fixed64 seen_bits = 3;     // 恰好 16 个
-  repeated fixed64 applied_bits = 4;  // 恰好 16 个;applied ⊆ seen
+  repeated fixed64 seen_bits = 3;     // 恰好 W/64 = 4 个
+  repeated fixed64 applied_bits = 4;  // 恰好 W/64 = 4 个;applied ⊆ seen
   repeated AssetOpRejection rejections = 5;  // 按 seq 升序,<= 64 条,只收窗口内的 REJECTED
-  uint64 max_seq = 6;                 // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + 1024
+  uint64 max_seq = 6;                 // 本纪元见过的最大 seq;跳号上限 seq <= max_seq + W
   uint64 stream_epoch = 7;            // 本账本所属纪元;请求纪元更大时整条流重置(§4.29)
-  repeated uint64 partial_seqs = 8;   // 升序，保留完整1024位窗口；不得因首次回包丢失而忘记部分发放
-  repeated AssetOpReceipt receipts = 9; // 按 seq 升序，只保存本窗口内有实例的结果
+  repeated uint64 partial_seqs = 8;   // 升序，保留整个窗口；不得因首次回包丢失而忘记部分发放
+  repeated AssetOpReceipt receipts = 9; // 按 seq 升序，窗口内每个已记账 seq 一条，滑出窗口即删
 }
 
 message PlayerAssetOpLedgerComp {

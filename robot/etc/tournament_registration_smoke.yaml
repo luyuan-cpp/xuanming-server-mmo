@@ -1,0 +1,37 @@
+# tournament-registration-smoke 配置:《群仙问道赛》报名期写路径与服务端参赛等级关的真库冒烟
+# (场景实现见 robot/tournament_registration_smoke_scenario.go;由来见 docs/design/smoke-only-defect-gates.md 第 7 节 B,
+#  等级关见 docs/planning/season-team-tournament-v1.md 第八节)
+#
+# 流程:T1 队长登录读总览(不在报名期就用 GM 推到下一个报名期,读出 min_level 与单场出战人数 N)→ T2 N-1 名队员与 1 个低等级账号登录
+#       → T3 低等级账号建队被拒(等级不足)→ T4 GM 把队长和队员升到 min_level
+#       → T5 队长建队(等级落盘前回等级不足,隔 3 秒重发,至多 90 秒)→ T6 邀请低等级账号,对方接受被拒(等级不足)
+#       → T7 逐个邀请队员并接受 → T8 全队排为首发 → T9 锁定报名 → T10 队长总览看到本队已报名,低等级账号不在任何战队
+# 每次用一组新账号 robot_95<毫秒时间戳><序号>(报名锁定后不能退队,固定账号第二次跑会撞「已在本赛季其他战队」)。
+#
+# 前置(缺一条就会失败,原因写进 TOURNAMENT_REGISTRATION_SMOKE_FAIL 的 reason):
+#   1. gate 以 GATE_CLIENT_RPC_ROUTER=1 启动(start_game.ps1 默认已开),client_rpc_router、match、data_service 已起。
+#   2. 锦标赛当前赛季在报名期,或 match 为 dev 运行模式(MATCH_RUN_MODE,start_game.ps1 默认已设):不在报名期时 T1 用
+#      match 的 GM 指令 GmAdvanceTournamentStage 推到下一个报名期(2026-12-11 起,此前要整库清空)。
+#   3. scene 为 dev 运行模式、GM 客户端消息放行(cpp/nodes/gate/SECURITY.md §3),T4 靠 GmSetPlayerLevel 升级。
+#   4. 玩家存盘通畅:match 读的是已落盘的等级。GM 改等级当场请求存盘,正常几秒内落盘。
+#   5. 从 robot/ 目录运行(table_dir 是相对路径)。
+#
+# 用法(robot/ 目录下):
+#   .\robot.exe -c etc/tournament_registration_smoke.yaml
+# 退出码 0 = 全过(日志有 TOURNAMENT_REGISTRATION_SMOKE_OK squad_id=… season=… members=… 一行);
+# 退出码 1 = 任一步失败(TOURNAMENT_REGISTRATION_SMOKE_FAIL step=… reason=…)。每步通过另有一行 [tournament-registration-smoke] PASS step=…。
+# 业务码非 0 时原因在 match 的日志里:"[tournament] … failed …"。
+
+gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
+zone_id: 1 # 目标 zone
+robot_count: 1 # 语义占位:本模式按单场出战人数自己开账号
+account_fmt: "robot_%04d" # 保留骨架字段;本模式每次用新账号 robot_95<毫秒时间戳><序号>
+password: "123456"
+skill_ids: [] # 本模式不放技能
+table_dir: "../generated/tables"
+action_interval: 3 # 本模式不跑场景 AI 循环,保留默认
+report_interval: 5
+
+mode: "tournament-registration-smoke"
+
+auth_type: "password"

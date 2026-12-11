@@ -6,7 +6,6 @@
 #include <vector>
 
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 
 #include "core/security/service_call_auth.h"
 #include "engine/core/time/system/time.h"
@@ -17,7 +16,7 @@
 #include "modules/bag/item_hold.h"
 #include "modules/id_segment/guid_segment_registry.h"
 #include "network/client_message_sender.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
+#include "network/node_utils.h"
 #include "player/system/content_guard_client.h"
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
@@ -140,18 +139,13 @@ namespace
 		return tlsGuidSegmentRegistry.Get(GuidKind::kItem).TryNext(outHoldId);
 	}
 
-	entt::entity PickReadyDataServiceNode()
+	// 能发的 data_service 节点里取第一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+	// 不只认 READY:data_service 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的改名白白
+	// 多等一轮重试;IDLE / CONNECTING 上的调用排在通道上连上即发,结果未知时按同一 seq 幂等重发。
+	entt::entity PickDataServiceNode()
 	{
-		auto &registry = tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService);
-		for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-		{
-			const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
-			if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady)
-			{
-				return entity;
-			}
-		}
-		return entt::null;
+		const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService));
+		return sendable.empty() ? entt::null : sendable.front();
 	}
 
 	bool SendRenameRoleRpc(data_service::RenameRoleRequest &request, uint64_t nowMs, PlayerRenameSystem::RenameRoleDone done)
@@ -172,10 +166,10 @@ namespace
 			LOG_ERROR << "[PlayerRename] failed to sign RenameRole request: missing or invalid " << kSecretEnv;
 			return false;
 		}
-		const entt::entity node = PickReadyDataServiceNode();
+		const entt::entity node = PickDataServiceNode();
 		if (node == entt::null)
 		{
-			LOG_WARN << "[PlayerRename] no ready data_service node for RenameRole: player_id=" << request.player_id()
+			LOG_WARN << "[PlayerRename] no sendable data_service node for RenameRole: player_id=" << request.player_id()
 					 << " seq=" << request.seq();
 			return false;
 		}
@@ -537,7 +531,6 @@ uint32_t PlayerRenameSystem::RequestRename(entt::entity player, const std::strin
 			op->set_hold_id(holdId);
 			op->set_card_item_id(latestRule.renameItemId);
 			op->set_card_count(latestRule.renameItemCount);
-			op->set_started_ms(nowMs);
 
 			// 必须先将 rename_op 与 item_holds 一起持久化,待 OnSaveCommitted 再发 DataService.RenameRole。
 			RequestSave(current);

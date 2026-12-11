@@ -86,9 +86,10 @@ producer 连接 —— 等于把分片边界重新引入到一条本来无关分
 | 保留期 | 1 小时(见 §3.3) |
 
 代号(generation)带在第一代上就出现,与 `data_service` 的
-`transaction_log_topic_g1` / `player_snapshot_topic_g1` 同形。这不是洁癖:broker 开着
+`transaction_log_topic_g1` / `player_snapshot_topic_g1` 同形。这不是洁癖:当时 broker 开着
 `auto.create.topics.enable` 且 `num.partitions=1`,任何抢先发消息的生产者都会把裸名字的
 topic 自动建成 1 分区;带代号的名字与那个裸名 topic 互不相干,第一次就能按契约建对。
+(2026-12-11 起 broker 已关自动建,见 §10;代号的写法照旧。)
 
 用**取模**而不是哈希:两端实现必须逐位一致,取模是唯一不会因语言/库版本漂移的映射;
 `node_id` 由分配器顺序发放,分布本来就均匀,哈希没有额外收益。
@@ -154,8 +155,9 @@ topic 保留期因此设成 1 小时:没有任何人会回放历史,长保留期
   (`writer.go`: `balancer.Balance(msg, partitions...)`)。所以新增
   `kafkacmd.CommandPartitionBalancer`:命令 topic 原样返回 `Message.Partition`,
   其它 topic 交给原来的 `&kafka.Hash{}`,行为不变。
-  broker 分区集合里没有目标分区时(契约不符),记一行能直接定位的 ERROR 再走 fallback ——
-  这条消息注定送不到,但沉默是最坏的结果。
+  broker 分区集合里没有目标分区时(契约不符),记一行能直接定位的 ERROR,并让这次写入失败。
+  **2026-12-11 修订**:原稿是「记 ERROR 再走 fallback —— 这条消息注定送不到,但沉默是最坏的结果」。
+  走 fallback 等于把命令写进没人读的分区,还向调用方回成功;现在改为不降级,同批关掉生产者的自动建 topic,见 §10。
 
 ---
 
@@ -328,3 +330,312 @@ Kafka 集群是完全常规的规模。P 必须能覆盖节点数的**分布**�
 - **`centre-{id}` 等其它节点类型**:`BuildDefaultKafkaOptions` 是按类型短名派生的,
   这些类型一旦启用 Kafka 命令通道就会自动落到 `<类型>-cmd_g<N>`,
   但对应的 topic 需要在 `kafka-topic-init` 里补一行预建。当前只有 gate/scene 在用。
+
+---
+
+## 10. Kafka 写入收口:不自动建 topic、命令契约不符时写入失败(2026-12-11)
+
+> 状态:已落码,**未编译、未测试**,待 Gemini 验证(命令见 §10.6)。Claude Code(Go 部分 Fable 5.2 Max;broker、C++ 与部署部分 Opus 5.5)。
+> 同日续改(Opus 5.5):把 §10.4 初稿里还能在代码里收的遗留当场收掉,见 §10.2 末尾「契约环境变量写错时不猜」起的三段。
+> 起因:排查 scene_manager「启动后第一次进场慢 1 秒」时通读了 Kafka 写入路径。慢的不是 Kafka
+> (结论见[进场事故复盘 §7.6](../ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md)),
+> 但读出了下面几处「消息注定送不到,调用方却拿到成功」,以及整套集群靠 broker 自动建 topic 兜底。
+> 负责人 2026-12-11 要求查出的问题当场按最标准的做法修,不留到以后。
+
+### 10.1 需求分析
+
+命令 topic 的分区数是寻址协议的一部分(§6),目标节点只 assign `node_id % P` 那一个分区(§3.2)。
+生产端因此只有两种合法结局:**命令进了目标分区,或者调用方拿到错误**。改之前有两处做不到:
+
+1. **分区对不上时回成功**。kafka-go 的 `Balancer` 接口回不了错误,`CommandPartitionBalancer` 在
+   「broker 分区集合里没有目标分区」时记一行 ERROR,然后把消息交给 fallback 的 key 哈希:
+   命令被写进一个没人读的分区,`WriteMessages` 回 nil。
+   同一条规则在 `go/login` 的 sarama 分区器(`command_partitioner.go`)里从一开始就是「不降级、直接报错」,
+   它的注释还写着两边的规则必须逐字相同。
+2. **生产者自己把 topic 建坏**。`scene_manager` 与 `match` 的命令 Writer 开着 `AllowAutoTopicCreation`。
+   broker 开着 `auto.create.topics.enable` 且 `num.partitions=1`,命令 topic 缺失时,第一条命令就把它建成 1 分区。
+   同名 topic 不能改分区数(§6),这一下只能人工删掉重建或换代号。其余 Go 生产者(login、player_inbox、go/db
+   审计发件箱、死信、lag 探针)早就是 false;friend、guild、mail、player_locator、chat 没写这个字段,零值就是 false。
+3. **整套集群靠 broker 自动建兜底**。三份 broker 定义(compose、调试 compose、K8s `kafka.yaml`)都开着
+   `auto.create.topics.enable`,客户端这边又有三处会请求自动建:C++ 消费者显式设了 `allow.auto.create.topics=true`;
+   librdkafka 对生产者的缺省就是 true;kafka-go 消费组读分区时发的元数据请求把 `AllowAutoTopicCreation` 写死成 true
+   (`conn.go` 的 `ReadPartitions`,调用方改不了)。只关 Go 的两个 Writer 堵不住:任何一处抢先,契约 topic 就被建成
+   1 分区、保留期取 broker 缺省值。从全部读写点往回盘点 topic(§10.2 的表)之后,还发现 C++ 资产获取异常告警的
+   `anomaly_alert_topic` **没有任何建立方**,一直是被第一条告警自动建出来的:1 分区,保留期取 broker 缺省值
+   (本机与 dev 30 分钟,prod-like 1 小时)。
+
+前两处叠在一起的后果:`EnterScene` 回成功并进了去重缓存,gate 永远收不到 `RoutePlayer`,玩家卡在进场,
+服务端只有一行 ERROR。会走到这一步的场景不是假想的:
+
+- topic 预建没跑或失败就起了服务;
+- 运维删 topic 重建的间隙有生产者在发(`tools/scripts/kafka_offset_reset.ps1` 的报错文本专门提醒过这件事);
+- broker 的元数据丢失后 topic 被重新自动建出来(旧 emptyDir 时代发生过,见 `deploy/k8s/manifests/infra/kafka.yaml` 文件头)。
+
+### 10.2 设计分析
+
+**契约不符时不降级**(`go/shared/kafkacmd/command_topic.go` 的 `CommandPartitionBalancer.Balance`):
+命令 topic 一律返回 `Message.Partition`,目标分区不在 broker 分区集合里时也一样,并保留那行 ERROR。
+写入之所以会失败,靠的是 kafka-go 自己的路由:
+
+- `Writer.WriteMessages` 把 Balancer 的返回值原样当作分区号(`writer.go`,不做校验);
+- produce 请求发出前要按集群元数据找这个分区的 leader(`transport.go` 的 `sendRequest` 调
+  `produce.Request.Broker`),元数据里没有这个分区就在本地回 `protocol.ErrNoPartition`,不发往 broker;
+- 这个错误不带 `Temporary()`,`MaxAttempts` 再大也不重试,`WriteMessages` 立刻回错。
+
+调用方各自已有的发送失败路径接住它:scene_manager 是推路由失败 → 单调回滚 → 应答 7;其它服务按各自的重试或上层兜底(§3.3)。
+topic 被按契约重建之后,kafka-go 的元数据缓存(`MetadataTTL`,缺省 6 秒)刷新,写入自行恢复,不用重启。
+
+**生产者不自动建**(`go/scene_manager/internal/svc/servicecontext.go`、`go/match/internal/svc/servicecontext.go`):
+`AllowAutoTopicCreation: false`。两个 Writer 的全部调用点逐个核过,只发 `gate-cmd_g<N>` / `scene-cmd_g<N>`
+(scene_manager 3 处;match 的队伍刷新与 `kafkautil.PushToPlayer`;match 的战斗结果另有一个本来就是 false 的 Writer),
+两个 topic 都由部署侧预建(compose 的 `kafka-topic-init`、K8s 的同名 Job),所以关掉不影响任何别的 topic。
+关掉之后 topic 缺失的表现是:元数据答 `Unknown Topic Or Partition`,`WriteMessages` 回错,topic 不会被建出来;
+预建补上后同样在一个元数据周期内自行恢复。
+
+**broker 关掉自动建**(`deploy/docker-compose.yml`、`deploy/debug/compose.game.yml`、`deploy/k8s/manifests/infra/kafka.yaml`):
+`auto.create.topics.enable=false`。这是 Kafka 生产环境的通行配置,也是唯一不依赖每个客户端都配对的办法:
+客户端的开关只管它自己发的元数据请求,broker 关掉之后谁也建不出契约之外的 topic。消费位点、事务状态这些内部 topic
+由 broker 自己建,不受这一项影响。Java 版的 broker 早就是关的(Java 仓 `deploy/compose/infra.yaml`)。
+
+**C++ 客户端也关**(`kafka_consumer.cpp`、`kafka_producer.cpp`:`allow.auto.create.topics=false`)。broker 已经关了,
+这一项是第二道:有人拿一个开着自动建的 broker 跑节点时,C++ 这边也不去建。关掉之后:
+
+- gate / scene 启动时契约门禁查分区数,topic 不存在时 broker 回 `Unknown topic or partition`,门禁走「查不到」分支:
+  记 ERROR、照契约 assign、不拒启(§3.2 的既有边界)。librdkafka 每秒扫一次 topic,分区数为 0 的会重查元数据
+  (`rdkafka_topic.c` 的 `rd_kafka_topic_scan_all`),预建补上后一秒左右开始消费。之前这次查询会顺手把 topic 建成 1 分区,
+  门禁随即拒启,只能人工删 topic。
+- 生产者发往不存在的 topic 得到 `Local: Unknown topic`(当场或在投递回调里),走各调用点已有的发送失败路径。
+
+**补上没有建立方的 topic**:`anomaly_alert_topic` 加进全部四份预建清单(compose 的 `kafka-topic-init`、K8s 同名 Job、
+`tools/scripts/prepare_docker_debug.py` 生成的调试环境预建脚本、`tools/scripts/start_game.ps1` 的本机契约清单),
+3 分区、保留 7 天,与 `match-results` 同档。仓里还没有它的消费者,分区数只决定将来消费者最多几个副本并行;
+7 天给人工排查留余量。为什么不像 Java 版那样干脆不发,见 §10.5。
+
+全部 topic 与建立方。盘点从读写点往回找,不从预建清单出发:Go 的全部 Writer / Reader / 消费组与 `EnsureTopics`、
+C++ 的全部 `KafkaProducer::send` 调用点与消费者 topic 基名、`tools/` 与 `robot/` 里的 Kafka 客户端、碰真 broker 的 Go 测试。
+
+| topic | 谁建 | 说明 |
+|---|---|---|
+| `gate-cmd_g<N>`、`scene-cmd_g<N>` | 预建(compose `kafka-topic-init`、K8s 同名 Job、调试环境预建脚本) | 控制面命令,P 分区按节点号寻址 |
+| `gate-spectate_g<N>`、`spectate-bcast_g<N>` | 同上 | 观战帧 |
+| `chat-world-bcast_g<N>` | 同上 | 世界频道推送 |
+| `transaction_log_topic_g<M>`、`player_snapshot_topic_g<M>` | 预建;data_service 启动时 `EnsureTopics` 再核一次 | 审计,只许加分区 |
+| data_service 两个消费组的死信 topic | data_service 启动时 `EnsureTopics` | 只有 data_service 自己写 |
+| `match-results` | match 与 guild 启动时 `EnsureTopics`(同一契约:3 分区、7 天) | 战斗结果,生产方是 match 自己 |
+| guild 试炼结果消费组的死信 topic | guild 启动时 `EnsureTopics` | 只有 guild 自己写 |
+| `anomaly_alert_topic` | 预建(本次新增) | C++ 资产获取异常告警,暂无消费者 |
+| `__consumer_offsets` 等内部 topic | broker 自己 | 不受 `auto.create.topics.enable` 影响 |
+
+C++ 节点里只有 gate(命令、观战两条、世界频道)与 scene(命令)有消费者,battle 只发不收。
+
+**这几条检查挡住这一类**(没注明的都在 `go/shared/kafkacmd/command_topic_test.go`):
+
+| 检查 | 挡什么 | 谁跑、何时跑 | 红了怎么办 |
+|---|---|---|---|
+| `TestNoGoKafkaClientAllowsAutoTopicCreation` | `go/` 下任何非测试代码把 `AllowAutoTopicCreation` 写成 true(kafka-go 与 sarama 两种写法都认);同日续:用了 `sarama.NewConfig()` 却没有对应的 `.Metadata.AllowAutoTopicCreation = false`(sarama 不写就是 true) | CI「Go 全模块门禁」(`.github/workflows/go-modules-ci.yml`)每次 push 到 main(不看改了哪些路径)、每个动到 `go/**` 的 PR;本机 `cd go/shared` 后 `go test -count=1 ./kafkacmd/...` | 把报出来的那一行改成 false,或给那份 sarama 配置补上 false;topic 改由 `kafka-topic-init` 或 `kafkautil.EnsureTopics` 按契约建。确有理由时在测试里加带理由的例外,不删测试 |
+| `TestBrokersAndCppClientsDisableAutoTopicCreation` | 三份 broker 定义里的 `KAFKA_AUTO_CREATE_TOPICS_ENABLE=false`、C++ 消费者与生产者里的 `allow.auto.create.topics=false` 被删掉或改回 | 同上 | 把那一行改回来。确需某个环境开自动建时,先在本节写清理由和它对契约 topic 的影响,再改测试 |
+| `TestKafkaGoRejectsProduceToPartitionMissingFromMetadata` | kafka-go 升级后不再拒发「元数据里没有的分区」 | 同上 | 说明 `Balance` 的契约不符分支不再 fail-closed。先确认新版 kafka-go 对越界分区的行为,再决定改 `Balance` 还是换发送方式;不能只改这条测试让它绿 |
+| `TestParseCommandContract`(同日续) | 命令契约的两个环境变量写错时又回落到默认值,或报错不点名变量 | 同上 | 回落就是本节要去掉的行为,改回报错;不要为了让某个部署起得来而放宽解析 |
+| `go/shared/kafkautil` 的 `TestParseReplicationFactor`(同日续) | 副本数环境变量写错时又回落到 1 | 同上(CI 跑 `go/shared` 全部包;本机 `go test -count=1 ./kafkautil/...`) | 同上 |
+| `tools/scripts/tests/start_game_command_contract.tests.ps1` 的「Kafka 主题快照」一例(同日续) | 起服前核对的分区数报错丢掉实际值或本机删除命令 | CI「部署配置契约测试」(`deploy-config-tests.yml`)每次动到 `tools/scripts/**` 的 push 与 PR;本机 `pwsh -NoProfile -File` 跑这个文件 | 把报错文本补回实际分区数与删除命令 |
+
+此外还有既有的三道运行期核对,管的是早先已经建坏的 topic:`start_game.ps1` 起服前逐个核分区数、副本数与保留期;
+预建脚本建完回读;gate / scene 的契约门禁。
+
+`TestCommandPartitionBalancer` 的契约不符用例同批改成断言「返回契约分区、不问 fallback」。
+
+**契约环境变量写错时不猜**(同日续改,原来都是记一行 ERROR 后回落默认值):
+
+- 命令契约 `KAFKA_COMMAND_TOPIC_PARTITIONS` / `KAFKA_COMMAND_TOPIC_GENERATION`(`go/shared/kafkacmd`):包初始化时读一次,
+  不写取默认值,写了却不是正整数就 `logx.Must` 退出进程。回落的危害:这个进程与按正确值部署的节点各用一套寻址;换代号期间
+  旧一代 topic 还在时,命令进旧 topic、没人读,而 `Balance` 核不出来(旧 topic 的分区集合里有目标分区)。
+  校验放在包初始化里,不放各服务的启动代码:9 个服务和 `kafkautil` 的推送函数都引入这个包,包初始化是唯一不会漏的位置,
+  而且失败发生在进程启动时,不在第一条命令时(Effective Go 推荐用 `init` 在正式执行前校验程序状态)。
+  代价是任何引入它的进程(包括测试进程)在这两个变量非法时都起不来,这正是要的。第一次取契约时仍记那行 INFO。
+- topic 副本数 `KAFKA_TOPIC_REPLICATION_FACTOR`(`go/shared/kafkautil`):不写取 1;写了却不合法时 `DefaultReplicationFactor`
+  回错,`EnsureTopics` 不连 broker 直接回错,调用方(data_service、match、guild)走既有的「EnsureTopics 失败」路径:
+  依赖它的消费者不启动、定时重试并打 ERROR。原来回落到 1:多 broker 集群上新建的 topic 被建成单副本,集群看起来有冗余、
+  实际是单点,而副本数核对只拦「少于契约」,拦不住契约本身被猜小。这一项不放包初始化:只有建 topic 的服务用它,
+  让每个引入 `kafkautil` 的服务都为它拒启,范围大于需要。
+- 正常流程碰不到拒启:注入这三个变量的地方(`start_game.ps1`、`k8s_deploy.ps1`、调试环境的 `prepare_docker_debug.py` 与
+  `compose.game.yml`、`deploy/gm-admin/mail-prepare.ps1`)都从同一份契约取正整数,`compose.game.yml` 没给值时直接拒绝渲染。
+
+**sarama 的缺省值与 kafka-go 相反**:kafka-go 的 `Writer.AllowAutoTopicCreation` 不写就是 false,`sarama.NewConfig()` 不写却是 true。
+`kafkautil.EnsureTopics` 的管理客户端没写,补上 `Metadata.AllowAutoTopicCreation = false`(另外两处 sarama 配置,login 命令生产者与
+消费组积压探针,早就写了)。上表第一条守卫同时改为按 sarama 配置计数:只拦「显式写 true」会漏掉这一类。
+
+**报错文本改成现在的成因与处置**:
+- kafkacmd `Balance`、login 的 sarama 分区器、C++ 消费者契约门禁三处的分区不符报错,原来写「先跑预建」或「生产者 auto-create 成了
+  1 分区」。topic 不存在时 kafka-go 与 sarama 在取元数据那一步就回错、走不到分区器,能走到这里的只剩「topic 在、分区数不对」,
+  这时先跑预建会被预建的回读核对拦下。三处都改为:topic 已存在且分区数不同,删掉后重跑预建;有意改分区数就换代号。
+- `start_game.ps1` 起服前核对的报错改成英文(AGENTS §2),写明实际分区数与副本数,并给出本机删掉重建的命令。原文「保留现有主题,
+  必须协调换代,禁止原地扩分区」是命令 topic 在线上的处置:本机数据可清,对 `anomaly_alert_topic` 这类没有消费者的 topic 也不适用。
+  启动脚本自己不删 topic,理由见 §10.5。
+
+### 10.3 思想分析
+
+- **注定送不到的消息不能报成功**。日志不是错误通道:调用方照着返回值走提交流程(回成功、进去重缓存),
+  一行 ERROR 改变不了这个流程。fail-closed 的判据是调用方拿到了什么,不是日志里写了什么。
+- **接口回不了错误时,让下游必然失败,并把所依赖的库行为钉成测试**。`Balancer` 只能返回一个分区号,
+  那就返回一个会被库拒绝的号,而不是为了回一个 error 给 8 个服务的全部调用点换发送接口。
+  代价是依赖了库的一个没写进文档的行为,所以单独用一条测试钉住它。
+- **契约 topic 只有一个创建者**。分区数、保留期、副本数都在预建时声明,客户端顺手建出来的 topic 三样全是 broker 缺省值。
+  生产者遇到 topic 缺失应当失败,而不是替部署侧做一个错的决定。
+- **同一条规则在两种客户端库里必须同语义**。sarama 一侧早就是报错,kafka-go 一侧因为接口限制退成了记日志,
+  注释却声称两边相同。规则写在一处、实现分两处时,要有东西盯住它们不走样。
+- **默认值要在根上收**。客户端开关只管自己发的请求,库的缺省值(librdkafka 生产者是 true)和写死的调用
+  (kafka-go 消费组读分区)会从别处把它重新打开;broker 一处关掉,所有语言、所有库、所有工具一起关。
+  客户端的开关保留作第二道,不当唯一一道。
+- **盘点要从读写点出发,不从预建清单出发**。对着预建清单看,永远看不出「谁也没建、靠自动建活着」的 topic;
+  从每一个发送点、每一个消费者往回找建立方,`anomaly_alert_topic` 才露出来。
+- **配置「不写」与「写错」是两回事**(同日续)。不写取默认值是约定;写错说明部署脚本或人出了错,猜一个默认值只会把错误推到更难查的地方
+  (命令进旧 topic、topic 被建成单副本)。在能确定失败的最早一刻失败:整个进程都依赖的不可变契约在包初始化时校验,
+  只有某一步用到的契约在那一步回错。
+- **同一个开关在不同库里缺省值可能相反**(同日续)。kafka-go 不写是 false,sarama 不写是 true。守卫只查「显式写 true」
+  会漏掉缺省为 true 的库;对这种库,要求每份配置显式写 false。
+- **报错写当下的成因和能直接照做的处置**(同日续)。成因随修复变了(自动建关了),报错里的旧成因会把人引向错误的处置;
+  本机与线上处置不同时,报错按它所在的环境写。
+
+### 10.4 漏洞分析:改完之后还剩什么
+
+> 修订说明:本节初稿把「C++ 客户端仍会自动建」与「broker 关自动建」列为遗留、另起任务。同日改为当场做完(§10.2),
+> 这两条从遗留里拿掉;不采用「另起任务」的理由见 §10.5。
+> 同日续:初稿还留着「`CommandContract()` 对非法环境变量回落默认值」「`start_game.ps1` 的报错对告警 topic 不适用」
+> 「负向冒烟只是可选」三条,都已收掉(前两条见 §10.2 末尾三段,第三条改成 §10.6 的必做一步),从这里拿掉;
+> 回落那一条初稿的保留理由与改判理由见 §10.5。下面剩的都是逐条核过、按设计就该如此的行为,不是待修的缺陷。
+
+- **已经存在的 Kafka 数据里可能留着早先被自动建坏的 topic**(本机卷 `kafka-data`、K8s 的 PVC)。关自动建管不到它们,
+  靠 §10.2 末尾那三道运行期核对发现,发现了就停,不带着坏 topic 起服。最可能撞上的是 `anomaly_alert_topic`:
+  它一直是被自动建出来的(1 分区、保留期是 broker 缺省值),`start_game.ps1` 会停在
+  `Kafka topic anomaly_alert_topic does not match its contract …`,报错里带着删除命令。
+  它没有消费者,里面只有告警,删掉再起即可(游戏未上线,Kafka 数据可以清):
+  `docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic anomaly_alert_topic`。
+- **topic 缺失时由「悄悄建坏」变成「发送失败」**。这正是要的结果,但启动顺序因此更硬:由服务自己在启动时
+  `EnsureTopics` 的 topic,在它起来之前别人发不进去。逐个核过:`match-results` 的生产方是 match 自己,
+  两类死信 topic 只有建它的服务自己写,其余 topic 都在任何节点起来之前预建,没有「生产方比建立方先起」的组合。
+- **gate / scene 比 topic 先起时,建出来之前的那段命令收不到**:门禁记 ERROR 后照契约 assign,topic 出现后一秒左右
+  开始消费,从分区末尾读(startAtEnd),topic 出现到消费者定位之间写进来的命令会被跳过。这在 §3.3 的至多一次投递语义之内,
+  与进程重启窗口同性质,业务侧靠全量拉取 RPC 与上层重试兜底(微服务 zone 契约「投递语义是 at-most-once」)。
+  开着维护控制(`MMORPG_MAINTENANCE_CONTROL_DIR`)的节点要先查分区水位,topic 不存在时直接拒启。正常流程里预建总是先于节点:
+  本机 `start_game.ps1` 先核 topic 再起服,K8s 由 `k8s_deploy.ps1` 等预建 Job 完成再部署。普通模式下为什么不改成拒启,见 §10.5。
+- **有人违反 §6 把分区数调大时,生产端不报错**:目标分区仍然存在,在场的消费者照常收到;
+  之后启动的节点被消费端的契约门禁拦下。生产端只核「目标分区在不在」,不核「分区数等不等于 P」,
+  因为 P 两端都取自配置而不是 broker,多出来的分区没人用,不影响寻址。
+- **「契约不符 → 写入失败」只在库行为层面验证**:kafka-go 在本地拒发越界分区,由单测钉子按协议包的真实结构验证;
+  真 broker 上要造一个分区数不对的命令 topic 才能走到这条分支,冒烟不专门造。§10.6 的负向一步验证的是相邻的那条
+  「topic 缺失时发送失败、不会被建出来」。
+
+### 10.5 考虑过而不采用
+
+| 方案 | 不采用的理由 |
+|---|---|
+| 给全部调用点包一层带 error 返回的发送函数,在里面核分区 | 8 个服务的调用点加 `kafkautil` 的推送函数签名都要改;`Balance` 返回契约分区已经能让 `WriteMessages` 回错,改动只有一行 |
+| 启动时用 admin 客户端核对分区数,不符拒启 | 只在启动那一刻有效,运行中 topic 被删掉重建拦不住。`Balance` 每条消息都拿到 broker 当前的分区集合,持续有效而且不花额外请求。另外 `kafkacmd` 刻意不带 admin 依赖(包头注释) |
+| 仍走 fallback,在 `Writer.Completion` 回调里报错 | 回调在写入之后才调,消息已经进了错的分区,而且它改不了 `WriteMessages` 的返回值 |
+| `Balance` 里 panic | 把一次部署错误变成进程崩溃,同一个 Writer 上别的命令也跟着丢 |
+| 只关客户端的开关,broker 照开 | kafka-go 消费组读分区写死了请求自动建,librdkafka 生产者缺省也请求,总有一处关不到;见 §10.3「默认值要在根上收」 |
+| broker 关自动建另起任务,先冒烟再做 | 本节初稿这么定过,怕漏掉某个靠自动建活着的 topic。改为当场做:先从全部读写点盘清 topic(§10.2 的表),漏掉的那一个(`anomaly_alert_topic`)同批补上预建;冒烟交 Gemini |
+| `anomaly_alert_topic` 不预建,C++ 改成不发 Kafka(Java 版的做法) | 删掉的是 C++ 侧已设计的告警出口(`docs/design/exploit_loss_prevention_zh.md`),属于功能取舍,不该夹在这次收口里定;预建一个小 topic 的成本可以忽略 |
+| `anomaly_alert_topic` 按审计 topic 那样「只许加分区」 | 它没有消费者,没有「原地加分区」的需求;早先被自动建坏的那一份直接删掉即可(§10.4) |
+| ~~把 `CommandContract()` 改成非法值拒启~~(同日改为采用,见 §10.2「契约环境变量写错时不猜」) | 初稿的理由:要么在包的 `init()` 里 panic,要么给 9 个服务的启动各加一处调用;收益只覆盖剩下的那一种情形,而它已有流程与日志兜着。改判:包初始化一处就覆盖全部引入方,不需要 9 处调用;剩下的那种情形是静默丢命令,不该靠流程与日志兜 |
+| 副本数环境变量也放包初始化、非法就拒启 | 只有建 topic 的服务用它。放包初始化会让每个引入 `kafkautil` 的服务(大多数 Go 服务)都为一个用不到的变量拒启;在唯一用它的 `EnsureTopics` 回错,范围正好 |
+| `start_game.ps1` 发现 topic 契约不符时自己删掉重建 | 启动脚本不做破坏性动作:删 topic 会丢里面的消息,不同 topic 的删除代价不同(审计 topic 不能删)。报错给出确切的删除命令,由人或 Gemini 决定执行 |
+| 普通模式下 gate / scene 发现 topic 不存在就拒启 | 刚起的 broker 在元数据追上之前,对已存在的 topic 也会答「查不到」,3 秒预算内分不清是真缺还是 broker 还没就绪;拒启会把「Kafka 晚起一会儿」变成节点起不来(§3.2 的既有取舍)。topic 真缺时节点照契约 assign、预建补上后一秒左右开始消费,缺口在至多一次语义之内(§10.4) |
+
+### 10.6 步骤分析与执行步骤
+
+改动(无 proto、配表、客户端改动):
+
+| 文件 | 改了什么 |
+|---|---|
+| `go/shared/kafkacmd/command_topic.go` | `Balance` 契约不符时返回契约分区,不走 fallback;日志文案改为说明这条命令被拒发。同日续:命令契约改在包初始化时解析,环境变量写错即拒启;报错的成因与处置改成现在的说法 |
+| `go/shared/kafkacmd/command_topic_test.go` | 契约不符用例改断言;新增库行为钉子、Go 全仓守卫、broker 与 C++ 开关守卫三条测试。同日续:新增 `TestParseCommandContract`;Go 全仓守卫加上 sarama 配置计数;`gofmt` 顺手对齐了 `TestIsCommandTopic` 的字面量 |
+| `go/shared/kafkautil/topic_init.go`、`topic_init_test.go`(同日续) | 副本数环境变量写错时 `EnsureTopics` 回错、不回落到 1;`EnsureTopics` 的 sarama 管理客户端显式不请求自动建;`TestParseReplicationFactor` 改断言 |
+| `go/login/internal/kafka/command_partitioner.go`(同日续) | 分区不符报错的成因与处置改成现在的说法,与 `kafkacmd` 一致 |
+| `tools/scripts/tests/start_game_command_contract.tests.ps1`(同日续) | 起服前核对的分区数报错改断言:要有实际分区数与本机删除命令 |
+| `cpp/libs/engine/core/node/system/node/node_command_topic.h`(同日续) | 代号后缀的理由注释加注「broker 已关自动建」 |
+| `go/scene_manager/internal/svc/servicecontext.go`、`go/match/internal/svc/servicecontext.go` | 命令 Writer `AllowAutoTopicCreation: false` |
+| `deploy/docker-compose.yml`、`deploy/debug/compose.game.yml`、`deploy/k8s/manifests/infra/kafka.yaml` | broker `KAFKA_AUTO_CREATE_TOPICS_ENABLE=false`;compose 的 `kafka-topic-init` 补建 `anomaly_alert_topic` |
+| `deploy/k8s/manifests/infra/kafka-topic-init.yaml`、`tools/scripts/prepare_docker_debug.py`、`tools/scripts/start_game.ps1` | 补建 / 补核 `anomaly_alert_topic`(3 分区、7 天)。同日续:`start_game.ps1` 的分区数不符报错改成英文,带实际值与本机删除命令 |
+| `cpp/libs/engine/infra/messaging/kafka/kafka_consumer.cpp`、`kafka_producer.cpp` | `allow.auto.create.topics=false`(消费者原来显式是 true,生产者原来取库缺省 true)。同日续:消费者的分区不符报错与 unknown topic 限频注释改成现在的成因 |
+| `cpp/libs/engine/infra/messaging/kafka/kafka_partition_assign_policy.h`、`deploy/k8s/README.md`、`tools/scripts/k8s_deploy.ps1`、`docs/design/leaderboard-system.md`、`docs/design/microservice-zone-contract-20260914.md` | 注释、文档与一条报错文本:「broker 会自动建」「writer 开着自动建」的现在时说法就地标成 2026-12-11 之前;「Writer 必配」补一条不自动建 |
+| `go/scene_manager/internal/logic/changesceneutil.go`、`go/scene_manager/internal/svc/owner_epoch_mint.go` | 与本节无关的同批改动:铸造确认落盘成功时记一行耗时日志,见[回退防线设计 §4.3.3](zone-redis-regression-guard-20261022.md) |
+
+交 Gemini(本批合入前跑一次;Go 测试在 CI「Go 全模块门禁」里每次 push 到 main 还会再跑)。Go:
+
+```powershell
+cd go/shared; go build ./...; go test -count=1 ./kafkacmd/... ./kafkautil/...
+```
+
+```powershell
+cd go/scene_manager; go build ./...; go test -count=1 ./internal/...
+```
+
+```powershell
+cd go/match; go build ./...; go test -count=1 ./internal/svc/... ./internal/team/...
+```
+
+```powershell
+cd go/login; go build ./...; go test -count=1 ./internal/kafka/...
+```
+
+命令契约写错即拒启的负向核对(与上面几条一样从仓库根目录执行;这一行**应当失败**,输出里应有
+`kafkacmd: invalid KAFKA_COMMAND_TOPIC_PARTITIONS="abc"` 与 `exit status 1`;末尾会清掉这个变量,不影响后面的命令):
+
+```powershell
+cd go/shared; $env:KAFKA_COMMAND_TOPIC_PARTITIONS='abc'; go test -count=1 ./kafkacmd/...; Remove-Item Env:KAFKA_COMMAND_TOPIC_PARTITIONS
+```
+
+C++(Kafka 库被 gate / scene / battle 链接,仓库根目录执行):
+
+```powershell
+msbuild game.sln /m:1 /p:Configuration=Debug /p:Platform=x64
+```
+
+部署与脚本的契约测试:
+
+```powershell
+pwsh -NoProfile -File tools/scripts/tests/k8s_deploy_contract.tests.ps1
+```
+
+```powershell
+pwsh -NoProfile -File tools/scripts/tests/start_game_command_contract.tests.ps1
+```
+
+```powershell
+python -X utf8 -B -m unittest discover -s tools/scripts/tests -p prepare_docker_debug_refresh_test.py -v
+```
+
+```powershell
+python -X utf8 -B -m unittest discover -s tools/scripts/tests -p rebuild_all_docker_debug_test.py -v
+```
+
+- 红在 `TestNoGoKafkaClientAllowsAutoTopicCreation` 或 `TestBrokersAndCppClientsDisableAutoTopicCreation`:有别的窗口改回了自动建,
+  按 §10.2 的检查表处理。
+- 红在 `TestKafkaGoRejectsProduceToPartitionMissingFromMetadata`:kafka-go 的协议包结构与预期不符(本仓钉的是 v0.4.50),
+  把首错原样贴回,不要改断言。
+- 红在 `TestParseCommandContract`、`TestParseReplicationFactor`,或上面那条负向核对**通过了**:环境变量写错又被悄悄回落,
+  按 §10.2 的检查表处理。
+- 冒烟(本机):`pwsh -File tools/scripts/start_game.ps1` 起全套。broker 的环境变量改了,compose 会重建 kafka 容器,数据卷保留。
+  1. 若停在 `Kafka topic anomaly_alert_topic does not match its contract`:照报错里的命令删掉它再起(§10.4 第一条)。
+     停在别的 topic 上,先看是哪个 topic、实际几个分区,再对照 §10.2 的表决定;审计 topic 走的是另一条「只许加」的报错。
+  2. broker 开关生效:`docker exec kafka /opt/kafka/bin/kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 1 --describe --all`
+     里应有 `auto.create.topics.enable=false`。
+  3. `run/logs/game-launcher/<时间戳>/kafka-topic-init.log` 里应有 `verified: anomaly_alert_topic partitions=3` 与
+     `retention: anomaly_alert_topic retention.ms=604800000`(只在有缺失 topic、预建真跑了的那次出现)。
+  4. 登录进场一次。scene_manager 日志应有 `Pushed RoutePlayer to Kafka`,不应有 `kafkacmd: command topic ... not in broker partition set`、
+     `Unknown Topic Or Partition`;gate / scene 日志应有 `partition contract verified`,不应有 `cannot verify partition contract`。
+     出现这些说明某个 topic 没按契约建好,先查 `kafka-topic-init` 的日志,不是代码回退的理由。
+  5. 跑完列一次 topic:`docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list`。
+     应当只有 §10.2 表里的那些(加上内部 topic);多出来的是关自动建之前留下的,或开关没生效,对照第 2 步查。
+  6. 负向冒烟(必做,同日续由可选改为必做;验证「topic 缺失时发送失败、不会被建出来」):全套在跑时删掉 `chat-world-bcast_g<N>`,
+     在世界频道发一句话。chat 推送世界频道应报错,第 5 步的 `--list` 里该 topic 不应重新出现。之后停服再跑一次 `start_game.ps1`,
+     它发现 topic 缺失会补跑预建。运行中删掉再重建的恢复过程不在本节的结论范围内,不据此判断。
+
+### 10.7 Java 版(AGENTS §12)
+
+- broker:Java 仓的 broker 早就关了自动建(`deploy/compose/infra.yaml`),审计 topic 由服务启动时自建并核对分区数。已对齐。
+- 命令 topic 的两处 Go 改动:Java 版没有按分区寻址的命令 topic(服务端到 gate 的推送不走这条链),没有对应代码。
+- `anomaly_alert_topic`:Java 版的检测器(`GainAnomalyDetector`)不发 Kafka,没有对应 topic。
+- 没有核的:Java 版有没有发往「谁也没建」的 topic 的生产者(C++ 版靠从读写点盘点才找出一个)。broker 已关,
+  这类生产者在 Java 版的表现是发送失败,不会建坏 topic。已在 Java 仓 `PARITY.md` 登记为 TODO。

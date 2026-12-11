@@ -623,6 +623,17 @@ func TestTiDBMigrateSchemaBuildsEveryShardAndLedger(t *testing.T) {
 	require.NoError(t, MigrateSchema(ctx, conf(base, 2), MigrateOptions{}), "重复跑")
 	require.Equal(t, first, generationOf(shards[0]), "重复跑不换 generation")
 
+	// 表属性不随 BR 恢复和 TiCDC 复制过来:把流水库 role_fence 的属性清掉当作恢复出来的库,重跑要补回来(库名都是小写)。
+	_, resetErr := admin.ExecContext(ctx, "ALTER TABLE `"+ledger+"`.`"+rolefence.TableName+"` ATTRIBUTES DEFAULT")
+	require.NoError(t, resetErr)
+	require.NoError(t, MigrateSchema(ctx, conf(base, 2), MigrateOptions{}), "重放表属性")
+	for _, table := range []string{rolefence.TableName, "writer_slot"} {
+		var denied int
+		require.NoError(t, admin.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id=? AND attributes LIKE '%merge_option=deny%'",
+			"schema/"+ledger+"/"+table).Scan(&denied))
+		require.Equalf(t, 1, denied, "%s.%s 的 merge_option=deny 没补回来", ledger, table)
+	}
+
 	// K 变了:这个库不是这一片,拒绝。
 	require.ErrorContains(t, MigrateSchema(ctx, conf(base, 4), MigrateOptions{}), "K cannot change")
 

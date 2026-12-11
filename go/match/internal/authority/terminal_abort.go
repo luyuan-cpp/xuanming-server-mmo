@@ -31,11 +31,13 @@ const (
 
 // commitAbortTx 写这一局唯一的 ABORT:终局行(没有 Battle 原字节,format_version=0,source 标出由哪条规则裁决)、
 // formation→5、原票 2/3→4、每名成员一行作废结算来源(void_settlement.go,2026-11-11),四者在同一事务里。
+// 终局行的 next_retry_ms 写落库时刻:ABORT 没有要发的结果(result_published 直接是 1),这一列只供保留期清理按落定时刻
+// 找到这一局、清掉成局表里的建房原件(completion_payload_purge.go)。
 // 调用方必须已持全部原 P 与 formation 行锁,并已在锁内确认 match_battle_completion 没有这一局的行;提交由调用方做,
 // 提交成功后再 observeTerminalAbort。
 // 所有 ABORT 入口(截止裁决、帮会取消、提前裁决、原件不合格、执行进程失效、人工处置)都只走这里,不另写释放 SQL(2026-11-05)。
 func (s *Store) commitAbortTx(ctx context.Context, tx *sql.Tx, f *pb.MatchFormationRecord, stamp uint64, source pb.MatchBattleCompletionSourceKind) error {
-	_, err := tx.ExecContext(ctx, "INSERT INTO match_battle_completion(battle_id,raw_payload,payload_digest,format_version,archived_ms,source_topic,source_partition,source_offset,decision,source_kind,placement_operation_id,target_instance_id,outcome_protocol_version,result_published,next_retry_ms) VALUES(?,?,?,0,?,'',0,0,?,?,?,?,1,1,0)", f.BattleId, []byte{}, []byte{}, stamp, uint32(pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT), uint32(source), f.OperationId, f.TargetInstanceId)
+	_, err := tx.ExecContext(ctx, "INSERT INTO match_battle_completion(battle_id,raw_payload,payload_digest,format_version,archived_ms,source_topic,source_partition,source_offset,decision,source_kind,placement_operation_id,target_instance_id,outcome_protocol_version,result_published,next_retry_ms) VALUES(?,?,?,0,?,'',0,0,?,?,?,?,1,1,?)", f.BattleId, []byte{}, []byte{}, stamp, uint32(pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT), uint32(source), f.OperationId, f.TargetInstanceId, stamp)
 	if err != nil {
 		return err
 	}

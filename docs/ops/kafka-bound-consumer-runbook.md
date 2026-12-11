@@ -13,7 +13,7 @@
 | `KafkaBoundConsumerDeadLetterWriteFailing` | 日志 `[kafka-bound]` 里 stage=dead_letter 的错误 | §1.6 |
 | `KafkaBoundConsumerRetentionLoss` | 日志 `RECORDS DELETED BY RETENTION BEFORE THIS GROUP PROCESSED THEM` | §2 |
 | `KafkaBoundConsumerHold` | 日志 `[kafka-bound]` 与服务自己的 HOLD 行 | §3、§4 |
-| `GuildTrialResultConsumerLagging` / `MatchResultConsumerLagging` / `DataServiceAuditConsumerStalled` | 有积压的分区上位点 15 分钟没动 | 各自规则的 description;卡在毒丸上见 §1 |
+| `GuildTrialResultConsumerLagging` / `MatchResultConsumerLagging` / `DataServiceAuditConsumerStalled` | 有积压的分区上位点 15 分钟没动 | 各自规则的 description;卡在毒丸上见 §1;日志里一直有 `waiting for the next generation failed` 见 §6 |
 
 ## 1. 死信:查看与人工重放
 
@@ -134,3 +134,19 @@ owner 记了 HOLD 就永久停止取新(match、guild 进程继续跑其它功�
 - `kafka_bound_consumer_hold_total{group}`:HOLD;
 - 积压:`guild_trial_result_consumer_*`、`match_result_consumer_*`、`data_service_kafka_consumer_*`(lag、单分区最大 lag、保留期缺口、提交停滞秒数)。
 - 日志前缀 `[kafka-bound]`;服务自己的 HOLD 行:match `[rating] result consumer HOLD`、guild `[GuildTrial] Trial result consumer HOLD`。
+
+## 6. 入组一直失败:`waiting for the next generation failed`
+
+日志:`[kafka-bound] group=<组>: waiting for the next generation failed; consumer keeps running, retry in about <d>: <原因>`,
+每失败一次计一次 `kafka_bound_consumer_retry_total{group,stage="join"}`。
+
+1. **先分清是偶发还是一直失败**。broker 重启或滚动发布时会有几行,之后恢复。同一进程里每组只有一行 `retry in about 1s`,
+   而且一直打到进程退出,说明这个组从没入过组、一条也没消费(退避只在入组成功后清零)。再核两处:lag 探针是否一直报
+   `have no committed offset for group ... yet`,data_service 是否一直没有 `[kafka-go] ... starting at offset`。
+2. **原因是 `EOF`**:broker 主动断开连接,多半是不接受客户端发的协议版本。对两边的版本:
+   - 服务 go.mod 里的 kafka-go 不能低于 v0.4.50(v0.4.47 的 JoinGroup 写死 v1,Kafka 4.0.0 不收)。go/shared 的 `kafka_go_version_test.go` 会挡,CI 每次推 main 都跑。
+   - broker 要是 compose 或 K8s 钉的版本。本机看 `docker inspect kafka --format '{{.Config.Image}}'`,与 `deploy/docker-compose.yml` 中 kafka 的 `image` 比对。
+     `start_game.ps1` 不会重建已存在的容器,两者不一致时按[设计 §16.7](../design/kafka-bound-consumer-group.md) 的步骤恢复(需负责人同意)。
+3. **其它原因**(连接被拒、`Group Coordinator Not Available` 持续不消):查 broker 是否在线、监听地址与网络。
+
+2026-12-11 的实例、证据与修法见[设计 §16](../design/kafka-bound-consumer-group.md)。

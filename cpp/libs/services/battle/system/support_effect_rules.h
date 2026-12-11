@@ -78,7 +78,8 @@ inline void Begin(const EquipmentEffects& equipment, SupportEffectSummary& outpu
             if (artifact.effect_id() != (shield ? 5u : 4u)) continue;
             auto* source = part->add_sources();
             source->set_kind(4); source->set_item_id(artifact.item_id());
-            source->set_name(artifact.name()); source->set_raw_bonus_bps(artifact.bonus_bps());
+            source->set_name(localization::EncodeTable("EquipArtifact", artifact.effect_id(), "name"));
+            source->set_raw_bonus_bps(artifact.bonus_bps());
             source->set_conditional(true); source->set_effect_kind(shield ? 2 : 1);
             const bool hasPerRound = artifact.per_round_limit() > 0;
             const bool hasBattleLimit = artifact.battle_limit() > 0;

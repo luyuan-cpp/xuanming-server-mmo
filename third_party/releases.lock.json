@@ -67,7 +67,7 @@
       "path": "third_party/ue5navmesh",
       "url": "https://github.com/lhl-cpp/ue5navmesh.git",
       "policy": "current-commit",
-      "commit": "aacf2f82af2e24c56474855fce057018928735bb",
+      "commit": "4c6b8217b043faa01bc34fea73ebf8cc6028c8da",
       "patches": [
         {
           "path": "tools/patches/ue5navmesh/current-local-windows.patch",

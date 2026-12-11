@@ -56,7 +56,6 @@ TEST_F(PlayerFeatureSnapshotTest, ReadPreservesSparseLayoutAndWideIdentityAndCur
     ASSERT_EQ(1, out.items_size());
     EXPECT_EQ(itemId, out.items(0).item_id());
     EXPECT_EQ(2u, out.items(0).count());
-    EXPECT_TRUE(out.items(0).name().empty());
     ASSERT_EQ(1, out.layout().slots_size());
     EXPECT_EQ(17u, out.layout().slots(0).slot());
     EXPECT_EQ(itemId, out.layout().slots(0).item_id());

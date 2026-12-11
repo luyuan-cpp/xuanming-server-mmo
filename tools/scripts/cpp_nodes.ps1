@@ -33,6 +33,15 @@
     either same-box or off-box clients. Accepts an explicit address, or
     'loopback' / 'engine' to opt out of detection. See the parameter block.
 
+.PARAMETER ForceStop
+    stop 时不发停机信号,直接强杀(旧行为)。对节点而言等同崩溃:丢掉最后一次存盘之后的进度,
+    交接资格留在已不存在的进程实例上。只在模拟崩溃或节点卡死时用。
+    默认不加:先向每个节点的控制台投递 Ctrl+C,让节点走自己的停机(scene 逐个玩家退出存盘),超时再强杀。
+
+.PARAMETER StopTimeoutSeconds
+    stop 时 Ctrl+C 之后等节点自行退出的秒数,缺省 40,到点强杀。节点收到 Ctrl+C 后最多等 20 秒收尾
+    (node.cpp 的 kShutdownCompletionWaitTimeout,其中排空看门狗 kShutdownDrainBudget 15 秒),40 秒留一倍余量。
+
 .EXAMPLE
     # Start all nodes with default counts
     pwsh -File tools/scripts/cpp_nodes.ps1 -Command start
@@ -52,8 +61,11 @@
     # Check what's running
     pwsh -File tools/scripts/cpp_nodes.ps1 -Command status
 
-    # Stop all nodes
+    # Stop all nodes (Ctrl+C first, kill whatever is still running after -StopTimeoutSeconds)
     pwsh -File tools/scripts/cpp_nodes.ps1 -Command stop
+
+    # Kill without the graceful shutdown (simulates a crash)
+    pwsh -File tools/scripts/cpp_nodes.ps1 -Command stop -ForceStop
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -101,6 +113,13 @@ param(
     # other machine. An already-exported NODE_IP beats detection but loses to an
     # explicit -NodeIp.
     [string]$NodeIp = "",
+
+    # stop:跳过 Ctrl+C 直接强杀(旧行为)。见 Invoke-Stop 头注释。
+    [switch]$ForceStop,
+
+    # stop:Ctrl+C 之后等节点自行退出的秒数,到点强杀。
+    [ValidateRange(1, 3600)]
+    [int]$StopTimeoutSeconds = 40,
     [string]$MaintenancePlanPath = "",
     [string]$StopReportPath = "",
     [switch]$PrepareOnly,
@@ -127,8 +146,6 @@ $BinDir    = Join-Path $RepoRoot "bin"
 $RunDir    = Join-Path $RepoRoot "run"
 $PidFile   = Join-Path $RunDir   "pids\cpp_nodes.pid.json"
 $LogDir    = Join-Path $RunDir   "logs\cpp_nodes"
-# 本次启动前,同一实例上一轮的 stdout / stderr 挪到这里(lib/previous_run_log_archive.ps1);真有文件要挪时才建目录。
-$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 # Legacy fallback for pid file written under bin/ before the run/ split.
 $LegacyPidFile = Join-Path $RepoRoot "bin\cpp_nodes.pid.json"
 
@@ -144,6 +161,8 @@ $LegacyPidFile = Join-Path $RepoRoot "bin\cpp_nodes.pid.json"
 . (Join-Path $ScriptDir "lib\gate_identity_environment.ps1")
 . (Join-Path $ScriptDir "lib\cpp_metrics_ports.ps1")
 . (Join-Path $ScriptDir "lib\previous_run_log_archive.ps1")
+# 本次启动前,同一实例上一轮的 stdout / stderr 挪到这里;真有文件要挪时才建目录。目录名的来历见 Get-PreviousRunLogArchiveStamp。
+$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-PreviousRunLogArchiveStamp))
 
 # ── Node catalogue ───────────────────────────────────────────────
 $NodeCatalogue = [ordered]@{
@@ -319,6 +338,37 @@ function Write-PidFile {
     $Map | ConvertTo-Json | Set-Content $PidFile -Encoding UTF8
 }
 
+# 实例键(gate、gate_2、z1_gate、z1_gate_2)对应的节点可执行文件;认不出的键返回 $null。
+function Get-NodeExecutablePath {
+    param([Parameter(Mandatory = $true)][string]$InstanceKey)
+    $node = Get-NodeNameFromInstanceKey -InstanceKey $InstanceKey
+    if (-not $NodeCatalogue.Contains($node)) { return $null }
+    return Join-Path $BinDir $NodeCatalogue[$node].Exe
+}
+
+# 去掉可选的区前缀(z<N>_)与序号(_<i>)后的节点名,如 z2_gate_3 -> gate。
+function Get-NodeNameFromInstanceKey {
+    param([Parameter(Mandatory = $true)][string]$InstanceKey)
+    $baseName = $InstanceKey
+    if ($baseName -match '^z\d+_(?<rest>.+)$') { $baseName = $Matches.rest }
+    return ($baseName -split '_')[0]
+}
+
+# PID 文件只记 PID。重启之后同一个号可能已经发给了别的程序:认它之前先核对可执行文件就是本仓 bin\ 下这个节点的 exe,
+# 否则 start 会把它当成「已在运行」而不起节点,stop 会把别人的进程杀掉(与 start_game.ps1 的 Repair-PidRecords 同一判据)。
+# 查不到、已退出、读不到路径或不是这个 exe,都返回 $null。
+function Get-TrackedNodeProcess {
+    param(
+        [Parameter(Mandatory = $true)][int]$ProcessId,
+        [AllowEmptyString()][string]$ExecutablePath
+    )
+    if ([string]::IsNullOrEmpty($ExecutablePath)) { return $null }
+    $proc = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
+    if ($null -eq $proc -or $proc.HasExited) { return $null }
+    if (-not [string]::Equals([string]$proc.Path, $ExecutablePath, [StringComparison]::OrdinalIgnoreCase)) { return $null }
+    return $proc
+}
+
 # ── Commands ─────────────────────────────────────────────────────
 function Invoke-Start {
     $preparePlan=$null
@@ -383,24 +433,17 @@ function Invoke-Start {
             $bareKey = if ($count -eq 1) { $name } else { "${name}_${i}" }
             $instanceKey = "${zonePrefix}${bareKey}"
 
-            # Skip if already running
+            # Skip if already running: the recorded PID must still be this node's exe (Get-TrackedNodeProcess).
             if ($pids.PSObject.Properties.Name -contains $instanceKey) {
                 $existingPid = $pids.$instanceKey
-                try {
-                    $proc = Get-Process -Id $existingPid -ErrorAction Stop
-                    if (-not $proc.HasExited) {
-                        Write-Host "[skip]  $instanceKey (PID $existingPid already running)" -ForegroundColor Yellow
-                        continue
-                    }
-                } catch {
-                    # process gone; will restart
+                if (Get-TrackedNodeProcess -ProcessId $existingPid -ExecutablePath $exePath) {
+                    Write-Host "[skip]  $instanceKey (PID $existingPid already running)" -ForegroundColor Yellow
+                    continue
                 }
             }
 
             $logOut = Join-Path $LogDir "$instanceKey.stdout.log"
             $logErr = Join-Path $LogDir "$instanceKey.stderr.log"
-            # 下面 Start-Process 的重定向会截断同名文件,先把上一轮的挪走。
-            Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
 
             Write-Host "[start] $instanceKey  ($($info.Desc))" -ForegroundColor Cyan
 
@@ -468,6 +511,8 @@ function Invoke-Start {
                 }
                 $childAuthorityEnvironment=@{MMORPG_MAINTENANCE_CONTROL_DIR=$control;MMORPG_MAINTENANCE_PREPARE_ONLY=$(if($PrepareOnly){'1'}else{$null})}
                 $previousAuthorityEnvironment=Enter-SqlWriterBootEnvironment -Environment $childAuthorityEnvironment
+                # 重定向会截断同名文件:紧挨着 Start-Process 先把上一轮的挪走(契约见 tests/previous_run_log_archive.tests.ps1)。
+                Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
                 $proc = Start-Process -FilePath $exePath `
                     -WorkingDirectory $BinDir `
                     -RedirectStandardOutput $logOut `
@@ -495,6 +540,8 @@ function Invoke-Start {
             }
 
             $pids | Add-Member -NotePropertyName $instanceKey -NotePropertyValue $proc.Id -Force
+            # 起一个记一个:后面的节点抛错时,已经起来的进程照样在 PID 文件里,stop 停得到,下次 start 也认得出。
+            Write-PidFile $pids
             Write-Host "        PID $($proc.Id)  logs -> run\logs\cpp_nodes\$instanceKey.*.log" -ForegroundColor DarkGray
             if ($metricsPort -gt 0) { Write-Host "        metrics -> http://127.0.0.1:$metricsPort/metrics" -ForegroundColor DarkGray }
             $launchedInstances += @{ Key = $instanceKey; LogFile = $logOut }
@@ -527,6 +574,34 @@ function Invoke-Start {
     }else{Write-Host "`nAll requested nodes launched. Use -Command status to check." -ForegroundColor Green}
 }
 
+# 让节点自己停:经 go_services.ps1 -Command signal-only 向它的控制台投递 Ctrl+C(仓库里唯一的控制台信号实现,
+# stop-and-report 也用它),返回是否投递出去。依赖每个节点有独立控制台:Invoke-Start 的 Start-Process 带 -WindowStyle Hidden、
+# 不加 -NoNewWindow;共用控制台时,Ctrl+C 会送到附着在同一控制台上的全部进程。
+function Send-NodeStopSignal {
+    param([Parameter(Mandatory = $true)][int]$ProcessId)
+    try {
+        $null = & (Join-Path $PSScriptRoot 'go_services.ps1') -Command signal-only -SignalProcessId $ProcessId
+        return $true
+    } catch {
+        Write-Warning "console interrupt for PID $ProcessId was not delivered: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+# 等节点进程退出,返回是否已退出。
+function Wait-NodeExit {
+    param([Parameter(Mandatory = $true)]$Process, [Parameter(Mandatory = $true)][int]$TimeoutMilliseconds)
+    return [bool]$Process.WaitForExit([Math]::Max(0, $TimeoutMilliseconds))
+}
+
+# 停止本脚本启动的节点。默认优雅停,与 go_services.ps1 的 stop 同一套,分两段:
+#   1. 对全部目标投递 Ctrl+C(-ForceStop 时直接强杀);投递不出去的立刻强杀。
+#   2. 逐个等退出,截止时间一起算(信号是一起发的);到 -StopTimeoutSeconds 还没退出的强杀。
+# 为什么不直接强杀:强杀对节点等同崩溃。scene 收到 Ctrl+C 走 Node::Shutdown():在线玩家逐个退出存盘、等 Redis 确认与
+# Kafka 刷完、写断线释放标记,然后退出(cpp/nodes/scene/main.cpp 的 SetBeforeShutdown / SetShutdownDrainComplete,
+# 受 15 秒排空看门狗约束)。强杀会丢掉最后一次存盘之后的进度,交接资格也留在已不存在的进程实例上,下次启动只能走
+# 「被同号新进程顶替」的接管(docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md §7.9)。
+# 存盘直接提交给 go/db,所以 C++ 节点要在 Go 服务之前停,dev_tools.ps1 的 dev-stop 就是这个顺序。
 function Invoke-Stop {
     $pids = Read-PidFile
     if (@($pids.PSObject.Properties).Count -eq 0) {
@@ -536,32 +611,42 @@ function Invoke-Stop {
 
     $requestedNames = if ($Nodes.Count -gt 0) { Resolve-NodeList -Requested $Nodes } else { $null }
 
+    # 第一段:先对全部目标发信号,再统一等;逐个「发、等」会让总时长变成各节点等待之和。
+    $pending = @()
     foreach ($prop in @($pids.PSObject.Properties)) {
         $instanceKey = $prop.Name
         $procId = $prop.Value
 
         # Filter by node name if specified
-        if ($null -ne $requestedNames) {
-            # Strip optional zone prefix (z<N>_) and instance suffix (_<i>) to
-            # recover the catalogue base name (e.g. z2_gate_3 -> gate).
-            $baseName = $instanceKey
-            if ($baseName -match '^z\d+_(?<rest>.+)$') { $baseName = $Matches.rest }
-            $baseName = ($baseName -split '_')[0]
-            if ($baseName -notin $requestedNames) { continue }
-        }
+        if ($null -ne $requestedNames -and (Get-NodeNameFromInstanceKey -InstanceKey $instanceKey) -notin $requestedNames) { continue }
 
-        try {
-            $proc = Get-Process -Id $procId -ErrorAction Stop
-            if (-not $proc.HasExited) {
-                Stop-Process -Id $procId -Force
-                Write-Host "[stop]  $instanceKey (PID $procId)" -ForegroundColor Magenta
-            } else {
-                Write-Host "[gone]  $instanceKey (PID $procId already exited)" -ForegroundColor DarkGray
-            }
-        } catch {
-            Write-Host "[gone]  $instanceKey (PID $procId not found)" -ForegroundColor DarkGray
+        # 只动核对过的节点进程:PID 已被别的程序重用时不碰它,记录照样清掉(见 Get-TrackedNodeProcess)。
+        $proc = Get-TrackedNodeProcess -ProcessId $procId -ExecutablePath (Get-NodeExecutablePath -InstanceKey $instanceKey)
+        if (-not $proc) {
+            Write-Host "[gone]  $instanceKey (PID $procId is no longer this node; left untouched)" -ForegroundColor DarkGray
+        } elseif ($ForceStop) {
+            $proc | Stop-Process -Force -ErrorAction SilentlyContinue
+            Write-Host "[kill]  $instanceKey (PID $procId, -ForceStop)" -ForegroundColor Magenta
+        } elseif (Send-NodeStopSignal -ProcessId $procId) {
+            Write-Host "[signal] $instanceKey (PID $procId): shutting down" -ForegroundColor DarkGray
+            $pending += [pscustomobject]@{ Key = $instanceKey; ProcessId = $procId; Process = $proc }
+        } else {
+            $proc | Stop-Process -Force -ErrorAction SilentlyContinue
+            Write-Warning "[kill]  $instanceKey (PID $procId): console interrupt not delivered, killed; progress since its last save may be lost"
         }
         $pids.PSObject.Properties.Remove($instanceKey)
+    }
+
+    # 第二段:按同一个截止时间逐个等。
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    foreach ($entry in $pending) {
+        $remainingMs = [int]([Math]::Max(0, $StopTimeoutSeconds * 1000 - $clock.ElapsedMilliseconds))
+        if (Wait-NodeExit -Process $entry.Process -TimeoutMilliseconds $remainingMs) {
+            Write-Host "[stop]  $($entry.Key) (PID $($entry.ProcessId))" -ForegroundColor Magenta
+        } else {
+            $entry.Process | Stop-Process -Force -ErrorAction SilentlyContinue
+            Write-Warning "[kill]  $($entry.Key) (PID $($entry.ProcessId)): still running after $($StopTimeoutSeconds)s, killed; progress since its last save may be lost"
+        }
     }
 
     Write-PidFile $pids
@@ -578,14 +663,8 @@ function Invoke-Status {
     foreach ($prop in $pids.PSObject.Properties) {
         $instanceKey = $prop.Name
         $procId = $prop.Value
-        $status = "UNKNOWN"
-        try {
-            $proc = Get-Process -Id $procId -ErrorAction Stop
-            $status = if ($proc.HasExited) { "EXITED" } else { "RUNNING" }
-        } catch {
-            $status = "GONE"
-        }
-        $color = switch ($status) { "RUNNING" { "Green" } "EXITED" { "Red" } default { "DarkGray" } }
+        $status = if (Get-TrackedNodeProcess -ProcessId $procId -ExecutablePath (Get-NodeExecutablePath -InstanceKey $instanceKey)) { "RUNNING" } else { "GONE" }
+        $color = if ($status -eq "RUNNING") { "Green" } else { "DarkGray" }
         Write-Host ("{0,-18} {1,-8} {2}" -f $instanceKey, $procId, $status) -ForegroundColor $color
     }
 }

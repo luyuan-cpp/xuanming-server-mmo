@@ -105,6 +105,13 @@ bool KafkaProducer::createProducer(const std::string& brokers) {
 	if (conf->set("enable.sparse.connections", "true", errstr) != RdKafka::Conf::CONF_OK) {
 		LOG_ERROR << "Kafka producer: failed to set enable.sparse.connections: " << errstr;
 	}
+	// 不让 broker 替生产者建 topic:librdkafka 对生产者的缺省是 true(对消费者是 false)。topic 只由部署侧预建
+	// (kafka-topic-init)或 Go 服务启动时的 EnsureTopics 按契约建,漏建的 topic 发送失败,不会被建成 broker 缺省的 1 分区。
+	// broker 也已关掉自动建(docs/design/control-plane-topic-partitioning-20260908.md §10),这里与 Go 生产者口径一致。
+	// 设置失败只报错不拒建实例,理由同下面的分区器;broker 那一侧仍然拦着。
+	if (conf->set("allow.auto.create.topics", "false", errstr) != RdKafka::Conf::CONF_OK) {
+		LOG_ERROR << "Kafka producer: failed to set allow.auto.create.topics=false: " << errstr;
+	}
 	// 幂等生产者:内部重试时同一分区内保序、不重复(隐含 acks=all、max.in.flight<=5、retries 不封顶,
 	// 这三项由 librdkafka 自行调整,这里**不要**再显式设置——设了不相容的值会让 create 直接失败)。
 	// all ACK 是结果日志提交点；配置失败不能冒充已耐久确认。

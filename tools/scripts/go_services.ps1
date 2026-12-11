@@ -133,8 +133,6 @@ $GoRoot     = Join-Path $RepoRoot "go"
 $RunDir     = Join-Path $RepoRoot "run"
 $PidFile    = Join-Path $RunDir   "pids\go_services.pid.json"
 $LogDir     = Join-Path $RunDir   "logs\go_services"
-# 本次启动前,同一实例上一轮的日志挪到这里(lib/previous_run_log_archive.ps1);真有文件要挪时才建目录。
-$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 # Legacy fallback (older pid files written under bin/ before the run/ split).
 $LegacyPidFile = Join-Path $RepoRoot "bin\go_services.pid.json"
 # Built Go binaries still ship under bin/go_services\ alongside the C++ exes
@@ -159,6 +157,8 @@ $GoBinDir   = Join-Path $RepoRoot "bin\go_services"
 . (Join-Path $ScriptDir "lib\role_fence_dev_secret.ps1")
 . (Join-Path $ScriptDir "lib\gate_identity_environment.ps1")
 . (Join-Path $ScriptDir "lib\previous_run_log_archive.ps1")
+# 本次启动前,同一实例上一轮的日志挪到这里;真有文件要挪时才建目录。目录名的来历见 Get-PreviousRunLogArchiveStamp。
+$LogArchiveDir = Join-Path $LogDir ("archive\" + (Get-PreviousRunLogArchiveStamp))
 
 # ── Service catalogue ────────────────────────────────────────────────
 # Order matters: infrastructure-layer services first, then domain services.
@@ -1043,6 +1043,17 @@ function Test-InstanceProcessIdentity {
     return $false
 }
 
+# stop、status 用:PID 记录对应的进程就是这个实例才返回 $true(可执行文件与配置都对得上,判据同 start 复用时的 Test-InstanceProcessIdentity)。
+# 重启之后 PID 可能已经发给了别的程序:对不上的不发 Ctrl+C(会送到那个控制台上的全部进程)、不杀进程树、不报 RUNNING。
+# 服务不在目录里、进程查不到也返回 $false;进程查询本身失败就抛错(同 start),不当成「不是本实例」把记录丢掉。
+function Test-TrackedInstanceIdentity {
+    param([string]$Name, [hashtable]$Info, [string]$InstanceKey, [hashtable]$Entry)
+    if ($null -eq $Info -or $Entry.Pid -le 0) { return $false }
+    $process = Get-CimInstance Win32_Process -Filter "ProcessId = $($Entry.Pid)" -ErrorAction Stop
+    if (-not $process) { return $false }
+    return Test-InstanceProcessIdentity -Name $Name -Info $Info -InstanceKey $InstanceKey -Process $process -RecordedConfigPath $Entry.ConfigPath
+}
+
 function Get-TrackedRunningInstance {
     param([string]$Name, [hashtable]$Info, [string]$InstanceKey, $RawValue, [int]$FallbackPort)
     $existing = Read-InstanceEntry -RawValue $RawValue -FallbackService $Name -FallbackPort $FallbackPort
@@ -1121,8 +1132,6 @@ function Start-ServiceInstance {
     }else{Assert-PublicationStartAllowed -RepoRoot $RepoRoot}
     $logOut  = Join-Path $LogDir "$instanceKey.stdout.log"
     $logErr  = Join-Path $LogDir "$instanceKey.stderr.log"
-    # 下面 Start-Process 的重定向会截断同名文件,先把上一轮的挪走。
-    Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
 
     $configFlag = $Info.ConfigFlag
     $configArg  = $cfg.Path
@@ -1170,7 +1179,11 @@ function Start-ServiceInstance {
 	$savedMatchMigrationUser = [Environment]::GetEnvironmentVariable('MATCH_MIGRATION_USER', 'Process')
 	$savedMatchMigrationPassword = [Environment]::GetEnvironmentVariable('MATCH_MIGRATION_PASSWORD', 'Process')
 	$savedDatabaseAllowlist = [Environment]::GetEnvironmentVariable('DB_ALLOWED_DATABASES','Process')
+    # match 的 GM 客户端指令第二道锁读 MATCH_RUN_MODE(go/match/internal/svc/run_mode.go):单独起 match 也只在没设时兜底成 dev,
+    # 与 cpp_nodes.ps1 对 GATE_RUN_MODE / SCENE_RUN_MODE 同一条纪律,finally 里还原;部署链从不调用这里,生产恒为 prod。
+    $savedMatchRunMode = [Environment]::GetEnvironmentVariable('MATCH_RUN_MODE', 'Process')
     try {
+        if ($Name -eq 'match' -and [string]::IsNullOrWhiteSpace($savedMatchRunMode)) { $env:MATCH_RUN_MODE = 'dev' }
         if ($Name -in @('login','chat','friend','guild','trade','match','mail','rank','payment')) {
             $previousGateIdentityEnvironment = Enter-LocalGateIdentityEnvironment -RepoRoot $RepoRoot
         }
@@ -1231,6 +1244,8 @@ function Start-ServiceInstance {
 
             Write-Host "[start-exe] $instanceKey  :$($cfg.Port)  ($($Info.Desc))" -ForegroundColor Cyan
 
+            # 重定向会截断同名文件:紧挨着 Start-Process 先把上一轮的挪走(契约见 tests/previous_run_log_archive.tests.ps1)。
+            Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
             $proc = Start-Process -FilePath $exePath `
                 -ArgumentList (@(@($configFlag, $configArg)+$maintenanceArgs | ForEach-Object {ConvertTo-ServiceProcessArgument -Value $_})) `
                 -WorkingDirectory $svcDir `
@@ -1242,6 +1257,8 @@ function Start-ServiceInstance {
         else {
             Write-Host "[start] $instanceKey  :$($cfg.Port)  ($($Info.Desc))" -ForegroundColor Cyan
 
+            # 重定向会截断同名文件:紧挨着 Start-Process 先把上一轮的挪走(契约见 tests/previous_run_log_archive.tests.ps1)。
+            Move-PreviousRunLog -LogFile $logOut, $logErr -ArchiveDir $LogArchiveDir
             $proc = Start-Process -FilePath "go" `
                 -ArgumentList (@(@("run", (Join-Path $svcDir $Info.Entry), $configFlag, $configArg)+$maintenanceArgs | ForEach-Object {ConvertTo-ServiceProcessArgument -Value $_})) `
                 -WorkingDirectory $svcDir `
@@ -1257,6 +1274,7 @@ function Start-ServiceInstance {
 		[Environment]::SetEnvironmentVariable('MATCH_MIGRATION_PASSWORD', $savedMatchMigrationPassword, 'Process')
 		[Environment]::SetEnvironmentVariable('DB_ALLOWED_DATABASES',$savedDatabaseAllowlist,'Process')
         [Environment]::SetEnvironmentVariable('CHAT_AUTHORITY_DSN', $savedChatDsn, 'Process')
+        [Environment]::SetEnvironmentVariable('MATCH_RUN_MODE', $savedMatchRunMode, 'Process')
         # 没注入过就没什么可还原的($prevAssetOpSecrets 仍是 $null);还原同时把摘掉的 trade 那把放回去。
         if ($injectAssetOpSecret) { Restore-AssetOpDevSecrets $prevAssetOpSecrets }
         Restore-AccountDirectoryDevSecrets $previousAccountDirectorySecrets
@@ -1411,7 +1429,11 @@ function Invoke-Start {
         # cross-service dial dependency to honor.
         foreach ($p in $plan) {
             $launched = Start-ServiceInstance -Name $p.Name -Info $p.Info -Index $p.Index -Total $p.Total -Pids $pids -UseExe:$UseExe -ReservedPorts $reservedPorts
-            if ($launched) { $launchedServices += $launched }
+            if ($launched) {
+                $launchedServices += $launched
+                # 起一个记一个:后面的实例抛错时,已经起来的进程照样在 PID 文件里,stop 停得到,下次 start 也认得出。
+                Write-PidFile $pids
+            }
         }
         Write-PidFile $pids
         if ($launchedServices.Count -gt 0) {
@@ -1440,6 +1462,8 @@ function Invoke-Start {
             if ($launched) {
                 $launchedServices += $launched
                 $launchedThisTier += $launched
+                # 起一个记一个:同一层后面的实例抛错时,已经起来的进程照样在 PID 文件里,stop 停得到,下次 start 也认得出。
+                Write-PidFile $pids
             }
         }
 
@@ -1607,12 +1631,20 @@ function Invoke-Stop {
         if ($pids.PSObject.Properties.Name -notcontains $key) { continue }
         $entry = Read-InstanceEntry -RawValue $pids.$key -FallbackService $key -FallbackPort 0
         $procId = $entry.Pid
+        # PID 记录里的 Service 优先;旧格式记录(只有 PID)从实例键里剥掉 z<N>_ 前缀与 _<i> 后缀。核身份和定等待时限都用它。
+        $svcName = [string]$entry.Service
+        if (-not $ServiceCatalogue.Contains($svcName) -and $key -match '^(?:z\d+_)?(?<svc>.+?)(?:_\d+)?$' -and $ServiceCatalogue.Contains($Matches.svc)) {
+            $svcName = $Matches.svc
+        }
+        $svcInfo = if ($ServiceCatalogue.Contains($svcName)) { $ServiceCatalogue[$svcName] } else { $null }
         $proc = $null
         try { $proc = Get-Process -Id $procId -ErrorAction Stop } catch { $proc = $null }
         if (-not $proc) {
             Write-Host "[gone]  $key (PID $procId not found)" -ForegroundColor DarkGray
         } elseif ($proc.HasExited) {
             Write-Host "[gone]  $key (PID $procId already exited)" -ForegroundColor DarkGray
+        } elseif (-not (Test-TrackedInstanceIdentity -Name $svcName -Info $svcInfo -InstanceKey $key -Entry $entry)) {
+            Write-Host "[gone]  $key (PID $procId is not this instance any more, likely reused after a restart; left untouched)" -ForegroundColor DarkGray
         } elseif ($ForceStop) {
             Stop-ProcessTree -ProcessId $procId
             Write-Host "[kill]  $key (PID $procId): -ForceStop; force-killed process tree" -ForegroundColor Magenta
@@ -1620,12 +1652,7 @@ function Invoke-Stop {
             Stop-ProcessTree -ProcessId $procId
             Write-Host "[kill]  $key (PID $procId): console interrupt not deliverable; force-killed process tree" -ForegroundColor Red
         } else {
-            # 等待时限按服务取:PID 记录里的 Service 优先;旧格式记录(只有 PID)从实例键里剥掉 z<N>_ 前缀与 _<i> 后缀。
-            $svcName = [string]$entry.Service
-            if (-not $ServiceCatalogue.Contains($svcName) -and $key -match '^(?:z\d+_)?(?<svc>.+?)(?:_\d+)?$' -and $ServiceCatalogue.Contains($Matches.svc)) {
-                $svcName = $Matches.svc
-            }
-            $svcInfo = if ($ServiceCatalogue.Contains($svcName)) { $ServiceCatalogue[$svcName] } else { $null }
+            # 等待时限按服务取。
             $graceSeconds = Get-GracefulStopSeconds -Info $svcInfo
             $sentAt = Get-StopClockSeconds
             $pending += [pscustomobject]@{
@@ -1682,6 +1709,9 @@ function Invoke-Status {
         } catch {
             $status = "GONE"
         }
+        # 活着但已不是这个实例(重启后 PID 被别的程序重用),同样算不在了。
+        $baseInfo = if ($ServiceCatalogue.Contains($baseName)) { $ServiceCatalogue[$baseName] } else { $null }
+        if ($status -eq "RUNNING" -and -not (Test-TrackedInstanceIdentity -Name $baseName -Info $baseInfo -InstanceKey $key -Entry $entry)) { $status = "GONE" }
         $color = switch ($status) { "RUNNING" { "Green" } "EXITED" { "Red" } default { "DarkGray" } }
         Write-Host ("{0,-22} {1,-8} {2,-8} {3}" -f $key, $procId, $port, $status) -ForegroundColor $color
     }
@@ -1808,7 +1838,19 @@ switch ($Command) {
     "signal-only" { if($SignalProcessId -lt 1){throw "信号PID非法"};if(-not (Send-ConsoleCtrlC -ProcessId $SignalProcessId)){throw "优雅停止信号未投递"} }
     "status" { Invoke-Status }
     "list"   { Invoke-List }
-    "build"  { Invoke-Build }
+    "build"  {
+        # 本机构建默认限成两路:全核构建在负责人这台机器上触发过多次宿主机重启,写坏了 Go 构建缓存与 gate.pdb,被打断的构建还留下
+        # 没跟上头文件的旧 .obj(2026-12-10 事故 §4 第 1 条与 A1)。调用方自己设了 GOMAXPROCS 或 GOFLAGS 里的 -p 就不动。
+        # 构建完还原:同一个进程接着起的 Go 服务会继承环境变量,不能把运行期也限成两个线程。
+        $savedGoMaxProcs = $env:GOMAXPROCS
+        $savedGoFlags = $env:GOFLAGS
+        if ([string]::IsNullOrWhiteSpace($env:GOMAXPROCS) -and "$env:GOFLAGS" -notmatch '(^|\s)-p[=\s]') {
+            $env:GOMAXPROCS = '2'
+            $env:GOFLAGS = "$env:GOFLAGS -p=2".Trim()
+            Write-Host '[build] limited to 2 parallel jobs (GOMAXPROCS=2, GOFLAGS=-p=2); set GOMAXPROCS yourself to lift it' -ForegroundColor DarkGray
+        }
+        try { Invoke-Build } finally { $env:GOMAXPROCS = $savedGoMaxProcs; $env:GOFLAGS = $savedGoFlags }
+    }
     "migrate" { Invoke-LocalSchemaMigrate }
     "plan-instances" { Invoke-PlanInstances }
 }

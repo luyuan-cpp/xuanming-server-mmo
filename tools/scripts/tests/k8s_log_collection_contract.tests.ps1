@@ -362,7 +362,10 @@ Test-Case 'DaemonSet 认得出的 app 与部署脚本里 C++ 工作负载的名�
     }
     foreach ($name in $names) {
         Assert-True -Condition $cppApp.IsMatch($name) -Because "C++ 工作负载 $name 要被 DaemonSet 认成 C++ 节点,否则它容器 stderr 上的 gRPC / librdkafka 日志与崩溃现场没人采"
-        Assert-True -Condition $cppApp.IsMatch("$name-canary") -Because "金丝雀 $name-canary 同样要认得出"
+        # 本身就是金丝雀名的(battle-canary)不再加一层后缀:battle-canary-canary 不是任何工作负载的名字。
+        if ($name -notmatch '-canary\z') {
+            Assert-True -Condition $cppApp.IsMatch("$name-canary") -Because "金丝雀 $name-canary 同样要认得出"
+        }
     }
 }
 
@@ -401,7 +404,7 @@ Test-Case 'trace_id / span_id / player_id 在三份 Alloy 配置里都只进结�
 # 2. DaemonSet 清单的渲染(纯函数)
 # ──────────────────────────────────────────────
 Test-Case '渲染:占位全部替换,采集范围、zone 标签、RBAC 绑定与读取位置目录都带上命名空间' {
-    Assert-NotMatch -Text $Rendered -Pattern '__[A-Z][A-Z0-9_]*__' -Because '五个占位都要换掉'
+    Assert-NotMatch -Text $Rendered -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '五个占位都要换掉'
     Assert-Match -Text $CollectorConfig -Pattern ('url\s*=\s*"' + [regex]::Escape($InClusterPushUrl) + '"') -Because '推送地址'
     Assert-Match -Text $CollectorConfig -Pattern ('regex\s*=\s*"' + [regex]::Escape("$Infra|$Prefix-.+") + '"\s*action\s*=\s*"keep"') -Because '只采本部署的 infra 与 zone 命名空间'
     $zoneRule = [regex]::Match($CollectorConfig, 'regex\s*=\s*"' + [regex]::Escape("$Prefix-(.+)") + '"\s*target_label\s*=\s*"zone"')
@@ -569,7 +572,7 @@ Test-Case 'DryRun:dev 单副本 Loki,DaemonSet 推 loki.<infra>:3100,排在 Loki
     $block = Get-CollectorBlock -Output $run.Output
     Assert-Match -Text $block -Pattern ('url\s*=\s*"' + [regex]::Escape($InClusterPushUrl) + '"') -Because '推集群内 Loki'
     Assert-Match -Text $block -Pattern ([regex]::Escape("`"$Infra|mmorpg-zone-.+`"")) -Because 'zone 前缀取 -NamespacePrefix 的缺省值'
-    Assert-NotMatch -Text $block -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $block -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     Assert-Match -Text $run.Output -Pattern ([regex]::Escape("Pod log collector: daemonset/pod-log-collector in $Infra ships container stdout/stderr of Go, Java and C++ pods to $InClusterPushUrl")) -Because '部署输出点名推送地址'
     $lokiAt = $run.Output.IndexOf('claimName: loki-data-pvc')
     $collectorAt = $run.Output.IndexOf('kind: DaemonSet')

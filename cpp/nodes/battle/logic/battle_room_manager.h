@@ -617,12 +617,13 @@ private:
     // SQL 终局迟迟没有决定、房间滞留(滞留提醒行与 battle_sql_outcome_stuck_rooms 共用这一判据)。
     static bool OutcomeStuck(const BattleRoom& room) { return room.outcomePending && room.outcomeExhausted; }
     // 逐局重放待提交终局(sqlOutcomeTimer_ 每秒一拍;BeginResultCommit / BeginRoomShutdown 也立即调一次)。
-    // 每拍先按冻结时长推进全部房间的重放阶段(越界 / 放弃,与能不能发无关),再发这一拍到期的局:READY 的 match 副本
+    // 每拍先按冻结时长推进全部房间的重放阶段(越界 / 放弃,与能不能发无关),再发这一拍到期的局:能发的 match 副本
     // 只挑一次,至多发 sqlOutcomeSendsPerPump_ 局、最早到期的先发(停机排空窗口内不设上限)。
-    // 只有真正发出 CommitBattleOutcome 才推后下次尝试;缺密钥、此刻没有 READY 的 match 通道、签不出都不算一次尝试,
+    // 只有真正发出 CommitBattleOutcome 才推后下次尝试;缺密钥、此刻没有能发的 match 通道、签不出都不算一次尝试,
     // 下一拍再试(2026-11-05 修复;每拍只挑一次与上限是同日第二轮评审补的)。
     void PumpSqlOutcomes();
-    // 终局提交的发送口:挑出此刻 READY 的 match 副本,返回发送函数,每次调用随机发往其中一个;没有 READY 通道时返回空函数
+    // 终局提交的发送口:经 SendableGrpcNodes 挑出此刻能发的 match 副本(有 READY 只要 READY,没有再要 IDLE / CONNECTING),
+    // 返回发送函数,每次调用随机发往其中一个;没有能发的通道(全无或全在 TRANSIENT_FAILURE)时返回空函数
     // (这一拍发不出去)。返回的函数只在本次泵内调用、不留存(生产实现引用本线程的 match 注册表)。done 恰好调用一次,与生成的
     // gRPC 客户端同契约;SendSqlOutcome 在发送之前就记好在途状态,所以 done 即使在发送栈内同步调用也不会错。
     using SqlOutcomeSend = std::function<void(const ::match::CommitBattleOutcomeRequest &,
@@ -865,7 +866,7 @@ private:
                   "缺省每拍上限必须落在合法区间内");
     // 启动期经 SetSqlOutcomeSendsPerPump 注入(默认 kSqlOutcomeSendsPerPump);单测亦经 BattleRoomManagerTestAccess 调小。
     std::size_t sqlOutcomeSendsPerPump = kSqlOutcomeSendsPerPump;
-    // PickSqlOutcomeSend 的替身:空 = 生产实现(按 READY 的 match 通道随机挑)。只有单测经 BattleRoomManagerTestAccess 换,
+    // PickSqlOutcomeSend 的替身:空 = 生产实现(在能发的 match 通道里随机挑)。只有单测经 BattleRoomManagerTestAccess 换,
     // 用来模拟「通道没就绪 / 已就绪」、捕获请求并按需回放回复,不起 match。
     std::function<SqlOutcomeSend()> sqlOutcomeRoute;
     // 滞留房间提醒(EnsureStuckRoomReporter);装填后常驻。

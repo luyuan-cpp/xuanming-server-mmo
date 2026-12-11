@@ -341,12 +341,48 @@ func main() {
 		return
 	}
 
+	// fault-drill: 故障演练脚本(tools/scripts/fault_drill_*.ps1)用的机器人腿,由脚本生成配置、按阶段文件协作。
+	// 见 fault_drill_scenario.go 与 docs/design/smoke-only-defect-gates.md 第 7 节 C。
+	if cfg.Mode == "fault-drill" {
+		RunFaultDrill(cfg)
+		return
+	}
+
 	// gate-migrate-smoke: gate 排空迁移的端到端冒烟(C++ 仓 docs/design/gate-drain-session-migration.md)
 	// (4 个机器人登录进场 → 等人给其中一台 gate 打排空标记 → 那台上的机器人全部经 msg 124 换到别的 gate、
 	//  接回原场景里的同一个实体、没被踢 → 别的 gate 上的机器人不动 → 迁走的机器人在新连接上请求有应答、心跳有回包)。
 	// 跟随 124 用的是上面注册的通用重登。见 gate_migrate_smoke_scenario.go;前置条件写在 etc/gate_migrate_smoke.yaml 文件头。
 	if cfg.Mode == "gate-migrate-smoke" {
 		RunGateMigrateSmoke(cfg)
+		return
+	}
+
+	// ranked-tournament-read-smoke: 论剑资料与锦标赛两页只读接口的真库冒烟
+	// (登录 → GetRankedProfile → GetTournamentOverview → ListTournamentStandings,断言业务码为 0 且带当前赛季)。
+	// 见 ranked_tournament_read_smoke_scenario.go;前置条件写在 etc/ranked_tournament_read_smoke.yaml 文件头。
+	if cfg.Mode == "ranked-tournament-read-smoke" {
+		RunRankedTournamentReadSmoke(cfg)
+		return
+	}
+
+	// tournament-registration-smoke: 锦标赛报名期写路径(建队 → 邀请 → 入队 → 排阵 → 锁定报名)与服务端参赛等级关。
+	// 见 tournament_registration_smoke_scenario.go;前置条件写在 etc/tournament_registration_smoke.yaml 文件头。
+	if cfg.Mode == "tournament-registration-smoke" {
+		RunTournamentRegistrationSmoke(cfg)
+		return
+	}
+
+	// tournament-season-smoke: 锦标赛报名期之后的整季流程(GM 推进阶段 → 海选 → 淘汰赛 → 结算 → 领奖,顺带助威与预测)。
+	// 见 tournament_season_smoke_scenario.go;前置条件写在 etc/tournament_season_smoke.yaml 文件头。
+	if cfg.Mode == "tournament-season-smoke" {
+		RunTournamentSeasonSmoke(cfg)
+		return
+	}
+
+	// tactical-puzzle-smoke: 万象残局坊出题写路径与列表读路径(建题 → 改题 → 拒绝类 → 列表 → 删题)。
+	// 见 tactical_puzzle_smoke_scenario.go;前置条件写在 etc/tactical_puzzle_smoke.yaml 文件头。
+	if cfg.Mode == "tactical-puzzle-smoke" {
+		RunTacticalPuzzleSmoke(cfg)
 		return
 	}
 

@@ -341,3 +341,39 @@ TEST(SceneManagerSelector, NonReadyInstancesDoNotReshuffleReadyPicks)
 		EXPECT_EQ(Picked(withOthers, playerId), Picked(readyOnly, playerId));
 	}
 }
+
+// ---------------------------------------------------------------------------
+// grpc_node_selector::BestSendableTier —— 直连 Go 服务的选点(SendableGrpcNodes)的分级规则(grpc-muduo-transport.md §19)。
+// Go 服务端按连接寿命换连接(MaxConnectionAge 约 15 分钟,GOAWAY max_age)后通道回 IDLE、没有排队调用就不重连;
+// 只认 READY 的选点那一刻一个都挑不到,换连接后的第一次调用就没发出去(2026-12-11 在 player_store 上查实)。
+// 源码里新写只认 READY 的比较由 tools/scripts/tests/test_cpp_grpc_ready_only_pick.py 拦。
+// ---------------------------------------------------------------------------
+
+TEST(GrpcNodeSelector, IdleOrConnectingIsSendableWhenNothingIsReady)
+{
+	using grpc_node_selector::BestSendableTier;
+	// 换连接之后唯一的实例是 IDLE:只认 READY 时这里是空表,调用没发出去。
+	EXPECT_EQ(BestSendableTier({ConnectivityState::kIdle}), (std::vector<std::size_t>{0}));
+	// GetState(true) 把 IDLE 踢起来之后是 CONNECTING:调用排在通道上,连上即发。
+	EXPECT_EQ(BestSendableTier({ConnectivityState::kConnecting}), (std::vector<std::size_t>{0}));
+	EXPECT_EQ(BestSendableTier({ConnectivityState::kTransientFailure, ConnectivityState::kIdle,
+								ConnectivityState::kConnecting}),
+			  (std::vector<std::size_t>{1, 2}));
+}
+
+TEST(GrpcNodeSelector, ReadyInstancesWinOverIdleAndConnecting)
+{
+	using grpc_node_selector::BestSendableTier;
+	// 有 READY 只回 READY(保持原顺序),IDLE / CONNECTING 只在没有 READY 时才用。
+	EXPECT_EQ(BestSendableTier({ConnectivityState::kIdle, ConnectivityState::kReady, ConnectivityState::kConnecting,
+								ConnectivityState::kReady}),
+			  (std::vector<std::size_t>{1, 3}));
+}
+
+TEST(GrpcNodeSelector, FailedChannelsAreNeverSendable)
+{
+	using grpc_node_selector::BestSendableTier;
+	// TRANSIENT_FAILURE / SHUTDOWN 发出去也是立即 UNAVAILABLE:没有别的就回空,调用方按「没发出去」处理,不兜底。
+	EXPECT_TRUE(BestSendableTier({ConnectivityState::kTransientFailure, ConnectivityState::kShutdown}).empty());
+	EXPECT_TRUE(BestSendableTier({}).empty());
+}

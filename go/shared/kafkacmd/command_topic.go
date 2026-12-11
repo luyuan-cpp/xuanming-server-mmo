@@ -52,7 +52,7 @@ const (
 
 	// DefaultCommandTopicGeneration 是代号。与 data_service 的
 	// transaction_log_topic_g1 同形:**第一代也带后缀**,这样 broker 的 auto-create
-	// (num.partitions=1)抢先建出来的裸名字 topic 与契约 topic 互不相干。
+	// (num.partitions=1)抢先建出来的裸名字 topic 与契约 topic 互不相干(2026-12-11 起 broker 已关自动建,代号的写法照旧)。
 	DefaultCommandTopicGeneration uint32 = 1
 
 	// GateCommandTopicBase / SceneCommandTopicBase 是基名,有效名再加 _g<代号>。
@@ -77,36 +77,48 @@ type CommandTopicContract struct {
 }
 
 var (
-	commandContractOnce sync.Once
-	commandContract     CommandTopicContract
+	// commandContract 在包初始化时从环境变量读一次:显式配了却不合法就拒绝启动,不回落到默认值(2026-12-11 起)。
+	// 回落会让这个进程与按正确值部署的节点各用一套寻址,换代号期间命令被写进旧一代 topic、目标节点读不到。
+	// 放在包初始化里,是为了让每个引入本包的进程都在启动时失败,而不是在第一条命令时失败
+	// (见 docs/design/control-plane-topic-partitioning-20260908.md §10.2)。
+	commandContract        = mustLoadCommandContract()
+	commandContractLogOnce sync.Once
 )
 
-// CommandContract 读一次环境变量并缓存。非法值记 ERROR 后回落到默认值:
-// 控制面寻址不能因为一个打错的环境变量就整体停摆,但必须留下痕迹。
+func mustLoadCommandContract() CommandTopicContract {
+	contract, err := parseCommandContract(os.Getenv(EnvCommandTopicPartitions), os.Getenv(EnvCommandTopicGeneration))
+	logx.Must(err)
+	return contract
+}
+
+// parseCommandContract 把两个环境变量的原值解析成契约:不写(空)取默认值,写了就必须是正整数。
+func parseCommandContract(rawPartitions, rawGeneration string) (CommandTopicContract, error) {
+	contract := CommandTopicContract{
+		Partitions: DefaultCommandTopicPartitions,
+		Generation: DefaultCommandTopicGeneration,
+	}
+	if raw := strings.TrimSpace(rawPartitions); raw != "" {
+		v, err := strconv.ParseInt(raw, 10, 32)
+		if err != nil || v <= 0 {
+			return CommandTopicContract{}, fmt.Errorf("kafkacmd: invalid %s=%q, want a positive integer; refusing to start with a guessed command topic contract",
+				EnvCommandTopicPartitions, raw)
+		}
+		contract.Partitions = int32(v)
+	}
+	if raw := strings.TrimSpace(rawGeneration); raw != "" {
+		v, err := strconv.ParseUint(raw, 10, 32)
+		if err != nil || v == 0 {
+			return CommandTopicContract{}, fmt.Errorf("kafkacmd: invalid %s=%q, want a positive integer; refusing to start with a guessed command topic contract",
+				EnvCommandTopicGeneration, raw)
+		}
+		contract.Generation = uint32(v)
+	}
+	return contract, nil
+}
+
+// CommandContract 返回本进程的命令 topic 契约。第一次调用时记一行 INFO(那时日志已按服务配置初始化)。
 func CommandContract() CommandTopicContract {
-	commandContractOnce.Do(func() {
-		commandContract = CommandTopicContract{
-			Partitions: DefaultCommandTopicPartitions,
-			Generation: DefaultCommandTopicGeneration,
-		}
-		if raw := strings.TrimSpace(os.Getenv(EnvCommandTopicPartitions)); raw != "" {
-			v, err := strconv.ParseInt(raw, 10, 32)
-			if err != nil || v <= 0 {
-				logx.Errorf("kafkacmd: invalid %s=%q, falling back to %d",
-					EnvCommandTopicPartitions, raw, DefaultCommandTopicPartitions)
-			} else {
-				commandContract.Partitions = int32(v)
-			}
-		}
-		if raw := strings.TrimSpace(os.Getenv(EnvCommandTopicGeneration)); raw != "" {
-			v, err := strconv.ParseUint(raw, 10, 32)
-			if err != nil || v == 0 {
-				logx.Errorf("kafkacmd: invalid %s=%q, falling back to %d",
-					EnvCommandTopicGeneration, raw, DefaultCommandTopicGeneration)
-			} else {
-				commandContract.Generation = uint32(v)
-			}
-		}
+	commandContractLogOnce.Do(func() {
 		logx.Infof("kafkacmd: control-plane command topic contract partitions=%d generation=%d",
 			commandContract.Partitions, commandContract.Generation)
 	})
@@ -256,6 +268,10 @@ func SceneCommandMessage(sceneNodeID string, key string, value []byte) (kafkago.
 //
 // 只对控制面命令 topic 生效;同一个 Writer 上的其它 topic 交给 Fallback
 // (各服务原来配的是 &kafka.Hash{}),行为不变。
+//
+// 配这个 Balancer 的 Writer 不得开 AllowAutoTopicCreation:命令 topic 缺失时生产者自己把它建成 broker 默认的
+// 1 分区,契约就此被永久破坏(同名 topic 不能改分区数,只能删掉重建或换代号)。全仓由
+// TestNoGoKafkaClientAllowsAutoTopicCreation 守着。
 type CommandPartitionBalancer struct {
 	Fallback kafkago.Balancer
 }
@@ -267,14 +283,20 @@ func (b *CommandPartitionBalancer) Balance(msg kafkago.Message, partitions ...in
 				return p
 			}
 		}
-		// broker 上的分区数与契约不符(最常见的原因:topic 被生产者 auto-create 成
-		// 1 分区,topic 预建 Job 没跑过)。这条消息无论落到哪个分区都不会被目标节点
-		// 读到,但沉默是最坏的结果 —— 至少留一行能直接定位的 ERROR。
+		// topic 在,分区数却与契约不符(topic 不存在时 kafka-go 在取元数据那一步就回错,走不到这里)。成因是 topic 被建成了
+		// 别的分区数:2026-12-11 之前多是被别的客户端 auto-create 成 1 分区;现在 broker 与客户端都关了自动建,剩下手工建错
+		// 或更早留下的 topic。这条命令落到哪个分区都不会被目标节点读到,所以**不降级**,仍返回契约分区:Balancer 接口回不了错误,
+		// 但 kafka-go 对集群元数据里没有的分区在本地拒发(protocol.ErrNoPartition,库行为由
+		// TestKafkaGoRejectsProduceToPartitionMissingFromMetadata 钉住),WriteMessages 回错,调用方走各自的
+		// 发送失败路径。与 go/login 的 sarama 分区器(command_partitioner.go)同一条规则。
+		// 2026-12-11 之前这里回落到 Fallback:命令被写进没人读的分区,WriteMessages 却回成功。
 		logx.Errorf("kafkacmd: command topic %s partition %d not in broker partition set %v; "+
-			"Partition contract mismatch; target node will not receive this command. Run topic precreation first "+
-			"(deploy/docker-compose.yml kafka-topic-init / k8s_deploy.ps1 -Command infra-kafka-topics),"+
+			"Partition contract mismatch; rejecting this command instead of writing it to a partition the target node does not read. "+
+			"The topic exists with a different partition count: delete it and rerun topic precreation "+
+			"(deploy/docker-compose.yml kafka-topic-init / k8s_deploy.ps1 -Command infra-kafka-topics);"+
 			" if changing the partition count intentionally, use a new %s generation.",
 			msg.Topic, msg.Partition, partitions, EnvCommandTopicGeneration)
+		return msg.Partition
 	}
 	fallback := b.Fallback
 	if fallback == nil {

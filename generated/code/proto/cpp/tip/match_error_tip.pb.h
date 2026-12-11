@@ -140,6 +140,7 @@ enum match_error : int {
   kMatchSpectateChatRoomBusy = 16076,
   kMatchSpectateChatContentRejected = 16077,
   kMatchSpectateChatCheckUnavailable = 16078,
+  kMatchTournamentLevelTooLow = 16079,
   match_error_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   match_error_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -150,11 +151,11 @@ extern const uint32_t match_error_internal_data_[];
 inline constexpr match_error match_error_MIN =
     static_cast<match_error>(0);
 inline constexpr match_error match_error_MAX =
-    static_cast<match_error>(16078);
+    static_cast<match_error>(16079);
 [[nodiscard]] inline bool match_error_IsValid(int value) {
   return ::google::protobuf::internal::ValidateEnum(value, match_error_internal_data_);
 }
-inline constexpr int match_error_ARRAYSIZE = 16078 + 1;
+inline constexpr int match_error_ARRAYSIZE = 16079 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 match_error_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(match_error) {

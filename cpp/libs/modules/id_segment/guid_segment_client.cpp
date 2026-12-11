@@ -346,10 +346,11 @@ void GuidSegmentClient::StartFetch(const char *why)
         static_cast<uint32_t>(topUpPending ? std::max<uint64_t>(step, topUpStep) : uint64_t{step});
     if (!send(options.bizTag, requestStep))
     {
-        // 没有可用的 DataService 节点 / 共享通道忙:不必等超时,直接按退避重试。
+        // 没有能发的 DataService 节点 / 这一种上一次的请求还在迟到窗口里:不必等超时,直接按退避重试。
         inflight = false;
         ++sendUnavailable;
-        OnFetchFailed("send unavailable (no ready DataService node, or the shared channel is busy)",
+        OnFetchFailed("send unavailable (no sendable DataService node, or this kind's previous request is still "
+                      "inside its late-reply window)",
                       /*alreadyLogged=*/false);
         return;
     }

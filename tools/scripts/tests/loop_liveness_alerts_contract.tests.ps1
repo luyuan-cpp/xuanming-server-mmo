@@ -282,9 +282,9 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
         @([regex]::Matches($team, '\bstart\(\d+,\s*"(?<p>[^"]+)"\)') | ForEach-Object { $_.Groups['p'].Value }) + @('match.rank_publish')
     Assert-Equal -Expected 1 -Actual @($calls | Where-Object { -not $_.Point.StartsWith('"') }).Count -Because '只有整队 SQL 恢复的 start(状态, 点位) 用变量传点位名'
     $expectedPoints = @('match.battle_instance_loss', 'match.battle_script_review.purge', 'match.completion_payload.purge', 'match.global', 'match.global.expired.audit', 'match.global.outcome.recover', 'match.global.pool',
-        'match.global.ready.scan', 'match.global.spectate.cleanup', 'match.global.spectator_intent.purge', 'match.rank_publish',
+        'match.global.ready.scan', 'match.global.spectate.cleanup', 'match.global.spectator_intent.purge', 'match.rank_publish', 'match.request_receipt.purge',
         'match.team.sql.completed', 'match.team.sql.forming', 'match.team.sql.idle', 'match.team.sql.prepared', 'match.team.sql.queued')
-    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十六个常量,不放实体 id)'
+    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十七个常量,不放实体 id)'
 
     # 节拍表:调用点上的间隔写法 → 秒。下面逐项核对每个名字的定义。
     $matchYaml = Read-RepoText -RelativePath 'go/match/etc/match_service.yaml'
@@ -302,6 +302,7 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
         'purgeEvery'                   = 60
         'battleScriptReviewPurgeInterval' = 60
         'completionPayloadPurgeInterval' = 60
+        'requestReceiptPurgeInterval'  = 60
         'interval'                     = [int]$matcherMs.Groups['ms'].Value / 1000
     }
     foreach ($call in $calls) {
@@ -317,6 +318,7 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
     Assert-Match -Text $spectator -Pattern 'globalSpectatorIntentPurgeInterval\s*=\s*time\.Minute' -Because '观战意图保留期清理 1 分钟一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/battle_script_review_purge.go') -Pattern 'battleScriptReviewPurgeInterval\s*=\s*time\.Minute' -Because '剧本审核流水保留期清理 1 分钟一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/completion_payload_purge.go') -Pattern 'completionPayloadPurgeInterval\s*=\s*time\.Minute' -Because '终局原件保留期清空 1 分钟一拍'
+    Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/request_receipt_purge.go') -Pattern 'requestReceiptPurgeInterval\s*=\s*time\.Minute' -Because '请求收据保留期清理 1 分钟一拍'
     Assert-Match -Text (Read-RepoText -RelativePath 'go/match/internal/logic/global_pool_matcher.go') -Pattern 'interval := time\.Duration\(s\.Config\.MatcherIntervalMs\) \* time\.Millisecond' -Because '按池撮合的间隔来源'
     $rank = Read-RepoText -RelativePath 'go/match/internal/authority/rank_publisher.go'
     $rankTick = [regex]::Match($rank, 'time\.NewTicker\((?<s>\d+) \* time\.Second\)')
@@ -330,11 +332,11 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
     Assert-True -Condition ($terms['match_loop_last_run_unixtime'] -ge 3 * $longestSec) -Because "match 后台循环阈值 $($terms['match_loop_last_run_unixtime']) 秒应不小于 3 × (最长间隔 + 最长一轮预算) = $(3 * $longestSec) 秒"
 }
 
-Test-Case 'match 保留期清理:三个清理的结局都交给共用的一处计数,搬库冻结不计;失败门槛是一个副本一小时轮数的一半;逾期按最老一行的时刻判;一轮最坏预算不超过 30 秒' {
+Test-Case 'match 保留期清理:四个清理的结局都交给共用的一处计数,搬库冻结不计;失败门槛是一个副本一小时轮数的一半;逾期按最老一行的时刻判;一轮最坏预算不超过 30 秒' {
     $rules = @(Get-AlertRules -GroupText (Get-AlertGroupText -Text $script:MatchPoolAlerts -Group 'match.retention'))
     Assert-Equal -Expected 'MatchRetentionPurgeFailing,MatchRetentionBehind' -Actual (($rules | ForEach-Object { $_.Name }) -join ',') -Because 'match.retention 组:失败一条、逾期一条'
 
-    # 三个清理循环都是一分钟一轮(上一条用例钉住了三个间隔常量),一个副本一小时 60 轮;门槛取一半,按副本、按清理逐条判。
+    # 四个清理循环都是一分钟一轮(上一条用例钉住了四个间隔常量),一个副本一小时 60 轮;门槛取一半,按副本、按清理逐条判。
     $failing = Get-RuleExpr -Body (Get-Rule -Rules $rules -Name 'MatchRetentionPurgeFailing').Body
     $threshold = [regex]::Match($failing, '^\s*increase\(match_retention_purge_failures_total\[1h\]\) > (?<n>\d+)\s*$')
     Assert-True -Condition $threshold.Success -Because "失败规则的式子只能是 increase(失败计数[1h]) > 门槛,不聚合,实际: $failing"
@@ -360,8 +362,12 @@ Test-Case 'match 保留期清理:三个清理的结局都交给共用的一处�
     Assert-Match -Text $completionPayload -Pattern 'metrics\.SetRetentionOldest\(metrics\.RetentionPurgeCompletionPayload, oldestMs\)' -Because '每轮报还没清空的最老一行'
     Assert-Match -Text $completionPayload -Pattern 'metrics\.SetRetentionMaxAge\(metrics\.RetentionPurgeCompletionPayload, completionPayloadRetention\)' -Because '起循环时报生效的保留期'
     Assert-Equal -Expected 0 -Actual ([regex]::Matches($completionPayload, 'metrics\.ObserveRetentionPurgeFailure\(').Count) -Because '失败计数只走共用的 observeRetentionRound'
+    # 玩家请求收据的清理(2026-12-10)只记一轮结局:收据积压只多占存储,不报最老一行,MatchRetentionBehind 对它没有序列。
+    $requestReceipt = Read-RepoText -RelativePath 'go/match/internal/logic/request_receipt_purge.go'
+    Assert-Match -Text $requestReceipt -Pattern 'observeRetentionRound\(metrics\.RetentionPurgeRequestReceipt, ' -Because '请求收据清理一轮的结局要记'
+    Assert-Equal -Expected 0 -Actual ([regex]::Matches($requestReceipt, 'metrics\.(ObserveRetentionPurgeFailure|SetRetentionOldest|SetRetentionMaxAge)\(').Count) -Because '失败计数只走共用的 observeRetentionRound;不报最老一行就也不报保留期,免得逾期规则半边有序列'
     $retentionGo = Read-RepoText -RelativePath 'go/match/internal/metrics/retention.go'
-    foreach ($value in @('spectator_intent', 'battle_script_review', 'completion_payload')) {
+    foreach ($value in @('spectator_intent', 'battle_script_review', 'completion_payload', 'request_receipt')) {
         Assert-Match -Text $retentionGo -Pattern ('(?m)^\s*RetentionPurge\w+\s*=\s*"{0}"' -f $value) -Because "purge=$value 必须是 retention.go 的常量"
         Assert-Match -Text $script:MatchPoolAlerts -Pattern ('purge="{0}"' -f $value) -Because "告警文件的组注释要写明 purge=$value 指哪个清理"
     }
@@ -371,9 +377,10 @@ Test-Case 'match 保留期清理:三个清理的结局都交给共用的一处�
     $reviewBudget = [regex]::Match($review, 'battleScriptReviewPurgeBudget\s*=\s*(?<s>\d+) \* time\.Second')
     $spectatorBudget = [regex]::Match($spectator, 'globalSpectatorIntentPurgeBudget\s*=\s*(?<s>\d+) \* time\.Second')
     $completionBudget = [regex]::Match($completionPayload, 'completionPayloadPurgeBudget\s*=\s*(?<s>\d+) \* time\.Second')
-    Assert-True -Condition ($roundBudget.Success -and $reviewBudget.Success -and $spectatorBudget.Success -and $completionBudget.Success) -Because '夹具前提:能读到连续清页的时间上限与三个清理的一步预算'
-    # 剧本审核流水与终局原件清空每轮末尾都再读一次最老一行,各算两步。
-    $worst = [int]$roundBudget.Groups['s'].Value + [math]::Max([math]::Max(2 * [int]$reviewBudget.Groups['s'].Value, 2 * [int]$completionBudget.Groups['s'].Value), [int]$spectatorBudget.Groups['s'].Value)
+    $receiptBudget = [regex]::Match($requestReceipt, 'requestReceiptPurgeBudget\s*=\s*(?<s>\d+) \* time\.Second')
+    Assert-True -Condition ($roundBudget.Success -and $reviewBudget.Success -and $spectatorBudget.Success -and $completionBudget.Success -and $receiptBudget.Success) -Because '夹具前提:能读到连续清页的时间上限与四个清理的一步预算'
+    # 剧本审核流水与终局原件清空每轮末尾都再读一次最老一行,各算两步;观战意图与请求收据只有清页这一步。
+    $worst = [int]$roundBudget.Groups['s'].Value + [math]::Max([math]::Max(2 * [int]$reviewBudget.Groups['s'].Value, 2 * [int]$completionBudget.Groups['s'].Value), [math]::Max([int]$spectatorBudget.Groups['s'].Value, [int]$receiptBudget.Groups['s'].Value))
     Assert-True -Condition ($worst -le 30) -Because "保留期清理一轮最坏 $worst 秒,不能超过上一条用例按 30 秒一轮预算做的假设"
 }
 

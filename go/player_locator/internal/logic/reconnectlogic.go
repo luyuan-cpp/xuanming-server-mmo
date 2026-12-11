@@ -27,15 +27,20 @@ func NewReconnectLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Reconne
 	}
 }
 
+// Reconnect 把断线中的会话接回 ONLINE。被拒分两类,调用方(login 的 commitEnterGameSession)据此决定重不重做:
+//
+//   - 记录已经不是调用方读到的那条断线会话(没有记录、已不在断线态、本次读写之间被改过):gRPC ABORTED(sessionChangedError)。
+//     这次什么都没写;调用方重读会话、重新走登录决策再写。典型是断线租约恰好在调用方的 GetSession 与本次调用之间到期
+//     (docs/design/location-release-binding.md §19.5)。2026-12-11 之前这三种也是应答里的 success=false,
+//     调用方分不出能不能重做,一律按登录失败推 3023。
+//   - 这条重连链自己不该成功(同一幂等键配了不同代次、账号对不上、登录代次不前进):应答里 success=false 加原因,
+//     不是 gRPC 错误。重读重判也不会让它变合法,调用方按登录失败处理。
 func (l *ReconnectLogic) Reconnect(in *pb.ReconnectRequest) (*pb.ReconnectResponse, error) {
 	key := sessionKey(in.PlayerId)
 
 	data, err := l.svcCtx.PlayerRedis.Get(l.ctx, key).Bytes()
 	if err == redis.Nil {
-		return &pb.ReconnectResponse{
-			Success:      false,
-			ErrorMessage: "no session found for player",
-		}, nil
+		return nil, sessionChangedError("reconnect rejected for player %d: no session record", in.PlayerId)
 	}
 	if err != nil {
 		return nil, err
@@ -67,10 +72,8 @@ func (l *ReconnectLogic) Reconnect(in *pb.ReconnectRequest) (*pb.ReconnectRespon
 		return &pb.ReconnectResponse{Success: true, Session: session}, nil
 	}
 	if session.State != pb.PlayerSessionState_SESSION_STATE_DISCONNECTING {
-		return &pb.ReconnectResponse{
-			Success:      false,
-			ErrorMessage: "session is no longer disconnecting",
-		}, nil
+		return nil, sessionChangedError("reconnect rejected for player %d: session %d is no longer disconnecting (state=%s)",
+			in.PlayerId, session.SessionId, session.State)
 	}
 	if in.Account != "" && session.Account != "" && in.Account != session.Account {
 		return &pb.ReconnectResponse{
@@ -121,11 +124,8 @@ func (l *ReconnectLogic) Reconnect(in *pb.ReconnectRequest) (*pb.ReconnectRespon
 		return nil, err
 	}
 	if result != replaceSessionApplied {
-		// 不自动重放读改写；调用方重新走登录决策，避免基于陈旧 session 生成新会话。
-		return &pb.ReconnectResponse{
-			Success:      false,
-			ErrorMessage: "session changed concurrently",
-		}, nil
+		// 不在这里自动重放读改写:走不走重连是调用方按它读到的记录定的,记录变了就由它重读重判,避免基于陈旧 session 生成新会话。
+		return nil, sessionChangedError("reconnect rejected for player %d: session changed concurrently", in.PlayerId)
 	}
 
 	l.Infof("Reconnect: player=%d new_session=%d gate=%s version=%d login_generation=%d",

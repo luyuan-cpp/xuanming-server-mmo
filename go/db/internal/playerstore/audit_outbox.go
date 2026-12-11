@@ -28,7 +28,10 @@ const (
 	// AuditOutboxTable 是发件箱表名。
 	AuditOutboxTable = "player_audit_outbox"
 	// AuditOutboxShards 是每个存档库发件箱的片数,片号见 AuditShardOf(设计 §3)。
-	// 转发循环按 (存档库, 片) 分工、按片扫描。片号写在主键里,改片数或片号算法要清表(项目未上线可以直接改)。
+	// 转发循环按 (存档库, 片) 分工、按片扫描。片号写在主键第一列:行按写入时的片号存,转发按行键删,不回头按玩家重算片号。
+	//   - 换片号算法(片数不变)不用清表,旧算法写下的行照常投出、删除。
+	//   - 加片不用清表,重跑一次 migrate 的 -command up 补预切点(presplit.go 的段数跟着它)。
+	//   - 减片之前要把发件箱排空或清表:转发只扫 0..AuditOutboxShards-1,更高片号的行没人投、没人删。
 	AuditOutboxShards = 16
 
 	// MaxAuditBytesPerSave:scene 一笔存盘最多带这么多审计记录。scene 把一名玩家排着的记录一笔全部带上,所以它等于每名玩家

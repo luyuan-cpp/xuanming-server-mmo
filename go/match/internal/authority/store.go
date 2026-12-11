@@ -425,7 +425,7 @@ func saveJoinIntent(ctx context.Context, tx *sql.Tx, t *pb.MatchAuthorityTicketR
 	if e != nil {
 		return e
 	}
-	_, e = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,state) VALUES(?,?,?,0,?,?,?,?,2) ON DUPLICATE KEY UPDATE ticket_record=VALUES(ticket_record),state=2", t.PlayerId, t.RequestId, b, high, low, t.OwnerAccount, t.OwnerRevision)
+	_, e = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,state,created_ms) VALUES(?,?,?,0,?,?,?,?,2,"+fenceNowMsSQL+") ON DUPLICATE KEY UPDATE ticket_record=VALUES(ticket_record),state=2", t.PlayerId, t.RequestId, b, high, low, t.OwnerAccount, t.OwnerRevision)
 	return e
 }
 
@@ -492,7 +492,7 @@ func (s *Store) cancelIntentOnce(ctx context.Context, pid uint64, ticket, reques
 		if read != nil && !errors.Is(read, sql.ErrNoRows) {
 			return read
 		}
-		if _, e = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,state) VALUES(?,?,?,1,?,?,?,?,3) ON DUPLICATE KEY UPDATE cancelled=1,state=3", pid, request, []byte{}, high, low, actor.OwnerAccount, actor.OwnerRevision); e != nil {
+		if _, e = tx.ExecContext(ctx, "INSERT INTO match_join_intent(player_id,request_id,ticket_record,cancelled,request_high,request_low,owner_account,owner_revision,state,created_ms) VALUES(?,?,?,1,?,?,?,?,3,"+fenceNowMsSQL+") ON DUPLICATE KEY UPDATE cancelled=1,state=3", pid, request, []byte{}, high, low, actor.OwnerAccount, actor.OwnerRevision); e != nil {
 			return e
 		}
 	}
@@ -813,8 +813,10 @@ func (s *Store) findDirectOnce(ctx context.Context, key *pb.MatchDirectIntentRec
 		return nil, nil, e
 	}
 	defer tx.Rollback()
+	// 玩家本人发起的意图才有调用者可核;服务端代发的没有这名玩家的会话,不锁调用者(directIntentOwnedBySession)。
+	sessionOwned := directIntentOwnedBySession(key.Kind)
 	actor := originalPlayer(ctx, key.OwnerId)
-	if key.Kind != 2 && key.Kind != 6 {
+	if sessionOwned {
 		if e = s.lockActor(ctx, tx, key.OwnerId); e != nil {
 			return nil, nil, e
 		}
@@ -831,8 +833,8 @@ func (s *Store) findDirectOnce(ctx context.Context, key *pb.MatchDirectIntentRec
 	if e != nil {
 		return nil, nil, e
 	}
-	// kind 2 以外已由 lockActor 核对会话是角色现主人,原件主人不同就只能是过户前留下的。
-	if key.Kind != 2 && (owner != actor.OwnerAccount || revision != actor.OwnerRevision) {
+	// 玩家本人发起的意图已由 lockActor 核对会话是角色现主人,原件主人不同就只能是过户前留下的。服务端代发的意图主人列是空的,没有可比的。
+	if sessionOwned && (owner != actor.OwnerAccount || revision != actor.OwnerRevision) {
 		return nil, nil, ErrForeignOriginal
 	}
 	if e = tx.Commit(); e != nil {
@@ -867,7 +869,7 @@ func (s *Store) declineDirectOnce(ctx context.Context, key *pb.MatchDirectIntent
 		return false, e
 	}
 	actor := originalPlayer(ctx, key.OwnerId)
-	if _, e = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision) VALUES(?,?,?,?,?,0,0,?,?)", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,created_ms) VALUES(?,?,?,?,?,0,0,?,?,"+fenceNowMsSQL+")", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload, actor.OwnerAccount, actor.OwnerRevision); e != nil {
 		return false, e
 	}
 	var original []byte

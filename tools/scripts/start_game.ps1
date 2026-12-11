@@ -98,8 +98,10 @@ $oldGateClientRpcRouter = $env:GATE_CLIENT_RPC_ROUTER
 $oldGateRunMode = $env:GATE_RUN_MODE
 $oldSceneRunMode = $env:SCENE_RUN_MODE
 $oldBattleRunMode = $env:BATTLE_RUN_MODE
+$oldMatchRunMode = $env:MATCH_RUN_MODE
 $oldSqlBootCatalog = $env:MMORPG_SQL_BOOT_CATALOG
 $oldAllowedDatabases = $env:MMORPG_DB_ALLOWED_DATABASES
+$oldLogArchiveStamp = $env:MMORPG_LOG_ARCHIVE_STAMP
 # 资产通道（docs/design/guild-phase2/04-asset-channel.md §4.32）的本机开发密钥来源。
 # scene 验签、guild / trade 签名用的是同名环境变量，值必须一致，否则每次资产 RPC 都回 27008。
 # 值不写进仓库：由该库在 run/secrets/assetop-dev.env（已被 .gitignore 覆盖）生成一次并复用。
@@ -205,7 +207,9 @@ function Get-LocalKafkaContract {
             @{Name="chat-world-bcast_g$generation";Partitions=4;RetentionMs=600000},
             # 审计主题 GrowOnly：分区数「不少于」即可，多出来的是 data_service 按配置原地加的。
             @{Name="transaction_log_topic_g$auditGeneration";Partitions=6;RetentionMs=2592000000;GrowOnly=$true},
-            @{Name="player_snapshot_topic_g$auditGeneration";Partitions=3;RetentionMs=2592000000;GrowOnly=$true}
+            @{Name="player_snapshot_topic_g$auditGeneration";Partitions=3;RetentionMs=2592000000;GrowOnly=$true},
+            # C++ 资产获取异常告警:broker 不自动建,与 deploy/docker-compose.yml 的 kafka-topic-init 同一契约(3 分区、7 天)。
+            @{Name="anomaly_alert_topic";Partitions=3;RetentionMs=604800000}
         )
     }
 }
@@ -255,7 +259,7 @@ function Assert-LocalKafkaTopicSnapshot($Spec, [Collections.IDictionary]$Metadat
             throw "Kafka audit topic $topic does not meet its contract (needs at least $($Spec.Partitions) partitions and 1 replica, has $partitionCount partitions). Audit topics only grow: run kafka-topic-init to add partitions in place, then retry."
         }
     } elseif ($partitionCount -ne $Spec.Partitions -or $replicationFactor -ne 1) {
-        throw "Kafka 主题 $topic 分区或副本契约不符（应为 $($Spec.Partitions) 分区、1 副本）。保留现有主题，必须协调换代，禁止原地扩分区。"
+        throw "Kafka topic $topic does not match its contract (needs exactly $($Spec.Partitions) partitions with replication factor 1, has $partitionCount partitions with replication factor $replicationFactor). The partition count is never changed in place. Local Kafka data is disposable: delete the topic (docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $topic) and rerun, kafka-topic-init recreates it; a deliberate partition count change needs a new topic generation."
     }
     $config = if ($ConfigsByTopic.Contains($topic)) { $ConfigsByTopic[$topic] } else { $null }
     if ($null -eq $config -or -not $config.HasRetention -or [long]$config.RetentionMs -ne $Spec.RetentionMs -or $config.CleanupPolicy -cne 'delete') {
@@ -732,6 +736,9 @@ try {
                 $skippedServices += $service
             }
         }
+        # 本次启动分几批起 Go 服务与 C++ 节点:把启动标识传下去,它们挪走的上一轮日志就落在同名的归档目录里
+        # (lib/previous_run_log_archive.ps1),与本次的 $logDir 同名。
+        $env:MMORPG_LOG_ARCHIVE_STAMP = $stamp
         Start-LocalGoServices @('db','data_service')
         Write-Step "4/6 Start zone [$($Zones -join ',')] Kafka consumers and battle server"
         $env:PATH = (Join-Path $serverRoot 'third_party/protobuf/install_vs2026_dbg/bin') + ';' + $oldPath
@@ -751,6 +758,9 @@ try {
         if ([string]::IsNullOrWhiteSpace($env:SCENE_RUN_MODE)) { $env:SCENE_RUN_MODE = 'dev' }
         # battle 的全球事务门禁也依赖显式运行模式；本机默认 dev，保留调用者指定的 prod/test。
         if ([string]::IsNullOrWhiteSpace($env:BATTLE_RUN_MODE)) { $env:BATTLE_RUN_MODE = 'dev' }
+        # match 的 GM 客户端指令（GmAdvanceTournamentStage，推进锦标赛阶段）第二道锁读 MATCH_RUN_MODE，
+        # 第 5 步起 Go 服务时由 go_services 子进程继承；同样只在没设时兜底（go/match/internal/svc/run_mode.go）。
+        if ([string]::IsNullOrWhiteSpace($env:MATCH_RUN_MODE)) { $env:MATCH_RUN_MODE = 'dev' }
         # 资产通道签名密钥（规格 §4.32 / §4.41 第 30 项）：scene 在第 4 步启动、guild 在第 5 步启动，
         # 两边都从这里继承同一把值，否则帮会 / 聚宝斋的每一次资产 RPC 都被判 27008(AssetAuthFailed)。
         # 必须设在 cpp-node-start 之前，由 dev_tools / go_services 子进程继承。
@@ -759,7 +769,7 @@ try {
         # Resolve-InjectedSecret -MinLength 32，§4.43 第 29 项），部署链从不调用这里。
         # trade 侧另有开关：go/trade/etc/trade.yaml 的 AssetOp.Enabled 默认 false，注入了密钥也不会自动开。
         Initialize-AssetOpDevSecrets -RepoRoot $serverRoot | Out-Null
-        Write-Host "  GM command channel: GATE_RUN_MODE=$($env:GATE_RUN_MODE) / SCENE_RUN_MODE=$($env:SCENE_RUN_MODE) (disabled outside dev/test; production defaults to prod)"
+        Write-Host "  GM command channel: GATE_RUN_MODE=$($env:GATE_RUN_MODE) / SCENE_RUN_MODE=$($env:SCENE_RUN_MODE) / MATCH_RUN_MODE=$($env:MATCH_RUN_MODE) (disabled outside dev/test; production defaults to prod)"
         if ($GateRouterMode -eq '1') {
             Write-Host '  gate routing mode: GATE_CLIENT_RPC_ROUTER=1 (forward through client_rpc_router; battle uses direct battle connections only)'
         } else {
@@ -843,6 +853,11 @@ try {
             } catch { $false }
         }
         Write-Host "`nServer started. Gateway: $gatewayUrl; open zones: $zonesLabel." -ForegroundColor Green
+        # 被跳过的可选服务在收尾再点一次名:中途那行警告早被后面的输出盖过去,只剩一句绿色的 Server started
+        #(2026-12-10 事故 B2:chat 建表失败在启动输出里只有一行警告,收尾照样是绿的)。
+        if ($skippedServices.Count -gt 0) {
+            Write-Host "Started WITHOUT: $($skippedServices -join ', ') (missing exe or failed schema step; their requests return service unavailable). See the warnings above and $logDir." -ForegroundColor Red
+        }
         if ($OpenClient) {
             $existingClient = Get-Process -Name 'mmorpg' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $ClientPath }
             if (-not $existingClient) {
@@ -866,8 +881,10 @@ try {
     $env:GATE_RUN_MODE = $oldGateRunMode
     $env:SCENE_RUN_MODE = $oldSceneRunMode
     $env:BATTLE_RUN_MODE = $oldBattleRunMode
+    $env:MATCH_RUN_MODE = $oldMatchRunMode
     $env:MMORPG_SQL_BOOT_CATALOG = $oldSqlBootCatalog
     $env:MMORPG_DB_ALLOWED_DATABASES = $oldAllowedDatabases
+    $env:MMORPG_LOG_ARCHIVE_STAMP = $oldLogArchiveStamp
     Restore-AssetOpDevSecrets $oldAssetOpSecrets
     if ($transcribing) { Stop-Transcript | Out-Null }
     if ($ownsMutex) { $mutex.ReleaseMutex() }

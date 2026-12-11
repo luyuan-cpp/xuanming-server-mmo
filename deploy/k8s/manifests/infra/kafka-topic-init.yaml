@@ -16,11 +16,13 @@
 #      固定 4 分区(chat 按发送者 player_id 哈希选分区),每台 gate assign 全部分区;分区数与 C++ 常量
 #      kChatWorldBroadcastTopicPartitions、Go 常量 kafkacmd.ChatWorldBroadcastTopicPartitions 相等,改数走换代号。
 #
-# 为什么要由部署侧建:kafka.yaml 的 broker 开着 auto.create.topics.enable 且 num.partitions=1,
-# 节点一发消息就会把 topic 自动建成 1 分区;按分区寻址的命令 / 观战 / 世界频道 topic 少一个分区
+# 为什么要由部署侧建:2026-12-11 起 kafka.yaml 的 broker 关掉了 auto.create.topics.enable,topic 只能由本 Job
+# 或服务启动时的 kafkautil.EnsureTopics 按契约建,本 Job 没建的 topic 一发就报错。关掉之前 broker 会把
+# 抢先发出的消息所在的 topic 自动建成 1 分区:按分区寻址的命令 / 观战 / 世界频道 topic 少一个分区
 # 就有一批节点永远收不到。所以 topic 必须在任何 zone 起来之前按契约建好:k8s_deploy.ps1 Apply-Infra
 # 在五个 infra manifest 之后、任何 zone 之前 apply 本 Job(Apply-KafkaTopicInitJob),-WaitReady 会等它 Complete。
-# 审计 topic 是例外:被抢先建成 1 分区也能由本 Job(或 data_service 启动时的 EnsureTopics)原地加上去,见下。
+# 审计 topic 是例外:分区少于配置时能由本 Job(或 data_service 启动时的 EnsureTopics)原地加上去,见下。
+# 下面的回读核对照旧保留:它们挡的是更早建错、或有人手工建错的 topic。
 #
 # 本文件里所有双下划线包裹的大写占位(env 里那六个)由 Apply-KafkaTopicInitJob 在 apply 前替换,
 # 值全部来自 go/data_service/etc/data_service.yaml(与 data-service ConfigMap 同源),这里不写任何数字
@@ -231,6 +233,10 @@ spec:
               ensure_topic "$SPECTATE_BROADCAST_TOPIC" "$SPECTATE_BROADCAST_PARTITIONS" 600000
               # 世界频道推送:gate 启动时从分区末尾读,不回放历史(漏掉的由客户端拉历史补),同样只留 10 分钟。
               ensure_topic "$CHAT_WORLD_BROADCAST_TOPIC" "$CHAT_WORLD_BROADCAST_PARTITIONS" 600000
+              # C++ 资产获取异常告警(cpp/libs/modules/transaction_log/anomaly_detector.cpp,key = player_id)。broker 不自动建,
+              # 必须在这里建。仓里还没有消费者:3 分区与 match-results 同档(只决定将来消费者最多几个副本并行),
+              # 保留 7 天同 match-results。名字、分区数、保留期与 deploy/docker-compose.yml 的 kafka-topic-init 相同。
+              ensure_topic anomaly_alert_topic 3 604800000
               echo "kafka topic bootstrap done (audit + control-plane commands + spectate frames + world chat)"
           resources:
             requests:

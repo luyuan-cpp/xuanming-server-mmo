@@ -314,7 +314,7 @@ Test-Case 'ConvertTo-RedisClusterManifest:每个节点一个 ClusterIP Service,�
     $manifest = ConvertTo-RedisClusterManifest -Template $TemplateText -Cluster $PlayerCluster -Topology $topology -Capacity $capacity -InfraNamespace 'ns' -ReleaseProfileName 'prod'
     Assert-Equal -Expected 'redis-player/redis-player-cluster-init/9/3' -Actual ('{0}/{1}/{2}/{3}' -f $manifest.Name, $manifest.InitJob, $manifest.Nodes, $manifest.Masters) -Because '摘要字段'
     $content = $manifest.Content
-    Assert-NotMatch -Text $content -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $content -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     $perPod = @([regex]::Matches($content, '(?m)^  name: redis-player-(\d+)\s*$') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object)
     Assert-Equal -Expected '0,1,2,3,4,5,6,7,8' -Actual ($perPod -join ',') -Because '序号连续,每个节点一个 Service'
     Assert-Equal -Expected 1 -Actual ([regex]::Matches($content, '(?m)^  clusterIP: None\s*$').Count) -Because '只有 governing service 是 headless,每 Pod 的 Service 必须有 ClusterIP'
@@ -352,7 +352,7 @@ Test-Case 'ConvertTo-RedisClusterManifest:控制集群的对象名、标签、�
         -Topology (Get-RedisClusterTopologyFor -Cluster $PlayerCluster -Masters 3 -ReplicasPerMaster 1 -ReleaseProfileName 'prod' -InfraNamespace 'ns')
     Assert-Equal -Expected 'redis-control/redis-control-cluster-init/6/3' -Actual ('{0}/{1}/{2}/{3}' -f $control.Name, $control.InitJob, $control.Nodes, $control.Masters) -Because '摘要字段'
     $content = $control.Content
-    Assert-NotMatch -Text $content -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $content -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     # 模板头注释同时介绍两套集群,只看非注释行;手册路径两套共用,不是对象名。
     $code = (@(($content -split "`n") | Where-Object { $_ -notmatch '^\s*#' }) -join "`n") -replace 'redis-player-cluster-runbook\.md', ''
     Assert-NotMatch -Text $code -Pattern 'redis-player' -Because '控制集群的产物不引用玩家域的任何对象'
@@ -541,7 +541,7 @@ Test-Case '-PlayerRedisMasters 3 的 infra-up:清单、Secret、建群 Job 都�
     Assert-Match -Text $out -Pattern ("delete job redis-player-cluster-init -n $Infra --ignore-not-found") -Because 'Job 的 template 不可变,重跑先删'
     $block = Get-WorkloadBlock -Output $out -Kind 'StatefulSet' -Name 'redis-player'
     Assert-Match -Text $block -Pattern '(?m)^  replicas: 6\s*$' -Because '3 主每主 1 副本 = 6 个节点'
-    Assert-NotMatch -Text $block -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $block -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     $perPod = @([regex]::Matches($block, '(?m)^  name: redis-player-(\d+)\s*$') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object)
     Assert-Equal -Expected '0,1,2,3,4,5' -Actual ($perPod -join ',') -Because '每个节点一个 Service'
     Assert-Match -Text $block -Pattern '(?m)^  name: redis-player-cluster-init\s*$' -Because '建群 Job'
@@ -635,7 +635,7 @@ Test-Case '两套都开的 infra-up:控制集群的清单、Secret、建群 Job 
     Assert-Match -Text $out -Pattern ("delete job redis-control-cluster-init -n $Infra --ignore-not-found") -Because 'Job 的 template 不可变,重跑先删'
     $block = Get-WorkloadBlock -Output $out -Kind 'StatefulSet' -Name 'redis-control'
     Assert-Match -Text $block -Pattern '(?m)^  replicas: 6\s*$' -Because '3 主每主 1 副本 = 6 个节点'
-    Assert-NotMatch -Text $block -Pattern '__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
+    Assert-NotMatch -Text $block -Pattern '(?-i)__[A-Z][A-Z0-9_]*__' -Because '占位全部替换'
     $perPod = @([regex]::Matches($block, '(?m)^  name: redis-control-(\d+)\s*$') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object)
     Assert-Equal -Expected '0,1,2,3,4,5' -Actual ($perPod -join ',') -Because '每个节点一个 Service'
     Assert-NotMatch -Text $out -Pattern ([regex]::Escape($ControlClusterPassword)) -Because '口令不进任何产物与打印'

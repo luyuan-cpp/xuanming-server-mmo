@@ -204,15 +204,15 @@ std::atomic<uint64_t> nextBattleId{590000};
 // 夹具注入的终局签名密钥(MMORPG_MATCH_OUTCOME_SECRET_BATTLE):battle 用它签提交、验 match 的回复,用例用它签 match 的回复。
 constexpr char kOutcomeSecret[] = "12345678901234567890123456789012";
 
-// 终局发送口的替身(BattleRoomManagerTestAccess::RouteSqlOutcomes):ready=false 模拟 match 通道都没就绪
-// (PumpSqlOutcomes 挑不到通道),ready=true 时收下请求与 done,由用例决定何时、以什么回复完成。
+// 终局发送口的替身(BattleRoomManagerTestAccess::RouteSqlOutcomes):sendable=false 模拟没有能发的 match 通道
+// (PumpSqlOutcomes 挑不到通道),sendable=true 时收下请求与 done,由用例决定何时、以什么回复完成。
 // picks 记 PumpSqlOutcomes 来挑通道的次数(有到期的局时每拍一次),sent 记真正发出的请求。
 struct FakeMatchOutcomeRoute {
     struct Sent {
         match::CommitBattleOutcomeRequest request;
         GrpcDone<match::CommitBattleOutcomeResponse> done;
     };
-    bool ready = false;
+    bool sendable = false;
     int picks = 0;
     std::vector<Sent> sent;
 };
@@ -624,7 +624,7 @@ protected:
     void RouteOutcomesToFake() {
         BattleRoomManagerTestAccess::RouteSqlOutcomes([this]() -> BattleRoomManagerTestAccess::SqlOutcomeSend {
             ++outcomeRoute.picks;
-            if (!outcomeRoute.ready) return {};
+            if (!outcomeRoute.sendable) return {};
             return [this](const match::CommitBattleOutcomeRequest& request,
                           GrpcDone<match::CommitBattleOutcomeResponse> done) {
                 outcomeRoute.sent.push_back({request, std::move(done)});
@@ -1447,11 +1447,11 @@ TEST_F(BattleObserverContract, CompleteDecisionPublishesFinalTurnThenEndAndErase
 // ---- 终局提交的重放节奏与停机补提交(cross-zone-matchmaking.md §13.6「2026-10-23 修复」,2026-11-05 补行为回归)----
 // 终局发送口换成 outcomeRoute_,match 的回复由用例以同一密钥签出后回放;时刻断言只比先后,不等真实时间。
 
-// 只有真正发出 CommitBattleOutcome 才推后下次尝试(2026-11-05 修复,r2-battle#2 评审):match 通道还没就绪不算一次尝试,
-// 下一拍照常再挑通道,一就绪就发出;发出之后才推后 SqlOutcomeRetryInterval,在途期间不重发,也不挑通道。
+// 只有真正发出 CommitBattleOutcome 才推后下次尝试(2026-11-05 修复,r2-battle#2 评审):还没有能发的 match 通道不算一次尝试,
+// 下一拍照常再挑通道,一能发就发出;发出之后才推后 SqlOutcomeRetryInterval,在途期间不重发,也不挑通道。
 // 停机排空窗口外,失败回调只清在途,不提前重发(不会每拍重复发送)。
 // 修复前没发出去也推后 5s:停机补提交时通道恰好在 CONNECTING,就要白等 5s。
-TEST_F(BattleObserverContract, OutcomeRetryIsNotDeferredWhileNoMatchChannelIsReady) {
+TEST_F(BattleObserverContract, OutcomeRetryIsNotDeferredWhileNoMatchChannelIsSendable) {
     RouteOutcomesToFake();
     ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
     ASSERT_NO_FATAL_FAILURE(DriveOneRound(battleId));
@@ -1467,10 +1467,10 @@ TEST_F(BattleObserverContract, OutcomeRetryIsNotDeferredWhileNoMatchChannelIsRea
     EXPECT_EQ(2, outcomeRoute.picks) << "下一拍照常再挑通道";
     EXPECT_TRUE(outcomeRoute.sent.empty());
 
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     const auto beforeSend = std::chrono::steady_clock::now();
     BattleRoomManagerTestAccess::PumpSqlOutcomes();
-    ASSERT_EQ(1u, outcomeRoute.sent.size()) << "通道一就绪就发出";
+    ASSERT_EQ(1u, outcomeRoute.sent.size()) << "通道一能发就发出";
     EXPECT_EQ(battleId, outcomeRoute.sent[0].request.battle_id());
     EXPECT_EQ(kPlacement, outcomeRoute.sent[0].request.placement_operation_id());
     EXPECT_EQ(kInstance, outcomeRoute.sent[0].request.target_instance_id());
@@ -1494,17 +1494,17 @@ TEST_F(BattleObserverContract, OutcomeRetryIsNotDeferredWhileNoMatchChannelIsRea
     EXPECT_EQ(1u, outcomeRoute.sent.size()) << "排空窗口外失败之后仍按发送时记下的 5s 推后,不每拍重发";
 }
 
-// 停机时已分出胜负、终局在等 Match 决定的房间:停机那一刻 match 通道还没就绪(刚滚动重启,还在 CONNECTING),
-// 通道一就绪,下一拍就补发,不等 5s;排空谓词(CanFinishShutdownOutcomeFlush)在拿到决定之前为假、房间留在表里;Match 回 COMPLETE
+// 停机时已分出胜负、终局在等 Match 决定的房间:停机那一刻还没有能发的 match 通道(刚滚动重启,连接被拒、在
+// TRANSIENT_FAILURE;CONNECTING 的通道 2026-12-11 起算能发,调用排在通道上),通道一能发,下一拍就补发,不等 5s;排空谓词(CanFinishShutdownOutcomeFlush)在拿到决定之前为假、房间留在表里;Match 回 COMPLETE
 // 后照常收尾删房,房间移除回调(main.cpp 接到 Agones OnUnitDestroyed)恰好一次,排空谓词转真。同节点还在打的房间不阻塞
-// 排空、不发提交,留到进程退出(查询仍回 PRESENT)。修复前 BeginRoomShutdown 那一拍没发出去也推后 5s,就绪后的下一拍发不出。
+// 排空、不发提交,留到进程退出(查询仍回 PRESENT)。修复前 BeginRoomShutdown 那一拍没发出去也推后 5s,能发之后的下一拍发不出。
 // 生命周期回调捕获本用例的局部计数,放在独立子进程里。
 TEST_F(BattleObserverContract, ShutdownFlushHoldsDrainUntilFrozenOutcomeIsDecided) {
     // 回调在宏外定义，避免 MSVC 将内层断言的 __LINE__ 折叠成相同跳转标签。
     const auto checkShutdown = [&] {
         std::map<uint64_t, int> removed;
         manager().SetRoomLifecycleHooks({nullptr, [&removed](const uint64_t battleId) { ++removed[battleId]; }});
-        RouteOutcomesToFake();  // 打完那一刻 match 通道还没就绪,终局没发出去
+        RouteOutcomesToFake();  // 打完那一刻还没有能发的 match 通道,终局没发出去
         ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
         const auto ongoing = nextBattleId.fetch_add(1, std::memory_order_relaxed);
         ASSERT_NO_FATAL_FAILURE(CreateExtraRoom(ongoing, ::SPECTATE_VISIBILITY_PUBLIC));
@@ -1513,12 +1513,12 @@ TEST_F(BattleObserverContract, ShutdownFlushHoldsDrainUntilFrozenOutcomeIsDecide
         EXPECT_FALSE(manager().CanFinishShutdownOutcomeFlush()) << "终局已冻结、还没拿到决定";
 
         manager().BeginRoomShutdown("unit_shutdown");
-        EXPECT_TRUE(outcomeRoute.sent.empty()) << "停机那一刻通道还没就绪";
+        EXPECT_TRUE(outcomeRoute.sent.empty()) << "停机那一刻还没有能发的通道";
         EXPECT_FALSE(manager().CanFinishShutdownOutcomeFlush());
 
-        outcomeRoute.ready = true;
+        outcomeRoute.sendable = true;
         BattleRoomManagerTestAccess::PumpSqlOutcomes();
-        ASSERT_EQ(1u, outcomeRoute.sent.size()) << "通道一就绪,下一拍就补发(不等 5s),只发已冻结终局的那一局";
+        ASSERT_EQ(1u, outcomeRoute.sent.size()) << "通道一能发,下一拍就补发(不等 5s),只发已冻结终局的那一局";
         EXPECT_EQ(this->battleId, outcomeRoute.sent[0].request.battle_id());
         EXPECT_FALSE(manager().CanFinishShutdownOutcomeFlush());
         EXPECT_EQ(BATTLE_CREATION_PRESENT, CreationState().state()) << "拿到决定之前房间留在表里";
@@ -1542,7 +1542,7 @@ TEST_F(BattleObserverContract, ShutdownFlushHoldsDrainUntilFrozenOutcomeIsDecide
 TEST_F(BattleObserverContract, ShutdownWithOnlyOngoingRoomsIsDrainedImmediately) {
     ASSERT_NO_FATAL_FAILURE(Create());
     RouteOutcomesToFake();
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     manager().BeginRoomShutdown("unit_shutdown");
     EXPECT_TRUE(manager().CanFinishShutdownOutcomeFlush());
     EXPECT_EQ(0, outcomeRoute.picks);
@@ -1559,7 +1559,7 @@ TEST_F(BattleObserverContract, ShutdownKeepsEveryRoomPresentUntilManagerTeardown
     const auto checkShutdown = [&] {
         std::map<uint64_t, int> removed;
         manager().SetRoomLifecycleHooks({nullptr, [&removed](const uint64_t battleId) { ++removed[battleId]; }});
-        RouteOutcomesToFake();  // match 通道一直没就绪:冻结的终局始终拿不到决定
+        RouteOutcomesToFake();  // 一直没有能发的 match 通道:冻结的终局始终拿不到决定
         ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
         ASSERT_NO_FATAL_FAILURE(DriveOneRound(this->battleId));
         ASSERT_FALSE(manager().CanFinishShutdownOutcomeFlush()) << "夹具前提:终局已冻结、还没拿到决定";
@@ -1600,7 +1600,7 @@ TEST_F(BattleObserverContract, StoppedOutcomesSendNothingAndLateRepliesHaveNoEff
         std::map<uint64_t, int> removed;
         manager().SetRoomLifecycleHooks({nullptr, [&removed](const uint64_t battleId) { ++removed[battleId]; }});
         RouteOutcomesToFake();
-        outcomeRoute.ready = true;
+        outcomeRoute.sendable = true;
         ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
         ASSERT_EQ(0u, Attach(this->battleId, kRelayGate, kGateInstance).error_message().id());
         ASSERT_NO_FATAL_FAILURE(DriveOneRound(this->battleId));
@@ -1646,7 +1646,7 @@ TEST_F(BattleObserverContract, OutcomeBacklogAfterRecoveryIsSpreadAcrossPumps) {
     }
     ASSERT_TRUE(outcomeRoute.sent.empty());
 
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     std::set<uint64_t> sentBattles;
     for (size_t pump = 1; pump <= decided.size(); ++pump) {
         BattleRoomManagerTestAccess::PumpSqlOutcomes();
@@ -1667,12 +1667,12 @@ TEST_F(BattleObserverContract, OutcomeBacklogAfterRecoveryIsSpreadAcrossPumps) {
 TEST_F(BattleObserverContract, ShutdownFlushIsUncappedAndResendsAFailedAttemptOnTheNextPump) {
     BattleRoomManagerTestAccess::LimitSqlOutcomeSendsPerPump(1);
     RouteOutcomesToFake();
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
     ASSERT_NO_FATAL_FAILURE(DriveOneRound(this->battleId));
     ASSERT_EQ(1u, outcomeRoute.sent.size()) << "停机之前发出、在途";
 
-    outcomeRoute.ready = false;  // 另两局打完时 match 不可达
+    outcomeRoute.sendable = false;  // 另两局打完时 match 不可达
     const std::vector<uint64_t> unsent{nextBattleId.fetch_add(1, std::memory_order_relaxed),
                                        nextBattleId.fetch_add(1, std::memory_order_relaxed)};
     for (const auto battleId : unsent) {
@@ -1681,7 +1681,7 @@ TEST_F(BattleObserverContract, ShutdownFlushIsUncappedAndResendsAFailedAttemptOn
     }
     ASSERT_EQ(1u, outcomeRoute.sent.size());
 
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     manager().BeginRoomShutdown("unit_shutdown");
     ASSERT_EQ(3u, outcomeRoute.sent.size()) << "排空窗口内不设每拍上限,没发出去的两局一拍发完";
     EXPECT_EQ(std::set<uint64_t>(unsent.begin(), unsent.end()),
@@ -2327,7 +2327,7 @@ TEST_F(BattleObserverContract, ClientEdgeEffectiveMaxConnectionsFallsBackToHardC
 // 终局请求能发出去,就说明它与冻结时算的摘要一致:SendSqlOutcome 先比摘要再发,首次与重放都经 BuildOutcomeRequest 拼。
 TEST_F(BattleObserverContract, ReplayRecordedOnlyWhenRequestedAndSentWithOutcome) {
     RouteOutcomesToFake();
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     ASSERT_NO_FATAL_FAILURE(CreateDecidedOnFirstRound());
     ASSERT_NO_FATAL_FAILURE(DriveOneRound(battleId));
     ASSERT_EQ(1u, outcomeRoute.sent.size());
@@ -2369,7 +2369,7 @@ TEST_F(BattleObserverContract, ReplayRecordedOnlyWhenRequestedAndSentWithOutcome
 // 整场期限到、强制判平:没有最后一回合帧,战报记 DEADLINE_DRAW 与强制结束那一刻的状态。
 TEST_F(BattleObserverContract, ReplayDeadlineDrawRecordsFinalState) {
     RouteOutcomesToFake();
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     auto creation = OriginalCreation();
     creation.set_record_replay(true);
     CreateBattleResponse created;
@@ -2390,7 +2390,7 @@ TEST_F(BattleObserverContract, ReplayDeadlineDrawRecordsFinalState) {
 // 终局原件(含战报回放)只冻结一次:失败重放按冻结摘要重签,正文与回放逐字节一致且两次签名都通过验签(§6.3)。
 TEST_F(BattleObserverContract, ReplayOutcomeRetriesReuseFrozenBodyAndPassVerify) {
     RouteOutcomesToFake();
-    outcomeRoute.ready = true;
+    outcomeRoute.sendable = true;
     auto creation = OriginalCreation();
     creation.set_record_replay(true);
     for (auto& player : *creation.mutable_players()) {

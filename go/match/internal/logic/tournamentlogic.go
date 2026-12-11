@@ -18,6 +18,7 @@ import (
 	battlepb "proto/battle"
 	base "proto/common/base"
 	cgpb "proto/content_guard"
+	dspb "proto/data_service"
 	mailpb "proto/mail"
 	matchpb "proto/match"
 	"shared/contentguard"
@@ -29,6 +30,8 @@ const (
 	tournamentMailSenderKind uint32 = 6 // 对应 go/mail SenderKind("match") = 6
 	tournamentMailCaller            = "match"
 	tournamentLoopInterval          = 5 * time.Second
+	// tournamentLevelLookupTimeout:读参赛等级的上限,与取公开昵称同一档(challengePublicName)。
+	tournamentLevelLookupTimeout = time.Second
 )
 
 // TournamentLogic 实现全服赛季战队锦标赛《群仙问道赛》的 11 条客户端 RPC(465..475)。
@@ -95,6 +98,34 @@ func tournamentErrorTip(err error) uint32 {
 	}
 }
 
+// tournamentLevelTip 核对玩家已落盘的角色等级是否达到参赛门槛(TournamentRule.min_level),返回 0 表示放行。
+// 只在玩家进入战队的两处调用:建队、接受邀请(docs/planning/season-team-tournament-v1.md 第八节)。
+//   - 门槛 ≤ 1 不查:还没存过盘的新角色读到的等级是 0。
+//   - 读不到(data_service 不可达、超时)回 ErrInternal、不放行:没核实过等级的人不进战队,与内容安全不可达时不建队同一口径。
+//   - 角色不存在按等级 0 处理。
+//
+// 等级取自 data_service 的展示资料,也就是最近一次落盘的等级。升级当场就会存盘(战斗升级随结算同一次存盘,
+// GM 改等级立即请求存盘),正常几秒内可见。查等级在 SQL 事务外:等级只升不降,查完再写不会把不够格的人放进去。
+func tournamentLevelTip(ctx context.Context, client dspb.DataServiceClient, minLevel uint32, playerID uint64) uint32 {
+	if minLevel <= 1 {
+		return 0
+	}
+	if client == nil {
+		return constants.ErrInternal
+	}
+	lookup, cancel := context.WithTimeout(ctx, tournamentLevelLookupTimeout)
+	defer cancel()
+	resp, err := client.BatchGetPlayerDisplay(lookup, &dspb.BatchGetPlayerDisplayRequest{PlayerIds: []uint64{playerID}})
+	if err != nil {
+		logx.WithContext(ctx).Errorf("[tournament] level lookup failed player=%d: %v", playerID, err)
+		return constants.ErrInternal
+	}
+	if resp.GetPlayers()[playerID].GetLevel() < minLevel {
+		return constants.ErrTournamentLevelTooLow
+	}
+	return 0
+}
+
 func (l *TournamentLogic) lookupPlayerZone(pid uint64) uint32 {
 	if l.svcCtx == nil {
 		return 0
@@ -126,6 +157,9 @@ func (l *TournamentLogic) CreateTournamentSquad(in *matchpb.CreateTournamentSqua
 	playerID := authoritativePlayerID(l.ctx, 0)
 	if playerID == 0 || l.svcCtx == nil || l.svcCtx.Authority == nil || l.svcCtx.BattleIDGen == nil {
 		return &matchpb.CreateTournamentSquadResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+	}
+	if tip := tournamentLevelTip(l.ctx, l.svcCtx.DataServiceClient, l.svcCtx.Authority.TournamentCatalog().Rule().GetMinLevel(), playerID); tip != 0 {
+		return &matchpb.CreateTournamentSquadResponse{ErrorMessage: tournamentTip(tip)}, nil
 	}
 	// UGC 队名先走 content_guard 内容安全审核(事务外执行,绝不放进 SQL 事务)。
 	if l.svcCtx.ContentGuard != nil {
@@ -177,6 +211,12 @@ func (l *TournamentLogic) RespondTournamentInvite(in *matchpb.RespondTournamentI
 	playerID := authoritativePlayerID(l.ctx, 0)
 	if playerID == 0 || l.svcCtx == nil || l.svcCtx.Authority == nil {
 		return &matchpb.RespondTournamentInviteResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+	}
+	// 拒绝邀请不入队,不看等级。
+	if in.GetAccept() {
+		if tip := tournamentLevelTip(l.ctx, l.svcCtx.DataServiceClient, l.svcCtx.Authority.TournamentCatalog().Rule().GetMinLevel(), playerID); tip != 0 {
+			return &matchpb.RespondTournamentInviteResponse{ErrorMessage: tournamentTip(tip)}, nil
+		}
 	}
 	playerName := challengePublicName(l.ctx, l.svcCtx, playerID)
 	zoneID := l.lookupPlayerZone(playerID)
@@ -681,6 +721,21 @@ func (l *TournamentLogic) GetTournamentHighlights(in *matchpb.GetTournamentHighl
 	return resp, nil
 }
 
+// tournamentIDAllocator 在事务外按需预分配锦标赛永久 ID(淘汰赛对局、奖励行),定时推进与 GM 推进共用。
+func tournamentIDAllocator(svcCtx *svc.ServiceContext) func(count int) ([]uint64, error) {
+	return func(count int) ([]uint64, error) {
+		ids := make([]uint64, 0, count)
+		for i := 0; i < count; i++ {
+			id, err := svcCtx.BattleIDGen.Generate()
+			if err != nil {
+				return nil, fmt.Errorf("allocate tournament id %d/%d: %w", i+1, count, err)
+			}
+			ids = append(ids, id)
+		}
+		return ids, nil
+	}
+}
+
 // StartTournamentLoop 启动全服赛季锦标赛阶段推进与 BO3 局间到期自动开局循环(按 OwnsWork("tournament:driver") 选主,SQL 提交点兜底幂等)。
 func StartTournamentLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 	if svcCtx == nil || svcCtx.Authority == nil || svcCtx.BattleIDGen == nil {
@@ -698,17 +753,7 @@ func StartTournamentLoop(ctx context.Context, svcCtx *svc.ServiceContext) {
 					continue
 				}
 				tickCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
-				err := svcCtx.Authority.AdvanceTournamentSeason(tickCtx, 0, func(count int) ([]uint64, error) {
-					ids := make([]uint64, 0, count)
-					for i := 0; i < count; i++ {
-						id, e := svcCtx.BattleIDGen.Generate()
-						if e != nil {
-							return nil, fmt.Errorf("allocate tournament id %d/%d: %w", i+1, count, e)
-						}
-						ids = append(ids, id)
-					}
-					return ids, nil
-				})
+				err := svcCtx.Authority.AdvanceTournamentSeason(tickCtx, 0, tournamentIDAllocator(svcCtx))
 				if err != nil && ctx.Err() == nil {
 					logx.Errorf("[tournament] season advance tick failed: %v", err)
 				}

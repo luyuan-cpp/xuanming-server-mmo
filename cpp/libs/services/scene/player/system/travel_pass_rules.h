@@ -3,6 +3,7 @@
 // 游历手记（不肝不逼氪双轨活动）纯业务规则（不依赖 ECS / 表单例 / 时钟源，供 C++ scene 与单测共用）。
 // 设计文档：docs/design/activity-travel-pass-and-showcase-v1.md。
 
+#include <bit>
 #include <cstdint>
 #include <limits>
 #include <string>
@@ -13,11 +14,16 @@
 namespace travel_pass_rules
 {
 	inline constexpr uint32_t kMaxSeasons = 64;
-	inline constexpr uint32_t kMaxTiersPerSeason = 64;
+	// 档位序号 1..32，领取掩码只用低 32 位。纪念键只在领奖时随某个「档位 × 轨道」领取位的首次置位而记，一位最多记一个，
+	// 所以每期纪念键数 ≤ 2 × 32 = kMaxCosmeticsPerSeason：策划怎么改已发布档位的键都挤不满，不用在表上数格子。
+	inline constexpr uint32_t kMaxTiersPerSeason = 32;
 	inline constexpr uint64_t kMaxUnitPrice = 1'000'000'000ULL;
 	inline constexpr std::size_t kMaxCosmeticKeyLength = 64;
-	inline constexpr int kMaxCosmeticsPerSeason = 64;
-	inline constexpr int kMaxBonusCosmetics = 64;
+	inline constexpr int kMaxCosmeticsPerSeason = 2 * static_cast<int>(kMaxTiersPerSeason);
+	// 挂机卡套餐 id 1..64（AfkPassRule，id 永不删除复用）。每个套餐对一个玩家只送一次附赠框，记在 bonus_frame_granted_plan_mask
+	// 第 id-1 位；附赠键只随某一位的首次置位而多一个，所以附赠键数 ≤ 64：策划换框、玩家连买多少年都挤不满，不会拦住买卡。
+	inline constexpr uint32_t kMaxBonusFramePlanId = 64;
+	inline constexpr int kMaxBonusCosmetics = static_cast<int>(kMaxBonusFramePlanId);
 
 	inline constexpr uint32_t kCosmeticSlotFrame = 1;
 	inline constexpr uint32_t kCosmeticSlotTitle = 2;
@@ -49,6 +55,15 @@ namespace travel_pass_rules
 			return 0ULL;
 		}
 		return uint64_t{1} << (tierIndex - 1u);
+	}
+
+	inline uint64_t BonusFramePlanBit(uint32_t planId)
+	{
+		if (planId == 0 || planId > kMaxBonusFramePlanId)
+		{
+			return 0ULL;
+		}
+		return uint64_t{1} << (planId - 1u);
 	}
 
 	inline bool IsTierClaimed(uint64_t mask, uint32_t tierIndex)
@@ -142,35 +157,50 @@ namespace travel_pass_rules
 		return false;
 	}
 
-	inline bool AddBonusCosmeticKey(PlayerTravelPassComp &comp, std::string_view key, bool *added = nullptr)
+	// 开卡附赠框：每个套餐对一个玩家只结算一次（送了，或玩家本来就有这个键），结算即置 bonus_frame_granted_plan_mask 第 planId-1 位，
+	// 之后再开这个套餐不再送；策划给套餐换了框也一样，想让老玩家也拿到新框就开新的套餐 id。
+	// changed 表示组件改了（置了位，可能还多了一个键）。返回 false 时组件不改：键非法、套餐 id 越界，或附赠键已满（只有坏存档会这样）。
+	inline bool AddBonusCosmeticKey(PlayerTravelPassComp &comp, uint32_t planId, std::string_view key,
+									bool *changed = nullptr)
 	{
-		if (added != nullptr)
+		if (changed != nullptr)
 		{
-			*added = false;
+			*changed = false;
 		}
 		if (key.empty())
 		{
 			return true;
 		}
-		if (!IsValidCosmeticKey(key))
+		const uint64_t planBit = BonusFramePlanBit(planId);
+		if (planBit == 0ULL || !IsValidCosmeticKey(key))
 		{
 			return false;
 		}
+		if ((comp.bonus_frame_granted_plan_mask() & planBit) != 0ULL)
+		{
+			return true;
+		}
+		bool owned = false;
 		for (const auto &existing : comp.bonus_cosmetic_keys())
 		{
 			if (existing == key)
 			{
-				return true;
+				owned = true;
+				break;
 			}
 		}
-		if (comp.bonus_cosmetic_keys_size() >= kMaxBonusCosmetics)
+		if (!owned)
 		{
-			return false;
+			if (comp.bonus_cosmetic_keys_size() >= kMaxBonusCosmetics)
+			{
+				return false;
+			}
+			comp.add_bonus_cosmetic_keys(std::string(key));
 		}
-		comp.add_bonus_cosmetic_keys(std::string(key));
-		if (added != nullptr)
+		comp.set_bonus_frame_granted_plan_mask(comp.bonus_frame_granted_plan_mask() | planBit);
+		if (changed != nullptr)
 		{
-			*added = true;
+			*changed = true;
 		}
 		return true;
 	}
@@ -229,9 +259,10 @@ namespace travel_pass_rules
 				}
 			}
 		}
-		if (comp.bonus_cosmetic_keys_size() > kMaxBonusCosmetics)
+		// 附赠键只随套餐位的首次置位而多一个（AddBonusCosmeticKey），键比置位多就是存档坏了；置位最多 64 个，容量也由此封顶。
+		if (comp.bonus_cosmetic_keys_size() > std::popcount(comp.bonus_frame_granted_plan_mask()))
 		{
-			return "bonus_cosmetic_keys exceeds capacity";
+			return "bonus_cosmetic_keys outnumber the plans that granted them";
 		}
 		for (const auto &key : comp.bonus_cosmetic_keys())
 		{

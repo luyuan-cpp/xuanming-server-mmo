@@ -1515,7 +1515,8 @@ public:
 	// 认领结束(PlayerStoreClient 的回调)。CLAIMED:把片段拼回 PlayerAllData、填回元数据,走 HandlePlayerAsyncLoaded;
 	// 其余和没有结论:走 HandlePlayerAsyncLoadFailed(回 tip、清待入场条目)。
 	// 实体在是换了客户端的复用(HandleEnterGameNode 第 4 步):CLAIMED 由 CompleteReuseAfterClaim 完成入场;被拒的实体已被废黜,
-	// 不存盘销毁,玩家重登从库里载入;没有结论时实体保持原样,ResaveAfterAbandonedReuse 补存一笔定去留。
+	// 不存盘销毁,玩家重登从库里载入。结果未知的认领在实体在时一直重试到有结论(PlayerStoreClient::Options::claimOutcomeRequired);
+	// 没有可用的结果(行坏了、组不出请求)时实体保持原样,ResaveAfterAbandonedReuse 补存一笔定去留。
 	static void HandlePlayerStoreClaimed(Guid playerId, const playerstore::LoadAndClaimResponse* response);
 
 	// 停机拆除前留证据:存盘还没有明确结果的玩家,他们最后一次提交之后的进度随进程丢失。旧路径上是空操作。
@@ -1934,7 +1935,7 @@ private:
 	// 换了客户端的复用,认领成功之后:入场前提还在就 EnterScene,不在就放弃这次入场;不管成没成,实体都采纳认领代次,
 	// 没成的再补存一笔(ResaveAfterAbandonedReuse)。只由 HandlePlayerStoreClaimed 调用。
 	static void CompleteReuseAfterClaim(entt::entity player, Guid playerId, uint64_t claimedOwnerEpoch);
-	// 复用没成(认领没有结论,或者认领成功而入场作废)时强制存盘一笔:等认领期间退出收尾与存盘被拒都留给了认领,
+	// 复用没成(认领没有可用的结果,或者认领成功而入场作废)时强制存盘一笔:等认领期间退出收尾与存盘被拒都留给了认领,
 	// 由这一笔的结局接着走(退出中的落地后收尾,被拒按被废黜处置)。
 	static void ResaveAfterAbandonedReuse(entt::entity player, Guid playerId);
 
@@ -2236,8 +2237,9 @@ private:
 	// 存盘阶段看门狗:覆盖"已冻结、存盘在途、交接还没发起(requestedAtMs == 0)"这一段 ——
 	// 应答看门狗要到 EnterScene 发出才挂,Redis 长时间不可用时本看门狗是这一段的主兜底;它没能按时触发时
 	// (例如 loop 长时间阻塞推迟了 muduo 定时器),存盘晚于 35s 才落地的由晚发闸(BeginTravelHandoff 的 set_mark 阶段)
-	// 拦下不写标记,一直不落地的由 70s 冻结上限的"标记未发出 → 解冻"分支(ExpireTravelFreeze)收住。
-	// 到期仍未发起就直接 AbortTravelHandoff(标记没写,不可能已被放行)。代际用 PlayerFrozenComp.frozenAtMs。
+	// 拦下不写标记,一直不落地的由 70s 冻结上限的"标记未发出"分支(ExpireTravelFreeze)收口:不解冻,等存盘落定之后
+	// 不存盘销毁。到期仍未发起就 AbortTravelHandoff(标记没写,不可能已被放行;它先撤销交接资格,Redis 回 1 才解冻)。
+	// 代际用 PlayerFrozenComp.frozenAtMs。
 	// 预算 travel_freeze_cap::kSaveBudget(30s),与应答看门狗同样按单调截止时刻复核(容差 1s)。
 	static void ArmTravelSaveWatchdog(Guid playerId, int64_t frozenAtMs);
 };

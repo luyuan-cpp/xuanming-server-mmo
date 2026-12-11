@@ -8,6 +8,9 @@ syntax = "proto3";
 // 游历手记期次表（docs/design/activity-travel-pass-and-showcase-v1.md）：
 // 无每日打卡、无周清欠账、正常战斗积点、先玩后买、解锁典藏后永不过期。
 // 行 id 一经上线不要改义或复用；下架将 enabled 置 0。
+// 表级 (cfg_ids_permanent)（2026-12-11）：期次 id 写进玩家存档（TravelPassSeasonProgress.pass_id、active_pass_id）
+// 和在途的赠礼指令，导表器不许删行、不许复用退役 id——旧 id 换成新内容，玩家身上那一期的典藏与领取位会算到新一期头上。
+// 行数（含停用行）不得超过每个玩家能存的期次数 travel_pass_rules::kMaxSeasons（64），scene 启动与热更校验拦截。
 
 package mmorpg.cfgtable.v1;
 
@@ -17,6 +20,7 @@ message TravelPassSeasonTable {
   option (cfg_sheet)       = "TravelPassSeason";
   option (cfg_source_file) = "TravelPassSeason.xlsx";
   option (cfg_primary_key) = "id";
+  option (cfg_ids_permanent) = true;
   option (cfg_hot_reload)  = true;
 
   // 期次 ID（上线后只停用不复用旧 ID）

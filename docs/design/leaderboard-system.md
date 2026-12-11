@@ -138,6 +138,8 @@
 - **topic**(**已拍板,2026-09-20,见 §9.1#5**):`match-rating-snapshot`(照 `match-results` 的 kebab-case、全局、无 zone 段、不套信封);**key = player_id**(`AGENTS.md §7` #3:同一玩家有序);推荐分区数 3、保留 7 天(与 `match-results` 对齐)。
   - **保留期只由生产方 match 声明**:match 调 `kafkautil.EnsureTopics` 时带显式 `RetentionMs`(7d,从 match 配置读);**rank 调 `EnsureTopics` 时传 `RetentionMs: -1`**(`topic_init.go` 的语义:用 broker 默认、不改写),只校验分区契约。理由:`EnsureTopics` 在 `RetentionMs > 0` 时每次启动都 `IncrementalAlterConfigs` 改写 `retention.ms`;两边各写一份数,保留期就会随重启顺序来回改(`deploy/k8s/README.md` "Kafka 保留期"一节记过 `db_task_zone_<N>` 的同一个坑),且零报错。
   - 两边都 Ensure 分区契约:match 的 writer `AllowAutoTopicCreation=true`,若没人 Ensure,broker 会按默认分区数自动建 topic,破坏契约。
+    (**2026-12-11 修订**:match 的共享 writer 已改为 `false`,broker 也已关自动建,没人 Ensure 时发布直接失败、不会建坏;两边照旧都 Ensure。
+    见 `docs/design/control-plane-topic-partitioning-20260908.md` §10。)
   - 不适用 `target_instance_id`:`AGENTS.md §7` #2 只约束 `{type}-{id}` 形态的 topic;本 topic 无目标实例语义(同 `match-results`,见 `cpp/nodes/battle/logic/battle_room_manager.cpp` 注释)。
 - **发布点**:`ApplyBattleResult` 在**全员 Lua 写完之后、`Setex(appliedKey, done)` 之前**,把本局所有人的快照**一次**发出。
   - **接缝(写死)**:`logic` 包加 `var ratingSnapshotPublishFn = publishRatingSnapshots`,签名 `func(ctx context.Context, svcCtx *svc.ServiceContext, events []*kafkapb.PlayerRatingSnapshotEvent) error`;生产实现调 `kafka` 包的构造器、再 `svcCtx.Kafka.WriteMessages` 一次批量写。测试照 `rating_review_fix_test.go` 替换 `ratingAfterLoadHook` 的写法替换它并 `t.Cleanup` 还原 —— R1 的发布类用例因此只用 miniredis + 替身,不连 Kafka。
@@ -720,6 +722,7 @@ R2b(部署登记、`rank-smoke`、告警文件、MessageLimiter)与 R3(客户端
   `RatingSnapshotRetentionHours`;`Validate` 先调内嵌 `RpcServerConf.Validate`(本方法会遮蔽它)。`go/match/etc/match_service.yaml` 同名四键。
 - `go/match/match_service.go`:`RatingEnabled=true` 时不论开关都声明快照 topic;开关打开时,结果消费者必须在 topic 声明成功**之后**才起
   (共享 writer 开着 `AllowAutoTopicCreation`,声明失败期间发布会让 broker 按默认分区数自动建 topic,永久破坏 3 分区契约);两步串成一步、30s 后台重试。
+  (2026-12-11 起共享 writer 与 broker 都不自动建,声明失败期间的发布改为直接失败;「先声明再起」的顺序照旧。)
 - K8s:`k8s_deploy.ps1 -MatchRatingSnapshotPublish 0|1`(不粘滞,缺省 "0"),取值写进 match Pod 模板注解 `mmorpg.io/rating-snapshot-publish`
   (翻值必然滚动 match;ConfigMap 只在启动时读);本次不部署全局 Go 服务却显式传它时告警。`dev_tools.ps1` 的 k8s-infra-up / k8s-all-up 同名参数透传。
   `deploy/k8s/README.md` 保留期表加一行 + 新小节「排行榜评分快照开关」;契约测试与客户端入口契约测试相应补断言。

@@ -70,7 +70,8 @@ CREATE TABLE IF NOT EXISTS owner_transition_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 `
 
-// DDLTiDB defines the TiDB-optimized schema with non-clustered PK region splitting.
+// DDLTiDB 是 TiDB 上的建表语句。owner_record 的主键和别的表一样聚簇:player_id 是发号器打散过的 ID,用不着按行号打散
+// (2026-12-11 去掉 NONCLUSTERED 与 SHARD_ROW_ID_BITS / PRE_SPLIT_REGIONS,docs/design/horizontal-scale-logical-db.md §8.6)。
 const DDLTiDB = `
 CREATE TABLE IF NOT EXISTS owner_record (
     player_id          BIGINT UNSIGNED NOT NULL,
@@ -86,9 +87,8 @@ CREATE TABLE IF NOT EXISTS owner_record (
     admit_not_before_ms BIGINT         NOT NULL DEFAULT 0,
     source_revision    BIGINT UNSIGNED NOT NULL DEFAULT 0,
     updated_at_ms      BIGINT          NOT NULL DEFAULT 0,
-    PRIMARY KEY (player_id) /*T![clustered_index] NONCLUSTERED */
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin
-  SHARD_ROW_ID_BITS = 4 PRE_SPLIT_REGIONS = 4;
+    PRIMARY KEY (player_id) /*T![clustered_index] CLUSTERED */
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 CREATE TABLE IF NOT EXISTS owner_instance_lease (
     pod_name          VARCHAR(128) NOT NULL,

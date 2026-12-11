@@ -1,30 +1,18 @@
 package authoritysql
 
 import (
-	"fmt"
 	"strings"
 	"testing"
-
-	dbpb "proto/db"
-	inboxpb "proto/player_inbox"
-
-	"google.golang.org/protobuf/proto"
 )
 
-// 使用当前生成描述符中的真实audit选项；不维护第二份完整业务表结构。
-// proto2mysql v0.2.0的tidbTableOptionsSQL在PreSplit为0时生成单独Shard块。
-// 此处只保留权限包络相关的最小DDL表达，不连接数据库，也不新增生成器依赖。
+// 「非聚簇主键 + 单独一块 SHARD_ROW_ID_BITS=4」的建表写法:收件箱审计表 2026-12-11 以前就是这样建的
+// (proto2mysql v0.2.0 的 tidbTableOptionsSQL 在 PreSplit 为 0 时生成单独的 Shard 块)。
+// 本仓的表改成聚簇主键之后,已经没有哪张表发这种写法(docs/design/horizontal-scale-logical-db.md §8.6);
+// 白名单里这一项留给以后主键单调的表用,这里继续钉住迁移账号只认审过的那几种写法。
+// 只保留权限包络相关的最小 DDL 表达,不连接数据库,也不依赖哪张真表的描述符。
 func currentInboxAuditShardDDL(t *testing.T) string {
 	t.Helper()
-	options := (&inboxpb.PlayerInboxAudit{}).ProtoReflect().Descriptor().Options()
-	table := proto.GetExtension(options, dbpb.E_OptionTableName).(string)
-	shard := proto.GetExtension(options, dbpb.E_OptionTiDBShardRowIDBits).(uint32)
-	preSplit := proto.GetExtension(options, dbpb.E_OptionTiDBPreSplitRegions).(uint32)
-	nonclustered := proto.GetExtension(options, dbpb.E_OptionTiDBNonclusteredPK).(bool)
-	if table != "player_inbox_audit" || shard != 4 || preSplit != 0 || !nonclustered {
-		t.Fatal("当前audit描述符已偏离单Shard4的回归前提，须重新审定迁移表达")
-	}
-	return fmt.Sprintf("CREATE TABLE IF NOT EXISTS `%s` (`shard` INT UNSIGNED NOT NULL, PRIMARY KEY (`shard`) /*T![clustered_index] NONCLUSTERED */) ENGINE=InnoDB /*T! SHARD_ROW_ID_BITS=%d */", table, shard)
+	return "CREATE TABLE IF NOT EXISTS `player_inbox_audit` (`shard` INT UNSIGNED NOT NULL, PRIMARY KEY (`shard`) /*T![clustered_index] NONCLUSTERED */) ENGINE=InnoDB /*T! SHARD_ROW_ID_BITS=4 */"
 }
 
 func TestSchemaPermissionAcceptsExistingInboxAuditShardBits4(t *testing.T) {

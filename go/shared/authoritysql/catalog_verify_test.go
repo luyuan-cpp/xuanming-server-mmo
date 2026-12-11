@@ -45,6 +45,10 @@ type catalogFakeConn struct {
 	execs        []string
 	queries      []string
 	argLens      []int
+	// splitRows 是 SPLIT TABLE 回的结果行;nil 时回一行,空切片表示没有结果行。
+	splitRows [][]driver.Value
+	// pkType 是 information_schema.tables 回的 TIDB_PK_TYPE;空串时回 CLUSTERED。
+	pkType string
 }
 
 func (c *catalogFakeConn) ExecContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Result, error) {
@@ -79,6 +83,20 @@ func (c *catalogFakeConn) QueryContext(_ context.Context, query string, args []d
 			c.attributeIDs = append(c.attributeIDs, stringValue(arg.Value))
 		}
 		return &catalogFakeRows{cols: []string{"COUNT(*)"}, rows: [][]driver.Value{{c.mergeDenied}}}, nil
+	}
+	if strings.Contains(query, "TIDB_PK_TYPE") {
+		pkType := c.pkType
+		if pkType == "" {
+			pkType = "CLUSTERED"
+		}
+		return &catalogFakeRows{cols: []string{"TIDB_PK_TYPE"}, rows: [][]driver.Value{{pkType}}}, nil
+	}
+	if strings.HasPrefix(query, "SPLIT TABLE ") {
+		rows := c.splitRows
+		if rows == nil {
+			rows = [][]driver.Value{{int64(0), "1.0"}}
+		}
+		return &catalogFakeRows{cols: []string{"TOTAL_SPLIT_REGION", "SCATTER_FINISH_RATIO"}, rows: rows}, nil
 	}
 	return nil, errors.New("unexpected query: " + query)
 }
@@ -239,10 +257,11 @@ func TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB(t *testing.T) {
 		rows [][]driver.Value
 		ok   bool
 	}{
-		{"按 slot 哈希分 16 区", partitions(WriterSlotPartitions, "HASH", "`slot`"), true},
+		{"按 slot 哈希分区,分区数对", partitions(WriterSlotPartitions, "HASH", "`slot`"), true},
 		{"表达式不带反引号也认", partitions(WriterSlotPartitions, "HASH", "slot"), true},
 		{"没分区:一行、方法为 NULL", partitions(1, nil, nil), false},
 		{"分区数不对", partitions(WriterSlotPartitions-1, "HASH", "`slot`"), false},
+		{"2026-12-10 之前的 DDL 建的 16 区", partitions(16, "HASH", "`slot`"), false},
 		{"KEY 分区", partitions(WriterSlotPartitions, "KEY", "`slot`"), false},
 		{"按别的列分区", partitions(WriterSlotPartitions, "HASH", "`writer_epoch`"), false},
 		{"读不到这张表", nil, false},
@@ -287,10 +306,11 @@ func TestWriterSlotPartitionClause(t *testing.T) {
 		}
 	}
 	for _, clause := range []string{
-		"/*T! PARTITION BY HASH(slot) PARTITIONS 15 */",
-		"/*T! PARTITION BY HASH(writer_key) PARTITIONS 16 */",
-		"/*T! PARTITION BY KEY(slot) PARTITIONS 16 */",
-		"/*T! PARTITION BY HASH(slot) PARTITIONS 16; DROP TABLE route_meta */",
+		"/*T! PARTITION BY HASH(slot) PARTITIONS 16 */", // 2026-12-10 之前的分区数
+		"/*T! PARTITION BY HASH(slot) PARTITIONS 63 */",
+		"/*T! PARTITION BY HASH(writer_key) PARTITIONS 64 */",
+		"/*T! PARTITION BY KEY(slot) PARTITIONS 64 */",
+		"/*T! PARTITION BY HASH(slot) PARTITIONS 64; DROP TABLE route_meta */",
 	} {
 		if validatePermissionStatement(strings.Replace(ddl, reviewed, clause, 1), permissionSchema) == nil {
 			t.Fatalf("迁移池接受了未审的分区子句 %q", clause)

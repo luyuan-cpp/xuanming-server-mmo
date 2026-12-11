@@ -95,9 +95,9 @@ const PlayerNameOwnerTableName = "player_name_owner"
 // 二级键保不住"一个角色只登记一个名字")。上面最后一行实测时表上还有 UNIQUE(player_id),去掉之后没有重测;
 // 少一个索引只少一条取锁路径,原先那两形"同一个 player_id 上并发写不同名字"的环随之消失。
 //
-// TiDB 上 `/*T![clustered_index] NONCLUSTERED */` 让主键仍是二级索引形态(要配 SHARD_ROW_ID_BITS),
-// 所以"名字是聚簇键"这个前提在 TiDB 上**不成立**;但 TiDB 没有间隙锁与插入意向锁,上面那三类形状
-// 按官方文档本来就不存在(**未在 TiDB 上实测**)。
+// TiDB 上主键同样聚簇:2026-12-11 起显式写 `/*T![clustered_index] CLUSTERED */`(此前是 NONCLUSTERED 加 SHARD_ROW_ID_BITS,
+// 改的理由见 docs/design/horizontal-scale-logical-db.md §8.6),"名字是聚簇键"在两种库上都成立。TiDB 没有间隙锁与插入意向锁,
+// 上面那三类形状按官方文档本来就不存在(**未在 TiDB 上实测**)。聚簇属性建表后改不了,旧布局的库清库重建。
 //
 // COLLATE=utf8mb4_bin 见下;主键建在 name_norm 上之后,它同时决定"库认为哪两个名字是同一个主键"。
 //
@@ -128,9 +128,9 @@ const playerNameBootstrapDDL = "CREATE TABLE IF NOT EXISTS `player_name` (\n" +
 	"  `created_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:4',\n" +
 	"  `bound_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:5',\n" +
 	"  `held_until_ms` bigint unsigned NOT NULL DEFAULT 0 COMMENT 'pb:6',\n" +
-	"  PRIMARY KEY (`name_norm`) /*T![clustered_index] NONCLUSTERED */\n" +
+	"  PRIMARY KEY (`name_norm`) /*T![clustered_index] CLUSTERED */\n" +
 	") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin" +
-	" /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */ COMMENT='player_name';"
+	" COMMENT='player_name';"
 
 // playerNameOwnerBootstrapDDL 手写的理由同 player_name:name_norm 要和 player_name 同列型、同排序规则。
 // 主键 player_id 是"一个角色只登记一个名字"的全部实现,写入顺序见 PlayerNameStore.Reserve。
@@ -138,9 +138,9 @@ const playerNameOwnerBootstrapDDL = "CREATE TABLE IF NOT EXISTS `player_name_own
 	"  `player_id` bigint unsigned NOT NULL COMMENT 'pb:1',\n" +
 	"  `name_norm` VARCHAR(191) NOT NULL COMMENT 'pb:2',\n" +
 	"  `name` VARCHAR(64) NOT NULL DEFAULT '' COMMENT 'pb:3',\n" +
-	"  PRIMARY KEY (`player_id`) /*T![clustered_index] NONCLUSTERED */\n" +
+	"  PRIMARY KEY (`player_id`) /*T![clustered_index] CLUSTERED */\n" +
 	") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin" +
-	" /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */ COMMENT='player_name_owner';"
+	" COMMENT='player_name_owner';"
 
 // ── 映射持久化的路由表(第 1a 批,docs/design/player-route-mapping-durability-proposal.md §3.2)──────
 //
@@ -1236,6 +1236,7 @@ func (o MigrateOptions) dedupeMaxRows() int64 {
 // 逐库开短连接、拿迁移锁,**先判定完全部库再动手**:
 //   - 空库:建表。
 //   - 表齐全、片号和 K 对得上、闸门行在:跳过,一个字节都不动(尤其不换 generation:写者名册按它渲染)。
+//     只在 TiDB 上重放表属性与预切(replayTiDBPlacement):它们不随 BR 恢复和 TiCDC 复制过来,重放不碰任何行和表结构。
 //   - 半成品(有表但不齐,或者表齐了片号、闸门行不对):一张表都不建,保留现场。已有表不自动升级或修补。
 //
 // 中途崩过时,已经建好的库跳过,没动过的库接着建。崩在建表当中的那一个库是半成品,人工删掉再跑。
@@ -1261,6 +1262,10 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 		verify  func(*sql.DB) error
 		migrate func(*sql.DB, string) error
 		db      *sql.DB
+		// complete 是表齐全而跳过建表的库的连接,第二轮只用它重放表属性与预切。
+		complete *sql.DB
+		// roleFence 标出带角色护栏副本表的库(只有流水库)。
+		roleFence bool
 	}
 	targets := make([]*target, 0, k+1)
 	for slot, schema := range dirshard.DirectoryDBNames(cfg.DBName, k) {
@@ -1270,7 +1275,7 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 				return migrateDirectoryShard(ctx, db, name, slot, k, opts)
 			}})
 	}
-	targets = append(targets, &target{schema: dirshard.LedgerDBName(cfg.DBName), tables: ledgerTableMessages(),
+	targets = append(targets, &target{schema: dirshard.LedgerDBName(cfg.DBName), tables: ledgerTableMessages(), roleFence: true,
 		verify: func(*sql.DB) error { return nil },
 		migrate: func(db *sql.DB, name string) error {
 			return migrateLedger(ctx, db, name, opts)
@@ -1311,18 +1316,53 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 			if err := verifyMigratedSchema(ctx, db, t.verify); err != nil {
 				return fmt.Errorf("%s has every table but is not usable. Nothing was changed: %w", t.schema, err)
 			}
+			// 主键聚簇与否建表后改不了(docs/design/horizontal-scale-logical-db.md §8.6):按旧布局建的库在这里拦下,清库重建。
+			if err := authoritysql.RequireClusteredPrimaryKeys(ctx, db, t.schema, present); err != nil {
+				return fmt.Errorf("%s has every table but is not usable. Nothing was changed: %w", t.schema, err)
+			}
 			logx.Infof("[schema] %s is complete, skipped", t.schema)
+			t.complete = db
 		}
 	}
 	for _, t := range targets {
+		if t.complete != nil {
+			if err := replayTiDBPlacement(ctx, t.complete, t.schema, t.roleFence); err != nil {
+				return fmt.Errorf("replay table attributes and pre-split on %s: %w", t.schema, err)
+			}
+			continue
+		}
 		if t.db == nil {
 			continue
 		}
 		if err := t.migrate(t.db, t.schema); err != nil {
 			return fmt.Errorf("migrate %s: %w", t.schema, err)
 		}
+		// 新建的表也核一遍主键布局:流水库的表不写聚簇关键字,靠的是集群的默认值(tidb_enable_clustered_index)。
+		created, _, err := schemaTablePresence(ctx, t.db, t.schema, t.tables)
+		if err != nil {
+			return fmt.Errorf("migrate %s: %w", t.schema, err)
+		}
+		if err := authoritysql.RequireClusteredPrimaryKeys(ctx, t.db, t.schema, created); err != nil {
+			return fmt.Errorf("migrate %s: %w", t.schema, err)
+		}
 	}
 	return nil
+}
+
+// replayTiDBPlacement 在一个表齐全的库上重放建库时设过的表属性与预切,MySQL 上什么都不做。
+//
+// 表齐全的库整个跳过建表,而 BR 恢复与 TiCDC 复制都不带表属性和切点:恢复或搬库之后这里不重放的话,
+// writer_slot 的各分区和 role_fence 的 16 段过一小时就被 PD 合回去,重跑 -migrate 也补不回来。
+// 两步都只读属性、缺了才设,切点已在时不产生新 Region;不碰任何行和表结构。
+// role_fence 是按旧布局(非聚簇主键)建的库,这里会报错:聚簇属性改不了,清库重建。
+func replayTiDBPlacement(ctx context.Context, db *sql.DB, schema string, roleFence bool) error {
+	if err := authoritysql.DenyWriterSlotRegionMerge(ctx, db, schema); err != nil {
+		return err
+	}
+	if !roleFence {
+		return nil
+	}
+	return authoritysql.PresplitByScatteredID(ctx, db, schema, rolefence.TableName)
 }
 
 // schemaTablePresence 按表清单分成已有的和缺的。

@@ -50,7 +50,6 @@ message SkillTable {
 	string name = 27;
 	string description = 28;
 	string icon_key = 29;
-	string category = 30;
 	uint32 unlock_level = 31;
 	uint32 max_rank = 32;
 	uint32 target_team = 33;

@@ -9,6 +9,8 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	"player_locator/internal/config"
@@ -285,18 +287,20 @@ func TestReconnect_HappyPath(t *testing.T) {
 	assert.NotContains(t, leaseMembers(t, mr), "6001")
 }
 
+// 没有会话记录(断线租约到期被清理、登出):回 ABORTED,调用方重读重判,不是应答里的 success=false
+// (两类回绝的划分见 reconnect_rejection_codes_test.go)。
 func TestReconnect_NoSession(t *testing.T) {
 	sc, _ := newTestSvcCtx(t)
 	ctx := context.Background()
 
 	logic := NewReconnectLogic(ctx, sc)
-	resp, err := logic.Reconnect(&pb.ReconnectRequest{
+	_, err := logic.Reconnect(&pb.ReconnectRequest{
 		PlayerId:     7001,
 		NewSessionId: 300,
 	})
-	require.NoError(t, err)
-	assert.False(t, resp.Success)
-	assert.Contains(t, resp.ErrorMessage, "no session")
+	require.Error(t, err)
+	assert.Equal(t, codes.Aborted, status.Code(err), "no record left to reconnect: must be ABORTED so login re-reads and re-decides")
+	assert.Contains(t, err.Error(), "no session record")
 }
 
 // ---------------------------------------------------------------------------

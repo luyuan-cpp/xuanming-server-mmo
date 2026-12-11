@@ -1,0 +1,41 @@
+# tournament-season-smoke 配置:《群仙问道赛》报名期之后的整季流程真库冒烟,战斗在 battle 上真打
+# (场景实现见 robot/tournament_season_smoke_scenario.go;由来与取舍见 docs/design/smoke-only-defect-gates.md 第 7 节 B 第三轮,
+#  GM 推进阶段见 docs/planning/season-team-tournament-v1.md 第九节)
+#
+# 流程:S1 观众登录,GM 把赛季推到一个全新赛季的报名期 → S2 两队队员登录(每队单场出战人数 N 人)→ S3 GM 升到参赛等级
+#       → S4 两队建队、入队、排阵、锁定报名 → S5 观众给甲队助威 → S6 GM 推进到海选
+#       → S7 两队打保底完赛场次(规则表 2 场)海选,每场六人直连、锁定战前变阵、自动战斗到终局
+#       → S8 GM 推进到淘汰赛(两强决赛,BO3)→ S9 观众预测甲队赢 → S10 逐局打决赛直到决出胜负
+#       → S11 等 match 的赛季驱动结算(冠军 1、亚军 2)→ S12 队员与观众领奖(冠军档 / 亚军档 / 助威档,带附件的发成邮件)
+#       → S13 观众读神机问道榜,决赛那条预测已结算 → S14 GM 推进到下一赛季的报名期
+# 每次用一组新账号 robot_96<毫秒时间戳><序号>(0 = 观众,1..2N = 两队队员;报名锁定后不能退队)。
+# 预计 4~7 分钟,大头是 4~5 局战斗(每局至多 20 回合、全自动每回合 2 秒,外加战前变阵)。门禁给每个场景 600 秒。
+#
+# 前置(缺一条就会失败,原因写进 TOURNAMENT_SEASON_SMOKE_FAIL 的 reason):
+#   1. gate 以 GATE_CLIENT_RPC_ROUTER=1 启动(start_game.ps1 默认已开),client_rpc_router、match、data_service、battle、mail 已起。
+#   2. gate、scene、match 都是 dev 运行模式(GATE_RUN_MODE / SCENE_RUN_MODE / MATCH_RUN_MODE,start_game.ps1 默认都设成 dev):
+#      S3 靠 GmSetPlayerLevel 升级,S1 / S6 / S8 / S14 靠 match 的 GmAdvanceTournamentStage 推进赛季(cpp/nodes/gate/SECURITY.md §3)。
+#   3. 玩家存盘通畅:match 读的是已落盘的等级。GM 改等级当场请求存盘,正常几秒内落盘。
+#   4. match 能发邮件(MailRpc 与 MAIL_PRODUCER_SECRET_MATCH,go_services.ps1 注入开发值):锦标赛奖励的附件只经邮件发。
+#   5. 从 robot/ 目录运行(table_dir 是相对路径)。
+# 对赛季当前处在哪个阶段没有要求:S1 会把它推到下一个新赛季。
+#
+# 用法(robot/ 目录下):
+#   .\robot.exe -c etc/tournament_season_smoke.yaml
+# 退出码 0 = 全过(日志有 TOURNAMENT_SEASON_SMOKE_OK season=… champion_squad=… … 一行);
+# 退出码 1 = 任一步失败(TOURNAMENT_SEASON_SMOKE_FAIL step=… reason=…)。每步通过另有一行 [tournament-season-smoke] PASS step=… elapsed=…s。
+# 业务码非 0 时原因在 match 的日志里:"[tournament] … failed …"。
+
+gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
+zone_id: 1 # 目标 zone
+robot_count: 1 # 语义占位:本模式按单场出战人数自己开账号
+account_fmt: "robot_%04d" # 保留骨架字段;本模式每次用新账号 robot_96<毫秒时间戳><序号>
+password: "123456"
+skill_ids: [] # 本模式不放技能
+table_dir: "../generated/tables"
+action_interval: 3 # 本模式不跑场景 AI 循环,保留默认
+report_interval: 5
+
+mode: "tournament-season-smoke"
+
+auth_type: "password"

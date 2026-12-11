@@ -21,7 +21,7 @@
 | `librdkafka/v2.16.0-boringssl-compat.patch` | `third_party/librdkafka` | `confluentinc/librdkafka` | 适配 BoringSSL 随机数、HMAC 与 PKCS#12 加载（Linux Docker 与 Windows 共用） |
 | `redis/8.10.2-hiredis-windows-dns-test.patch` | `third_party/redis` | `redis/redis` | hiredis 测试按 Windows 错误码获取本地化域名解析错误文本 |
 | `sol2/v3.3.0-optional-reference-emplace.patch` | `third_party/sol2` | `ThePhD/sol2` | 引用 `optional::emplace` 保存左值地址并禁止右值，避免临时对象悬垂 |
-| `ue5navmesh/current-local-windows.patch` | `third_party/ue5navmesh` | `lhl-cpp/ue5navmesh`（自有 fork） | `Navmesh.vcxproj` 加 `/utf-8`；`DetourNavMeshBuilder.cpp` 补 `#include <cassert>` |
+| `ue5navmesh/current-local-windows.patch` | `third_party/ue5navmesh` | `lhl-cpp/ue5navmesh`（自有 fork） | `Navmesh.vcxproj` 加 `/utf-8`；`DetourNavMeshBuilder.cpp` 补 `#include <cassert>`。fork 的固定提交 `4c6b821`（2026-11-30 起主仓指针指向它）已含这两处改动，校验时恒判「已应用」；登记保留，固定提交若退回不含它的版本会被重新补上 |
 
 > 目录中其余 `local-worktree-20260914.*`、`LOCAL_WORKTREE_20260914.md`、`local-worktree-20260929.json`、`boost/restore_local_source.py`、`grpc/` 为早期工作区快照存档，不参与当前构建。
 

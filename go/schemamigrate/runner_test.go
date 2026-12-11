@@ -47,6 +47,8 @@ type fakeMySQL struct {
 	ledger       []ledgerRow
 	tables       map[string]*fakeTable
 	kills        []string
+	// tidbPKTypes 非 nil 时这台假库自称 TiDB,并按表名回 TIDB_PK_TYPE;没列出的表回 CLUSTERED。nil 时是 MySQL。
+	tidbPKTypes map[string]string
 	// intercept 在语句进入状态机之前调用(不持锁),可以阻塞或返回错误,用来模拟执行中途被取消。
 	intercept func(ctx context.Context, query string) error
 }
@@ -95,6 +97,13 @@ func (f *fakeMySQL) handle(ctx context.Context, query string, args []driver.Name
 	case strings.HasPrefix(q, "KILL QUERY "):
 		f.kills = append(f.kills, q)
 		return nil, nil
+	case q == "SELECT VERSION()":
+		if f.tidbPKTypes != nil {
+			return oneRow("8.0.11-TiDB-v8.5.2"), nil
+		}
+		return oneRow("8.0.36"), nil
+	case strings.Contains(q, "TIDB_PK_TYPE"):
+		return f.pkTypeRowsLocked(), nil
 	case strings.Contains(q, "information_schema.TABLES"):
 		if f.ledgerExists {
 			return oneRow(int64(1)), nil
@@ -140,6 +149,18 @@ func (f *fakeMySQL) columnRowsLocked() *dbtest.Rows {
 		for _, c := range f.tables[name].columns {
 			rows.Values = append(rows.Values, []driver.Value{name, c.name, c.typ})
 		}
+	}
+	return rows
+}
+
+func (f *fakeMySQL) pkTypeRowsLocked() *dbtest.Rows {
+	rows := &dbtest.Rows{Columns: []string{"TABLE_NAME", "TIDB_PK_TYPE"}}
+	for _, name := range f.sortedTableNamesLocked() {
+		layout, ok := f.tidbPKTypes[name]
+		if !ok {
+			layout = "CLUSTERED"
+		}
+		rows.Values = append(rows.Values, []driver.Value{name, layout})
 	}
 	return rows
 }
@@ -742,6 +763,40 @@ func TestTypeDriftIsManualAndNeverModifiedByDefault(t *testing.T) {
 	}
 	if got := f.columnType("trade_listing", "price_fen"); got != "bigint unsigned" {
 		t.Fatalf("授权后列类型应被改回,got %q", got)
+	}
+}
+
+// TiDB 上主键的聚簇属性建表后改不了。receiptTable 没声明非聚簇,库里那张表却是按旧布局建的非聚簇:
+// Up 和 Plan 都要把它报成需人工的一项(阻断),而且不为它生成任何语句。
+func TestStaleNonclusteredTableIsManualOnTiDB(t *testing.T) {
+	ctx := context.Background()
+	f := newFakeMySQL(testDatabase)
+	f.tidbPKTypes = map[string]string{}
+	db, _ := openFake(t, f)
+	receipt := receiptTable().build(t)
+
+	report, err := Up(ctx, db, testOpts(t, receipt))
+	if err != nil || ExitCode(report, err) != ExitOK || len(report.Findings) != 0 {
+		t.Fatalf("a clustered table on TiDB must be clean: report=%+v err=%v", report, err)
+	}
+
+	f.mu.Lock()
+	f.tidbPKTypes["trade_receipt"] = "NONCLUSTERED"
+	f.mu.Unlock()
+	report, err = Up(ctx, db, testOpts(t, receipt))
+	if err != nil {
+		t.Fatalf("Up: %v", err)
+	}
+	if code := ExitCode(report, err); code != ExitManual {
+		t.Fatalf("ExitCode = %d, want %d", code, ExitManual)
+	}
+	if len(report.Statements) != 0 || len(report.Manual) != 1 || !strings.Contains(report.Manual[0], "trade_receipt") ||
+		len(report.Findings) != 1 || report.Findings[0].Kind != FindingPrimaryKeyLayoutMismatch {
+		t.Fatalf("a stale non-clustered table must be reported as one manual finding and nothing else, got %+v", report)
+	}
+	plan, err := Plan(ctx, db, testOpts(t, receipt))
+	if err != nil || plan.Clean() || len(plan.Manual) != 1 {
+		t.Fatalf("Plan must report the same manual finding: report=%+v err=%v", plan, err)
 	}
 }
 

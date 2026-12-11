@@ -56,6 +56,7 @@ set(SOURCE_FILES
     system/equipment_battle_effects.cpp
     system/battle_replay_recorder.cpp
     system/battle_script.cpp
+    system/dungeon_monster_ai.cpp
 )
 
 add_library(battle STATIC ${SOURCE_FILES})

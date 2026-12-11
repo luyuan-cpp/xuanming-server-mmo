@@ -2330,7 +2330,8 @@ func (x *MatchBattleCompletionRecord) GetNextRetryMs() uint64 {
 	return 0
 }
 
-// 与整局原件同一事务登记；稳定身份为battle_id+player_id，保留到显式迁移/恢复流程接管。
+// 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
+// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
 // 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 type MatchBattleSettlementSourceRecord struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -3104,8 +3105,7 @@ func (x *MatchBattleScriptLoadoutRecord) GetUpdatedMs() uint64 {
 type MatchRankedSeasonRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"` // 如 "s1"
-	SeasonName          string                 `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
+	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`                 // 如 "s1"
 	RankGeneration      uint64                 `protobuf:"varint,4,opt,name=rank_generation,json=rankGeneration,proto3" json:"rank_generation,omitempty"` // 排行榜 generation(=season_id)
 	SourceEpoch         uint64                 `protobuf:"varint,5,opt,name=source_epoch,json=sourceEpoch,proto3" json:"source_epoch,omitempty"`          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
 	RuleVersion         uint32                 `protobuf:"varint,6,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
@@ -3163,13 +3163,6 @@ func (x *MatchRankedSeasonRecord) GetSeasonId() uint32 {
 func (x *MatchRankedSeasonRecord) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *MatchRankedSeasonRecord) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -3980,7 +3973,6 @@ type MatchTournamentSeasonRecord struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId              uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
 	SeasonKey             string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`
-	SeasonName            string                 `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
 	RuleVersion           uint32                 `protobuf:"varint,4,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
 	Stage                 uint32                 `protobuf:"varint,5,opt,name=stage,proto3" json:"stage,omitempty"` // TournamentStage: 1 REGISTRATION / 2 QUALIFIER / 3 KNOCKOUT / 4 SETTLED
 	RegistrationStartMs   uint64                 `protobuf:"varint,6,opt,name=registration_start_ms,json=registrationStartMs,proto3" json:"registration_start_ms,omitempty"`
@@ -4049,13 +4041,6 @@ func (x *MatchTournamentSeasonRecord) GetSeasonId() uint32 {
 func (x *MatchTournamentSeasonRecord) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *MatchTournamentSeasonRecord) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -6791,13 +6776,11 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12official_script_id\x18\x05 \x01(\rR\x10officialScriptId\x12(\n" +
 	"\x10player_script_id\x18\x06 \x01(\x04R\x0eplayerScriptId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\x8c\x05\n" +
+	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\xfe\x04\n" +
 	"\x17MatchRankedSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12'\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12'\n" +
 	"\x0frank_generation\x18\x04 \x01(\x04R\x0erankGeneration\x12!\n" +
 	"\fsource_epoch\x18\x05 \x01(\x04R\vsourceEpoch\x12!\n" +
 	"\frule_version\x18\x06 \x01(\rR\vruleVersion\x12\x14\n" +
@@ -6812,7 +6795,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\rchampion_name\x18\x0e \x01(\tR\fchampionName\x122\n" +
 	"\x15champion_rating_centi\x18\x0f \x01(\x03R\x13championRatingCenti\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_id\"\xaa\x02\n" +
+	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_idJ\x04\b\x03\x10\x04R\vseason_name\"\xaa\x02\n" +
 	"\x1cMatchRankedPlayerPrefsRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12.\n" +
 	"\x13character_preset_id\x18\x02 \x01(\rR\x11characterPresetId\x12\"\n" +
@@ -6891,13 +6874,11 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12$\n" +
 	"\x0ebuild_key_high\x18\x10 \x01(\x04R\fbuildKeyHigh\x12\"\n" +
-	"\rbuild_key_low\x18\x11 \x01(\x04R\vbuildKeyLow:\xae\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01&season_id,build_key_high,build_key_lowڒ\xf4\x01Fseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id\xe2\x92\xf4\x01\x13season_id,build_key\"\xe6\t\n" +
+	"\rbuild_key_low\x18\x11 \x01(\x04R\vbuildKeyLow:\xae\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01&season_id,build_key_high,build_key_lowڒ\xf4\x01Fseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id\xe2\x92\xf4\x01\x13season_id,build_key\"\xd8\t\n" +
 	"\x1bMatchTournamentSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12!\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12!\n" +
 	"\frule_version\x18\x04 \x01(\rR\vruleVersion\x12\x14\n" +
 	"\x05stage\x18\x05 \x01(\rR\x05stage\x122\n" +
 	"\x15registration_start_ms\x18\x06 \x01(\x04R\x13registrationStartMs\x12,\n" +
@@ -6924,7 +6905,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x13final_mvp_player_id\x18\x19 \x01(\x04R\x10finalMvpPlayerId\x121\n" +
 	"\x15final_mvp_player_name\x18\x1a \x01(\tR\x12finalMvpPlayerName\x12&\n" +
 	"\x0ffinal_mvp_score\x18\x1b \x01(\rR\rfinalMvpScore\x12.\n" +
-	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x14\x10\x15R\x15champion_salute_count\"b\n" +
+	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x03\x10\x04J\x04\b\x14\x10\x15R\vseason_nameR\x15champion_salute_count\"b\n" +
 	"\"MatchTournamentChampionMembersBlob\x12<\n" +
 	"\amembers\x18\x01 \x03(\v2\".match.MatchTournamentMemberRecordR\amembers\"\xa7\x06\n" +
 	"\x1aMatchTournamentSquadRecord\x12\x19\n" +

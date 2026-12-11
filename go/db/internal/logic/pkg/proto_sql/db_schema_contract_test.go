@@ -69,11 +69,11 @@ func TestRegisteredTableSchemaContract(t *testing.T) {
 			if want := "PRIMARY KEY (" + strings.Join(quoted, ",") + ")"; !strings.Contains(ddl, want) {
 				t.Errorf("主键不能使用前缀或缺列,要求 %q:\n%s", want, ddl)
 			}
-			if nonclustered, _ := proto.GetExtension(md.Options(), dbopts.E_OptionTiDBNonclusteredPK).(bool); nonclustered {
-				for _, option := range []string{"/*T![clustered_index] NONCLUSTERED */", "SHARD_ROW_ID_BITS=4", "PRE_SPLIT_REGIONS=4"} {
-					if !strings.Contains(ddl, option) {
-						t.Errorf("声明的 TiDB 选项 %q 丢失:\n%s", option, ddl)
-					}
+			// 主键一律聚簇(docs/design/horizontal-scale-logical-db.md §8.6):建表语句里不许再出现非聚簇那一套 TiDB 选项。
+			// 聚簇属性建表后改不了,有人把选项加回 proto 时这里先红。
+			for _, banned := range []string{"NONCLUSTERED", "SHARD_ROW_ID_BITS", "PRE_SPLIT_REGIONS"} {
+				if strings.Contains(ddl, banned) {
+					t.Errorf("建表语句不许带 %q(主键一律聚簇):\n%s", banned, ddl)
 				}
 			}
 		})

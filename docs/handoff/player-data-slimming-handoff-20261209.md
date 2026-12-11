@@ -1,19 +1,46 @@
-# 玩家数据瘦身第一批：交接单（2026-12-09）
+# 玩家数据瘦身第一批：交接单（2026-12-09，2026-12-10 更新）
 
 > 设计与理由：[player-data-capacity-and-slimming-audit.md](../design/player-data-capacity-and-slimming-audit.md) §7–§9。
 > 负责人口径：个人游戏、未上线、玩家数据可全清；全部在 main 上改、不开分支、不提交；按最标准的做法定，不等压测；Java 只登记待做。
-> Claude 已改完第一批代码与文档，**没有编译、没有跑测**。下面 §1–§3 是 Gemini 的活，§4 是剩余的代码项（Claude 容量不够时交给 Gemini 接着做）。
+> Claude 已改完代码与文档：2026-12-09 第一批；2026-12-10 补了成局表建房原件的清理、点名成局意图类型的统一、请求收据的保留期清理（服务端加客户端）；2026-12-11 做了已提交快照只留证据、删掉 10 个没人读的存档字段、灵市与游历手记的表行数启动校验；游历手记又补了每期纪念键数校验、开卡附赠框的扣款前预检、两张表的 id 钉死（审计文档 §9.3 末尾）。**都没有编译、没有跑测**。§1–§5 是 Gemini 的活，§6 是没做的部分与原因。
 
 ## 1. 生成与编译
 
-1. `dev_tools.ps1 -Command proto-gen-run`。本批改过的 proto：
+1. `dev_tools.ps1 -Command proto-gen-run`。改过的 proto：
    - `proto/common/database/bag_quest_mail_data.proto`：`ItemEntry` 只留 4 / 5 / 15，其余 `reserved`（B2）。
-   - `proto/match/match_authority.proto`：只改了 `MatchBattleSettlementSourceRecord` 的注释。
-   - 生成器会重出 `proto/persist_schema_gen.txt`（`tools/proto_generator/protogen/internal/persistschema`），不手改。
-   - 这两个都是服务端存储 proto，客户端不需要同步。
+   - `proto/match/match_authority.proto`（2026-12-10 有字段与索引变化）：
+     - `MatchJoinIntentRecord` 加 `created_ms = 13`，加索引 `created_ms,player_id,request_high,request_low`。
+     - `MatchDirectIntentRecord` 加 `created_ms = 13`，加索引 `kind,created_ms,owner_id,request_high,request_low`。
+     - 其余是注释（`MatchBattleSettlementSourceRecord`、`MatchDirectIntentRecord.kind`、`MatchFormationRecord.create_request`、`MatchBattleCompletionRecord` 的 `raw_payload` / `next_retry_ms`）。
+   - `proto/team/team_authority.proto`：`TeamActionReceiptRecord` 加索引 `created_ms,actor_id,request_high,request_low`。
+   - 2026-12-11 删掉的存档字段（都写了 `reserved`，见审计文档 §9.5）：
+     - `proto/common/component/player_comp.proto`：`PlayerProfileComp` 20、21，`PlayerRenameOp` 6。
+     - `proto/common/component/player_battle_result_comp.proto`：`PlayerBattleResult` 44、45。
+     - `proto/common/component/player_festival_beast_comp.proto`：`FestivalBeastPeriodProgress` 4、`FestivalBeastPermanentEligibility` 6。
+     - `proto/common/component/player_trial_journal_comp.proto`：`TrialJournalSoloRecord` 2、`TrialJournalCoopRecord` 3。
+     - `proto/common/component/player_travel_pass_comp.proto`：`TravelPassSeasonProgress` 8。
+   - 生成器会重出 `proto/persist_schema_gen.txt`（`tools/proto_generator/protogen/internal/persistschema`），给删掉的字段补 `retired=` 行，不手改。生成器报「删字段没写 reserved」就是哪里漏写了，回报 Claude。
+   - `PlayerComp`、`PlayerBattleResultComp`、`PlayerTrialJournalComp` 在客户端的生成集合里：服务端生成完，在 `mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`（`docs/rules/proto-and-tables.md` §2）。客户端脚本没有读这些字段，重新生成后不用改客户端代码。
 2. 编译 scene（C++）与受影响的 Go 服务：`shared`、`player_inbox`、`mail`、`match`、`data_service`、`friend`、`trade`、`guild`。
+3. 客户端这次改了 C#（§5），并且要重新生成协议（见上），在 `mmorpg-client` 跑 `tools/client_compile_check.ps1`。
+4. （2026-12-11 补）`dev.bat export` 导一次表。`data/schema/travelpassseason_table.proto`、`travelpasstier_table.proto` 加了表级 `(cfg_ids_permanent)`，导表器会打两条「台账缺失、按当前表初始化」的 WARNING，新建 `tools/data_table_exporter/state/permanent_ids/travelpassseason_ids.txt`（1..6）与 `travelpasstier_ids.txt`（101..610 共 60 行），这是预期的；两个台账和导出产物一起提交。别的报错回报 Claude。
 
-## 2. 要跑的测试
+## 2. 清档与建表（上线前一次性）
+
+B1 / B2 让旧存档 fail-closed，按 [stress-testing.md](../rules/stress-testing.md) 的清场流程全清：
+- MySQL 全部逻辑库，包括 Go 各服务的 seq 表；
+- Redis；
+- Kafka；
+- etcd，但保留 `/id_issuer/` 与 `/id_registry/` 两组键。
+
+match 库必须清掉重建，不能只在旧库上跑迁移：
+- 新写法往 `match_join_intent`、`match_direct_intent` 写 `created_ms`，没有这一列时每次入队、每次点名成局都会报未知列。
+- 三条新索引是普通索引。迁移器对已有的表只报计划、不擅自补；缺了它们 `CheckCandidateIndexes` 拒绝接流。
+- 顺序：先做第 1 节的生成（描述符里才有新列和新索引），清库，再跑 `match -f etc/match_service.yaml -migrate`。
+
+只在本地 / 测试环境做，不碰生产集群。
+
+## 3. 要跑的测试
 
 C++：
 - `cpp/tests/bag_test/`：`bag_instance_data_test.cpp`、`bag_java_parity_test.cpp`、`player_feature_persistence_test.cpp`、`player_equip_attribute_test.cpp`、`player_mission_system_test.cpp`。
@@ -24,62 +51,73 @@ Go 单测：
 - `go/shared/assetop/...`
 - `go/player_inbox/...`
 - `go/mail/internal/...`
-- `go/match/internal/...`
+- `go/match/internal/...`，其中 2026-12-10 新加的不连库用例：
+  - `internal/logic/request_receipt_purge_test.go`：`TestRequestReceiptPurgeWalksEveryKindThenEndsTheRound`、`TestRequestReceiptPurgeRetriesTheFailedPageNextRound`。
+  - `internal/authority/request_receipt_purge_test.go`：`TestRequestReceiptPurgeRejectsUnknownKindAndNonPositiveRetention`。
+  - `internal/authority/direct_admission_native_test.go`：`TestDirectIntentKindsInUseAndWhoStartsThem`。
 - `go/data_service/internal/config/...`
 - `go/friend/...`
 
 Go 真库用例：
 - `go/player_inbox/internal/inbox/payload_clear_integration_test.go`（`-tags integration`）。
 - `go/mail/internal/data/sweep_test.go` 的 TiDB 用例，门控 `MAIL_RANK_TEST_TIDB`。
-- `go/match/internal/authority/completion_test.go` 的 `TestTerminalTiDB*`，含新加的 `TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention`。
+- `go/match/internal/authority/`（门控 `MATCH_IT_TIDB`，要先按第 2 节建好表）：
+  - `completion_test.go` 的 `TestTerminalTiDB*`，含 `TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention`（同时核建房原件清空）与 `TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention`（ABORT 局）。
+  - 2026-12-10 改了 ABORT 终局行的写法（`next_retry_ms` 写落库时刻，`terminal_abort.go` `commitAbortTx`），作废相关的用例整组重跑：`terminal_abort_test.go`、`deadline_evidence_test.go`、`manual_abort_test.go`、`instance_gone_test.go`、`rejected_original_abort_test.go`、`ready_recovery_test.go`。
+  - 请求收据的保留期清理，`request_receipt_purge_test.go` 的五个 `TestRequestReceiptTiDBPurge*`：组队动作回执到期删除、待处理的入队意图不删、点名成局意图只删终态且只删 kind 1 / 8、整队关单连成员行与意图一起删、只动本副本的片。
+  - 点名成局意图的类型，`direct_admission_native_test.go`：`TestDirectTiDBServerStartedIntentsNeedNoCallerSession`、`TestDirectTiDBPlayerStartedIntentStillRequiresTheOwnerSession`。
+  - 这次给 `match_join_intent`、`match_direct_intent` 的全部写入语句加了一列，入队、撤销、切磋、整队开战、点名成局相关的用例整组重跑。
+- `go/guild/internal/logic/`：`trial_background.go` 给「终局原件已过保留期」加了单独的 POISON 原因，跑历练巡检的用例。
+- `go/match/internal/logic/` 万象残局坊用例：开局意图类型号由 7 改成 8（与天墉生死状分开）。
 - 两个全链路用例：`go/mail/internal/data/asset_arrival_fullstack_integration_test.go`、`go/trade/internal/commerce/asset_arrival_fullstack_integration_test.go`。
 
+C++（2026-12-11 新加或改过的，`bag_test`、`cross_zone_test`）：
+- `cpp/tests/cross_zone_test/save_seq_test.cpp`：`SaveSeq.SnapshotKeepsOnlyCommitEvidence`（快照只留证据）、原有的 `SaveSeq.SnapshotStripsLastSaveSeq`。
+- `cpp/tests/bag_test/player_travel_pass_test.cpp`：`PlayerTravelPassTest.MoreSeasonRowsThanThePlayerCapFailValidation`，加整个文件（`RevokePremiumFromChargeback` 少了时刻参数）。
+  - 同日补的：`TierIndexChangedUnderTheSameIdFailsValidation`（档位 id 必须等于期次 id × 100 + 序号）、`MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`（每期带纪念键的格子不超过 64）。期次数上限那条改成按这条规则生成档位 id。
+- `cpp/tests/bag_test/afk_pass_test.cpp`：`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`，加整个文件（`AfkPassSystem::Buy` 多了一步扣款前预检）。
+- `cpp/tests/bag_test/player_spirit_shop_test.cpp`：`PlayerSpiritShopTest.MoreLimitedGoodsRowsThanThePlayerCapFailValidation`。
+- 删字段改到的：`persist_round_trip_test.cpp`、`player_battle_settlement_test.cpp`、`player_festival_beast_test.cpp`，以及试炼手记、改名的用例整组重跑。
+- 读已提交快照的各组用例整组重跑：`asset_op_system_test.cpp`、`player_inbox_system_test.cpp`、`player_inbox_reply_test.cpp`、`player_activity_system_test.cpp`、`player_equipment_craft_test.cpp`、`player_equipment_material_reward_test.cpp`、`player_equip_loadout_test.cpp`、`player_feature_persistence_test.cpp`、`player_festival_beast_test.cpp`、`player_battle_settlement_test.cpp`、`cross_zone_test.cpp`。
+- 实测存档大小：跑 `player_save_cost_test.cpp` 的 `PlayerSaveCostTest.ReportsStageCostsForThreeTiers`，把输出里的 `[SaveCost] ... row_bytes` 几行原样交回 Claude，回填审计文档 §9.6。
+
 PowerShell 契约：
-- `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1`：新加了 `purge="completion_payload"`。
+- `tools/scripts/tests/loop_liveness_alerts_contract.tests.ps1`：循环点位 17 个（新加 `match.request_receipt.purge`），保留期清理四个（新加 `purge="completion_payload"`、`purge="request_receipt"`）。
+
+客户端 EditMode（`mmorpg-client`）：
+- `Assets/Tests/EditMode/Net/DurableRequestFileStoreTests.cs`：六个保留期用例，加上原有用例（存储的首部解析改过，原有的归属修订号用例要一起过）。
+- `Assets/Tests/EditMode/Tianyong/TeamActionRecoveryTests.cs`：`UnknownActionHeldInMemoryPastTheRetentionIsNotReplayed`、`UnknownActionHeldInMemoryPastTheRetentionNoLongerBlocksADifferentWrite`。
+- `Assets/Tests/EditMode/Tianyong/TeamClientTests.cs`：`UnknownStartHeldInMemoryPastTheRetentionIsSentAsANewRequest`。
+- 用到这个存储的其余用例整组重跑：`FileMatchJoinRecoveryTests`、`GuildEconomyRecoveryTests`、`CommerceClientTests`，以及打造、活动领奖、瑞兽、技能制书的恢复用例。
 
 失败保留首错日志，回报给 Claude 修。
 
-## 3. 全量清档（上线前一次性，B1 / B2 让旧存档 fail-closed）
+## 4. 冒烟
 
-按 [stress-testing.md](../rules/stress-testing.md) 的清场流程清：
-- MySQL 全部逻辑库，包括 Go 各服务的 seq 表；
-- Redis；
-- Kafka；
-- etcd，但保留 `/id_issuer/` 与 `/id_registry/` 两组键。
+保留期清理要等 30 天才动，冒烟看不到，靠第 3 节的真库用例。冒烟要看的是这次改到的写入路径没有坏：
+- 入队、撤销入队；五行幻境或试炼誓约的单人开局（都要往 `match_join_intent` / `match_direct_intent` 写新列）。
+- 组队后整队开战、开战后撤销；组队动作（邀请、踢人、转让、离队）。
+- 点名成局的各个入口各开一局：赛事对局、瑞兽、天墉生死状、万象残局、切磋、帮战（意图类型的判定这次统一过，残局的类型号由 7 改成 8）。
+- match 启动日志里没有 `CheckCandidateIndexes` 的拒绝；`match_loop_last_run_unixtime{point="match.request_receipt.purge"}` 每分钟前进，`match_retention_purge_failures_total{purge="request_receipt"}` 不增长。删除行数的计数器 `match_request_receipt_purged_total` 要等真有行被删才出现。
+- 2026-12-11 改到的路径各走一遍：改名、瑞兽胜场与领取、试炼手记刷新最佳回合、游历手记积点 / 解锁典藏 / 领奖、战斗结算界面、资产到账与收件箱确认（已提交快照只留证据，确认要照常回）。scene 启动日志里有 `[SpiritShop] Table check finished ... ok=true`，没有 `[TravelPass] TravelPassSeason has ... rows` 这一行，也没有 `[TravelPass] Invalid TravelPassTier rows`（档位 id 规则）和 `cosmetic rewards, more than the per-season cap`。买一张季享卡，照常开卡并拿到附赠头像框。
 
-只在本地 / 测试环境做，不碰生产集群。
+## 5. 客户端改动（`mmorpg-client`，同样没有编译、没有跑测）
 
-## 4. 剩余代码项（照审计文档 §7.7 的范式做）
+- `Assets/Scripts/Net/DurableRequestFileStore.cs`：可选的保留期。首次落盘的时刻记在文件首部；过期记录与「角色换主人之前留下的记录」走同一条作废路径；新增 `Retired(player, value)`。
+- `Assets/Scripts/Net/FileMatchJoinRecovery.cs`、`Assets/Scripts/Game/GameClient.cs`：入队、整队开战、组队动作三处存储开 7 天保留期。其余存储不变，文件格式也不变。
+- `Assets/Scripts/Game/Team/TeamClient.cs`、`TeamClient.ActionRecovery.cs`：进程里还挂着的原件过了保留期不再重放。
+- 没有新增界面文案。（要导一次表是为了服务端的 id 台账，见 §1 第 4 条。）
 
-通用要求：
-- 先把每张表的**全部读者**找全（`grep` 表名与列名），确认清掉的行 / 列没有人再读。
-- 有长期读者的行要排除，判定函数与读者共用一份。
-- 片条件按实体 id 取模、放在 `LIMIT` 之前、尽量落在索引列上。
-- 每条写带原条件复核；翻页用游标。
-- 失败口径按所在服务既有约定。
-- 每项配纯 SQL 形状单测加一个真库用例，并在对应设计文档写明保留期与理由。
+## 6. 没做的部分
 
-| 表 | 已知约束（Claude 核过的部分） | 建议 |
-|---|---|---|
-| `match_formation` | 试炼约战帖签发读 `create_request`（`trial_challenge_card.go`），可签发的局要留（判定用 `trialCardEligibleFor`，它的数据在 `match_battle_completion.raw_payload`，这类局的原件已保留）；恢复类流程（`ready_recovery.go`、`manual_abort.go`、`terminal_abort.go`、`instance_gone.go`、`occupancy.go`、`rejected_original_abort.go`、`role_fence_pending.go`）都按 `battle_id` 读它 | 只清终态（4 完成 / 5 作废）且终局满 30 天的；先列清每个读者在终态之后还读不读 |
-| `match_join_intent` / `match_direct_intent` / `match_challenge_invitation` / `match_jianghu_duel_invitation` | 是客户端请求与邀约的幂等收据；`join_intent` 现在只在删角时清 | 终态满 30 天删；保留期必须长于客户端重试与 Kafka 重放窗口（Kafka `RetentionMs` 30 天） |
-| `team_action_receipt` / `team_launch` / `team_launch_role` | 同上；`team_action_receipt` 只在删角时清 | 同上 |
-| `match_ranked_battle` / `match_rating_applied` / `match_grudge_applied` | 按 `battle_id` 去重，防同一局重复计分；`ranked_battle` 带玩家可见的 `summary` | 去重标记保留期长于 match-results 的 Kafka 重放窗口（建议 90 天）；排位对局历史按赛季保留（近 1–2 季），跟策划确认可见范围 |
-| `trade_commerce` | 8 条索引，终态行只增 | 终态满 90 天删或归档；先查玩家可见的交易记录与 GM 查询用不用它 |
-| `mail_request_receipt` | 生产方 `(sender_kind, request_id)` 的幂等收据；[mail-system.md](../design/mail-system.md) §2.4 靠它在邮件被清理后重寄仍回原 `mail_id` | 只有列清每个生产方的最长重试窗口之后才能定保留期；定不下来就不删，收据行本身很小 |
-| `guild_trial_*` / `guild_war_battle` | 无清理 | 同上范式，先列读者 |
-| `transaction_log` | 保留 180 天不变（审计文档 §7.4） | 只复核索引：每条索引都有查询在用，没用的删 |
+结论与逐表原因写在[审计文档](../design/player-data-capacity-and-slimming-audit.md) §9，这里只列要点，不重复：
 
-P1（审计文档 §5.2），涉及 C++ / proto / 配表，清档后无兼容包袱：
-- `match_battle_report` 100 → 20 局且满 30 天：被约战帖引用的（`ref_count > 0`）不删。
-- `PlayerActivityLedger` 4096 → 256。
-- `item_holds` 上限。
-- 临时背包 200 → 40–50 格。
-- `spirit_shop` 过期。
-- `TravelPass` / `Craft` / `Pet` 字段瘦身与位图化：`PetInstance` 冗余字段；无上限数组加上限。
+- **请求收据类表里不清的**：各类邀约表、`mail_request_receipt`，以及点名成局意图里由服务端业务发起的类型（§9.1 末尾两处有原因）。
+- **明确不清的表**：`match_rating_applied`（换季检查要读）、`match_grudge_applied`、`match_ranked_battle`、成局行本身，以及 trade / guild 的业务记录表（§9.2）。
+- **`transaction_log` 索引**：7 条都有查询在用，不删（§7.4）。
+- **§5.2 的 P1 上限收紧**：2026-12-11 逐项定了结论（§9.3），都不改存储结构，灵市与游历手记加了表行数启动校验。只剩两处玩家看得见的上限等负责人定：战报条数、临时格数。
+- **扫到但留着的字段**：`BaseAttributesComp.stamina`、压测探针两个字段（§9.5）。
 
-改客户端可见 proto 或配表时，按 `AGENTS.md §4` 同步客户端。
+## 7. Java 版
 
-## 5. Java 版
-
-不写代码，已在 Java 仓 `PARITY.md` 登记「2026-12-09 玩家数据瘦身第一批（Java 待做）」。
+不写代码，已在 Java 仓 `PARITY.md` 登记「2026-12-09 玩家数据瘦身第一批（Java 待做）」，2026-12-10 的三项补在同一节，2026-12-11 的几项也补在同一节。

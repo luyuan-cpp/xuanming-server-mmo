@@ -30,6 +30,7 @@ import (
 
 	"guild/internal/constants"
 	"guild/internal/data"
+	"guild/internal/war"
 	battlepb "proto/battle"
 	pb "proto/guild"
 	scenepb "proto/scene"
@@ -51,13 +52,13 @@ const (
 // 灵脉号与所在地图取自 war.AllLeylines:1 八仙岛(图 2)、2 青岚镇(图 4)。
 const (
 	warStartLeylineBaxian    uint32 = 1
-	warStartLeylineBiyuan    uint32 = 2
-	warStartBiyuanSceneConf  uint32 = 4
+	warStartLeylineQinglan   uint32 = 2
+	warStartQinglanSceneConf uint32 = 4
 	warStartForgedBountyID   uint64 = 990001
 	warStartHookedBountyID   uint64 = 990002
 	warStartClientRequestID  uint64 = 31001
 	warStartOffLeylineScene  uint64 = 41001
-	warStartBiyuanSceneInst  uint64 = 42001
+	warStartQinglanSceneInst uint64 = 42001
 	warStartBountyLifetimeMs uint64 = 24 * 3600 * 1000
 )
 
@@ -246,12 +247,12 @@ func TestWarStartIntegrationFieldPlayerOffLeylineDropsClientHints(t *testing.T) 
 	require.Equal(t, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, resp.GetWarBattleKind())
 }
 
-// 野外直打、目标在灵脉图上:灵脉号按目标所在的图推(碧渊水宫),不是客户端给的八仙岛。
+// 野外直打、目标在灵脉图上:灵脉号按目标所在的图推(青岚镇),不是客户端给的八仙岛。
 func TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene(t *testing.T) {
 	env := newWarStartEnv(t)
 	env.setLeylineOwner(t, warStartLeylineBaxian, warStartThirdG)
-	env.placePlayer(t, warStartAttacker, warStartBiyuanSceneConf, warStartBiyuanSceneInst)
-	env.placePlayer(t, warStartDefender, warStartBiyuanSceneConf, warStartBiyuanSceneInst)
+	env.placePlayer(t, warStartAttacker, warStartQinglanSceneConf, warStartQinglanSceneInst)
+	env.placePlayer(t, warStartDefender, warStartQinglanSceneConf, warStartQinglanSceneInst)
 
 	resp := env.start(t, &pb.StartGuildWarBattleRequest{
 		TargetKind:     pb.GuildWarTargetKind_GUILD_WAR_TARGET_KIND_FIELD_PLAYER,
@@ -259,7 +260,7 @@ func TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene(t *testing.T)
 		LeylineId:      warStartLeylineBaxian,
 	})
 	gw := env.requireStarted(t, resp)
-	require.Equal(t, warStartLeylineBiyuan, gw.GetLeylineId(), "灵脉号只按目标所在场景推")
+	require.Equal(t, warStartLeylineQinglan, gw.GetLeylineId(), "灵脉号只按目标所在场景推")
 	require.Equal(t, uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_LEYLINE_PVP), gw.GetWarBattleKind())
 	require.Equal(t, warStartDefenderG, gw.GetDefenderGuildId())
 }
@@ -382,6 +383,10 @@ func TestWarStartIntegrationGarrisonTrustsOnlyTheLeyline(t *testing.T) {
 	require.Zero(t, gw.GetBountyId(), "打守旗阵不采信客户端的追杀令号")
 	require.Equal(t, warStartThirdG, gw.GetDefenderGuildId(), "防守帮取灵脉此刻的主人")
 	require.Equal(t, uint32(pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE), gw.GetWarBattleKind())
-	require.Empty(t, env.match.captured.GetDefenderPlayerIds(), "守旗阵由 AI 快照防守")
-	require.NotEmpty(t, env.match.captured.GetAiDefenderSnapshots())
+	require.Empty(t, env.match.captured.GetDefenderPlayerIds(), "守旗阵没有真人守方")
+	// 占领帮没登记守旗阵:不伪造玩家快照,换成该灵脉的守卫副本模板,由 battle 按模板刷镇守使怪物。
+	require.Empty(t, env.match.captured.GetAiDefenderSnapshots())
+	meta, ok := war.LeylineByID(warStartLeylineBaxian)
+	require.True(t, ok)
+	require.Equal(t, meta.GuardianBattleConfigID, env.match.captured.GetBattleConfigId())
 }

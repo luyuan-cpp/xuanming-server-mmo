@@ -2,19 +2,22 @@ syntax = "proto3";
 option go_package = "common/component";
 
 // 单期游历手记持久进度（docs/design/activity-travel-pass-and-showcase-v1.md）：
-// 按期次独立隔离，每期内部使用 64 位掩码记录免费轨与典藏轨领取位，不膨胀永久全局位图。
+// 按期次独立隔离，每期内部用两个 64 位掩码的低 32 位记录免费轨与典藏轨领取位（档位序号 1..32），不膨胀永久全局位图。
 message TravelPassSeasonProgress {
   uint32 pass_id = 1;
   uint32 progress_points = 2;
   bool premium_unlocked = 3;
   uint64 premium_unlocked_at_ms = 4;
-  // bit (tier_index - 1) = 1 表示该档免费轨已领取（tier_index in 1..64）。
+  // bit (tier_index - 1) = 1 表示该档免费轨已领取（tier_index in 1..32）。
   uint64 free_claimed_mask = 5;
-  // bit (tier_index - 1) = 1 表示该档典藏轨已领取（tier_index in 1..64）。
+  // bit (tier_index - 1) = 1 表示该档典藏轨已领取（tier_index in 1..32）。
   uint64 premium_claimed_mask = 6;
   // 本期已解锁的零战力纪念头像框/称谓键（如 frame_travel_qingyun_s1 / title_travel_qingyun_s1）。
+  // 只随领取位的首次置位而记、一位最多一个，所以最多 2 × 32 = 64 个。
   repeated string unlocked_cosmetic_keys = 7;
-  uint64 last_updated_at_ms = 8;
+  // 8 是最后更新时刻 last_updated_at_ms:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 8;
+  reserved "last_updated_at_ms";
 }
 
 // 玩家游历手记持久组件（挂载于 player_database.travel_pass = 35, OptionPersistGroup = 7 WALLET）。
@@ -29,6 +32,10 @@ message PlayerTravelPassComp {
   string equipped_title_key = 4;
   // 当前选定的在研手记期次 ID（0 = 自动选最新未满开启期次）。
   uint32 active_pass_id = 5;
-  // 外部礼遇（如仙途轻享卡/季享卡一次性直赠）解锁的零战力纪念头像框/称谓键，与各期次合并展示和佩戴校验。
+  // 外部礼遇（仙途轻享卡/季享卡开卡直赠）解锁的零战力纪念头像框键，与各期次合并展示和佩戴校验。
+  // 每个套餐对一个玩家只送一次，个数不超过 bonus_frame_granted_plan_mask 的置位数（最多 64）。
   repeated string bonus_cosmetic_keys = 6;
+  // bit (AfkPassRule.id - 1) = 1 表示这个挂机卡套餐的附赠纪念框已对该玩家结算过（送了，或玩家本来就有这个键），
+  // 再开这个套餐不再送，策划给它换了框也一样。套餐 id 限 1..64（docs/planning/activity-travel-pass-and-showcase-v1.md §4）。
+  uint64 bonus_frame_granted_plan_mask = 7;
 }

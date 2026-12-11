@@ -136,7 +136,7 @@ type MintEvalResult struct {
 	// Attempts 是 pipeline 因结果未知而发送的次数(≥ 1)。> 1 说明首发结果未知、重发过,脚本回 0 时首发可能已生效。
 	// 「确定没执行」的重发(MOVED 等)不计入。
 	Attempts int
-	// Elapsed 是最后一次 pipeline 的往返耗时(含 WAITAOF 的等待),只给指标用。
+	// Elapsed 是最后一次 pipeline 的往返耗时(含 WAITAOF 的等待),给指标与铸造确认成功的那行日志用。
 	Elapsed time.Duration
 }
 

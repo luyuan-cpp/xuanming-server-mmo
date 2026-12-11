@@ -163,6 +163,8 @@ CREATE TABLE role_fence (
 ) ENGINE=InnoDB /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */
 ```
 
+TiDB 上建表之后,`rolefence.EnsureSchema` 还会给这张表设 `merge_option=deny`,并把行数据和主键索引各切成 16 段(2026-12-10 起;原因和切法见 §8.4 第 3 条的「再更正」)。MySQL 上不做。
+
 **唯一的合并规则:版本大的赢。** 所有写入(冻结、解冻、过户推送、自愈)都是「`version` 更大才覆盖」。这样推送乱序、重复、丢失都没有影响,不需要 ABA 判断。
 
 ### 3.3 `shared/rolefence`
@@ -739,8 +741,8 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 | 整套 TiDB 集群(CPU、IO、容量) | 原地加 TiKV / TiDB 节点,Region 自动拆开、重新均衡 | TiDB 自带,不用改代码 |
 | 一套集群太大,要分成两套 | 开新集群,按 §8.2 整库搬,一次一个库 | 代码在,[搬库手册](../ops/db-move-runbook.md)头部写着未编译、未测试、未演练 |
 | 64 个存档库或 64 个目录片里的某一个 | ID 打散后再取模,正常不会只有一个库热。真热了先用 KeyViz 查表内热点,再把它单独搬到一套集群 | 同上 |
-| 一个逻辑库的写者闸门(每笔写事务的主锁都在 `writer_slot`,原来只有 1 个 Region) | 加节点、搬集群都提不高,要改表的物理布局:按槽号哈希分 16 区并禁止合并,一个写者的负载摊到 16 个 Region | 12-07 已落码,未编译([闸门设计](./db-write-fencing-mysql.md)「2026-12-07 闸门表按槽号哈希分区」) |
-| 预切过的表(`player_store`、目录、收件箱) | 预切的同时设 `merge_option=deny`,否则 PD 一小时后把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库或恢复之后重放 | 12-07 补上 go/db 的 `player_store`;队列表(审计发件箱)故意不设,见 `go/db/cmd/migrate/presplit.go` 文件头 |
+| 一个逻辑库的写者闸门(每笔写事务的主锁都在 `writer_slot`,原来只有 1 个 Region) | 加节点、搬集群都提不高,要改表的物理布局:按槽号哈希分 64 区并禁止合并,一个槽一个 Region(12-07 取 16 区,12-10 复核改成 64) | 12-07 已落码、12-10 改分区数,未编译([闸门设计](./db-write-fencing-mysql.md)「2026-12-07 闸门表按槽号哈希分区」) |
+| 预切过的表(`player_store`、目录、收件箱) | 预切的同时设 `merge_option=deny`,否则 PD 一小时后把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库或恢复之后重放 | 12-07 补上 go/db 的 `player_store`;队列表(审计发件箱)故意不设,见 `go/db/cmd/migrate/presplit.go` 文件头;12-11 收件箱三张改由 `player_inbox -migrate` 自动做,其余带 `PRE_SPLIT_REGIONS=4` 的表逐张定了不补(§8.5);同日这批表连同 `role_fence` 全部改成聚簇主键,建表语句不再带这个选项(§8.6) |
 | 单行热点(同一行被高频改,比如一个帮会的金库) | 改业务键设计(拆行、攒批);分库、加节点都解决不了 | 按功能各自设计 |
 | 单个业务库超过一整套专用集群 | 不做应用层分库(12-07 定):TiDB 上单个库加节点就能摊开,闸门已分区;这一档在 TiDB 上撞不到 | 不做(§1「以后按业务键拆」作废) |
 | 把一个库里的部分玩家搬到新库,或上线后加库只接新号 | 写权行加「已搬走」墓碑、改目录、在途存盘改道(§7) | 不做(10-31 定) |
@@ -764,7 +766,30 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
    - 键本身打散的用聚簇主键(`player_store`、`player_route`);
    - 单调键用 `AUTO_RANDOM`(`owner_transition_log`),或者 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`;
    - 每笔事务都碰的小表用哈希分区并禁止合并(`writer_slot`);
-   - 预切过的常驻表一律设 `merge_option=deny`。
+   - 预切过的常驻表设 `merge_option=deny`。代码里做了三张:`player_store`(go/db 的 `presplit.go`)、`writer_slot`(`DenyWriterSlotRegionMerge`)、`player_route`(`route_tool tidb-prepare`)。
+     - **2026-12-10 复核更正**:原文写「一律」,和代码对不上。建表语句只带 `PRE_SPLIT_REGIONS=4` 的那批表(`account_role*`、`player_name`、`player_name_owner`、公会资产 7 张、`owner_record`、`role_fence`)代码里没有设,它们归[开服就绪](./tidb-phase1-and-launch-readiness.md) §5.2 第 2、3 条的预切脚本(P1-3,还没写)。
+     - 写那个脚本要知道的两件事(12-10 核实,出处见[闸门设计](./db-write-fencing-mysql.md)「2026-12-10 复核」第二部分):
+       - 属性要在预切后一小时内设。空表的切点过了 `split-merge-interval` 就被合掉。分区表补设属性后 PD 会按分区边界重新切开;不分区的表补设属性切不回来,要重发 `SPLIT`。
+       - `PRE_SPLIT_REGIONS` 只切行数据。这批表都是非聚簇主键,每次插入还要写一条主键索引,那条索引建表时只有一个 Region,要另发 `SPLIT TABLE … INDEX`。只防合并、不切索引,开服时的热点还在索引上。
+     - 这批表开服时接不接得住,按量看(推算):目录的几张分在 64 个库里,王者量级建角峰值 1 万~5 万/s 时每库每表 156~781 笔/s,单个索引 Region 接得住。`role_fence` 每个参与的逻辑库一张,不分片的业务库里没有 64 个库替它分摊,玩家第一次用到这个库时各插一行,开服头几分钟是它最热的时候,脚本先处理它。
+     - **2026-12-10 再更正(同日)**:上面那份清单不全;`role_fence` 已经在代码里补上,不再等脚本。
+       - 清单:带 `SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4` 的表,proto 声明的有 60 张(目录 `account_role*` 6 张、好友 4、帮会 29、邮件 2、匹配 8、收件箱 2、交易 9),手写建表语句的还有 `player_name`、`player_name_owner`、`role_fence`。「公会资产 7 张」是错的。`owner_record` 的建表语句目前没有代码执行(`OwnerAuthority.Mode=enforce` 还被配置拒绝),等它启用时再算进来。
+       - `role_fence` 已做:`rolefence.EnsureSchema` 在 TiDB 上调 `authoritysql.PresplitByScatteredID`,先设 `merge_option=deny`,再把行数据和主键索引各按 i×2^59(i=1..15)切成 16 段。七个参与库走的是同一个入口,一处改全。
+         - (2026-12-11 更正)`role_fence` 已改成聚簇主键(§8.6):没有单独的主键索引了,只发一条按主键值切的 `SPLIT`。下面「行数据和主键索引用同一组切点」那一条说的是改之前的布局。
+         - 能直接做,是因为它三条都满足:主键是单列的打散 ID,在 [0, 2^63) 上均匀,切点可以等分;行从不删除(删角只留墓碑),禁止合并不会攒下空 Region;每笔受护栏的事务都要锁它的行,开服时确实热。
+         - 行数据和主键索引用同一组切点:`SHARD_ROW_ID_BITS=4` 把分片号放在 `_tidb_rowid` 符号位之下的 4 位,分片边界正好也是 i×2^59,就是建表时 `PRE_SPLIT_REGIONS=4` 切的那 15 个点。行数据重发一遍,是为了补救「表建得早、切点已经被合掉」的库。
+         - 两条 `SPLIT` 用数字边界的 `BY (…)` 写法,迁移账号的语句白名单(`statement.go` 的 `schemaSplitStatement`)本来就放行,白名单没有放宽。
+         - 16 段不是上线后改不了的参数:数据多了 TiKV 按大小继续分裂,也可以随时在线加切点。
+         - 失败按迁移失败算,和闸门表的禁止合并同一处理:迁移在开服前跑,重跑幂等。
+       - (2026-12-11:下面三条是按非聚簇主键写的。表改成聚簇之后判据换了,见 §8.6「预切规则跟着怎么变」;原文保留)其余的表不能照搬,每张要先定三件事,归 P1-3:
+         1. 行会不会删。非聚簇表的行按 `_tidb_rowid` 往后追加(每个分片一条尾巴),行会删的表(邮件、申请、挂起操作、欠发记录这类)设了禁止合并,删空的旧 Region 永远合不掉。只有行常驻的表能设。
+         2. 索引的第一列是不是打散 ID。是,就按 i×2^59 等分(多列索引后几列补 0);名字、账号开头的要按真实分布定切点;时间、状态开头的不该切(写入只落在尾部,切了没用)。
+         3. 开服时够不够热。每张表多占 32 个永久 Region,不热的不必做。
+
+         三条都过、而且主键是单列打散 ID 的表,可以直接调 `PresplitByScatteredID`。
+       - **2026-12-11 逐表定案**:这批表已经逐张定完,结论和依据见 §8.5。收件箱三张改由 `player_inbox -migrate` 自动做;其余都不补(行会删、不在开服的写入热路径上,或已被 64 个目录库分摊),没有一张用到 `PresplitByScatteredID`。上面写的「proto 声明的有 60 张」实际是 70 张。这一项不再归 P1-3:没有待写的预切脚本了。
+       - (**2026-12-11 已定:改,并已落码,见 §8.6**;以下是当时的原文)没采用、记下备查的做法:把这批以打散 ID 为主键的表改成聚簇主键。按本条第一小条(键本身打散的用聚簇主键)它们本该聚簇,「非聚簇加 `SHARD_ROW_ID_BITS`」是 ID 还单调时留下的。改了以后没有单独的主键索引:按主键加锁和插入各少写一个键,点查少一次回表,预切只用按主键值切一条。这次没做:锁到的键会变,各服务按「行键和主键索引键分在两个 Region」做过的死锁分析(例如 `go/guild/internal/data/asset_store.go` 文件头)要逐表重做并在真库上跑,而这次只读代码、不跑测试。改不改由负责人定。
+     - 先插后删的队列表(审计发件箱)不设,设了空 Region 只增不减,见[审计发件箱](./player-audit-outbox.md) §3「TiDB 预切」。
 4. **隔离**:集群到了运维上限(故障半径、升级窗口),或者某个库要单独隔离时,把整库搬到别的集群(§8.2 dbmove)。
 5. **不做**:单库在线拆人、上线后加库只接新号、业务库按业务键分库。K=64 预分片之后都用不着,而且是存档链路上一致性风险最高的代码。
 6. **MySQL 档**(只用于开发和小规模部署)没有「加节点」这一层:K 就是最多能摊开的主库数,按将来要用的主库数定。
@@ -777,6 +802,278 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 - **错三**:说搬库的冻结窗口「几秒」。`cutover` 默认在冻结窗口里把两边再全量比对一次,窗口约等于上一次 `verify` 的耗时,上限由 `-compare-budget` 兜住。要缩短只能加 `-skip-final-compare`,代价是差异要到翻转之后的 `audit` 才能发现([搬库手册](../ops/db-move-runbook.md) §4 第 5 步)。
 - **偏的**:把「PD 的 TSO 授时上限」当成分集群的主要理由。TSO 是批量授时,上限很高,实际先撞上的是故障半径、升级窗口这类运维上限。对 1/64 的玩家来说,单集群远没到顶。
 - **漏的**:预切不设 `merge_option=deny`,PD 一小时后就把空段合回去;BR 恢复、TiCDC 都不带表属性,搬库后要重放。这两条已补进 go/db 的预切、`dbmove cutover` 和搬库手册第 8 步。
+
+### 8.5 带 `PRE_SPLIT_REGIONS=4` 的表逐张定案(2026-12-11)
+
+§8.4 第 3 条留下的那批表,这里逐张给结论。只读了代码,没有编译、没有连过 TiDB;交给 Gemini 的验证命令和真库核对项在 `docs/PROGRESS.md` 2026-12-11 的条目里。
+
+**2026-12-11 同日更正(§8.6)**:本节是按非聚簇主键判的,写完当天这批表全部改成了聚簇主键。读本节时注意三点:
+
+- 各表「行会不会删」「主键与索引的首列」「开服当天的写入」是读代码得到的事实,仍然有效,§8.6 的逐表判断用的就是它们。
+- 结论列里「会删」这个理由不再成立:聚簇之后行数据不会成片删空,判据换成「行和每条索引都不会有一段键范围被成片删空」。补预切的表没有变,仍然只有收件箱三张和 `role_fence`:其余的表要么不在开服的写入热路径上,要么有按时间排、配保留期清理的索引,要么已经被 64 个目录库分摊。
+- 凡写「行数据按 i×2^59 切」「主键按片号切」「调 `PresplitByScatteredID` 切主键索引」的地方,切法都改成了按聚簇主键的值切,没有单独的主键索引。文末留给负责人的两处判断也在 §8.6 定了。
+
+**结论**
+
+- **补了三张,都是收件箱的**:`player_inbox_stream`、`player_inbox_item`、`player_inbox_audit`。`player_inbox -migrate` 在 TiDB 上给它们设 `merge_option=deny`,行数据按 i×2^59 切 16 段,每条索引按片号每 4 片切一刀(16 段)。代码在 `go/player_inbox/internal/inbox/presplit.go`,原来手册里的手工 SQL 作废。
+- **其余的都不补**,原因分三类,见下面各表的最后一列:行会删;不在开服的写入热路径上;已经被 64 个目录库分摊。没有一张表落到「直接调 `PresplitByScatteredID`」那一类。
+- **顺带修了一处**:`data_service -migrate` 对表齐全的库整库跳过,流水库 `role_fence` 的禁止合并和预切、各库 `writer_slot` 的禁止合并在恢复之后重跑也补不回来,和[搬库手册](../ops/db-move-runbook.md)写的不符。现在跳过建表之后仍然重放这两样(`go/data_service/internal/store/schema.go` 的 `replayTiDBPlacement`)。
+
+**清单更正**:§8.4 写「proto 声明的有 60 张」,实际是 70 张。其中 60 张是 §8.4 列的;2 张是 `player_name`、`player_name_owner`,proto 里也声明了,§8.4 把它们算在手写建表那边;多出来的 8 张是流水库的 `transaction_log`、`player_snapshot`、`rollback_audit_log`、`gm_recall_batch`、`gm_recall_op`、`gm_recall_seq`、`gm_recall_source`,和每个存档库里的 `player_centre_database`,下面一并定了。收件箱带这个选项的只有流表和条目表,审计表只有 `SHARD_ROW_ID_BITS=4`,但手册的手工 SQL 一直包括它,这次一起做了。`owner_record` 的建表语句仍然没有代码执行,不在内。
+
+**三条判据怎么用的**
+
+1. 行会不会删。读的是各服务全部非测试代码里的 `DELETE`,包括删角清除(`role_fence_purge.go`)和保留期清理。
+   - 这条判的是「禁止合并之后会不会留下删空的 Region」。按保留期删、处理完就删的表,行按 `_tidb_rowid` 的顺序成片消失,旧 Region 整个删空,这类不能设。
+   - 只在删角清除时删行的表不一样:删的是零散的几行,不按键序,一个 Region 里要所有角色都删光才会空。下面仍然如实标「删角时删」;这类表里只有收件箱流表因为确实热而设了,其余本来就不热。
+   - 索引也要看。表属性管整张表的键范围,索引项跟着列值变:首列之后是时间的索引(`(shard, state, updated_ms)` 这种)会在片内按时间往后移,旧位置的索引项被删掉。收件箱条目表和流表各有一条这样的索引,见下面「收件箱」的说明。
+2. 主键和索引的首列。发号器的 ID 是 `MixID` 打散过的 63 位值(`go/shared/idsegment`,C++ 侧 `guid_segment_client.cpp`),在 [0, 2^63) 上均匀。各服务的号段标签:`player`(login 的 `player_id_minter.go`)、`guild`、`guild_asset_op`、`friend_request`、`trade_listing`、`trade_asset_op`、`mail`、`mail_asset_op`、`battle`(match 的对局号、战书号也用它)、`txlog`。下面「打散」指首列是这类 ID;没追到发号处的写明「未追到」。
+3. 开服当天在不在写入热路径上。必经的链是登录、建角、进场、战斗结算、存盘。每场战斗的个人结算原件由 match 整份写进收件箱(`go/match/internal/authority/completion.go` 的入箱请求;`go/player_inbox/etc/player_inbox.yaml` 的 `EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT]`;[战斗结算恢复](./battle-result-recovery.md)头部)。好友、帮会、邮件、交易、切磋与残局都要玩家主动去做,不在这条链上。
+
+**收件箱(`mmorpg_player_inbox`,单库)——已补**
+
+文件都在 `go/player_inbox/internal/inbox/`。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
+|---|---|---|---|---|
+| `player_inbox_item` | 不删。删角只抹掉内容(`role_fence_purge.go:35` 是 `UPDATE`);终态行到期只清空载荷(`store_maintenance.go:149`) | 主键、唯一键、两条索引全以 `shard` 开头(0..63,`mix64(player_id) % 64`,均匀) | 每场结算每人插一行(`store_enqueue.go:173`),之后投递、终结各改一次 | 已补:禁止合并,行 16 段,四条索引各按片号切 16 段 |
+| `player_inbox_audit` | 不删,只有 `INSERT IGNORE`(`store.go:453`) | 主键以 `shard` 开头,没有别的索引 | 每次入箱、终结各插一行 | 已补:禁止合并,行 16 段,主键按片号切 16 段 |
+| `player_inbox_stream` | 删角时删(`role_fence_purge.go:32`),别处不删 | 主键、一条索引都以 `shard` 开头 | 每场结算每人改两次(`store_enqueue.go:189`、`store.go:497`),角色第一次入箱时插一行(`store.go:485`) | 已补:禁止合并,行 16 段,两条索引各按片号切 16 段 |
+| `player_inbox_gift_refund` | 先插后删的队列(`gift_refund.go:263`) | 以 `shard` 开头 | 赠礼退款才写 | 不补(会删、不热;建表也没带预切) |
+
+- 切点为什么按片号:这几张表的键不以打散 ID 开头,i×2^59 用不上。片号是 `mix64(player_id) % 64`,64 个值均匀,每 4 片一段正好 16 段;切点只给片号,后几列补 0。
+- 流表按字面是「行会删」的表,这里仍然设了禁止合并,是按上面第 1 条的理由判的:它每个角色每个域一行,只在删角清除时删,删不空一个 Region;而它每场结算都要写,不设的话切点过一小时就没了。要改回不设,只动 `presplit.go` 里的表清单。
+- 已知代价:条目表的 `idx_player_inbox_item_0 (shard, state, updated_ms)` 和流表的 `idx_player_inbox_stream_0 (shard, notify_due_ms)` 在片内按时间往后移,未终结的条目、待提醒的流各占一小段会被删掉的键。这一段只有在两次清理之间攒到一个 Region 的分裂大小才会多留下一个空 Region,按键的大小粗算要每秒几千场结算持续写才到这个量(推算,没压测)。真攒多了,`ALTER TABLE … ATTRIBUTES DEFAULT` 撤掉属性,PD 会把空段合掉,随时可做、不动数据。
+- 索引名从表的 proto 选项读,不手抄:手册原来写的 `idx_player_inbox_stream_1`、`idx_player_inbox_item_1` 序号错了(proto2mysql 从 0 起编号,`proto2mysql.go` 的 `indexNameFor`),后加的 `(shard, player_id, state)` 也漏了。
+
+**目录(`<目录库>_<片号>`,生产 64 个库)——不补**
+
+这 8 张每个目录片一份,角色行、名字副本按玩家分片,名字行按名字分片,账号引用按账号分片。建角峰值 1 万~5 万/s 时每库每表 156~781 笔/s(§8.4 的推算),一个索引 Region 接得住;要补就是 64 个库各多 32 个永久 Region。文件都在 `go/data_service/internal/store/`。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
+|---|---|---|---|---|
+| `account_role` | 不删,删角只留墓碑(`account_role_removal.go:206` 是 `UPDATE`) | 主键 `player_id`,打散;没有别的索引 | 建角每个角色插一行(`account_directory_steps.go:227`) | 不补:三条里前两条都满足,第三条被 64 个库分摊掉了。负责人要补的话,在 `migrateDirectoryShard` 里对它调一次 `PresplitByScatteredID` 即可 |
+| `account_role_ref` | 会删(`account_role_ref.go:489`) | 主键 `(account, player_id)`,首列是账号串,分布没有依据;另两条索引首列是状态、`player_id` | 建角每个角色一行 | 不补(会删;首列是账号) |
+| `account_role_removal` | 会删(`account_role_removal.go:233`、`account_role_name.go:242`) | 主键 `player_id`,打散 | 删角才写 | 不补(会删、不热) |
+| `account_role_rename` | 会删(`account_role_name.go:239`) | 主键 `player_id`,打散;索引首列是状态 | 改名才写 | 不补(会删、不热) |
+| `account_role_trade` | 会删(`account_role_trade_store.go:479`) | 主键 `listing_id`,打散(`trade_listing`);索引首列是状态 | 角色交易才写 | 不补(会删、不热) |
+| `account_role_transfer_receipt` | 没查到删除语句 | 主键 `tx_id`,未追到发号处 | 角色过户才写 | 不补(不热) |
+| `player_name` | 会删(`player_name_store.go:131`、`:159`、`:164`:改名、删角放名) | 主键 `name_norm`,是名字,分布没有依据 | 建角每个角色一行 | 不补(会删;首列是名字) |
+| `player_name_owner` | 会删(`player_name_store.go:122`) | 主键 `player_id`,打散 | 建角每个角色一行 | 不补(会删) |
+
+**流水库(`<目录库>_ledger`,单库)——不补**
+
+文件都在 `go/data_service/internal/store/`。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
+|---|---|---|---|---|
+| `transaction_log` | 按保留期删(`transaction_log_store.go:101`,按 `shard, timestamp_sec` 成片删) | 主键 `tx_id` 打散(`txlog`);七条索引里首列是玩家、物品唯一号的打散,其余首列是配置号、类型、片号 | 量最大的一张:每笔货币、物品变动一行。但由 data_service 消费 Kafka 批量写入,不在玩家请求的同步路径上 | 不补(会删):行按时间成片删空,设了禁止合并空 Region 只增不减;不设,切点过一小时就被合掉。主键打散,按大小自动分裂时每裂一次负载减半;裂开之前的热点表现为消费延迟(`internal/kafka/lag_probe.go` 在量) |
+| `player_snapshot` | 按保留期删(`snapshot_store.go:1021`) | 主键 `id`,未追到发号处;索引首列是玩家、快照号、区号、片号 | 存盘快照,同样由 Kafka 消费写入 | 不补(会删),理由同上 |
+| `rollback_audit_log` | 没查到删除语句 | 主键 `id`,未追到发号处 | GM 回档才写 | 不补(不热) |
+| `gm_recall_batch`、`gm_recall_op`、`gm_recall_seq` | 没查到删除语句 | 首列是请求号、操作号、`player_id` | GM 回收才写 | 不补(不热) |
+| `gm_recall_source` | 会删(`recall_store.go:748`、`:852`) | 主键 `tx_id` | GM 回收才写 | 不补(会删、不热) |
+
+**存档库(`player_store_<id>_db`,64 个库)——不补**
+
+| 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
+|---|---|---|---|---|
+| `player_centre_database` | 没有代码写它 | —— | 没有写入;只有 `route_bootstrap.go:48` 读 | 不补(没有写入)。建表清单 `generated/data/mysql_database_table_list.json` 还带着它 |
+
+**好友(`mmorpg_friend`,单库)——不补,四张都会删**
+
+| 表 | 行会不会删 | 主键与索引的首列 | 开服当天的写入 | 结论 |
+|---|---|---|---|---|
+| `friend` | 会删(`friend_repo.go:1044`,删好友) | 主键、索引首列都是玩家 ID,打散 | 加好友才写 | 不补(会删) |
+| `friend_request` | 会删(`sweep_repo.go:364` 过期清理、`role_fence_purge.go:46`) | 主键 `(from_player_id, to_player_id)` 打散;索引首列有 `to_player_id`、状态、`request_id`(`friend_request`) | 发申请才写 | 不补(会删) |
+| `friend_capacity` | 会删(`sweep_repo.go:68`、`:471`,`role_fence_purge.go:54`) | 主键 `player_id` 打散;索引首列是好友数 | 第一次用好友功能时一行 | 不补(会删) |
+| `friend_block` | 会删(`block_repo.go:306`,取消拉黑) | 主键、索引首列都是玩家 ID,打散 | 拉黑才写 | 不补(会删) |
+
+**帮会(`mmorpg_guild`,单库)——不补**
+
+都要先有帮会:建帮、入帮、捐献、帮战、试炼,不在开服必经的链上。文件都在 `go/guild/internal/data/`。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 结论 |
+|---|---|---|---|
+| `guild` | 解散时删(`guild_manage_repo.go:745`) | 主键 `guild_id` 打散(`guild`);唯一键是名字;索引首列是区号、帮主 | 不补(会删、不热) |
+| `guild_member` | 会删(`guild_manage_repo.go:779`) | 主键 `(guild_id, player_id)` 打散;唯一键 `player_id` | 不补(会删) |
+| `guild_application` | 会删(`guild_manage_repo.go:788`~`792`,删角清除) | 主键 `(guild_id, player_id)` 打散;索引首列有过期时间 | 不补(会删) |
+| `guild_player_state` | 删角时删(`role_fence_purge.go:135`) | 主键 `player_id` 打散 | 不补(不热) |
+| `guild_player_op_seq`、`guild_daily_counter`、`guild_client_request` | 会删(删角清除 `role_fence_purge.go:306`;后两张还按保留期清,`asset_store.go:363`、`:383`) | 主键首列 `player_id` 打散;后两张的索引首列是周期、时间 | 不补(会删) |
+| `guild_asset_op` | 会删(`asset_store.go:355`,终态清理) | 主键 `op_id` 打散(`guild_asset_op`);索引首列有状态 | 不补(会删) |
+| `guild_activity_progress` | 会删(`activity_repo.go:206`) | 主键首列 `guild_id` 打散 | 不补(会删) |
+| `guild_trial_battle`、`guild_trial_reward_owed` | 会删(`activity_repo.go:909`、`:926`) | 主键首列是对局号、`player_id`;索引首列有状态、时间 | 不补(会删) |
+| `guild_trial_lobby`、`guild_trial_lobby_slot`、`guild_trial_launch`、`guild_trial_launch_role` | 没查到删除语句 | 主键首列是房间号、请求号、`player_id`;索引首列有状态 | 不补(不热:帮会试炼开房才写) |
+| `guild_name_hold` | 会删(`guild_rename_repo.go:47`) | 主键 `hold_id`;唯一键是名字 | 不补(会删、不热) |
+| `guild_emblem_refund_owed`、`guild_war_credit_owed` | 会删(`emblem_refund_owed.go:48`、`war_credit_owed.go:50`,发完就删) | 主键首列 `player_id` 打散;索引首列是时间 | 不补(会删) |
+| `guild_war_garrison`、`guild_war_player_state` | 会删(`war_repo.go:276`、`:317`、`:382`;删角清除 `role_fence_purge.go:85`) | 主键首列 `guild_id`、`player_id` 打散 | 不补(会删) |
+| `guild_war_bounty` | 会删(`war_repo.go:945`) | 主键 `bounty_id`(帮战的号段发,`go/guild/internal/logic/war_logic.go:1541`) | 不补(会删) |
+| `guild_jianghu_grudge_record` | 会删(`jianghu_grudge_repo.go:206`,每帮只留最近 20 条) | 主键首列 `guild_id` 打散 | 不补(会删) |
+| `guild_war_leyline` | 没查到删除语句 | 主键 `(zone_id, leyline_id)`,首列是区号 | 不补(不热;首列是小整数) |
+| `guild_war_weekly_progress`、`guild_war_battle`、`guild_war_rivalry`、`guild_war_feud`、`guild_jianghu_rival_summary`、`guild_jianghu_grudge_applied` | 没查到删除语句 | 主键首列是帮会号、对局号、宿怨号 | 不补(不热:帮战、帮派恩怨打完才写) |
+
+**邮件(`mmorpg_mail`,单库)——不补,两张都会删**
+
+| 表 | 行会不会删 | 主键与索引的首列 | 结论 |
+|---|---|---|---|
+| `mail_message` | 会删(`go/mail/internal/data/sweep.go:130` 过期清理、`role_fence_purge.go:14`) | 主键 `mail_id` 打散(`mail`);索引首列有收件人、类型、帮会号 | 不补(会删) |
+| `mail_asset_op` | 会删(`sweep.go:192`) | 主键 `op_id` 打散(`mail_asset_op`);索引首列有状态 | 不补(会删) |
+
+**匹配(`mmorpg_match`,单库)——不补**
+
+带这个选项的 8 张都是玩家主动发起的功能(战书、切磋、恩怨、试炼卡、残局),不是每场战斗都写的那几张。文件都在 `go/match/internal/authority/`。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 结论 |
+|---|---|---|---|
+| `match_challenge_invitation`、`match_jianghu_duel_invitation` | 没查到删除语句(`request_receipt_purge.go` 清的表里没有它们) | 主键是战书号,`battle` 号段 | 不补(不热) |
+| `match_jianghu_duel_cooldown` | 删角时删(`role_fence_purge.go:27`) | 主键首列 `challenger_player_id` 打散 | 不补(不热) |
+| `match_grudge_relation`、`match_grudge_log` | 会删(`jianghu_grudge.go:204`、`:237`、`:242`,只留最近若干条) | 主键首列 `player_id` 打散 | 不补(会删) |
+| `match_trial_challenge_card` | 会删(`trial_challenge_card.go:218`、`:365`) | 主键 `card_id`,未追到发号处 | 不补(会删) |
+| `match_tactical_puzzle`、`match_tactical_puzzle_clear` | 会删(`tactical_puzzle.go:238`、`:241`、`:818`、`:821`、`:829`) | 主键首列 `puzzle_id`,未追到发号处 | 不补(会删) |
+
+**交易(`mmorpg_trade`,单库)——不补**
+
+开服当天新角色手里没有可上架的东西,挂单、成交、评价都起不了量。
+
+| 表 | 行会不会删 | 主键与索引的首列 | 结论 |
+|---|---|---|---|
+| `trade_listing`、`trade_commerce` | 没查到删除语句 | 主键是挂单号、成交号,`trade_listing` 号段(`go/trade/internal/svc/servicecontext.go:229`);索引首列有状态、时间、玩家 | 不补(不热) |
+| `trade_favorite` | 会删(`go/trade/internal/data/listing_repo.go:316` 取消收藏、`internal/commerce/role_fence_purge.go:17`) | 主键首列 `player_id` 打散 | 不补(会删) |
+| `trade_asset_op` | 会删(`go/trade/internal/data/asset_op_repo.go:1238`) | 主键 `op_id` 打散(`trade_asset_op`) | 不补(会删) |
+| `trade_player_op_seq`、`trade_seller_credit` | 没查到删除语句 | 主键首列是玩家 ID,打散 | 不补(不热) |
+| `trade_seller_completed_order`、`trade_seller_review`、`trade_seller_violation` | 没查到删除语句 | 主键是记录号,`trade_listing` 号段(`go/trade/internal/commerce/seller_credit_sql.go:137`、`:207`、`:239`) | 不补(不热) |
+
+**没做的两件事,记下备查**
+
+- 给量大又会删的表(`transaction_log`、`player_snapshot`)做「开服期间临时禁止合并、过后撤掉」。它要一个到时间必须执行的撤销步骤,忘了撤,空 Region 就一直涨。这两张走 Kafka,延迟有量、不影响玩家请求,没有为它加这一步。
+- 把以打散 ID 为主键的表改成聚簇主键,§8.4 已经记过,仍由负责人定。(2026-12-11 同日已定:改,见 §8.6。)
+
+### 8.6 主键一律聚簇(2026-12-11 定案并落码)
+
+负责人 12-11 要求「按最标准的做法定、做完」。§8.4 第 3 条末尾那句「改不改由负责人定」到此作废:**改,非聚簇的表全部改成聚簇主键**。本节写结论、依据、逐表判断、锁分析、预切规则怎么跟着变、守卫、改动清单和没采用的做法。
+
+状态:proto、代码、单测、文档都已改;**没有编译,没有运行,没有连过 TiDB**。协议重新生成与验证命令在 `docs/PROGRESS.md` 同日的条目里,交 Gemini。
+
+#### 结论
+
+1. **规则**:表的主键一律聚簇(TiDB 的默认)。只有主键第一列单调递增、又没法改键的表,才用 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`。本仓现在没有这样的表。
+2. **范围**:proto 里声明了 `OptionTiDBNonclusteredPK` 的 72 张表(其中 8 张的建表语句是手写的),加上只有手写建表语句的 `role_fence`,共 73 张。
+   - proto:去掉 `OptionTiDBNonclusteredPK`、`OptionTiDBShardRowIDBits`、`OptionTiDBPreSplitRegions` 三个选项(214 行)。
+   - 手写建表语句 9 条(`account_role*` 6 张、`player_name`、`player_name_owner`、`role_fence`):`NONCLUSTERED` 换成显式的 `/*T![clustered_index] CLUSTERED */`,去掉表尾的 `SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4`。
+   - `owner_record` 的建表语句没有代码执行,一并改掉,免得启用时又带出一张非聚簇表。
+3. **MySQL 档不受影响**:这些都是 `/*T! … */` 注释,MySQL 当普通注释忽略;InnoDB 本来就按主键聚簇。业务 SQL 一行不用改。
+4. **已有的 TiDB 环境要清库重建这些表**(项目未上线,允许)。聚簇属性建表后改不了,`CREATE TABLE IF NOT EXISTS` 也不会动旧表,所以加了守卫把没重建的环境拦下来(见「守卫」)。
+5. 这是上线后改不了的参数,已登记进[上线后改不了的参数总表](./launch-irreversible-parameters.md) 1.11。
+
+#### 为什么这是标准做法
+
+- **官方页的原话**(`pingcap/docs` master 的 `clustered-indexes.md`,2026-12-11 读):
+  - 「TiDB does not support adding or dropping clustered indexes after tables are created. Nor does it support the mutual conversion between clustered indexes and non-clustered indexes.」所以必须上线前定。
+  - 不写关键字时由 `@@global.tidb_enable_clustered_index` 决定,「The default value … is `ON`」。聚簇是 TiDB 的默认。
+  - 「When data is inserted, the clustered index reduces one write of the index data from the network.」「When a query with an equivalent condition only involves the primary key, the clustered index reduces one read of index data from the network.」
+  - 代价只有两条:主键值挨得近时写热点;主键比 64 位宽、二级索引又多时更占空间。
+- **这批表当初为什么非聚簇**:[TiDB 架构决策](./global-data-layer-tidb-decision.md) D3 定在 ID 还是 snowflake、单调递增的时候。聚簇加单调主键是官方点名的写热点,所以用 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS` 把行数据打散。
+- **前提 10-30 就没了**:发号器的永久 ID 过了一遍 63 位内的双射混合([总体方案](./player-data-tidb-scaling-plan.md) §6.1),在 [0, 2^63) 上均匀。D3 自己的 10-12 更正里写的解法就是「发号时打散,再预切索引」。打散做了,表的布局没跟着改回来。
+- **仓库里本来就是两种做法并存**:167 张 proto 表里 95 张不带这个选项,在 TiDB 上按默认就是聚簇,包括最热的 `player_store`、`player_route` 和匹配的票据表。§8.4 第 3 条第一小条写的也是「键本身打散的用聚簇主键」。匹配 2026-11-12 就按同一个理由把 `match_formation` 定成了聚簇([全服匹配](./global-match-hierarchical-pools.md)「`match_formation` 主键不改 NONCLUSTERED」)。这 72 张只是历史遗留。
+- **非聚簇加 `SHARD_ROW_ID_BITS=4` 现在只剩代价**:
+  - 每次插入多写一个键(主键索引项),按主键点查和加锁多碰一个键、多一个 Region。`role_fence` 每笔受护栏的事务都按主键 `FOR UPDATE`,原来锁两个键,现在锁一个。
+  - 行数据按 `_tidb_rowid` 追加,整张表的插入永远只落在 16 条尾巴上,加多少 TiKV 都摊不开。聚簇加打散主键,插入落在全表所有 Region 上。
+  - 行会删的表设不了 `merge_option=deny`(删空的旧 Region 合不掉)。聚簇之后行数据这一段没有这个问题(见「预切规则跟着怎么变」)。
+- **非聚簇本身造成过死锁**:交易库 2026-10-18 在真 TiDB v8.5.2 上的 1213(受控编排 5/5、自然竞态 246 次里 10 次),原因记在 `go/trade/internal/data/asset_op_repo.go`:一条语句先锁行键、语句末尾才锁主键索引键,另一条先锁主键索引键再锁行键,同一行的两把键被反序加锁。聚簇之后这两把键是同一个键,这一类不再可能。
+
+#### 逐表判断
+
+判据只有一条:**主键第一列是不是单调递增**。单调才需要非聚簇;打散的 ID、离散的小整数、名字和账号这类字符串都不单调。主键和写路径取自 §8.5 的逐表核对,§8.5 标「未追到」的号这次追到了发号处(下表「依据」一列)。
+
+| 库 | 表 | 主键首列 | 依据 |
+|---|---|---|---|
+| 各参与库 | `role_fence`(手写) | `player_id`,打散 | 发号器 `player` 号段 |
+| 收件箱 | `player_inbox_stream`、`player_inbox_item`、`player_inbox_gift_refund`、`player_inbox_audit` | `shard`,第二列 `player_id` | `shard = mix64(player_id) % 64`,64 个值均匀;和已经聚簇的 `player_route (route_shard, player_id)` 同形 |
+| 目录片 | `account_role`、`account_role_removal`、`account_role_rename`、`player_name_owner` | `player_id`,打散 | 同上 |
+| 目录片 | `account_role_trade` | `listing_id`,打散 | `trade_listing` 号段 |
+| 目录片 | `account_role_transfer_receipt` | `tx_id` | 调用方传入的过户单号,没有追到发号处;角色过户才写,量小,即使单调也形不成热点 |
+| 目录片 | `account_role_ref` | `account`(账号串) | 不是单调递增的数;同库同主键形状的 `account_role_tradable_quota (account, player_id)` 本来就是聚簇 |
+| 目录片 | `player_name` | `name_norm`(名字) | 同库的 `account_directory (account)` 本来就是字符串聚簇主键 |
+| 流水库 | `transaction_log` | `tx_id`,打散 | `txlog` 号段 |
+| 流水库 | `player_snapshot`、`rollback_audit_log` | `id`,打散 | `go/data_service/internal/store/snapshot_store.go` 的 `nextRowID`,取自 `idsegment.Source`(`snapshot_row`、`rollback_audit` 号段) |
+| 流水库 | `gm_recall_batch`、`gm_recall_op`、`gm_recall_seq`、`gm_recall_source` | 请求号、`op_id`、`player_id`、`tx_id` | `op_id` 是 `gm_recall_op` 号段;请求号由 GM 调用方传入,没有追到发号处;GM 回收才写,量小 |
+| 存档库 | `player_centre_database` | `player_id` | 没有代码写它(等着随旧表删除),跟着规则改,不留例外 |
+| 好友 | `friend`、`friend_request`、`friend_capacity`、`friend_block` | 玩家 ID,打散 | `player` 号段 |
+| 帮会 | 29 张 | `guild_id`、`player_id`、`op_id`、对局号、房间号、悬赏号、宿怨号、保留号 | 帮会与资产指令号段;`guild_trial_launch.request_id` 就是历练大厅号(`go/guild/internal/logic/trial_launch.go`),帮会号段;`bounty_id`、`feud_id` 由 `BountyIDs.Mint` 发(`go/guild/internal/logic/war_logic.go`);`hold_id` 是随机数(`go/guild/internal/data/guild_rename_repo.go` 的 `randomGuildHoldID`);`guild_war_leyline` 首列是 `zone_id`,每区几条灵脉的小表 |
+| 邮件 | `mail_message`、`mail_asset_op` | `mail_id`、`op_id`,打散 | `mail`、`mail_asset_op` 号段 |
+| 匹配 | 8 张 | 战书号、切磋邀请号、试炼卡号、残局号、玩家 ID,打散 | 都由 `svcCtx.BattleIDGen.Generate` 发(`battle` 号段):`go/match/internal/logic/` 的 `trialchallengecardlogic.go`、`tactical_puzzle_logic.go`、`jianghu_duel_logic.go` |
+| 交易 | 9 张 | 挂单号、成交号、记录号、`op_id`、玩家 ID,打散 | `trade_listing`、`trade_asset_op` 号段 |
+
+没有一张表的主键第一列既单调又量大,所以 73 张全部改,没有例外。
+
+顺带修的一处:`go/match/internal/logic/jianghu_duel_logic.go` 的 `nextID` 原来在发号器没装配时退回用当前毫秒当号。毫秒值单调、同一毫秒会撞号,也违背主键打散的前提。生产的 `ServiceContext` 一定装配了发号器(`go/match/internal/svc/servicecontext.go`),这条退路只有单测走得到;现在和同包别的入口一样直接拒绝,调用方回「服务忙」。单测 `TestJianghuNextIDRefusesWithoutGenerator`;发战书的那几条单测原来就装配了假发号器,不受影响。
+
+#### 锁和死锁分析要不要重做
+
+各服务文件头的死锁分析(例如 `go/guild/internal/data/asset_store.go`)是按「行键和主键索引键是两个键、落在两个 Region」推的。改成聚簇之后:
+
+- 主键索引键和行键是**同一个键**。原来「先锁 PRIMARY 键、再锁行键」的两步变成一步;语句末尾并行加锁的那一批从 {行键, PRIMARY 键, 各唯一键} 变成 {行键, 各唯一键}。
+- 每条语句锁到的键是原来的**子集**。聚簇下出现的任何一个等待环,把行键换回「PRIMARY 键 + 行键」,就是非聚簇下同样的环;所以不会多出新的死锁,只会少掉「同一行上各拿一半」那几类。
+- 「领取只改无索引列,变更集合只有行键一个」这类单键结论不变。
+- 所以规则和代码都没改;文件头里按非聚簇写的地方加了现状说明(帮会 `asset_store.go`、`tables.go`、`point_lock_order_test.go`,交易 `asset_op_repo.go`,邮件 `sweep.go`)。
+- 查询计划会变:按主键前缀的查询从「索引扫描加回表」变成直接按行范围扫。好友推荐的真库计划用例(`go/friend/internal/data/recommend_repo_tidb_test.go`)原来只认 `index:PRIMARY`,已改成也认 `TableRangeScan`。
+
+以上是读代码推的,**没有在真库上跑**。各服务的 TiDB 死锁用例和好友的计划用例要在重建后的表上由 Gemini 重跑一遍。
+
+#### 预切规则跟着怎么变
+
+- 聚簇表不能用 `SHARD_ROW_ID_BITS`;`PRE_SPLIT_REGIONS` 对不是 `AUTO_RANDOM` 的聚簇表不生效(官方页原话)。所以建表语句里这两个选项一起去掉。它们本来也没留下什么:空表上切出的 16 段过一小时就被合回去。
+- 行数据改成按主键值切:`SPLIT TABLE t BY (切点, 0, …)`。**多列聚簇主键每个切点要给全每一列**(官方页:只给首列报 `ERROR 1136 … Column count doesn't match value count`;TiDB 测试 `split_table_test.go` 里有 `split table t between (1, 0) and (2, 3) regions 2`)。单列无符号整数主键直接 `BY (2500), (5000)`(同一份测试)。
+- 没有单独的主键索引了,`INDEX PRIMARY` 那条不再发。二级索引照旧 `SPLIT TABLE t INDEX 名 BY (…)`,每个切点仍然给全每一列(只给前缀的写法官方页只在 `BETWEEN` 形式里出现过,`BY` 形式没有依据,不用)。
+- 共享函数 `authoritysql.PresplitResidentTable` 现在的步骤:先核 `TIDB_PK_TYPE` 是 `CLUSTERED`(不是就报错,提示重建表,一条 `ALTER`、`SPLIT` 都不发),再设禁止合并,再发这些 `SPLIT`。
+- **`merge_option=deny` 的判据换一个说法**。表属性管的是整张表的键范围,行和每条索引都在里面,TiDB 没有按索引设属性的办法。能设的条件是:**行和每条索引,都不会有一段键范围被成片删空**。
+  - 行:聚簇加打散主键,删除在全表均匀发生,不会成片删空。原来「行会删就不能设」那条是非聚簇独有的(行按 `_tidb_rowid` 追加,保留期一到整段删空),不再适用。
+  - 索引要逐条看:首列打散、条目常驻的,满足;时间在前,或者片内按时间往后移、旧条目会删的,旧位置会被删空,不满足。量小可以接受的要写明(§8.5 收件箱那两条就是这样判的)。
+  - 所以 `transaction_log`、`player_snapshot` 仍然不能设:它们有按 `(shard, 时间)` 排的索引,配保留期清理,旧 Region 整个删空。
+- **预切哪些表不变**:`role_fence`、收件箱三张、`player_store`、`player_route`、`writer_slot`。预切和禁止合并随时可以在线补(不是上线后改不了的参数)。别的表等压测时看 KeyViz:某张表在开服流量下只有一个 Region 在发亮,就在它所属服务的预切清单里加一行、重跑 `-migrate`。谁看:Gemini 做压测复盘时;看到之后在 PROGRESS 记一条。
+- §8.5 留给负责人的两处判断,按上面的判据定了:
+  1. 收件箱流表**保留**禁止合并:它只在删角时零散删行。
+  2. `account_role` **不补**预切:64 个目录库已经把建角流量分摊了,每库每表一个 Region 接得住。
+
+#### 守卫(谁跑、什么时候跑、红了怎么办)
+
+1. **迁移时核真实布局**。`go/schemamigrate` 的漂移检查多了一项:连的是 TiDB 时读 `information_schema.TABLES.TIDB_PK_TYPE`,和 proto 声明的对不上就记成要人工处理的一项(`FindingPrimaryKeyLayoutMismatch`,阻断)。MySQL 上不读、不比。
+   - 谁跑:八个用它的服务(好友、帮会、邮件、匹配、支付、收件箱、排行、交易)的 `-migrate` 和启动时的结构核对,每次部署都跑。
+   - 红了:这张表是按旧布局建的。上线前清库重建;上线后不会新出现(布局改不了),真出现说明有人手工重建过表。
+   - 它同时拦住「集群把 `tidb_enable_clustered_index` 关了」:proto 表不写关键字,靠的是默认值。
+2. **预切函数自己核**(`PresplitResidentTable`):表不是聚簇就报错。手写建表的 `role_fence` 走这里,七个参与库和流水库的迁移都会经过它。
+3. **不起服的检查**:`tools/scripts/check_launch_irreversible_parameters.py` 的 1.11 行:扫整棵 `proto/`,`OptionTiDBNonclusteredPK` 的选项语句一次都不许出现;8 个手写建表语句的文件里 `NONCLUSTERED` 关键字登记为 0 次。谁跑:CI(`.github/workflows/launch-irreversible-parameters.yml`,每次推 main、每个 PR;pre-commit 不跑它)。红了:要么去掉这个选项,要么在本节写明这张表的主键为什么是单调的,再在脚本的 REGISTRY 给那个文件登记次数。
+   - (同日补)起初只给改过的 8 个 proto 各登记 0 次。那样新加一个 proto 表声明非聚簇不会红,第 1 条的漂移检查也不报(它拿 proto 声明比真实布局,两边都是非聚簇);而上线后这张表改不回聚簇。所以改成扫整棵,这是 proto 表这条路上唯一能在建表前拦住的地方。原文的「谁跑:pre-commit 和 CI」也不对:`.githooks/pre-commit` 只跑两个 C++ 检查,已改。
+4. **两条建表语句契约单测**反过来钉了:`TestGlobalTableDDLContract`(流水库)、`TestRegisteredTableSchemaContract`(存档库)原来要求建表语句带非聚簇选项,现在要求不带。谁跑:Gemini 跑 Go 单测时;协议没重新生成之前这两条会红,是预期的(描述符里还带着旧选项)。
+
+5. **data_service 自己的迁移也核**。目录库和流水库不走 `go/schemamigrate`,`data_service -migrate` 在建完表、和跳过一个表齐全的库时,各调一次 `authoritysql.RequireClusteredPrimaryKeys`(`go/data_service/internal/store/schema.go`):这个库的表有一张不是聚簇就失败,什么都不改。谁跑、红了怎么办同第 1 条。
+
+没有守卫的只有一张:存档库里的 `player_centre_database`。go/db 的迁移不核它的布局;它没有代码写入、等着随旧表删除,按旧布局留在已有环境里不影响任何读写。
+
+#### 改动清单
+
+1. proto(协议重新生成交 Gemini):`proto/common/database/mysql_database_table.proto`(1 张)、`rollback_database_table.proto`(15)、`proto/friend/friend_table.proto`(4)、`proto/guild/guild_db.proto`(29)、`proto/mail/mail_table.proto`(2)、`proto/match/match_authority.proto`(8)、`proto/player_inbox/player_inbox_table.proto`(4)、`proto/trade/trade_table.proto`(9)。
+2. 手写建表:`go/data_service/internal/store/` 的 `schema.go`、`account_directory_store.go`、`account_role_ref.go`、`account_role_removal.go`、`account_role_rename.go`、`account_role_trade_store.go`;`go/shared/rolefence/rolefence.go`;`go/shared/ownerauthority/ownerauthority.go`。
+3. 预切:`go/shared/authoritysql/catalog.go`(`PresplitResidentTable` 多一个主键列数参数,按主键值切,先核聚簇);`go/player_inbox/internal/inbox/presplit.go`;`catalog.go` 另加 `RequireClusteredPrimaryKeys`,`go/data_service/internal/store/schema.go` 的迁移循环调它。
+4. 守卫:`go/schemamigrate/plan.go`、`schemamigrate.go`;`tools/scripts/check_launch_irreversible_parameters.py`。
+5. 单测与夹具:`go/shared/authoritysql/presplit_test.go`、`catalog_verify_test.go`、`statement_inbox_audit_test.go`;`go/player_inbox/internal/inbox/presplit_test.go`;`go/schemamigrate/plan_test.go`、`runner_test.go`、`testtables_test.go`;`go/data_service/internal/store/schema_ddl_test.go`;`go/db/internal/logic/pkg/proto_sql/db_schema_contract_test.go`;`go/friend/internal/data/recommend_repo_tidb_test.go`、`request_generation_tidb_test.go`;`tools/scripts/tests/test_launch_irreversible_parameters.py`。
+6. 江湖切磋邀请号:`go/match/internal/logic/jianghu_duel_logic.go` 的 `nextID` 与 `jianghu_duel_logic_test.go`(见上「逐表判断」末尾)。
+7. 注释:上面「锁和死锁分析」列的五个文件;`go/data_service/internal/store/audit_shard.go` 与它的单测;proto 里解释非聚簇的注释。
+
+#### 没采用的做法
+
+- **保持非聚簇不动**。能跑,真库的死锁用例也是在这个布局上过的。但它违背本仓自己写下的规则,每次按主键的写和读都多一个键,插入摊不开,还带着一类同行两键反序的死锁,而且上线之后再也改不了。
+- **给 proto2mysql 加一个显式 `CLUSTERED` 选项**。要跨仓发版、所有模块抬依赖;迁移时核真实布局已经把「默认值被改」拦住了。手写建表语句直接写显式关键字。
+- **全部表一律预切**。标准做法是只切开服流量下确实热的表,其余看 KeyViz;每多切一张就多 16 个禁止合并的 Region。
+- **按索引分别设禁止合并**。TiDB 的表属性只到表和分区这一级。
+- **把迁移账号白名单里的非聚簇写法删掉**。规则留了「主键单调的表可以例外」这条路,白名单里的 `NONCLUSTERED`、`SHARD_ROW_ID_BITS=4` 留着给它用;没有表在发,留着不增加风险面。
+
+#### 没验证的
+
+- 没编译,没跑 Go 单测,没连过 TiDB。跑过的只有:`gofmt -l -e`(语法与格式)、参数守卫脚本和它自己的单测。
+- 锁分析是读代码推的。
+- 本仓发的 `SPLIT … BY` 语句没在真 TiDB 上发过;多列补 0 的写法,官方页和 TiDB 测试里各有例子。
+- 「`FORCE INDEX (PRIMARY)` 在聚簇表上仍然有效」「聚簇表按连接键读主键时 `EXPLAIN` 显示 `TableRangeScan`」是按对 TiDB 的了解写的,没有取证;好友的计划用例在真库上跑一遍就知道。
+- `account_role_transfer_receipt.tx_id`、`gm_recall_batch.request_id` 两个号没追到发号处(都是低频表)。
 
 ## 9. 多地域
 

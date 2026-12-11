@@ -4336,6 +4336,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MarketOrderView final : public ::go
     kFilledQuantityFieldNumber = 6,
     kCurrencyTypeFieldNumber = 8,
     kCreatedMsFieldNumber = 10,
+    kOrderStateFieldNumber = 11,
   };
   // string market_order_id = 1;
   void clear_market_order_id() ;
@@ -4447,11 +4448,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MarketOrderView final : public ::go
   void _internal_set_created_ms(::uint64_t value);
 
   public:
+  // .trade.CommerceOrderState order_state = 11;
+  void clear_order_state() ;
+  [[nodiscard]] ::trade::CommerceOrderState order_state() const;
+  void set_order_state(::trade::CommerceOrderState value);
+
+  private:
+  ::trade::CommerceOrderState _internal_order_state() const;
+  void _internal_set_order_state(::trade::CommerceOrderState value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.MarketOrderView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
+      ::google::protobuf::internal::TcParseTable<4, 11,
                           0, 58,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -4490,6 +4501,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MarketOrderView final : public ::go
     ::uint32_t filled_quantity_;
     ::uint32_t currency_type_;
     ::uint64_t created_ms_;
+    int order_state_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -11177,9 +11189,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AuctionLotView final : public ::goo
     kMinimumIncrementFieldNumber = 5,
     kHighestBidFieldNumber = 6,
     kHighestBidderFieldNumber = 7,
+    kCurrencyTypeFieldNumber = 3,
+    kOrderStateFieldNumber = 12,
     kEndMsFieldNumber = 8,
     kVersionFieldNumber = 10,
-    kCurrencyTypeFieldNumber = 3,
   };
   // string lot_id = 1;
   void clear_lot_id() ;
@@ -11276,6 +11289,26 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AuctionLotView final : public ::goo
   void _internal_set_highest_bidder(::uint64_t value);
 
   public:
+  // uint32 currency_type = 3;
+  void clear_currency_type() ;
+  [[nodiscard]] ::uint32_t currency_type() const;
+  void set_currency_type(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_currency_type() const;
+  void _internal_set_currency_type(::uint32_t value);
+
+  public:
+  // .trade.CommerceOrderState order_state = 12;
+  void clear_order_state() ;
+  [[nodiscard]] ::trade::CommerceOrderState order_state() const;
+  void set_order_state(::trade::CommerceOrderState value);
+
+  private:
+  ::trade::CommerceOrderState _internal_order_state() const;
+  void _internal_set_order_state(::trade::CommerceOrderState value);
+
+  public:
   // uint64 end_ms = 8;
   void clear_end_ms() ;
   [[nodiscard]] ::uint64_t end_ms() const;
@@ -11296,21 +11329,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AuctionLotView final : public ::goo
   void _internal_set_version(::uint64_t value);
 
   public:
-  // uint32 currency_type = 3;
-  void clear_currency_type() ;
-  [[nodiscard]] ::uint32_t currency_type() const;
-  void set_currency_type(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_currency_type() const;
-  void _internal_set_currency_type(::uint32_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:trade.AuctionLotView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
+      ::google::protobuf::internal::TcParseTable<4, 12,
                           0, 56,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -11347,9 +11370,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AuctionLotView final : public ::goo
     ::uint64_t minimum_increment_;
     ::uint64_t highest_bid_;
     ::uint64_t highest_bidder_;
+    ::uint32_t currency_type_;
+    int order_state_;
     ::uint64_t end_ms_;
     ::uint64_t version_;
-    ::uint32_t currency_type_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -22646,6 +22670,30 @@ inline void MarketOrderView::_internal_set_created_ms(::uint64_t value) {
   _impl_.created_ms_ = value;
 }
 
+// .trade.CommerceOrderState order_state = 11;
+inline void MarketOrderView::clear_order_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.order_state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+}
+inline ::trade::CommerceOrderState MarketOrderView::order_state() const {
+  // @@protoc_insertion_point(field_get:trade.MarketOrderView.order_state)
+  return _internal_order_state();
+}
+inline void MarketOrderView::set_order_state(::trade::CommerceOrderState value) {
+  _internal_set_order_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  // @@protoc_insertion_point(field_set:trade.MarketOrderView.order_state)
+}
+inline ::trade::CommerceOrderState MarketOrderView::_internal_order_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::trade::CommerceOrderState>(_impl_.order_state_);
+}
+inline void MarketOrderView::_internal_set_order_state(::trade::CommerceOrderState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.order_state_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // MarketOrderResponse
@@ -24454,7 +24502,7 @@ inline void AuctionLotView::_internal_set_seller_player_id(::uint64_t value) {
 inline void AuctionLotView::clear_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t AuctionLotView::currency_type() const {
   // @@protoc_insertion_point(field_get:trade.AuctionLotView.currency_type)
@@ -24462,7 +24510,7 @@ inline ::uint32_t AuctionLotView::currency_type() const {
 }
 inline void AuctionLotView::set_currency_type(::uint32_t value) {
   _internal_set_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:trade.AuctionLotView.currency_type)
 }
 inline ::uint32_t AuctionLotView::_internal_currency_type() const {
@@ -24574,7 +24622,7 @@ inline void AuctionLotView::_internal_set_highest_bidder(::uint64_t value) {
 inline void AuctionLotView::clear_end_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.end_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t AuctionLotView::end_ms() const {
   // @@protoc_insertion_point(field_get:trade.AuctionLotView.end_ms)
@@ -24582,7 +24630,7 @@ inline ::uint64_t AuctionLotView::end_ms() const {
 }
 inline void AuctionLotView::set_end_ms(::uint64_t value) {
   _internal_set_end_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:trade.AuctionLotView.end_ms)
 }
 inline ::uint64_t AuctionLotView::_internal_end_ms() const {
@@ -24662,7 +24710,7 @@ inline void AuctionLotView::set_allocated_state(::std::string* PROTOBUF_NULLABLE
 inline void AuctionLotView::clear_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.version_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t AuctionLotView::version() const {
   // @@protoc_insertion_point(field_get:trade.AuctionLotView.version)
@@ -24670,7 +24718,7 @@ inline ::uint64_t AuctionLotView::version() const {
 }
 inline void AuctionLotView::set_version(::uint64_t value) {
   _internal_set_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:trade.AuctionLotView.version)
 }
 inline ::uint64_t AuctionLotView::_internal_version() const {
@@ -24744,6 +24792,30 @@ inline void AuctionLotView::set_allocated_order_id(::std::string* PROTOBUF_NULLA
     _impl_.order_id_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:trade.AuctionLotView.order_id)
+}
+
+// .trade.CommerceOrderState order_state = 12;
+inline void AuctionLotView::clear_order_state() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.order_state_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+}
+inline ::trade::CommerceOrderState AuctionLotView::order_state() const {
+  // @@protoc_insertion_point(field_get:trade.AuctionLotView.order_state)
+  return _internal_order_state();
+}
+inline void AuctionLotView::set_order_state(::trade::CommerceOrderState value) {
+  _internal_set_order_state(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  // @@protoc_insertion_point(field_set:trade.AuctionLotView.order_state)
+}
+inline ::trade::CommerceOrderState AuctionLotView::_internal_order_state() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::trade::CommerceOrderState>(_impl_.order_state_);
+}
+inline void AuctionLotView::_internal_set_order_state(::trade::CommerceOrderState value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.order_state_ = value;
 }
 
 // -------------------------------------------------------------------

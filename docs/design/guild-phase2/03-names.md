@@ -109,6 +109,8 @@ const playerNameBootstrapDDL = "CREATE TABLE IF NOT EXISTS `player_name` (\n" +
 	" /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */ COMMENT='player_name';"
 ```
 
+   〔2026-12-11 更正:上面是当时的建表语句。现行的在 `go/data_service/internal/store/schema.go` 的 `playerNameBootstrapDDL`:主键是 `name_norm`,TiDB 上显式聚簇,不再带 `SHARD_ROW_ID_BITS`,见[逻辑库水平扩展](../horizontal-scale-logical-db.md) §8.6。〕
+
    `utf8mb4_bin` 是刻意的:归一化在 Go 完成,库只逐字节比较;`unicode_ci` 会把部分不同字符判等,造成"库说撞名、Go 说不撞"。
 3. "唯一例外"改清单:`var bootstrapTables = map[string]string{IdSegmentTableName: idSegmentBootstrapDDL, PlayerNameTableName: playerNameBootstrapDDL}`。`migrateSchemaOn` 先逐条 `ExecContext`,同步循环里清单内的表只跑 `assertColumnsPresent`(错误文案 "pre-created by bootstrap DDL (schema.go bootstrapTables)")。注释"唯一一段手写 DDL"改"两段"。
 4. 注释"四张表"改"五张表":`data_service.go:41`、`internal/config/config.go:43,116`、`store/storetest/mysql.go:143`。

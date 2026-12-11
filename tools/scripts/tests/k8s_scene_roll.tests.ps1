@@ -26,18 +26,20 @@ function New-FixtureGameServer([string]$Name, [string]$Build, [string]$State, [s
 
 # ── 换镜像:构建标识不同就是旧一代 ───────────────────────────────────────────────────────────────
 $target = Get-SceneGenerationKey -Metadata (New-FixtureMetadata -Name 'template' -Build 'v2' -Revision 'r2222222222')
-$fleet = @(
+# 变量不叫 $fleet:上面点引的 k8s_scene_roll.ps1 有形参 [string]$Fleet,点引后这个带类型的变量就在本脚本的作用域里
+# (变量名不分大小写),数组赋进去会被转成一个字符串,下面第一条断言就失败(2026-11-27 CI)。
+$fleetServers = @(
 	(New-FixtureGameServer -Name 'scene-c' -Build 'v1' -Revision 'r1111111111' -State 'Allocated'),
 	(New-FixtureGameServer -Name 'scene-a' -Build 'v1' -Revision 'r1111111111' -State 'Allocated'),
 	(New-FixtureGameServer -Name 'scene-b' -Build 'v1' -Revision 'r1111111111' -State 'Ready'),
 	(New-FixtureGameServer -Name 'scene-n' -Build 'v2' -Revision 'r2222222222' -State 'Allocated')
 )
 
-$first = @(Select-SceneGameServersToDrain -GameServers $fleet -TargetGeneration $target -MaxConcurrent 1)
+$first = @(Select-SceneGameServersToDrain -GameServers $fleetServers -TargetGeneration $target -MaxConcurrent 1)
 Assert-Roll ($first.Count -eq 1 -and $first[0] -eq 'scene-a') 'must pick exactly one old-generation Allocated game server, by name'
-Assert-Roll ((Get-SceneOldGenerationRemaining -GameServers $fleet -TargetGeneration $target) -eq 3) 'every old-generation game server counts as remaining, Ready ones included'
+Assert-Roll ((Get-SceneOldGenerationRemaining -GameServers $fleetServers -TargetGeneration $target) -eq 3) 'every old-generation game server counts as remaining, Ready ones included'
 
-$two = @(Select-SceneGameServersToDrain -GameServers $fleet -TargetGeneration $target -MaxConcurrent 2)
+$two = @(Select-SceneGameServersToDrain -GameServers $fleetServers -TargetGeneration $target -MaxConcurrent 2)
 Assert-Roll ($two.Count -eq 2 -and $two[0] -eq 'scene-a' -and $two[1] -eq 'scene-c') 'Ready old-generation game servers are left to the Fleet rolling update'
 
 $withDraining = @(

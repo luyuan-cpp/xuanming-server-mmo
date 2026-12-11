@@ -184,7 +184,7 @@
 
 ## 7 本次不改、留给后续的观察
 
-- 技能表 192 条里有 66 条说明带策划备注「；首测参数，待平衡。」。被动行会把说明原样展示给玩家（技能书原本也展示）。这是配表内容，交策划清理，客户端不做字符串裁剪。
+- 技能表 192 条里有 66 条说明带策划备注「；首测参数，待平衡。」。被动行会把说明原样展示给玩家（技能书原本也展示）。这是配表内容，交策划清理，客户端不做字符串裁剪。2026-12-10 已改写为效果描述（中英文两处同步），对照见 [skill-player-description-rewrite.md](../planning/skill-planning/skill-player-description-rewrite.md)，「待平衡」改记在 [first-test-parameters.md §6](../planning/skill-planning/first-test-parameters.md)。
 - 宝宝页签删除后，UI_BATTLE_0302..0304（「暂无可施放的攻击 / 障碍 / 辅助技能」）不再被引用。文案 ID 永不复用，行保留。
 
 ## 8 另一版状态

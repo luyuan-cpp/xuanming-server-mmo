@@ -97,7 +97,7 @@
    - Java `game-player-store/src/main/proto/game/storage/player_state.proto` `AppearanceState`（尾号 17）：
      - `uint64 celebration_fortune_points = 18;`
      - `uint32 celebration_cheer_received = 19;`
-   - 既有 `celebration_week_start_ms`、`celebration_bind_gold_claimed` 字段**保留不删、不再写入**，确保旧档零解析报错；`ClientRequestRecord` 零新增字段。
+   - 既有 `celebration_week_start_ms`、`celebration_bind_gold_claimed` 字段**保留不删、不再写入**，确保旧档零解析报错；`ClientRequestRecord` 零新增字段。**（2026-12-11 修订：项目未上线、存档要全量清空，这两个字段已从存档删除并写了 `reserved`，见 [容量审计](../design/player-data-capacity-and-slimming-audit.md) §9.5。删的是落库的 `PlayerProfileComp` 20、21；外观信息回包里恒为 0 的同名字段没动。）**
 2. **客户端可见协议（`proto/scene/player_appearance.proto`，纯末尾追加，不动 594/595/596 方法号）**：
    - `PlayerAppearanceInfo` 尾插：`uint64 celebration_fortune_points = 33;`、`uint32 celebration_cheer_received = 34;`；
    - `CastCityCelebrationRequest` 尾插：`uint32 blessing_template_id = 3;`；

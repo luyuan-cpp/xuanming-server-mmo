@@ -2120,9 +2120,11 @@ data_service 的两条落库消费者(`transaction_log_topic` / `player_snapshot
 两张审计表都按主键 / 唯一键去重,落库不依赖消息顺序,原地加分区重映射 key=player_id 的哈希没有害处。`kafkautil.EnsureTopics` 对它们打开
 `AllowPartitionGrowth`:broker 上少于配置就 `CreatePartitions` 加到配置值,多于配置照收,也不再建、不再核 `__mmorpg_partition_contract_*` 标记。
 其余按分区寻址的 topic(命令、观战、世界频道,以及 go/db 等按玩家有序的 topic)照旧是不可变契约。
-broker(compose 与 `manifests/infra/kafka.yaml`)都开着 `auto.create.topics.enable` 且 `num.partitions=1`:scene 先于预建发出第一条消息,
-topic 就被自动建成 1 分区、保留期继承 broker 默认值。审计 topic 的分区数能被 init 或 data-service 原地补上,保留期由 init 每次重新声明;
-命令 topic 少了分区就是一批节点永远收不到命令。所以 topic 仍由**部署侧**在任何 scene 起来之前预建,不能依赖自动创建:
+**2026-12-11 修订**:broker(compose、调试 compose 与 `manifests/infra/kafka.yaml`)已关掉 `auto.create.topics.enable`,
+C++ 客户端也设了 `allow.auto.create.topics=false`(`docs/design/control-plane-topic-partitioning-20260908.md` §10):没预建的 topic 一发就报错,不会被建出来。
+在此之前 broker 开着它且 `num.partitions=1`:scene 先于预建发出第一条消息,topic 就被自动建成 1 分区、保留期继承 broker 默认值;
+下文「被抢建」「被 auto-create」说的都是那时留下的 topic。审计 topic 的分区数能被 init 或 data-service 原地补上,保留期由 init 每次重新声明;
+命令 topic 少了分区就是一批节点永远收不到命令。所以 topic 仍由**部署侧**在任何 scene 起来之前预建:
 
 - **有效 topic 名带代号**:`<基名>_g<Kafka.TopicGeneration>`,当前是 `transaction_log_topic_g1`(6 分区)/ `player_snapshot_topic_g1`(3 分区),
   `retention.ms` = `Kafka.RetentionMs`(30 天)。生产者(C++)与消费者(data-service)必须用同一个有效名。
@@ -2150,7 +2152,8 @@ topic 就被自动建成 1 分区、保留期继承 broker 默认值。审计 to
   data-service ConfigMap 里镜像了 `Kafka.TopicGeneration`,当前集群消费第几代一眼可见。
 - **什么时候必须重跑预建**:Kafka 已经是 StatefulSet + PVC(见下面「Kafka:StatefulSet + PVC」),**普通的 Pod 重启不再丢 topic**。
   仍然必须重跑的是这三种情况:① 第一次从旧的 `Deployment kafka`(emptyDir)切过来;② `infra-down` 删过 namespace(PVC 跟着删);
-  ③ 有人手工删过 topic。这三种情况下 topic 是空的,任何在跑的 scene 一发消息就会把 `*_g1` 自动建成 1 分区。
+  ③ 有人手工删过 topic。这三种情况下 topic 是空的:2026-12-11 起 broker 不自动建,发往这些 topic 的消息全部失败,直到预建补上;
+  在此之前是任何在跑的 scene 一发消息就会把 `*_g1` 自动建成 1 分区。
   做法是**在让 scene 产消息之前**跑 `pwsh -File tools/scripts/k8s_deploy.ps1 -Command infra-kafka-topics -WaitReady`
   (止血路径,不过发布门禁;`dev_tools.ps1` 还没透传这个命令),之后再 `rollout restart` 各 zone 的 scene 与 data-service。
   审计 topic 被抢建成 1 分区时 Job 会原地加到配置值,不再失败;**命令 topic**被抢建时 Job 因 `PartitionCount=1` 失败,删掉那个被抢建的 topic 再重跑:
@@ -2617,7 +2620,7 @@ match 的 `Redis` 段与 mail 的回落段指向核心单实例,取 `redis-auth`
 数据目录由 `KAFKA_LOG_DIRS=/var/lib/kafka/data` 显式指定。本节其余内容以单 broker(dev 档)为例。
 
 - **为什么**:旧写法是单副本 Deployment + `emptyDir`,broker 一重启(漂移、OOM、升级)**全部 topic、分区元数据与已提交 offset
-  一起消失**。消费者随后静默把 topic 自动重建成 1 分区(broker 开着 `auto.create.topics.enable` + `num.partitions=1`),
+  一起消失**。消费者随后静默把 topic 自动重建成 1 分区(当时 broker 开着 `auto.create.topics.enable` + `num.partitions=1`;2026-12-11 起已关),
   停机窗口里产出的每一条控制面命令在 librdkafka 的 5 分钟消息超时后直接丢,`kafka-topic-init` 还得手工重跑。
 - **顺带修掉的一个真 bug**:旧 manifest 把 `emptyDir` 挂在 `/tmp/kafka-logs`,而 apache/kafka 镜像 combined 模式的默认
   `log.dirs` 是 `/tmp/kraft-combined-logs` —— 那块卷根本不是数据目录,日志一直写在容器可写层上。现在 PVC 的 `mountPath`
@@ -2627,7 +2630,8 @@ match 的 `Redis` 段与 mail 的回落段指向核心单实例,取 `redis-auth`
   Deployment;而 Service `kafka` 的 selector `app=kafka` 会同时命中新旧 Pod,客户端和 controller quorum 会在
   "旧 emptyDir broker" 与 "新 PVC broker" 之间随机落点 —— 两边各有一套 topic 和 offset,等于脑裂)。
   **切完必须重跑 `-Command infra-kafka-topics -WaitReady`**(同一次 `infra-up` 里已经跑了一遍;单独止血时用这条),
-  否则审计 topic 与 `gate-cmd_g1` / `scene-cmd_g1` 会被抢先的生产者 auto-create 成 1 分区,gate/scene 的分区契约门禁随即让它们起不来。
+  否则审计 topic 与 `gate-cmd_g1` / `scene-cmd_g1` 不存在,发往它们的消息全部失败(2026-12-11 之前是被抢先的生产者 auto-create 成 1 分区,
+  gate/scene 的分区契约门禁随即让它们起不来)。
   切换期间 Kafka 短暂不可用,这段时间产出的控制面命令会丢(与任何一次 broker 重启同性质),建议在没有玩家的窗口做。
 - **dev 档是单 broker,staging / prod 档默认 3 个**(2026-10-01 起,见下一节)。**不要手工把 `replicas` 改大**:
   多 broker 要同时成立四件事(每个 Pod 广播自己的地址 / 选举组成员表 / 全部 topic 的副本数 / `min.insync.replicas`),
@@ -2757,6 +2761,7 @@ match 的 `Redis` 段与 mail 的回落段指向核心单实例,取 `redis-auth`
 
 - **broker 默认保留期**(`$KafkaBrokerRetentionMs` → `KAFKA_LOG_RETENTION_MS`):`dev` **30 分钟**,`prod-like` **1 小时**,`custom/default` **1 小时**。
   它是所有没有自己 `retention.ms` 的 topic 的保留期,被生产者抢先 auto-create 的 topic 都落在这一档,所以不能低于 900s。
+  (2026-12-11 起 broker 不再自动建,按契约建的 topic 都声明了自己的保留期,这一档只剩更早留下的 topic;下限照旧保留作兜底。)
   `deploy/env/kafka.dev.env` / `kafka.prod-like.env` 与 `deploy/docker-compose.yml` 的内联默认值同值。
 - **保留期改为"声明"而非"创建时附带"**:`kafka-topics.sh --create --config retention.ms=...` 只在新建那一刻生效。
   一个已经存在的 topic(被生产者抢先 auto-create、或上一代 Job 用别的值建的)会静默继承 broker 默认值。

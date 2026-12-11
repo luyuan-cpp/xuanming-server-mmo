@@ -264,7 +264,34 @@ type sqlView struct {
 	backend authoritysql.Backend
 }
 
-func openChecksumView(ctx context.Context, rawDSN, schema string, backend authoritysql.Backend, snapshot string) (*sqlView, error) {
+// checksumSessionStatements 是校验和会话开头要发的语句。
+// resourceGroup 非空时(只在 TiDB 上)让这条会话进这个资源组:verify、audit 的全表扫描要很久,
+// 和同集群其他库的在线存盘抢同一批 TiKV,进一个低优先级的组就给在线流量让路(手册 §4 第 4 步)。
+// 资源组排在快照之前设;组名的字符集 parseOptions 核过。
+func checksumSessionStatements(backend authoritysql.Backend, snapshot, resourceGroup string) ([]string, error) {
+	// TIMESTAMP 列按会话时区转成文本,两边要相同。
+	statements := []string{"SET SESSION time_zone='+00:00'"}
+	if backend != authoritysql.BackendTiDB {
+		return statements, nil
+	}
+	if resourceGroup != "" {
+		statements = append(statements, "SET RESOURCE GROUP `"+resourceGroup+"`")
+	}
+	if snapshot != "" {
+		ts, err := strconv.ParseUint(snapshot, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("bad snapshot %q", snapshot)
+		}
+		statements = append(statements, fmt.Sprintf("SET SESSION tidb_snapshot='%d'", ts))
+	}
+	return statements, nil
+}
+
+func openChecksumView(ctx context.Context, rawDSN, schema string, backend authoritysql.Backend, snapshot, resourceGroup string) (*sqlView, error) {
+	statements, err := checksumSessionStatements(backend, snapshot, resourceGroup)
+	if err != nil {
+		return nil, err
+	}
 	db, err := openRaw(rawDSN, 1)
 	if err != nil {
 		return nil, err
@@ -275,16 +302,6 @@ func openChecksumView(ctx context.Context, rawDSN, schema string, backend author
 		return nil, err
 	}
 	view := &sqlView{db: db, conn: conn, schema: schema, backend: backend}
-	// TIMESTAMP 列按会话时区转成文本,两边要相同。
-	statements := []string{"SET SESSION time_zone='+00:00'"}
-	if backend == authoritysql.BackendTiDB && snapshot != "" {
-		ts, err := strconv.ParseUint(snapshot, 10, 64)
-		if err != nil {
-			_ = view.Close()
-			return nil, fmt.Errorf("bad snapshot %q", snapshot)
-		}
-		statements = append(statements, fmt.Sprintf("SET SESSION tidb_snapshot='%d'", ts))
-	}
 	for _, statement := range statements {
 		if _, err := conn.ExecContext(ctx, statement); err != nil {
 			_ = view.Close()

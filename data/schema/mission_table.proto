@@ -13,6 +13,8 @@ message MissionTable {
   option (cfg_sheet)       = "Mission";
   option (cfg_source_file) = "Mission.xlsx";
   option (cfg_primary_key) = "id";
+  // 行 id 只增不删:存档完成位图按 id 记位,删行或复用旧 id 会串位(data/AGENTS.md「行 id 只增不删」)。
+  option (cfg_ids_permanent) = true;
 
   uint32 id = 1 [(cfg_bit_index) = true];
   // condition表的id

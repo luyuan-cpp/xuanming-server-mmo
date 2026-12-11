@@ -99,6 +99,7 @@ set(SOURCE_FILES
     handler/rpc/player/player_season_handler.cpp
     handler/rpc/player/player_trial_journal_handler.cpp
     handler/rpc/player/player_battle_result_handler.cpp
+    handler/rpc/player/player_jianghu_handler.cpp
 )
 
 find_package(absl CONFIG REQUIRED)

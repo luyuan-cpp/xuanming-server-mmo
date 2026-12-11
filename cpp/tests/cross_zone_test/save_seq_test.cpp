@@ -256,3 +256,61 @@ TEST(SaveSeq, SnapshotStripsLastSaveSeq)
     comp.Replace(landed);
     EXPECT_EQ(comp.snapshot->last_save_seq(), 0u);
 }
+
+// 快照只留读者当证据用的字段(last_persisted_snapshot_comp.h 的 CopyEvidence)。从快照读新字段时,先加进名单,再在这里补断言。
+TEST(SaveSeq, SnapshotKeepsOnlyCommitEvidence)
+{
+    PlayerAllData landed;
+    auto* db = landed.mutable_player_database_data();
+    db->set_player_id(77);
+    db->mutable_asset_op_ledger()->add_streams()->set_watermark(5);
+    db->mutable_inbox_ledger();
+    db->mutable_mail_outbox();
+    db->mutable_mission_component()->add_scopes();
+    db->mutable_festival_beast_component()->add_claim_receipts()->set_pet_id(9);
+    auto* ledger = db->mutable_client_request_ledger();
+    ledger->set_forge_revision(3);
+    ledger->mutable_material_reward()->set_revision(4);
+    ledger->add_records();
+    ledger->set_next_seq(8);
+    auto* pet = db->mutable_pet_component()->add_pets();
+    pet->set_pet_id(9);
+    pet->set_pet_table_id(1001);
+    pet->set_name("not evidence");
+    db->mutable_pet_component()->set_active_pet_id(9);
+    // 没有读者的字段:不进快照。
+    db->mutable_bag_component();
+    db->mutable_season_component();
+    db->mutable_currency();
+
+    PlayerLastPersistedSnapshotComp comp;
+    comp.Replace(landed);
+    const auto& kept = comp.snapshot->player_database_data();
+    EXPECT_EQ(kept.player_id(), 77u);
+    ASSERT_EQ(kept.asset_op_ledger().streams_size(), 1);
+    EXPECT_EQ(kept.asset_op_ledger().streams(0).watermark(), 5u);
+    EXPECT_TRUE(kept.has_inbox_ledger());
+    EXPECT_TRUE(kept.has_mail_outbox());
+    EXPECT_EQ(kept.mission_component().scopes_size(), 1);
+    ASSERT_EQ(kept.festival_beast_component().claim_receipts_size(), 1);
+    EXPECT_EQ(kept.festival_beast_component().claim_receipts(0).pet_id(), 9u);
+    EXPECT_EQ(kept.client_request_ledger().forge_revision(), 3u);
+    EXPECT_EQ(kept.client_request_ledger().material_reward().revision(), 4u);
+    EXPECT_EQ(kept.client_request_ledger().records_size(), 0) << "逐条请求记录不是证据";
+    EXPECT_EQ(kept.client_request_ledger().next_seq(), 0u);
+    ASSERT_EQ(kept.pet_component().pets_size(), 1);
+    EXPECT_EQ(kept.pet_component().pets(0).pet_id(), 9u);
+    EXPECT_EQ(kept.pet_component().pets(0).pet_table_id(), 1001u);
+    EXPECT_TRUE(kept.pet_component().pets(0).name().empty()) << "宠物只留身份";
+    EXPECT_EQ(kept.pet_component().active_pet_id(), 0u);
+    EXPECT_FALSE(kept.has_bag_component());
+    EXPECT_FALSE(kept.has_season_component());
+    EXPECT_FALSE(kept.has_currency());
+
+    // 再提交一次:上一份里有、这一份里没有的证据不能留下。
+    PlayerAllData later;
+    later.mutable_player_database_data()->set_player_id(77);
+    comp.Replace(later);
+    EXPECT_FALSE(comp.snapshot->player_database_data().has_asset_op_ledger());
+    EXPECT_EQ(comp.snapshot->player_database_data().pet_component().pets_size(), 0);
+}

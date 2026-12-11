@@ -37,9 +37,7 @@ namespace afk_pass
 		uint32_t bonusItemId{0};
 		uint32_t bonusItemCount{0};
 		std::string bonusFrameKey;
-		std::string planName;
 		std::string iconKey;
-		std::string desc;
 	};
 
 	inline bool IsValidBonusFrameKey(std::string_view key)

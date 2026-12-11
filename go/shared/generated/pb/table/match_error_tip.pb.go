@@ -102,6 +102,7 @@ const (
 	MatchError_kMatchSpectateChatRoomBusy              MatchError = 16076
 	MatchError_kMatchSpectateChatContentRejected       MatchError = 16077
 	MatchError_kMatchSpectateChatCheckUnavailable      MatchError = 16078
+	MatchError_kMatchTournamentLevelTooLow             MatchError = 16079
 )
 
 // Enum value maps for MatchError.
@@ -185,6 +186,7 @@ var (
 		16076: "kMatchSpectateChatRoomBusy",
 		16077: "kMatchSpectateChatContentRejected",
 		16078: "kMatchSpectateChatCheckUnavailable",
+		16079: "kMatchTournamentLevelTooLow",
 	}
 	MatchError_value = map[string]int32{
 		"kMatch_errorOK":                          0,
@@ -265,6 +267,7 @@ var (
 		"kMatchSpectateChatRoomBusy":              16076,
 		"kMatchSpectateChatContentRejected":       16077,
 		"kMatchSpectateChatCheckUnavailable":      16078,
+		"kMatchTournamentLevelTooLow":             16079,
 	}
 )
 
@@ -299,7 +302,7 @@ var File_match_error_tip_proto protoreflect.FileDescriptor
 
 const file_match_error_tip_proto_rawDesc = "" +
 	"\n" +
-	"\x15match_error_tip.proto*\xac\x14\n" +
+	"\x15match_error_tip.proto*\xce\x14\n" +
 	"\vmatch_error\x12\x12\n" +
 	"\x0ekMatch_errorOK\x10\x00\x12\x13\n" +
 	"\x0ekMatchInBattle\x10\x80}\x12\x18\n" +
@@ -378,7 +381,8 @@ const file_match_error_tip_proto_rawDesc = "" +
 	"\x1akMatchSpectateChatCooldown\x10\xcb}\x12\x1f\n" +
 	"\x1akMatchSpectateChatRoomBusy\x10\xcc}\x12&\n" +
 	"!kMatchSpectateChatContentRejected\x10\xcd}\x12'\n" +
-	"\"kMatchSpectateChatCheckUnavailable\x10\xce}B$\n" +
+	"\"kMatchSpectateChatCheckUnavailable\x10\xce}\x12 \n" +
+	"\x1bkMatchTournamentLevelTooLow\x10\xcf}B$\n" +
 	"\x0ecom.game.tableZ\x12generated/pb/tableb\x06proto3"
 
 var (

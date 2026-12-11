@@ -4357,8 +4357,9 @@ $redisLedgerFunctionNames = @(
     'Get-RedisPlayerPoolMirror',
     # 核心那份 = 控制域行(控制端点是核心时)+ 玩家域行(没开玩家域集群时),两张表各自的生成函数(缺口第 34 条第 6b 批)。
     'Get-RedisPoolMirrorSource', 'Get-RedisControlClientRows', 'Get-RedisClusterConnectionLedgerInputs', 'Get-RedisCluster',
-    # match 私有集群自己的一份总账(2026-11-11)。
-    'Get-RedisMatchConnectionLedgerInputs',
+    # match 私有集群自己的一份总账(2026-11-11);它的池上限读服务 yaml(Get-RedisMatchPoolMirror),漏抽这个依赖时
+    # 两条总账用例都报「The term 'Get-RedisMatchPoolMirror' is not recognized」(2026-12-10 CI)。
+    'Get-RedisMatchConnectionLedgerInputs', 'Get-RedisMatchPoolMirror',
     'Get-RedisPodTemplateDigest', 'Get-RedisCoreRestartVerdict', 'Assert-RedisCoreRestartConfirmed', 'Get-LiveRedisCoreTemplateDigest',
     # 没有 sts 与旧 Deployment 时再查孤儿 redis-<n> Pod(2026-10-19,半截的 1 → 3 切换不再被当成全新集群)。
     'Get-LiveRedisOrphanPodOrdinals',

@@ -100,16 +100,6 @@ inline constexpr uint32_t DefaultQualityRatioPct(uint32_t tier) {
     }
 }
 
-inline std::string DefaultQualityName(uint32_t tier) {
-    switch (tier) {
-    case 1: return localization::Encode(localization::kServerEquipQualityCommon);
-    case 2: return localization::Encode(localization::kServerEquipQualityFine);
-    case 3: return localization::Encode(localization::kServerEquipQualitySuperior);
-    case 4: return localization::Encode(localization::kServerEquipQualityRare);
-    default: return localization::Encode(localization::kServerEquipQualitySupreme);
-    }
-}
-
 inline constexpr uint32_t ScaleValueByQuality(uint32_t maxValueBps, uint32_t ratioPct) {
     const uint32_t clamped = std::clamp(ratioPct, 1u, 100u);
     return static_cast<uint32_t>((uint64_t{maxValueBps} * clamped) / 100u);

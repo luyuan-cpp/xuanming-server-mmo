@@ -186,7 +186,7 @@ Test-Case 'New-RouteToolJobManifest:Job 名 / 运行号 / 镜像 / 拉取策略 
     Assert-Match -Text $manifest -Pattern '(?m)^              mountPath: /app/etc$' -Because 'ConfigMap 挂到 /app/etc(与在役服务同一路径)'
     Assert-NotMatch -Text $manifest -Pattern '(?m)^\s+app: data-service\s*$' -Because '标签刻意不用 app=data-service:Service / PDB 的 selector 会把工具 Pod 当成 gRPC 后端'
     Assert-Match -Text $manifest -Pattern ('(?m)^    app: ' + [regex]::Escape($c.JobAppLabel) + '$') -Because '查在途 Job 按 app=data-service-route-tool'
-    Assert-NotMatch -Text $manifest -Pattern 'PLACEHOLDER_|__[A-Z][A-Z0-9_]*__' -Because '不残留任何占位'
+    Assert-NotMatch -Text $manifest -Pattern '(?-i)PLACEHOLDER_|__[A-Z][A-Z0-9_]*__' -Because '不残留任何占位'
     $renderedArgs = Get-ManifestArgs -Manifest $manifest
     Assert-Equal -Expected '-f|/app/etc/data_service.yaml|-route-tool|tidb-prepare|-zones=1,2' -Actual ($renderedArgs -join '|') -Because 'args = -f /app/etc/data_service.yaml -route-tool <子命令与参数>'
     # 连库身份:data-service 的 schema 身份,两个键都从 SQL boot 目录登记的那份 Secret 引用;不写 optional,缺了 Pod 起不来。

@@ -37,7 +37,7 @@ namespace battle_terminal_query
 	// 发一次查询,deadlineMs 是这一次调用的期限。
 	// 返回 true = 已发出:done 之后在 loop 线程上恰好调用一次,从不在本次调用栈内同步调用(生成客户端的 GrpcDone 契约,
 	// 截止、断线、节点摘除都以非 OK 完成);
-	// 返回 false = 没发出去(battleId 为 0 / done 为空 / 没有场景密钥 / 没有就绪的 match 节点 / 签名失败):done 不会被调用,
+	// 返回 false = 没发出去(battleId 为 0 / done 为空 / 没有场景密钥 / 没有能发的 match 节点 / 签名失败):done 不会被调用,
 	// 调用方按 kUnknown 处理。
 	bool Send(uint64_t battleId, uint32_t deadlineMs, Done done);
 

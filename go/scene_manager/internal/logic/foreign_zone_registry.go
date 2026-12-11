@@ -76,6 +76,8 @@ func fetchZoneRegistry(ctx context.Context, svcCtx *svc.ServiceContext, zoneID u
 		if entry.reg.ZoneId != zoneID {
 			return nil, fmt.Errorf("registration %s claims zone %d under prefix %s", kv.Key, entry.reg.ZoneId, prefix)
 		}
+		// 这条注册键这一次存在的修订号:GO-3 拿它核对镜像里的那一条还是不是同一次在册(owner_replaced.go incumbentRegistrationUnchanged)。
+		entry.createRevision = kv.CreateRevision
 		entries = append(entries, entry)
 	}
 	return entries, nil

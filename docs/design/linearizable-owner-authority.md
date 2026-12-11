@@ -23,7 +23,7 @@
 ### 2.1 三张核心表（同事务域，TiDB / MySQL 同构）
 
 1. **`owner_record`**（每玩家 1 行，串行化锚点）：
-   - `player_id BIGINT UNSIGNED PRIMARY KEY`（TiDB `NONCLUSTERED + SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4`）
+   - `player_id BIGINT UNSIGNED PRIMARY KEY`（TiDB 上聚簇；2026-12-11 以前写的是 `NONCLUSTERED + SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4`，改的理由见[全层水平扩展](./horizontal-scale-logical-db.md) §8.6）
    - `owner_epoch BIGINT UNSIGNED NOT NULL`（单调递增代次）
    - `owner_type TINYINT NOT NULL`（`0=NONE, 1=HUB/WORLD, 2=INSTANCE/BATTLE`）
    - `phase TINYINT NOT NULL`（`0=NONE, 1=PENDING, 2=ADMITTED`）

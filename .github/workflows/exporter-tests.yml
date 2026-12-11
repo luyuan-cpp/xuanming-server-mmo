@@ -14,9 +14,12 @@ name: 导表器单元测试
 #   * 测试放 tools/data_table_exporter/tests/，pytest 风格，用 conftest.py
 #     里的夹具在 tmp_path 里现造 xlsx —— 不许依赖仓库里的真实 data/*.xlsx，
 #     那样测试会随策划改表而红。
-#   * 不需要 protoc：本 job 只装 requirements-dev.txt，跑的是纯 Python 的
-#     解析/分配/校验逻辑。凡是要 protoc 的（proto 编译、三语言产物）属于
-#     导表全流程，不在本 job 范围。
+#   * 大多数用例是纯 Python 的解析/分配/校验逻辑。有五条要编译 proto
+#     （test_client_binary_filter.py、test_localization_gen.py），所以本 job 用
+#     .github/actions/setup-protoc 装一个与子模块同版本、核对过摘要的 protoc。
+#     2026-12-10 之前这里没有 protoc，这五条在 CI 上一直是红的
+#     （docs/design/smoke-only-defect-gates.md §7 A）。导表全流程（三语言产物）
+#     仍不在本 job 范围。
 
 on:
   push:
@@ -41,6 +44,7 @@ on:
       - "cpp/generated/table/CMakeLists.txt"
       - "cpp/generated/table/table.vcxproj"
       - ".github/workflows/exporter-tests.yml"
+      - ".github/actions/setup-protoc/**"
   pull_request:
     branches: [main]
     paths:
@@ -63,6 +67,7 @@ on:
       - "cpp/generated/table/CMakeLists.txt"
       - "cpp/generated/table/table.vcxproj"
       - ".github/workflows/exporter-tests.yml"
+      - ".github/actions/setup-protoc/**"
   workflow_dispatch:
 
 permissions:
@@ -102,22 +107,33 @@ jobs:
           cache-dependency-path: java/config_node/pom.xml
 
       - name: 安装依赖
+        id: deps
         run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt
+
+      # 把 protoc 放进 PATH：用例找不到仓里的 Windows 版 protoc.exe 时就用 PATH 上的这个。
+      - uses: ./.github/actions/setup-protoc
 
       - name: 执行单元测试
         run: python -m pytest tests/ -q
 
+      # 下面八步互不依赖，各带一行 if：哪一步红了，其余照跑、各报各的，job 仍判红。
+      # 原先前一步一红后面全跳过：单元测试缺 protoc 一直红，下面两步 import 了读不了
+      # 权威 schema 表的旧读取器、索引过期、table 的 CMakeLists 漏登 Tip 组，都因此没跑到
+      # （docs/design/smoke-only-defect-gates.md §7 A 补记，2026-12-11）。
+      #
       # 真实表纪律：上一步用的是 tmp_path 里现造的表，这一步拿仓库里的
       # Tip.xlsx 与全部业务表再过一遍自检。除段纪律外，也保证 *_tip/tip_ref
       # 单元格只能引用 0 或 state 中仍受保护的已分配码。
       - name: 校验真实 Tip 码轴与业务表引用
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           import sys
           from pathlib import Path
           sys.path.insert(0, ".")
           from core.config_loader import load_config
-          from core.excel_reader import read_all_tables
+          # 与导表正式入口 core/orchestrator.py 同一个读取器：按表分派权威 schema 与旧表头。
+          from core.table_source import read_all_tables
           from core.generators.enum_gen import (
               _assign_tip_ids, _check_tip_axis, _load_tip_state, _read_tip_groups,
               validate_tip_references,
@@ -142,6 +158,7 @@ jobs:
           PY
 
       - name: 校验 tip state 只增不减
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         run: |
@@ -170,6 +187,7 @@ jobs:
           PY
 
       - name: 校验 Tip 受控产物无漂移
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           from core.config_loader import load_config
@@ -210,10 +228,12 @@ jobs:
       # 只校验 manifest 自己的 hash 不够，因为“源表和旧产物一起自洽”仍可能
       # 对不上；必须真正重建一次，才能拦住有效 tip 码 A→B 后漏提交数据产物。
       - name: 校验业务表 JSON、PB 与 manifest 无漂移
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           from core.config_loader import load_config
-          from core.excel_reader import read_all_tables
+          # 与导表正式入口 core/orchestrator.py 同一个读取器（同上）。
+          from core.table_source import read_all_tables
           from core.generators.binary_gen import generate_binary
           from core.generators.json_gen import generate_json
           from core.manifest import generate_manifest
@@ -234,6 +254,7 @@ jobs:
           fi
 
       - name: 校验 Tip 三语言 protobuf 绑定与 C++ 工程 wiring
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           import re
@@ -342,12 +363,14 @@ jobs:
       # data/AGENTS.md 里的配置表索引是给人和 agent 检索用的。腐坏的索引比没有索引更坏
       # ——它会让人按一张过期的表去找列/外键/位序。这一步只做纯文本比对，不需要 protoc。
       - name: 校验配置表索引未腐坏
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tools/gen_schema_index.py --check
         working-directory: tools/data_table_exporter
 
       # 六门语言的表管理器全部由 TableSchema 渲染，不需要 protoc 就能重建。
       # 上面那步只重建了 JSON/PB/manifest，拦不住「改了模板但没重生代码」。
       - name: 校验六门语言的表管理器产物无漂移
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           from core.config_loader import load_config
@@ -368,6 +391,7 @@ jobs:
       # 静态枚举对比拦不住 Java 消息已删除、旧单文件类仍残留的情况。
       # 真实消费工程编译是这条链的最后一道闸门。
       - name: 编译 Java config_node 消费端
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         working-directory: java/config_node
         # 仓库里 mvnw 历史上是 0644，显式交给 bash，不依赖 executable bit。
         run: bash ./mvnw -B --no-transfer-progress test

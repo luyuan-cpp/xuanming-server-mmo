@@ -428,9 +428,15 @@ func TestEnsureTopicsRetentionBytesWithoutRetentionMs(t *testing.T) {
 }
 
 func TestParseReplicationFactor(t *testing.T) {
-	for raw, want := range map[string]int16{"": 1, "  ": 1, "1": 1, " 3 ": 3, "0": 1, "-2": 1, "abc": 1, "70000": 1} {
-		if got := parseReplicationFactor(raw); got != want {
-			t.Fatalf("parseReplicationFactor(%q) = %d, want %d", raw, got, want)
+	for raw, want := range map[string]int16{"": 1, "  ": 1, "1": 1, " 3 ": 3} {
+		if got, err := parseReplicationFactor(raw); err != nil || got != want {
+			t.Fatalf("parseReplicationFactor(%q) = %d, %v; want %d, nil", raw, got, err, want)
+		}
+	}
+	// 写了却不合法必须报错、点名是哪个变量,不回落到 1(2026-12-11 之前是回落)。
+	for _, raw := range []string{"0", "-2", "abc", "70000"} {
+		if got, err := parseReplicationFactor(raw); err == nil || !strings.Contains(err.Error(), EnvTopicReplicationFactor) {
+			t.Fatalf("parseReplicationFactor(%q) = %d, %v; want an error naming %s", raw, got, err, EnvTopicReplicationFactor)
 		}
 	}
 }

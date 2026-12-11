@@ -20,9 +20,8 @@
 namespace
 {
 	constexpr int kMaxMessagesPerPoll = 128;
-	// Suppress repeated "unknown topic" warnings during startup race between
-	// consumer subscribe() and broker topic auto-creation. Log WARN at most once
-	// per topic per kUnknownTopicWarnIntervalSec; otherwise log at DEBUG.
+	// topic 还没建出来时(节点先于 topic 预建起来),每次拉取都回 unknown topic:同一 topic 每 kUnknownTopicWarnIntervalSec 秒
+	// 最多记一次 WARN,其余记 DEBUG。2026-12-11 之前 broker 会自动建 topic,这段只持续到被建出来的那一刻;现在持续到预建补上。
 	constexpr int kUnknownTopicWarnIntervalSec = 30;
 	// How long consume() blocks per call in background mode. Big enough that
 	// idle traffic doesn't spin the CPU, small enough that stop() returns
@@ -145,9 +144,14 @@ bool KafkaConsumer::init(const std::string &brokers, const std::string &groupId,
 	{
 		LOG_ERROR << "KafkaConsumer: failed to set enable.sparse.connections: " << errstr;
 	}
-	if (conf->set("allow.auto.create.topics", "true", errstr) != RdKafka::Conf::CONF_OK)
+	// 不让 broker 替消费者建 topic(2026-12-11 之前这里是 true):下面契约门禁查分区数的那次元数据请求会顺手把缺失的
+	// topic 建成 broker 缺省的 1 分区,门禁随即拒启,只能人工删 topic。现在 topic 缺失时门禁查不到分区数,按「broker
+	// 元数据不可用」记 ERROR 继续 assign;librdkafka 每秒扫一次 topic,分区数为 0 的会重查元数据(rdkafka_topic.c
+	// rd_kafka_topic_scan_all),预建补上后一秒左右接上。broker 也已关掉自动建
+	// (docs/design/control-plane-topic-partitioning-20260908.md §10)。
+	if (conf->set("allow.auto.create.topics", "false", errstr) != RdKafka::Conf::CONF_OK)
 	{
-		LOG_ERROR << "KafkaConsumer: failed to set allow.auto.create.topics: " << errstr;
+		LOG_ERROR << "KafkaConsumer: failed to set allow.auto.create.topics=false: " << errstr;
 	}
 
 	// Tune liveness for the muduo single-thread polling model. The consumer's
@@ -245,12 +249,13 @@ bool KafkaConsumer::init(const std::string &brokers, const std::string &groupId,
 			if (actual > 0 && actual != assignPolicy.expectedTopicPartitions)
 			{
 				// broker 明确答了一个不同的数字 —— 这是真正的契约违反,fail-closed。
-				// 最常见的成因:topic 被生产者抢在预建之前 auto-create 成 1 分区。
+				// 成因是 topic 被建成了别的分区数:2026-12-11 之前多是生产者抢在预建之前 auto-create 成 1 分区;
+				// 现在 broker 与客户端都关了自动建,剩下的是手工建错或更早留下的 topic。
 				LOG_ERROR << "KafkaConsumer: Kafka partition contract mismatch. topic=" << topics[0]
 						  << ", broker=" << actual
 						  << ", contract=" << assignPolicy.expectedTopicPartitions
 						  << ". The partition count is part of the addressing protocol(partition = node_id % P) and cannot be resized in place:"
-						  << "if a producer auto-created the topic with 1 partition, delete it and rerun topic provisioning"
+						  << "if the topic was created with a different partition count (by hand, or auto-created before broker auto-creation was disabled on 2026-12-11), delete it and rerun topic provisioning"
 						  << "(deploy/docker-compose.yml kafka-topic-init / k8s_deploy.ps1 "
 						  << "-Command infra-kafka-topics);if the partition count change is intentional,"
 						  << "increment Kafka.CommandTopicGeneration to use a new set of topics.";

@@ -165,9 +165,9 @@ tools/scene_manager/
 /java/**/target/
 
 # Dead Go stub directories (no service code, only generated pb.go)
-# 聊天服务已落地，源码纳入版本控制；仅忽略本地生成的重复协议编号。
-go/chat/generated/
-# 聚宝斋 trade 同口径:服务代码不引用本目录下生成的重复协议编号。
+# go/chat/generated/ 自 2026-12-10 起入库(与 friend / guild / mail 等其余服务同口径):
+# internal/svc/world_push.go 引用其中的协议编号,忽略它会让 CI 与任何新检出的 go/chat 编不过。
+# 聚宝斋 trade 的服务代码不引用本目录下生成的重复协议编号,仍忽略;一旦引用就要同样放开。
 go/trade/generated/
 go/common/
 go/contracts/

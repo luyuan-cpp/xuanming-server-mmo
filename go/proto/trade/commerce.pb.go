@@ -1842,10 +1842,12 @@ type MarketOrderView struct {
 	FilledQuantity uint32                 `protobuf:"varint,6,opt,name=filled_quantity,json=filledQuantity,proto3" json:"filled_quantity,omitempty"`
 	UnitPrice      uint64                 `protobuf:"varint,7,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`
 	CurrencyType   uint32                 `protobuf:"varint,8,opt,name=currency_type,json=currencyType,proto3" json:"currency_type,omitempty"`
-	State          string                 `protobuf:"bytes,9,opt,name=state,proto3" json:"state,omitempty"`
+	State          string                 `protobuf:"bytes,9,opt,name=state,proto3" json:"state,omitempty"` // 合同阶段名（机器码），客户端查本地化表显示
 	CreatedMs      uint64                 `protobuf:"varint,10,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// 合同订单状态，与 CommerceOrderView.state 同源。state 为 done 时据此区分全部成交（SETTLED）与撤单后余量退回（CANCELLED）。
+	OrderState    CommerceOrderState `protobuf:"varint,11,opt,name=order_state,json=orderState,proto3,enum=trade.CommerceOrderState" json:"order_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MarketOrderView) Reset() {
@@ -1946,6 +1948,13 @@ func (x *MarketOrderView) GetCreatedMs() uint64 {
 		return x.CreatedMs
 	}
 	return 0
+}
+
+func (x *MarketOrderView) GetOrderState() CommerceOrderState {
+	if x != nil {
+		return x.OrderState
+	}
+	return CommerceOrderState_COMMERCE_ORDER_STATE_UNSPECIFIED
 }
 
 type MarketOrderResponse struct {
@@ -2690,11 +2699,14 @@ type AuctionLotView struct {
 	HighestBid       uint64                 `protobuf:"varint,6,opt,name=highest_bid,json=highestBid,proto3" json:"highest_bid,omitempty"`
 	HighestBidder    uint64                 `protobuf:"varint,7,opt,name=highest_bidder,json=highestBidder,proto3" json:"highest_bidder,omitempty"`
 	EndMs            uint64                 `protobuf:"varint,8,opt,name=end_ms,json=endMs,proto3" json:"end_ms,omitempty"`
-	State            string                 `protobuf:"bytes,9,opt,name=state,proto3" json:"state,omitempty"`
+	State            string                 `protobuf:"bytes,9,opt,name=state,proto3" json:"state,omitempty"` // 合同阶段名（机器码），客户端查本地化表显示
 	Version          uint64                 `protobuf:"varint,10,opt,name=version,proto3" json:"version,omitempty"`
 	OrderId          string                 `protobuf:"bytes,11,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// 合同订单状态，与 CommerceOrderView.state 同源。state 为 done 时据此区分售出（SETTLED）与退回（CANCELLED）；
+	// 不能看 highest_bidder 猜：人工作废拍卖或交付失败整单退回后，出价人还在，拍品却已退回。
+	OrderState    CommerceOrderState `protobuf:"varint,12,opt,name=order_state,json=orderState,proto3,enum=trade.CommerceOrderState" json:"order_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuctionLotView) Reset() {
@@ -2802,6 +2814,13 @@ func (x *AuctionLotView) GetOrderId() string {
 		return x.OrderId
 	}
 	return ""
+}
+
+func (x *AuctionLotView) GetOrderState() CommerceOrderState {
+	if x != nil {
+		return x.OrderState
+	}
+	return CommerceOrderState_COMMERCE_ORDER_STATE_UNSPECIFIED
 }
 
 type AuctionLotResponse struct {
@@ -5219,7 +5238,7 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"unit_price\x18\x06 \x01(\x04R\tunitPrice\x12#\n" +
 	"\rcurrency_type\x18\a \x01(\rR\fcurrencyType\"B\n" +
 	"\x18CancelMarketOrderRequest\x12&\n" +
-	"\x0fmarket_order_id\x18\x01 \x01(\tR\rmarketOrderId\"\xe6\x02\n" +
+	"\x0fmarket_order_id\x18\x01 \x01(\tR\rmarketOrderId\"\xa2\x03\n" +
 	"\x0fMarketOrderView\x12&\n" +
 	"\x0fmarket_order_id\x18\x01 \x01(\tR\rmarketOrderId\x12\x1b\n" +
 	"\tmarket_id\x18\x02 \x01(\rR\bmarketId\x12$\n" +
@@ -5233,7 +5252,9 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x05state\x18\t \x01(\tR\x05state\x12\x1d\n" +
 	"\n" +
 	"created_ms\x18\n" +
-	" \x01(\x04R\tcreatedMs\"y\n" +
+	" \x01(\x04R\tcreatedMs\x12:\n" +
+	"\vorder_state\x18\v \x01(\x0e2\x19.trade.CommerceOrderStateR\n" +
+	"orderState\"y\n" +
 	"\x13MarketOrderResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12,\n" +
 	"\x05order\x18\x02 \x01(\v2\x16.trade.MarketOrderViewR\x05order\"G\n" +
@@ -5282,7 +5303,7 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x14GetAuctionLotRequest\x12\x15\n" +
 	"\x06lot_id\x18\x01 \x01(\tR\x05lotId\"0\n" +
 	"\x17CancelAuctionLotRequest\x12\x15\n" +
-	"\x06lot_id\x18\x01 \x01(\tR\x05lotId\"\xf2\x02\n" +
+	"\x06lot_id\x18\x01 \x01(\tR\x05lotId\"\xae\x03\n" +
 	"\x0eAuctionLotView\x12\x15\n" +
 	"\x06lot_id\x18\x01 \x01(\tR\x05lotId\x12(\n" +
 	"\x10seller_player_id\x18\x02 \x01(\x04R\x0esellerPlayerId\x12#\n" +
@@ -5296,7 +5317,9 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x05state\x18\t \x01(\tR\x05state\x12\x18\n" +
 	"\aversion\x18\n" +
 	" \x01(\x04R\aversion\x12\x19\n" +
-	"\border_id\x18\v \x01(\tR\aorderId\"\x97\x01\n" +
+	"\border_id\x18\v \x01(\tR\aorderId\x12:\n" +
+	"\vorder_state\x18\f \x01(\x0e2\x19.trade.CommerceOrderStateR\n" +
+	"orderState\"\x97\x01\n" +
 	"\x12AuctionLotResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12'\n" +
 	"\x03lot\x18\x02 \x01(\v2\x15.trade.AuctionLotViewR\x03lot\x12\"\n" +
@@ -5663,44 +5686,46 @@ var file_proto_trade_commerce_proto_depIdxs = []int32{
 	5,  // 25: trade.CreateConsignmentRequest.assets:type_name -> trade.TradeAssetSelection
 	2,  // 26: trade.PlaceMarketOrderRequest.side:type_name -> trade.MarketOrderSide
 	2,  // 27: trade.MarketOrderView.side:type_name -> trade.MarketOrderSide
-	74, // 28: trade.MarketOrderResponse.error_message:type_name -> TipInfoMessage
-	27, // 29: trade.MarketOrderResponse.order:type_name -> trade.MarketOrderView
-	74, // 30: trade.ListMarketOrdersResponse.error_message:type_name -> TipInfoMessage
-	27, // 31: trade.ListMarketOrdersResponse.orders:type_name -> trade.MarketOrderView
-	74, // 32: trade.GetMarketDepthResponse.error_message:type_name -> TipInfoMessage
-	32, // 33: trade.GetMarketDepthResponse.asks:type_name -> trade.MarketDepthLevel
-	32, // 34: trade.GetMarketDepthResponse.bids:type_name -> trade.MarketDepthLevel
-	74, // 35: trade.ListTradeMarketsResponse.error_message:type_name -> TipInfoMessage
-	34, // 36: trade.ListTradeMarketsResponse.markets:type_name -> trade.TradeMarketView
-	5,  // 37: trade.CreateAuctionLotRequest.assets:type_name -> trade.TradeAssetSelection
-	74, // 38: trade.AuctionLotResponse.error_message:type_name -> TipInfoMessage
-	41, // 39: trade.AuctionLotResponse.lot:type_name -> trade.AuctionLotView
-	5,  // 40: trade.CreateRmbConsignmentRequest.assets:type_name -> trade.TradeAssetSelection
-	74, // 41: trade.RmbConsignmentResponse.error_message:type_name -> TipInfoMessage
-	48, // 42: trade.RmbConsignmentResponse.listing:type_name -> trade.RmbConsignmentView
-	74, // 43: trade.ListRmbConsignmentsResponse.error_message:type_name -> TipInfoMessage
-	48, // 44: trade.ListRmbConsignmentsResponse.listings:type_name -> trade.RmbConsignmentView
-	74, // 45: trade.ListSellerIncomesResponse.error_message:type_name -> TipInfoMessage
-	52, // 46: trade.ListSellerIncomesResponse.incomes:type_name -> trade.RmbSellerIncome
-	74, // 47: trade.WithdrawalResponse.error_message:type_name -> TipInfoMessage
-	56, // 48: trade.WithdrawalResponse.withdrawal:type_name -> trade.RmbWithdrawalView
-	3,  // 49: trade.WantedSkillBookOrderView.phase:type_name -> trade.WantedSkillBookOrderPhase
-	74, // 50: trade.WantedSkillBookOrderResponse.error_message:type_name -> TipInfoMessage
-	58, // 51: trade.WantedSkillBookOrderResponse.order:type_name -> trade.WantedSkillBookOrderView
-	74, // 52: trade.ListWantedSkillBookOrdersResponse.error_message:type_name -> TipInfoMessage
-	58, // 53: trade.ListWantedSkillBookOrdersResponse.orders:type_name -> trade.WantedSkillBookOrderView
-	74, // 54: trade.SellerCreditResponse.error_message:type_name -> TipInfoMessage
-	64, // 55: trade.SellerCreditResponse.profile:type_name -> trade.SellerCreditView
-	4,  // 56: trade.SubmitSellerReviewRequest.rating:type_name -> trade.SellerReviewRating
-	74, // 57: trade.SubmitSellerReviewResponse.error_message:type_name -> TipInfoMessage
-	64, // 58: trade.SubmitSellerReviewResponse.profile:type_name -> trade.SellerCreditView
-	74, // 59: trade.GetMarketReferencePriceResponse.error_message:type_name -> TipInfoMessage
-	74, // 60: trade.GetPlayerTradeQuotaResponse.error_message:type_name -> TipInfoMessage
-	61, // [61:61] is the sub-list for method output_type
-	61, // [61:61] is the sub-list for method input_type
-	61, // [61:61] is the sub-list for extension type_name
-	61, // [61:61] is the sub-list for extension extendee
-	0,  // [0:61] is the sub-list for field type_name
+	1,  // 28: trade.MarketOrderView.order_state:type_name -> trade.CommerceOrderState
+	74, // 29: trade.MarketOrderResponse.error_message:type_name -> TipInfoMessage
+	27, // 30: trade.MarketOrderResponse.order:type_name -> trade.MarketOrderView
+	74, // 31: trade.ListMarketOrdersResponse.error_message:type_name -> TipInfoMessage
+	27, // 32: trade.ListMarketOrdersResponse.orders:type_name -> trade.MarketOrderView
+	74, // 33: trade.GetMarketDepthResponse.error_message:type_name -> TipInfoMessage
+	32, // 34: trade.GetMarketDepthResponse.asks:type_name -> trade.MarketDepthLevel
+	32, // 35: trade.GetMarketDepthResponse.bids:type_name -> trade.MarketDepthLevel
+	74, // 36: trade.ListTradeMarketsResponse.error_message:type_name -> TipInfoMessage
+	34, // 37: trade.ListTradeMarketsResponse.markets:type_name -> trade.TradeMarketView
+	5,  // 38: trade.CreateAuctionLotRequest.assets:type_name -> trade.TradeAssetSelection
+	1,  // 39: trade.AuctionLotView.order_state:type_name -> trade.CommerceOrderState
+	74, // 40: trade.AuctionLotResponse.error_message:type_name -> TipInfoMessage
+	41, // 41: trade.AuctionLotResponse.lot:type_name -> trade.AuctionLotView
+	5,  // 42: trade.CreateRmbConsignmentRequest.assets:type_name -> trade.TradeAssetSelection
+	74, // 43: trade.RmbConsignmentResponse.error_message:type_name -> TipInfoMessage
+	48, // 44: trade.RmbConsignmentResponse.listing:type_name -> trade.RmbConsignmentView
+	74, // 45: trade.ListRmbConsignmentsResponse.error_message:type_name -> TipInfoMessage
+	48, // 46: trade.ListRmbConsignmentsResponse.listings:type_name -> trade.RmbConsignmentView
+	74, // 47: trade.ListSellerIncomesResponse.error_message:type_name -> TipInfoMessage
+	52, // 48: trade.ListSellerIncomesResponse.incomes:type_name -> trade.RmbSellerIncome
+	74, // 49: trade.WithdrawalResponse.error_message:type_name -> TipInfoMessage
+	56, // 50: trade.WithdrawalResponse.withdrawal:type_name -> trade.RmbWithdrawalView
+	3,  // 51: trade.WantedSkillBookOrderView.phase:type_name -> trade.WantedSkillBookOrderPhase
+	74, // 52: trade.WantedSkillBookOrderResponse.error_message:type_name -> TipInfoMessage
+	58, // 53: trade.WantedSkillBookOrderResponse.order:type_name -> trade.WantedSkillBookOrderView
+	74, // 54: trade.ListWantedSkillBookOrdersResponse.error_message:type_name -> TipInfoMessage
+	58, // 55: trade.ListWantedSkillBookOrdersResponse.orders:type_name -> trade.WantedSkillBookOrderView
+	74, // 56: trade.SellerCreditResponse.error_message:type_name -> TipInfoMessage
+	64, // 57: trade.SellerCreditResponse.profile:type_name -> trade.SellerCreditView
+	4,  // 58: trade.SubmitSellerReviewRequest.rating:type_name -> trade.SellerReviewRating
+	74, // 59: trade.SubmitSellerReviewResponse.error_message:type_name -> TipInfoMessage
+	64, // 60: trade.SubmitSellerReviewResponse.profile:type_name -> trade.SellerCreditView
+	74, // 61: trade.GetMarketReferencePriceResponse.error_message:type_name -> TipInfoMessage
+	74, // 62: trade.GetPlayerTradeQuotaResponse.error_message:type_name -> TipInfoMessage
+	63, // [63:63] is the sub-list for method output_type
+	63, // [63:63] is the sub-list for method input_type
+	63, // [63:63] is the sub-list for extension type_name
+	63, // [63:63] is the sub-list for extension extendee
+	0,  // [0:63] is the sub-list for field type_name
 }
 
 func init() { file_proto_trade_commerce_proto_init() }

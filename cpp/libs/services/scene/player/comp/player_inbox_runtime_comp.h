@@ -47,7 +47,7 @@ enum class PlayerInboxDeferReason : uint8_t
 	                   // 不会自愈:除首次外还按 failStreak 周期性打 WARN `metric=inbox_ledger_invalid`(评审 L13);
 	                   // 节拍对齐 scene 日志告警的 [10m] 窗口(player_inbox_rules::kStuckWarnEveryFailures,评审 F3)
 	kInBattle,         // 域规格 requires_out_of_battle 且 InBattleComp 在
-	kNoNode,           // 没有 READY 的 PlayerInboxNodeService 通道
+	kNoNode,           // 没有能发的 PlayerInboxNodeService 通道(注册表里没有,或全在 TRANSIENT_FAILURE)
 	kTransport,        // gRPC 非 OK(UNAVAILABLE / DEADLINE …)或在途超时
 	kUnimplemented,    // 收件箱还是旧版本:长退避 10 分钟,不计故障
 	kStaleOwner,       // 围栏判 STALE:本节点已不是 owner

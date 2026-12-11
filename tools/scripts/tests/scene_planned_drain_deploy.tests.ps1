@@ -41,8 +41,9 @@ Assert-Contract ((Get-PlannedDrainBudgetSeconds -GraceSeconds 25) -eq 0) 'grace 
 Assert-Contract ((Get-PlannedDrainBudgetSeconds -GraceSeconds 0) -eq 0) 'a zero grace period must disable the planned drain'
 
 # 镜像为空时构建标识写 unknown,不让 Get-ImageBuildLabel 的必填参数报错。
-$noImage = @(Get-ScenePlannedDrainEnvLines -Indent '' -GraceSeconds 60 -Image '')
-Assert-Contract ($noImage.Count -eq 4 -and $noImage[1] -eq '  value: "unknown"' -and $noImage[3] -eq '  value: "35"') 'env lines without an image must carry build "unknown" and the derived budget'
+# 缩进给一个空格:-Indent 是必填的 [string],空串绑定不上(2026-11-27 CI 就停在这一行)。
+$noImage = @(Get-ScenePlannedDrainEnvLines -Indent ' ' -GraceSeconds 60 -Image '')
+Assert-Contract ($noImage.Count -eq 4 -and $noImage[1] -eq '   value: "unknown"' -and $noImage[3] -eq '   value: "35"') 'env lines without an image must carry build "unknown" and the derived budget'
 
 $scene = New-NodeDeploymentYaml -NodeName 'scene' -Replicas 1 -RpcPort 22000 -StartCommand './scene' -ConfigMapName 'fixture-scene' -SceneNodeType 0 -TerminationGracePeriodSeconds $SceneTerminationGracePeriodSeconds
 $fleet = New-SceneFleetYaml -FleetName 'fixture-scene' -Replicas 1 -SceneNodeType 0 -RpcPort 22000 -StartCommand './scene' -ConfigMapName 'fixture-scene' -RoleLabel 'scene' -ZoneIdLabel 1 -ZoneLabel 'fixture'

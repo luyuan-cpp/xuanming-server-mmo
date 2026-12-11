@@ -338,3 +338,20 @@ func TestRankedTiDBFeaturedBuildUpsertAndReadback(t *testing.T) {
 	require.Equal(t, uint32(2), got[0].HighTierWins)
 	require.Equal(t, []uint32{1001, 1002}, got[0].CoreSkillIds)
 }
+
+// 论剑大厅的读在带写者围栏的池上走一遍:不带往季历史、带往季历史各一次。
+//
+// 来由是 2026-12-10 事故 B3:LoadRankedProfile 原先开只读事务,围栏在事务里占写者槽位,库拒绝(MySQL 1792),打开论剑面板就报错。
+// 这个函数当时没有任何测试,只有起服点到面板才看得到。testStore 给的 s.DB 与线上是同一种池:谁再给这条读套上只读事务,
+// 围栏驱动在开事务时回 ErrReadOnlyTxOnWriterPool,这里就红。第一次调用时赛季表是空的,顺带走到惰性建 S1 的那笔写事务。
+func TestRankedTiDBLoadProfileOnFencedWriterPool(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	for _, includeHistory := range []bool{false, true} {
+		resp, err := s.LoadRankedProfile(ctx, 9120001, includeHistory)
+		require.NoError(t, err, "includeHistory=%v", includeHistory)
+		require.Equal(t, "s1", resp.GetCurrentSeason().GetSeasonKey(), "includeHistory=%v", includeHistory)
+		require.Equal(t, uint32(1), resp.GetCurrentProgress().GetSeasonId(), "includeHistory=%v", includeHistory)
+		require.NotNil(t, resp.GetSelectedPresets(), "includeHistory=%v", includeHistory)
+	}
+}

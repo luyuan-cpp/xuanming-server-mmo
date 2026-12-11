@@ -726,18 +726,18 @@ func (s *Store) toPlayerSeasonSummary(r *pb.MatchRankedPlayerSeasonRecord, seaso
 		peakTier = cat.TierFor(r.PeakRatingCenti, true)
 	}
 	return &pb.RankedPlayerSeasonSummary{
-		SeasonId:        r.SeasonId,
-		SeasonKey:       seasonKey,
-		Qualified:       r.Qualified,
-		RatingCenti:     r.RatingCenti,
-		CurrentTier:     cat.TierFor(r.RatingCenti, r.Qualified),
-		PeakRatingCenti: r.PeakRatingCenti,
-		PeakTier:        peakTier,
-		ValidMatches:    r.ValidMatches,
-		Wins:            r.Wins,
-		Losses:          r.Losses,
-		Draws:           r.Draws,
-		QualifiedAtMs:   r.QualifiedAtMs,
+		SeasonId:         r.SeasonId,
+		SeasonKey:        seasonKey,
+		Qualified:        r.Qualified,
+		RatingCenti:      r.RatingCenti,
+		CurrentTier:      cat.TierFor(r.RatingCenti, r.Qualified),
+		PeakRatingCenti:  r.PeakRatingCenti,
+		PeakTier:         peakTier,
+		ValidMatches:     r.ValidMatches,
+		Wins:             r.Wins,
+		Losses:           r.Losses,
+		Draws:            r.Draws,
+		QualifiedAtMs:    r.QualifiedAtMs,
 		MilestoneBits:    r.MilestoneBits,
 		FinalRank:        r.FinalRank,
 		ChampionAwarded:  (r.HonorBits & 4) != 0,
@@ -757,7 +757,10 @@ func toRewardEntitlement(r *pb.MatchRankedRewardRecord) *pb.RankedRewardEntitlem
 }
 
 // LoadRankedProfile 读取论剑排位大厅所需的全部权威状态(赛季、本季进度、预设偏好、权益、可选往季历史)。
-// 赛季元数据走无锁快读、全服热门流派 Top 5 走 5 秒 SingleFlight 缓存，玩家个人数据在只读事务中一次快照读完，避免高并发大厅读占用写事务与热点排序。
+// 赛季元数据走无锁快读、全服热门流派 Top 5 走 5 秒 SingleFlight 缓存，避免高并发大厅读占用热点排序。
+// 全程不开事务(2026-12-10):s.DB 是带写者围栏的池,在它上面开的事务都是写事务,进入时要占写者槽位(LOCK_TOUCH 档写
+// writer_slot,所以声明 ReadOnly 会被库拒绝);事务外的纯读只核一次路由(authoritysql 的 admitRead),不碰槽位。
+// 各段读不在同一个快照里:这是只供大厅展示的视图,段与段之间没有要守的不变量。
 func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeHistory bool) (*pb.GetRankedProfileResponse, error) {
 	cur, err := s.readCurrentSeasonFast(ctx)
 	if err != nil {
@@ -767,20 +770,15 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 	if err != nil {
 		return nil, err
 	}
-	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	stamp, err := now(ctx, s.DB)
 	if err != nil {
 		return nil, err
 	}
-	defer tx.Rollback()
-	stamp, err := now(ctx, tx)
+	carriedRating, err := ratingCenti(ctx, s.DB, playerID, uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM))
 	if err != nil {
 		return nil, err
 	}
-	carriedRating, err := ratingCenti(ctx, tx, playerID, uint32(pb.MatchMode_MATCH_MODE_PVP_TEAM))
-	if err != nil {
-		return nil, err
-	}
-	progress, err := scanPlayerSeason(tx.QueryRowContext(ctx, "SELECT "+playerSeasonColumns+" FROM match_ranked_player_season WHERE season_id=? AND player_id=?", cur.SeasonId, playerID))
+	progress, err := scanPlayerSeason(s.DB.QueryRowContext(ctx, "SELECT "+playerSeasonColumns+" FROM match_ranked_player_season WHERE season_id=? AND player_id=?", cur.SeasonId, playerID))
 	if errors.Is(err, sql.ErrNoRows) {
 		progress = &pb.MatchRankedPlayerSeasonRecord{
 			SeasonId:    cur.SeasonId,
@@ -792,18 +790,18 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 	if err != nil {
 		return nil, err
 	}
-	prefs, err := s.readPlayerPrefsTx(ctx, tx, playerID)
+	prefs, err := s.readPlayerPrefsTx(ctx, s.DB, playerID)
 	if err != nil {
 		return nil, err
 	}
-	owned, err := readPlayerRewards(ctx, tx, playerID)
+	owned, err := readPlayerRewards(ctx, s.DB, playerID)
 	if err != nil {
 		return nil, err
 	}
 	var pastSeasons []*pb.MatchRankedSeasonRecord
 	var history []*pb.MatchRankedPlayerSeasonRecord
 	if includeHistory {
-		sRows, err := tx.QueryContext(ctx, "SELECT "+seasonColumns+" FROM match_ranked_season WHERE season_id<? ORDER BY season_id DESC", cur.SeasonId)
+		sRows, err := s.DB.QueryContext(ctx, "SELECT "+seasonColumns+" FROM match_ranked_season WHERE season_id<? ORDER BY season_id DESC", cur.SeasonId)
 		if err != nil {
 			return nil, err
 		}
@@ -818,7 +816,7 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 		if err = errors.Join(sRows.Err(), sRows.Close()); err != nil {
 			return nil, err
 		}
-		hRows, err := tx.QueryContext(ctx, "SELECT "+playerSeasonColumns+" FROM match_ranked_player_season WHERE player_id=? AND season_id<? ORDER BY season_id DESC", playerID, cur.SeasonId)
+		hRows, err := s.DB.QueryContext(ctx, "SELECT "+playerSeasonColumns+" FROM match_ranked_player_season WHERE player_id=? AND season_id<? ORDER BY season_id DESC", playerID, cur.SeasonId)
 		if err != nil {
 			return nil, err
 		}
@@ -834,11 +832,8 @@ func (s *Store) LoadRankedProfile(ctx context.Context, playerID uint64, includeH
 			return nil, err
 		}
 	}
-	topRivals, err := loadTopRivalsTx(ctx, tx, cur.SeasonId, playerID, 8)
+	topRivals, err := loadTopRivals(ctx, s.DB, cur.SeasonId, playerID, 8)
 	if err != nil {
-		return nil, err
-	}
-	if err = tx.Commit(); err != nil {
 		return nil, err
 	}
 	cat := s.RankedCatalog()
@@ -1397,7 +1392,7 @@ func (s *Store) ApplyRankedRating(ctx context.Context, event *kafkapb.BattleResu
 				if newlyQualified {
 					rankAchieved = qualifiedAt
 				}
-					batch.Entries = append(batch.Entries, &rankpb.RankScoreInput{
+				batch.Entries = append(batch.Entries, &rankpb.RankScoreInput{
 					EntityId:     pid,
 					Score:        afterRating,
 					AchievedMs:   rankAchieved,
@@ -1718,8 +1713,8 @@ func loadRivalryEncountersForFormationTx(ctx context.Context, tx *sql.Tx, season
 	return out, nil
 }
 
-func loadTopRivalsTx(ctx context.Context, tx *sql.Tx, seasonID uint32, playerID uint64, limit int) ([]*pb.RankedRivalrySummary, error) {
-	rows, err := tx.QueryContext(ctx,
+func loadTopRivals(ctx context.Context, q queryer, seasonID uint32, playerID uint64, limit int) ([]*pb.RankedRivalrySummary, error) {
+	rows, err := q.QueryContext(ctx,
 		"SELECT "+rivalryColumns+" FROM match_ranked_rivalry WHERE season_id=? AND player_id=? ORDER BY (wins+losses) DESC,updated_ms DESC LIMIT ?",
 		seasonID, playerID, limit)
 	if err != nil {

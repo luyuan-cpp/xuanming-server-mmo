@@ -225,12 +225,12 @@ constexpr ItemEntry::ParseTableT_ ItemEntry::InternalGenerateParseTable_(const :
     {
       PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_._has_bits_),
       0, // no _extensions_
-      15, 120,  // max_field_number, fast_idx_mask
+      15, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294938592,  // skipmap
+      4294950887,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
-      2,  // num_aux_entries
+      3,  // num_field_entries
+      1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
       nullptr,  // post_loop_handler
@@ -239,72 +239,30 @@ constexpr ItemEntry::ParseTableT_ ItemEntry::InternalGenerateParseTable_(const :
       ::_pbi::TcParser::GetTable<::ItemEntry>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
-      // uint64 item_uuid = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ItemEntry, _impl_.item_uuid_), 2>(),
-       {8, 2, 0,
-        PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.item_uuid_)}},
-      // uint32 config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.config_id_), 3>(),
-       {16, 3, 0,
-        PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.config_id_)}},
-      // uint32 stack_size = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.stack_size_), 4>(),
-       {24, 4, 0,
-        PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.stack_size_)}},
       // uint32 pos = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.pos_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.pos_), 1>(),
+       {32, 1, 0,
         PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.pos_)}},
       // uint32 bag_type = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.bag_type_), 6>(),
-       {40, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ItemEntry, _impl_.bag_type_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.bag_type_)}},
       {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      // uint64 acquire_seq = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(ItemEntry, _impl_.acquire_seq_), 7>(),
-       {104, 7, 0,
-        PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.acquire_seq_)}},
-      // .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-      {::_pbi::TcParser::FastMtS1,
-       {114, 0, 0,
-        PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.equip_)}},
       // .ItemComp instance = 15;
       {::_pbi::TcParser::FastMtS1,
-       {122, 1, 1,
+       {122, 0, 0,
         PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.instance_)}},
     }}, {{
       65535, 65535
     }}, {{
-      // uint64 item_uuid = 1;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.item_uuid_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint32 config_id = 2;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint32 stack_size = 3;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.stack_size_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pos = 4;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.pos_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.pos_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bag_type = 5;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.bag_type_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint64 acquire_seq = 13;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.acquire_seq_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.equip_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.bag_type_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .ItemComp instance = 15;
-      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.instance_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.instance_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
     {{
-        #ifndef PROTOBUF_MESSAGE_GLOBALS
-        {::_pbi::TcParser::GetTable<::EquipInstanceData>()},
-        #else
-        {::_pbi::FieldAuxMessageGlobals(), &::EquipInstanceData_globals_},
-        #endif
         #ifndef PROTOBUF_MESSAGE_GLOBALS
         {::_pbi::TcParser::GetTable<::ItemComp>()},
         #else
@@ -321,14 +279,9 @@ inline constexpr ItemEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        equip_{nullptr},
         instance_{nullptr},
-        item_uuid_{::uint64_t{0u}},
-        config_id_{0u},
-        stack_size_{0u},
         pos_{0u},
-        bag_type_{0u},
-        acquire_seq_{::uint64_t{0u}} {}
+        bag_type_{0u} {}
 
 template <typename>
 constexpr ItemEntry::ItemEntry(::_pbi::ConstantInitialized,
@@ -1317,23 +1270,13 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_._has_bits_),
-        11, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.item_uuid_),
-        PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.config_id_),
-        PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.stack_size_),
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.pos_),
         PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.bag_type_),
-        PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.acquire_seq_),
-        PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.equip_),
         PROTOBUF_FIELD_OFFSET(::ItemEntry, _impl_.instance_),
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        0,
         1,
+        2,
+        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BagAllData_DynamicBagData, _impl_._has_bits_),
         7, // hasbit index offset
@@ -1399,12 +1342,12 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::ItemEntry)},
-        {19, sizeof(::BagAllData_DynamicBagData)},
-        {30, sizeof(::BagAllData)},
-        {39, sizeof(::QuestScopeData)},
-        {48, sizeof(::QuestAllData)},
-        {53, sizeof(::MailEntry)},
-        {74, sizeof(::MailAllData)},
+        {9, sizeof(::BagAllData_DynamicBagData)},
+        {20, sizeof(::BagAllData)},
+        {29, sizeof(::QuestScopeData)},
+        {38, sizeof(::QuestAllData)},
+        {43, sizeof(::MailEntry)},
+        {64, sizeof(::MailAllData)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1422,29 +1365,28 @@ const char descriptor_table_protodef_proto_2fcommon_2fdatabase_2fbag_5fquest_5fm
     "ata.proto\032\033proto/db/proto_option.proto\032+"
     "proto/common/component/item_base_comp.pr"
     "oto\032)proto/common/component/mission_comp"
-    ".proto\"\307\001\n\tItemEntry\022\021\n\titem_uuid\030\001 \001(\004\022"
-    "\021\n\tconfig_id\030\002 \001(\r\022\022\n\nstack_size\030\003 \001(\r\022\013"
-    "\n\003pos\030\004 \001(\r\022\020\n\010bag_type\030\005 \001(\r\022\023\n\013acquire"
-    "_seq\030\r \001(\004\022(\n\005equip\030\016 \001(\0132\022.EquipInstanc"
-    "eDataB\005\300\376\244\002\001\022\033\n\010instance\030\017 \001(\0132\t.ItemCom"
-    "p:\005\300\224\364\001\001\"\336\001\n\nBagAllData\022\031\n\005items\030\001 \003(\0132\n"
-    ".ItemEntry\022\022\n\ncapacities\030\002 \003(\r\0220\n\014dynami"
-    "c_bags\030\003 \003(\0132\032.BagAllData.DynamicBagData"
-    "\032h\n\016DynamicBagData\022\016\n\006bag_id\030\001 \001(\004\022\020\n\010ca"
-    "pacity\030\002 \001(\r\022\031\n\005items\030\003 \003(\0132\n.ItemEntry\022"
-    "\022\n\nprofile_id\030\004 \001(\r:\005\300\224\364\001\001:\005\300\224\364\001\001\"s\n\016Que"
-    "stScopeData\022\r\n\005scope\030\001 \001(\r\022&\n\014mission_li"
-    "st\030\002 \001(\0132\020.MissionListComp\022\035\n\025claimable_"
-    "mission_ids\030\004 \003(\r:\005\300\224\364\001\001J\004\010\003\020\004\"H\n\014QuestA"
-    "llData\022\037\n\006scopes\030\003 \003(\0132\017.QuestScopeData:"
-    "\005\300\224\364\001\001J\004\010\001\020\002J\004\010\002\020\003J\004\010\004\020\005\"\336\001\n\tMailEntry\022\017"
-    "\n\007mail_id\030\001 \001(\004\022\021\n\tsender_id\030\002 \001(\004\022\017\n\007su"
-    "bject\030\003 \001(\t\022\014\n\004body\030\004 \001(\t\022\022\n\nsent_at_ms\030"
-    "\005 \001(\004\022\"\n\016attached_items\030\006 \003(\0132\n.ItemEntr"
-    "y\022\037\n\027attached_currency_types\030\007 \003(\r\022!\n\031at"
-    "tached_currency_amounts\030\010 \003(\004\022\022\n\nread_st"
-    "ate\030\t \001(\r\"(\n\013MailAllData\022\031\n\005mails\030\001 \003(\0132"
-    "\n.MailEntryB\021Z\017common/databaseb\006proto3"
+    ".proto\"\220\001\n\tItemEntry\022\013\n\003pos\030\004 \001(\r\022\020\n\010bag"
+    "_type\030\005 \001(\r\022\033\n\010instance\030\017 \001(\0132\t.ItemComp"
+    ":\005\300\224\364\001\001J\004\010\001\020\004J\004\010\006\020\017R\titem_uuidR\tconfig_i"
+    "dR\nstack_sizeR\013acquire_seqR\005equip\"\336\001\n\nBa"
+    "gAllData\022\031\n\005items\030\001 \003(\0132\n.ItemEntry\022\022\n\nc"
+    "apacities\030\002 \003(\r\0220\n\014dynamic_bags\030\003 \003(\0132\032."
+    "BagAllData.DynamicBagData\032h\n\016DynamicBagD"
+    "ata\022\016\n\006bag_id\030\001 \001(\004\022\020\n\010capacity\030\002 \001(\r\022\031\n"
+    "\005items\030\003 \003(\0132\n.ItemEntry\022\022\n\nprofile_id\030\004"
+    " \001(\r:\005\300\224\364\001\001:\005\300\224\364\001\001\"s\n\016QuestScopeData\022\r\n\005"
+    "scope\030\001 \001(\r\022&\n\014mission_list\030\002 \001(\0132\020.Miss"
+    "ionListComp\022\035\n\025claimable_mission_ids\030\004 \003"
+    "(\r:\005\300\224\364\001\001J\004\010\003\020\004\"H\n\014QuestAllData\022\037\n\006scope"
+    "s\030\003 \003(\0132\017.QuestScopeData:\005\300\224\364\001\001J\004\010\001\020\002J\004\010"
+    "\002\020\003J\004\010\004\020\005\"\336\001\n\tMailEntry\022\017\n\007mail_id\030\001 \001(\004"
+    "\022\021\n\tsender_id\030\002 \001(\004\022\017\n\007subject\030\003 \001(\t\022\014\n\004"
+    "body\030\004 \001(\t\022\022\n\nsent_at_ms\030\005 \001(\004\022\"\n\016attach"
+    "ed_items\030\006 \003(\0132\n.ItemEntry\022\037\n\027attached_c"
+    "urrency_types\030\007 \003(\r\022!\n\031attached_currency"
+    "_amounts\030\010 \003(\004\022\022\n\nread_state\030\t \001(\r\"(\n\013Ma"
+    "ilAllData\022\031\n\005mails\030\001 \003(\0132\n.MailEntryB\021Z\017"
+    "common/databaseb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fcommon_2fdatabase_2fbag_5fquest_5fmail_5fdata_2eproto_deps[3] = {
@@ -1456,7 +1398,7 @@ static ::absl::once_flag descriptor_table_proto_2fcommon_2fdatabase_2fbag_5fques
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fdatabase_2fbag_5fquest_5fmail_5fdata_2eproto = {
     false,
     false,
-    1078,
+    1023,
     descriptor_table_protodef_proto_2fcommon_2fdatabase_2fbag_5fquest_5fmail_5fdata_2eproto,
     "proto/common/database/bag_quest_mail_data.proto",
     &descriptor_table_proto_2fcommon_2fdatabase_2fbag_5fquest_5fmail_5fdata_2eproto_once,
@@ -1471,15 +1413,10 @@ PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon
 };
 // ===================================================================
 
-void ItemEntry::clear_equip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (_impl_.equip_ != nullptr) _impl_.equip_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
 void ItemEntry::clear_instance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.instance_ != nullptr) _impl_.instance_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 ItemEntry::ItemEntry(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -1512,19 +1449,16 @@ ItemEntry::ItemEntry(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.equip_ = (CheckHasBit(cached_has_bits, 0x00000001U))
-                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.equip_)
-                : nullptr;
-  _impl_.instance_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+  _impl_.instance_ = (CheckHasBit(cached_has_bits, 0x00000001U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.instance_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, item_uuid_),
+               offsetof(Impl_, pos_),
            reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, item_uuid_),
-           offsetof(Impl_, acquire_seq_) -
-               offsetof(Impl_, item_uuid_) +
-               sizeof(Impl_::acquire_seq_));
+               offsetof(Impl_, pos_),
+           offsetof(Impl_, bag_type_) -
+               offsetof(Impl_, pos_) +
+               sizeof(Impl_::bag_type_));
 
   // @@protoc_insertion_point(copy_constructor:ItemEntry)
 }
@@ -1536,11 +1470,11 @@ PROTOBUF_NDEBUG_INLINE ItemEntry::Impl_::Impl_(
 inline void ItemEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, equip_),
+               offsetof(Impl_, instance_),
            0,
-           offsetof(Impl_, acquire_seq_) -
-               offsetof(Impl_, equip_) +
-               sizeof(Impl_::acquire_seq_));
+           offsetof(Impl_, bag_type_) -
+               offsetof(Impl_, instance_) +
+               sizeof(Impl_::bag_type_));
 }
 ItemEntry::~ItemEntry() {
   // @@protoc_insertion_point(destructor:ItemEntry)
@@ -1553,7 +1487,6 @@ inline void ItemEntry::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  delete this_._impl_.equip_;
   delete this_._impl_.instance_;
   this_._impl_.~Impl_();
 }
@@ -1592,20 +1525,14 @@ PROTOBUF_NOINLINE void ItemEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      ABSL_DCHECK(_impl_.equip_ != nullptr);
-      _impl_.equip_->Clear();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      ABSL_DCHECK(_impl_.instance_ != nullptr);
-      _impl_.instance_->Clear();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    ABSL_DCHECK(_impl_.instance_ != nullptr);
+    _impl_.instance_->Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
-    ::memset(&_impl_.item_uuid_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.acquire_seq_) -
-        reinterpret_cast<char*>(&_impl_.item_uuid_)) + sizeof(_impl_.acquire_seq_));
+  if (BatchCheckHasBit(cached_has_bits, 0x00000006U)) {
+    ::memset(&_impl_.pos_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.bag_type_) -
+        reinterpret_cast<char*>(&_impl_.pos_)) + sizeof(_impl_.bag_type_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -1630,35 +1557,8 @@ PROTOBUF_NOINLINE void ItemEntry::Clear() {
   (void)cached_has_bits;
 
   cached_has_bits = this_._impl_._has_bits_[0];
-  // uint64 item_uuid = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (this_._internal_item_uuid() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          1, this_._internal_item_uuid(), target);
-    }
-  }
-
-  // uint32 config_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_config_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          2, this_._internal_config_id(), target);
-    }
-  }
-
-  // uint32 stack_size = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (this_._internal_stack_size() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
-          3, this_._internal_stack_size(), target);
-    }
-  }
-
   // uint32 pos = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_pos() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1667,7 +1567,7 @@ PROTOBUF_NOINLINE void ItemEntry::Clear() {
   }
 
   // uint32 bag_type = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_bag_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1675,24 +1575,8 @@ PROTOBUF_NOINLINE void ItemEntry::Clear() {
     }
   }
 
-  // uint64 acquire_seq = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-    if (this_._internal_acquire_seq() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          13, this_._internal_acquire_seq(), target);
-    }
-  }
-
-  // .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
-        14, *this_._impl_.equip_, this_._impl_.equip_->GetCachedSize(), target,
-        stream);
-  }
-
   // .ItemComp instance = 15;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         15, *this_._impl_.instance_, this_._impl_.instance_->GetCachedSize(), target,
         stream);
@@ -1723,57 +1607,24 @@ PROTOBUF_NOINLINE void ItemEntry::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      total_size += 1 +
-                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.equip_);
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // .ItemComp instance = 15;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.instance_);
     }
-    // uint64 item_uuid = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (this_._internal_item_uuid() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_item_uuid());
-      }
-    }
-    // uint32 config_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_config_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_config_id());
-      }
-    }
-    // uint32 stack_size = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (this_._internal_stack_size() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_stack_size());
-      }
-    }
     // uint32 pos = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_pos() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pos());
       }
     }
     // uint32 bag_type = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_bag_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bag_type());
-      }
-    }
-    // uint64 acquire_seq = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (this_._internal_acquire_seq() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_acquire_seq());
       }
     }
   }
@@ -1795,16 +1646,8 @@ void ItemEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      ABSL_DCHECK(from._impl_.equip_ != nullptr);
-      if (_this->_impl_.equip_ == nullptr) {
-        _this->_impl_.equip_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.equip_);
-      } else {
-        _this->_impl_.equip_->MergeFrom(*from._impl_.equip_);
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.instance_ != nullptr);
       if (_this->_impl_.instance_ == nullptr) {
         _this->_impl_.instance_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.instance_);
@@ -1812,34 +1655,14 @@ void ItemEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.instance_->MergeFrom(*from._impl_.instance_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (from._internal_item_uuid() != 0) {
-        _this->_impl_.item_uuid_ = from._impl_.item_uuid_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_config_id() != 0) {
-        _this->_impl_.config_id_ = from._impl_.config_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (from._internal_stack_size() != 0) {
-        _this->_impl_.stack_size_ = from._impl_.stack_size_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_pos() != 0) {
         _this->_impl_.pos_ = from._impl_.pos_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_bag_type() != 0) {
         _this->_impl_.bag_type_ = from._impl_.bag_type_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (from._internal_acquire_seq() != 0) {
-        _this->_impl_.acquire_seq_ = from._impl_.acquire_seq_;
       }
     }
   }
@@ -1861,11 +1684,11 @@ void ItemEntry::InternalSwap(ItemEntry* PROTOBUF_RESTRICT PROTOBUF_NONNULL other
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.acquire_seq_)
-      + sizeof(ItemEntry::_impl_.acquire_seq_)
-      - PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.equip_)>(
-          reinterpret_cast<char*>(&_impl_.equip_),
-          reinterpret_cast<char*>(&other->_impl_.equip_));
+      PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.bag_type_)
+      + sizeof(ItemEntry::_impl_.bag_type_)
+      - PROTOBUF_FIELD_OFFSET(ItemEntry, _impl_.instance_)>(
+          reinterpret_cast<char*>(&_impl_.instance_),
+          reinterpret_cast<char*>(&other->_impl_.instance_));
 }
 
 ::google::protobuf::Metadata ItemEntry::GetMetadata() const {

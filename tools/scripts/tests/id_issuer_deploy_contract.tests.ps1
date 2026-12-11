@@ -331,7 +331,8 @@ Test-Case 'Apply-OneGoSvc 只给 data-service 渲染 RBAC,渲染在写操作之�
         -Because '只给 data-service 渲染'
     $renderAt = $applyOne.IndexOf('New-DataServiceIdentityRbacYaml -Namespace')
     # 本函数里最早的写操作:工作负载密钥的 Secret 或 ConfigMap,以先出现的为准。
-    $writeAts = @(@('Sync-WorkloadSecrets -Namespace', 'New-GoSvcConfigMapYaml') | ForEach-Object { $applyOne.IndexOf($_) } | Where-Object { $_ -ge 0 })
+    # 两个都按「调用」的写法找(带第一个参数):只找函数名会先搜到前面注释里提到它的那一行。
+    $writeAts = @(@('Sync-WorkloadSecrets -Namespace', 'New-GoSvcConfigMapYaml -SvcName') | ForEach-Object { $applyOne.IndexOf($_) } | Where-Object { $_ -ge 0 })
     Assert-True -Condition ($writeAts.Count -ge 1) -Because '夹具前提:Apply-OneGoSvc 里能找到写 Secret 或 ConfigMap 的地方'
     Assert-True -Condition ($renderAt -ge 0 -and $renderAt -lt ($writeAts | Measure-Object -Minimum).Minimum) -Because '渲染失败要在 Secret、ConfigMap 落地之前拦下,不留半截部署'
     $applyAt = $applyOne.IndexOf('-InputContent $dataServiceIdentityRbac')
@@ -384,7 +385,9 @@ Test-Case 'data-service:登记处客户端证书挂在 ConfigMap 写的同一个
     Assert-Match -Text $applyOne -Pattern '(?s)if \(\$SvcName -eq ''data-service'' -and \$ReleaseProfile -ne ''dev'' -and \$Stage -ne ''Prepare''\) \{\s*Assert-TlsSecretProvisioned -Namespace \$Namespace -Name ''id-registry-client-tls''' `
         -Because 'staging/prod 部署 data-service 时核对客户端证书'
     $checkAt = $applyOne.IndexOf("-Name 'id-registry-client-tls'")
-    $writeAts = @(@('Sync-WorkloadSecrets -Namespace', 'New-GoSvcConfigMapYaml') | ForEach-Object { $applyOne.IndexOf($_) } | Where-Object { $_ -ge 0 })
+    # 按「调用」的写法找(同上面 RBAC 那条用例):match 的 RBAC 注释里提到 New-GoSvcConfigMapYaml,排在核对之前,
+    # 只找函数名就把顺序判反了(2026-12-10 CI 的失败;部署函数里真正的调用在核对之后)。
+    $writeAts = @(@('Sync-WorkloadSecrets -Namespace', 'New-GoSvcConfigMapYaml -SvcName') | ForEach-Object { $applyOne.IndexOf($_) } | Where-Object { $_ -ge 0 })
     Assert-True -Condition ($checkAt -ge 0 -and $checkAt -lt ($writeAts | Measure-Object -Minimum).Minimum) -Because '客户端证书在本服务第一个写操作之前核对'
 }
 

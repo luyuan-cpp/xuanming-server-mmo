@@ -605,8 +605,11 @@ TTL 里含 15 分钟续冻上限,首次查询晚约 18 分钟。现在剩余 TTL
 - 列入 `PublicationAdmission` 的 RELAY 方法(收尾已开始的对局,排空期间照常应答),请求体不进 zrpc 日志;
 - 不复用 `GetBattleCompletion`:那条只放行 guild、回包不签名,还带最多 960KiB 的原字节。
 
-scene 侧客户端在 `battle_terminal_query.{h,cpp}`:随机挑一个就绪的 match 节点(scene 的 `CanConnectNodeTypeList` 加了全局池的
+scene 侧客户端在 `battle_terminal_query.{h,cpp}`:随机挑一个能发的 match 节点(scene 的 `CanConnectNodeTypeList` 加了全局池的
 `MatchNodeService`),单次期限 `kTerminalQueryDeadlineMs` = 6000;回包归一化 `ClassifyReply` 与单测走同一个函数。
+(2026-12-11 修订:原来只挑 READY 的 match 节点。match 约 15 分钟换一次连接,换后通道回 IDLE,只认 READY 时那一拍的查询
+没发出去,冻结多挂一轮收割(30s)。现在经 `SendableGrpcNodes`:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING,
+见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19。)
 
 **不变量。**
 

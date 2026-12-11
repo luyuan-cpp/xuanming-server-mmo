@@ -95,9 +95,10 @@ spec:
               这些段的排队不成局、排名不更新,别的副本照常推进。先按点位名查这个 Pod 的日志(goroutine_panic 事件带栈),
               再看它连的库与 Redis;查不出就重启这个 Pod,它的片会换到别的副本。
 
-    # 保留期清理(到期删除)的失败与逾期(2026-11-20,docs/design/battle-script.md §6.4)。三个清理循环各一分钟一轮、每个 stable 副本
-    # 各跑各的:观战意图(purge="spectator_intent")、剧本审核流水(purge="battle_script_review")与已发布终局原件的清空
-    # (purge="completion_payload",2026-12-09,按 battle_id 分片,最老一行 = 还没清空的最早发布时刻)。上一组的循环活性只看
+    # 保留期清理(到期删除)的失败与逾期(2026-11-20,docs/design/battle-script.md §6.4)。四个清理循环各一分钟一轮、每个 stable 副本
+    # 各跑各的:观战意图(purge="spectator_intent")、剧本审核流水(purge="battle_script_review")、已发布终局原件的清空
+    # (purge="completion_payload",2026-12-09,按 battle_id 分片,最老一行 = 还没清空的最早发布时刻)与玩家请求收据
+    # (purge="request_receipt",2026-12-10,按发起请求的玩家 id 分片;只报失败,不报最老一行:积压只多占存储)。上一组的循环活性只看
     # 「有没有跑完一轮」,成败都算;一轮接一轮地失败、或跑着但没删掉,要靠这一组看出来。
     - name: match.retention
       interval: 60s

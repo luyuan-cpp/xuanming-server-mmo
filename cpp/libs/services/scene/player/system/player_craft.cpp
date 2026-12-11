@@ -683,8 +683,6 @@ void FillStateSnapshot(entt::entity player, SkillCraftingStateSnapshot& out) {
     for (const auto* row : scrolls) {
         auto* entry = out.add_scrolls();
         entry->set_scroll_id(row->id());
-        entry->set_name(row->name());
-        entry->set_description(row->description());
         entry->set_rarity_tier(row->rarity_tier());
         entry->set_fragment_item_id(row->fragment_item_id());
         entry->set_random_fragment_count(row->random_fragment_count());

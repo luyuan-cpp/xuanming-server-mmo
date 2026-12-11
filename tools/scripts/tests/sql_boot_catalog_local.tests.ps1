@@ -1,4 +1,5 @@
 ﻿#requires -Version 7
+# ci-linux-skip: 被测的 lib/sql_boot_catalog_local.ps1 在非 Windows 上直接拒绝(only supports Windows hosts)
 <#
 .SYNOPSIS
     本机写者启动目录生成器(lib/sql_boot_catalog_local.ps1)的合同回归。

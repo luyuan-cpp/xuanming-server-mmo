@@ -71,7 +71,8 @@ Test-Case '夹具:process_fd_metrics.h 导出的指标族与 reason 取值' {
 }
 
 Test-Case 'node.cpp:指标页接进了出口的抓取回调,门槛结果与 Acceptor 计数都有来源' {
-    Assert-Match -Text $script:NodeSource -Pattern 'RenderNodeIdentityMetrics\(GetNodeInfo\(\)\) \+ RenderProcessFdMetrics\(\) \+ GlobalMetricsRegistry\(\)\.Render\(\)' `
+    # 同一条 return 里后来还拼了别的指标页(RenderGrpcServerMetrics):只要求 fd 这一页在抓取回调的返回值里,中间隔着什么不管。
+    Assert-Match -Text $script:NodeSource -Pattern 'return RenderNodeIdentityMetrics\(GetNodeInfo\(\)\) \+ RenderProcessFdMetrics\(\) \+[^;]*GlobalMetricsRegistry\(\)\.Render\(\);' `
         -Because '抓取回调里要拼上 RenderProcessFdMetrics,否则这些序列根本不存在'
     Assert-Match -Text $script:NodeSource -Pattern 'muduo::net::Acceptor::exhaustionCounts\(\)' -Because 'accept 计数读自 muduo Acceptor'
     Assert-Match -Text $script:NodeSource -Pattern 'gOpenFileLimitCheckResult = \{true, required, true\};' -Because '走豁免启动时要记下 exempted,CppNodeOpenFileLimitExempted 才会响'

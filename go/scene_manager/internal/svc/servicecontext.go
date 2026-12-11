@@ -210,8 +210,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		// 玩家连续两次切场景的两条 RoutePlayer 会落到不同分区被乱序消费,最终应用旧路由。
 		//
 		// 命令 topic 上保序同样成立、而且更强:同一个 gate 的全部命令都在同一个分区里。
-		Balancer:               &kafkacmd.CommandPartitionBalancer{Fallback: &kafka.Hash{}},
-		AllowAutoTopicCreation: true,
+		Balancer: &kafkacmd.CommandPartitionBalancer{Fallback: &kafka.Hash{}},
+		// 本 Writer 只发 gate-cmd_gN / scene-cmd_gN,两者都由部署侧按分区契约预建(kafka-topic-init)。
+		// 不许自动建:topic 缺失时 broker 会按 num.partitions=1 建出来,契约就此被永久破坏。关掉之后 topic 缺失 =
+		// WriteMessages 回错 = 推路由失败,走既有回滚;预建补上后自行恢复。2026-12-11 之前是 true。
+		AllowAutoTopicCreation: false,
 		BatchTimeout:           10 * time.Millisecond,
 		// WriteMessages 的调用 context 不可用超时取消：kafka-go 明确允许
 		// context 返回后批次继续投递，那会让 EnterScene 回滚后 Gate 又收到

@@ -86,6 +86,7 @@
 1. `ListTacticalPuzzles`（`575`）：按分类（`1=精选热门, 2=最新奇局, 3=烧脑难关, 4=我的创作, 5=我已破局`）与可选 `tag_mask` 筛选返回最多 30 条 `TacticalPuzzleSummaryView` + 个人荣誉统计 `TacticalPuzzleProfileView`（累计破局数、创作数、累计获赞数、荣誉档位）。
 2. `GetTacticalPuzzle`（`576`）：按 `puzzle_id` 返回单题完整详情 `TacticalPuzzleSummaryView`（含 `spec`、作者、统计、个人通关/点赞状态；草稿仅作者本人可见）。
 3. `SaveTacticalPuzzleDraft`（`577`）：新建（`puzzle_id=0`）或编辑（`puzzle_id>0`）草稿；执行全量白名单范围校验、`ContentGuard` 标题/提示审校、每玩家上限 10 题校验；编辑已发布题时 `spec_revision++`、状态回落 `DRAFT` 并释放旧标准解录像引用。
+   - **新题的 `puzzle_id` 在事务外发号**（2026-12-11 修正）：原先把发号函数传进 authority、在持锁的 SQL 事务里调用；号段用完时发号要 RPC 到 data_service（`AllocateIdSegment`，最长 2 秒），违反 `AGENTS.md` §7「事务内不调 RPC」，会把行锁和连接占住。现在由 logic 层在事务前发好号再传进去；编辑旧题不发号。超出 10 题上限等被拒时，已发的号作废不用——永久 ID 只要求不重复，不要求连续。
 4. `DeleteTacticalPuzzle`（`578`）：作者物理删本人残局，同事务清理相关通关记录并递减 `verified_battle_id` 对应 `match_battle_report.ref_count`。
 5. `StartTacticalPuzzleBattle`（`579`）：入参 `(puzzle_id, is_author_verify)`；校验身份与状态（验题限作者本人；攻关限 `PUBLISHED`），生成固定 `puzzle_seed` 驱动的单人 `PVE_SOLO` 战斗，走既有 `gather` 管线开战。
 6. `LikeTacticalPuzzle`（`580`）：入参 `(puzzle_id)`；强验题目为 `PUBLISHED`、调用者非作者本人、且本人已有通关记录；幂等更新 `liked` 与 `like_count`。

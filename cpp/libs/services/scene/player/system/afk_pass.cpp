@@ -27,6 +27,7 @@
 #include "player/system/player_lifecycle.h" // RequestKeyProgressSave
 #include "player/system/player_mutability.h"
 #include "player/system/player_travel_pass.h"
+#include "player/system/travel_pass_rules.h" // kMaxBonusFramePlanId:附赠框按套餐 id 记位
 #include "thread_context/ecs_context.h"
 
 #include "table/code/afkpassrule_table.h"
@@ -64,9 +65,7 @@ namespace
 		rule.bonusItemId = row.bonus_item_id();
 		rule.bonusItemCount = row.bonus_item_count();
 		rule.bonusFrameKey = row.bonus_frame_key();
-		rule.planName = row.plan_name();
 		rule.iconKey = row.icon_key();
-		rule.desc = row.desc();
 		return rule;
 	}
 
@@ -75,6 +74,11 @@ namespace
 		if (const char *problem = afk_pass::RuleProblem(rule); problem != nullptr)
 		{
 			return problem;
+		}
+		// 每个套餐对一个玩家只送一次附赠框，记在游历手记组件的套餐位图第 id-1 位，所以套餐 id 只能是 1..64（表上 id 永不删除复用）。
+		if (rule.planId > travel_pass_rules::kMaxBonusFramePlanId)
+		{
+			return "plan id must be in 1..64: each plan owns one bonus-frame bit per player";
 		}
 		if (rule.bonusItemId != 0)
 		{
@@ -376,7 +380,6 @@ void AfkPassSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, AfkPassIn
 	{
 		auto *view = info.add_plans();
 		view->set_plan_id(p.planId);
-		view->set_plan_name(p.planName);
 		view->set_period_days(p.periodDays);
 		view->set_price_currency_type(p.priceCurrencyType);
 		view->set_price(p.price);
@@ -386,13 +389,11 @@ void AfkPassSystem::FillInfo(entt::entity player, uint64_t nowUnixSec, AfkPassIn
 		{
 			if (const auto [itemRow, itemErr] = ItemTableManager::Instance().FindByIdSilent(p.bonusItemId); itemRow != nullptr)
 			{
-				view->set_bonus_item_name(itemRow->name());
 				view->set_bonus_item_icon_key(itemRow->icon_key());
 			}
 		}
 		view->set_bonus_frame_key(p.bonusFrameKey);
 		view->set_icon_key(p.iconKey);
-		view->set_desc(p.desc);
 	}
 }
 
@@ -486,6 +487,15 @@ uint32_t AfkPassSystem::Buy(entt::entity player, const BuyAfkPassRequest &reques
 	{
 		return kAfkPassCurrencyNotEnough;
 	}
+	// 7. 开卡直赠的纪念头像框要先确认记得进去再收钱（与满包零扣费同一原则），不然灵石扣了、天数加了，框却静默丢了。
+	//    每个套餐只送一次，附赠键数按构造不超过上限（travel_pass_rules::kMaxBonusFramePlanId），正常存档这里不会拒；
+	//    拒了就是游历手记存档坏了。
+	if (!PlayerTravelPassSystem::CanGrantBonusCosmetic(player, rule.planId, rule.bonusFrameKey))
+	{
+		LOG_ERROR << "[AfkPass] purchase refused: bonus frame cannot be recorded, travel pass save is malformed player_id="
+				  << playerId << " plan_id=" << rule.planId << " bonus_frame_key=" << rule.bonusFrameKey;
+		return kAfkPassUnavailable;
+	}
 
 	// ── 第二段:原子修改。若含开卡一次性直赠绑定道具，先由 ExchangeInventoryExact 校验空间与入包候选，
 	//    再于 beforeCommit 内同步扣灵石 + 写到期 + 幂等授纪念头像框 + 记幂等键，满包零扣费。 ──
@@ -503,9 +513,11 @@ uint32_t AfkPassSystem::Buy(entt::entity player, const BuyAfkPassRequest &reques
 			return kAfkPassUnavailable;
 		}
 		profile->set_afk_pass_expires_at(*after);
-		if (!rule.bonusFrameKey.empty())
+		// 第一段已在组件副本上跑过同一个函数（CanGrantBonusCosmetic），同一帧里这里不会失败；失败就是两段之间组件被改了。
+		if (!PlayerTravelPassSystem::GrantBonusCosmetic(player, rule.planId, rule.bonusFrameKey))
 		{
-			(void)PlayerTravelPassSystem::GrantBonusCosmetic(player, rule.bonusFrameKey);
+			LOG_ERROR << "[AfkPass] bonus frame grant failed after a passing precheck player_id=" << playerId
+					  << " plan_id=" << rule.planId << " bonus_frame_key=" << rule.bonusFrameKey;
 		}
 		client_request_dedup::Remember(player, clientRequestId, ClientRequestKind::kBuyAfkPass, std::move(fingerprint),
 									   ClientRequestResult{});

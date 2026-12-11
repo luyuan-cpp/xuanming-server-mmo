@@ -22,8 +22,7 @@ inline constexpr std::array<std::string_view, 6> kFrozenMessageTypes = {
 };
 
 // 存盘时不原样携带的持久字段 "<消息全名>.<字段名>"(§3.2)。往返一致性测试不经由它们注入。
-inline constexpr std::array<std::string_view, 2> kUncarriedFields = {
-    "ItemEntry.equip",
+inline constexpr std::array<std::string_view, 1> kUncarriedFields = {
     "player_database.stress_test_probe",
 };
 
@@ -34,9 +33,14 @@ struct RetiredField
     std::string_view message; // 消息全名,不带前导点
     int number;
 };
-inline constexpr std::array<RetiredField, 20> kRetiredFields = {{
+inline constexpr std::array<RetiredField, 25> kRetiredFields = {{
     {"ClientRequestRecord", 40},
     {"ClientRequestRecord", 41},
+    {"ItemEntry", 1},
+    {"ItemEntry", 2},
+    {"ItemEntry", 3},
+    {"ItemEntry", 13},
+    {"ItemEntry", 14},
     {"MissionListComp", 3},
     {"PlayerAllData", 3},
     {"PlayerAllData", 4},

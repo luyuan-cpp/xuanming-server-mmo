@@ -40,7 +40,9 @@ message SeasonSealEffect {
   uint32 battle_limit = 7;    // 0 不限。
   uint32 active_rounds = 8;   // 0 不限。
   uint32 health_threshold_bps = 9;
-  string name = 10;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 10;
+  reserved "name";
   uint32 resonance_skill_id = 11; // 表驱动技印共鸣绑定技能 ID（0 = 无共鸣）
   uint32 resonance_kind = 12;     // 共鸣原语种类（1..8；0 = 无共鸣）
   uint32 resonance_param = 13;    // 共鸣参数（受服务端硬上限约束）
@@ -55,5 +57,7 @@ message EquipmentArtifactSource {
   uint32 battle_limit = 6; // 0 不限。
   uint32 active_rounds = 7; // 0 不限。
   uint32 health_threshold_bps = 8;
-  string name = 9; // 只读来源显示名；效果仍由effect_id及已校验参数裁决。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用；支援来源名由 battle/scene 按 effect_id 发 EquipArtifact 表令牌。
+  reserved 9;
+  reserved "name";
 }

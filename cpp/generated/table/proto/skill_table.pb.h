@@ -901,7 +901,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     kNameFieldNumber = 27,
     kDescriptionFieldNumber = 28,
     kIconKeyFieldNumber = 29,
-    kCategoryFieldNumber = 30,
     kIdFieldNumber = 1,
     kRequireTargetFieldNumber = 4,
     kCastPointFieldNumber = 6,
@@ -922,6 +921,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     kAttackMultiplierFieldNumber = 25,
     kClassIdFieldNumber = 26,
     kUnlockLevelFieldNumber = 31,
+    kBuffPercentFieldNumber = 46,
     kInitEffectFieldNumber = 51,
     kPassiveStatFieldNumber = 44,
     kPrototypeCodeFieldNumber = 52,
@@ -938,7 +938,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     kDispelCountFieldNumber = 42,
     kInitiativeFieldNumber = 43,
     kPassivePercentFieldNumber = 45,
-    kBuffPercentFieldNumber = 46,
     kBattleModelFieldNumber = 47,
     kCasterMaskFieldNumber = 48,
     kAbilityKindFieldNumber = 49,
@@ -1137,21 +1136,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string category = 30;
-  void clear_category() ;
-  [[nodiscard]] const ::std::string& category() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_category(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_category();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_category();
-  void set_allocated_category(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_category() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_category(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_category();
 
   public:
   // uint32 id = 1;
@@ -1354,6 +1338,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
   void _internal_set_unlock_level(::uint32_t value);
 
   public:
+  // double buff_percent = 46;
+  void clear_buff_percent() ;
+  [[nodiscard]] double buff_percent() const;
+  void set_buff_percent(double value);
+
+  private:
+  double _internal_buff_percent() const;
+  void _internal_set_buff_percent(double value);
+
+  public:
   // repeated uint32 init_effect = 51;
   [[nodiscard]] int init_effect_size()
       const;
@@ -1534,16 +1528,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
   void _internal_set_passive_percent(double value);
 
   public:
-  // double buff_percent = 46;
-  void clear_buff_percent() ;
-  [[nodiscard]] double buff_percent() const;
-  void set_buff_percent(double value);
-
-  private:
-  double _internal_buff_percent() const;
-  void _internal_set_buff_percent(double value);
-
-  public:
   // uint32 battle_model = 47;
   void clear_battle_model() ;
   [[nodiscard]] ::uint32_t battle_model() const;
@@ -1708,8 +1692,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 64,
-                          3, 146,
+      ::google::protobuf::internal::TcParseTable<5, 63,
+                          3, 130,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1750,7 +1734,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr category_;
     ::uint32_t id_;
     ::uint32_t require_target_;
     double cast_point_;
@@ -1771,6 +1754,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     double attack_multiplier_;
     ::uint32_t class_id_;
     ::uint32_t unlock_level_;
+    double buff_percent_;
     ::google::protobuf::RepeatedField<::uint32_t> init_effect_;
     ::google::protobuf::internal::CachedSize _init_effect_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr passive_stat_;
@@ -1788,7 +1772,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillTable final : public ::google:
     ::uint32_t dispel_count_;
     ::int32_t initiative_;
     double passive_percent_;
-    double buff_percent_;
     ::uint32_t battle_model_;
     ::uint32_t caster_mask_;
     ::uint32_t ability_kind_;
@@ -2199,7 +2182,7 @@ inline void Skillcost_resource::_internal_set_cost_resource_cost(::uint32_t valu
 inline void SkillTable::clear_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SkillTable::id() const {
   // @@protoc_insertion_point(field_get:SkillTable.id)
@@ -2207,7 +2190,7 @@ inline ::uint32_t SkillTable::id() const {
 }
 inline void SkillTable::set_id(::uint32_t value) {
   _internal_set_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SkillTable.id)
 }
 inline ::uint32_t SkillTable::_internal_id() const {
@@ -2325,7 +2308,7 @@ SkillTable::_internal_mutable_targeting_mode() {
 inline void SkillTable::clear_require_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.require_target_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SkillTable::require_target() const {
   // @@protoc_insertion_point(field_get:SkillTable.require_target)
@@ -2333,7 +2316,7 @@ inline ::uint32_t SkillTable::require_target() const {
 }
 inline void SkillTable::set_require_target(::uint32_t value) {
   _internal_set_require_target(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SkillTable.require_target)
 }
 inline ::uint32_t SkillTable::_internal_require_target() const {
@@ -2349,7 +2332,7 @@ inline void SkillTable::_internal_set_require_target(::uint32_t value) {
 inline void SkillTable::clear_target_status() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_status_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t SkillTable::target_status() const {
   // @@protoc_insertion_point(field_get:SkillTable.target_status)
@@ -2357,7 +2340,7 @@ inline ::uint32_t SkillTable::target_status() const {
 }
 inline void SkillTable::set_target_status(::uint32_t value) {
   _internal_set_target_status(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SkillTable.target_status)
 }
 inline ::uint32_t SkillTable::_internal_target_status() const {
@@ -2373,7 +2356,7 @@ inline void SkillTable::_internal_set_target_status(::uint32_t value) {
 inline void SkillTable::clear_cast_point() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cast_point_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline double SkillTable::cast_point() const {
   // @@protoc_insertion_point(field_get:SkillTable.cast_point)
@@ -2381,7 +2364,7 @@ inline double SkillTable::cast_point() const {
 }
 inline void SkillTable::set_cast_point(double value) {
   _internal_set_cast_point(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SkillTable.cast_point)
 }
 inline double SkillTable::_internal_cast_point() const {
@@ -2397,7 +2380,7 @@ inline void SkillTable::_internal_set_cast_point(double value) {
 inline void SkillTable::clear_recovery_time() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.recovery_time_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline double SkillTable::recovery_time() const {
   // @@protoc_insertion_point(field_get:SkillTable.recovery_time)
@@ -2405,7 +2388,7 @@ inline double SkillTable::recovery_time() const {
 }
 inline void SkillTable::set_recovery_time(double value) {
   _internal_set_recovery_time(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:SkillTable.recovery_time)
 }
 inline double SkillTable::_internal_recovery_time() const {
@@ -2421,7 +2404,7 @@ inline void SkillTable::_internal_set_recovery_time(double value) {
 inline void SkillTable::clear_immediate() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.immediate_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t SkillTable::immediate() const {
   // @@protoc_insertion_point(field_get:SkillTable.immediate)
@@ -2429,7 +2412,7 @@ inline ::uint32_t SkillTable::immediate() const {
 }
 inline void SkillTable::set_immediate(::uint32_t value) {
   _internal_set_immediate(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:SkillTable.immediate)
 }
 inline ::uint32_t SkillTable::_internal_immediate() const {
@@ -2496,7 +2479,7 @@ SkillTable::_internal_mutable_effect() {
 inline void SkillTable::clear_channel_think() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.channel_think_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint32_t SkillTable::channel_think() const {
   // @@protoc_insertion_point(field_get:SkillTable.channel_think)
@@ -2504,7 +2487,7 @@ inline ::uint32_t SkillTable::channel_think() const {
 }
 inline void SkillTable::set_channel_think(::uint32_t value) {
   _internal_set_channel_think(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:SkillTable.channel_think)
 }
 inline ::uint32_t SkillTable::_internal_channel_think() const {
@@ -2520,7 +2503,7 @@ inline void SkillTable::_internal_set_channel_think(::uint32_t value) {
 inline void SkillTable::clear_channel_finish() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.channel_finish_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t SkillTable::channel_finish() const {
   // @@protoc_insertion_point(field_get:SkillTable.channel_finish)
@@ -2528,7 +2511,7 @@ inline ::uint32_t SkillTable::channel_finish() const {
 }
 inline void SkillTable::set_channel_finish(::uint32_t value) {
   _internal_set_channel_finish(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:SkillTable.channel_finish)
 }
 inline ::uint32_t SkillTable::_internal_channel_finish() const {
@@ -2544,7 +2527,7 @@ inline void SkillTable::_internal_set_channel_finish(::uint32_t value) {
 inline void SkillTable::clear_think_interval() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.think_interval_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t SkillTable::think_interval() const {
   // @@protoc_insertion_point(field_get:SkillTable.think_interval)
@@ -2552,7 +2535,7 @@ inline ::uint32_t SkillTable::think_interval() const {
 }
 inline void SkillTable::set_think_interval(::uint32_t value) {
   _internal_set_think_interval(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:SkillTable.think_interval)
 }
 inline ::uint32_t SkillTable::_internal_think_interval() const {
@@ -2568,7 +2551,7 @@ inline void SkillTable::_internal_set_think_interval(::uint32_t value) {
 inline void SkillTable::clear_channel_time() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.channel_time_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t SkillTable::channel_time() const {
   // @@protoc_insertion_point(field_get:SkillTable.channel_time)
@@ -2576,7 +2559,7 @@ inline ::uint32_t SkillTable::channel_time() const {
 }
 inline void SkillTable::set_channel_time(::uint32_t value) {
   _internal_set_channel_time(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:SkillTable.channel_time)
 }
 inline ::uint32_t SkillTable::_internal_channel_time() const {
@@ -2592,7 +2575,7 @@ inline void SkillTable::_internal_set_channel_time(::uint32_t value) {
 inline void SkillTable::clear_range() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.range_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline double SkillTable::range() const {
   // @@protoc_insertion_point(field_get:SkillTable.range)
@@ -2600,7 +2583,7 @@ inline double SkillTable::range() const {
 }
 inline void SkillTable::set_range(double value) {
   _internal_set_range(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:SkillTable.range)
 }
 inline double SkillTable::_internal_range() const {
@@ -2616,7 +2599,7 @@ inline void SkillTable::_internal_set_range(double value) {
 inline void SkillTable::clear_max_range() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_range_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline double SkillTable::max_range() const {
   // @@protoc_insertion_point(field_get:SkillTable.max_range)
@@ -2624,7 +2607,7 @@ inline double SkillTable::max_range() const {
 }
 inline void SkillTable::set_max_range(double value) {
   _internal_set_max_range(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:SkillTable.max_range)
 }
 inline double SkillTable::_internal_max_range() const {
@@ -2640,7 +2623,7 @@ inline void SkillTable::_internal_set_max_range(double value) {
 inline void SkillTable::clear_min_range() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.min_range_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline double SkillTable::min_range() const {
   // @@protoc_insertion_point(field_get:SkillTable.min_range)
@@ -2648,7 +2631,7 @@ inline double SkillTable::min_range() const {
 }
 inline void SkillTable::set_min_range(double value) {
   _internal_set_min_range(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:SkillTable.min_range)
 }
 inline double SkillTable::_internal_min_range() const {
@@ -2664,7 +2647,7 @@ inline void SkillTable::_internal_set_min_range(double value) {
 inline void SkillTable::clear_self_status() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.self_status_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t SkillTable::self_status() const {
   // @@protoc_insertion_point(field_get:SkillTable.self_status)
@@ -2672,7 +2655,7 @@ inline ::uint32_t SkillTable::self_status() const {
 }
 inline void SkillTable::set_self_status(::uint32_t value) {
   _internal_set_self_status(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:SkillTable.self_status)
 }
 inline ::uint32_t SkillTable::_internal_self_status() const {
@@ -2688,7 +2671,7 @@ inline void SkillTable::_internal_set_self_status(::uint32_t value) {
 inline void SkillTable::clear_required_status() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_status_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint32_t SkillTable::required_status() const {
   // @@protoc_insertion_point(field_get:SkillTable.required_status)
@@ -2696,7 +2679,7 @@ inline ::uint32_t SkillTable::required_status() const {
 }
 inline void SkillTable::set_required_status(::uint32_t value) {
   _internal_set_required_status(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:SkillTable.required_status)
 }
 inline ::uint32_t SkillTable::_internal_required_status() const {
@@ -2712,7 +2695,7 @@ inline void SkillTable::_internal_set_required_status(::uint32_t value) {
 inline void SkillTable::clear_cooldown_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cooldown_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint32_t SkillTable::cooldown_id() const {
   // @@protoc_insertion_point(field_get:SkillTable.cooldown_id)
@@ -2720,7 +2703,7 @@ inline ::uint32_t SkillTable::cooldown_id() const {
 }
 inline void SkillTable::set_cooldown_id(::uint32_t value) {
   _internal_set_cooldown_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:SkillTable.cooldown_id)
 }
 inline ::uint32_t SkillTable::_internal_cooldown_id() const {
@@ -2800,7 +2783,7 @@ inline void SkillTable::set_allocated_damage(::std::string* PROTOBUF_NULLABLE va
 inline void SkillTable::clear_damage_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.damage_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t SkillTable::damage_type() const {
   // @@protoc_insertion_point(field_get:SkillTable.damage_type)
@@ -2808,7 +2791,7 @@ inline ::uint32_t SkillTable::damage_type() const {
 }
 inline void SkillTable::set_damage_type(::uint32_t value) {
   _internal_set_damage_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:SkillTable.damage_type)
 }
 inline ::uint32_t SkillTable::_internal_damage_type() const {
@@ -2824,7 +2807,7 @@ inline void SkillTable::_internal_set_damage_type(::uint32_t value) {
 inline void SkillTable::clear_attack_multiplier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.attack_multiplier_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline double SkillTable::attack_multiplier() const {
   // @@protoc_insertion_point(field_get:SkillTable.attack_multiplier)
@@ -2832,7 +2815,7 @@ inline double SkillTable::attack_multiplier() const {
 }
 inline void SkillTable::set_attack_multiplier(double value) {
   _internal_set_attack_multiplier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:SkillTable.attack_multiplier)
 }
 inline double SkillTable::_internal_attack_multiplier() const {
@@ -2848,7 +2831,7 @@ inline void SkillTable::_internal_set_attack_multiplier(double value) {
 inline void SkillTable::clear_class_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.class_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
 }
 inline ::uint32_t SkillTable::class_id() const {
   // @@protoc_insertion_point(field_get:SkillTable.class_id)
@@ -2856,7 +2839,7 @@ inline ::uint32_t SkillTable::class_id() const {
 }
 inline void SkillTable::set_class_id(::uint32_t value) {
   _internal_set_class_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
   // @@protoc_insertion_point(field_set:SkillTable.class_id)
 }
 inline ::uint32_t SkillTable::_internal_class_id() const {
@@ -3060,75 +3043,11 @@ inline void SkillTable::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE 
   // @@protoc_insertion_point(field_set_allocated:SkillTable.icon_key)
 }
 
-// string category = 30;
-inline void SkillTable::clear_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-}
-inline const ::std::string& SkillTable::category() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillTable.category)
-  return _internal_category();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillTable::set_category(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  _impl_.category_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillTable.category)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillTable::mutable_category()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  ::std::string* _s = _internal_mutable_category();
-  // @@protoc_insertion_point(field_mutable:SkillTable.category)
-  return _s;
-}
-inline const ::std::string& SkillTable::_internal_category() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.category_.Get();
-}
-inline void SkillTable::_internal_set_category(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillTable::_internal_mutable_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.category_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillTable::release_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillTable.category)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000400U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-  auto* released = _impl_.category_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillTable::set_allocated_category(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-  }
-  _impl_.category_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.category_.IsDefault()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillTable.category)
-}
-
 // uint32 unlock_level = 31;
 inline void SkillTable::clear_unlock_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlock_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
 }
 inline ::uint32_t SkillTable::unlock_level() const {
   // @@protoc_insertion_point(field_get:SkillTable.unlock_level)
@@ -3136,7 +3055,7 @@ inline ::uint32_t SkillTable::unlock_level() const {
 }
 inline void SkillTable::set_unlock_level(::uint32_t value) {
   _internal_set_unlock_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_set:SkillTable.unlock_level)
 }
 inline ::uint32_t SkillTable::_internal_unlock_level() const {
@@ -3528,7 +3447,7 @@ inline void SkillTable::_internal_set_passive_percent(double value) {
 inline void SkillTable::clear_buff_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.buff_percent_ = 0;
-  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
 }
 inline double SkillTable::buff_percent() const {
   // @@protoc_insertion_point(field_get:SkillTable.buff_percent)
@@ -3536,7 +3455,7 @@ inline double SkillTable::buff_percent() const {
 }
 inline void SkillTable::set_buff_percent(double value) {
   _internal_set_buff_percent(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_set:SkillTable.buff_percent)
 }
 inline double SkillTable::_internal_buff_percent() const {
@@ -3552,7 +3471,7 @@ inline void SkillTable::_internal_set_buff_percent(double value) {
 inline void SkillTable::clear_battle_model() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_model_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
 }
 inline ::uint32_t SkillTable::battle_model() const {
   // @@protoc_insertion_point(field_get:SkillTable.battle_model)
@@ -3560,7 +3479,7 @@ inline ::uint32_t SkillTable::battle_model() const {
 }
 inline void SkillTable::set_battle_model(::uint32_t value) {
   _internal_set_battle_model(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
   // @@protoc_insertion_point(field_set:SkillTable.battle_model)
 }
 inline ::uint32_t SkillTable::_internal_battle_model() const {
@@ -3576,7 +3495,7 @@ inline void SkillTable::_internal_set_battle_model(::uint32_t value) {
 inline void SkillTable::clear_caster_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.caster_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
 }
 inline ::uint32_t SkillTable::caster_mask() const {
   // @@protoc_insertion_point(field_get:SkillTable.caster_mask)
@@ -3584,7 +3503,7 @@ inline ::uint32_t SkillTable::caster_mask() const {
 }
 inline void SkillTable::set_caster_mask(::uint32_t value) {
   _internal_set_caster_mask(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
   // @@protoc_insertion_point(field_set:SkillTable.caster_mask)
 }
 inline ::uint32_t SkillTable::_internal_caster_mask() const {
@@ -3600,7 +3519,7 @@ inline void SkillTable::_internal_set_caster_mask(::uint32_t value) {
 inline void SkillTable::clear_ability_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ability_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
 }
 inline ::uint32_t SkillTable::ability_kind() const {
   // @@protoc_insertion_point(field_get:SkillTable.ability_kind)
@@ -3608,7 +3527,7 @@ inline ::uint32_t SkillTable::ability_kind() const {
 }
 inline void SkillTable::set_ability_kind(::uint32_t value) {
   _internal_set_ability_kind(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
   // @@protoc_insertion_point(field_set:SkillTable.ability_kind)
 }
 inline ::uint32_t SkillTable::_internal_ability_kind() const {
@@ -3624,7 +3543,7 @@ inline void SkillTable::_internal_set_ability_kind(::uint32_t value) {
 inline void SkillTable::clear_pet_max_targets() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_max_targets_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
 }
 inline ::uint32_t SkillTable::pet_max_targets() const {
   // @@protoc_insertion_point(field_get:SkillTable.pet_max_targets)
@@ -3632,7 +3551,7 @@ inline ::uint32_t SkillTable::pet_max_targets() const {
 }
 inline void SkillTable::set_pet_max_targets(::uint32_t value) {
   _internal_set_pet_max_targets(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
   // @@protoc_insertion_point(field_set:SkillTable.pet_max_targets)
 }
 inline ::uint32_t SkillTable::_internal_pet_max_targets() const {
@@ -3763,7 +3682,7 @@ inline void SkillTable::set_allocated_prototype_code(::std::string* PROTOBUF_NUL
 inline void SkillTable::clear_max_battle_uses() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_battle_uses_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
 }
 inline ::uint32_t SkillTable::max_battle_uses() const {
   // @@protoc_insertion_point(field_get:SkillTable.max_battle_uses)
@@ -3771,7 +3690,7 @@ inline ::uint32_t SkillTable::max_battle_uses() const {
 }
 inline void SkillTable::set_max_battle_uses(::uint32_t value) {
   _internal_set_max_battle_uses(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
   // @@protoc_insertion_point(field_set:SkillTable.max_battle_uses)
 }
 inline ::uint32_t SkillTable::_internal_max_battle_uses() const {
@@ -3787,7 +3706,7 @@ inline void SkillTable::_internal_set_max_battle_uses(::uint32_t value) {
 inline void SkillTable::clear_health_cost_mode() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.health_cost_mode_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00100000U);
 }
 inline ::uint32_t SkillTable::health_cost_mode() const {
   // @@protoc_insertion_point(field_get:SkillTable.health_cost_mode)
@@ -3795,7 +3714,7 @@ inline ::uint32_t SkillTable::health_cost_mode() const {
 }
 inline void SkillTable::set_health_cost_mode(::uint32_t value) {
   _internal_set_health_cost_mode(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00100000U);
   // @@protoc_insertion_point(field_set:SkillTable.health_cost_mode)
 }
 inline ::uint32_t SkillTable::_internal_health_cost_mode() const {
@@ -3811,7 +3730,7 @@ inline void SkillTable::_internal_set_health_cost_mode(::uint32_t value) {
 inline void SkillTable::clear_action_tags() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.action_tags_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00200000U);
 }
 inline ::uint32_t SkillTable::action_tags() const {
   // @@protoc_insertion_point(field_get:SkillTable.action_tags)
@@ -3819,7 +3738,7 @@ inline ::uint32_t SkillTable::action_tags() const {
 }
 inline void SkillTable::set_action_tags(::uint32_t value) {
   _internal_set_action_tags(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00200000U);
   // @@protoc_insertion_point(field_set:SkillTable.action_tags)
 }
 inline ::uint32_t SkillTable::_internal_action_tags() const {
@@ -3835,7 +3754,7 @@ inline void SkillTable::_internal_set_action_tags(::uint32_t value) {
 inline void SkillTable::clear_allow_dead_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allow_dead_target_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00400000U);
 }
 inline ::uint32_t SkillTable::allow_dead_target() const {
   // @@protoc_insertion_point(field_get:SkillTable.allow_dead_target)
@@ -3843,7 +3762,7 @@ inline ::uint32_t SkillTable::allow_dead_target() const {
 }
 inline void SkillTable::set_allow_dead_target(::uint32_t value) {
   _internal_set_allow_dead_target(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00400000U);
   // @@protoc_insertion_point(field_set:SkillTable.allow_dead_target)
 }
 inline ::uint32_t SkillTable::_internal_allow_dead_target() const {
@@ -3859,7 +3778,7 @@ inline void SkillTable::_internal_set_allow_dead_target(::uint32_t value) {
 inline void SkillTable::clear_forbid_copy() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.forbid_copy_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00800000U);
 }
 inline ::uint32_t SkillTable::forbid_copy() const {
   // @@protoc_insertion_point(field_get:SkillTable.forbid_copy)
@@ -3867,7 +3786,7 @@ inline ::uint32_t SkillTable::forbid_copy() const {
 }
 inline void SkillTable::set_forbid_copy(::uint32_t value) {
   _internal_set_forbid_copy(value);
-  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00800000U);
   // @@protoc_insertion_point(field_set:SkillTable.forbid_copy)
 }
 inline ::uint32_t SkillTable::_internal_forbid_copy() const {
@@ -3883,7 +3802,7 @@ inline void SkillTable::_internal_set_forbid_copy(::uint32_t value) {
 inline void SkillTable::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x01000000U);
 }
 inline ::uint32_t SkillTable::season_id() const {
   // @@protoc_insertion_point(field_get:SkillTable.season_id)
@@ -3891,7 +3810,7 @@ inline ::uint32_t SkillTable::season_id() const {
 }
 inline void SkillTable::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x01000000U);
   // @@protoc_insertion_point(field_set:SkillTable.season_id)
 }
 inline ::uint32_t SkillTable::_internal_season_id() const {
@@ -3907,7 +3826,7 @@ inline void SkillTable::_internal_set_season_id(::uint32_t value) {
 inline void SkillTable::clear_scroll_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scroll_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x02000000U);
 }
 inline ::uint32_t SkillTable::scroll_id() const {
   // @@protoc_insertion_point(field_get:SkillTable.scroll_id)
@@ -3915,7 +3834,7 @@ inline ::uint32_t SkillTable::scroll_id() const {
 }
 inline void SkillTable::set_scroll_id(::uint32_t value) {
   _internal_set_scroll_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x02000000U);
   // @@protoc_insertion_point(field_set:SkillTable.scroll_id)
 }
 inline ::uint32_t SkillTable::_internal_scroll_id() const {
@@ -3931,7 +3850,7 @@ inline void SkillTable::_internal_set_scroll_id(::uint32_t value) {
 inline void SkillTable::clear_rarity_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rarity_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x04000000U);
 }
 inline ::uint32_t SkillTable::rarity_tier() const {
   // @@protoc_insertion_point(field_get:SkillTable.rarity_tier)
@@ -3939,7 +3858,7 @@ inline ::uint32_t SkillTable::rarity_tier() const {
 }
 inline void SkillTable::set_rarity_tier(::uint32_t value) {
   _internal_set_rarity_tier(value);
-  SetHasBit(_impl_._has_bits_[1], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x04000000U);
   // @@protoc_insertion_point(field_set:SkillTable.rarity_tier)
 }
 inline ::uint32_t SkillTable::_internal_rarity_tier() const {
@@ -3955,7 +3874,7 @@ inline void SkillTable::_internal_set_rarity_tier(::uint32_t value) {
 inline void SkillTable::clear_secondary_target_policy() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.secondary_target_policy_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x08000000U);
 }
 inline ::uint32_t SkillTable::secondary_target_policy() const {
   // @@protoc_insertion_point(field_get:SkillTable.secondary_target_policy)
@@ -3963,7 +3882,7 @@ inline ::uint32_t SkillTable::secondary_target_policy() const {
 }
 inline void SkillTable::set_secondary_target_policy(::uint32_t value) {
   _internal_set_secondary_target_policy(value);
-  SetHasBit(_impl_._has_bits_[1], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x08000000U);
   // @@protoc_insertion_point(field_set:SkillTable.secondary_target_policy)
 }
 inline ::uint32_t SkillTable::_internal_secondary_target_policy() const {
@@ -3979,7 +3898,7 @@ inline void SkillTable::_internal_set_secondary_target_policy(::uint32_t value) 
 inline void SkillTable::clear_exclusive_group() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.exclusive_group_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x10000000U);
 }
 inline ::uint32_t SkillTable::exclusive_group() const {
   // @@protoc_insertion_point(field_get:SkillTable.exclusive_group)
@@ -3987,7 +3906,7 @@ inline ::uint32_t SkillTable::exclusive_group() const {
 }
 inline void SkillTable::set_exclusive_group(::uint32_t value) {
   _internal_set_exclusive_group(value);
-  SetHasBit(_impl_._has_bits_[1], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x10000000U);
   // @@protoc_insertion_point(field_set:SkillTable.exclusive_group)
 }
 inline ::uint32_t SkillTable::_internal_exclusive_group() const {
@@ -4003,7 +3922,7 @@ inline void SkillTable::_internal_set_exclusive_group(::uint32_t value) {
 inline void SkillTable::clear_ban_pool_category() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ban_pool_category_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x20000000U);
 }
 inline ::uint32_t SkillTable::ban_pool_category() const {
   // @@protoc_insertion_point(field_get:SkillTable.ban_pool_category)
@@ -4011,7 +3930,7 @@ inline ::uint32_t SkillTable::ban_pool_category() const {
 }
 inline void SkillTable::set_ban_pool_category(::uint32_t value) {
   _internal_set_ban_pool_category(value);
-  SetHasBit(_impl_._has_bits_[1], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x20000000U);
   // @@protoc_insertion_point(field_set:SkillTable.ban_pool_category)
 }
 inline ::uint32_t SkillTable::_internal_ban_pool_category() const {
@@ -4027,7 +3946,7 @@ inline void SkillTable::_internal_set_ban_pool_category(::uint32_t value) {
 inline void SkillTable::clear_clone_pool_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.clone_pool_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x40000000U);
 }
 inline ::uint32_t SkillTable::clone_pool_mask() const {
   // @@protoc_insertion_point(field_get:SkillTable.clone_pool_mask)
@@ -4035,7 +3954,7 @@ inline ::uint32_t SkillTable::clone_pool_mask() const {
 }
 inline void SkillTable::set_clone_pool_mask(::uint32_t value) {
   _internal_set_clone_pool_mask(value);
-  SetHasBit(_impl_._has_bits_[1], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[1], 0x40000000U);
   // @@protoc_insertion_point(field_set:SkillTable.clone_pool_mask)
 }
 inline ::uint32_t SkillTable::_internal_clone_pool_mask() const {

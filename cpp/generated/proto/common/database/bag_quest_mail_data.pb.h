@@ -513,31 +513,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ItemEntry final : public ::google::
 
   // accessors -------------------------------------------------------
   enum : int {
-    kEquipFieldNumber = 14,
     kInstanceFieldNumber = 15,
-    kItemUuidFieldNumber = 1,
-    kConfigIdFieldNumber = 2,
-    kStackSizeFieldNumber = 3,
     kPosFieldNumber = 4,
     kBagTypeFieldNumber = 5,
-    kAcquireSeqFieldNumber = 13,
   };
-  // .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-  [[nodiscard]] bool has_equip()
-      const;
-  void clear_equip() ;
-  [[nodiscard]] const ::EquipInstanceData& equip() const;
-  [[nodiscard]] ::EquipInstanceData* PROTOBUF_NULLABLE release_equip();
-  ::EquipInstanceData* PROTOBUF_NONNULL mutable_equip();
-  void set_allocated_equip(::EquipInstanceData* PROTOBUF_NULLABLE value);
-  void unsafe_arena_set_allocated_equip(::EquipInstanceData* PROTOBUF_NULLABLE value);
-  ::EquipInstanceData* PROTOBUF_NULLABLE unsafe_arena_release_equip();
-
-  private:
-  const ::EquipInstanceData& _internal_equip() const;
-  ::EquipInstanceData* PROTOBUF_NONNULL _internal_mutable_equip();
-
-  public:
   // .ItemComp instance = 15;
   [[nodiscard]] bool has_instance()
       const;
@@ -552,36 +531,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ItemEntry final : public ::google::
   private:
   const ::ItemComp& _internal_instance() const;
   ::ItemComp* PROTOBUF_NONNULL _internal_mutable_instance();
-
-  public:
-  // uint64 item_uuid = 1;
-  void clear_item_uuid() ;
-  [[nodiscard]] ::uint64_t item_uuid() const;
-  void set_item_uuid(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_item_uuid() const;
-  void _internal_set_item_uuid(::uint64_t value);
-
-  public:
-  // uint32 config_id = 2;
-  void clear_config_id() ;
-  [[nodiscard]] ::uint32_t config_id() const;
-  void set_config_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_config_id() const;
-  void _internal_set_config_id(::uint32_t value);
-
-  public:
-  // uint32 stack_size = 3;
-  void clear_stack_size() ;
-  [[nodiscard]] ::uint32_t stack_size() const;
-  void set_stack_size(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_stack_size() const;
-  void _internal_set_stack_size(::uint32_t value);
 
   public:
   // uint32 pos = 4;
@@ -604,22 +553,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ItemEntry final : public ::google::
   void _internal_set_bag_type(::uint32_t value);
 
   public:
-  // uint64 acquire_seq = 13;
-  void clear_acquire_seq() ;
-  [[nodiscard]] ::uint64_t acquire_seq() const;
-  void set_acquire_seq(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_acquire_seq() const;
-  void _internal_set_acquire_seq(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:ItemEntry)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 8,
-                          2, 0,
+      ::google::protobuf::internal::TcParseTable<2, 3,
+                          1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -647,14 +586,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ItemEntry final : public ::google::
         const ItemEntry& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::EquipInstanceData* PROTOBUF_NULLABLE equip_;
     ::ItemComp* PROTOBUF_NULLABLE instance_;
-    ::uint64_t item_uuid_;
-    ::uint32_t config_id_;
-    ::uint32_t stack_size_;
     ::uint32_t pos_;
     ::uint32_t bag_type_;
-    ::uint64_t acquire_seq_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1948,83 +1882,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BagAllData final : public ::google:
 
 // ItemEntry
 
-// uint64 item_uuid = 1;
-inline void ItemEntry::clear_item_uuid() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.item_uuid_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline ::uint64_t ItemEntry::item_uuid() const {
-  // @@protoc_insertion_point(field_get:ItemEntry.item_uuid)
-  return _internal_item_uuid();
-}
-inline void ItemEntry::set_item_uuid(::uint64_t value) {
-  _internal_set_item_uuid(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  // @@protoc_insertion_point(field_set:ItemEntry.item_uuid)
-}
-inline ::uint64_t ItemEntry::_internal_item_uuid() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.item_uuid_;
-}
-inline void ItemEntry::_internal_set_item_uuid(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.item_uuid_ = value;
-}
-
-// uint32 config_id = 2;
-inline void ItemEntry::clear_config_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint32_t ItemEntry::config_id() const {
-  // @@protoc_insertion_point(field_get:ItemEntry.config_id)
-  return _internal_config_id();
-}
-inline void ItemEntry::set_config_id(::uint32_t value) {
-  _internal_set_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:ItemEntry.config_id)
-}
-inline ::uint32_t ItemEntry::_internal_config_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.config_id_;
-}
-inline void ItemEntry::_internal_set_config_id(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.config_id_ = value;
-}
-
-// uint32 stack_size = 3;
-inline void ItemEntry::clear_stack_size() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.stack_size_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint32_t ItemEntry::stack_size() const {
-  // @@protoc_insertion_point(field_get:ItemEntry.stack_size)
-  return _internal_stack_size();
-}
-inline void ItemEntry::set_stack_size(::uint32_t value) {
-  _internal_set_stack_size(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:ItemEntry.stack_size)
-}
-inline ::uint32_t ItemEntry::_internal_stack_size() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.stack_size_;
-}
-inline void ItemEntry::_internal_set_stack_size(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.stack_size_ = value;
-}
-
 // uint32 pos = 4;
 inline void ItemEntry::clear_pos() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pos_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t ItemEntry::pos() const {
   // @@protoc_insertion_point(field_get:ItemEntry.pos)
@@ -2032,7 +1894,7 @@ inline ::uint32_t ItemEntry::pos() const {
 }
 inline void ItemEntry::set_pos(::uint32_t value) {
   _internal_set_pos(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:ItemEntry.pos)
 }
 inline ::uint32_t ItemEntry::_internal_pos() const {
@@ -2048,7 +1910,7 @@ inline void ItemEntry::_internal_set_pos(::uint32_t value) {
 inline void ItemEntry::clear_bag_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bag_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t ItemEntry::bag_type() const {
   // @@protoc_insertion_point(field_get:ItemEntry.bag_type)
@@ -2056,7 +1918,7 @@ inline ::uint32_t ItemEntry::bag_type() const {
 }
 inline void ItemEntry::set_bag_type(::uint32_t value) {
   _internal_set_bag_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:ItemEntry.bag_type)
 }
 inline ::uint32_t ItemEntry::_internal_bag_type() const {
@@ -2068,126 +1930,9 @@ inline void ItemEntry::_internal_set_bag_type(::uint32_t value) {
   _impl_.bag_type_ = value;
 }
 
-// uint64 acquire_seq = 13;
-inline void ItemEntry::clear_acquire_seq() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_seq_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-}
-inline ::uint64_t ItemEntry::acquire_seq() const {
-  // @@protoc_insertion_point(field_get:ItemEntry.acquire_seq)
-  return _internal_acquire_seq();
-}
-inline void ItemEntry::set_acquire_seq(::uint64_t value) {
-  _internal_set_acquire_seq(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  // @@protoc_insertion_point(field_set:ItemEntry.acquire_seq)
-}
-inline ::uint64_t ItemEntry::_internal_acquire_seq() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.acquire_seq_;
-}
-inline void ItemEntry::_internal_set_acquire_seq(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_seq_ = value;
-}
-
-// .EquipInstanceData equip = 14 [(.OptionPersistUncarried) = true];
-inline bool ItemEntry::has_equip() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
-  PROTOBUF_ASSUME(!value || _impl_.equip_ != nullptr);
-  return value;
-}
-inline const ::EquipInstanceData& ItemEntry::_internal_equip() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  const ::EquipInstanceData* p = _impl_.equip_;
-  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::EquipInstanceData>(&::EquipInstanceData_globals_);
-}
-inline const ::EquipInstanceData& ItemEntry::equip() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:ItemEntry.equip)
-  return _internal_equip();
-}
-inline void ItemEntry::unsafe_arena_set_allocated_equip(
-    ::EquipInstanceData* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (GetArena() == nullptr) {
-    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.equip_);
-  }
-  _impl_.equip_ = reinterpret_cast<::EquipInstanceData*>(value);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:ItemEntry.equip)
-}
-inline ::EquipInstanceData* PROTOBUF_NULLABLE ItemEntry::release_equip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::EquipInstanceData* released = _impl_.equip_;
-  _impl_.equip_ = nullptr;
-  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
-    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
-    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
-    if (GetArena() == nullptr) {
-      delete old;
-    }
-  } else {
-    if (GetArena() != nullptr) {
-      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
-    }
-  }
-  return released;
-}
-inline ::EquipInstanceData* PROTOBUF_NULLABLE ItemEntry::unsafe_arena_release_equip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:ItemEntry.equip)
-
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::EquipInstanceData* temp = _impl_.equip_;
-  _impl_.equip_ = nullptr;
-  return temp;
-}
-inline ::EquipInstanceData* PROTOBUF_NONNULL ItemEntry::_internal_mutable_equip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (_impl_.equip_ == nullptr) {
-    auto* p = ::google::protobuf::Message::DefaultConstruct<::EquipInstanceData>(GetArena());
-    _impl_.equip_ = reinterpret_cast<::EquipInstanceData*>(p);
-  }
-  return _impl_.equip_;
-}
-inline ::EquipInstanceData* PROTOBUF_NONNULL ItemEntry::mutable_equip()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::EquipInstanceData* _msg = _internal_mutable_equip();
-  // @@protoc_insertion_point(field_mutable:ItemEntry.equip)
-  return _msg;
-}
-inline void ItemEntry::set_allocated_equip(::EquipInstanceData* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::Arena* message_arena = GetArena();
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (message_arena == nullptr) {
-    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.equip_);
-  }
-
-  if (value != nullptr) {
-    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
-    if (message_arena != submessage_arena) {
-      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
-    }
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-
-  _impl_.equip_ = reinterpret_cast<::EquipInstanceData*>(value);
-  // @@protoc_insertion_point(field_set_allocated:ItemEntry.equip)
-}
-
 // .ItemComp instance = 15;
 inline bool ItemEntry::has_instance() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
   PROTOBUF_ASSUME(!value || _impl_.instance_ != nullptr);
   return value;
 }
@@ -2208,16 +1953,16 @@ inline void ItemEntry::unsafe_arena_set_allocated_instance(
   }
   _impl_.instance_ = reinterpret_cast<::ItemComp*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:ItemEntry.instance)
 }
 inline ::ItemComp* PROTOBUF_NULLABLE ItemEntry::release_instance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::ItemComp* released = _impl_.instance_;
   _impl_.instance_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -2237,7 +1982,7 @@ inline ::ItemComp* PROTOBUF_NULLABLE ItemEntry::unsafe_arena_release_instance() 
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:ItemEntry.instance)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::ItemComp* temp = _impl_.instance_;
   _impl_.instance_ = nullptr;
   return temp;
@@ -2252,7 +1997,7 @@ inline ::ItemComp* PROTOBUF_NONNULL ItemEntry::_internal_mutable_instance() {
 }
 inline ::ItemComp* PROTOBUF_NONNULL ItemEntry::mutable_instance()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::ItemComp* _msg = _internal_mutable_instance();
   // @@protoc_insertion_point(field_mutable:ItemEntry.instance)
   return _msg;
@@ -2269,9 +2014,9 @@ inline void ItemEntry::set_allocated_instance(::ItemComp* PROTOBUF_NULLABLE valu
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
 
   _impl_.instance_ = reinterpret_cast<::ItemComp*>(value);

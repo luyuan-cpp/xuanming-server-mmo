@@ -40,6 +40,12 @@ REVIEWED = {
     "SubmitSellerReviewRequest.comment": "TEXT_SCENE_TRADE_TITLE",
     # 赛事战队名别的玩家看得到:go/match 的 tournamentlogic.go 按帮会名的口径送检。
     "CreateTournamentSquadRequest.squad_name": "TEXT_SCENE_GUILD_NAME",
+    # 残局题目的标题与思路提示上架后别的玩家看得到:go/match 的 tactical_puzzle_logic.go 经 checkTextGuard 送检,
+    # 只放行 Pass(打码也算拒),内容安全不可达时拒存。
+    "SaveTacticalPuzzleDraftRequest.title": "TEXT_SCENE_GUILD_NAME",
+    "SaveTacticalPuzzleDraftRequest.hint_text": "TEXT_SCENE_GUILD_NAME",
+    # 观战交流同房间的人都看得到:go/match 的 spectate_chat_logic.go 按世界频道的口径送检,不可达时拒发。
+    "SendBattleSpectateChatRequest.content": "TEXT_SCENE_CHAT_WORLD",
 }
 
 # 豁免:字段 -> 为什么不用送检。
@@ -79,6 +85,11 @@ EXEMPT = {
     "RankedCosmeticLoadout.equipped_card_bg_code": "外观的配置码",
     "RankedCosmeticLoadout.equipped_talisman_code": "外观的配置码",
     "RankedCosmeticLoadout.equipped_title_code": "外观的配置码",
+    # 下面三个都是角色外观的配置键(appearance_id),scene 拿它查 CharacterAppearance 表,查不到即拒,不会原样展示给别人。
+    "BuyAppearanceSeriesBundleRequest.expected_missing_appearance_ids": "客户端预览的缺失外观配置键,只与服务端算出的集合比对",
+    "ClaimRewardedAdRequest.target_param_str": "目标外观的配置键",
+    "SendCosmeticGiftRequest.target_id_str": "赠送目标外观的配置键,必须命中配置表(PlayerAppearanceSystem 的白名单校验)",
+    "RequestTeamVoiceTokenRequest.minigame_login_code": "平台一次性登录凭证,只拿去向平台换会话",
     # 有别的审核流程。
     "BattleScript.name": "玩家剧本上传后人工审核通过才可用(eBattleScriptOrigin)",
     "BattleScript.description": "同上",

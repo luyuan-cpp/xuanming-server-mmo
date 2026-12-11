@@ -265,7 +265,7 @@ namespace
 		kSent,     // 已发出:回答之后经 onAnswer 到达(loop 线程,恰好一次;注入实现可能在本次调用栈内同步回)
 		kInFlight, // 同一 (player_id, battle_id) 的上一次查询还在途:这一拍什么都不做,等它的回答
 		kLost,     // 上一次在途超过 kTerminalQueryLostAfterMs(单调钟):已摘登记、已计 kQueryLost,调用方按「未知」处置
-		kNotSent,  // 没发出去(没有密钥 / 没有就绪的 match 节点 …):调用方按「未知」处置
+		kNotSent,  // 没发出去(没有密钥 / 没有能发的 match 节点 …):调用方按「未知」处置
 
 		kCount
 	};
@@ -2715,8 +2715,6 @@ void RecordBattleResult(entt::entity player, const uint64_t playerId, const ::Ba
         entry.set_level_after(progressionDelta->levelAfter);
         entry.set_total_exp_after(progressionDelta->totalExpAfter);
         entry.set_next_level_total_exp(progressionDelta->nextLevelTotalExp);
-        entry.set_battle_silver_weekly_used(progressionDelta->weeklySilverUsedAfter);
-        entry.set_battle_silver_weekly_soft_cap(progressionDelta->weeklySilverSoftCap);
         entry.set_battle_silver_diminished(progressionDelta->silverDiminished);
     }
     entry.set_items_mailed(itemsMailed);
@@ -3293,7 +3291,6 @@ bool PlayerBattleSystem::ApplySettlementToEntity(entt::entity player, const ::Ba
                     materialRewardCandidate.mutable_battle_economy()->set_battle_silver_this_week(restoredUsed);
                 }
                 progressionDelta.silverGain = 0;
-                progressionDelta.weeklySilverUsedAfter = restoredUsed;
             } else {
                 const auto err = CurrencySystem::AddCurrency(
                     player, kCurrencyGold, static_cast<int64_t>(progressionDelta.silverGain), TX_SYSTEM_GRANT, battleId);
@@ -3505,7 +3502,6 @@ bool PlayerBattleSystem::ApplySettlementToEntity(entt::entity player, const ::Ba
                         : 0;
                 materialRewardCandidate.mutable_battle_economy()->set_battle_silver_this_week(restoredUsed);
                 progressionDelta.silverGain = 0;
-                progressionDelta.weeklySilverUsedAfter = restoredUsed;
             }
         }
         // 此处之后只有无失败的候选发布；额度、周经济账本、赛季印进度、试炼志进度、游历手记进度与货币、背包、收件箱水位同一次存盘。

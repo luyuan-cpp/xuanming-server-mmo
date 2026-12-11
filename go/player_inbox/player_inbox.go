@@ -127,6 +127,7 @@ func main() {
 
 // validateMigrationFlags 在读配置、连接数据库之前拒绝意外的常驻改列授权。
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
+// 最后在 TiDB 上给流表、条目表、审计表设禁止合并并预切(inbox.PresplitTiDB;MySQL 上什么都不做);失败按迁移失败算,重跑幂等。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
 	report, err := schemamigrate.Up(ctx, db, opts)
 	if err != nil {
@@ -135,7 +136,10 @@ func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (sch
 	if err = authoritysql.EnsureCatalogSchema(ctx, db, opts.Database); err != nil {
 		return report, err
 	}
-	return report, rolefence.EnsureSchema(ctx, db)
+	if err = rolefence.EnsureSchema(ctx, db); err != nil {
+		return report, err
+	}
+	return report, inbox.PresplitTiDB(ctx, db, opts.Database)
 }
 
 func validateMigrationFlags(migrateOnly, allowModify bool) error {

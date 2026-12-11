@@ -1,3 +1,4 @@
+# ci-linux-skip: 不是测试,是带四个必填参数的本机演练脚本
 param(
     [Parameter(Mandatory=$true)][string]$RunDir,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{32}$')][string]$RunId,

@@ -511,6 +511,7 @@ message player_inbox_audit {
 - **热点打散**：
   - 主键、唯一键和二级索引都以 shard 开头，单调递增的 player_id 因此被拆成 64 个写入尾部（`global-data-layer-tidb-decision.md:115-128`）。
   - 行数据用 NONCLUSTERED + SHARD_ROW_ID_BITS 打散，和 `rollback_audit_log` 用的是同一个处方（`rollback_database_table.proto:97-102`）。
+    - （2026-12-11 更正）这一条不再成立：收件箱四张表和 `rollback_audit_log` 都改成了聚簇主键。主键以 `shard` 开头、片号均匀，用不着按行号打散；聚簇是 TiDB 的默认，proto 里不声明非聚簇就是，不需要手写建表语句。见[全层水平扩展](./horizontal-scale-logical-db.md) §8.6。
 - **索引预切**【事实】：`PRE_SPLIT_REGIONS` 只预切行数据，建表时主键（非聚簇时就是一个唯一索引）、唯一键和二级索引各自只有 1 个 Region（`global-data-layer-tidb-decision.md:120-122`）。player_route 为此另跑了 `route_tool tidb-prepare`（`go/data_service/cmd/route_tool/main.go:6-11`）。
   - 【提议】第 4 批照它加一步：按 shard 边界执行 `SPLIT TABLE … INDEX …`，MySQL 上自动跳过。
   - 不这样做的备选是手写聚簇 DDL，照 player_route（D8）。
@@ -1214,7 +1215,7 @@ func (s *Store) Enqueue(ctx context.Context, p EnqueueParams, inTx func(*sql.Tx,
 - 回包本身不带请求上下文，所以靠回显的 `player_id + domain + correlation_id` 找回实体和在途状态。
 - 失败回调能拿到原请求，从中取出 player_id，清掉在途状态，然后退避。
 - 发送用生成的 `SendPlayerInboxFetchItems(registry, entity, req)`。
-- 选节点照 `PickReadyDataServiceNode`，换成本服务的 registry 和 Stub 类型。
+- 选节点经 `SendableGrpcNodes`（`node_utils.h`），换成本服务的 registry 和 Stub 类型。（2026-12-11 修订：原文是「照 `PickReadyDataServiceNode`」，只认 READY。player_inbox 约 15 分钟换一次连接，换后通道回 IDLE，只认 READY 时那一刻的拉取 / 确认白白多等一轮退避。现在有 READY 只挑 READY，没有再挑 IDLE / CONNECTING，见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19。）
 - 第 1 批生成之后，要核对 `grpc_init_client.cpp` 是否为对应的节点类型挂了这个 Stub。
 
 ### 7.12 线程
@@ -1782,7 +1783,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 | D7 | 回档口径 | 账本随回档回退。预检列出差异，需要显式接受；GM 类型人工补发；与回档栅栏同批实现 | 自动重放欠款可能重复处罚 |
 | D13 | Java 怎么跟进 | 契约随第 1 批同步；功能也走收件箱，欠款不再走离线编辑；在 C++ 第 3 批之后实现，PARITY 记「Java 待做」 | 保持「不踢人」的行为一致 |
 | D14 | 参数 | 每域 64 条；终态行永久保留（原定 30 天，2026-11-10 起改为永久收据，§9.1）；签发窗 7 天；在线兜底 30 分钟（0 表示关闭）；投递告警阈值 5；已投递未确认告警 1 小时；tip 段 base=29000；独立端口 50950 / :9270 | 请确认，或给出运营侧的数据 |
-| D8 | 表的形态 | NONCLUSTERED + shard 前缀 + 第 4 批索引预切 | 不改 proto2mysql。备选：照 player_route 手写聚簇 DDL，点查少一次回表，但要走 D-14 的「手写 DDL 例外」申请 |
+| D8 | 表的形态 | NONCLUSTERED + shard 前缀 + 第 4 批索引预切<br>（2026-12-11 改为：聚簇主键 + shard 前缀，预切由 `-migrate` 自动做） | 不改 proto2mysql。备选：照 player_route 手写聚簇 DDL，点查少一次回表，但要走 D-14 的「手写 DDL 例外」申请<br>（2026-12-11 更正：聚簇不需要手写建表语句，proto 里不声明非聚簇就是聚簇；理由见[全层水平扩展](./horizontal-scale-logical-db.md) §8.6） |
 | D9 | 孤儿表 `player_debt` 怎么处理 | 标注弃用，不再接任何读写 | 避免第二份事实源（DRY） |
 | D10 | GM 道具 / 货币回收走哪条路 | 在资产通道新开一条流，另行立项 | 那是余额和物品的收回 |
 | D11 | v1 是否做毒消息自动隔离 | 不做。投递次数达到 5 次告警，加人工 `VoidItem` | 唯一的生产方是 GM，载荷已校验；按 epoch 计数在同节点重进时不会铸新 epoch（`enterscenelogic.go:649-650`），可能永远触发不了 |

@@ -54,7 +54,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 - 两段(新行 `attempts < 3`、老行 `attempts >= 3`)都接分片条件,形如 `… AND attempts < ? AND MOD(player_id,64) IN(?,…) ORDER BY next_attempt_ms, op_id LIMIT ?`。列名写死,片号只走绑定参数。全部片都归本副本时条件是 `1=1`;一片都不归时是 `1=0`,MySQL 判 Impossible WHERE、TiDB 出 TableDual,不扫表。
 - 索引(2026-11-11 定案并落码,负责人「不用等压测数据了,先写完」):四张表(`guild_asset_op`、`trade_asset_op`、`mail_asset_op`、`gm_recall_op`)的 `idx_0` 由 `(status, next_attempt_ms)` 改为 `(status, next_attempt_ms, op_id, player_id)`,改在 proto 的 `OptionIndex` 第一组,查询文本不变。
-  - `op_id`:四张表在 TiDB 上主键都是非聚簇(`OptionTiDBNonclusteredPK`),二级索引里带的是 `_tidb_rowid`、不是 `op_id`,旧索引满足不了 `ORDER BY next_attempt_ms, op_id`,积压时要把到期段整段读完、回表、再排序取前 N。显式带上 `op_id`,扫描按索引顺序走、凑满一批就停。MySQL 上 InnoDB 本来就在二级索引末尾带主键,显式写出来不多存一份。
+  - `op_id`:四张表在 TiDB 上主键都是非聚簇(`OptionTiDBNonclusteredPK`;2026-12-11 起改成聚簇,见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6,这条索引照留),二级索引里带的是 `_tidb_rowid`、不是 `op_id`,旧索引满足不了 `ORDER BY next_attempt_ms, op_id`,积压时要把到期段整段读完、回表、再排序取前 N。显式带上 `op_id`,扫描按索引顺序走、凑满一批就停。MySQL 上 InnoDB 本来就在二级索引末尾带主键,显式写出来不多存一份。
   - `player_id`:分片条件 `MOD(player_id,64) IN(…)` 只引用索引列,MySQL 的索引下推与 TiDB 的索引侧过滤都在索引条目上判,别的副本的行不回表。积压超过 K 个批量时,本副本跳过别的副本的行只花索引条目的代价;只有本副本的行才回表判 `lease_until_ms`、`attempts`。
   - 不把 `lease_until_ms`、`attempts` 放进索引:它们每次领取都改,放进去每次领取都要改索引。`op_id`、`player_id` 写入之后不变,不增加更新代价。
   - 代价:已有的表 schemamigrate 不会补建普通索引(只告警),开发、测试库要删库重建(项目未上线,`guild_db.proto` 文件头的改表纪律同此)。guild 的真库形状用例 `TestAssetTablesShape` 已改成新列。
@@ -330,7 +330,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
   - 清理的单位是一封邮件(点锁它、删它的 state 行、再删它),与收件人无关;
   - 系统邮件、帮会邮件和活动邮件的 `owner_player_id` 都是 0,按收件人分会全挤进第 0 片,而一封系统邮件挂着所有交互过它的玩家的 state 行,恰是清理里最重的部分;
   - `mail_id` 由发号器发,是打散值(AGENTS §7 不变量 1),取模均匀。
-- 索引不改。候选读走 `(kind, expire_ms)`,它本来就要回表:`campaign_id` 不在索引里;TiDB 上 `mail_message` 的主键非聚簇,二级索引条目里也不带 `mail_id`。片条件跟 `campaign_id = 0` 一起在回表之后判,每检查一行的代价不变;变的是积压时本副本要跳过别的副本的行才凑满一批。清理每 5 分钟一轮,稳态下候选只有刚过保留期的那几封,不为它改索引。
+- 索引不改。候选读走 `(kind, expire_ms)`,它本来就要回表:`campaign_id` 不在索引里;TiDB 上 `mail_message` 的主键非聚簇,二级索引条目里也不带 `mail_id`(2026-12-11 起主键改成聚簇,条目里带 `mail_id` 了,`campaign_id` 仍要回表取,结论不变)。片条件跟 `campaign_id = 0` 一起在回表之后判,每检查一行的代价不变;变的是积压时本副本要跳过别的副本的行才凑满一批。清理每 5 分钟一轮,稳态下候选只有刚过保留期的那几封,不为它改索引。
 - `data.Repo.Sweep` 多一个参数 `owned workshard.Filter`,候选读(`sweepCandidateQuery`)和无效行抽样(`sweepInvalidSampleQuery`)都接上,条件在 `ORDER BY … LIMIT` 之前。抽样从「全表按 `mail_id` 取前 `BatchLimit` 行」变成「本副本的片里按 `mail_id` 取前 `BatchLimit` 行」:各副本的样本不再重叠,合起来覆盖得更多,计数跨副本求和也不再重复。点锁复核与删除不变,按 `mail_id` 点查,只碰本轮候选。
 - 片条件每轮开头算一次,候选读与抽样共用同一份。
 - `maintenance.Run` 依赖的存储收成接口 `maintenance.Sweeper`(`*data.Repo` 满足它),同样只为单测。
@@ -534,7 +534,7 @@ K 个副本每轮共发 K × 100 次领取,真正领到的仍是那 100 行,其�
 
 第五批之后,这些循环「卡在某一轮里不返回」「goroutine 意外退出」仍然看不出来:撮合与投榜按片分给各副本,停住的副本名下的撮合段排队不成局、投榜片排名不更新,别的副本照常推进,`match_pool_owned` 之和、成局计数这些合计指标都正常。
 
-- 一共 16 个点位,都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.completion_payload.purge`(已发布终局原件保留期清空,2026-12-09 加,`docs/design/player-data-capacity-and-slimming-audit.md` §7.6)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `completed` / `idle`)、`authority.RunRankPublisher`(`match.rank_publish`)。
+- 一共 17 个点位,都经三个入口起:`ServiceContext.StartSourceLoop`(`match.global`、`match.global.pool`)、`ServiceContext.StartRelayLoop`(`match.global.ready.scan`、`match.global.outcome.recover`、`match.global.expired.audit`、`match.global.spectate.cleanup`、`match.global.spectator_intent.purge`、`match.battle_script_review.purge`(剧本审核流水保留期清理,2026-11-20 加,`docs/design/battle-script.md` §6.4)、`match.completion_payload.purge`(已发布终局原件保留期清空,2026-12-09 加,`docs/design/player-data-capacity-and-slimming-audit.md` §7.6)、`match.request_receipt.purge`(玩家请求收据保留期清理,2026-12-10 加,同一文档 §9.1)、`match.battle_instance_loss`、`match.team.sql.prepared` / `queued` / `forming` / `completed` / `idle`)、`authority.RunRankPublisher`(`match.rank_publish`)。
 - 所以活性接在这三个入口里,不改十几个调用点:一族 gauge `match_loop_last_run_unixtime{point}`(`metrics.LoopLive`,`looplive.NewFamily`),每个循环 `LoopLive.For(point)` 取自己那一条,口径与 §14.3 相同(起来 `Mark`、每轮经 `Round`、ctx 结束 `Stop`)。以后经这两个包装函数起的循环自动有活性。
 - `point` 是 label,但值只是代码里写死的点位名(与 `safego_panic_total{point}` 同一组值),不放实体 id。
 - 两处入口特有的写法:

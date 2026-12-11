@@ -36,11 +36,8 @@ message FriendEdgeRecord {
   option(OptionPrimaryKey) = "player_id,friend_player_id";
   // 反向索引:被删号 / 封号时要按 friend_player_id 找到所有把他当好友的人。
   option(OptionIndex) = "friend_player_id";
-  // 复合整数主键 + 追加写为主,按 TiDB 决策 D3 处方 NONCLUSTERED + 打散,
-  // 避免 player_id 单调递增时写入全压在同一个 region 上。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 复合整数主键,首列 player_id 是发号器打散过的 ID,不单调,用默认的聚簇主键
+  // (2026-12-11 去掉 D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
 
   uint64 player_id = 1;
   uint64 friend_player_id = 2;
@@ -56,9 +53,6 @@ message FriendRequestRecord {
   // (status,updated_ms)   —— sweep 扫"已处理且过期"的行做清理,没有这条索引就得全表扫。
   // request_id 只设普通索引：升级前的历史行都是 0，不能因唯一索引拒绝安全迁移。
   option(OptionIndex) = "to_player_id,status;status,updated_ms;request_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 from_player_id = 1;
   uint64 to_player_id = 2;
@@ -110,9 +104,6 @@ message FriendCapacityRecord {
   // (索引名以 -migrate 的 warning 原文为准)才起得来;
   // friend 未上线、无存量,也可以直接删库重建。
   option(OptionIndex) = "friend_count,created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint32 friend_count = 2;        // 权威好友数;与 friend 表的行数必须在同一事务里同增同减
@@ -139,9 +130,6 @@ message FriendBlockRecord {
   option(OptionPrimaryKey) = "player_id,blocked_player_id";
   // 反向索引:判"对方是否拉黑了我"要按 blocked_player_id 查(AddFriend 的前置检查)。
   option(OptionIndex) = "blocked_player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 blocked_player_id = 2;

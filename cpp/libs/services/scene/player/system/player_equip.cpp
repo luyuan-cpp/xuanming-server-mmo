@@ -357,7 +357,6 @@ bool IsGemEffectiveOn(const ItemComp& item, const ItemTable& row, uint32_t socke
 // 宝石没有颜色档、没有「/上限」、一颗只有一条属性(协议注释里写的是「恒 0」)。
 void FillGemAttrLine(const EquipAttributeTable& attr, uint64_t value, ::EquipAttrLineInfo& line) {
 	line.set_attr_id(attr.id());
-	line.set_name(attr.name());
 	line.set_value(value);
 	line.set_percent(attr.percent() != 0);
 }
@@ -663,7 +662,7 @@ uint32_t PlayerEquipSystem::ValidateTables() {
 	uint32_t explainedByRejectedRows = rejectedCombatRows;
 	for (uint32_t raw = equiprules::ToRaw(equiprules::CombatStat::kNone) + 1;
 		 raw < equiprules::ToRaw(equiprules::CombatStat::kCount); ++raw) {
-		if (!DescribeCombatStat(equiprules::ToCombatStat(raw)).name.empty()) {
+		if (DescribeCombatStat(equiprules::ToCombatStat(raw)).attributeId != 0) {
 			continue;
 		}
 		if (explainedByRejectedRows > 0) {
@@ -1785,14 +1784,12 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 	if (row == nullptr) {
 		return;
 	}
-	info.set_name(row->name());
-	info.set_description(row->description());
 	info.set_icon_key(row->icon_key());
 	if (item.bound()) {
 		info.set_bound(true);
 	}
 	if (row->equip_kind() == 0) {
-		// 宝石物品:下发类型与它提供的属性(客户端零配表,靠它决定「这颗能嵌进哪些孔」)。
+		// 宝石物品:下发类型与它提供的属性(客户端靠它决定「这颗能嵌进哪些孔」)。
 		// 判据与镶嵌入口是同一个(GemRowIfGem);不是宝石的非装备一个新字段都不写,与一期逐位一致。
 		if (const EquipGemTable* gemRow = GemRowIfGem(item.config_id()); gemRow != nullptr) {
 			info.set_gem_type(gemRow->gem_type());
@@ -1806,15 +1803,7 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 			const auto& sealed = item.sealed_skill_book();
 			auto* out = info.mutable_sealed_skill_book();
 			out->set_skill_table_id(sealed.skill_table_id());
-			if (const auto* skillRow = SkillTableManager::Instance().FindByIdSilent(sealed.skill_table_id()).first;
-				skillRow != nullptr) {
-				out->set_skill_name(skillRow->name());
-			}
 			out->set_scroll_id(sealed.scroll_id());
-			if (const auto* scrollRow = SkillScrollCraftTableManager::Instance().FindByIdSilent(sealed.scroll_id()).first;
-				scrollRow != nullptr) {
-				out->set_scroll_name(scrollRow->name());
-			}
 			out->set_rarity_tier(sealed.rarity_tier());
 			if (!sealed.crafter_name().empty()) {
 				out->set_crafter_name(sealed.crafter_name());
@@ -1868,12 +1857,11 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 			next->set_pity_guaranteed_next(currentPity + 1 >= nextEnhanceRow->pity_limit());
 		}
 		// 「要材料」与 Enhance 同判据(material_id != 0 且 material_count > 0);不要材料时两个字段都留 0,
-		// 客户端不会画出「某材料 ×0」。材料名 / 图标取材料的 Item 行,查不到留空(不编造)。
+		// 客户端不会画出「某材料 ×0」。图标取材料的 Item 行,查不到留空(不编造);材料名由客户端按 config_id 查 Item 表。
 		if (nextEnhanceRow->material_id() != 0 && nextEnhanceRow->material_count() > 0) {
 			next->set_material_config_id(nextEnhanceRow->material_id());
 			next->set_material_count(nextEnhanceRow->material_count());
 			if (const ItemTable* materialRow = ItemRow(nextEnhanceRow->material_id()); materialRow != nullptr) {
-				next->set_material_name(materialRow->name());
 				next->set_material_icon_key(materialRow->icon_key());
 			}
 		}
@@ -1881,7 +1869,6 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 			next->set_extra_material_config_id(nextEnhanceRow->extra_material_id());
 			next->set_extra_material_count(nextEnhanceRow->extra_material_count());
 			if (const ItemTable* extraMaterialRow = ItemRow(nextEnhanceRow->extra_material_id()); extraMaterialRow != nullptr) {
-				next->set_extra_material_name(extraMaterialRow->name());
 				next->set_extra_material_icon_key(extraMaterialRow->icon_key());
 			}
 		}
@@ -1908,7 +1895,6 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 		const uint64_t valueNow = ResolveBaseNow(*row, *attr, tableValue, enhancePermyriad);
 		auto* line = info.add_base_attrs();
 		line->set_attr_id(attr->id());
-		line->set_name(attr->name());
 		line->set_tier(equiprules::ToRaw(AffixTier::kBase));
 		line->set_value(valueNow);
 		line->set_cap(0);  // 基础属性没有「/上限」
@@ -1958,7 +1944,6 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 		const AffixNow now = ResolveAffixNow(affix, item, row->equip_level());
 		auto* line = info.add_affixes();
 		line->set_attr_id(attr->id());
-		line->set_name(attr->name());
 		line->set_tier(affix.tier());
 		line->set_value(now.value);
 		line->set_cap(now.cap);
@@ -1988,14 +1973,13 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 		auto* socketInfo = info.add_gem_sockets();
 		socketInfo->set_socket(socketRow->socket());
 		socketInfo->set_gem_type(socketRow->gem_type());
-		socketInfo->set_name(socketRow->name());
+		socketInfo->set_socket_config_id(socketRow->id());
 		const EquipGem* occupant = FirstGemRecordOn(item, socketRow->socket());
 		if (occupant == nullptr) {
 			continue;  // 空孔:gem_config_id 保持 0
 		}
 		socketInfo->set_gem_config_id(occupant->gem_config_id());
 		if (const ItemTable* gemItemRow = ItemRow(occupant->gem_config_id()); gemItemRow != nullptr) {
-			socketInfo->set_gem_name(gemItemRow->name());
 			socketInfo->set_gem_icon_key(gemItemRow->icon_key());
 		}
 		const auto effective =
@@ -2026,7 +2010,7 @@ void PlayerEquipSystem::FillEquipSlots(::BagLayoutInfo& layout) {
 		}
 		// 没有部位名的槽 = 不对玩家展示的槽(EquipSlot 表里 0–2 号是单测夹具槽,name 留空):空着就不下发,
 		// 否则客户端会画出几个没有名字、也没有任何正式装备能穿的空格子。判据是表里的 name,不是槽号。
-		// 但它一旦被占着就照常下发(name 为空,显示什么由客户端兜底)—— 身上穿着的每一件都必须有槽可画,
+		// 但它一旦被占着就照常下发(客户端查不到部位名时显示本地化占位)—— 身上穿着的每一件都必须有槽可画,
 		// 否则这件装备在客户端无处显示,也就点不到「卸下」。占用关系读调用方已填好的 layout.slots。
 		if (row->name().empty()) {
 			const auto& placed = layout.slots();
@@ -2040,7 +2024,6 @@ void PlayerEquipSystem::FillEquipSlots(::BagLayoutInfo& layout) {
 		auto* slot = layout.add_equip_slots();
 		slot->set_slot(slotId);
 		slot->set_equip_kind(row->equip_kind());
-		slot->set_name(row->name());
 	}
 }
 
@@ -2061,7 +2044,7 @@ PlayerEquipSystem::CombatStatDisplay PlayerEquipSystem::DescribeCombatStat(equip
 		}
 	}
 	if (best != nullptr) {
-		display.name = best->name();
+		display.attributeId = best->id();
 		display.percent = best->percent() != 0;
 		display.sort = best->sort();
 	}

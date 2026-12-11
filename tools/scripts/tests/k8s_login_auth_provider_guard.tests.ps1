@@ -295,7 +295,8 @@ foreach ($driftCase in $IdTokenDriftCases) {
             Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match $pattern }).Count -eq 1) -Because "恰有一项匹配 /$pattern/(实际: $($drift.Drifts -join ' | '))"
         }
         Assert-True -Condition (@($drift.Drifts | Where-Object { $_ -match '生成器不生成的 AuthProviders\.(Apple|Google)|RequireUnionId:' }).Count -eq 0) -Because 'Apple / Google 是生成器生成的段,也没有 unionid 策略可比'
-        Assert-NotMatch -Text $drift.KeepArgs -Pattern 'AllowOpenId' -Because 'Apple / Google 没有 AllowOpenId 参数,照传串里不能出现'
+        # 只查 Apple / Google 的:线上开着微信时,照传串里的 -LoginWeChatAllowOpenId 是该有的(「加开 Apple / Google」那条用例)。
+        Assert-NotMatch -Text $drift.KeepArgs -Pattern 'Login(Apple|Google)AllowOpenId' -Because 'Apple / Google 没有 AllowOpenId 参数,照传串里不能出现'
     }
 }
 

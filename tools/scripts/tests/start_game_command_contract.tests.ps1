@@ -152,7 +152,9 @@ All configs for topic transaction_log_topic_g1 are:
 
         $meta = ConvertFrom-KafkaTopicsDescribe $topicsOut
         $cfg = ConvertFrom-KafkaTopicConfigsDescribe $configsOut
-        Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'gate-cmd_g2'; Partitions = 128; RetentionMs = 3600000 } $meta $cfg }) '分区或副本契约不符' '命令主题分区数严格相等'
+        $partitionMismatch = Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'gate-cmd_g2'; Partitions = 128; RetentionMs = 3600000 } $meta $cfg }
+        Assert-Match $partitionMismatch 'needs exactly 128 partitions with replication factor 1, has 256 partitions' '命令主题分区数严格相等，报错写明实际分区数'
+        Assert-Match $partitionMismatch '--delete --topic gate-cmd_g2' '报错给出本机删掉重建的命令'
         Assert-Match (Get-ThrownMessage { Assert-LocalKafkaTopicSnapshot @{ Name = 'transaction_log_topic_g1'; Partitions = 16; RetentionMs = 2592000000; GrowOnly = $true } $meta $cfg }) 'needs at least 16 partitions' '审计主题分区数不得小于下限'
         $badRetentionCfg = ConvertFrom-KafkaTopicConfigsDescribe @"
 All configs for topic gate-cmd_g2 are:

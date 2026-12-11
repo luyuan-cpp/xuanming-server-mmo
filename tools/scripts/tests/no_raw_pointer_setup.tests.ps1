@@ -1,4 +1,5 @@
 #requires -Version 7
+# ci-linux-skip: 被测的 setup_no_raw_pointer_check.ps1 找 Program Files 下的 LLVM 与 vswhere,只支持 Windows
 # 用隔离目录验证下载入口的失败行为，不联网、不编译、不修改现有开发库。
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path "$PSScriptRoot/../../..").Path

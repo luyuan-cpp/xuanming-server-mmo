@@ -10,6 +10,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"player_locator/internal/svc"
 	pb "proto/player_locator"
@@ -19,7 +21,13 @@ import (
 // 所有会话生命周期变更都比较完整的 protobuf 字节。protobuf 中同时包含
 // session_id 与 session_version，因此这相当于一个不可拆分的双字段 CAS，且不会
 // 要求 Redis Lua 理解 protobuf wire format。
-var ErrSessionCleanupPending = errors.New("previous session cleanup is still pending")
+
+// ErrSessionCleanupPending 是「上一条会话的清理还没做完」的拒绝(replaceSessionCleanupPending),SetSession 原样返回它,
+// 所以它本身就是 gRPC 状态:FAILED_PRECONDITION(2026-12-10 起;之前是裸错误,到调用方成了 Unknown,与故障分不开)。
+// 这次写入确定没有发生(脚本在任何写入之前返回);清理 ack 之后同样的首次登录就能写进去。
+// 不用 ABORTED:那个码让 login 立刻重读重判(sessionChangedError),而这里重读还是同一个结果,要等清理做完。
+// login 认这个码,限时等待后重做(go/login/internal/logic/pkg/sessionmanager 的 ErrSessionCleanupPending)。
+var ErrSessionCleanupPending = status.Error(codes.FailedPrecondition, "previous session cleanup is still pending")
 
 type replaceSessionResult int
 

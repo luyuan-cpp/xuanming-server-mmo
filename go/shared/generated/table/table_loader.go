@@ -9,7 +9,7 @@ import (
 )
 
 // SchemaDigest 是整批服务端配置表的数据布局摘要(16 位小写十六进制,docs/design/config-table-hot-reload.md §5.1)。
-const SchemaDigest = "6b59c958e9c95b9f"
+const SchemaDigest = "b3f285eddd4cc33c"
 
 var hotReloadableTables = map[string]bool{
 	"ActivitySchedule": true,

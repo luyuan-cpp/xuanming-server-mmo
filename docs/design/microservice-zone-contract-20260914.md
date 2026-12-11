@@ -234,6 +234,8 @@ func AllocationKey(prefix string, nodeType, nodeId uint32) string
 - **调用方负责查会话**:读 `player:session:{id}` → `proto.Unmarshal(PlayerSession)` → 只推 `State==ONLINE` → 组 `PlayerGateInfo`。
   - 模板:`go/match/internal/logic/push.go:23`、`:70`。每个服务自带 `internal/kafka/gate_command_builder.go`。
 - **Writer 必配**:`Balancer=&kafkacmd.CommandPartitionBalancer{Fallback:&kafka.Hash{}}`、`RequiredAcks=RequireOne`、`Async=false`(`go/match/internal/svc/servicecontext.go:142`、`:149`)。
+  - 2026-12-11 补:`AllowAutoTopicCreation` 不写或写 `false`,全仓由 `go/shared/kafkacmd` 的 `TestNoGoKafkaClientAllowsAutoTopicCreation` 守着;
+    命令 topic 分区对不上时 `WriteMessages` 回错,调用方要处理这个错误。见 `docs/design/control-plane-topic-partitioning-20260908.md` §10。
 - **投递语义是 at-most-once**,有三种丢失窗口:gate 重启从 OFFSET_END 起消费、不回放;会话 DISCONNECTING 期间不推;跨 zone redirect 窗口。
   - 所以每个业务域都必须有全量拉取 RPC,S2C 推送只用来触发客户端去拉(本契约首次拍板,来源 feasibility D13)。
 - **chat v1 不推送**:
@@ -296,8 +298,9 @@ func AllocationKey(prefix string, nodeType, nodeId uint32) string
 - **路由服不是东西向通道**:它缺会话就回 Unauthenticated。
 - 内部调用只有两条路:
   - Kafka(以 db_task 为样板,带幂等键);
-  - 直连 gRPC,配一个专用选择器:不比 zone、只挑 READY 的实例(照 `PickReadyDataServiceNode`,不照 `SelectSceneManagerEntity`)。同时要补 `nodeTypeNameMap`、两份前缀表、scene 白名单。
+  - 直连 gRPC,配一个专用选择器:不比 zone、经 `SendableGrpcNodes` 挑能发的实例(不照 `SelectSceneManagerEntity`)。同时要补 `nodeTypeNameMap`、两份前缀表、scene 白名单。(2026-12-11 修订:原文是「只挑 READY 的实例(照 `PickReadyDataServiceNode`)」,理由见下一条的修订。)
     - 2026-09-29 补:`SelectSceneManagerEntity` 已改为按通道状态分级(READY → IDLE/CONNECTING → 坏通道 → 无通道,只在注册表为空时返回 null,见 `node_utils.cpp` 的 `scene_manager_selector::Pick`)。新写选择器时按**调用方的失败语义**二选一:调用方会退避重试的(号段),只认 READY;挑不到就立刻失败、给玩家回提示的(换图),用分级规则 —— 通道创建后是 IDLE、空闲一段时间也会回 IDLE,立即失败型调用方若只认 READY,会在这两种正常情形下一个都挑不到。
+    - 2026-12-11 修订:上一条「调用方会退避重试的(号段),只认 READY」作废,「空闲一段时间也会回 IDLE」也不对了。Go 服务端现在没有空闲超时,改为按连接寿命换连接(MaxConnectionAge 约 15 分钟,GOAWAY `max_age`),换后通道回 IDLE、不自己重连。只认 READY 的选点那一刻挑不到节点,换连接后的第一次调用就没发出去;会退避重试的调用方也要白等一轮退避。现在直连 Go 服务的选点一律经 `SendableGrpcNodes`(`node_utils.h`):有 READY 只挑 READY,没有再挑 IDLE / CONNECTING,TRANSIENT_FAILURE 不挑,全不能发时回空、不兜底。只有要分清「没发出去」与「结果未知」的玩家存盘仍只认 READY。逐处结论见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19。
 - 为什么:给路由服开「无会话放行」等于给所有客户端开了伪造内部调用的口子(D-9 的同一类风险)。
 
 ---

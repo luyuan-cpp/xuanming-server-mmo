@@ -42,7 +42,7 @@
 
 ### C. 时间索引按桶打散
 
-- 两张表各加一列 `shard`(`uint32`):流水 = `tx_id % 16`,快照 = `id % 16`(两者都是打散过的发号值,取模后均匀)。由 data_service 写入时算,规则只有一处(`store.AuditShard`)。16 = 两张表的 `SHARD_ROW_ID_BITS=4`。
+- 两张表各加一列 `shard`(`uint32`):流水 = `tx_id % 16`,快照 = `id % 16`(两者都是打散过的发号值,取模后均匀)。由 data_service 写入时算,规则只有一处(`store.AuditShard`)。16 = 两张表的 `SHARD_ROW_ID_BITS=4`(2026-12-11 两张表改成聚簇主键、不再有这个选项,分桶数 16 不变,见[逻辑库水平扩展](./horizontal-scale-logical-db.md) §8.6)。
 - 索引改为(proto 的 `OptionIndex`):
   - 流水:`from_player,timestamp_sec; to_player,timestamp_sec; item_config_id,shard,timestamp_sec; tx_type,shard,timestamp_sec; shard,timestamp_sec; item_uuid`。
     同时补上 `item_uuid`:`QueryByItemUUID`(追物品流向)原来没有索引,对全服流水表做全表扫。

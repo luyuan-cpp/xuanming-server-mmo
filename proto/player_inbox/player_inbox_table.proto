@@ -10,7 +10,8 @@ import "proto/db/proto_option.proto";
 //   行直接扫进本文件的 message,不另写 Go struct(AGENTS §3)。
 // - **不放进** proto/common/database/mysql_database_table.proto:导表器按那个文件生成 zone 库建表清单。
 // - D-14 / TiDB 约束(设计 §4.2):主键只用整数列;每表至多一个 UNIQUE;主键、唯一键、二级索引都以 shard 开头,
-//   行数据 NONCLUSTERED + SHARD_ROW_ID_BITS 打散(照 rollback_audit_log);string 列建成 MEDIUMTEXT、长度无约束,
+//   主键聚簇(2026-12-11 起;shard 均匀、player_id 打散,用不着 NONCLUSTERED + SHARD_ROW_ID_BITS,docs/design/horizontal-scale-logical-db.md §8.6);
+//   string 列建成 MEDIUMTEXT、长度无约束,
 //   所以 operator / reason / note 的字节上限在入箱校验里显式检查(设计 §3.4)。
 // - shard = mix64(player_id) % 64(splitmix64 终结函数),只由 inbox.RowShard 计算;公式与模数是本库建表时定下的契约,
 //   与 placement.RouteRowShard 不联动(评审 L5:2026-10-16 首次建表前由 player_id % 64 改为现公式,
@@ -35,9 +36,6 @@ message player_inbox_stream {
   option(OptionTableName) = "player_inbox_stream";
   option(OptionPrimaryKey) = "shard,player_id,domain";
   option(OptionIndex) = "shard,notify_due_ms";       // 提醒补发扫描(设计 §6.3)
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint32 shard = 1;           // mix64(player_id) % 64,只由 inbox.RowShard 计算
   uint64 player_id = 2;
@@ -57,9 +55,6 @@ message player_inbox_item_row {
   option(OptionPrimaryKey) = "shard,player_id,domain,seq";
   option(OptionUniqueKey) = "shard,player_id,producer_kind,request_id";  // 全表唯一的 UNIQUE = 幂等键(IB-2)
   option(OptionIndex) = "shard,state,updated_ms;shard,player_id,state";    // 对账的终结窗口(RecentlyFinalized)；角色首锁内挂起域查询
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint32 shard = 1;
   uint64 player_id = 2;
@@ -97,8 +92,6 @@ message player_inbox_gift_refund_row {
   option(OptionTableName) = "player_inbox_gift_refund";
   option(OptionPrimaryKey) = "shard,sender_player_id,gift_id";
   option(OptionIndex) = "shard,next_attempt_ms";      // 退款循环按分片扫到期行
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
 
   uint32 shard = 1;                   // RowShard(sender_player_id)
   uint64 sender_player_id = 2;        // 退给谁:到账载荷的 sender_player_id
@@ -118,8 +111,6 @@ message player_inbox_gift_refund_row {
 message player_inbox_audit {
   option(OptionTableName) = "player_inbox_audit";
   option(OptionPrimaryKey) = "shard,player_id,domain,seq,action";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
 
   uint32 shard = 1;
   uint64 player_id = 2;

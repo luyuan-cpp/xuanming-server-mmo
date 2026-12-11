@@ -25,7 +25,9 @@ import (
 // (SetDisconnecting 推进了版本)落在 login 那条登录链的 GetSession 与 SetSession 之间。login 收到 ABORTED 后重读,
 // 这次看到 DISCONNECTING,改走短线重连(go/login/internal/logic/pkg/sessionmanager 的 ErrSessionChanged;
 // docs/design/gate-drain-session-migration.md §5)。
-// 代次不前进、清理未完成等拒绝不满足第 2 条,仍按普通错误返回,调用方按登录失败处理。
+// Reconnect 的三种「记录已不是调用方读到的那条断线会话」(没有记录、已不在断线态、读写之间被改过)同样回它(reconnectlogic.go)。
+// 代次不前进的拒绝不满足第 2 条,仍按普通错误返回,调用方按登录失败处理。
+// 清理未完成也不满足第 2 条(重读还是同一个结果),另回 FAILED_PRECONDITION,调用方等清理做完再重做(ErrSessionCleanupPending)。
 func sessionChangedError(format string, args ...any) error {
 	return status.Errorf(codes.Aborted, format, args...)
 }
@@ -116,7 +118,8 @@ func (l *SetSessionLogic) SetSession(in *pb.SetSessionRequest) (*common.Empty, e
 		return nil, err
 	}
 	if result == replaceSessionCleanupPending {
-		return nil, fmt.Errorf("%w for player %d", ErrSessionCleanupPending, s.PlayerId)
+		// 原样返回、不包一层:它自带 gRPC 状态码,login 靠这个码决定等一等再重做(见 ErrSessionCleanupPending)。
+		return nil, ErrSessionCleanupPending
 	}
 	if result != replaceSessionApplied {
 		// 上面 GET 之后、这段 Lua 之前记录又被改写(整字节 CAS 没对上):同样是「记录变了」,回 ABORTED。

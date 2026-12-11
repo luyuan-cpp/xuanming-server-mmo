@@ -103,11 +103,11 @@
 
 ## 5. 步骤分析
 
-1. **文档与目录更新**：落盘本设计文档，更新 `active-character.md`、`README.md` 与 `tools/scripts/skill_catalog.py`（总原型 61 -> 62，人物可用 40 -> 41），运行 `gen_docs_index.py`。
+1. **文档与目录更新**：落盘本设计文档，更新 `active-character.md`、`README.md` 与 `tools/scripts/skill_catalog.py`（总原型 61 -> 62，人物可用 40 -> 41），运行 `gen_docs_index.py`。（2026-12-10 注：该脚本已退役并挪入 `tools/archived/`，目录基线改由 `ModernSkillCatalogTest` 维护，见 [first-test-parameters.md](first-test-parameters.md) 第 5 节。）
 2. **契约与配表变更**：更新 `proto/battle/battle_data.proto`、`data/schema/skill_table.proto`、`data/schema/monster_table.proto` 与对应源表 `Skill.xlsx`、`Buff.xlsx`、`Monster.xlsx`，重生成 `data/AGENTS.md` 索引。
 3. **C++ 引擎实现**：扩展 `BattleEffectOp::CopyTargetSkill`、`AppendMonsterActor` 写 `is_boss`、`ConfiguredTargetAllowed`、`ApplyConfiguredEffect`、`MirrorSkill` 禁 Boss 技能与 `SelectAutoConfiguredSkill`。
 4. **单元测试补齐**：更新 `modern_skill_test.cpp` 与 `player_skill_book_test.cpp` 计数基线，并新增完整机制与边界单测（本回合技能复制、方案 A 随机兜底、重数与 85% 折算、友方技能阵营重映射、Boss 拦截与 `is_boss` 下发、Buff `ImmuneTag("SkillCopy")`、`forbid_copy`/防套娃/防 `B16` 牺牲技、被动 `P09`/`P19` 不复制 Boss 技能、自动战斗过滤、同种子确定性）。
-5. **生成物同步与验证**：执行 `dev.bat gen`、`mmorpg-client/gen.bat client`、`test_cpp_no_raw_pointer_member.py`、`skill_catalog.py check`、`verify_schema_parity.py`，串行 `/m:1` 编译受影响 C++ 工程并跑通 `turn_battle_engine_test` 与 `skill_test`。
+5. **生成物同步与验证**：执行 `dev.bat gen`、`mmorpg-client/gen.bat client`、`test_cpp_no_raw_pointer_member.py`、`skill_catalog.py check`（2026-12-10 已退役，由 `ModernSkillCatalogTest` 承担）、`verify_schema_parity.py`，串行 `/m:1` 编译受影响 C++ 工程并跑通 `turn_battle_engine_test` 与 `skill_test`。
 6. **多端同步说明**：Java 版（`xuanming-server-mmo`）与 Python 版（`xuanming-server-mmo-python`）需后续按本设计同步 `CopyTargetSkill` / `is_boss` / `forbid_copy`；Unity UI 与美术资产按第 7 节交由 Codex 执行。
 
 ---
@@ -116,7 +116,7 @@
 
 1. 写入本设计文档，更新 `docs/planning/skill-planning/active-character.md`、`docs/planning/skill-planning/README.md`。
 2. 修改 `proto/battle/battle_data.proto`、`data/schema/skill_table.proto`、`data/schema/monster_table.proto`。
-3. 更新 `tools/scripts/skill_catalog.py`，并通过幂等补丁写入 `data/Skill.xlsx`、`data/Buff.xlsx`、`data/Monster.xlsx`，重建 `docs/planning/skill-planning/first-test-parameters.md` 与 `data/AGENTS.md`。
+3. 更新 `tools/scripts/skill_catalog.py`，并通过幂等补丁写入 `data/Skill.xlsx`、`data/Buff.xlsx`、`data/Monster.xlsx`，重建 `docs/planning/skill-planning/first-test-parameters.md` 与 `data/AGENTS.md`。（2026-12-10 注：`skill_catalog.py` 已退役，该页不再由脚本重建，见其第 5 节。）
 4. 实现 C++ 引擎代码：`battle_effect_constants.h`、`turn_battle_engine.h`、`turn_battle_engine.cpp`、`configured_battle_effects.cpp`。
 5. 补齐 `modern_skill_test.cpp` 与 `player_skill_book_test.cpp` 单测。
 6. 运行只读预检、导表、协议生成（含同级 `mmorpg-client` 同步）、C++ 串行构建（`/m:1`）及单测，如实汇总结果。

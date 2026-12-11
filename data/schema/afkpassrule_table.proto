@@ -11,6 +11,10 @@ syntax = "proto3";
 // 挂机月卡的单行全局规则(与 PetRule / MysteryMerchantRule 同套路:只取第一行)。
 // 设计文档 docs/design/afk-monthly-card.md §4.4。只有 C++ scene 读;客户端经 AfkPassInfo 拿到这些值,不读表。
 // 取值不在下面的范围里时 scene 打 ERROR、开通一律回 kAfkPassUnavailable(GM 与离线托管不受影响),修表热更即恢复。
+//
+// 表级 (cfg_ids_permanent)（2026-12-11）：每个套餐对一个玩家只送一次附赠纪念框，记在游历手记组件
+// PlayerTravelPassComp.bonus_frame_granted_plan_mask 的第 id-1 位，所以套餐 id 只能是 1..64，上线后不删不复用：
+// 复用的话新套餐的框会被当成"已送过"。想让老玩家也拿到新框就开新的套餐 id，别在已发布套餐上换 bonus_frame_key。
 
 package mmorpg.cfgtable.v1;
 
@@ -20,8 +24,9 @@ message AfkPassRuleTable {
   option (cfg_sheet)       = "AfkPassRule";
   option (cfg_source_file) = "AfkPassRule.xlsx";
   option (cfg_primary_key) = "id";
+  option (cfg_ids_permanent) = true;
 
-  // 规则行 id（套餐 ID：1 = 30 天仙途轻享卡，2 = 90 天仙途季享卡）
+  // 规则行 id（套餐 ID：1 = 30 天仙途轻享卡，2 = 90 天仙途季享卡；限 1..64，上线后不删不复用）
   uint32 id = 1;
   // 开通一次加多少天(1..366)
   uint32 period_days = 2;

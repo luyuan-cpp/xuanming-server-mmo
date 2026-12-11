@@ -12,7 +12,6 @@
 #include <vector>
 
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 
 #include "core/network/grpc_client_call.h"
 #include "core/security/service_call_auth.h"
@@ -20,8 +19,8 @@
 #include "engine/core/metrics/metrics_registry.h"
 #include "grpc_client/mail/mail_admin_grpc_client.h"
 #include "modules/id_segment/guid_segment_registry.h"
+#include "network/node_utils.h"
 #include "node/system/grpc_call_deadline.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
 #include "player/comp/last_persisted_snapshot_comp.h"
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_mutability.h"
@@ -52,7 +51,7 @@ namespace
 	// 与 service_call_auth::Signature、go/shared/domainhost Config.Secrets 同一个下限:去掉首尾空白后至少 32 字节。
 	constexpr std::size_t kMinSecretBytes = 32;
 
-	constexpr const char* kSendStartNames[] = {"sent", "no_ready_node", "no_secret", "invalid_entry", "sign_failed"};
+	constexpr const char* kSendStartNames[] = {"sent", "no_sendable_node", "no_secret", "invalid_entry", "sign_failed"};
 	static_assert(std::size(kSendStartNames) == static_cast<std::size_t>(SendStart::kCount),
 				  "kSendStartNames 与 SendStart 逐项对应");
 	constexpr const char* kSendVerdictNames[] = {"delivered", "rejected", "unknown", "terminal_drop"};
@@ -82,7 +81,7 @@ namespace
 		gStuckSends[static_cast<std::size_t>(reason)].fetch_add(1, std::memory_order_relaxed);
 	}
 
-	// 本地没发出去的那几种里,哪些重试不会自己好(没有就绪 mail 节点是短暂的,不算)。
+	// 本地没发出去的那几种里,哪些重试不会自己好(没有能发的 mail 节点是短暂的,不算)。
 	std::optional<StuckReason> StuckReasonOf(const SendStart started)
 	{
 		switch (started)
@@ -94,7 +93,7 @@ namespace
 		case SendStart::kSignFailed:
 			return StuckReason::kSignFailed;
 		case SendStart::kSent:
-		case SendStart::kNoReadyNode:
+		case SendStart::kNoSendableNode:
 		case SendStart::kCount:
 			break;
 		}
@@ -132,23 +131,18 @@ namespace
 		return secret;
 	}
 
-	// 就绪的 mail 节点里随机挑一个:任一副本读写的都是同一个全局库,某个副本卡住时下一次大概率换到别的副本。
-	entt::entity PickReadyMailNode(entt::registry& registry)
+	// 能发的 mail 节点里随机挑一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+	// 不只认 READY:mail 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的信白白记一次失败、
+	// 多等一轮重试;IDLE / CONNECTING 上的调用排在通道上连上即发,结果未知时与发出后丢包同一收尾(按 request_id 幂等重寄)。
+	// 任一副本读写的都是同一个全局库,某个副本卡住时下一次大概率换到别的副本。
+	entt::entity PickMailNode(entt::registry& registry)
 	{
-		std::vector<entt::entity> ready;
-		for (const auto node : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-		{
-			const auto& channel = registry.get<MuduoGrpcChannelPtr>(node);
-			if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady)
-			{
-				ready.push_back(node);
-			}
-		}
-		if (ready.empty())
+		const auto sendable = SendableGrpcNodes(registry);
+		if (sendable.empty())
 		{
 			return entt::null;
 		}
-		return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+		return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
 	}
 
 	bool DefaultSenderConfigured()
@@ -174,10 +168,10 @@ namespace
 			return SendStart::kSignFailed;
 		}
 		auto& registry = tlsNodeContextManager.GetRegistry(common::base::MailNodeService);
-		const auto node = PickReadyMailNode(registry);
+		const auto node = PickMailNode(registry);
 		if (node == entt::null)
 		{
-			return SendStart::kNoReadyNode;
+			return SendStart::kNoSendableNode;
 		}
 		// 回调只捕获 done(不捕获实体句柄,GrpcDone 契约)。MailAdmin 的回包没有签名字段(rank 发奖同此),
 		// 信的是发现到的 mail 节点,与存盘、收件箱的回包同一个信任层级(battle-overflow-mail.md「残余」)。
@@ -293,11 +287,11 @@ namespace
 		const char* reason = static_cast<std::size_t>(started) < std::size(kSendStartNames)
 								 ? kSendStartNames[static_cast<std::size_t>(started)]
 								 : "unknown";
-		if (started == SendStart::kNoReadyNode)
+		if (started == SendStart::kNoSendableNode)
 		{
 			LOG_WARN << "[MailOutbox] metric=mail_outbox_send_failed player_id=" << playerId << " request_id=" << requestId
 					 << " reason=" << reason << " fail_streak=" << state.failStreak
-					 << ",no ready mail node; the entry stays queued and is retried";
+					 << ",no sendable mail node; the entry stays queued and is retried";
 			return;
 		}
 		LOG_ERROR << "[MailOutbox] metric=mail_outbox_stuck player_id=" << playerId << " request_id=" << requestId

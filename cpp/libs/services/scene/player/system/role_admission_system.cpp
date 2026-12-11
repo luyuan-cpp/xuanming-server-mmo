@@ -20,9 +20,7 @@
 #include "grpc_client/data_service/data_service_grpc_client.h"
 #include "muduo/base/Logging.h"
 #include "muduo/net/EventLoop.h"
-#include "muduo_grpc/channel.h"
 #include "network/node_utils.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
 #include "player/system/player_lifecycle.h"
 #include "player/system/player_store_client.h"
 #include "player/system/player_scene.h"
@@ -109,13 +107,13 @@ void RetireSupersededHolders(Guid player) {
 }
 bool Owns(const std::weak_ptr<RoleAdmissionState>& original) { return original.lock() == state; }
 
-entt::entity ReadyNode() {
-    auto& registry = tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService);
-    for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>()) {
-        const auto& channel = registry.get<MuduoGrpcChannelPtr>(entity);
-        if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady) return entity;
-    }
-    return entt::null;
+// 能发的 data_service 节点里取第一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING)。
+// 不只认 READY:data_service 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,只认 READY 会让那一刻的登记 / 排空确认 /
+// 关闭白白没发、多等一拍;IDLE / CONNECTING 上的调用排在通道上连上即发。对端拒连时通道很快进 TRANSIENT_FAILURE、
+// 不再被挑;对端整机消失时排队调用按 4s 截止记一次结果未知,登记最多 3 次,仍在 15s 登记期限内,与只认 READY 时同一结局。
+entt::entity PickDataServiceNode() {
+    const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService));
+    return sendable.empty() ? entt::null : sendable.front();
 }
 template<class Request> bool Sign(Request& request, std::string_view method) {
     const char* secret = std::getenv(kSecretEnv);
@@ -391,7 +389,7 @@ cobalt::task<void> RegisterAdmissionAttempt(Guid playerId) {
             if (!sent) transport->Complete();
             return sent;
         }
-        const auto node = ReadyNode();
+        const auto node = PickDataServiceNode();
         if (node == entt::null || !Sign(request, "RegisterRoleAdmission")) {
             transport->Complete();
             return false;
@@ -490,7 +488,7 @@ void CloseOrAck(Guid playerId, Role& role) {
             };
         bool sent = false;
         if (state->dependencies.ackDrain) sent = state->dependencies.ackDrain(request, completed);
-        else if (const auto node = ReadyNode(); node != entt::null && Sign(request, "AckRoleTradeDrain")) {
+        else if (const auto node = PickDataServiceNode(); node != entt::null && Sign(request, "AckRoleTradeDrain")) {
             data_service::SendDataServiceAckRoleTradeDrain(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService), node,
                 request, [completed](const GrpcCallOutcome& outcome, const google::protobuf::Empty*) { completed(outcome.ok()); });
             sent = true;
@@ -519,7 +517,7 @@ void CloseOrAck(Guid playerId, Role& role) {
         };
     bool sent = false;
     if (state->dependencies.closeAdmissions) sent = state->dependencies.closeAdmissions(request, completed);
-    else if (const auto node = ReadyNode(); node != entt::null && Sign(request, "CloseRoleAdmissions")) {
+    else if (const auto node = PickDataServiceNode(); node != entt::null && Sign(request, "CloseRoleAdmissions")) {
         data_service::SendDataServiceCloseRoleAdmissions(tlsNodeContextManager.GetRegistry(common::base::DataServiceNodeService), node, request,
             [completed](const GrpcCallOutcome& outcome, const data_service::CloseRoleAdmissionsResponse* reply) { completed(outcome.ok(), reply); });
         sent = true;

@@ -146,17 +146,19 @@ func SiegeDiminishPercent(recentSieges uint32) uint32 {
 	return DiminishPercent(recentSieges - SiegeFreeRepeats + 1)
 }
 
-// LeylineInfo 灵脉静态元数据。
+// LeylineInfo 灵脉静态元数据。灵脉名不在服务端:客户端按 ID 显示本地化名字(localization-ui-text-system.md §8)。
 type LeylineInfo struct {
 	ID            uint32
-	Name          string
 	SceneConfigID uint32
+	// GuardianBattleConfigID 灵脉守卫副本模板(Dungeon 表)。没有守旗阵可打时(无主灵脉、敌帮没登记守旗阵)攻旗局用它开局,
+	// 守方是模板怪物组里的镇守使:数值在 Monster 表,名字由客户端按怪物表号显示。ValidateTables 校验它存在且配了怪物组。
+	GuardianBattleConfigID uint32
 }
 
 var AllLeylines = []LeylineInfo{
-	{ID: 1, Name: "八仙岛", SceneConfigID: 2},
-	{ID: 2, Name: "青岚镇", SceneConfigID: 4},
-	{ID: 3, Name: "月汐湾", SceneConfigID: 3},
+	{ID: 1, SceneConfigID: 2, GuardianBattleConfigID: 401},
+	{ID: 2, SceneConfigID: 4, GuardianBattleConfigID: 402},
+	{ID: 3, SceneConfigID: 3, GuardianBattleConfigID: 403},
 }
 
 func LeylineByID(id uint32) (LeylineInfo, bool) {
@@ -240,22 +242,6 @@ func ResolveFeudWinner(issuerGuildID, targetGuildID uint64, issuerWins, targetWi
 // FeudSettleAtMs 约战可以收官的时刻:到点(endsAtMs)后再等结算宽限 FeudSettleGraceSec。
 func FeudSettleAtMs(endsAtMs uint64) uint64 {
 	return endsAtMs + uint64(FeudSettleGraceSec)*1000
-}
-
-// FormatFeudSummary 生成约战收官战报碑摘要（纯服务端拼接，零玩家自由文本）。
-func FormatFeudSummary(rec *pb.GuildWarFeudRecord) string {
-	if rec == nil || rec.GetStatus() != uint32(pb.GuildWarFeudStatus_GUILD_WAR_FEUD_STATUS_FINISHED) {
-		return ""
-	}
-	in := rec.GetIssuerGuildName()
-	tn := rec.GetTargetGuildName()
-	if rec.GetWinnerGuildId() == rec.GetIssuerGuildId() && rec.GetWinnerGuildId() != 0 {
-		return fmt.Sprintf("约战大捷：%s %d:%d 胜 %s", in, rec.GetIssuerWins(), rec.GetTargetWins(), tn)
-	}
-	if rec.GetWinnerGuildId() == rec.GetTargetGuildId() && rec.GetWinnerGuildId() != 0 {
-		return fmt.Sprintf("约战大捷：%s %d:%d 胜 %s", tn, rec.GetTargetWins(), rec.GetIssuerWins(), in)
-	}
-	return fmt.Sprintf("势均力敌：%s %d:%d 平 %s", in, rec.GetIssuerWins(), rec.GetTargetWins(), tn)
 }
 
 // ShouldBroadcastStreakAlert 达成 5/8 连胜或终结 >=5 连胜时推送非阻断捷报。
@@ -670,7 +656,7 @@ func ValidateTables() error {
 		rule,
 		table.GuildWarMilestoneTableManagerInstance.FindAll(),
 		table.ItemTableManagerInstance.Exists,
-		table.DungeonTableManagerInstance.Exists,
+		table.DungeonTableManagerInstance.FindById,
 	)
 }
 
@@ -683,7 +669,7 @@ func ValidateTablesIn(ts *table.TableSet) error {
 		rule,
 		ts.GuildWarMilestone.FindAll(),
 		ts.Item.Exists,
-		ts.Dungeon.Exists,
+		ts.Dungeon.FindById,
 	)
 }
 
@@ -691,7 +677,7 @@ func validateWarTables(
 	rule *tablepb.GuildWarRuleTable,
 	milestones []*tablepb.GuildWarMilestoneTable,
 	itemExists func(uint32) bool,
-	dungeonExists func(uint32) bool,
+	findDungeon func(uint32) (*tablepb.DungeonTable, bool),
 ) error {
 	if rule == nil {
 		return fmt.Errorf("GuildWarRule is missing the rule row id=%d", RuleRowID)
@@ -708,8 +694,14 @@ func validateWarTables(
 	if rule.GetBountyCounterKillTear() == 0 {
 		return fmt.Errorf("GuildWarRule id=%d bounty_counter_kill_tear must be greater than 0", RuleRowID)
 	}
-	if rule.GetBattleConfigId() == 0 || !dungeonExists(rule.GetBattleConfigId()) {
+	if _, ok := findDungeon(rule.GetBattleConfigId()); rule.GetBattleConfigId() == 0 || !ok {
 		return fmt.Errorf("GuildWarRule id=%d battle_config_id=%d does not exist in the Dungeon table", RuleRowID, rule.GetBattleConfigId())
+	}
+	// 守卫模板缺怪物组时 battle 拒绝开局(不回落成通用野怪),无主灵脉就打不了,所以启动与热更时先拦住。
+	for _, ley := range AllLeylines {
+		if row, ok := findDungeon(ley.GuardianBattleConfigID); !ok || len(row.GetMonster()) == 0 {
+			return fmt.Errorf("leyline id=%d guardian battle_config_id=%d must exist in the Dungeon table with a monster group", ley.ID, ley.GuardianBattleConfigID)
+		}
 	}
 	if len(milestones) == 0 || len(milestones) > 8 {
 		return fmt.Errorf("GuildWarMilestone row count=%d is out of range (1..8)", len(milestones))

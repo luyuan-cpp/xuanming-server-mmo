@@ -204,7 +204,12 @@ func schemaTiDBAnnotation(body string) bool {
 	case "T![CLUSTERED_INDEX] CLUSTERED", "T![CLUSTERED_INDEX] NONCLUSTERED",
 		"T! SHARD_ROW_ID_BITS=4", "T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4",
 		// writer_slot 按槽号哈希分区(catalog.go 的 catalogWriterSlotBootstrapDDL,分区数即 WriterSlotPartitions)。
-		"T! PARTITION BY HASH(SLOT) PARTITIONS 16":
+		"T! PARTITION BY HASH(SLOT) PARTITIONS 64",
+		// 聊天原件表 TiDB TTL 保留期属性(chat/internal/authority/schema.go 的 retentionAttributes)。天数要与
+		// chat/internal/constants.OriginalRetentionDays 一致,由 TestSchemaAcceptsChatRetentionAttributes 读 chat 源码核对。
+		"T![TTL] TTL=`ACCEPTED_AT` + INTERVAL 30 DAY",
+		"T![TTL] TTL_ENABLE='ON'",
+		"T![TTL] TTL_JOB_INTERVAL='24H'":
 		return true
 	default:
 		return false

@@ -13,6 +13,7 @@
 3. `docs/planning/<相关玩法>.md`（玩法策划）与 `docs/design/<相关服务>.md`（技术架构）—— 任务相关设计（2026-11-25 目录分拆旧→新路径映射见 [docs/planning/MIGRATION-MAP.md](docs/planning/MIGRATION-MAP.md)）
 4. `git log -20 --oneline` —— 最近改动
 5. 当前打开的 PR / Issue
+6. `gh run list --branch main --limit 12` —— 主分支 CI 的最近结果；有红的先修或先报告，推送之后回来看这次提交的结果（细则见 [docs/rules/ai-workflow.md](docs/rules/ai-workflow.md#2-执行与交付102)）
 
 先确认任务范围、既有改动、约束和冲突；没读懂就不动手。
 

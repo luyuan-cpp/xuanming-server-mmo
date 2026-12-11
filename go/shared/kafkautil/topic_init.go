@@ -54,31 +54,34 @@ const (
 var (
 	topicReplicationOnce sync.Once
 	topicReplication     int16
+	topicReplicationErr  error
 )
 
-// DefaultReplicationFactor 读一次 EnvTopicReplicationFactor 并缓存。非法值记 ERROR 后回落到 1:
-// 与 kafkacmd.CommandContract 同一口径 —— 一个打错的环境变量不该让服务起不来,但必须留痕。
-// 回落到 1 之后,若集群实际要求更多副本,下面 ensureTopics 的副本数核对会把它拦下来。
-func DefaultReplicationFactor() int16 {
+// DefaultReplicationFactor 读一次 EnvTopicReplicationFactor 并缓存。不写取 1;写了却不合法返回错误,不回落
+// (2026-12-11 起,与 kafkacmd 的命令契约同一口径;之前回落到 1)。回落到 1 会在多 broker 集群上把新建的 topic 建成单副本:
+// 集群看起来有冗余,实际是单点,而 ensureTopics 的副本数核对只拦「少于契约」,拦不住契约本身被猜小。
+// 唯一的调用方 EnsureTopics 因此不建也不核,调用方按各自「EnsureTopics 失败」的路径处理(依赖它的消费者不启动、定时重试并打 ERROR)。
+func DefaultReplicationFactor() (int16, error) {
 	topicReplicationOnce.Do(func() {
-		topicReplication = parseReplicationFactor(os.Getenv(EnvTopicReplicationFactor))
-		logx.Infof("kafkautil: topic replication contract replication_factor=%d", topicReplication)
+		topicReplication, topicReplicationErr = parseReplicationFactor(os.Getenv(EnvTopicReplicationFactor))
+		if topicReplicationErr == nil {
+			logx.Infof("kafkautil: topic replication contract replication_factor=%d", topicReplication)
+		}
 	})
-	return topicReplication
+	return topicReplication, topicReplicationErr
 }
 
-func parseReplicationFactor(raw string) int16 {
+func parseReplicationFactor(raw string) (int16, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return defaultTopicReplicationFactor
+		return defaultTopicReplicationFactor, nil
 	}
 	v, err := strconv.ParseInt(raw, 10, 16)
 	if err != nil || v <= 0 {
-		logx.Errorf("kafkautil: invalid %s=%q, falling back to %d",
-			EnvTopicReplicationFactor, raw, defaultTopicReplicationFactor)
-		return defaultTopicReplicationFactor
+		return 0, fmt.Errorf("kafkautil: invalid %s=%q, want a positive integer; refusing to create or verify topics with a guessed replication factor",
+			EnvTopicReplicationFactor, raw)
 	}
-	return int16(v)
+	return int16(v), nil
 }
 
 // 只暴露初始化需要的管理操作，测试不连接真实 Kafka。
@@ -96,8 +99,14 @@ type topicAdmin interface {
 // new topic generation after the old topic and retry queues are fully drained.
 // (2026-11-06)例外:TopicSpec.AllowPartitionGrowth 打开的 topic 只许加分区、可以原地加,见该字段注释。
 func EnsureTopics(brokers []string, specs []TopicSpec) error {
+	replica, err := DefaultReplicationFactor()
+	if err != nil {
+		return err
+	}
 	cfg := sarama.NewConfig()
 	cfg.Version = sarama.V3_0_0_0
+	// 按契约建 topic 的客户端自己不请求自动建:sarama 缺省是 true(2026-12-11 起 broker 也已关掉自动建)。
+	cfg.Metadata.AllowAutoTopicCreation = false
 
 	admin, err := sarama.NewClusterAdmin(brokers, cfg)
 	if err != nil {
@@ -105,7 +114,7 @@ func EnsureTopics(brokers []string, specs []TopicSpec) error {
 	}
 	defer admin.Close()
 
-	return ensureTopics(admin, specs, DefaultReplicationFactor(), time.Now, time.Sleep)
+	return ensureTopics(admin, specs, replica, time.Now, time.Sleep)
 }
 
 // defaultReplica 是 spec 没有显式写 ReplicaFactor 时用的副本数(生产路径传 DefaultReplicationFactor())。

@@ -11,7 +11,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// TestAuditShard 钉住分桶规则(audit_shard.go):16 段、按 id 取模,与两张表的 SHARD_ROW_ID_BITS=4 相同。
+// TestAuditShard 钉住分桶规则(audit_shard.go):16 段、按 id 取模。
 // 改分桶数会让已落库行的 shard 落到错的段里,按段清理与按段扫的查询都会漏掉它们。
 func TestAuditShard(t *testing.T) {
 	if AuditShardCount != 16 {

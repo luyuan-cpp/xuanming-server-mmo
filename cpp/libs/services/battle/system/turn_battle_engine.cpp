@@ -667,6 +667,11 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
 
     const bool isPve =
         request.match_mode() == kMatchModePveSolo || request.match_mode() == kMatchModePveTeam;
+    // 帮战攻旗(10)没带守旗快照(无主灵脉、敌帮没登记守旗阵)时,守方是 battle_config_id 指向的灵脉守卫副本模板里的
+    // 镇守使怪物:客户端按 monster_table_id 显示本地化名字。奖励由 guild 结算,不走 PVE 奖励档。
+    const bool isGuardianSiege = request.match_mode() == kMatchModeGuildWarSiege &&
+        std::none_of(request.players().begin(), request.players().end(),
+                     [](const BattlePlayerSnapshot& snapshot) { return snapshot.team_index() == 1; });
     if (isPve) {
         const auto* rewardProfile = dataProvider->FindBattleReward(request.battle_config_id(), "");
         if (rewardProfile == nullptr || !rewardProfile->strategy_key().empty() ||
@@ -674,6 +679,11 @@ bool TurnBattleEngine::Initialize(const CreateBattleRequest& request) {
             return false;
         }
         defaultRewardProfile = *rewardProfile;
+    } else if (isGuardianSiege) {
+        // 模板必须配了怪物组:缺列时 InitMonsters 会回落成通用野怪,镇守使就不对了,直接拒绝开局。
+        if (dataProvider->GetDungeonMonsterIds(request.battle_config_id()).empty() || !InitMonsters(request)) {
+            return false;
+        }
     }
 
     // 两侧都必须有单位,否则开局即无意义(PVP 快照分边错误也在此兜住)
@@ -932,7 +942,8 @@ bool TurnBattleEngine::BuildPetActor(const BattlePlayerSnapshot& snapshot, const
         actor.set_pet_cosmetic_art_key(pet.cosmetic_art_key());
     }
     *actor.mutable_pet_cultivation() = pet.pet_cultivation();
-    actor.set_name(pet.pet_name());
+    // 玩家起过名就用玩家的名(名字校验已拦 @@i18n 前缀);没起过发 Pet 表令牌,客户端按当前语种显示物种名。
+    actor.set_name(pet.pet_name().empty() ? localization::EncodeTable("Pet", pet.pet_table_id(), "name") : pet.pet_name());
     actor.set_level(pet.level());
     *actor.mutable_attributes() = pet.base_attributes();
     actor.set_max_health(FallbackMax(pet.max_health(), pet.base_attributes().health()));
@@ -1195,7 +1206,7 @@ void TurnBattleEngine::AppendMonsterActor(uint32_t monsterTableId, uint32_t mons
         pet != nullptr && pet->acquisition_tier() == 0 &&
         row->capture_rate() > 0 && row->capture_rate() <= 10000) {
         actor.set_capture_pet_table_id(pet->id());
-        actor.set_name(pet->name());
+        actor.set_name(localization::EncodeTable("Pet", pet->id(), "name"));
         actor.set_capture_min_level(pet->unlock_level());
     }
     actors.emplace_back(std::move(actor));
@@ -3681,7 +3692,7 @@ double TurnBattleEngine::OutgoingHealBonus(const BattleActorState& actor, Suppor
         if (sources != nullptr) {
             auto* source = sources->add_sources(); source->set_kind(2); source->set_skill_table_id(skillTableId);
             source->set_effect_kind(1);
-            source->set_name(skillRow->name()); source->set_infinite(true);
+            source->set_name(localization::EncodeTable("Skill", skillRow->id(), "name")); source->set_infinite(true);
             source->set_raw_bonus_bps(value * 10000); source->set_effective_bonus_bps(value * 10000);
         }
     }
@@ -8598,7 +8609,6 @@ void TurnBattleEngine::PopulatePrepStateForViewer(BattlePrepState& out, uint64_t
         auto* dst = out.add_self_available_seals();
         dst->set_seal_id(seal.seal_id());
         dst->set_effect_id(seal.effect_id());
-        dst->set_name(seal.name());
     }
     for (const auto& pet : selfOpt.availablePets) {
         PopulatePetOption(pet, *out.add_self_available_pets());

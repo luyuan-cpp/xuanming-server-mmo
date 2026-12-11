@@ -26,9 +26,9 @@ func TestPrebuiltZeroSeries(t *testing.T) {
 		"mail_admin_send_total":            3 * 8 * 5, // method × sender_kind × outcome
 		"mail_push_total":                  4,
 		"mail_guild_lookup_failures_total": 1,
-		"mail_sweep_candidate_rows":        3 * 2, // table × mode
-		"mail_sweep_deleted_total":         3,
-		"mail_sweep_invalid_rows_total":    3,
+		"mail_sweep_candidate_rows":        4 * 2, // table × mode;2026-12-09 起多一张 mail_asset_op(TableAssetOp)
+		"mail_sweep_deleted_total":         4,
+		"mail_sweep_invalid_rows_total":    4,
 	} {
 		assert.Equal(t, want, got[name], "%s 应恰好预建 %d 条序列", name, want)
 	}

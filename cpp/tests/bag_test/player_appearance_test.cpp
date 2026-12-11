@@ -701,8 +701,9 @@ TEST_F(PlayerAppearanceSystemTest, SeriesProgressTracksOwnershipIgnoresTrialsAnd
 	EXPECT_EQ(completedSeries.owned_count(), 3u);
 	EXPECT_EQ(completedSeries.total_count(), 3u);
 	EXPECT_TRUE(completedSeries.completed());
-	EXPECT_EQ(completedSeries.completion_badge_name(), "留灯同袍");
-	EXPECT_EQ(completedSeries.epilogue_title(), "灯下三碗面");
+	// 印章名与合篇篇名由客户端按 series_id 查 AppearanceSeries 表（行 1 = 留灯院旧友）。
+	EXPECT_EQ(completedSeries.series_id(), 1u);
+	EXPECT_EQ(completedSeries.series_key(), "lantern_courtyard");
 	EXPECT_EQ(stateNotifies.back().info().series_progress(1).owned_count(), 0u);
 	EXPECT_EQ(stateNotifies.back().info().series_progress(2).owned_count(), 0u);
 }

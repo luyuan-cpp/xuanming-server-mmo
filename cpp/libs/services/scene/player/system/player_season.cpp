@@ -627,8 +627,6 @@ void FillHonors(const PlayerSeasonComp& seasonComp, uint32_t activeSeasonId,
         }
         auto* honor = out.add_honors();
         honor->set_season_id(sid);
-        honor->set_season_name(rule->name());
-        honor->set_honor_title_name(rule->honor_title_name());
         honor->set_honor_badge_icon_key(rule->honor_badge_icon_key());
         honor->set_progress_points(progress);
         honor->set_max_points(rule->seal_max_points());
@@ -737,8 +735,6 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
 
     out.set_available(true);
     out.set_season_id(rule->id());
-    out.set_season_name(rule->name());
-    out.set_season_desc(rule->desc());
     out.set_starts_at_ms(active.resolved.termStartMs);
     out.set_ends_at_ms(active.resolved.termEndMs);
     out.set_season_term(active.resolved.seasonTerm);
@@ -790,8 +786,6 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
     for (const auto* seal : seals) {
         auto* opt = out.add_seals();
         opt->set_seal_id(seal->id());
-        opt->set_name(seal->name());
-        opt->set_description(seal->description());
         opt->set_icon_key(seal->icon_key());
         opt->set_effect_id(seal->effect_id());
         opt->set_bonus_bps(seal->bonus_bps());
@@ -804,7 +798,6 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
         opt->set_resonance_skill_id(seal->resonance_skill_id());
         opt->set_resonance_kind(seal->resonance_kind());
         opt->set_resonance_param(seal->resonance_param());
-        opt->set_resonance_desc(seal->resonance_desc());
     }
     FillWeeklyAffix(active, nowMs, seals, *out.mutable_weekly_affix());
 
@@ -823,10 +816,7 @@ uint32_t FillState(entt::entity player, uint64_t nowMs, SeasonStateSnapshot& out
         const uint32_t effRank = seasonrules::EffectiveSeasonalSkillRank(level, skill->unlock_level(), skill->max_rank());
         auto* entry = out.add_season_skills();
         entry->set_skill_table_id(skill->id());
-        entry->set_name(skill->name());
-        entry->set_description(skill->description());
         entry->set_icon_key(skill->icon_key());
-        entry->set_category(skill->category());
         entry->set_target_team(skill->target_team());
         entry->set_max_targets(skill->max_targets());
         entry->set_mana_percent(skill->mana_percent());
@@ -1181,7 +1171,6 @@ void PlayerSeasonSystem::CollectEffects(entt::entity player, uint64_t nowMs, Equ
     dst->set_battle_limit(seal->battle_limit());
     dst->set_active_rounds(seal->active_rounds());
     dst->set_health_threshold_bps(seal->health_threshold_bps());
-    dst->set_name(seal->name());
     dst->set_resonance_skill_id(seal->resonance_skill_id());
     dst->set_resonance_kind(seal->resonance_kind());
     dst->set_resonance_param(seal->resonance_param());
@@ -1216,7 +1205,6 @@ void PlayerSeasonSystem::CollectAvailableSeals(uint64_t nowMs, std::vector<Seaso
         effect.set_battle_limit(seal->battle_limit());
         effect.set_active_rounds(seal->active_rounds());
         effect.set_health_threshold_bps(seal->health_threshold_bps());
-        effect.set_name(seal->name());
         effect.set_resonance_skill_id(seal->resonance_skill_id());
         effect.set_resonance_kind(seal->resonance_kind());
         effect.set_resonance_param(seal->resonance_param());

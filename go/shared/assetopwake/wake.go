@@ -45,7 +45,8 @@ import (
 //
 // 片数与资产通道的工作分片(shared/workshard,片号 = player_id % 64)取同一规则:缺口第 25 条落地后,每个副本只订
 // 自己负责的那几片,两边的片号必须一致(wake_test.go 核对 ShardCount == workshard.Shards)。
-// 上线后不能改:scene 与订阅方必须同时换,混跑期间只换了一边的唤醒全部落空。
+// 改它要 scene 与订阅方在同一次发布里一起换,片数还要和 workshard.Shards 一起改。混跑期间只换了一边的唤醒全部落空,
+// 行照常按原退避重投,只慢不错;它不进持久数据,不是上线后改不了的参数(docs/design/launch-irreversible-parameters.md §6)。
 const (
 	ShardCount    = 64
 	ChannelPrefix = "assetop:wake:"

@@ -386,14 +386,11 @@ func toPresetView(row *tablepb.RankedPresetTable) *matchpb.RankedPresetView {
 		PresetId:       row.GetId(),
 		RoleKind:       row.GetRoleKind(),
 		Code:           row.GetCode(),
-		Name:           row.GetName(),
-		RoleTag:        row.GetRoleTag(),
 		PetTableId:     row.GetPetTableId(),
 		Weights:        []uint32{row.GetWeightCon(), row.GetWeightSpi(), row.GetWeightStr(), row.GetWeightAgi()},
 		SkillIds:       append([]uint32(nil), row.GetSkillIds()...),
 		PetEntryIds:    append([]uint32(nil), row.GetPetEntryIds()...),
 		PetEntryPoints: append([]uint32(nil), row.GetPetEntryPoints()...),
 		Sort:           row.GetSort(),
-		Desc:           row.GetDesc(),
 	}
 }

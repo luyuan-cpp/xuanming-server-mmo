@@ -15,7 +15,7 @@ import (
 )
 
 const AccountRoleRemovalTableName = "account_role_removal"
-const accountRoleRemovalDDL = "CREATE TABLE IF NOT EXISTS account_role_removal (player_id BIGINT UNSIGNED NOT NULL COMMENT 'pb:1',account VARBINARY(191) NOT NULL COMMENT 'pb:2',owner_revision BIGINT UNSIGNED NOT NULL COMMENT 'pb:3',started_ms BIGINT UNSIGNED NOT NULL COMMENT 'pb:4',PRIMARY KEY(player_id) /*T![clustered_index] NONCLUSTERED */) ENGINE=InnoDB /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */"
+const accountRoleRemovalDDL = "CREATE TABLE IF NOT EXISTS account_role_removal (player_id BIGINT UNSIGNED NOT NULL COMMENT 'pb:1',account VARBINARY(191) NOT NULL COMMENT 'pb:2',owner_revision BIGINT UNSIGNED NOT NULL COMMENT 'pb:3',started_ms BIGINT UNSIGNED NOT NULL COMMENT 'pb:4',PRIMARY KEY(player_id) /*T![clustered_index] CLUSTERED */) ENGINE=InnoDB"
 
 // Remove 删角,两阶段,准备令牌是 RemovalToken(规格 §3.5)。
 //

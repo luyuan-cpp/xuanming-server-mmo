@@ -1,3 +1,5 @@
+//go:build integration
+
 package logic
 
 // 帮徽买断原额退回的端到端用例(fair-monetization-v2-asset-seams.md §1.4)。夹具同 economy_flow_integration_test.go

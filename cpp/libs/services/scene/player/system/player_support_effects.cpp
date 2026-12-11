@@ -56,7 +56,7 @@ void PlayerSupportEffectSystem::Build(entt::entity player, SupportEffectSummary&
             legacyHealing += value;
             auto* source = summary.mutable_healing()->add_sources();
             source->set_effect_kind(1);
-            source->set_kind(2); source->set_skill_table_id(skillId); source->set_name(skill->name());
+            source->set_kind(2); source->set_skill_table_id(skillId); source->set_name(localization::EncodeTable("Skill", skillId, "name"));
             source->set_raw_bonus_bps(value * 10000); source->set_effective_bonus_bps(value * 10000);
             source->set_infinite(true);
         }
@@ -73,7 +73,7 @@ void PlayerSupportEffectSystem::Build(entt::entity player, SupportEffectSummary&
             const int index = part->sources_size();
             auto* source = part->add_sources(); source->set_kind(2); source->set_skill_table_id(skillId);
             source->set_effect_kind(modifier == turnbattle::BattleModifier::OutgoingShield ? 2 : 1);
-            source->set_name(skill->name()); source->set_raw_bonus_bps(buff->ratio() * 10000);
+            source->set_name(localization::EncodeTable("Skill", skillId, "name")); source->set_raw_bonus_bps(buff->ratio() * 10000);
             source->set_infinite(buff->infinite_duration() != 0); source->set_reason(localization::Encode(localization::kServerBattleModifierStrongerOverride));
             (modifier == turnbattle::BattleModifier::OutgoingShield ? shield : healing).Consider(buff->ratio(), index);
         }

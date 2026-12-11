@@ -707,7 +707,6 @@ uint32_t PlayerTrialJournalSystem::PrepareBattleCredit(const PlayerTrialJournalC
     // 2. 只有 PVE 试炼/护卫救援（source_kind 1/2）胜出才刷新单人或好友合战最佳回合（PVP 卷三格只点亮战法印）。
     if ((entry->source_kind() == 1u || entry->source_kind() == 2u) &&
         trialjournal::IsPlayerVictory(settlement.outcome(), settlement.player_team_index())) {
-        const uint64_t achievedAtMs = settlement.finished_at_ms() != 0 ? settlement.finished_at_ms() : nowMs;
         if (trialjournal::IsSoloTrial(facts)) {
             const auto* existing = FindEntryRecord(candidate, entry->id(), facts.trial_rule_version());
             const uint32_t oldRounds = existing != nullptr ? existing->solo_best().best_rounds() : 0u;
@@ -716,7 +715,6 @@ uint32_t PlayerTrialJournalSystem::PrepareBattleCredit(const PlayerTrialJournalC
                 auto* solo = record->mutable_solo_best();
                 solo->Clear();
                 solo->set_best_rounds(settlement.total_rounds());
-                solo->set_achieved_at_ms(achievedAtMs);
                 solo->set_battle_id(settlement.battle_id());
                 auto* loadout = solo->mutable_loadout();
                 loadout->set_pet_table_id(facts.used_pet_table_id());
@@ -736,7 +734,6 @@ uint32_t PlayerTrialJournalSystem::PrepareBattleCredit(const PlayerTrialJournalC
                 coop->Clear();
                 coop->set_best_rounds(settlement.total_rounds());
                 coop->set_party_size(facts.initial_human_count());
-                coop->set_achieved_at_ms(achievedAtMs);
                 coop->set_pet_table_id(facts.used_pet_table_id());
                 coop->set_battle_id(settlement.battle_id());
                 const int maxNames = std::min<int>(facts.teammate_names_size(),

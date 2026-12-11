@@ -221,6 +221,11 @@ dbmove prepare -db mmorpg_guild -target-cluster b -run-id <run-id> -roster <名�
 
 **第 4 步:verify。** 复制运行中比校验和。大表要很久,放在低峰。
 
+- TiDB 档的大库:给 `verify` 和后面的 `audit` 加 `-resource-group <资源组>`(2026-12-10 加,未编译、未在真库上跑过)。比对会话开头发 `SET RESOURCE GROUP`,全表扫描在这个组里跑,不和同集群其他库的在线存盘抢 TiKV。
+  - 组要事先建好,源和目标两个集群各建一个,例如 `CREATE RESOURCE GROUP IF NOT EXISTS rg_dbmove RU_PER_SEC = <配额> PRIORITY = LOW BURSTABLE;`。`PRIORITY = LOW` 让它在抢资源时让路,`BURSTABLE` 让它在集群空闲时不被配额卡住。配额按目标版本的 RU 标定。
+  - `tidb_resource_control_strict_mode` 开着时,工具用的管理员账号要有 `RESOURCE_GROUP_USER`(或 `RESOURCE_GROUP_ADMIN`、`SUPER`)才能切组。没有的话 `verify` 在这条语句上报错退出,什么都没比。
+  - `cutover` 窗口里那次比对不进这个组:源库冻结着,越快越好。MySQL 档忽略这个参数。
+
 - TiDB 档:工具读 `tidb_cdc.syncpoint_v1` 最近一行,源库站在 `primary_ts`、目标站在 `secondary_ts`。changefeed 要开着 sync point。`primary_ts` 早于 changefeed 的 `start_ts` 就拒绝(那一行是同名的旧 changefeed 留下的,等一个间隔重来);物理时间比源库当前 TSO 旧超过 4 个 sync point 间隔也拒绝(复制落后或者 sync point 停了)。
 
   ```
@@ -335,7 +340,10 @@ dbmove audit -db mmorpg_guild -run-id <run-id> -metrics-targets guild-0:<metrics
 - 闸门表 `writer_slot`:不用手工做,`cutover` 冻结之前已在目标上补设(第 5 步)。
 - 存档库 `player_store_<id>_db`:对这个库重跑一次 go/db 的 `db-migrate` Job(或手工 `cmd/migrate -command up`),它是幂等的,会给 `player_store` 补 `merge_option=deny` 并重切。输出里有 `NEEDS-REVIEW pre-split …` 就照着处理。审计发件箱 `player_audit_outbox` 故意不设(先插后删的队列,禁止合并会让删空的 Region 越积越多,见 `go/db/cmd/migrate/presplit.go` 文件头)。
 - 目录库 `mmorpg_global_*`:`route_tool -f <yaml> tidb-prepare -zones=<全部 zone> [-storages=…] -dry-run=false`(docs/design/tidb-phase1-and-launch-readiness.md §5.2 第 7 条)。
-- 别的库手册里有预切或表属性的,照各自手册重放,例如 `mmorpg_player_inbox`(docs/ops/player-inbox-runbook.md「TiDB 索引预切」)。
+- 带 `role_fence` 的库(好友、帮会、邮件、匹配、收件箱、交易各自的库,和 data_service 的流水库;2026-12-10 起):对这个库重跑一次它所属服务的迁移(和建库时同一个 migrate Job 或命令)。`rolefence.EnsureSchema` 是幂等的,会给 `role_fence` 补 `merge_option=deny`,并把行数据重新切成 16 段(2026-12-11 起 `role_fence` 是聚簇主键,没有单独的主键索引;目标上的表还是旧的非聚簇布局时这一步会报错,那张表要重建)。
+  - data_service 的流水库和目录库(2026-12-11 补):`data_service -migrate` 对表齐全的库不建表、不改行,但会在 TiDB 上重放 `writer_slot` 的禁止合并,流水库再加 `role_fence` 的禁止合并与预切(`schema.go` 的 `replayTiDBPlacement`)。在这之前它整库跳过,上面这一步对流水库不起作用。
+- 收件箱库 `mmorpg_player_inbox`(2026-12-11 起):重跑一次 `player_inbox -migrate`(K8s 上是 `player-inbox-migrate` Job)。它给 `player_inbox_stream`、`player_inbox_item`、`player_inbox_audit` 补 `merge_option=deny`,并把行数据和每条索引重新切成 16 段;原来的手工 SQL 作废(docs/ops/player-inbox-runbook.md §12)。
+- 别的库手册里有预切或表属性的,照各自手册重放。
 - 核对:`SELECT id, attributes FROM information_schema.attributes WHERE id LIKE 'schema/<库名>/%';` 能看到上面这些表的 `merge_option=deny`。
 
 **第 9 步:cleanup。** 保留期默认 7 天。冻结的源库是目标出问题时唯一的退路,不要急着删。

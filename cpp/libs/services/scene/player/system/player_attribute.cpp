@@ -486,7 +486,7 @@ void FillCombatPanel(entt::entity player, AttributePanelInfo& panel) {
 		Line line;
 		line.combatId = raw;
 		line.display = PlayerEquipSystem::DescribeCombatStat(stat);
-		if (line.display.name.empty()) {
+		if (line.display.attributeId == 0) {
 			continue;
 		}
 		const uint64_t bonus = derived != nullptr ? CombatBonusOf(derived->combat(), stat) : 0;
@@ -510,7 +510,7 @@ void FillCombatPanel(entt::entity player, AttributePanelInfo& panel) {
 	for (const auto& line : lines) {
 		auto* info = panel.add_combat();
 		info->set_combat_id(line.combatId);
-		info->set_name(line.display.name);
+		info->set_attribute_id(line.display.attributeId);
 		info->set_value(line.value);
 		info->set_percent(line.display.percent);
 		info->set_sort(line.display.sort);
@@ -945,7 +945,6 @@ uint32_t PlayerAttributeSystem::BuildPanel(entt::entity player, AttributePanelIn
 		effectivePools[pool.id()] = state.effective;
 		auto* info = panel.add_pools();
 		info->set_pool_id(pool.id());
-		info->set_name(pool.name());
 		info->set_total(state.total);
 		info->set_remaining(state.remaining);
 		info->set_dimension_cap(pool.dimension_cap());
@@ -970,8 +969,6 @@ uint32_t PlayerAttributeSystem::BuildPanel(entt::entity player, AttributePanelIn
 		auto* info = panel.add_dimensions();
 		info->set_dimension_id(dim.id());
 		info->set_pool_id(dim.pool_id());
-		info->set_name(dim.name());
-		info->set_desc(dim.desc());
 		// allocated 下发存储值(池不生效时也照实显示,玩家看得到自己的加点还在);value 只算生效的那部分。
 		info->set_allocated(scheme != nullptr ? AllocatedIn(*scheme, dim.id()) : 0);
 		// bonus 已含在 value 内(客户端显示成「170(+15)」);它不占点、也不抬高可分配上限。

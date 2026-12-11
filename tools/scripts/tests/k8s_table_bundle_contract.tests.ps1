@@ -25,6 +25,9 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/lib/test_harness.ps1"
 
 $script:RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
+# Resolve-ImagePullPolicy 和它用到的函数在 lib/release_common.ps1,不在 k8s_deploy.ps1 里,按 AST 抽不到,整份点引
+# (2026-11-27 CI:sidecar 那条用例报「k8s_deploy.ps1 缺少函数 Resolve-ImagePullPolicy」)。
+. (Join-Path $script:RepoRoot 'tools/scripts/lib/release_common.ps1')
 
 function Read-RepoText {
     param([Parameter(Mandatory = $true)][string]$RelativePath)
@@ -122,7 +125,6 @@ Test-Case 'table-bundle-alerts.yaml 包含 4 条告警、指标与代码同源�
 
 Test-Case 'table-sync sidecar 只注入读表 Go 服务,兼容有/无 initContainers,关闭时原样返回' {
     Import-K8sDeployFunctions -Names @(
-        'Resolve-ImagePullPolicy',
         'Get-TableSyncSettings',
         'New-TableSyncMainEnvLines',
         'New-TableSyncMainVolumeMountYaml',
@@ -241,4 +243,4 @@ Test-Case 'go_svc_image.ps1 登记了 table-sync 镜像条目且 Agones Fleet �
         -Because 'Agones Fleet 在仅有 table-sync(无 Alloy)时也必须写出 container: $FleetName'
 }
 
-Complete-TestSuite
+exit (Complete-TestRun -SuiteName 'k8s_table_bundle_contract')

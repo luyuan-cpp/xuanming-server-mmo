@@ -10,12 +10,11 @@
 #include <vector>
 
 #include "muduo/base/Logging.h"
-#include "muduo_grpc/channel.h"
 
 #include "grpc_client/data_service/data_service_grpc_client.h"
 #include "modules/id_segment/guid_segment_registry.h"
+#include "network/node_utils.h"
 #include "node/system/grpc_call_deadline.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
 #include "node/system/node/node.h"
 #include "node_config_manager.h"
 #include "proto/common/base/node.pb.h"
@@ -25,7 +24,7 @@
 
 namespace
 {
-    // "没有 READY 的 DataService 节点"日志节流:退避封顶 5s 时每次都记就是 12 行/分钟。
+    // "没有能发的 DataService 节点"日志节流:退避封顶 5s 时每次都记就是 12 行/分钟。
     constexpr uint32_t kNoNodeLogEveryN = 12;
 
     double MonotonicNowSec()
@@ -33,51 +32,43 @@ namespace
         return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
     }
 
-    // 所有种类共用的领段传输。单飞、迟到窗口、Close / Stop 的语义在 id_segment_transport.h,
-    // 这里只装配生产的选路(READY 的 DataService 节点 + 生成的 gRPC 客户端)与单调时钟。
+    // 所有种类共用的领段传输(每种一个在途槽)。在途槽、迟到窗口、Close / Stop 的语义在 id_segment_transport.h,
+    // 这里只装配生产的选路(能发的 DataService 节点 + 生成的 gRPC 客户端)与单调时钟。
     thread_local id_segment_detail::Transport tlsIdSegmentTransport;
-    // 连续挑不到 READY 节点的次数,只用于日志节流。
+    // 连续挑不到能发节点的次数,只用于日志节流。
     thread_local uint32_t tlsNoNodeFailures = 0;
 
-    // 只在候选里挑**挂着 muduo_grpc 通道且通道 READY** 的节点:ConnectToGrpcNode 先 emplace MuduoGrpcChannelPtr
-    // 再 emplace NodeInfo,两者同在才是可用连接。DataService 是全局池(node_util.h
-    // IsZoneScopedNodeType 注释:所有 zone 共享一个逻辑池),所以不比对 zone_id;多实例随机分摊领段压力。
+    // 经 SendableGrpcNodes 挑能发的 DataService 节点(有 READY 只挑 READY,没有再挑 IDLE / CONNECTING,TRANSIENT_FAILURE
+    // 不挑),多实例随机分摊领段压力。DataService 是全局池(node_util.h IsZoneScopedNodeType 注释:所有 zone 共享一个
+    // 逻辑池),所以不比对 zone_id。
     //
-    // 为什么要看通道状态:通道不 READY 时发出去,TRANSIENT_FAILURE 立即换回 UNAVAILABLE;IDLE / CONNECTING 则排队等连接,
-    // 连不上就占着共享路径直到 deadline 才失败。直接返回"发不出去",客户端按 500ms→5s 退避,冷启动时 data_service
-    // 一连上就能领到段。
-    // GetState(true) 顺手把 READY 连接断开后回到 IDLE 的通道踢回 CONNECTING(docs/design/grpc-muduo-transport.md §5)。
-    entt::entity PickReadyDataServiceNode()
+    // 不只认 READY:data_service 换连接(MaxConnectionAge 约 15 分钟)后通道回 IDLE,刚发现的实例收到对端 SETTINGS 之前
+    // 是 CONNECTING;只认 READY 时这两种时刻的领段白白失败一次、多等一轮 500ms→5s 退避。IDLE / CONNECTING 上的调用排在
+    // 通道上连上即发。代价:对端整机消失(没有 RST)而又没有别的 READY 实例时,这次领段占着这一种的在途槽直到 deadline
+    // 才失败,与发出后丢包同一收尾(别的种类不受影响);拒连的实例很快进 TRANSIENT_FAILURE,不会被挑。
+    // GetState(true) 顺手把 IDLE 的通道踢去重连(docs/design/grpc-muduo-transport.md §5、§19)。
+    entt::entity PickDataServiceNode()
     {
-        auto &registry = tlsNodeContextManager.GetRegistry(DataServiceNodeService);
-        std::vector<entt::entity> ready;
-        for (auto entity : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-        {
-            const auto &channel = registry.get<MuduoGrpcChannelPtr>(entity);
-            if (channel && channel->GetState(/*tryToConnect=*/true) == muduo_grpc::ConnectivityState::kReady)
-            {
-                ready.push_back(entity);
-            }
-        }
-        if (ready.empty())
+        const auto sendable = SendableGrpcNodes(tlsNodeContextManager.GetRegistry(DataServiceNodeService));
+        if (sendable.empty())
         {
             return entt::null;
         }
-        return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+        return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
     }
 
-    // 生产的发送路径:挑一个 READY 的 DataService 节点,走生成的 gRPC 客户端(它连本地拒绝也延后交付完成)。
+    // 生产的发送路径:挑一个能发的 DataService 节点,走生成的 gRPC 客户端(它连本地拒绝也延后交付完成)。
     // 挑不到返回空,传输当场回 false,客户端按退避重试。闭包只捕获节点实体值,不捕获组件指针。
     id_segment_detail::Transport::Fetcher PickDataServiceFetcher()
     {
-        const entt::entity target = PickReadyDataServiceNode();
+        const entt::entity target = PickDataServiceNode();
         if (target == entt::null)
         {
             ++tlsNoNodeFailures;
             if (tlsNoNodeFailures == 1 || tlsNoNodeFailures % kNoNodeLogEveryN == 0)
             {
                 // 客户端自己按退避重试并节流记 ERROR;这里只补一句"缺什么",方便对着启动日志排障。
-                LOG_WARN << "[idsegment] no READY DataServiceNodeService channel yet (attempt " << tlsNoNodeFailures
+                LOG_WARN << "[idsegment] no sendable DataServiceNodeService channel yet (attempt " << tlsNoNodeFailures
                          << "): is DataServiceNodeService.rpc in service_discovery_prefixes, does data_service "
                          << "register a NodeInfo under it, and is its gRPC port reachable?";
             }
@@ -94,7 +85,7 @@ namespace
     }
 
     // DataService 节点连上(NodeInfo 是 ConnectToGrpcNode 最后 emplace 的组件)就催一次首段。
-    // 此刻通道多半还是 CONNECTING,Send 会返回 false,客户端 500ms 后重试即可命中 READY。
+    // 此刻通道多半还是 CONNECTING:各种类的首段请求都排在通道上,连上即一起发出(每种一个在途槽,互不排队、不记失败)。
     void OnDataServiceNodeConnected(entt::registry & /*registry*/, entt::entity /*entity*/)
     {
         tlsGuidSegmentRegistry.WarmAll();
@@ -111,7 +102,7 @@ std::size_t ConfigureGuidSegmentClients(Node &node)
     const IdSegmentConfig &config = gNodeConfigManager.GetBaseDeployConfig().id_segment();
     // 单次领段的兜底期限从 DataService 的 gRPC deadline 派生、比它宽 1s(上游比下游宽,
     // docs/design/grpc-muduo-transport.md §16.3):失败通知必须先于它到,
-    // 否则持有者先放弃、共享路径进迟到窗口,随后到的失败 / 响应只能靠 abandoned_ 归属。
+    // 否则持有者先放弃、这一种的在途槽进迟到窗口,随后到的失败 / 响应只能靠 abandoned_ 归属。
     // Node 构造时已 Apply,这里读到的就是生效值。
     const double fetchTimeoutSec =
         std::chrono::duration<double>(grpc_call_deadline::Get(DataServiceNodeService)).count() + 1.0;

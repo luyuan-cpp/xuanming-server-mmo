@@ -496,12 +496,10 @@ inline bool BuildCompetitivePetSnapshot(const RankedRuleTable& rule,
     outPet.set_combat_pet_table_id(petPreset.pet_table_id());
     if (cosmeticPetTableId != 0 &&
         PetTableManager::Instance().FindByIdSilent(cosmeticPetTableId).first != nullptr) {
-        const auto* cosmeticRow = PetTableManager::Instance().FindByIdSilent(cosmeticPetTableId).first;
         outPet.set_pet_table_id(cosmeticPetTableId);
-        outPet.set_pet_name(!cosmeticPetName.empty() ? cosmeticPetName : cosmeticRow->name());
+        outPet.set_pet_name(cosmeticPetName);  // 只带玩家起的名;为空时战斗端按 pet_table_id 发 Pet 表令牌
     } else {
         outPet.set_pet_table_id(petPreset.pet_table_id());
-        outPet.set_pet_name(species->name());
     }
     outPet.set_level(petLevel);
     outPet.set_max_health(derived.maxHealth);

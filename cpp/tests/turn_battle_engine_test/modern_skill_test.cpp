@@ -19,6 +19,7 @@
 #include "table/code/skill_table.h"
 #include "table/code/buff_table.h"
 #include "table/code/monster_table.h"
+#include "table/code/pet_table.h"
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/proto/tip/skill_error_tip.pb.h"
 
@@ -178,7 +179,7 @@ protected:
         }
         for (const auto& [id, row] : BuffTableManager::Instance().GetIdMap()) data->AddBuff(id) = *row;
         for (const auto& [id, row] : MonsterTableManager::Instance().GetIdMap()) data->AddMonster(id) = *row;
-        ASSERT_EQ(catalog.size(), 95u);
+        ASSERT_EQ(catalog.size(), 106u);
     }
     const SkillTable& Row(uint32_t id) { return catalog.at(id); }
     std::shared_ptr<MemoryBattleDataProvider> data;
@@ -191,8 +192,9 @@ TEST_F(ModernSkillCatalogTest, ExactAgreedCatalogHasExecutableEffectsAndSharedId
               101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116}},
         {'B',{5,6,7,8,9,11,12,13,14,15,16,101,102}},
         {'P',{1,2,3,4,5,6,7,8,9,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,101,102}},
-        {'T',{1,5,6,101,102}}, {'O',{1,2,3,101,102}}};
-    const std::map<char,uint32_t> bases = {{'A',10000},{'B',11000},{'P',12000},{'T',13000},{'O',14000}};
+        {'T',{1,5,6,101,102}}, {'O',{1,2,3,101,102}},
+        {'H',{1,2,3,4,5,6,7,8,9,10,11}}};  // H：横向技能卷宗，2026-11-28 入表。
+    const std::map<char,uint32_t> bases = {{'A',10000},{'B',11000},{'P',12000},{'T',13000},{'O',14000},{'H',16000}};
     std::set<std::string> codes;
     for (const auto& [prefix, numbers] : expected) {
         for (const auto number : numbers) {
@@ -246,6 +248,24 @@ TEST_F(ModernSkillCatalogTest, ExactAgreedCatalogHasExecutableEffectsAndSharedId
     EXPECT_EQ(Row(11016).forbid_copy(), 1u);
     for (const auto retired : {10007u, 10017u, 10028u, 10032u, 10037u, 12010u, 13002u, 13003u})
         EXPECT_FALSE(catalog.contains(retired)) << retired;
+    // 撤回技能带走的 Buff 行同样永不复用（2026-12-10 从退役的 skill_catalog.py check 挪来）。
+    for (const auto retired : {100070u, 100071u, 100170u, 100280u, 100320u, 100370u, 120100u, 120101u, 130020u, 130030u})
+        EXPECT_EQ(data->FindBuff(retired), nullptr) << retired;
+}
+
+// Pet 表的自带技能必须是宝宝能用的正式技能：运行时 ResolveSkills 会静默跳过不合法的，配错了宝宝只是少一招、不报错。
+// 2026-12-10 从退役的 skill_catalog.py check 挪来。
+TEST_F(ModernSkillCatalogTest, PetInitialSkillsArePetCastableFormalSkills) {
+    PetTableManager::Instance().Load();
+    const auto& pets = PetTableManager::Instance().FindAll();
+    ASSERT_GT(pets.data_size(), 0);
+    for (const auto& pet : pets.data()) {
+        for (const auto skillId : pet.skill()) {
+            if (skillId == 0) continue;
+            ASSERT_TRUE(catalog.contains(skillId)) << "pet " << pet.id() << " skill " << skillId;
+            EXPECT_NE(Row(skillId).caster_mask() & 2u, 0u) << "pet " << pet.id() << " skill " << skillId;
+        }
+    }
 }
 
 TEST_F(ModernSkillCatalogTest, EveryActivePrototypeCanBeCastByEveryEligibleActor) {
@@ -275,7 +295,7 @@ TEST_F(ModernSkillCatalogTest, EveryActivePrototypeCanBeCastByEveryEligibleActor
             ++casts;
         }
     }
-    EXPECT_EQ(casts, 70u); // 既有52 + 策略人物14 + 率土蓄力2 + 策略宝宝2。
+    EXPECT_EQ(casts, 78u); // 既有52 + 策略人物14 + 率土蓄力2 + 策略宝宝2 + 横向卷宗主动8（人物7、宝宝1）。
 }
 
 TEST_F(ModernSkillCatalogTest, SharedAttackPreservesMainTargetAndUsesCasterTargetCap) {

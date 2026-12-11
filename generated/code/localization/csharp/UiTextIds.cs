@@ -7319,6 +7319,30 @@ namespace MmorpgClient.Localization
         /// <summary>已成交</summary>
         public const uint GAME_JUBAOZHAI_0248 = 303930u;
 
+        /// <summary>支付界面不可用，请重试。</summary>
+        public const uint GAME_JUBAOZHAI_0249 = 303941u;
+
+        /// <summary>微信支付组件初始化失败。</summary>
+        public const uint GAME_JUBAOZHAI_0250 = 303942u;
+
+        /// <summary>没能打开微信，请确认已安装微信。</summary>
+        public const uint GAME_JUBAOZHAI_0251 = 303943u;
+
+        /// <summary>这个安装包没有带微信支付组件。</summary>
+        public const uint GAME_JUBAOZHAI_0252 = 303944u;
+
+        /// <summary>打开微信支付失败，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0253 = 303945u;
+
+        /// <summary>这个安装包没有带支付宝支付组件。</summary>
+        public const uint GAME_JUBAOZHAI_0254 = 303946u;
+
+        /// <summary>打开支付宝失败，请稍后再试。</summary>
+        public const uint GAME_JUBAOZHAI_0255 = 303947u;
+
+        /// <summary>支付没有完成。</summary>
+        public const uint GAME_JUBAOZHAI_0256 = 303948u;
+
 
         // ── Game_Mail ──
 
@@ -12064,6 +12088,12 @@ namespace MmorpgClient.Localization
 
         /// <summary>第 {0} 赛季</summary>
         public const uint GAME_TOURNAMENT_0257 = 303202u;
+
+        /// <summary>角色达到 {0} 级才能参加群仙问道赛。</summary>
+        public const uint GAME_TOURNAMENT_0258 = 303949u;
+
+        /// <summary>角色等级不足，暂不能参加群仙问道赛。</summary>
+        public const uint GAME_TOURNAMENT_0259 = 303950u;
 
 
         // ── Game_TravelPass ──
@@ -19466,9 +19496,6 @@ namespace MmorpgClient.Localization
         /// <summary>沧澜渔港双码头与北鱼市、船厂石阶相连，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1131 = 405170u;
 
-        /// <summary>灵禾渡双岸木桥连通粮仓、农舍、水车坊与东西渡口，春节与中秋双景自在游历。</summary>
-        public const uint UI_GAMEPLAY_1132 = 405171u;
-
         /// <summary>云霄天宫双跨崖桥贯通山门、太极坪、练功场、荷池凉亭、主殿、钟亭与东南工坊，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1133 = 405172u;
 
@@ -19483,9 +19510,6 @@ namespace MmorpgClient.Localization
 
         /// <summary>荷风水榭木石双桥贯通南北出口、八角荷亭、临水书院木栈与东南荷畔小径，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1137 = 405176u;
-
-        /// <summary>玄潮泽双木桥贯通西南湿径、水车院坪、东岸水亭与北院绕池回路，春节与中秋双景自在游历。</summary>
-        public const uint UI_GAMEPLAY_1138 = 405177u;
 
         /// <summary>听竹里南牌坊贯通竹作坊、晒场外路、北宅石阶、临水楼同岸回环与上下双桥，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1139 = 405178u;
@@ -19592,9 +19616,6 @@ namespace MmorpgClient.Localization
         /// <summary>梯田水陌间蜿蜒土道贯通西北入口与南侧出口，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1173 = 405212u;
 
-        /// <summary>九座云崖浮台以四桥四阶八方相连，中央演武台环抱八向高崖，春节与中秋双景自在游历。</summary>
-        public const uint UI_GAMEPLAY_1174 = 405213u;
-
         /// <summary>清渠四桥环抱太极广场，通衢大道贯通西北坊巷、东北大道、东侧商街与南桥外街，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1175 = 405214u;
 
@@ -19625,9 +19646,6 @@ namespace MmorpgClient.Localization
         /// <summary>沧澜港</summary>
         public const uint UI_GAMEPLAY_1184 = 405223u;
 
-        /// <summary>灵禾渡</summary>
-        public const uint UI_GAMEPLAY_1185 = 405224u;
-
         /// <summary>云霄天宫</summary>
         public const uint UI_GAMEPLAY_1186 = 405225u;
 
@@ -19642,9 +19660,6 @@ namespace MmorpgClient.Localization
 
         /// <summary>荷风水榭</summary>
         public const uint UI_GAMEPLAY_1190 = 405229u;
-
-        /// <summary>玄潮泽</summary>
-        public const uint UI_GAMEPLAY_1191 = 405230u;
 
         /// <summary>听竹里</summary>
         public const uint UI_GAMEPLAY_1192 = 405231u;
@@ -19750,9 +19765,6 @@ namespace MmorpgClient.Localization
 
         /// <summary>地图 24000</summary>
         public const uint UI_GAMEPLAY_1226 = 405265u;
-
-        /// <summary>地图 33009</summary>
-        public const uint UI_GAMEPLAY_1227 = 405266u;
 
         /// <summary>地图 40140</summary>
         public const uint UI_GAMEPLAY_1228 = 405267u;

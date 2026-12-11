@@ -61,6 +61,9 @@ type Player struct {
 	battleEnd       chan struct{} // NotifyBattleEnd 到达时 close
 	battleEndOnce   sync.Once
 
+	// battleEndPush 是当前对局的整条结束推送(经验、银两等结算收益),只经 SignalBattleEndPush 记录。
+	battleEndPush *battle.BattleEndS2C
+
 	// battleAssigned 是战斗直连的落点分配(NotifyBattleAssigned / 补签应答记录),
 	// openBattleDirectConn 等它拿 host:port + 票据。与 battleStart 同一套惯例:
 	// 懒初始化通道 + sync.Once 广播。补签(RequestBattleTicket)会再次 Signal,
@@ -556,6 +559,24 @@ func (p *Player) SignalBattleEnd(battleId uint64, outcome int32) {
 	p.endedBattleId = current
 	p.mu.Unlock()
 	p.battleEndOnce.Do(func() { close(p.battleEnd) })
+}
+
+// SignalBattleEndPush 同 SignalBattleEnd,另外留下整条推送(经验、银两等结算收益),供冒烟断言。
+// 陈旧的结束(不是当前对局的)不留,判据与 SignalBattleEnd 相同。两者都只在收包协程上调用,中间不会插进新的开战。
+func (p *Player) SignalBattleEndPush(push *battle.BattleEndS2C) {
+	p.mu.Lock()
+	if push.GetBattleId() == 0 || push.GetBattleId() == p.battleId {
+		p.battleEndPush = push
+	}
+	p.mu.Unlock()
+	p.SignalBattleEnd(push.GetBattleId(), int32(push.GetOutcome()))
+}
+
+// BattleEndPush 返回当前对局经 SignalBattleEndPush 记下的结束推送;没收到时为 nil。
+func (p *Player) BattleEndPush() *battle.BattleEndS2C {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.battleEndPush
 }
 
 // InBattle 报告最近一次 NotifyBattleStart 的那一局是否还没收到它自己的 NotifyBattleEnd。

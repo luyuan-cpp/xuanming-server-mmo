@@ -1,6 +1,37 @@
 package authoritysql
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// 聊天原件表的保留期属性(go/chat/internal/authority/schema.go 的 retentionAttributes)必须原样在 schemaTiDBAnnotation 的白名单里:
+// 不在时 chat -migrate 建表被拒,启动器只打一条警告就跳过 chat(2026-12-10 事故 B2)。白名单按字面收,保留天数两边各写一份;
+// go/chat 是另一个模块、这里引不到它的常量,所以读它的源码取格式串与天数,拼出真实属性来验。chat 改天数或改写法时这里先红。
+func TestSchemaAcceptsChatRetentionAttributes(t *testing.T) {
+	chat := filepath.Join("..", "..", "chat", "internal")
+	schema, err := os.ReadFile(filepath.Join(chat, "authority", "schema.go"))
+	if err != nil {
+		t.Fatalf("读不到 chat 的建表源码: %v", err)
+	}
+	constants, err := os.ReadFile(filepath.Join(chat, "constants", "constants.go"))
+	if err != nil {
+		t.Fatalf("读不到 chat 的常量源码: %v", err)
+	}
+	format := regexp.MustCompile(`retentionAttributes = fmt\.Sprintf\("([^"]+)", constants\.OriginalRetentionDays\)`).FindSubmatch(schema)
+	days := regexp.MustCompile(`(?m)^const OriginalRetentionDays = (\d+)\s*$`).FindSubmatch(constants)
+	if format == nil || days == nil {
+		t.Fatal("chat 的 retentionAttributes 或 OriginalRetentionDays 换了写法;同步改这里的取法")
+	}
+	attributes := strings.Replace(string(format[1]), "%d", string(days[1]), 1)
+	query := "CREATE TABLE t(id INT PRIMARY KEY, accepted_at DATETIME(3) NOT NULL) ENGINE=InnoDB " + attributes
+	if err := validatePermissionStatement(query, permissionSchema); err != nil {
+		t.Fatalf("聊天原件表的保留期属性不在 schema 白名单里(%s): %v", attributes, err)
+	}
+}
 
 func TestOnlySchemaAcceptsExistingMigrationControl(t *testing.T) {
 	for _, query := range []string{
@@ -8,6 +39,7 @@ func TestOnlySchemaAcceptsExistingMigrationControl(t *testing.T) {
 		"KILL QUERY 42",
 		"SET DEFAULT ROLE 'fixture_role'@'%' TO 'fixture_writer'@'%'",
 		"CREATE TABLE t(id INT PRIMARY KEY /*T![clustered_index] NONCLUSTERED */) /*T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4 */",
+		"CREATE TABLE t(id INT PRIMARY KEY, accepted_at DATETIME(3) NOT NULL) ENGINE=InnoDB /*T![ttl] TTL=`accepted_at` + INTERVAL 30 DAY */ /*T![ttl] TTL_ENABLE='ON' */ /*T![ttl] TTL_JOB_INTERVAL='24h' */",
 	} {
 		if err := validatePermissionStatement(query, permissionSchema); err != nil {
 			t.Fatalf("正式schema语句被拒: %v", err)

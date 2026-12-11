@@ -40,6 +40,10 @@ import "proto/common/component/mission_comp.proto";
 //   (EquipInstanceData, shared with ItemComp.equip). Placeholder numbers
 //   6 / 7 / 8 below stay unused on purpose; do not reuse them.
 //
+// Update (2026-12-09): ItemEntry keeps only instance / pos / bag_type; every
+//   other field number (1-3, 6-14) is reserved — the instance carries all
+//   item state.
+//
 //   So the schema can ship as-is for cross-zone correctness on the
 //   conservative subset, and gain richer item state incrementally as
 //   the game-design surface lands. See §11.4 of the audit for the
@@ -48,27 +52,17 @@ import "proto/common/component/mission_comp.proto";
 // One inventory slot in a player's bag tree. Mirrors the runtime
 // `Bag::items_` map plus its `pos_` index.
 //
-// 冻结(§3.2 R1):本层由 bag_marshal 从 ItemComp 与布局重建,不携带未知字段。下方 TODO 表里规划的
+// 冻结(§3.2 R1):本层由 bag_marshal 从 ItemComp 与布局重建,不携带未知字段(未知字段在 instance 里)。
 // 绑定 / 交易次数 / 限时等物品属性一律加在 ItemComp 上(经 instance=15 整份携带),不要再加在本消息上。
 message ItemEntry {
   option (OptionPersistFrozen) = true;
 
-  // 全服唯一的物品实例 guid,与 ItemComp.item_id 同源:scene 从发号器 item 号段领号
-  // (tlsGuidSegmentRegistry.Get(GuidKind::kItem),经 MixGuid 打散),只当身份用,不能用 ParseSnowflakeGuid 解析。
-  // Stable across stack splits/merges — splitting an item creates a new uuid for the
-  // split-off pile, the original uuid stays with the remainder.
-  // Required for transaction_log correlation and exploit clawback
-  // (single_player_rollback.md §"Anti-Duplication").
-  uint64 item_uuid = 1;
-
-  // Static template ID — config_id from ItemTable. Together with
-  // stack_size this is enough to render the item; static stats live
-  // in config and are not persisted per-instance.
-  uint32 config_id = 2;
-
-  // Number of items in this stack (stackable items collapse into one
-  // entry). For non-stackable items (equipment) this is always 1.
-  uint32 stack_size = 3;
+  // 1 item_uuid / 2 config_id / 3 stack_size / 13 acquire_seq / 14 equip 是旧版从 instance 抄出来的投影,
+  // 2026-12-09 删除:实例数据只存 instance 一份,每件物品省掉约 20 字节、装备再省一整段 EquipInstanceData
+  // (docs/design/player-data-capacity-and-slimming-audit.md「背包条目去投影」)。6–12 是从未启用的旧 TODO 占位。
+  // 本消息冻结(R1),绑定 / 交易次数 / 限时等实例属性一律加在 ItemComp 上,经 instance 整份携带。字段号永不复用。
+  reserved 1 to 3, 6 to 14;
+  reserved "item_uuid", "config_id", "stack_size", "acquire_seq", "equip";
 
   // Slot index within bag_type. Equipment slots have well-known
   // semantics (head/chest/...) defined by BagType + a slot
@@ -86,58 +80,10 @@ message ItemEntry {
   // across enum extensions.
   uint32 bag_type = 5;
 
-  // ─── TODO: game-design extensions (add when策划 confirms) ──────────
-  //
-  // These fields are NOT in the conservative initial schema. They're
-  // documented here so future schema additions land at well-known
-  // field numbers and don't break wire compatibility.
-  //
-  // 6:  (不再启用)强化等级已由字段 14 `equip` 承载(EquipInstanceData.enhance_level)
-  //     —— 它随装备实例数据整份搬运,不单独占 ItemEntry 的字段。6 号保持空置,别复用。
-  // 7:  (不再启用)随机词条已由字段 14 `equip` 承载 —— 一条词条要带
-  //     属性 id + 颜色档 + 数值,repeated uint32 装不下。7 号保持空置,别复用。
-  // 8:  (不再启用)已镶嵌的宝石已由字段 14 `equip` 承载(EquipInstanceData.gems)—— 记的是
-  //     宝石的 config id 而不是 guid(宝石可叠加,guid 不是稳定身份)。8 号保持空置,别复用。
-  // 9:  uint32 bound_state      — 0 unbound / 1 soul-bound / 2 account-bound
-  // 10: uint32 trade_count_left — for tradeable-N-times items
-  // 11: uint64 expire_at_ms     — for time-limited items
-  // 12: bytes  custom_blob      — escape hatch for system-specific state
-  //                                (recipe progress, summon stats, etc.)
-
-  // 入包序号(同一背包内单调递增,越小越早进包)。镜像 ItemComp.acquire_seq。
-  //
-  // 包内实例序按它排(遍历与存盘顺序、并堆与扣除先动哪一堆、整理的平局;2026-11-12 前临时格的
-  // 先进先出淘汰也按它,淘汰已删除)。不持久化的话,跨服一跳顺序就丢了,
-  // 而 item_uuid 顶替不了它 —— 它是发号器 item 号段的号(经 MixGuid 打散),不单调,本来就
-  // 不反映先后;跨服迁移带回的实例、邮件附件沿用的预设 guid,号更是别处早就铸好的。
-  //
-  // 字段号从 13 起:6–12 已被上面那张 TODO 表预定,占用它们会让日后加那些
-  // 字段时撞号。0 = 旧存档没盖过章,还原后按 item_uuid 排序(与本字段落地前
-  // 的行为一致),并由 ItemStore 从现有实例重建水位。
-  uint64 acquire_seq = 13;
-
-  // 装备实例数据(随机属性行)。镜像 ItemComp.equip,设计文档
-  // docs/design/equipment-attributes.md §3.1。
-  //
-  // presence 有语义:有这一段 = 该实例已掷过属性(哪怕 0 条)。存盘 / 读盘
-  // 只在 has_equip() 时拷贝,否则还原后会被当成「没初始化过」再掷一次。
-  // 字段号取 14:6–12 仍留给上面那张 TODO 表。
-  // 投影:有 instance 时读路径不看它,存盘时由 ItemComp.equip 重算,所以标 OptionPersistUncarried;
-  // EquipInstanceData 经 ItemComp.equip 被整份携带。
-  EquipInstanceData equip = 14 [(OptionPersistUncarried) = true];
-
-  // 完整实例权威。存盘/读盘整份复制，保留成长数据、presence 与未来 unknown fields。
-  // 上方实例标量只作为旧读者兼容投影；有 instance 时不得再用投影重建实例。
-  // 旧档没有本字段时走旧转换，下次正常保存补齐；禁止混跑会丢本字段的旧写者。
+  // 完整实例,唯一权威:身份 item_id、模板 config_id、数量 size、入包序号 acquire_seq、装备实例数据 equip
+  // (presence 有语义:有 equip = 已掷过属性)以及新版本加的未知字段,都随它整份往返,不再另抄投影。
+  // 必有:bag_marshal 写出的每一条都带它;读到没有它的条目只可能是写入方 bug,按损坏记 ERROR 并丢弃该条。
   ItemComp instance = 15;
-  //
-  // When adding any of the above:
-  //   1. uncomment the field with the exact number listed
-  //   2. update Bag::Marshal/Unmarshal in player_database_loader.cpp
-  //      (or wherever the bag persistence path lands)
-  //   3. update ItemComp / supporting structs in cpp/libs/modules/bag/
-  //   4. add transaction_log handling if the new field affects
-  //      exploit-clawback (e.g. enchant_level transferred via trade)
 }
 
 // All bags / warehouses / equipment slots / temp bags for one player.

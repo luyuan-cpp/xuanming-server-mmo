@@ -1,0 +1,33 @@
+# tactical-puzzle-smoke 配置:万象残局坊出题写路径与列表读路径的真库冒烟
+# (场景实现见 robot/tactical_puzzle_smoke_scenario.go;由来见 docs/design/smoke-only-defect-gates.md 第 7 节 B)
+#
+# 流程:P1 robot_9973 登录进场 → P2 删掉本账号上次留下的题(每人最多 10 题)
+#       → P3 新建草稿 → P4 按 id 读回 → P5 改题(spec_revision 变 2)→ P6 题面越界被拒
+#       → P7 对未发布草稿发起破局挑战被拒 → P8 给未发布草稿点赞被拒
+#       → P9 我的出题里有这道题、草稿数 1,公共榜(最新、热门)可读 → P10 删题,再读回 kMatchPuzzleNotFound
+# 同一账号可以反复跑。作者验题(真打一场)、发布、点赞、破局与标准解录像没有盖到,原因见场景文件头。
+#
+# 前置(缺一条就会失败,原因写进 TACTICAL_PUZZLE_SMOKE_FAIL 的 reason):
+#   1. gate 以 GATE_CLIENT_RPC_ROUTER=1 启动(start_game.ps1 默认已开),client_rpc_router、match、data_service 已起。
+#   2. robot_9973 没有别的进程同时在登。前缀必须是 robot_ 才会命中 login 侧 DevPasswordAuth。
+#   3. 从 robot/ 目录运行(table_dir 是相对路径)。
+#
+# 用法(robot/ 目录下):
+#   .\robot.exe -c etc/tactical_puzzle_smoke.yaml
+# 退出码 0 = 全过(日志有 TACTICAL_PUZZLE_SMOKE_OK player_id=… puzzle_id=… 一行);
+# 退出码 1 = 任一步失败(TACTICAL_PUZZLE_SMOKE_FAIL step=… reason=…)。每步通过另有一行 [tactical-puzzle-smoke] PASS step=…。
+# 业务码出乎意料时原因在 match 的日志里:"[tactical_puzzle] … failed …"。
+
+gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
+zone_id: 1 # 目标 zone
+robot_count: 1 # 语义占位:本模式的账号固定为 robot_9973
+account_fmt: "robot_%04d" # 保留骨架字段;本模式用固定账号 robot_9973
+password: "123456"
+skill_ids: [] # 本模式不放技能
+table_dir: "../generated/tables"
+action_interval: 3 # 本模式不跑场景 AI 循环,保留默认
+report_interval: 5
+
+mode: "tactical-puzzle-smoke"
+
+auth_type: "password"

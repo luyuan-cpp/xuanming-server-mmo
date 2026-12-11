@@ -795,3 +795,14 @@ func TestJianghuDuel_Concurrent3v3ConfirmNoLostUpdateAndNonLeaderRejected(t *tes
 		t.Fatalf("expected PENDING_TARGET after concurrent 3v3 confirms (no lost update), got state=%d", after.State)
 	}
 }
+
+// 发号器没装配时拒绝发战书号,不退回用毫秒当号(毫秒值单调、会撞号);装配了就用它发的号。
+func TestJianghuNextIDRefusesWithoutGenerator(t *testing.T) {
+	if id, err := NewJianghuLogic(context.Background(), &svc.ServiceContext{}).nextID(); err == nil {
+		t.Fatalf("nextID without a generator must fail, got %d", id)
+	}
+	logic := NewJianghuLogic(context.Background(), &svc.ServiceContext{BattleIDGen: &seqIDGen{next: 7}})
+	if id, err := logic.nextID(); err != nil || id != 8 {
+		t.Fatalf("nextID = %d, %v; want 8 from the generator", id, err)
+	}
+}

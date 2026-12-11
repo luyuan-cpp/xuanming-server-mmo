@@ -270,12 +270,20 @@ SET FOREIGN_KEY_CHECKS=1;
     }
 }
 
+# This repo's scene.exe processes only: matching by process name alone would also kill (or count as ready)
+# a scene.exe started from another checkout on this machine.
+function Get-RepoSceneProcess {
+    $sceneExe = Join-Path $RepoRoot "bin\scene.exe"
+    return @(Get-Process scene -ErrorAction SilentlyContinue |
+        Where-Object { [string]::Equals([string]$_.Path, $sceneExe, [StringComparison]::OrdinalIgnoreCase) })
+}
+
 function Stop-SceneProcess {
-    # Kill ALL scene.exe processes (case A/B/C want the abrupt-death path).
+    # Kill this repo's scene.exe processes (case A/B/C want the abrupt-death path).
     # cpp_nodes.ps1 also has Stop, but it does graceful cleanup of the pid
     # file — we want kill -9 semantics, not graceful, so we Stop-Process -Force.
-    $procs = Get-Process scene -ErrorAction SilentlyContinue
-    if (-not $procs) {
+    $procs = @(Get-RepoSceneProcess)
+    if ($procs.Count -eq 0) {
         Write-Host "[kill] no scene process running" -ForegroundColor DarkYellow
         return
     }
@@ -283,11 +291,9 @@ function Stop-SceneProcess {
         Write-Host "[kill] scene.exe PID=$($p.Id)" -ForegroundColor Magenta
         Stop-Process -Id $p.Id -Force
     }
-    # Clean up the pid file so cpp_nodes.ps1 -Command status doesn't lie.
-    $pidFile = Join-Path $RepoRoot "run\pids\cpp_nodes.pid.json"
-    if (Test-Path $pidFile) {
-        Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
-    }
+    # The pid file stays as it is: cpp_nodes.ps1 checks each recorded PID against bin\scene.exe, so status shows the
+    # killed scene as GONE and the next start launches it again. Deleting the file would also drop the gate and battle
+    # records and leave those processes running out of reach of cpp_nodes.ps1 -Command stop.
 }
 
 function Start-Scene {
@@ -338,7 +344,7 @@ function Start-Scene {
         # live scene process) is the real readiness signal.
         $deadline = (Get-Date).AddSeconds(45)
         while ((Get-Date) -lt $deadline) {
-            if (Get-Process scene -ErrorAction SilentlyContinue) {
+            if (@(Get-RepoSceneProcess).Count -gt 0) {
                 $sceneLog = Get-ChildItem (Join-Path $RepoRoot "run\logs\cpp_nodes\scene.*.log") `
                     -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
                 if ($sceneLog -and (Select-String -Path $sceneLog.FullName -Pattern "STARTED SUCCESSFULLY" -Quiet -ErrorAction SilentlyContinue)) {

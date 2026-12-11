@@ -726,8 +726,8 @@ func TestCompletionTiDBConcurrentSameBattleArchivesOnce(t *testing.T) {
 	require.Error(t, s.ArchiveCompletion(ctx, changed, resultBytes(t, changed), "match-results-g1", 0, 2))
 }
 
-// 已发布的 COMPLETE 原件过了保留期清空、next_retry_ms 归零,摘要留作收据;清空之后同一局原件重放仍认作同一终局(只核摘要);
-// 还在保留期内的不清,清过的行不再被扫到(2026-12-09 容量审计「外围表清理」)。
+// 已发布的 COMPLETE 原件过了保留期清空、next_retry_ms 归零,摘要留作收据;成局表里的建房原件同一步清空,成局行留着;
+// 清空之后同一局原件重放仍认作同一终局(只核摘要);还在保留期内的不清,清过的行不再被扫到(2026-12-09 容量审计「外围表清理」)。
 func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
@@ -746,10 +746,15 @@ func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.
 		return cleared
 	}
 	require.Zero(t, clearPage(), "刚发布的原件还在保留期内")
+	require.NotZero(t, formationCreateRequestBytes(t, s, r.BattleId))
 
 	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_completion SET next_retry_ms=1000 WHERE battle_id=?", r.BattleId)
 	require.NoError(t, err)
 	require.EqualValues(t, 1, clearPage())
+	require.Zero(t, formationCreateRequestBytes(t, s, r.BattleId), "建房原件与终局原件同一步清空")
+	completed, err := s.Formation(ctx, r.BattleId)
+	require.NoError(t, err)
+	require.True(t, FormationOutcomeDecided(completed), "成局行留作收据,终局状态不动")
 	var raw, digest []byte
 	var retry uint64
 	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT raw_payload,payload_digest,next_retry_ms FROM match_battle_completion WHERE battle_id=?", r.BattleId).Scan(&raw, &digest, &retry))
@@ -762,4 +767,49 @@ func TestTerminalTiDBPublishedCompletionPayloadClearedAfterRetention(t *testing.
 	require.NoError(t, err, "原件清空之后同一局原件重放仍认作同一终局")
 	require.Equal(t, pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_COMPLETE, decision)
 	require.Zero(t, clearPage(), "清过的行不再被扫到")
+}
+
+// ABORT 的局没有终局原件:终局行记下落定时刻,过了保留期只清成局表里的建房原件,之后不再被扫到;还在保留期内的不动。
+// ABORT 排在 COMPLETE 之后扫,扫完位置回到零值。
+func TestTerminalTiDBAbortedFormationCreateRequestClearedAfterRetention(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	const battleID = 2411
+	abortedExpiredFormation(t, s, battleID)
+	var settledMs uint64
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT next_retry_ms FROM match_battle_completion WHERE battle_id=?", battleID).Scan(&settledMs))
+	require.NotZero(t, settledMs, "ABORT 落库时记下落定时刻")
+	const retention = 30 * 24 * time.Hour
+	abortRange := CompletionPayloadCursor{Decision: pb.BattleOutcomeDecision_BATTLE_OUTCOME_DECISION_ABORT}
+	next, cleared, err := s.ClearPublishedCompletionPayloads(ctx, retention, CompletionPayloadCursor{}, 100)
+	require.NoError(t, err)
+	require.Zero(t, cleared)
+	require.Equal(t, abortRange, next, "COMPLETE 扫完接着扫 ABORT")
+	next, cleared, err = s.ClearPublishedCompletionPayloads(ctx, retention, abortRange, 100)
+	require.NoError(t, err)
+	require.Zero(t, cleared, "刚作废的局还在保留期内")
+	require.Equal(t, CompletionPayloadCursor{}, next, "两种终局都扫完,位置回到零值")
+	require.NotZero(t, formationCreateRequestBytes(t, s, battleID))
+
+	_, err = s.DB.ExecContext(ctx, "UPDATE match_battle_completion SET next_retry_ms=1000 WHERE battle_id=?", battleID)
+	require.NoError(t, err)
+	_, cleared, err = s.ClearPublishedCompletionPayloads(ctx, retention, abortRange, 100)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, cleared)
+	require.Zero(t, formationCreateRequestBytes(t, s, battleID))
+	aborted, err := s.Formation(ctx, battleID)
+	require.NoError(t, err)
+	require.EqualValues(t, 5, aborted.State, "成局行留作收据")
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT next_retry_ms FROM match_battle_completion WHERE battle_id=?", battleID).Scan(&settledMs))
+	require.Zero(t, settledMs, "处置过的行落在扫描区间之外")
+	_, cleared, err = s.ClearPublishedCompletionPayloads(ctx, retention, abortRange, 100)
+	require.NoError(t, err)
+	require.Zero(t, cleared, "清过的行不再被扫到")
+}
+
+func formationCreateRequestBytes(t *testing.T, s *Store, battleID uint64) int {
+	t.Helper()
+	var size int
+	require.NoError(t, s.DB.QueryRowContext(context.Background(), "SELECT LENGTH(create_request) FROM match_formation WHERE battle_id=?", battleID).Scan(&size))
+	return size
 }

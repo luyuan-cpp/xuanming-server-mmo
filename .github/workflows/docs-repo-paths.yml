@@ -1,0 +1,30 @@
+name: 文档仓库路径守卫
+
+# AGENTS.md §9:关联主仓库按 GitHub 地址定位,不写死盘符。2026-12-08 清理过一次 docs/,两天后新提交的
+# 数值仿真报告又写进了 file:///f:/work/... 链接;本 workflow 每次提交都跑 tools/scripts/check_docs_repo_paths.py,
+# 把清理后的状态钉住。判定、例外与红了怎么改都只写在该脚本的头注释里,这里不重复。
+# 只读仓库文件,不编译、不联网,秒级完成。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-repo-paths:
+    name: 文档不得只用本机盘符路径指仓库
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_docs_repo_paths*' -v
+
+      - name: 扫描 docs/
+        run: python3 tools/scripts/check_docs_repo_paths.py

@@ -4667,7 +4667,7 @@ TEST(TurnBattleEngineTest, SkillCloneRejectsInvalidPreconditionsFailClosed) {
         auto* pA = AddPlayer(req, kPlayerA, 0, 1000, 1000, 0, 0, 0, 100);
         auto* pet = pA->add_pets();
         pet->set_pet_id(777);
-        pet->set_pet_table_id(1);
+        pet->set_pet_table_id(6);
         AddPlayer(req, kPlayerB, 1, 1000, 1000, 0, 0, 0, 100);
         EXPECT_FALSE(engine.Initialize(req));
     }

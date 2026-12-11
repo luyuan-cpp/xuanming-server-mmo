@@ -420,6 +420,26 @@ if ($DryRun) {
     exit 0
 }
 
+# ── Step 1b: 清掉没跟上头文件的旧 .obj ─────────────────────────────────────
+# 增量构建漏掉该重编的文件时,编译期和链接期都不报(2026-12-10 事故 A1:协议重生成之后一个旧 .obj 按旧的字段布局写内存,
+# battle.exe 建房即崩)。构建之前先把比源文件或所含仓内头文件旧的 .obj 删掉,MSBuild 见产物缺失必然重编;删过就强制构建一次。
+# 判法见 tests/test_cpp_obj_freshness.py。只管本脚本构建的 lib / nodes,不管测试工程。
+if (-not $SkipCpp) {
+    $env:CPP_OBJ_FRESHNESS_SCOPE = 'lib;nodes'
+    $global:LASTEXITCODE = 0
+    $removedObjects = @(& python -X utf8 -B (Join-Path $PSScriptRoot 'tests/test_cpp_obj_freshness.py') --delete-stale)
+    $freshnessExit = $LASTEXITCODE
+    Remove-Item Env:CPP_OBJ_FRESHNESS_SCOPE -ErrorAction SilentlyContinue
+    if ($freshnessExit -ne 0) {
+        throw "Stale C++ object check failed (exit code $freshnessExit); see tools/scripts/tests/test_cpp_obj_freshness.py."
+    }
+    if ($removedObjects.Count -gt 0) {
+        Write-Host ("  Removed {0} stale C++ object file(s); forcing a C++ build:" -f $removedObjects.Count) -ForegroundColor Yellow
+        $removedObjects | Select-Object -First 20 | ForEach-Object { Write-Host "    $_" -ForegroundColor DarkGray }
+        $cppPlan = [pscustomobject]@{ NeedsBuild = $true; Reason = "removed $($removedObjects.Count) stale object file(s)" }
+    }
+}
+
 # ── Step 2: C++ incremental build (server nodes only) ──────────────────────
 Write-BuildStep '2/4 C++ incremental build'
 if ($cppPlan.NeedsBuild) {

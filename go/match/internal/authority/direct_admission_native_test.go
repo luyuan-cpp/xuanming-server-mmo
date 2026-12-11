@@ -130,3 +130,70 @@ func TestDirectTiDBFixedPendingHighWaterDoesNotIncludeLaterInputs(t *testing.T) 
 	require.Equal(t, uint64(1), rows[0].RequestLow)
 	require.Equal(t, uint64(2), rows[1].RequestLow)
 }
+
+// 在用的每个类型号都被准入接受;只有玩家本人发起的三种要核调用者。加了类型号却没在 direct_admission.go 里登记,这里先红。
+func TestDirectIntentKindsInUseAndWhoStartsThem(t *testing.T) {
+	startedByPlayer := map[uint32]bool{DirectKindPlayerLaunch: true, DirectKindChallenge: true, DirectKindTacticalPuzzle: true}
+	for kind := DirectKindPlayerLaunch; kind <= DirectKindTacticalPuzzle; kind++ {
+		require.True(t, validDirectIntentKind(kind), "kind %d", kind)
+		require.Equal(t, startedByPlayer[kind], directIntentOwnedBySession(kind), "kind %d", kind)
+	}
+	require.False(t, validDirectIntentKind(0))
+	require.False(t, validDirectIntentKind(DirectKindTacticalPuzzle+1))
+}
+
+// 服务端代全员发起的意图(赛事、瑞兽迎春、帮战、生死状):调用里没有主人的会话,有的主人根本不是玩家。查原件与准入都不核调用者,
+// 主人列留空;全员归属仍由票据上的原件锁真实护栏核对。2026-12-10 之前查原件只对帮会活动与帮战免核、准入只收到类型号 6,
+// 赛事、瑞兽迎春、生死状、残局坊在真实护栏下开不了局,而原有用例都用放行替身,测不到。
+func TestDirectTiDBServerStartedIntentsNeedNoCallerSession(t *testing.T) {
+	s := nativeRoleStore(t)
+	for index, kind := range []uint32{DirectKindTournament, DirectKindFestivalBeast, DirectKindGuildWar, DirectKindJianghuDuel} {
+		offset := uint64(index)
+		key := &pb.MatchDirectIntentRecord{Kind: kind, OwnerId: 9000 + offset, RequestHigh: 1, RequestLow: 1}
+		found, payload, err := s.FindDirect(context.Background(), key)
+		require.NoError(t, err, "kind %d", kind)
+		require.Nil(t, found)
+		require.Nil(t, payload)
+		if kind == DirectKindFestivalBeast {
+			// 瑞兽迎春的准入还要成局原件里的活动开放时间窗,这里只核查原件这一步。
+			continue
+		}
+		actorA, a, _ := nativeRoleJoin(t, s, context.Background(), 60+offset*2)
+		actorB, b, _ := nativeRoleJoin(t, s, context.Background(), 61+offset*2)
+		require.NoError(t, s.CancelIntent(actorA, a.PlayerId, a.Ticket, a.RequestId))
+		require.NoError(t, s.CancelIntent(actorB, b.PlayerId, b.Ticket, b.RequestId))
+		formation := &pb.MatchFormationRecord{BattleId: 900 + offset, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: 3, ConfigId: 1}
+		prepared, err := s.PrepareDirectAdmission(context.Background(), key, []byte("original"), formation, []*pb.MatchAuthorityTicketRecord{a, b})
+		require.NoError(t, err, "kind %d", kind)
+		require.True(t, prepared.ExitPrepared)
+		require.Empty(t, prepared.OwnerAccount)
+		_, payload, err = s.FindDirect(context.Background(), key)
+		require.NoError(t, err, "kind %d", kind)
+		require.Equal(t, []byte("original"), payload)
+	}
+}
+
+// 玩家本人发起的意图(这里用残局坊)照旧核调用者:别人的会话、没有会话都查不了原件也准入不了;本人会话准入后,原件记他的归属。
+func TestDirectTiDBPlayerStartedIntentStillRequiresTheOwnerSession(t *testing.T) {
+	s := nativeRoleStore(t)
+	owner, ownerTicket, _ := nativeRoleJoin(t, s, context.Background(), 71)
+	other, otherTicket, _ := nativeRoleJoin(t, s, context.Background(), 72)
+	require.NoError(t, s.CancelIntent(owner, ownerTicket.PlayerId, ownerTicket.Ticket, ownerTicket.RequestId))
+	require.NoError(t, s.CancelIntent(other, otherTicket.PlayerId, otherTicket.Ticket, otherTicket.RequestId))
+	key := &pb.MatchDirectIntentRecord{Kind: DirectKindTacticalPuzzle, OwnerId: 71, RequestHigh: 1, RequestLow: 1}
+	group := []*pb.MatchAuthorityTicketRecord{ownerTicket, otherTicket}
+	formation := &pb.MatchFormationRecord{BattleId: 950, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: 3, ConfigId: 1}
+	for _, stranger := range []context.Context{context.Background(), other} {
+		_, _, err := s.FindDirect(stranger, key)
+		require.ErrorIs(t, err, ErrOriginalPlayer)
+		_, err = s.PrepareDirectAdmission(stranger, key, []byte("original"), formation, group)
+		require.ErrorIs(t, err, ErrOriginalPlayer)
+	}
+	prepared, err := s.PrepareDirectAdmission(owner, key, []byte("original"), formation, group)
+	require.NoError(t, err)
+	require.Equal(t, ownerTicket.OwnerAccount, prepared.OwnerAccount)
+	require.Equal(t, ownerTicket.OwnerRevision, prepared.OwnerRevision)
+	_, payload, err := s.FindDirect(owner, key)
+	require.NoError(t, err)
+	require.Equal(t, []byte("original"), payload)
+}

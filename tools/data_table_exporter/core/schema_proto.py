@@ -830,6 +830,13 @@ def build_table_schema(proto_path: Path, xlsx_path: Path,
             "%s 的主键声明了 (cfg_multi)(id 可重复),就不能再有 (cfg_bit_index):"
             "位序是 ID 到存档位图下标的映射,重复 ID 没有定义。冲突的列:%s"
             % (proto_path.name, ", ".join(c.name for c in schema.bit_index_columns)))
+    # 位图按 id 记位:删掉的 id 再给新行,老存档里那一位就静默算到新行头上。
+    # 拦删行与复用的是行 id 台账(core/permanent_ids.py),所以位序表必须同时声明 (cfg_ids_permanent)。
+    if schema.bit_index_columns and not schema.ids_permanent:
+        raise SchemaProtoError(
+            "%s declares (cfg_bit_index) but not option (cfg_ids_permanent) = true: saved bitmaps are indexed by "
+            "row id, so the permanent row-id ledger must stop rows of this table from being deleted or their ids "
+            "reused (data/AGENTS.md, row ids are never deleted)" % proto_path.name)
 
     schema.field_numbers = _check_field_numbers(main, schema, proto_path.name,
                                                 check_positional)

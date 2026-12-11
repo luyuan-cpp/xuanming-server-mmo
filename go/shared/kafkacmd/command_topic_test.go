@@ -2,10 +2,17 @@ package kafkacmd
 
 import (
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	kafkago "github.com/segmentio/kafka-go"
+	"github.com/segmentio/kafka-go/protocol"
+	"github.com/segmentio/kafka-go/protocol/produce"
 )
 
 // commandPartitionVectors 是 testdata/command_partition_vectors.json 的结构。
@@ -89,13 +96,13 @@ func TestCommandTopicBaseName(t *testing.T) {
 
 func TestIsCommandTopic(t *testing.T) {
 	cases := map[string]bool{
-		"gate-cmd_g1":  true,
-		"scene-cmd_g1": true,
-		"gate-cmd_g12": true,
-		"gate-cmd":     false,
-		"gate-cmd_g":   false,
-		"gate-cmd_gx":  false,
-		"gate-5":       false,
+		"gate-cmd_g1":       true,
+		"scene-cmd_g1":      true,
+		"gate-cmd_g12":      true,
+		"gate-cmd":          false,
+		"gate-cmd_g":        false,
+		"gate-cmd_gx":       false,
+		"gate-5":            false,
 		"db_task_zone_1_g1": false,
 		"":                  false,
 	}
@@ -121,6 +128,38 @@ func TestParseNodeIDFailClosed(t *testing.T) {
 	id, err := ParseNodeID(" 42 ")
 	if err != nil || id != 42 {
 		t.Errorf("ParseNodeID(\" 42 \") = %d, %v; want 42, nil", id, err)
+	}
+}
+
+// TestParseCommandContract:环境变量不写取默认值;写了却不合法必须报错、点名是哪个变量,不回落到默认值
+// (2026-12-11 之前是回落,见 docs/design/control-plane-topic-partitioning-20260908.md §10.2)。
+func TestParseCommandContract(t *testing.T) {
+	got, err := parseCommandContract("", "  ")
+	if err != nil || got != (CommandTopicContract{Partitions: DefaultCommandTopicPartitions, Generation: DefaultCommandTopicGeneration}) {
+		t.Fatalf("unset env = %+v, %v; want the defaults", got, err)
+	}
+	got, err = parseCommandContract(" 128 ", "7")
+	if err != nil || got != (CommandTopicContract{Partitions: 128, Generation: 7}) {
+		t.Fatalf("valid env = %+v, %v; want {128 7}", got, err)
+	}
+	for _, bad := range []struct{ partitions, generation, variable string }{
+		{"0", "", EnvCommandTopicPartitions},
+		{"-1", "", EnvCommandTopicPartitions},
+		{"abc", "", EnvCommandTopicPartitions},
+		{"2147483648", "", EnvCommandTopicPartitions},
+		{"", "0", EnvCommandTopicGeneration},
+		{"", "-1", EnvCommandTopicGeneration},
+		{"", "g2", EnvCommandTopicGeneration},
+		{"", "4294967296", EnvCommandTopicGeneration},
+	} {
+		got, err := parseCommandContract(bad.partitions, bad.generation)
+		if err == nil {
+			t.Errorf("parseCommandContract(%q, %q) = %+v, nil; want an error instead of a fallback", bad.partitions, bad.generation, got)
+			continue
+		}
+		if !strings.Contains(err.Error(), bad.variable) {
+			t.Errorf("parseCommandContract(%q, %q) error %q does not name %s", bad.partitions, bad.generation, err, bad.variable)
+		}
 	}
 }
 
@@ -173,13 +212,134 @@ func TestCommandPartitionBalancer(t *testing.T) {
 		t.Error("non-command topic must go through the fallback balancer")
 	}
 
-	// 契约不符(broker 只有 1 分区)时不能假装成功地落到别的分区上:
-	// 走 fallback 并留 ERROR 日志,由 topic 预建门禁去修。
+	// 契约不符(broker 只有 1 分区)时不降级:仍返回契约分区、不问 fallback。kafka-go 对元数据里没有的分区本地拒发
+	// (下面的 TestKafkaGoRejectsProduceToPartitionMissingFromMetadata),WriteMessages 回错。
+	// 回落到别的分区等于把命令写进没人读的地方,还向调用方报成功。
 	fallback.called = false
-	if got := b.Balance(cmd, 0); got != 0 {
-		t.Errorf("out-of-contract partition = %d, want fallback 0", got)
+	if got := b.Balance(cmd, 0); got != 44 {
+		t.Errorf("out-of-contract partition = %d, want the contract partition 44 so that the write is rejected", got)
 	}
-	if !fallback.called {
-		t.Error("out-of-contract command must fall back rather than return a missing partition")
+	if fallback.called {
+		t.Error("out-of-contract command must not fall back to a partition the target node does not read")
+	}
+}
+
+// TestKafkaGoRejectsProduceToPartitionMissingFromMetadata 钉住 CommandPartitionBalancer 赖以 fail-closed 的库行为:
+// kafka-go 的 produce 请求按集群元数据找分区 leader(transport.go 的 sendRequest 调 Broker),元数据里没有这个分区
+// 就在本地回 protocol.ErrNoPartition,不发往 broker。升级 kafka-go 之后这条红了,说明「返回不存在的分区 = 写入失败」
+// 不再成立,必须重新核对 Balance 的契约不符分支,不能只改这条测试。
+func TestKafkaGoRejectsProduceToPartitionMissingFromMetadata(t *testing.T) {
+	topic := CommandTopicName(GateCommandTopicBase, DefaultCommandTopicGeneration)
+	// broker 上这个 topic 只有 1 个分区(比如 2026-12-11 关自动建之前被 auto-create 出来的)。
+	cluster := protocol.Cluster{
+		Brokers: map[int32]protocol.Broker{1: {ID: 1}},
+		Topics: map[string]protocol.Topic{
+			topic: {Name: topic, Partitions: map[int32]protocol.Partition{0: {ID: 0, Leader: 1}}},
+		},
+	}
+	request := &produce.Request{Topics: []produce.RequestTopic{{
+		Topic:      topic,
+		Partitions: []produce.RequestPartition{{Partition: 44}},
+	}}}
+	if _, err := request.Broker(cluster); !errors.Is(err, protocol.ErrNoPartition) {
+		t.Fatalf("produce to a partition missing from cluster metadata: err = %v, want protocol.ErrNoPartition", err)
+	}
+	request.Topics[0].Partitions[0].Partition = 0
+	if _, err := request.Broker(cluster); err != nil {
+		t.Fatalf("produce to an existing partition must be routed to its leader: %v", err)
+	}
+}
+
+// autoTopicCreationEnabled 匹配 kafka-go(`AllowAutoTopicCreation: true`)与 sarama
+// (`Metadata.AllowAutoTopicCreation = true`)两种写法。
+var autoTopicCreationEnabled = regexp.MustCompile(`AllowAutoTopicCreation\s*[:=]\s*true`)
+
+// saramaAutoTopicCreationDisabled 匹配 sarama 配置上显式关掉自动建的那一行。kafka-go 的 Writer 不写就是 false,
+// sarama.NewConfig() 不写却是 true,所以 sarama 要求每份配置都显式关。
+var saramaAutoTopicCreationDisabled = regexp.MustCompile(`\.Metadata\.AllowAutoTopicCreation\s*=\s*false`)
+
+// TestNoGoKafkaClientAllowsAutoTopicCreation:go/ 下任何非测试代码都不许让 Kafka 客户端自动建 topic。
+//
+// 客户端一旦允许自动建,而 broker 也允许,缺失的 topic 就被建成 broker 缺省的 1 分区:按分区寻址的 topic(命令、观战、
+// 世界频道)契约被永久破坏,其余 topic 也绕过了预建时声明的保留期与副本数。2026-12-11 起 broker 已关自动建
+// (TestBrokersAndCppClientsDisableAutoTopicCreation),这一条是第二道:有人拿开着自动建的 broker 跑服务时客户端也不去建。
+// topic 只由部署侧预建(kafka-topic-init)或服务启动时 kafkautil.EnsureTopics 按契约建。
+// 2026-12-11 之前 scene_manager 与 match 的命令 Writer 开着它。确有需要时在这里加带理由的例外,不要删这条测试。
+func TestNoGoKafkaClientAllowsAutoTopicCreation(t *testing.T) {
+	goRoot := filepath.Join("..", "..")
+	scanned := 0
+	err := filepath.WalkDir(goRoot, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			if name := entry.Name(); name == "vendor" || name == "node_modules" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		scanned++
+		saramaConfigs, saramaConfigsDisabled := 0, 0
+		for index, line := range strings.Split(string(data), "\n") {
+			if strings.HasPrefix(strings.TrimSpace(line), "//") {
+				continue
+			}
+			if autoTopicCreationEnabled.MatchString(line) {
+				t.Errorf("%s:%d enables Kafka auto topic creation; topics must be provisioned by kafka-topic-init or kafkautil.EnsureTopics", path, index+1)
+			}
+			saramaConfigs += strings.Count(line, "sarama.NewConfig()")
+			if saramaAutoTopicCreationDisabled.MatchString(line) {
+				saramaConfigsDisabled++
+			}
+		}
+		if saramaConfigsDisabled < saramaConfigs {
+			t.Errorf("%s builds %d sarama config(s) but sets Metadata.AllowAutoTopicCreation = false only %d time(s); sarama defaults it to true",
+				path, saramaConfigs, saramaConfigsDisabled)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk %s: %v", goRoot, err)
+	}
+	// 目录结构变了、一个文件都没扫到时不能当成通过。
+	if scanned < 100 {
+		t.Fatalf("scanned only %d Go files under %s; the go/ tree was not found", scanned, goRoot)
+	}
+}
+
+// TestBrokersAndCppClientsDisableAutoTopicCreation:三份 broker 定义与 C++ 客户端也不许自动建 topic(2026-12-11)。
+//
+// broker 这一项是根:客户端开关只管它自己发的元数据请求,kafka-go 消费组读分区时发的元数据请求写死了
+// AllowAutoTopicCreation: true(kafka-go conn.go 的 ReadPartitions),librdkafka 的生产者缺省也是 true。
+// 只要 broker 允许,总有客户端会把缺失的 topic 建成 1 分区。见 docs/design/control-plane-topic-partitioning-20260908.md §10。
+func TestBrokersAndCppClientsDisableAutoTopicCreation(t *testing.T) {
+	repoRoot := filepath.Join("..", "..", "..")
+	checks := []struct {
+		path    string
+		pattern string
+	}{
+		{"deploy/docker-compose.yml", `(?m)^\s*-\s*KAFKA_AUTO_CREATE_TOPICS_ENABLE=false\s*$`},
+		{"deploy/debug/compose.game.yml", `(?m)^\s*KAFKA_AUTO_CREATE_TOPICS_ENABLE:\s*"false"\s*$`},
+		{"deploy/k8s/manifests/infra/kafka.yaml", `(?m)^\s*-\s*name:\s*KAFKA_AUTO_CREATE_TOPICS_ENABLE\s*\n\s*value:\s*"false"\s*$`},
+		{"cpp/libs/engine/infra/messaging/kafka/kafka_consumer.cpp", `conf->set\("allow\.auto\.create\.topics",\s*"false"`},
+		{"cpp/libs/engine/infra/messaging/kafka/kafka_producer.cpp", `conf->set\("allow\.auto\.create\.topics",\s*"false"`},
+	}
+	for _, check := range checks {
+		data, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(check.path)))
+		if err != nil {
+			t.Fatalf("read %s: %v", check.path, err)
+		}
+		// Windows 检出可能是 CRLF,先统一成 LF,上面的多行正则才对得上。
+		text := strings.ReplaceAll(string(data), "\r\n", "\n")
+		if !regexp.MustCompile(check.pattern).MatchString(text) {
+			t.Errorf("%s must disable Kafka auto topic creation (pattern %q not found)", check.path, check.pattern)
+		}
 	}
 }

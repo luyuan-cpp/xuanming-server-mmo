@@ -6,8 +6,8 @@
 //
 // 客户端本体(modules/id_segment/guid_segment_client.h)不认识 gRPC 与节点发现;注册表
 // (guid_segment_registry.h)只是按种类放实例。这里把它们接到 DataService.AllocateIdSegment:
-//   * 发送 = 所有种类共用一条到 data_service 的 gRPC 路径(共享通道单飞,回调捕获编号),
-//     从已连接且通道 READY 的 DataServiceNodeService 节点里随机挑一个发异步请求;
+//   * 发送 = 所有种类共用一条到 data_service 的 gRPC 路径(每种一个在途槽、种类之间并发,回调捕获种类与编号),
+//     经 SendableGrpcNodes 从能发的 DataServiceNodeService 节点里随机挑一个发异步请求;
 //   * 响应 = 每次调用回调带回本次请求编号,分发给发出它的那一种实例。
 
 class Node;

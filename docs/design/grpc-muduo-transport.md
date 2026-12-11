@@ -186,8 +186,17 @@ Go 侧没有任何服务配置 `KeepaliveEnforcementPolicy`,即 grpc-go 默认:�
 
 ### 4.5 GOAWAY
 
-- go-zero 服务端 `MaxConnectionIdle = 5min`,空闲连接会周期性收到两段式 GOAWAY(先 `last_stream_id = 2^31-1`
-  再发真实值)。收到即把该连接标为 draining:不再开新流,新调用触发新连接(通道回到 IDLE→CONNECTING)。
+- **2026-12-11 修订**:原文写「go-zero 服务端 `MaxConnectionIdle = 5min`,空闲连接会周期性收到 GOAWAY」,已过时。
+  go-zero 的缺省确实如此(v1.10.0 `zrpc/internal/server.go` 的 `defaultConnectionIdleDuration = 5min`,经
+  `grpc.KeepaliveParams` 设入)。但 2026-11-24 起,每个 Go zrpc 服务端都经 `AddOptions` 追加
+  `grpckeepalive.ServerOption`(`go/shared/grpckeepalive`;含经 `go/shared/domainhost` 起的 mail / payment / rank),
+  排在 go-zero 自己的选项之后。grpc-go v1.79.3 的 `KeepaliveParams` 整个替换 `ServerParameters`,所以以后者为准:
+  `MaxConnectionIdle = 0`(不限)、`MaxConnectionAge = 15min`(grpc-go 再加 ±10% 抖动)、`MaxConnectionAgeGrace = 30s`。
+- 现在 Go 服务端只按连接寿命换连接:每条连接建立约 15 分钟后收到两段式 GOAWAY(debug data `max_age`;先
+  `last_stream_id = 2^31-1` 再发真实值),与有没有在途调用无关。2026-12-11 的 z1_scene 日志里,scene 连的 go/db、
+  data_service、scene_manager、mail、match(两条)、player_inbox 通道都收到过,go/db 的两次分别在 00:58:37 与 01:15:22。
+- 收到即把该连接标为 draining:不再开新流,通道回到 IDLE。**没有排队调用时通道不自己重连**,下一次调用或
+  `GetState(true)` 才重连(§5)。所以只认 READY 的选点在这一刻挑不到节点,换连接后的第一次调用没发出去,见 §19。
 - id 大于 `last_stream_id` 的流由 nghttp2 以 REFUSED_STREAM 关闭(`nghttp2_session.c` `session_close_stream_on_goaway`),
   按「未被处理」处理;HEADERS 因 GOAWAY 没发出去的请求同样以 REFUSED_STREAM 关闭(`nghttp2_session.c` 2885–2900)。
 - 已接收的流照常等完;draining 连接上没有流之后由通道在 `queueInLoop` 里释放。
@@ -1948,3 +1957,59 @@ Linux 安装契约固定为 `/usr/local`：先构建固定 zlib，再由 `build_
 - **测试**：
   - 传输层：`cpp/tests/muduo_grpc_test/server_test.cpp` 末尾 4 条——追加 metadata 与包装顺序、本地拒绝也走包装、多调 `invoke` 只执行一次、不调 `invoke` 由服务端补调。
   - engine 层的追踪行为：`cpp/tests/rpc_controller_test/grpc_client_loopback_test.cpp` 末尾的 `GrpcTraceLoopbackTest`。
+
+## 19. 直连 Go 服务的选点:不只认 READY(2026-12-11;未编译、未测试)
+
+**起因**:Go 服务端按连接寿命换连接(§4.5)。通道收到 GOAWAY `max_age` 后退役当前连接、回 IDLE,没有排队调用就不重连。
+只认 READY 的选点这一刻一个都挑不到。它的 `GetState(true)` 把通道踢去重连,约 1ms 后就 READY,但这次调用已经按
+「没发出去」处理了。2026-12-11 在 player_store 存盘上查实([player-save-direct-commit.md](player-save-direct-commit.md) §5.2)。
+
+**规则**:直连 Go 服务的选点一律经 `SendableGrpcNodes(registry)`(`cpp/libs/engine/core/network/node_utils.h`;
+规则本体是纯函数 `grpc_node_selector::BestSendableTier`)。
+- 有 READY 只回 READY;没有再回 IDLE / CONNECTING。调用排在通道上,连上即发(`Dispatch` 对 IDLE 排队并连接,
+  对 CONNECTING 排队)。
+- TRANSIENT_FAILURE / SHUTDOWN 不回:发出去也是立即 UNAVAILABLE。全都发不出去时回空,调用方按「没发出去」处理。
+  不像 SceneManager 选择器(`SelectSceneManagerEntity`)那样兜底挑一个坏实例。
+- 与 gRPC 官方 pick_first / round_robin 一致:没有 READY 子通道而有 IDLE / CONNECTING 的,调用排队而不是失败;
+  只有全部 TRANSIENT_FAILURE 才立即失败。
+- 调用方在返回的这一级里按自己原来的规则挑(随机、取首个、按玩家取模),这些都没变。
+
+**代价**:对端整机消失(没有 RST)而又没有别的 READY 实例时,调用排在 CONNECTING 上,自己的截止时间先到就以
+DEADLINE_EXCEEDED 结束。这与发出后丢包同一收尾,各调用方本来就要处理「发出去了、结果未知」。拒连的对端很快进
+TRANSIENT_FAILURE,不再被挑。
+
+**逐处结论**(审计 13 处,外加一个例外):
+
+| 位置 | 调用 | 没发出去时调用方怎么做 | 只认 READY 的影响 | 结论 |
+|---|---|---|---|---|
+| `battle_terminal_query.cpp` `PickMatchNode` | match `GetBattleTerminalDecision`(只读) | 当结果未知:冻结、占用、费用都留着,下一拍收割(30s)再查 | 战斗冻结多挂约 30s | 改 |
+| `content_guard_client.cpp` `PickContentGuardNode` | content_guard `CheckText` | 当场回提示:改名回 `kRoleNameCheckUnavailable`,宠物改名回 `kServiceUnavailable`;本机可选模式按通过 | 换连接后第一次改名失败,玩家要重试 | 改 |
+| `player_appearance.cpp` `PickDataServiceNode` | data_service `UpdateRoleAppearance`(幂等的对账触发) | 变更提交按退避重试,打 WARN `directory_appearance_sync_retry`;加载对账记 INFO 后放弃 | 同步晚一轮退避 | 改 |
+| `player_equipment_material_reward.cpp` `PickDataServiceNode` | data_service `SyncAccountStage1Tradable` | WARN 后按 2s→30s 退避 | 晚一轮退避 | 改 |
+| `player_festival_beast.cpp` `PickMatchNode` | match `StartActivityBattle` | 清掉 pending_launch,回 `kFestivalBeastServiceUnavailable` | 换连接后第一次开战失败 | 改。结果未知走 UNKNOWN,同一 client UUID 幂等重发 |
+| `player_inbox_system.cpp` `PickPlayerInboxNode` | player_inbox `FetchItems` / `AckItems` | 拉取按 1s→60s 退避(`kNoNode`);确认记 DEBUG 后退避 | 晚一轮退避 | 改 |
+| `player_mail_outbox.cpp` `PickMailNode` | mail `SendPersonalMail` | 记一次失败,条目留着重试 | 晚一轮重试 | 改。重寄按 `request_id` 判重 |
+| `player_rename.cpp` `PickDataServiceNode` | data_service `RenameRole` | WARN 后按 1s→30s 重试,同一 seq 幂等 | 晚一轮重试 | 改 |
+| `player_team.cpp` `TeamAuthorityNode` | team(match 进程)`ReadMembership` | **直接返回,不记日志、不重试** | 组队刷新 / 跟随静默丢一次,等下一个信号 | 改。按 node_uuid 排序、按玩家取模不变 |
+| `role_admission_system.cpp` `PickDataServiceNode` | data_service `RegisterRoleAdmission` / `AckRoleTradeDrain` / `CloseRoleAdmissions` | 登记不算一次尝试,1s 后再试;排空确认与关闭下一拍再试 | 进场晚约 1s | 改。对端整机消失时排队调用按 4s 截止记一次结果未知,登记最多 3 次,仍在 15s 登记期限内,结局与原来相同 |
+| `battle_room_manager.cpp` `PickSqlOutcomeSend`(battle 节点) | match `CommitBattleOutcome` | 不算一次尝试,下一拍(1s)再试 | 终局提交晚 1s | 改 |
+| `id_segment_bootstrap.cpp` `PickDataServiceNode`(scene 节点) | data_service `AllocateIdSegment` | 传输回 false,客户端 500ms→5s 退避,首次与每 12 次记 ERROR | 领段晚一轮退避,多几行 ERROR | 改。对端整机消失时这次领段占着单飞的共享路径直到截止,与发出后丢包同一收尾 |
+| `router_subset.cpp` `HealthOf` / `PickByHealth`(gate) | client_rpc_router | — | 本来就分 READY → IDLE / CONNECTING → 其他三级 | 不改 |
+| `player_store_client.cpp` `PickReadyPlayerStoreNode` | player_store 存盘 | 保留快照、退避重发,WARN `player_store_save_retry` | 换连接后第一次存盘晚一轮 | **不改(例外)**:存盘要分清「没发出去」与「结果未知」,见 player-save-direct-commit.md §5.2 |
+
+**防回归**:
+- 规则本体:`cpp/tests/routing_identity_test/scene_manager_selector_test.cpp` 末尾 `GrpcNodeSelector.*` 三条。纯函数,不起服。
+- 源码守卫:`tools/scripts/tests/test_cpp_grpc_ready_only_pick.py`。cpp/libs 与 cpp/nodes 的生产源码里拿
+  `ConnectivityState::kReady` 做 `==` / `!=` 比较就报错;例外登记在 `ALLOWED_FILES`(目前只有 player_store_client.cpp,
+  登记了却不再比较也报错)。cpp-build-ci 第 1 层按 `test_cpp*` 自动收进来。把改动前的 12 个文件逐个喂给守卫,都被拦下。
+- 守卫靠正则:把比较藏进别名枚举、辅助函数或宏的写法看不见,靠评审。
+
+**日志文案变化**(排障时按新文案搜):
+- 各处 `no ready ... node` 改为 `no sendable ... node`;
+- 外观同步失败原因 `no_ready_data_service_node` 改为 `no_sendable_data_service_node`;
+- 邮件发件箱 `reason=no_ready_node` 改为 `reason=no_sendable_node`;
+- 号段 `no READY DataServiceNodeService channel yet` 改为 `no sendable DataServiceNodeService channel yet`。
+
+**状态**:代码、单测、文档已改,未编译、未运行(按 AGENTS §10.1 交 Gemini),命令见 `docs/PROGRESS.md` 2026-12-11 对应条目。
+
+**双版本**:Java 版用 grpc-java 的标准通道与选点器,IDLE / CONNECTING 时调用排队,原理上没有这个问题。未在 Java 仓核实。

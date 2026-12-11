@@ -92,7 +92,7 @@ func (s *Store) cancelActivityOnce(ctx context.Context, key *pb.MatchDirectInten
 			return nil, false, err
 		}
 	}
-	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision) VALUES(?,?,?,?,?,0,1,'',0)", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload); err != nil {
+	if _, err = tx.ExecContext(ctx, "INSERT IGNORE INTO match_direct_intent(kind,owner_id,request_high,request_low,payload,battle_id,cancelled,owner_account,owner_revision,created_ms) VALUES(?,?,?,?,?,0,1,'',0,"+fenceNowMsSQL+")", key.Kind, key.OwnerId, key.RequestHigh, key.RequestLow, payload); err != nil {
 		return nil, false, err
 	}
 	current, err := readDirectTx(ctx, tx, key)

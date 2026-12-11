@@ -18,19 +18,21 @@ Set-StrictMode -Off
 $script:TestResults = New-Object System.Collections.Generic.List[object]
 
 function Test-Case {
+    # 变量名不叫 $Name / $Body:测试体在本函数的子作用域里执行,同名的参数会盖住调用方循环里的 $name / $body
+    # (hiredis_adapter_copies_contract 因此把用例标题当成了文件名,2026-12-10 CI 才暴露)。调用方写法不变。
     param(
-        [Parameter(Mandatory = $true)][string]$Name,
-        [Parameter(Mandatory = $true)][scriptblock]$Body
+        [Parameter(Mandatory = $true)][Alias('Name')][string]$TestCaseName,
+        [Parameter(Mandatory = $true)][Alias('Body')][scriptblock]$TestCaseBody
     )
 
     try {
-        & $Body
-        $script:TestResults.Add([pscustomobject]@{ Name = $Name; Ok = $true; Error = "" })
-        Write-Host "  [PASS] $Name" -ForegroundColor Green
+        & $TestCaseBody
+        $script:TestResults.Add([pscustomobject]@{ Name = $TestCaseName; Ok = $true; Error = "" })
+        Write-Host "  [PASS] $TestCaseName" -ForegroundColor Green
     }
     catch {
-        $script:TestResults.Add([pscustomobject]@{ Name = $Name; Ok = $false; Error = $_.Exception.Message })
-        Write-Host "  [FAIL] $Name" -ForegroundColor Red
+        $script:TestResults.Add([pscustomobject]@{ Name = $TestCaseName; Ok = $false; Error = $_.Exception.Message })
+        Write-Host "  [FAIL] $TestCaseName" -ForegroundColor Red
         Write-Host "         $($_.Exception.Message)" -ForegroundColor Red
     }
 }

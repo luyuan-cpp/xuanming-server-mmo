@@ -225,8 +225,8 @@ func TestEnsureSchema(t *testing.T) {
 	if check.calls != 0 {
 		t.Fatalf("自动 DDL 被拒绝后不得继续核验,实际 %d 次", check.calls)
 	}
-	if opts := schemaOptions(); opts.Database != data.DatabaseName || len(opts.Tables) != 3 {
-		t.Fatalf("迁移选项 = %+v,应断言独占库并包含三张表", opts)
+	if opts := schemaOptions(); opts.Database != data.DatabaseName || len(opts.Tables) != 4 {
+		t.Fatalf("迁移选项 = %+v,应断言独占库并包含四张表(收件箱三张 + 赠礼退款)", opts)
 	}
 	up, check = &fakeSchemaRunner{report: schemamigrate.Report{Manual: []string{"type drift"}}}, &fakeLayoutCheck{}
 	if err := ensureSchema(context.Background(), nil, auto, up.run, plan.run, check.run); err == nil || check.calls != 0 {

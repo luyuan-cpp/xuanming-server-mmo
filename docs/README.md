@@ -142,6 +142,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 #### 未分类
 
 - [anti-chore-remediation-v1.md](planning/anti-chore-remediation-v1.md) — 《五行奇谈》全面反「上班打卡」体验整治与经济平滑化落地设计（V1）
+- [balance-simulation-90pt-report-20261210.md](planning/balance-simulation-90pt-report-20261210.md) — 《五行奇谈》90 分成品标杆 · 策划文档与 84 张配表万局数值仿真与合规审计报告（2026-12-10）
 - [economy-95to5-time-value-v1.md](planning/economy-95to5-time-value-v1.md) — 《五行奇谈》「官方 95% : 玩家互通 5%」与「时间保值」战略升级策划与工程方案（V1）
 - [growing-passive-skills-v2.md](planning/growing-passive-skills-v2.md) — 率土式叠加成长战法 V2 扩展设计（《兵法叠势卷》6 项永久成长被动）
 - [guiyuan-city-npcs-and-character-play-v1.md](planning/guiyuan-city-npcs-and-character-play-v1.md) — 《五行奇谈》归元城全仓去问道化、8 位原创场景 NPC 与人物系统联动玩法设计（V1）
@@ -362,6 +363,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [global-data-layer-tidb-decision.md](design/global-data-layer-tidb-decision.md) — 全区全服数据层 + TiDB 架构决策
 - [horizontal-scale-logical-db.md](design/horizontal-scale-logical-db.md) — 全层水平扩展:逻辑库自治、角色护栏、目录分片、不停服迁移、多地域
 - [landing-recovery-sync-digest.md](design/landing-recovery-sync-digest.md) — 落地恢复：按域版本摘要、场景侧待办唤醒与超窗处置（2026-10-14）
+- [launch-irreversible-parameters.md](design/launch-irreversible-parameters.md) — 上线后改不了的参数总表
 - [mixed-version-persist-field-protection.md](design/mixed-version-persist-field-protection.md) — 新旧版本混跑时的玩家持久字段保护
 - [new-player-first-enter-no-cold-read.md](design/new-player-first-enter-no-cold-read.md) — 新号首次进场免冷读:建角时写入 PlayerAllData 种子
 - [player-async-save-loss-windows.md](design/player-async-save-loss-windows.md) — 玩家异步存盘：已修复问题、剩余丢失窗口与修复任务
@@ -496,7 +498,6 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [hd4x-batch-and-legacy-cleanup-20261203.md](design/hd4x-batch-and-legacy-cleanup-20261203.md) — 高清双节地图批次收口（28/16/8100/30/1007/15000/23/23007/4000）与四仓旧小尺寸像素地图清理设计
 - [hd4x-remaining8-and-new-scenes-20261204.md](design/hd4x-remaining8-and-new-scenes-20261204.md) — 剩余 8 张高清地图收口、新场景 `31`/`7000` 登记与全仓旧版清理设计（`v146`，共 55 张在线大世界地图）
-- [linghe-ferry-scene7-nav-20261128.md](design/linghe-ferry-scene7-nav-20261128.md) — 灵禾渡（`linghe-ferry` / 场景 7）双版服务端导航与联机配表接入设计方案
 - [localization-ui-text-system.md](design/localization-ui-text-system.md) — 客户端多语言文案表与 UI 取词接口技术设计方案
 - [luting-ferry-v003-integration-20261204.md](design/luting-ferry-v003-integration-20261204.md) — 鹭汀渡 V3（场景 32）四仓全链路接入与 map17 轩辕坟三层（场景 22）远端溯源复核设计
 - [map03000-wolong-hd8-20261206.md](design/map03000-wolong-hd8-20261206.md) — 卧龙坡 03000 双节 12445×12445 高清版（`pc03000-festivals-hd8-20261205-v001`）四仓升级与旧版清理（配表 v154）
@@ -515,6 +516,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [rewarded-ad-system.md](design/rewarded-ad-system.md) — 激励视频广告与绑定银两（`CURRENCY_TYPE_BIND_GOLD`）全端技术与零拒审工程设计
 - [role-appearance-directory-projection.md](design/role-appearance-directory-projection.md) — 选角目录外观副本：投影一致性设计
 - [skill-book-wanted-order-trade-escrow.md](design/skill-book-wanted-order-trade-escrow.md) — 悬赏求书迁 go/trade 托管合同与未学书架上限(数据覆写审计 r2 第 4 轮 craft#1、#2)
+- [smoke-only-defect-gates.md](design/smoke-only-defect-gates.md) — 只有冒烟才暴露的问题：怎么变成自动门禁
 - [summit-snow-scene18000-nav-20261128.md](design/summit-snow-scene18000-nav-20261128.md) — 18000 山顶雪区（`summit-snow` / 场景 18000）双版服务端导航与联机配表接入设计方案
 - [team-voice-channel.md](design/team-voice-channel.md) — 组队实时语音通道技术设计方案（`ITeamVoiceChannel` 多端分流标准架构）
 - [waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md](design/waterfall-town-map24000-nearfix-and-azure-provenance-20261205.md) — 瀑布镇 34 新增 + 水田土路 24000 近景返修升级 + 五图 Azure 正式溯源对齐记录
@@ -533,6 +535,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 
 #### 事故复盘
 
+- [incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md](ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) — 事故报告：联调进战触发 `battle.exe` 断言崩溃，重启后又卡死「连接战斗中」长达 32 分钟（含同批启动/编译阻塞与待审修复清单）
 - [incident-friend-lock-order-deadlock-2026-09-21.md](ops/incident-friend-lock-order-deadlock-2026-09-21.md) — 事故报告:friend 锁定读被规划成索引全扫描,锁集越出守卫,真死锁 1213
 - [incident-gate-tcpconnection-dtor-assert-2026-09-13.md](ops/incident-gate-tcpconnection-dtor-assert-2026-09-13.md) — 事故报告:gate 在 `~TcpConnection` 断言崩溃(thread_local 持有连接强引用)
 - [incident-local-enter-game-3023-2026-10-22.md](ops/incident-local-enter-game-3023-2026-10-22.md) — 本地测试环境进场失败严重事故记录：3023 与存档协议、数据世代未闭环
@@ -622,7 +625,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [new-computer-start-here-handoff-20261127.md](handoff/new-computer-start-here-handoff-20261127.md) — 换电脑接续：全部待做与旧电脑记忆要点（2026-11-27，做完删除本单）
 - [passport-hardening-handoff-20261126.md](handoff/passport-hardening-handoff-20261126.md) — 官方通行证加固：验证交接（2026-11-26，交 Gemini；代码已改完，Gemini 只验证）
 - [payment-integration-handoff-20261120.md](handoff/payment-integration-handoff-20261120.md) — 真钱支付接入:剩余事项(2026-11-26 更新,交 Gemini 与负责人)
-- [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md) — 玩家数据瘦身第一批：交接单（2026-12-09）
+- [player-data-slimming-handoff-20261209.md](handoff/player-data-slimming-handoff-20261209.md) — 玩家数据瘦身第一批：交接单（2026-12-09，2026-12-10 更新）
 - [real-name-anti-addiction-handoff-20261126.md](handoff/real-name-anti-addiction-handoff-20261126.md) — 实名认证与防沉迷：代码已写完，全部验证交 Gemini（2026-11-26）
 - [reconnect-metrics-leftovers-handoff-20261127.md](handoff/reconnect-metrics-leftovers-handoff-20261127.md) — 断线重连与 C++ 指标导出：换电脑后要做完的事（2026-11-27）
 - [redis-cluster-all-domains-handoff-20261126.md](handoff/redis-cluster-all-domains-handoff-20261126.md) — 全部 Redis 上 Cluster(缺口第 34 条)验证交接(2026-11-26,交 Gemini)

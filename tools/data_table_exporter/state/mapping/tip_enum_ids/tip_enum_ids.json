@@ -480,7 +480,8 @@
         "MatchSpectateChatCooldown": 16075,
         "MatchSpectateChatRoomBusy": 16076,
         "MatchSpectateChatContentRejected": 16077,
-        "MatchSpectateChatCheckUnavailable": 16078
+        "MatchSpectateChatCheckUnavailable": 16078,
+        "MatchTournamentLevelTooLow": 16079
       }
     },
     "attribute_error": {

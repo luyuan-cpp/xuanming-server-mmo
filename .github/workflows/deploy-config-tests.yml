@@ -25,6 +25,12 @@ name: 部署配置契约测试
 #     （tools/scripts/test_stress_summarize.ps1 就是反例——它用了
 #      `Join-Path $ScriptDir "..\.."`，在 Linux 上反斜杠是普通字符，
 #      Resolve-Path 会失败，所以刻意不把它纳入本 job。）
+#   * 例外（2026-12-11）：只能在 Windows 上跑的脚本（要 .NET Framework 的 csc、MSBuild、本机编出来的 exe，
+#     或被测脚本自己拒绝非 Windows），以及放在这个目录里但带必填参数、不能直接执行的脚本，在头五行里写一行
+#         # ci-linux-skip: <原因>
+#     本 job 与 release.yml 见到这一行就不执行它，并在汇总里逐个列出。这些脚本没有自动跑的地方：
+#     改到被测的工具时由 Gemini 在 Windows 开发机上跑，清单与命令见
+#     docs/design/smoke-only-defect-gates.md 第 7 节 A。不要用这一行躲一个在 Linux 上本该能过的测试。
 
 on:
   push:
@@ -118,6 +124,15 @@ on:
       - "go/content_guard/internal/server/server.go"
       - "go/content_guard/internal/lexstore/watcher.go"
       - "go/content_guard/etc/content_guard.yaml"
+      - "robot/etc/*_smoke*.yaml"
+      - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
+      - "go/scene_manager/internal/logic/enterscenelogic.go"
+      - "go/scene_manager/internal/logic/owner_replaced.go"
+      - "go/player_locator/internal/logic/gate_sweep.go"
+      - "go/player_locator/internal/logic/leasemonitor.go"
+      - "go/match/internal/logic/gather.go"
+      - "go/match/internal/logic/global_instance_loss.go"
+      - "robot/fault_drill_scenario.go"
   pull_request:
     branches: [main]
     paths:
@@ -260,6 +275,19 @@ on:
       - "go/content_guard/internal/server/server.go"
       - "go/content_guard/internal/lexstore/watcher.go"
       - "go/content_guard/etc/content_guard.yaml"
+      # 一键冒烟门禁的契约用例(smoke_gate.tests.ps1「场景清单」)直接读 robot/etc 下的冒烟配置:
+      # 新增一个 *_smoke*.yaml 却没归进门禁的运行清单或排除清单,要在这次推送上就红
+      - "robot/etc/*_smoke*.yaml"
+      # 故障演练的契约用例(fault_drill_judgement.tests.ps1「日志原文」)逐字核对判定认的日志与机器人阶段文件名仍在这几份源码里:
+      # 只改了措辞,演练会一直判「没走到」或超时,要在这次推送上就红
+      - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
+      - "go/scene_manager/internal/logic/enterscenelogic.go"
+      - "go/scene_manager/internal/logic/owner_replaced.go"
+      - "go/player_locator/internal/logic/gate_sweep.go"
+      - "go/player_locator/internal/logic/leasemonitor.go"
+      - "go/match/internal/logic/gather.go"
+      - "go/match/internal/logic/global_instance_loss.go"
+      - "robot/fault_drill_scenario.go"
   workflow_dispatch:
 
 permissions:
@@ -271,9 +299,20 @@ concurrency:
 
 jobs:
   pwsh-contract-tests:
-    name: tools/scripts/tests (pwsh)
+    name: tools/scripts/tests (pwsh, ${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 2026-12-11：原来整套脚本在一台 runner 上串行跑、上限 20 分钟，而串行一遍要 35～40 分钟。
+    # 11-26 起的 40 次运行里 29 次被超时取消、8 次被后一次推送顶掉、3 次失败，没有一次绿；
+    # 字母序排在 k8s_deploy_contract 之后的脚本从 11-27 起一次都没执行过。
+    # k8s_deploy_contract.tests.ps1 一个脚本约 18 分钟（390 条用例，多数要起一个 k8s_deploy.ps1 -DryRun 子进程），
+    # 让它独占一台 runner，其余脚本在另一台上跑（同样约 18 分钟），上限 45 分钟。
+    # 哪一份涨过 30 分钟就接着拆（matrix 加一项，下面挑脚本的地方加一条），不要只调大上限：
+    # 超时只显示成 cancelled，没有人会去看。
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [k8s_deploy_contract, rest]
     steps:
       - uses: actions/checkout@v4
 
@@ -291,6 +330,8 @@ jobs:
 
       - name: 执行契约测试
         shell: bash
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -uo pipefail
           DIR=tools/scripts/tests
@@ -319,12 +360,24 @@ jobs:
           # 头注释已经把话说死了——"不依赖 Pester（运维机器上装不了模块）"。
           # 再加一条按文件名路由到 Invoke-Pester 的分支，只会让某天有人把用
           # 自研骨架的文件命名成 *.Tests.ps1 时被静默送错跑法。统一 `-File`。
+          # 分两台 runner（原因见 job 头注释）：PART=k8s_deploy_contract 只跑那一个脚本，PART=rest 跑其余全部。
+          SOLO=k8s_deploy_contract.tests.ps1
           PLAIN=()
+          WINDOWS_ONLY=()
           for f in "${ALL[@]}"; do
-            case "$(basename "$f")" in
-              _*) echo "Skipping helper script $f" ;;
-              *)  PLAIN+=("$f") ;;
+            name="$(basename "$f")"
+            case "$name" in
+              _*) echo "Skipping helper script $f"; continue ;;
             esac
+            if [ "$PART" = rest ] && [ "$name" = "$SOLO" ]; then continue; fi
+            if [ "$PART" != rest ] && [ "$name" != "$SOLO" ]; then continue; fi
+            # 头五行里标了 ci-linux-skip 的脚本在 Linux runner 上跑不了（规则见文件头「测试脚本契约」）：列进汇总，不执行。
+            if head -n 5 "$f" | grep -qF '# ci-linux-skip:'; then
+              echo "Skipping $f: marked ci-linux-skip (cannot run on a Linux runner; the reason is in the script header)"
+              WINDOWS_ONLY+=("$f")
+              continue
+            fi
+            PLAIN+=("$f")
           done
 
           FAILED=()
@@ -343,9 +396,13 @@ jobs:
           {
             echo "### 部署配置契约测试"
             echo ""
-            echo "- 发现 .ps1：${#ALL[@]}，实际执行：$RAN（其余为下划线辅助脚本）"
+            echo "- 发现 .ps1：${#ALL[@]}，本台（$PART）执行：$RAN（其余归另一台 runner，或是下划线辅助脚本）"
             echo "- 失败：${#FAILED[@]}"
             for f in ${FAILED[@]+"${FAILED[@]}"}; do
+              echo "  - \`$f\`"
+            done
+            echo "- 标了 ci-linux-skip、本作业不执行（改到被测工具时由 Gemini 在 Windows 开发机上跑）：${#WINDOWS_ONLY[@]}"
+            for f in ${WINDOWS_ONLY[@]+"${WINDOWS_ONLY[@]}"}; do
               echo "  - \`$f\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"

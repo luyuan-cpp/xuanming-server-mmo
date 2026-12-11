@@ -42,7 +42,14 @@ func (l *TrialChallengeCardLogic) CreateTrialChallengeCard(in *matchpb.CreateTri
 	if l.svcCtx == nil || l.svcCtx.Authority == nil || l.svcCtx.BattleIDGen == nil {
 		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
 	}
-	card, err := l.svcCtx.Authority.CreateTrialChallengeCard(l.ctx, detail.GetPlayerId(), in.GetBattleId(), l.svcCtx.BattleIDGen.Generate)
+	// 卡号在事务外先发好:号段用完时发号要 RPC 到 data_service,不能夹在持锁的 SQL 事务里(AGENTS.md §7)。
+	// 幂等复用已有约战帖时这个号用不上,号段里的号不要求连续。
+	cardID, err := l.svcCtx.BattleIDGen.Generate()
+	if err != nil {
+		l.Errorf("[trial_card] CreateTrialChallengeCard id generate failed player=%d battle=%d: %v", detail.GetPlayerId(), in.GetBattleId(), err)
+		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrInternal)}, nil
+	}
+	card, err := l.svcCtx.Authority.CreateTrialChallengeCard(l.ctx, detail.GetPlayerId(), in.GetBattleId(), cardID)
 	switch {
 	case errors.Is(err, authority.ErrTrialChallengeBattleNotEligible):
 		return &matchpb.CreateTrialChallengeCardResponse{ErrorMessage: tipErr(constants.ErrBattleReportNotFound)}, nil

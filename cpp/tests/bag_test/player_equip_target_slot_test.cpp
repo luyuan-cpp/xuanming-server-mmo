@@ -132,7 +132,6 @@ TEST_F(PlayerEquipTargetSlotTest, FormalLayoutExposesEightSlotsAndInterchangeabl
     for (int i = 0; i < layout.equip_slots_size(); ++i)
     {
         EXPECT_EQ(static_cast<uint32_t>(i + 3), layout.equip_slots(i).slot());
-        EXPECT_FALSE(layout.equip_slots(i).name().empty());
     }
     EXPECT_EQ(15u, layout.equip_slots(4).equip_kind());
     EXPECT_EQ(15u, layout.equip_slots(5).equip_kind());

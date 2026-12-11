@@ -399,11 +399,12 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		}
 	}
 
-	// 解析相关帮会名与功臣名。
+	// 解析相关帮会名与功臣名。帮会号 0(无主灵脉、灵脉守卫)与查不到的帮都下发空串,不拼兜底文字:
+	// 客户端按帮会号补本地化占位(localization-ui-text-system.md §8)。
 	guildNameCache := map[uint64]string{guildID: guild.Name}
 	lookupGuildName := func(gid uint64) string {
 		if gid == 0 {
-			return "无主（灵脉守卫）"
+			return ""
 		}
 		if name, ok := guildNameCache[gid]; ok {
 			return name
@@ -412,7 +413,7 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 			guildNameCache[gid] = g.Name
 			return g.Name
 		}
-		return fmt.Sprintf("帮会#%d", gid)
+		return ""
 	}
 
 	var occupiedLeyline uint32
@@ -431,7 +432,6 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		recSceneID, recChNo := l.resolveRecommendedChannel(ctx, zoneID, meta.SceneConfigID)
 		leylineViews = append(leylineViews, &pb.GuildWarLeylineView{
 			LeylineId:            lr.GetLeylineId(),
-			Name:                 meta.Name,
 			SceneConfigId:        meta.SceneConfigID,
 			OwnerGuildId:         lr.GetOwnerGuildId(),
 			OwnerGuildName:       lookupGuildName(lr.GetOwnerGuildId()),
@@ -453,23 +453,7 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		bit := uint32(1) << (row.GetId() - 1)
 		claimed := (myState.GetMilestoneClaimedMask() & bit) != 0
 		claimable := !claimed && prog.GetGuildMerit() >= row.GetRequiredGuildMerit() && myState.GetWeeklyMerit() >= minMerit
-		mv := &pb.GuildWarMilestoneView{
-			MilestoneId:        row.GetId(),
-			RequiredMerit:      row.GetRequiredGuildMerit(),
-			GuildMerit:         prog.GetGuildMerit(),
-			Claimed:            claimed,
-			Claimable:          claimable,
-			RewardPreview:      row.GetRewardPreview(),
-			RewardSilver:       row.GetRewardSilver(),
-			RewardContribution: row.GetRewardContribution(),
-		}
-		if row.GetRewardItem1Id() != 0 {
-			mv.RewardItems = append(mv.RewardItems, &pb.GuildRewardItem{ItemId: row.GetRewardItem1Id(), Count: row.GetRewardItem1Count()})
-		}
-		if row.GetRewardItem2Id() != 0 {
-			mv.RewardItems = append(mv.RewardItems, &pb.GuildRewardItem{ItemId: row.GetRewardItem2Id(), Count: row.GetRewardItem2Count()})
-		}
-		milestoneViews = append(milestoneViews, mv)
+		milestoneViews = append(milestoneViews, warMilestoneView(row, prog.GetGuildMerit(), claimed, claimable))
 	}
 
 	// 分红视图。
@@ -511,15 +495,8 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		nameIDs = append(nameIDs, br.GetTargetPlayerId())
 	}
 	resolvedNames := l.resolveNames(ctx, nameIDs)
-	nameOf := func(pid uint64) string {
-		if pid == 0 {
-			return ""
-		}
-		if n := resolvedNames[pid]; n != "" {
-			return n
-		}
-		return fmt.Sprintf("道友%d", pid)
-	}
+	// 查不到的昵称下发空串,客户端按同一条里的玩家号补「道友 · 编号」(localization-ui-text-system.md §8)。
+	nameOf := func(pid uint64) string { return resolvedNames[pid] }
 
 	bannerHonor := &pb.GuildWarBannerHonorView{
 		OccupiedLeylineId: occupiedLeyline,
@@ -528,19 +505,19 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 	for _, rg := range rivals {
 		bannerHonor.RivalGuildNames = append(bannerHonor.RivalGuildNames, lookupGuildName(rg))
 	}
-	if prog.GetMvp1PlayerId() != 0 {
-		bannerHonor.WeeklyMvps = append(bannerHonor.WeeklyMvps, nameOf(prog.GetMvp1PlayerId()))
-	}
-	if prog.GetMvp2PlayerId() != 0 {
-		bannerHonor.WeeklyMvps = append(bannerHonor.WeeklyMvps, nameOf(prog.GetMvp2PlayerId()))
+	for _, pid := range []uint64{prog.GetMvp1PlayerId(), prog.GetMvp2PlayerId()} {
+		if pid != 0 {
+			bannerHonor.WeeklyMvpPlayerIds = append(bannerHonor.WeeklyMvpPlayerIds, pid)
+			bannerHonor.WeeklyMvps = append(bannerHonor.WeeklyMvps, nameOf(pid))
+		}
 	}
 	if firstWin != nil && firstWin.GetFirstWinAtMs() > 0 {
 		bannerHonor.FirstWinAtMs = firstWin.GetFirstWinAtMs()
-		if firstWin.GetFirstWinPlayer1Id() != 0 {
-			bannerHonor.FirstWinNames = append(bannerHonor.FirstWinNames, nameOf(firstWin.GetFirstWinPlayer1Id()))
-		}
-		if firstWin.GetFirstWinPlayer2Id() != 0 {
-			bannerHonor.FirstWinNames = append(bannerHonor.FirstWinNames, nameOf(firstWin.GetFirstWinPlayer2Id()))
+		for _, pid := range []uint64{firstWin.GetFirstWinPlayer1Id(), firstWin.GetFirstWinPlayer2Id()} {
+			if pid != 0 {
+				bannerHonor.FirstWinPlayerIds = append(bannerHonor.FirstWinPlayerIds, pid)
+				bannerHonor.FirstWinNames = append(bannerHonor.FirstWinNames, nameOf(pid))
+			}
 		}
 	}
 
@@ -702,24 +679,31 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 			LeylineId:         br.GetLeylineId(),
 			AttackerGuildName: agName,
 			DefenderGuildName: dgName,
-			AttackerSummary:   strings.Join(sum.AttackerNames, "、"),
-			DefenderSummary:   strings.Join(sum.DefenderNames, "、"),
 			Outcome:           br.GetOutcome(),
 			Rounds:            br.GetTotalRounds(),
 			BannerHpDelta:     int32(br.GetBannerHpAfter()) - int32(br.GetBannerHpBefore()),
 			BountyOutcomeTag:  br.GetBountyOutcomeTag(),
 			SelfParticipated:  selfIn,
 			FinishedAtMs:      br.GetFinishedAtMs(),
+			AttackerGuildId:   br.GetAttackerGuildId(),
+			DefenderGuildId:   br.GetDefenderGuildId(),
+			AttackerPlayerIds: sum.AttackerIDs,
+			AttackerNames:     sum.AttackerNames,
+			DefenderPlayerIds: sum.DefenderIDs,
+			DefenderNames:     sum.DefenderNames,
 		})
 
 		// 若本帮战败且发生在 24h 内，自动把对方首名击杀者收入仇敌录。
 		if br.GetFinishedAtMs() >= cutoff24h {
-			var killerID, killerGuild uint64
+			var killerID, killerGuild, victimID uint64
 			var killerName, victimName string
 			if br.GetDefenderGuildId() == guildID && br.GetOutcome() == 1 && len(sum.AttackerIDs) > 0 {
 				killerID, killerGuild = sum.AttackerIDs[0], br.GetAttackerGuildId()
 				if len(sum.AttackerNames) > 0 {
 					killerName = sum.AttackerNames[0]
+				}
+				if len(sum.DefenderIDs) > 0 {
+					victimID = sum.DefenderIDs[0]
 				}
 				if len(sum.DefenderNames) > 0 {
 					victimName = sum.DefenderNames[0]
@@ -728,6 +712,9 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 				killerID, killerGuild = sum.DefenderIDs[0], br.GetDefenderGuildId()
 				if len(sum.DefenderNames) > 0 {
 					killerName = sum.DefenderNames[0]
+				}
+				if len(sum.AttackerIDs) > 0 {
+					victimID = sum.AttackerIDs[0]
 				}
 				if len(sum.AttackerNames) > 0 {
 					victimName = sum.AttackerNames[0]
@@ -741,15 +728,16 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 					blockedTip = constants.ErrWarBountyAlreadyActive
 				}
 				enemies = append(enemies, &pb.GuildWarEnemyView{
-					PlayerId:      killerID,
-					PlayerName:    killerName,
-					GuildId:       killerGuild,
-					GuildName:     lookupGuildName(killerGuild),
-					VictimName:    victimName,
-					BattleKind:    pb.GuildWarBattleKind(br.GetWarBattleKind()),
-					OccurredAtMs:  br.GetFinishedAtMs(),
-					CanPostBounty: canPost,
-					BlockedTipId:  blockedTip,
+					PlayerId:       killerID,
+					PlayerName:     killerName,
+					GuildId:        killerGuild,
+					GuildName:      lookupGuildName(killerGuild),
+					VictimName:     victimName,
+					BattleKind:     pb.GuildWarBattleKind(br.GetWarBattleKind()),
+					OccurredAtMs:   br.GetFinishedAtMs(),
+					CanPostBounty:  canPost,
+					BlockedTipId:   blockedTip,
+					VictimPlayerId: victimID,
 				})
 			}
 		}
@@ -769,10 +757,8 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 	if justFinishedFeud != nil {
 		l.broadcastFeudAlert(ctx, pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_FEUD_ENDED, justFinishedFeud)
 	}
-	lastFeudSummary := ""
-	if lastFin, _ := l.war.Repo.GetLastFinishedFeud(ctx, guildID); lastFin != nil {
-		lastFeudSummary = war.FormatFeudSummary(lastFin)
-	}
+	// 战报碑只下发那场约战本身,胜负文案由客户端按本地化模板渲染(localization-ui-text-system.md §8)。
+	lastFin, _ := l.war.Repo.GetLastFinishedFeud(ctx, guildID)
 	nextFeudAt := uint64(0)
 	if lastIssuedAt, _ := l.war.Repo.GetLastFeudIssuedAt(ctx, guildID); lastIssuedAt > 0 {
 		cand := lastIssuedAt + uint64(war.DefaultFeudCooldownSec)*1000
@@ -813,8 +799,8 @@ func (l *GuildLogic) GetGuildWarOverview(ctx context.Context, _ *pb.GetGuildWarO
 		ContributionBalance:    myContrib,
 		PublicBountyDailyLimit: bountyPubLimit,
 		ActiveFeud:             activeFeudView,
-		LastFeudSummary:        lastFeudSummary,
 		NextFeudIssueAtMs:      nextFeudAt,
+		LastFinishedFeud:       toFeudView(lastFin),
 	}, nil
 }
 
@@ -909,11 +895,8 @@ func (l *GuildLogic) RegisterGuildWarGarrison(ctx context.Context, req *pb.Regis
 		targetPID = req.GetTargetPlayerId()
 	}
 
-	names := l.resolveNames(ctx, []uint64{targetPID})
-	pName := names[targetPID]
-	if pName == "" {
-		pName = fmt.Sprintf("守旗弟子%d", targetPID)
-	}
+	// 查不到昵称就存空串:守旗列表与战斗里由客户端按玩家号补本地化占位(localization-ui-text-system.md §8)。
+	pName := l.resolveNames(ctx, []uint64{targetPID})[targetPID]
 	// 构造默认守旗快照（待玩家参战或快照刷新时自动携带真实属性，确保 0 秒随时可开打）。
 	snapBytes, _ := proto.Marshal(buildGarrisonSnapshot(targetPID, pName, 60, 1))
 	rec := &pb.GuildWarGarrisonRecord{
@@ -1206,9 +1189,10 @@ func (l *GuildLogic) StartGuildWarBattle(ctx context.Context, req *pb.StartGuild
 			}
 		}
 		if len(aiSnapshots) == 0 {
-			// 无主灵脉或敌帮未登记守旗阵：派出灵脉镇守道兵（保证 365 天 0 秒可开打）。
+			// 无主灵脉或敌帮未登记守旗阵:换成该灵脉的守卫副本模板开局,守方是模板里的镇守使怪物(保证 365 天 0 秒可开打)。
+			// 数值在 Monster 表,名字由客户端按怪物表号显示;不再伪造玩家快照(假玩家号、写死的中文名与数值公式)。
 			meta, _ := war.LeylineByID(leylineID)
-			aiSnapshots = append(aiSnapshots, buildGarrisonSnapshot(900_000_000+uint64(leylineID), meta.Name+"·灵脉镇守使", 55, 1))
+			battleConfigID = meta.GuardianBattleConfigID
 		}
 		matchMode = matchpb.MatchMode_MATCH_MODE_GUILD_WAR_SIEGE
 		warKind = pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_GARRISON_SIEGE
@@ -1303,7 +1287,9 @@ func (l *GuildLogic) StartGuildWarBattle(ctx context.Context, req *pb.StartGuild
 				Kind:              pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_LEYLINE_UNDER_SIEGE,
 				LeylineId:         leylineID,
 				SceneConfigId:     meta.SceneConfigID,
+				AttackerGuildId:   guildID,
 				AttackerGuildName: guild.Name,
+				DefenderGuildId:   defenderGuildID,
 				DefenderGuildName: defGuild.Name,
 				BattleId:          resp.GetBattleId(),
 			}, recips)
@@ -1395,16 +1381,29 @@ func (l *GuildLogic) ClaimGuildWarMilestone(ctx context.Context, req *pb.ClaimGu
 	}
 	return &pb.ClaimGuildWarMilestoneResponse{
 		AssetOrderStatus: orderStatus,
-		Milestone: &pb.GuildWarMilestoneView{
-			MilestoneId:        row.GetId(),
-			RequiredMerit:      row.GetRequiredGuildMerit(),
-			Claimed:            true,
-			Claimable:          false,
-			RewardPreview:      row.GetRewardPreview(),
-			RewardSilver:       row.GetRewardSilver(),
-			RewardContribution: row.GetRewardContribution(),
-		},
+		Milestone:        warMilestoneView(row, 0, true, false),
 	}, nil
+}
+
+// warMilestoneView 是总览与领取回包共用的里程碑宝箱视图:奖励只下发物品号与数量,名字由客户端查本地化后的表。
+// guildMerit 只有总览填(领取回包不带本帮功勋,客户端以总览为准)。
+func warMilestoneView(row *tablepb.GuildWarMilestoneTable, guildMerit uint64, claimed, claimable bool) *pb.GuildWarMilestoneView {
+	mv := &pb.GuildWarMilestoneView{
+		MilestoneId:        row.GetId(),
+		RequiredMerit:      row.GetRequiredGuildMerit(),
+		GuildMerit:         guildMerit,
+		Claimed:            claimed,
+		Claimable:          claimable,
+		RewardSilver:       row.GetRewardSilver(),
+		RewardContribution: row.GetRewardContribution(),
+	}
+	if row.GetRewardItem1Id() != 0 {
+		mv.RewardItems = append(mv.RewardItems, &pb.GuildRewardItem{ItemId: row.GetRewardItem1Id(), Count: row.GetRewardItem1Count()})
+	}
+	if row.GetRewardItem2Id() != 0 {
+		mv.RewardItems = append(mv.RewardItems, &pb.GuildRewardItem{ItemId: row.GetRewardItem2Id(), Count: row.GetRewardItem2Count()})
+	}
+	return mv
 }
 
 // ── 6. ClaimGuildWarDividend ─────────────────────────────────────────────────
@@ -1696,6 +1695,7 @@ func (l *GuildLogic) TrackGuildWarBounty(ctx context.Context, req *pb.TrackGuild
 			Kind:              pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_PURSUER_ENTERED_MAP,
 			SceneConfigId:     sceneConf,
 			ChannelNo:         chNo,
+			AttackerGuildId:   guildID,
 			AttackerGuildName: guild.Name,
 			BountyId:          b.GetBountyId(),
 			RewardSilver:      b.GetEscrowSilver(),
@@ -1967,7 +1967,9 @@ func (l *GuildLogic) broadcastFeudAlert(ctx context.Context, kind pb.GuildWarAle
 	}
 	l.notifyWarAlert(ctx, &pb.GuildWarAlertS2C{
 		Kind:              kind,
+		AttackerGuildId:   rec.GetIssuerGuildId(),
 		AttackerGuildName: rec.GetIssuerGuildName(),
+		DefenderGuildId:   rec.GetTargetGuildId(),
 		DefenderGuildName: rec.GetTargetGuildName(),
 		FeudId:            rec.GetFeudId(),
 		IssuerWins:        rec.GetIssuerWins(),
@@ -2392,6 +2394,8 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		FeudBonus:    feudActive,
 		NoBaseReward: noBaseReward,
 	}
+	// 名字是结算时的快照,只存查到的真名:守方帮会号 0(灵脉守卫)与查不到的帮名、昵称都存空串,
+	// 客户端按帮会号 / 玩家号补本地化占位(localization-ui-text-system.md §8)。名字与号按下标一一对应。
 	if g, _ := l.repo.GetGuild(ctx, gw.GetAttackerGuildId()); g != nil {
 		sum.AttackerGuildName = g.Name
 	}
@@ -2399,22 +2403,12 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		if g, _ := l.repo.GetGuild(ctx, gw.GetDefenderGuildId()); g != nil {
 			sum.DefenderGuildName = g.Name
 		}
-	} else {
-		sum.DefenderGuildName = "灵脉守卫"
 	}
 	for _, pid := range attackerIDs {
-		if n := allNames[pid]; n != "" {
-			sum.AttackerNames = append(sum.AttackerNames, n)
-		} else {
-			sum.AttackerNames = append(sum.AttackerNames, fmt.Sprintf("道友%d", pid))
-		}
+		sum.AttackerNames = append(sum.AttackerNames, allNames[pid])
 	}
 	for _, pid := range defenderIDs {
-		if n := allNames[pid]; n != "" {
-			sum.DefenderNames = append(sum.DefenderNames, n)
-		} else {
-			sum.DefenderNames = append(sum.DefenderNames, fmt.Sprintf("道友%d", pid))
-		}
+		sum.DefenderNames = append(sum.DefenderNames, allNames[pid])
 	}
 	sumBytes, _ := json.Marshal(sum)
 
@@ -2586,9 +2580,11 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 	// 达成 5/8 连胜或终结 >=5 连胜时推送非阻断战区/双帮连胜捷报（含 battle_id 供回味与悬赏追踪）。
 	if !isDraw && len(attackerIDs) > 0 && len(defenderIDs) > 0 {
 		winnerID, loserID := firstAtk, firstDef
+		winnerGuildID, loserGuildID := gw.GetAttackerGuildId(), gw.GetDefenderGuildId()
 		winnerGuildName, loserGuildName := sum.AttackerGuildName, sum.DefenderGuildName
 		if defenderWon {
 			winnerID, loserID = firstDef, firstAtk
+			winnerGuildID, loserGuildID = gw.GetDefenderGuildId(), gw.GetAttackerGuildId()
 			winnerGuildName, loserGuildName = sum.DefenderGuildName, sum.AttackerGuildName
 		}
 		var newStreak uint32
@@ -2603,9 +2599,13 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 			alertRecips := append(l.guildMemberIDs(ctx, gw.GetAttackerGuildId()), l.guildMemberIDs(ctx, gw.GetDefenderGuildId())...)
 			l.notifyWarAlert(ctx, &pb.GuildWarAlertS2C{
 				Kind:              pb.GuildWarAlertKind_GUILD_WAR_ALERT_KIND_STREAK_BOUNTY,
+				AttackerGuildId:   winnerGuildID,
 				AttackerGuildName: winnerGuildName,
+				DefenderGuildId:   loserGuildID,
 				DefenderGuildName: loserGuildName,
+				ActorPlayerId:     winnerID,
 				ActorName:         allNames[winnerID],
+				TargetPlayerId:    loserID,
 				TargetName:        allNames[loserID],
 				BattleId:          battleID,
 				RewardSilver:      streakBonus.Silver,
@@ -2622,7 +2622,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 		l.notifyWarAlertToGuilds(ctx, alert, guildIDs...)
 	}
 	if alert, guildIDs := bountyOutcomeAlert(settleOut.BountyResolution, counterTear, settleOut.BountyIssuerGuildID, gw, battleID,
-		sum.AttackerGuildName, sum.DefenderGuildName, allNames[firstAtk], allNames[firstDef]); alert != nil {
+		firstAtk, firstDef, sum.AttackerGuildName, sum.DefenderGuildName, allNames[firstAtk], allNames[firstDef]); alert != nil {
 		l.notifyWarAlertToGuilds(ctx, alert, guildIDs...)
 	}
 
@@ -2641,7 +2641,7 @@ func (l *GuildLogic) settleGuildWarResultOnce(ctx context.Context, ev *kafkapb.B
 //   - 攻方占领(原属别帮或无主):LEYLINE_CAPTURED;
 //   - 攻方已占着别座(破旗不兼并)或攻方帮开战之后已解散,灵脉回归无主:LEYLINE_RETURNED_UNOWNED。
 //
-// 守方帮名只在原来有主时填:无主灵脉的守方是灵脉守卫,不是帮。
+// 守方帮号就是原主人,帮名只在原来有主时填:无主灵脉的守方是灵脉守卫(帮号 0),不是帮。
 func leylineOwnerChangeAlert(d *war.BannerDelta, leylineID uint32, battleID, attackerGuildID uint64,
 	attackerGuildName, defenderGuildName string) (*pb.GuildWarAlertS2C, []uint64) {
 	if d == nil || d.OwnerAfter == d.OwnerBefore {
@@ -2656,7 +2656,9 @@ func leylineOwnerChangeAlert(d *war.BannerDelta, leylineID uint32, battleID, att
 		Kind:              kind,
 		LeylineId:         leylineID,
 		SceneConfigId:     meta.SceneConfigID,
+		AttackerGuildId:   attackerGuildID,
 		AttackerGuildName: attackerGuildName,
+		DefenderGuildId:   d.OwnerBefore,
 		BattleId:          battleID,
 	}
 	if d.OwnerBefore != 0 {
@@ -2672,15 +2674,19 @@ func leylineOwnerChangeAlert(d *war.BannerDelta, leylineID uint32, battleID, att
 //   - 没挂钩、同一名追兵再被反杀(反杀数不加)、领赏人收不了而整笔不转移(零值):不播。
 //
 // 收件帮:发单帮与本局攻守两帮(追兵所在帮、目标所在帮),挂在本帮追杀榜的单追兵帮就是发单帮。追杀局的攻方首人是追兵、
-// 守方首人是目标(war.BountyFacts),所以 actor_name 是追兵、target_name 是目标,两种种类口径相同。
+// 守方首人是目标(war.BountyFacts),所以 actor 是追兵、target 是目标,两种种类口径相同;名字查不到时为空,客户端按号补占位。
 func bountyOutcomeAlert(res war.BountyResolution, counterKillTear uint32, issuerGuildID uint64, gw *battlepb.GuildWarBattleContext,
-	battleID uint64, hunterGuildName, targetGuildName, hunterName, targetName string) (*pb.GuildWarAlertS2C, []uint64) {
+	battleID, hunterID, targetID uint64, hunterGuildName, targetGuildName, hunterName, targetName string) (*pb.GuildWarAlertS2C, []uint64) {
 	alert := &pb.GuildWarAlertS2C{
 		BountyId:          gw.GetBountyId(),
 		BattleId:          battleID,
+		AttackerGuildId:   gw.GetAttackerGuildId(),
 		AttackerGuildName: hunterGuildName,
+		DefenderGuildId:   gw.GetDefenderGuildId(),
 		DefenderGuildName: targetGuildName,
+		ActorPlayerId:     hunterID,
 		ActorName:         hunterName,
+		TargetPlayerId:    targetID,
 		TargetName:        targetName,
 	}
 	switch status := pb.GuildWarBountyStatus(res.Status); {

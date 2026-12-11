@@ -26,6 +26,7 @@
   - Python 服务端：`https://github.com/luhailong-python/xuanming-server-mmo-python`
   - Unity 客户端：`https://github.com/luhailong-cpp/mmorpg-client`
   - 协议转 MySQL 工具库：`https://github.com/luyuan-cpp/proto2mysql`
+- `docs/` 由 `tools/scripts/check_docs_repo_paths.py` 守着，CI `docs-repo-paths.yml` 每次提交都跑：文档里写了某个仓的本机检出路径，就必须同时写出该仓的 GitHub 地址；指本仓文件改用仓内相对路径。判定、例外和红了怎么改见脚本头注释。
 - 临时产物、验证包、构建日志放在所属仓库已忽略的目录或系统 `%TEMP%`；Git worktree 使用托管目录或工作区根目录之外的位置，不在工作区根目录新建 `*-wt-*`、`builds`、`tmp`、`.codex-artifacts` 等杂项目录。
 
 ### 硬禁令

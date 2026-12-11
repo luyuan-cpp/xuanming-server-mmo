@@ -14,8 +14,7 @@
 #include "core/security/service_call_auth.h"
 #include "core/utils/random/random.h"
 #include "grpc_client/match/match_internal_grpc_client.h"
-#include "muduo_grpc/channel.h"
-#include "node/system/node/muduo_grpc_channel_slot.h"
+#include "network/node_utils.h"
 #include "proto/match/match_internal.pb.h"
 #include "thread_context/node_context_manager.h"
 #include "time/system/time.h"
@@ -33,24 +32,17 @@ namespace battle_terminal_query
 			return counter;
 		}
 
-		// 就绪的 match 节点里随机挑一个。任一副本读的都是同一份 SQL 终局;随机而不是按局号固定:
-		// 某个副本卡住时,下一拍的查询大概率换到别的副本上。
-		entt::entity PickReadyMatchNode(entt::registry& registry)
+		// 能发的 match 节点里随机挑一个(SendableGrpcNodes:有 READY 只挑 READY,没有再挑 IDLE / CONNECTING,
+		// 调用排在通道上连上即发;match 换连接后通道回 IDLE,只认 READY 会让那一拍的查询白白没发)。
+		// 任一副本读的都是同一份 SQL 终局;随机而不是按局号固定:某个副本卡住时,下一拍的查询大概率换到别的副本上。
+		entt::entity PickMatchNode(entt::registry& registry)
 		{
-			std::vector<entt::entity> ready;
-			for (const auto node : registry.view<NodeInfo, MuduoGrpcChannelPtr>())
-			{
-				const auto& channel = registry.get<MuduoGrpcChannelPtr>(node);
-				if (channel && channel->GetState(true) == muduo_grpc::ConnectivityState::kReady)
-				{
-					ready.push_back(node);
-				}
-			}
-			if (ready.empty())
+			const auto sendable = SendableGrpcNodes(registry);
+			if (sendable.empty())
 			{
 				return entt::null;
 			}
-			return ready[tlsRandom.Rand<std::size_t>(0, ready.size() - 1)];
+			return sendable[tlsRandom.Rand<std::size_t>(0, sendable.size() - 1)];
 		}
 
 		std::string SceneSecret()
@@ -104,10 +96,10 @@ namespace battle_terminal_query
 			return false;
 		}
 		auto& registry = tlsNodeContextManager.GetRegistry(common::base::MatchNodeService);
-		const auto node = PickReadyMatchNode(registry);
+		const auto node = PickMatchNode(registry);
 		if (node == entt::null)
 		{
-			LOG_WARN << "[PlayerBattle] Battle terminal query not sent: no ready match node, battle_id=" << battleId;
+			LOG_WARN << "[PlayerBattle] Battle terminal query not sent: no sendable match node, battle_id=" << battleId;
 			return false;
 		}
 		match::GetBattleTerminalDecisionRequest request;
