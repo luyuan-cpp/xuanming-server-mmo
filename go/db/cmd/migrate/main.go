@@ -185,9 +185,15 @@ func migrationTarget(storageID uint64, allow dbguard.Allowlist, familiesAllowed,
 // migrationMysqlConfig 复用业务服务的目标与严格模式,只为迁移台账开启时间解析。
 // schema_migrations 的 DATETIME 会被扫描到 time.Time / sql.NullTime;
 // ParseTime=false 时驱动返回 []byte,首次建台账后的 status/plan 就会失败。
+//
+// 迁移连接不经 authoritysql 钉会话,所以在这里自己带上 tidb_enable_clustered_index=ON:表一律聚簇
+// (docs/design/horizontal-scale-logical-db.md §8.6),proto 生成的建表语句不写关键字,不能看集群的全局默认值。MySQL 档没有这个变量。
 func migrationMysqlConfig() *mysql.Config {
 	myCnf := proto_sql.NewMysqlConfig()
 	myCnf.ParseTime = true
+	if authoritysql.Backend(config.AppConfig.ServerConfig.Database.Backend) != authoritysql.BackendMySQL {
+		myCnf.Params["tidb_enable_clustered_index"] = "ON"
+	}
 	return myCnf
 }
 

@@ -178,9 +178,9 @@ func TestUnaryInterceptorMetricsAndLog(t *testing.T) {
 			name:       "SuppressFaultLog 只掐日志,指标照记",
 			fullMethod: "/login.LoginService/Case7",
 			opts:       Options{SuppressFaultLog: true},
-			resp:       &respTip{tip: &fakeTip{id: uint32(table.LoginError_kLoginTimeout)}},
+			resp:       &respTip{tip: &fakeTip{id: uint32(table.LoginError_kLoginAccountDataLoadFailed)}},
 
-			wantFaultCode: uint32(table.LoginError_kLoginTimeout),
+			wantFaultCode: uint32(table.LoginError_kLoginAccountDataLoadFailed),
 			wantFaultSrc:  "tip_info",
 		},
 		{

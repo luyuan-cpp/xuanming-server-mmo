@@ -121,7 +121,7 @@ func cppConstant(t *testing.T, relative, name string) uint64 {
 		t.Skipf("C++ source %s not found; constant cross-check skipped", relative)
 	}
 	require.NoError(t, err)
-	match := regexp.MustCompile(`\b`+regexp.QuoteMeta(name)+`\s*(?:=\s*([0-9ULul\s*]+);|\{\s*([0-9]+)\s*\})`).FindSubmatch(raw)
+	match := regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\s*(?:=\s*([0-9ULul\s*]+);|\{\s*([0-9]+)\s*\})`).FindSubmatch(raw)
 	require.NotNil(t, match, "%s 里找不到 %s 的定义", relative, name)
 	expr := string(match[1]) + string(match[2])
 	value := uint64(1)
@@ -202,9 +202,9 @@ func TestDeadlineAbortPendingIgnoresSchedule(t *testing.T) {
 	require.True(t, deadlineAbortPending(f, due), "排期晚于取证时刻也问:锁内时刻可能已过排期")
 	for why, edit := range map[string]func(*pb.MatchFormationRecord){
 		"缺终局的 state 5": func(f *pb.MatchFormationRecord) { f.State = 5 },
-		"state 1":       func(f *pb.MatchFormationRecord) { f.State = 1 },
-		"终局协议 0":        func(f *pb.MatchFormationRecord) { f.OutcomeProtocolVersion = 0 },
-		"operation 为空":  func(f *pb.MatchFormationRecord) { f.OperationId = "" },
+		"state 1":      func(f *pb.MatchFormationRecord) { f.State = 1 },
+		"终局协议 0":       func(f *pb.MatchFormationRecord) { f.OutcomeProtocolVersion = 0 },
+		"operation 为空": func(f *pb.MatchFormationRecord) { f.OperationId = "" },
 	} {
 		g := terminalReadFormation(t)
 		g.RetryAtMs = 1
@@ -634,11 +634,19 @@ func TestTerminalTiDBExpectationMatchesRecoveryForEveryFormationClass(t *testing
 		{"可裁决 v1 state 4、采用回执 1", 2903, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) {
 			f.State, f.AdoptedOutcomeObserved, f.AdoptedOutcomeProtocolVersion = 4, true, 1
 		}, nil, true},
-		{"终局协议 0", 2904, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) { f.OutcomeProtocolVersion = 0 }, nil, false},
-		{"battle 明确采用旧协议", 2905, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) { f.AdoptedOutcomeObserved = true }, nil, false},
-		{"坏形状:预检实例与目标不符", 2906, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) { f.PreflightInstanceId = "other-instance" }, nil, false},
+		{"终局协议 0", 2904, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) {
+			f.OutcomeProtocolVersion = 0
+		}, nil, false},
+		{"battle 明确采用旧协议", 2905, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) {
+			f.AdoptedOutcomeObserved = true
+		}, nil, false},
+		{"坏形状:预检实例与目标不符", 2906, func(_ uint64, f *pb.MatchFormationRecord, _ *battlepb.CreateBattleRequest) {
+			f.PreflightInstanceId = "other-instance"
+		}, nil, false},
 		{"原件与成局不符", 2907, clockSkewed, nil, false},
-		{"operation 为空", 2908, func(_ uint64, _ *pb.MatchFormationRecord, r *battlepb.CreateBattleRequest) { r.PlacementOperationId = "" }, func(battle uint64) {
+		{"operation 为空", 2908, func(_ uint64, _ *pb.MatchFormationRecord, r *battlepb.CreateBattleRequest) {
+			r.PlacementOperationId = ""
+		}, func(battle uint64) {
 			_, err := s.DB.ExecContext(ctx, "UPDATE match_formation SET operation_id='' WHERE battle_id=?", battle)
 			require.NoError(t, err)
 		}, false},

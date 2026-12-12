@@ -8,8 +8,9 @@
 #
 # 怎么把服务指过来,见 tools/scripts/README.md「compose.redis-cluster.yml」。
 #
-# 独立的 compose 项目:与 deploy/docker-compose.yml 的 redis-cluster profile 不是一套。那一套是 match 私有的 redis:7.2(7000-7005),
-# 这一套是玩家域(7100-7105),要 8.4 以上才有原子迁移。项目名单独写,down 不会误伤主 compose 的容器。
+# 独立的 compose 项目:与 deploy/docker-compose.yml 的 redis-cluster profile 不是一套。那一套是 match 私有集群(7000-7005),
+# 这一套是玩家域(7100-7105),要 8.4 以上才有原子迁移;两套是同一个镜像摘要(那一套 2026-12-11 前停在 7.2)。
+# 项目名单独写,down 不会误伤主 compose 的容器。
 #
 # 六个节点共用一个网络命名空间,理由同主 compose 的 redis-cluster 那段:集群客户端跟随节点宣告的地址,节点必须宣告宿主机可达的
 # 127.0.0.1:710N;这个地址同时是节点之间 gossip 用的,容器各有网络时 127.0.0.1 指向自己,握手必然失败。端口映射只能写在命名空间持有者上。

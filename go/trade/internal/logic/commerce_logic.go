@@ -3,6 +3,8 @@ package logic
 import (
 	"context"
 	"errors"
+	assetpb "proto/common/asset"
+	componentpb "proto/common/component"
 	tradepb "proto/trade"
 	"shared/generated/pb/table"
 	"shared/rolefence"
@@ -13,6 +15,8 @@ import (
 	"trade/internal/constants"
 	"trade/internal/data"
 	"trade/internal/session"
+
+	"google.golang.org/protobuf/proto"
 )
 
 func commerceCode(err error) uint32 {
@@ -55,6 +59,16 @@ func orderView(r *tradepb.TradeCommerceRecord) *tradepb.CommerceOrderView {
 	}
 	return v
 }
+
+// offerItem 是托管里的一件装备或封卷道籍给客户端看的样子。强化等级只在实例数据里，双方确认前要看得见，
+// 否则同名装备 +10 换成 +0 看不出来。实例解不开时按没强化显示；过户搬的是整份字节，不受影响。
+func offerItem(item *assetpb.AssetItemInstance) *tradepb.TradeOfferInstance {
+	instance := &componentpb.ItemComp{}
+	if proto.Unmarshal(item.GetInstanceProto(), instance) != nil {
+		instance = nil
+	}
+	return &tradepb.TradeOfferInstance{InstanceId: item.ItemUuid, ConfigId: item.ConfigId, Count: item.StackSize, Level: instance.GetEquip().GetEnhanceLevel()}
+}
 func orderAnswer(r *tradepb.TradeCommerceRecord, err error) *tradepb.CommerceOrderResponse {
 	out := &tradepb.CommerceOrderResponse{ErrorMessage: tipOf(commerceCode(err)), Order: orderView(r)}
 	if r == nil || err != nil {
@@ -71,11 +85,11 @@ func orderAnswer(r *tradepb.TradeCommerceRecord, err error) *tradepb.CommerceOrd
 		}
 		var items []*tradepb.TradeOfferInstance
 		for _, i := range l.Snapshot.Items {
-			items = append(items, &tradepb.TradeOfferInstance{InstanceId: i.ItemUuid, ConfigId: i.ConfigId, Count: i.StackSize})
+			items = append(items, offerItem(i))
 		}
 		var pet *tradepb.TradeOfferInstance
 		if p := l.Snapshot.Pet; p != nil {
-			pet = &tradepb.TradeOfferInstance{InstanceId: p.PetId, ConfigId: p.PetTableId, Name: p.Name, Level: p.Level}
+			pet = &tradepb.TradeOfferInstance{InstanceId: p.PetId, ConfigId: p.PetTableId, PetCustomName: p.Name, Level: p.Level}
 		}
 		if l.Role == "seller_debit" {
 			out.SellerItemInstances, out.SellerPet = items, pet
@@ -136,12 +150,7 @@ func (l *JubaozhaiLogic) commerceCall(fn func(context.Context, uint64, *commerce
 			instances *[]*tradepb.TradeOfferInstance
 		}{{out.SellerAssets, &out.SellerItemInstances}, {out.BuyerAssets, &out.BuyerItemInstances}} {
 			for id, count := range pair.selection.GetItems() {
-				*pair.instances = append(*pair.instances, &tradepb.TradeOfferInstance{ConfigId: id, Count: count, Name: l.deps.Commerce.Policy.ItemTitles[id]})
-			}
-			for _, instance := range *pair.instances {
-				if instance.Name == "" {
-					instance.Name = l.deps.Commerce.Policy.ItemTitles[instance.ConfigId]
-				}
+				*pair.instances = append(*pair.instances, &tradepb.TradeOfferInstance{ConfigId: id, Count: count})
 			}
 		}
 	}
@@ -449,7 +458,7 @@ func (l *JubaozhaiLogic) ListTradeMarkets(_ *tradepb.ListTradeMarketsRequest) (*
 			if index > 0 {
 				break
 			}
-			out.Markets = append(out.Markets, &tradepb.TradeMarketView{MarketId: 1, ItemConfigId: item, Title: l.deps.Commerce.Policy.ItemTitles[item], CurrencyType: currency})
+			out.Markets = append(out.Markets, &tradepb.TradeMarketView{MarketId: 1, ItemConfigId: item, CurrencyType: currency})
 		}
 	}
 	return out, nil
@@ -546,17 +555,17 @@ func (l *JubaozhaiLogic) BrowseCommerceOffers(in *tradepb.BrowseCommerceOffersRe
 		}
 		v := &tradepb.CommerceOfferView{Order: orderView(r), Assets: w.SellerAssets}
 		for id, count := range w.SellerAssets.GetItems() {
-			v.ItemInstances = append(v.ItemInstances, &tradepb.TradeOfferInstance{ConfigId: id, Count: count, Name: l.deps.Commerce.Policy.ItemTitles[id]})
+			v.ItemInstances = append(v.ItemInstances, &tradepb.TradeOfferInstance{ConfigId: id, Count: count})
 		}
 		for _, leg := range w.Legs {
 			if leg.Role != "seller_debit" || leg.Snapshot == nil {
 				continue
 			}
 			for _, item := range leg.Snapshot.Items {
-				v.ItemInstances = append(v.ItemInstances, &tradepb.TradeOfferInstance{InstanceId: item.ItemUuid, ConfigId: item.ConfigId, Count: item.StackSize, Name: l.deps.Commerce.Policy.ItemTitles[item.ConfigId]})
+				v.ItemInstances = append(v.ItemInstances, offerItem(item))
 			}
 			if p := leg.Snapshot.Pet; p != nil {
-				v.Pet = &tradepb.TradeOfferInstance{InstanceId: p.PetId, ConfigId: p.PetTableId, Name: p.Name, Level: p.Level}
+				v.Pet = &tradepb.TradeOfferInstance{InstanceId: p.PetId, ConfigId: p.PetTableId, PetCustomName: p.Name, Level: p.Level}
 			}
 		}
 		if r.Kind == 5 {

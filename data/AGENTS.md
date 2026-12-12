@@ -177,16 +177,16 @@ cd tools/data_table_exporter && py -m pytest -q
 | **AttributeDimension** | `AttributeDimension.xlsx` | `attributedimension_table.proto` | 12 | 12 | 8 | — | — | `pool_id` | `pool_id→AttributePool.id` | — | — | — |
 | **AttributePool** | `AttributePool.xlsx` | `attributepool_table.proto` | 10 | 10 | 2 | — | — | `owner_type` | — | — | — | — |
 | **AttributeRule** | `AttributeRule.xlsx` | `attributerule_table.proto` | 7 | 7 | 1 | — | — | — | — | — | — | — |
-| **BaseScene** | `BaseScene.xlsx` | `basescene_table.proto` | 5 | 5 | 54 | — | — | — | — | — | — | — |
+| **BaseScene** | `BaseScene.xlsx` | `basescene_table.proto` | 5 | 5 | 53 | — | — | — | — | — | — | — |
 | **BattleProgressionReward** | `BattleProgressionReward.xlsx` | `battleprogressionreward_table.proto` | 6 | 6 | 20 | — | — | — | — | — | — | — |
 | **BattleProgressionRule** | `BattleProgressionRule.xlsx` | `battleprogressionrule_table.proto` | 4 | 4 | 1 | — | — | — | — | — | — | — |
-| **Buff** | `Buff.xlsx` | `buff_table.proto` | 64 | 54 | 216 | — | — | — | — | — | `health_regeneration:double` `bonus_damage:double` | — |
+| **Buff** | `Buff.xlsx` | `buff_table.proto` | 64 | 54 | 217 | — | — | — | — | — | `health_regeneration:double` `bonus_damage:double` | — |
 | **CharacterAppearance** | `CharacterAppearance.xlsx` | `characterappearance_table.proto` | 14 | 14 | 41 | — | — | `series_id` | `series_id→AppearanceSeries.id` | `id` | — | — |
 | **Class** | `Class.xlsx` | `class_table.proto` | 11 | 9 | 9 | — | — | — | — | — | — | — |
 | **Condition** | `Condition.xlsx` | `condition_table.proto` | 20 | 10 | 29 | — | — | — | — | — | — | — |
 | **Cooldown** | `Cooldown.xlsx` | `cooldown_table.proto` | 2 | 2 | 9 | — | — | — | — | — | — | — |
 | **CosmeticShowcase** | `CosmeticShowcase.xlsx` | `cosmeticshowcase_table.proto` | 13 | 13 | 16 | — | — | — | — | `id` | — | — |
-| **Dungeon** | `Dungeon.xlsx` | `dungeon_table.proto` | 11 | 9 | 38 | — | — | `scene_id` | `scene_id→BaseScene.id` `monster→Monster.id` | — | — | — |
+| **Dungeon** | `Dungeon.xlsx` | `dungeon_table.proto` | 11 | 9 | 41 | — | — | `scene_id` | `scene_id→BaseScene.id` `monster→Monster.id` | — | — | — |
 | **EquipAffixPool** | `EquipAffixPool.xlsx` | `equipaffixpool_table.proto` | 4 | 4 | 29 | — | — | `pool_id` `attr_id` | `attr_id→EquipAttribute.id` | — | — | — |
 | **EquipAffixQuality** | `EquipAffixQuality.xlsx` | `equipaffixquality_table.proto` | 6 | 6 | 5 | — | — | — | — | — | — | — |
 | **EquipAffixRule** | `EquipAffixRule.xlsx` | `equipaffixrule_table.proto` | 5 | 5 | 1 | — | — | — | — | — | — | — |
@@ -213,7 +213,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **MessageLimiter** | `MessageLimiter.xlsx` | `messagelimiter_table.proto` | 4 | 4 | 149 | — | — | — | — | — | — | — |
 | **Mirror** | `Mirror.xlsx` | `mirror_table.proto` | 3 | 3 | 2 | — | — | `scene_id` `main_scene_id` | `scene_id→BaseScene.id` `main_scene_id→World.id` | — | — | — |
 | **Mission** | `Mission.xlsx` | `mission_table.proto` | 15 | 9 | 17 | — | — | `reward_id` | `reward_id→Reward.id` `condition_id→Condition.id(组)` | `id` | — | — |
-| **Monster** | `Monster.xlsx` | `monster_table.proto` | 19 | 13 | 63 | — | — | `capture_pet_table_id` | `capture_pet_table_id→Pet.id` | — | — | `drop` |
+| **Monster** | `Monster.xlsx` | `monster_table.proto` | 19 | 13 | 66 | — | — | `capture_pet_table_id` | `capture_pet_table_id→Pet.id` | — | — | `drop` |
 | **MysteryMerchantGoods** | `MysteryMerchantGoods.xlsx` | `mysterymerchantgoods_table.proto` | 8 | 8 | 12 | — | — | `item_id` | `item_id→Item.id` | — | — | — |
 | **MysteryMerchantRule** | `MysteryMerchantRule.xlsx` | `mysterymerchantrule_table.proto` | 9 | 9 | 1 | — | — | — | — | — | — | — |
 | **MysteryMerchantSpot** | `MysteryMerchantSpot.xlsx` | `mysterymerchantspot_table.proto` | 6 | 6 | 15 | — | — | `scene_config_id` | — | — | — | — |
@@ -246,7 +246,7 @@ cd tools/data_table_exporter && py -m pytest -q
 | **TrialJournalEntry** | `TrialJournalEntry.xlsx` | `trialjournalentry_table.proto` | 16 | 16 | 42 | — | — | `chapter_id` | — | — | — | — |
 | **TrialJournalMilestone** | `TrialJournalMilestone.xlsx` | `trialjournalmilestone_table.proto` | 17 | 17 | 31 | — | — | `scope_chapter_id` | — | `id` | — | — |
 | **TrialJournalSeal** | `TrialJournalSeal.xlsx` | `trialjournalseal_table.proto` | 8 | 8 | 96 | — | — | `entry_id` | `entry_id→TrialJournalEntry.id` | `id` | — | — |
-| **World** | `World.xlsx` | `world_table.proto` | 2 | 2 | 49 | — | — | `scene_id` | `scene_id→BaseScene.id` | — | — | — |
+| **World** | `World.xlsx` | `world_table.proto` | 2 | 2 | 48 | — | — | `scene_id` | `scene_id→BaseScene.id` | — | — | — |
 | **ZoneGroup** | `ZoneGroup.xlsx` | `zonegroup_table.proto` | 5 | 4 | 2 | — | — | — | — | — | — | — |
 
 合计 **84** 张表、**1100** 个物理列、**947** 个进产物的字段。

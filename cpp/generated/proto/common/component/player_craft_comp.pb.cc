@@ -48,11 +48,11 @@ constexpr CraftedSkillBookEntry::ParseTableT_ CraftedSkillBookEntry::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967040,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -62,7 +62,10 @@ constexpr CraftedSkillBookEntry::ParseTableT_ CraftedSkillBookEntry::InternalGen
       ::_pbi::TcParser::GetTable<::CraftedSkillBookEntry>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 crafter_title_id = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CraftedSkillBookEntry, _impl_.crafter_title_id_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_title_id_)}},
       // uint64 book_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CraftedSkillBookEntry, _impl_.book_id_), 1>(),
        {8, 1, 0,
@@ -108,10 +111,12 @@ constexpr CraftedSkillBookEntry::ParseTableT_ CraftedSkillBookEntry::InternalGen
       {PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 crafter_player_id = 7;
       {PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_player_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 crafter_title_id = 8;
+      {PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_title_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\0\0\0\0\14\0"
+      "\25\0\0\0\0\0\14\0\0\0\0\0\0\0\0\0"
       "CraftedSkillBookEntry"
       "crafter_name"
     }},
@@ -131,7 +136,8 @@ inline constexpr CraftedSkillBookEntry::Impl_::Impl_(
         scroll_id_{0u},
         rarity_tier_{0u},
         bound_{false},
-        crafter_player_id_{::uint64_t{0u}} {}
+        crafter_player_id_{::uint64_t{0u}},
+        crafter_title_id_{0u} {}
 
 template <typename>
 constexpr CraftedSkillBookEntry::CraftedSkillBookEntry(::_pbi::ConstantInitialized,
@@ -554,7 +560,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_._has_bits_),
-        10, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.book_id_),
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.skill_table_id_),
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.scroll_id_),
@@ -562,6 +568,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.bound_),
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.crafter_name_),
         PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.crafter_player_id_),
+        PROTOBUF_FIELD_OFFSET(::CraftedSkillBookEntry, _impl_.crafter_title_id_),
         1,
         2,
         3,
@@ -569,6 +576,7 @@ const ::uint32_t
         5,
         0,
         6,
+        7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerCraftComp, _impl_._has_bits_),
         25, // hasbit index offset
@@ -621,7 +629,7 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::CraftedSkillBookEntry)},
-        {17, sizeof(::PlayerCraftComp)},
+        {19, sizeof(::PlayerCraftComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -631,37 +639,37 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fcraft_5fcomp_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n.proto/common/component/player_craft_co"
-    "mp.proto\"\250\001\n\025CraftedSkillBookEntry\022\017\n\007bo"
+    "mp.proto\"\302\001\n\025CraftedSkillBookEntry\022\017\n\007bo"
     "ok_id\030\001 \001(\004\022\026\n\016skill_table_id\030\002 \001(\r\022\021\n\ts"
     "croll_id\030\003 \001(\r\022\023\n\013rarity_tier\030\004 \001(\r\022\r\n\005b"
     "ound\030\005 \001(\010\022\024\n\014crafter_name\030\006 \001(\t\022\031\n\021craf"
-    "ter_player_id\030\007 \001(\004\"\363\005\n\017PlayerCraftComp\022"
-    "\031\n\021forge_mastery_exp\030\001 \001(\r\022\032\n\022scroll_mas"
-    "tery_exp\030\002 \001(\r\022\035\n\025scroll_craft_revision\030"
-    "\003 \001(\004\022\025\n\rnext_book_seq\030\004 \001(\004\022+\n\013skill_bo"
-    "oks\030\005 \003(\0132\026.CraftedSkillBookEntry\022\030\n\020pro"
-    "xy_stall_open\030\006 \001(\010\022\034\n\024proxy_forge_fee_g"
-    "old\030\007 \001(\004\022\035\n\025proxy_scroll_fee_gold\030\010 \001(\004"
-    "\022\037\n\027book_unlocked_skill_ids\030\t \003(\r\022\036\n\026pro"
-    "xy_orders_completed\030\n \001(\r\022\034\n\024supreme_for"
-    "ged_count\030\013 \001(\r\022 \n\030rare_books_crafted_co"
-    "unt\030\014 \001(\r\022\033\n\023master_showcase_tag\030\r \001(\r\022\037"
-    "\n\027equipped_craft_title_id\030\016 \001(\r\022%\n\035claim"
-    "ed_scroll_milestone_bits\030\017 \001(\014\022\027\n\017team_f"
-    "ree_proxy\030\022 \001(\010\022\"\n\032unread_proxy_digest_o"
-    "rders\030\023 \001(\r\022#\n\033unread_proxy_digest_supre"
-    "me\030\024 \001(\r\022 \n\030unread_proxy_digest_rare\030\025 \001"
-    "(\r\022$\n\034unread_proxy_digest_net_gold\030\026 \001(\004"
-    "\022&\n\036unread_proxy_digest_last_buyer\030\027 \001(\t"
-    "\022+\n#unread_proxy_digest_new_titles_mask\030"
-    "\030 \001(\rJ\004\010\020\020\021J\004\010\021\020\022B\022Z\020common/componentb\006p"
-    "roto3"
+    "ter_player_id\030\007 \001(\004\022\030\n\020crafter_title_id\030"
+    "\010 \001(\r\"\363\005\n\017PlayerCraftComp\022\031\n\021forge_maste"
+    "ry_exp\030\001 \001(\r\022\032\n\022scroll_mastery_exp\030\002 \001(\r"
+    "\022\035\n\025scroll_craft_revision\030\003 \001(\004\022\025\n\rnext_"
+    "book_seq\030\004 \001(\004\022+\n\013skill_books\030\005 \003(\0132\026.Cr"
+    "aftedSkillBookEntry\022\030\n\020proxy_stall_open\030"
+    "\006 \001(\010\022\034\n\024proxy_forge_fee_gold\030\007 \001(\004\022\035\n\025p"
+    "roxy_scroll_fee_gold\030\010 \001(\004\022\037\n\027book_unloc"
+    "ked_skill_ids\030\t \003(\r\022\036\n\026proxy_orders_comp"
+    "leted\030\n \001(\r\022\034\n\024supreme_forged_count\030\013 \001("
+    "\r\022 \n\030rare_books_crafted_count\030\014 \001(\r\022\033\n\023m"
+    "aster_showcase_tag\030\r \001(\r\022\037\n\027equipped_cra"
+    "ft_title_id\030\016 \001(\r\022%\n\035claimed_scroll_mile"
+    "stone_bits\030\017 \001(\014\022\027\n\017team_free_proxy\030\022 \001("
+    "\010\022\"\n\032unread_proxy_digest_orders\030\023 \001(\r\022#\n"
+    "\033unread_proxy_digest_supreme\030\024 \001(\r\022 \n\030un"
+    "read_proxy_digest_rare\030\025 \001(\r\022$\n\034unread_p"
+    "roxy_digest_net_gold\030\026 \001(\004\022&\n\036unread_pro"
+    "xy_digest_last_buyer\030\027 \001(\t\022+\n#unread_pro"
+    "xy_digest_new_titles_mask\030\030 \001(\rJ\004\010\020\020\021J\004\010"
+    "\021\020\022B\022Z\020common/componentb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fcraft_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fcraft_5fcomp_2eproto = {
     false,
     false,
-    1005,
+    1031,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5fcraft_5fcomp_2eproto,
     "proto/common/component/player_craft_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5fcraft_5fcomp_2eproto_once,
@@ -711,9 +719,9 @@ CraftedSkillBookEntry::CraftedSkillBookEntry(
                offsetof(Impl_, book_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, book_id_),
-           offsetof(Impl_, crafter_player_id_) -
+           offsetof(Impl_, crafter_title_id_) -
                offsetof(Impl_, book_id_) +
-               sizeof(Impl_::crafter_player_id_));
+               sizeof(Impl_::crafter_title_id_));
 
   // @@protoc_insertion_point(copy_constructor:CraftedSkillBookEntry)
 }
@@ -728,9 +736,9 @@ inline void CraftedSkillBookEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE ar
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, book_id_),
            0,
-           offsetof(Impl_, crafter_player_id_) -
+           offsetof(Impl_, crafter_title_id_) -
                offsetof(Impl_, book_id_) +
-               sizeof(Impl_::crafter_player_id_));
+               sizeof(Impl_::crafter_title_id_));
 }
 CraftedSkillBookEntry::~CraftedSkillBookEntry() {
   // @@protoc_insertion_point(destructor:CraftedSkillBookEntry)
@@ -784,10 +792,10 @@ PROTOBUF_NOINLINE void CraftedSkillBookEntry::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.crafter_name_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.book_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.crafter_player_id_) -
-        reinterpret_cast<char*>(&_impl_.book_id_)) + sizeof(_impl_.crafter_player_id_));
+        reinterpret_cast<char*>(&_impl_.crafter_title_id_) -
+        reinterpret_cast<char*>(&_impl_.book_id_)) + sizeof(_impl_.crafter_title_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -876,6 +884,15 @@ PROTOBUF_NOINLINE void CraftedSkillBookEntry::Clear() {
     }
   }
 
+  // uint32 crafter_title_id = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_crafter_title_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_crafter_title_id(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -901,7 +918,7 @@ PROTOBUF_NOINLINE void CraftedSkillBookEntry::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // string crafter_name = 6;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_crafter_name().empty()) {
@@ -950,6 +967,13 @@ PROTOBUF_NOINLINE void CraftedSkillBookEntry::Clear() {
             this_._internal_crafter_player_id());
       }
     }
+    // uint32 crafter_title_id = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_crafter_title_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_crafter_title_id());
+      }
+    }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
@@ -968,7 +992,7 @@ void CraftedSkillBookEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_crafter_name().empty()) {
         _this->_internal_set_crafter_name(from._internal_crafter_name());
@@ -1008,6 +1032,11 @@ void CraftedSkillBookEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.crafter_player_id_ = from._impl_.crafter_player_id_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_crafter_title_id() != 0) {
+        _this->_impl_.crafter_title_id_ = from._impl_.crafter_title_id_;
+      }
+    }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
@@ -1030,8 +1059,8 @@ void CraftedSkillBookEntry::InternalSwap(CraftedSkillBookEntry* PROTOBUF_RESTRIC
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.crafter_name_, &other->_impl_.crafter_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_player_id_)
-      + sizeof(CraftedSkillBookEntry::_impl_.crafter_player_id_)
+      PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.crafter_title_id_)
+      + sizeof(CraftedSkillBookEntry::_impl_.crafter_title_id_)
       - PROTOBUF_FIELD_OFFSET(CraftedSkillBookEntry, _impl_.book_id_)>(
           reinterpret_cast<char*>(&_impl_.book_id_),
           reinterpret_cast<char*>(&other->_impl_.book_id_));

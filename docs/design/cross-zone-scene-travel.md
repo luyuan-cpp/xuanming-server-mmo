@@ -226,7 +226,7 @@ Claude 未运行任何构建 / 测试 / regen(AGENTS §10.1)。按顺序执行,�
 
 - 阶段 1 的 6 处 proto 字段、CZ-8 的 `SessionDetails` 票据字段:**已有 Go / C++ 生成物**(2026-09-18 03:52 回合制战斗会话跑 regen 时一并生成)。
 - 本节新增的三样——`PlayerLocation.pending_scene_conf_id`、`TravelToZone`(消息、消息号、handler 分发)、4 个 `kZoneTravel*` tip——**已生成**(2026-09-18 09:06–09:11,提交 `7a33d5d0f`;多会话串行协调,同轮带上了聚宝斋「通用资产通道」的源)。实际发号:tip 3024–3027;`SceneSceneClientPlayerTravelToZone = 226`(224 / 225 / 227 归聚宝斋的三个 Asset RPC);`kMaxRpcMethodCount = 228`。护栏逐条结果见 `docs/PROGRESS.md` 同日条目(2026-10-07 目录整理前该文件在仓库根):message_id 只增不减、Agones 正向断言命中、`player_scene_handler.{h,cpp}` 重生成后零 diff(手写桩与生成器逐字一致)。robot/vendor 已同步;客户端仓的 `MessageIds.TravelToZone` 与 C# proto 已生成(分支 `codex/guild-team-roster-v12`,提交 `fffd0da`)。
-- 已知残余风险(均不致双主,去留始终由 owner_epoch 比对裁决):~~应答只回显 player_id,5s 之后才到的迟到应答可能记到下一条请求头上~~ *(2026-09-28 已消除:应答按 `correlation_id` 对号,号对不上的一律丢弃;旧版 scene_manager 不回显号时仍存在,见 §13.1。在途 TTL 也已改为 SceneManager deadline + 1s,见 §13.0 约定 2;均未编译)*;`TeamId` 是 scene 从 Redis 投影来的缓存,刚入队未刷新时拦不住;副本节点上也允许发起跨 zone 传送(未做节点类型校验);交接在途时另一设备顶号落回同一节点的约 1 秒窗口。
+- 已知残余风险(均不致双主,去留始终由 owner_epoch 比对裁决):~~应答只回显 player_id,5s 之后才到的迟到应答可能记到下一条请求头上~~ *(2026-09-28 已消除:应答按 `correlation_id` 对号,号对不上的一律丢弃;旧版 scene_manager 不回显号时仍存在,见 §13.1。在途 TTL 也已改为 SceneManager deadline + 1s,见 §13.0 约定 2;均未编译)*;`TeamId` 是 scene 对组队权威的缓存,刚入队未刷新时拦不住 *(2026-12-11:组队事件丢了由定期对账补上,最多约 6 分钟;按缓存误拒时当场对账,见 [team-system.md](team-system.md) §F.2 末;未编译)*;副本节点上也允许发起跨 zone 传送(未做节点类型校验);交接在途时另一设备顶号落回同一节点的约 1 秒窗口。
 - 验证清单在 §9 基础上追加:同 zone 起 2 个 scene 节点 + `AllowUnsafeCrossNodeHandoff=false` 跑换图,核对 §11.2 的日志序列;双 zone 跑 `robot -c etc/travel_smoke.yaml` 期望 `TRAVEL_SMOKE_OK`;`robot login-test` 在「EnterSceneC2S 拒绝码真的回到客户端」之后仍应 23/23。
 
 ### 11.5 单节点硬崩后的玩家接管(2026-09-19)
@@ -2480,7 +2480,7 @@ scene_manager 没放行(没发出去 / 可重试的拒绝 / 已过 settle 的结
 2. scene_manager 起来不满一个屏障时进场景的玩家,仍会被挡到它起来满一个屏障。b 的起点不早于本副本第一次看到注册,这是安全性要求的下限。
 
 **验证状态与交 Gemini**(2026-12-11 更新;完整记录见事故复盘 §6):
-- **已有运行证据**:12-09 的部分(提交 `17b25fe83`)。2026-12-10 三次整服重启后都是第一次进场就进,scene_manager 三次都打出按 b 放行的 INFO;事故那一轮(旧二进制)同一份日志里是 `starts now` 1 条、`code=17` 8 次。
+- **已有运行证据**:12-09 的部分(提交 `17b25fe83`)。2026-12-10 三次整服重启后,scene_manager 三次都在第一次 EnterScene 就按 b 放行(INFO 各 1 条),`code=17` 0 次;事故那一轮(旧二进制)同一份日志里是 `starts now` 1 条、`code=17` 8 次。
 - **没有运行证据**:12-10 晚的订正;本包全部单测(12-10 20:31 那次在别处的调用上编译失败,之后没有重跑记录)。
 - **交 Gemini**(只跑,红了保留首错原文交回;与 12-10 事故报告 §8.10 第 4 条同一组命令):
   1. 在 `go/scene_manager` 下跑 `gofmt -l ./internal/logic`,应无输出(本窗口对改动的四个文件跑过,无输出)。

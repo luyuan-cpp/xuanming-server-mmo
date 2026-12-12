@@ -876,13 +876,14 @@ func (x *ListCommerceOrdersResponse) GetServerNowMs() uint64 {
 }
 
 // 新合同的公开发现入口；旧P1 listing种子不冒充已托管商品，不与新ID混用。
+// 一件可交易实例的展示数据。物品名、灵宠种类名不下发:客户端按 config_id 查自己的表显示(docs/design/localization-ui-text-system.md §八)。
 type TradeOfferInstance struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	InstanceId    uint64                 `protobuf:"varint,1,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
-	ConfigId      uint32                 `protobuf:"varint,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
+	ConfigId      uint32                 `protobuf:"varint,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"` // 物品是 Item 表行 ID,灵宠是 Pet 表行 ID
 	Count         uint32                 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
-	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Level         uint32                 `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
+	PetCustomName string                 `protobuf:"bytes,4,opt,name=pet_custom_name,json=petCustomName,proto3" json:"pet_custom_name,omitempty"` // 玩家给灵宠起的名;没起过为空,客户端显示种类名。物品恒为空。玩家写的字,客户端不解析 @@i18n 令牌
+	Level         uint32                 `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`                                       // 装备是强化等级(+N),灵宠是等级;其它物品为 0
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -938,9 +939,9 @@ func (x *TradeOfferInstance) GetCount() uint32 {
 	return 0
 }
 
-func (x *TradeOfferInstance) GetName() string {
+func (x *TradeOfferInstance) GetPetCustomName() string {
 	if x != nil {
-		return x.Name
+		return x.PetCustomName
 	}
 	return ""
 }
@@ -1156,15 +1157,21 @@ func (x *BrowseCommerceOffersResponse) GetServerNowMs() uint64 {
 	return 0
 }
 
+// 官方商品。商品名不下发:客户端按发放物编号查自己的物品表 / 货币名,自己拼「回血药 ×2」「灵石 ×180」。
+// 发放物二选一,另一种全为 0:物品(grant_item_config_id × grant_item_count)或货币(grant_currency_type × grant_currency_amount)。
+// 币种 0 是银两,所以是不是货币商品看 grant_currency_amount 是否大于 0。数量都是每份的,不含购买份数。
 type OfficialSkuView struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SkuId         uint64                 `protobuf:"varint,1,opt,name=sku_id,json=skuId,proto3" json:"sku_id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	PriceMinor    uint64                 `protobuf:"varint,3,opt,name=price_minor,json=priceMinor,proto3" json:"price_minor,omitempty"`
-	Currency      string                 `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
-	Available     uint64                 `protobuf:"varint,5,opt,name=available,proto3" json:"available,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	SkuId               uint64                 `protobuf:"varint,1,opt,name=sku_id,json=skuId,proto3" json:"sku_id,omitempty"`
+	PriceMinor          uint64                 `protobuf:"varint,3,opt,name=price_minor,json=priceMinor,proto3" json:"price_minor,omitempty"`
+	Currency            string                 `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"` // 付款币种(CNY 等),不是游戏币种
+	Available           uint64                 `protobuf:"varint,5,opt,name=available,proto3" json:"available,omitempty"`
+	GrantItemConfigId   uint32                 `protobuf:"varint,6,opt,name=grant_item_config_id,json=grantItemConfigId,proto3" json:"grant_item_config_id,omitempty"` // Item 表行 ID
+	GrantItemCount      uint32                 `protobuf:"varint,7,opt,name=grant_item_count,json=grantItemCount,proto3" json:"grant_item_count,omitempty"`
+	GrantCurrencyType   uint32                 `protobuf:"varint,8,opt,name=grant_currency_type,json=grantCurrencyType,proto3" json:"grant_currency_type,omitempty"` // CurrencyType
+	GrantCurrencyAmount uint64                 `protobuf:"varint,9,opt,name=grant_currency_amount,json=grantCurrencyAmount,proto3" json:"grant_currency_amount,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *OfficialSkuView) Reset() {
@@ -1204,13 +1211,6 @@ func (x *OfficialSkuView) GetSkuId() uint64 {
 	return 0
 }
 
-func (x *OfficialSkuView) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
 func (x *OfficialSkuView) GetPriceMinor() uint64 {
 	if x != nil {
 		return x.PriceMinor
@@ -1228,6 +1228,34 @@ func (x *OfficialSkuView) GetCurrency() string {
 func (x *OfficialSkuView) GetAvailable() uint64 {
 	if x != nil {
 		return x.Available
+	}
+	return 0
+}
+
+func (x *OfficialSkuView) GetGrantItemConfigId() uint32 {
+	if x != nil {
+		return x.GrantItemConfigId
+	}
+	return 0
+}
+
+func (x *OfficialSkuView) GetGrantItemCount() uint32 {
+	if x != nil {
+		return x.GrantItemCount
+	}
+	return 0
+}
+
+func (x *OfficialSkuView) GetGrantCurrencyType() uint32 {
+	if x != nil {
+		return x.GrantCurrencyType
+	}
+	return 0
+}
+
+func (x *OfficialSkuView) GetGrantCurrencyAmount() uint64 {
+	if x != nil {
+		return x.GrantCurrencyAmount
 	}
 	return 0
 }
@@ -2304,8 +2332,7 @@ func (x *GetMarketDepthResponse) GetServerNowMs() uint64 {
 type TradeMarketView struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	MarketId      uint32                 `protobuf:"varint,1,opt,name=market_id,json=marketId,proto3" json:"market_id,omitempty"`
-	ItemConfigId  uint32                 `protobuf:"varint,2,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`
-	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	ItemConfigId  uint32                 `protobuf:"varint,2,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"` // Item 表行 ID,客户端查表显示名字
 	CurrencyType  uint32                 `protobuf:"varint,4,opt,name=currency_type,json=currencyType,proto3" json:"currency_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2353,13 +2380,6 @@ func (x *TradeMarketView) GetItemConfigId() uint32 {
 		return x.ItemConfigId
 	}
 	return 0
-}
-
-func (x *TradeMarketView) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
 }
 
 func (x *TradeMarketView) GetCurrencyType() uint32 {
@@ -3894,10 +3914,8 @@ type WantedSkillBookOrderView struct {
 	OrderId                string                    `protobuf:"bytes,1,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`                         // 不透明稳定订单号,与 CommerceOrderView.order_id 同一个
 	PosterPlayerId         uint64                    `protobuf:"varint,2,opt,name=poster_player_id,json=posterPlayerId,proto3" json:"poster_player_id,omitempty"` // 发榜人
 	PosterName             string                    `protobuf:"bytes,3,opt,name=poster_name,json=posterName,proto3" json:"poster_name,omitempty"`                // 发榜时的角色名快照
-	SkillTableId           uint32                    `protobuf:"varint,4,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`
-	SkillName              string                    `protobuf:"bytes,5,opt,name=skill_name,json=skillName,proto3" json:"skill_name,omitempty"` // 服务端按当前配表填;查不到为空
-	ScrollId               uint32                    `protobuf:"varint,6,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`
-	ScrollName             string                    `protobuf:"bytes,7,opt,name=scroll_name,json=scrollName,proto3" json:"scroll_name,omitempty"`
+	SkillTableId           uint32                    `protobuf:"varint,4,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`       // Skill 表行 ID,客户端查表显示技能名
+	ScrollId               uint32                    `protobuf:"varint,6,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`                     // SkillScrollCraft 表行 ID,客户端查表显示卷宗名
 	RequireMasterSignature bool                      `protobuf:"varint,8,opt,name=require_master_signature,json=requireMasterSignature,proto3" json:"require_master_signature,omitempty"`
 	RewardGold             uint64                    `protobuf:"varint,9,opt,name=reward_gold,json=rewardGold,proto3" json:"reward_gold,omitempty"`             // 托管的悬赏银两(流通银两)
 	SellerNetGold          uint64                    `protobuf:"varint,10,opt,name=seller_net_gold,json=sellerNetGold,proto3" json:"seller_net_gold,omitempty"` // 扣 5% 集市税后揭榜人实得
@@ -3968,25 +3986,11 @@ func (x *WantedSkillBookOrderView) GetSkillTableId() uint32 {
 	return 0
 }
 
-func (x *WantedSkillBookOrderView) GetSkillName() string {
-	if x != nil {
-		return x.SkillName
-	}
-	return ""
-}
-
 func (x *WantedSkillBookOrderView) GetScrollId() uint32 {
 	if x != nil {
 		return x.ScrollId
 	}
 	return 0
-}
-
-func (x *WantedSkillBookOrderView) GetScrollName() string {
-	if x != nil {
-		return x.ScrollName
-	}
-	return ""
 }
 
 func (x *WantedSkillBookOrderView) GetRequireMasterSignature() bool {
@@ -5163,13 +5167,13 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x06orders\x18\x02 \x03(\v2\x18.trade.CommerceOrderViewR\x06orders\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
 	"nextCursor\x12\"\n" +
-	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\x92\x01\n" +
+	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\xa6\x01\n" +
 	"\x12TradeOfferInstance\x12\x1f\n" +
 	"\vinstance_id\x18\x01 \x01(\x04R\n" +
 	"instanceId\x12\x1b\n" +
 	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x14\n" +
-	"\x05count\x18\x03 \x01(\rR\x05count\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\rR\x05count\x12&\n" +
+	"\x0fpet_custom_name\x18\x04 \x01(\tR\rpetCustomName\x12\x14\n" +
 	"\x05level\x18\x05 \x01(\rR\x05level\"\x97\x02\n" +
 	"\x11CommerceOfferView\x12.\n" +
 	"\x05order\x18\x01 \x01(\v2\x18.trade.CommerceOrderViewR\x05order\x122\n" +
@@ -5186,14 +5190,17 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\x06offers\x18\x02 \x03(\v2\x18.trade.CommerceOfferViewR\x06offers\x12\x1f\n" +
 	"\vnext_cursor\x18\x03 \x01(\tR\n" +
 	"nextCursor\x12\"\n" +
-	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\x99\x01\n" +
+	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\xcf\x02\n" +
 	"\x0fOfficialSkuView\x12\x15\n" +
-	"\x06sku_id\x18\x01 \x01(\x04R\x05skuId\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1f\n" +
+	"\x06sku_id\x18\x01 \x01(\x04R\x05skuId\x12\x1f\n" +
 	"\vprice_minor\x18\x03 \x01(\x04R\n" +
 	"priceMinor\x12\x1a\n" +
 	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12\x1c\n" +
-	"\tavailable\x18\x05 \x01(\x04R\tavailable\"Q\n" +
+	"\tavailable\x18\x05 \x01(\x04R\tavailable\x12/\n" +
+	"\x14grant_item_config_id\x18\x06 \x01(\rR\x11grantItemConfigId\x12(\n" +
+	"\x10grant_item_count\x18\a \x01(\rR\x0egrantItemCount\x12.\n" +
+	"\x13grant_currency_type\x18\b \x01(\rR\x11grantCurrencyType\x122\n" +
+	"\x15grant_currency_amount\x18\t \x01(\x04R\x13grantCurrencyAmountJ\x04\b\x02\x10\x03R\x05title\"Q\n" +
 	"\x17ListOfficialSkusRequest\x12 \n" +
 	"\fafter_sku_id\x18\x01 \x01(\x04R\n" +
 	"afterSkuId\x12\x14\n" +
@@ -5278,12 +5285,11 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12+\n" +
 	"\x04asks\x18\x02 \x03(\v2\x17.trade.MarketDepthLevelR\x04asks\x12+\n" +
 	"\x04bids\x18\x03 \x03(\v2\x17.trade.MarketDepthLevelR\x04bids\x12\"\n" +
-	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\x8f\x01\n" +
+	"\rserver_now_ms\x18\x04 \x01(\x04R\vserverNowMs\"\x86\x01\n" +
 	"\x0fTradeMarketView\x12\x1b\n" +
 	"\tmarket_id\x18\x01 \x01(\rR\bmarketId\x12$\n" +
-	"\x0eitem_config_id\x18\x02 \x01(\rR\fitemConfigId\x12\x14\n" +
-	"\x05title\x18\x03 \x01(\tR\x05title\x12#\n" +
-	"\rcurrency_type\x18\x04 \x01(\rR\fcurrencyType\"\x19\n" +
+	"\x0eitem_config_id\x18\x02 \x01(\rR\fitemConfigId\x12#\n" +
+	"\rcurrency_type\x18\x04 \x01(\rR\fcurrencyTypeJ\x04\b\x03\x10\x04R\x05title\"\x19\n" +
 	"\x17ListTradeMarketsRequest\"\x82\x01\n" +
 	"\x18ListTradeMarketsResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x120\n" +
@@ -5410,18 +5416,14 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x128\n" +
 	"\n" +
 	"withdrawal\x18\x02 \x01(\v2\x18.trade.RmbWithdrawalViewR\n" +
-	"withdrawal\"\xc0\x04\n" +
+	"withdrawal\"\xa5\x04\n" +
 	"\x18WantedSkillBookOrderView\x12\x19\n" +
 	"\border_id\x18\x01 \x01(\tR\aorderId\x12(\n" +
 	"\x10poster_player_id\x18\x02 \x01(\x04R\x0eposterPlayerId\x12\x1f\n" +
 	"\vposter_name\x18\x03 \x01(\tR\n" +
 	"posterName\x12$\n" +
-	"\x0eskill_table_id\x18\x04 \x01(\rR\fskillTableId\x12\x1d\n" +
-	"\n" +
-	"skill_name\x18\x05 \x01(\tR\tskillName\x12\x1b\n" +
-	"\tscroll_id\x18\x06 \x01(\rR\bscrollId\x12\x1f\n" +
-	"\vscroll_name\x18\a \x01(\tR\n" +
-	"scrollName\x128\n" +
+	"\x0eskill_table_id\x18\x04 \x01(\rR\fskillTableId\x12\x1b\n" +
+	"\tscroll_id\x18\x06 \x01(\rR\bscrollId\x128\n" +
 	"\x18require_master_signature\x18\b \x01(\bR\x16requireMasterSignature\x12\x1f\n" +
 	"\vreward_gold\x18\t \x01(\x04R\n" +
 	"rewardGold\x12&\n" +
@@ -5432,7 +5434,8 @@ const file_proto_trade_commerce_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\r \x01(\x04R\tcreatedMs\x12\x18\n" +
 	"\aversion\x18\x0e \x01(\x04R\aversion\x12\x17\n" +
-	"\ais_mine\x18\x0f \x01(\bR\x06isMine\"\xd0\x01\n" +
+	"\ais_mine\x18\x0f \x01(\bR\x06isMineJ\x04\b\x05\x10\x06J\x04\b\a\x10\bR\n" +
+	"skill_nameR\vscroll_name\"\xd0\x01\n" +
 	"!CreateWantedSkillBookOrderRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\tR\x0fclientRequestId\x12$\n" +
 	"\x0eskill_table_id\x18\x02 \x01(\rR\fskillTableId\x128\n" +

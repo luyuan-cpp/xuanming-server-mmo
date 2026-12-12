@@ -493,12 +493,9 @@ func (x *ListSkillsResponse) GetLoadout() *SkillLoadoutSnapshot {
 type SkillCatalogEntry struct {
 	state                 protoimpl.MessageState         `protogen:"open.v1"`
 	SkillTableId          uint32                         `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`
-	Name                  string                         `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description           string                         `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey               string                         `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"` // Unity Resources 相对键,不带扩展名、不带 Assets/Resources/ 前缀(如 "UI/Skills/1101")
 	ClassId               uint32                         `protobuf:"varint,5,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
-	Category              string                         `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"` // 表里的分类文案(主动 / 被动 …),只用于展示
-	Passive               bool                           `protobuf:"varint,7,opt,name=passive,proto3" json:"passive,omitempty"`
+	Passive               bool                           `protobuf:"varint,7,opt,name=passive,proto3" json:"passive,omitempty"`                         // 与 ability_kind 一起决定展示分类:ability_kind 3 追击、4 开场,否则 passive 为被动、反之主动
 	TargetTeam            uint32                         `protobuf:"varint,8,opt,name=target_team,json=targetTeam,proto3" json:"target_team,omitempty"` // 1 = 敌方,2 = 友方,3 = 自身(class_skill_rules.h TargetTeam)
 	MaxTargets            uint32                         `protobuf:"varint,9,opt,name=max_targets,json=maxTargets,proto3" json:"max_targets,omitempty"`
 	UnlockLevel           uint32                         `protobuf:"varint,10,opt,name=unlock_level,json=unlockLevel,proto3" json:"unlock_level,omitempty"`
@@ -564,20 +561,6 @@ func (x *SkillCatalogEntry) GetSkillTableId() uint32 {
 	return 0
 }
 
-func (x *SkillCatalogEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SkillCatalogEntry) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *SkillCatalogEntry) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
@@ -590,13 +573,6 @@ func (x *SkillCatalogEntry) GetClassId() uint32 {
 		return x.ClassId
 	}
 	return 0
-}
-
-func (x *SkillCatalogEntry) GetCategory() string {
-	if x != nil {
-		return x.Category
-	}
-	return ""
 }
 
 func (x *SkillCatalogEntry) GetPassive() bool {
@@ -1678,8 +1654,6 @@ func (x *SkillCraftMasterySnapshot) GetBonusRateBps() uint32 {
 type SkillScrollCatalogInfo struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
 	ScrollId               uint32                 `protobuf:"varint,1,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`
-	Name                   string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description            string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	RarityTier             uint32                 `protobuf:"varint,4,opt,name=rarity_tier,json=rarityTier,proto3" json:"rarity_tier,omitempty"` // 0 常规卷宗 / 1 稀世绝学卷宗。
 	FragmentItemId         uint32                 `protobuf:"varint,5,opt,name=fragment_item_id,json=fragmentItemId,proto3" json:"fragment_item_id,omitempty"`
 	RandomFragmentCount    uint32                 `protobuf:"varint,6,opt,name=random_fragment_count,json=randomFragmentCount,proto3" json:"random_fragment_count,omitempty"`
@@ -1732,20 +1706,6 @@ func (x *SkillScrollCatalogInfo) GetScrollId() uint32 {
 		return x.ScrollId
 	}
 	return 0
-}
-
-func (x *SkillScrollCatalogInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SkillScrollCatalogInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *SkillScrollCatalogInfo) GetRarityTier() uint32 {
@@ -3104,7 +3064,7 @@ func (x *SetCraftProxyStallResponse) GetState() *SkillCraftingStateSnapshot {
 type CraftProxyStallInfo struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	MasterPlayerId     uint64                 `protobuf:"varint,1,opt,name=master_player_id,json=masterPlayerId,proto3" json:"master_player_id,omitempty"`
-	MasterName         string                 `protobuf:"bytes,2,opt,name=master_name,json=masterName,proto3" json:"master_name,omitempty"`
+	MasterName         string                 `protobuf:"bytes,2,opt,name=master_name,json=masterName,proto3" json:"master_name,omitempty"` // 宗师玩家名；取不到为空，客户端按 master_player_id 显示占位。
 	ForgeMasteryTier   uint32                 `protobuf:"varint,3,opt,name=forge_mastery_tier,json=forgeMasteryTier,proto3" json:"forge_mastery_tier,omitempty"`
 	ScrollMasteryTier  uint32                 `protobuf:"varint,4,opt,name=scroll_mastery_tier,json=scrollMasteryTier,proto3" json:"scroll_mastery_tier,omitempty"`
 	TopQualityRateBps  uint32                 `protobuf:"varint,5,opt,name=top_quality_rate_bps,json=topQualityRateBps,proto3" json:"top_quality_rate_bps,omitempty"`
@@ -3924,14 +3884,11 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\bclass_id\x18\x05 \x01(\rR\aclassId\x12)\n" +
 	"\x10currency_balance\x18\x06 \x01(\x04R\x0fcurrencyBalance\x12\x15\n" +
 	"\x06pet_id\x18\a \x01(\x04R\x05petId\x12/\n" +
-	"\aloadout\x18\b \x01(\v2\x15.SkillLoadoutSnapshotR\aloadout\"\xe0\b\n" +
+	"\aloadout\x18\b \x01(\v2\x15.SkillLoadoutSnapshotR\aloadout\"\xbd\b\n" +
 	"\x11SkillCatalogEntry\x12$\n" +
-	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
+	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x19\n" +
 	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x19\n" +
-	"\bclass_id\x18\x05 \x01(\rR\aclassId\x12\x1a\n" +
-	"\bcategory\x18\x06 \x01(\tR\bcategory\x12\x18\n" +
+	"\bclass_id\x18\x05 \x01(\rR\aclassId\x12\x18\n" +
 	"\apassive\x18\a \x01(\bR\apassive\x12\x1f\n" +
 	"\vtarget_team\x18\b \x01(\rR\n" +
 	"targetTeam\x12\x1f\n" +
@@ -3963,7 +3920,7 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x10unlocked_by_book\x18\x1c \x01(\bR\x0eunlockedByBook\x126\n" +
 	"\x17secondary_target_policy\x18\x1d \x01(\rR\x15secondaryTargetPolicy\x12'\n" +
 	"\x0fexclusive_group\x18\x1e \x01(\rR\x0eexclusiveGroup\x12\x1a\n" +
-	"\bequipped\x18\x1f \x01(\bR\bequipped\"\xf8\x03\n" +
+	"\bequipped\x18\x1f \x01(\bR\bequippedJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x06\x10\aR\x04nameR\vdescriptionR\bcategory\"\xf8\x03\n" +
 	"\x16SkillLoadoutSchemeInfo\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x19\n" +
 	"\brole_tag\x18\x02 \x01(\rR\aroleTag\x12*\n" +
@@ -4058,11 +4015,9 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\ttier_name\x18\x02 \x01(\tR\btierName\x12\x10\n" +
 	"\x03exp\x18\x03 \x01(\rR\x03exp\x12\"\n" +
 	"\rnext_tier_exp\x18\x04 \x01(\rR\vnextTierExp\x12$\n" +
-	"\x0ebonus_rate_bps\x18\x05 \x01(\rR\fbonusRateBps\"\xac\x05\n" +
+	"\x0ebonus_rate_bps\x18\x05 \x01(\rR\fbonusRateBps\"\x95\x05\n" +
 	"\x16SkillScrollCatalogInfo\x12\x1b\n" +
-	"\tscroll_id\x18\x01 \x01(\rR\bscrollId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1f\n" +
+	"\tscroll_id\x18\x01 \x01(\rR\bscrollId\x12\x1f\n" +
 	"\vrarity_tier\x18\x04 \x01(\rR\n" +
 	"rarityTier\x12(\n" +
 	"\x10fragment_item_id\x18\x05 \x01(\rR\x0efragmentItemId\x122\n" +
@@ -4077,7 +4032,7 @@ const file_proto_scene_player_skill_proto_rawDesc = "" +
 	"\x10rare_ink_item_id\x18\r \x01(\rR\rrareInkItemId\x12$\n" +
 	"\x0erare_ink_count\x18\x0e \x01(\rR\frareInkCount\x12$\n" +
 	"\x0erare_gold_cost\x18\x0f \x01(\x04R\frareGoldCost\x12&\n" +
-	"\x0fskill_table_ids\x18\x10 \x03(\rR\rskillTableIds\"\xba\x02\n" +
+	"\x0fskill_table_ids\x18\x10 \x03(\rR\rskillTableIdsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x04nameR\vdescription\"\xba\x02\n" +
 	"\x17CraftProxyDigestSummary\x12)\n" +
 	"\x10orders_completed\x18\x01 \x01(\rR\x0fordersCompleted\x120\n" +
 	"\x14supreme_forged_count\x18\x02 \x01(\rR\x12supremeForgedCount\x127\n" +

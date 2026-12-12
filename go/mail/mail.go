@@ -62,6 +62,10 @@ const assetOpCaller = "mail"
 // docs/design/assetop-redelivery-sharding-20261110.md)。与别的服务的类别键都不同名,写死成常量,不进配置。
 const assetOpWorkKind = "mail-assetop"
 
+// startupSchemaCheckTimeout 是常驻启动只读查表的整体上限(schemamigrate.Plan 与 role_fence 表核对各用一个这么长的窗口),
+// 与 match 启动查表同值,各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。-migrate 的 Up 不限时。
+const startupSchemaCheckTimeout = 30 * time.Second
+
 // assetShardMembersPrefix 是附件重投成员表圈住的 etcd 前缀:本 zone 注册的 mail 实例(MailNodeService.rpc/zone/<z>/),
 // 与 domainhost 注册时的路径同形。只圈本 zone 的理由见设计 §2.3:成员表只能圈住连同一个库、且都在跑重投循环的副本。
 func assetShardMembersPrefix(zoneID uint32) string {
@@ -237,7 +241,10 @@ func run(c config, migrate bool) (runErr error) {
 			err = rolefence.EnsureSchema(ctx, db)
 		}
 	} else {
-		report, err = schemamigrate.Plan(ctx, db, options)
+		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
+		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
+		report, err = schemamigrate.Plan(schemaCtx, db, options)
+		schemaCancel()
 	}
 	if err != nil {
 		return err
@@ -248,7 +255,10 @@ func run(c config, migrate bool) (runErr error) {
 	if migrate {
 		return nil
 	}
-	if err = rolefence.VerifySchema(ctx, db); err != nil {
+	fenceCtx, fenceCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
+	err = rolefence.VerifySchema(fenceCtx, db)
+	fenceCancel()
+	if err != nil {
 		return fmt.Errorf("role_fence table is unavailable, run mail -migrate first: %w", err)
 	}
 	participant, err := rolefence.NewParticipantServer(db, data.RolePending, data.RolePurge, os.Getenv(rolefence.CoordinatorSecretEnv))

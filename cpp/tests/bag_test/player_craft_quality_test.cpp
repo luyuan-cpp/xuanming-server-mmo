@@ -1046,8 +1046,6 @@ TEST(EquipCraftQualityRulesTest, V2TitlesAndV4MilestoneBitsPureRules) {
     EXPECT_FALSE(equipcraft::IsCraftTitleUnlocked(2, 60, 0, 4, 0, 0));
     EXPECT_TRUE(equipcraft::IsCraftTitleUnlocked(2, 60, 0, 5, 0, 0));
     EXPECT_TRUE(equipcraft::IsCraftTitleUnlocked(6, 60, 60, 0, 0, 0));
-    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), equipcraft::FormatMasterSignature(6, "欧冶子"));
-    EXPECT_EQ("欧冶子", equipcraft::FormatMasterSignature(0, "欧冶子"));
 
     // V4 卷宗里程碑位图（低位在前、去尾0、高位未知bit透传）
     EXPECT_EQ(2u, equipcraft::ScrollHalfThreshold(3));
@@ -1125,7 +1123,8 @@ TEST_F(PlayerCraftQualityTest, V2MasterReputationTitlesShowcaseTagAndFormattedSi
     const Guid weaponId = createdProxy.item_id();
     const auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
     ASSERT_NE(nullptr, weapon);
-    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), weapon->equip().crafter_name());
+    EXPECT_EQ(6u, weapon->equip().crafter_title_id());
+    EXPECT_EQ("欧冶子", weapon->equip().crafter_name());
     EXPECT_EQ(kMasterId, weapon->equip().crafter_player_id());
 
     GrantItem(buyer, equipcraft::kRareScrollPageConfigId, 1, false);
@@ -1140,7 +1139,8 @@ TEST_F(PlayerCraftQualityTest, V2MasterReputationTitlesShowcaseTagAndFormattedSi
     CraftSkillBookResponse rareResp;
     PlayerCraftSystem::CraftSkillBook(buyer, rareReq, rareResp);
     ASSERT_FALSE(rareResp.has_error_message()) << rareResp.DebugString();
-    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), rareResp.crafted_book().crafter_name());
+    EXPECT_EQ(6u, rareResp.crafted_book().crafter_title_id());
+    EXPECT_EQ("欧冶子", rareResp.crafted_book().crafter_name());
 
     ListCraftProxyStallsResponse listResp;
     PlayerCraftSystem::ListProxyStalls(buyer, listResp);
@@ -1463,7 +1463,8 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     const auto* weapon = InventoryOf(buyer).GetItemCompByGuid(weaponId);
     ASSERT_NE(nullptr, weapon);
     EXPECT_EQ(kMasterId, weapon->equip().crafter_player_id());
-    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), weapon->equip().crafter_name());
+    EXPECT_EQ(6u, weapon->equip().crafter_title_id());
+    EXPECT_EQ("欧冶子", weapon->equip().crafter_name());
     EXPECT_EQ(buyerGoldBefore - 120u, CurrencySystem::GetBalance(buyer, kCurrencyGold));
 
     // 4. 买家继续对离线宗师下单：技能制书代制（扣 50+80=130 银两，76 净银两进出箱，刻雅号署名）。
@@ -1479,7 +1480,8 @@ TEST_F(PlayerCraftQualityTest, CrossNodeAndOfflineMasterProxyCraftRollsSignature
     PlayerCraftSystem::CraftSkillBook(buyer, scrollReq, scrollResp);
     ASSERT_FALSE(scrollResp.has_error_message()) << scrollResp.DebugString();
     EXPECT_EQ(kMasterId, scrollResp.crafted_book().crafter_player_id());
-    EXPECT_EQ(localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {"欧冶子"}), scrollResp.crafted_book().crafter_name());
+    EXPECT_EQ(6u, scrollResp.crafted_book().crafter_title_id());
+    EXPECT_EQ("欧冶子", scrollResp.crafted_book().crafter_name());
     EXPECT_EQ(buyerGoldBefore - 250u, CurrencySystem::GetBalance(buyer, kCurrencyGold));
 
     // 5. 两笔 95% 净银两分成均落在买家出箱，Tick 投递发出确定性 MailAdmin.SendPersonalMail 后清空。

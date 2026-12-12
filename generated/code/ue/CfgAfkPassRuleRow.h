@@ -55,7 +55,7 @@ struct FCfgAfkPassRuleRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
-	/** 规则行 id（套餐 ID：1 = 30 天仙途轻享卡，2 = 90 天仙途季享卡） */
+	/** 规则行 id（套餐 ID：1 = 30 天仙途轻享卡，2 = 90 天仙途季享卡；限 1..64，上线后不删不复用） */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|AfkPassRule")
 	int32 id = 0;
 

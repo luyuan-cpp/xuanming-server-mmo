@@ -596,10 +596,10 @@ func (c SpectateConf) TicketTTL() time.Duration {
 }
 
 const (
-	defaultSpectateChatMaxContentBytes      = 180
-	defaultSpectateChatParticipantCooldown  = 2000
-	defaultSpectateChatSpectatorCooldown    = 4000
-	defaultSpectateChatRoomRateLimitPerSec  = 8
+	defaultSpectateChatMaxContentBytes     = 180
+	defaultSpectateChatParticipantCooldown = 2000
+	defaultSpectateChatSpectatorCooldown   = 4000
+	defaultSpectateChatRoomRateLimitPerSec = 8
 )
 
 // SpectateChatConf 控制「局外人观战交流模式」的全局策略与限流（docs/planning/battle-spectate-chat-v1.md §3.3）。
@@ -622,9 +622,9 @@ type SpectateChatConf struct {
 	RoomRateLimitPerSec int `json:",default=8"`
 }
 
-func (c SpectateChatConf) IsEnabled() bool               { return !c.Disabled }
-func (c SpectateChatConf) DefaultAllowsWhenUnset() bool  { return !c.DefaultForbidWhenUnset }
-func (c SpectateChatConf) IsTournamentEnabled() bool     { return !c.TournamentDisabled }
+func (c SpectateChatConf) IsEnabled() bool              { return !c.Disabled }
+func (c SpectateChatConf) DefaultAllowsWhenUnset() bool { return !c.DefaultForbidWhenUnset }
+func (c SpectateChatConf) IsTournamentEnabled() bool    { return !c.TournamentDisabled }
 
 func (c SpectateChatConf) EffectiveMaxContentBytes() int {
 	if c.MaxContentBytes <= 0 {

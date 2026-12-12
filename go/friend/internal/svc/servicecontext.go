@@ -75,8 +75,8 @@ type ServiceContext struct {
 	Etcd *clientv3.Client
 
 	// DB 是 mmorpg_friend 的连接池(friend 独占逻辑库,D-14)。表以
-	// proto/friend/friend_table.proto 为唯一事实源、由 go/schemamigrate 建
-	// (启动期 AutoMigrate 或 `-migrate`),本包一行 DDL 都不发。
+	// proto/friend/friend_table.proto 为唯一事实源、只由 `friend -migrate`(go/schemamigrate)建,
+	// 常驻启动只读核对,本包一行 DDL 都不发。
 	DB *sql.DB
 
 	// SQLDialect 是 DB 背后那台服务器的方言(MySQL / TiDB),启动期探测一次。

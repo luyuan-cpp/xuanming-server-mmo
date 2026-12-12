@@ -1137,9 +1137,9 @@ constexpr CombatAttributeInfo::ParseTableT_ CombatAttributeInfo::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_._has_bits_),
       0, // no _extensions_
-      5, 56,  // max_field_number, fast_idx_mask
+      6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294967234,  // skipmap
       offsetof(ParseTableT_, field_entries),
       5,  // num_field_entries
       0,  // num_aux_entries
@@ -1153,46 +1153,43 @@ constexpr CombatAttributeInfo::ParseTableT_ CombatAttributeInfo::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 combat_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CombatAttributeInfo, _impl_.combat_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CombatAttributeInfo, _impl_.combat_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.combat_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 value = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CombatAttributeInfo, _impl_.value_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CombatAttributeInfo, _impl_.value_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.value_)}},
       // bool percent = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CombatAttributeInfo, _impl_.percent_), 2>(),
-       {32, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CombatAttributeInfo, _impl_.percent_), 1>(),
+       {32, 1, 0,
         PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.percent_)}},
       // uint32 sort = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CombatAttributeInfo, _impl_.sort_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CombatAttributeInfo, _impl_.sort_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.sort_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 attribute_id = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CombatAttributeInfo, _impl_.attribute_id_), 4>(),
+       {48, 4, 0,
+        PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.attribute_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 combat_id = 1;
-      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.combat_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.combat_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 value = 3;
-      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.value_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.value_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool percent = 4;
-      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.percent_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.percent_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 sort = 5;
-      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.sort_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.sort_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 attribute_id = 6;
+      {PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.attribute_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\23\0\4\0\0\0\0\0"
-      "CombatAttributeInfo"
-      "name"
     }},
   };
 }
@@ -1202,13 +1199,11 @@ inline constexpr CombatAttributeInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         combat_id_{0u},
         percent_{false},
         value_{::uint64_t{0u}},
-        sort_{0u} {}
+        sort_{0u},
+        attribute_id_{0u} {}
 
 template <typename>
 constexpr CombatAttributeInfo::CombatAttributeInfo(::_pbi::ConstantInitialized,
@@ -1226,7 +1221,7 @@ inline void* PROTOBUF_NONNULL CombatAttributeInfo::PlacementNew_(
   return ::new (mem) CombatAttributeInfo(arena);
 }
 constexpr auto CombatAttributeInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(CombatAttributeInfo), alignof(CombatAttributeInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(CombatAttributeInfo), alignof(CombatAttributeInfo));
 }
 constexpr auto CombatAttributeInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -1743,9 +1738,9 @@ constexpr AttributePoolInfo::ParseTableT_ AttributePoolInfo::InternalGeneratePar
       0, // no _extensions_
       8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294967042,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1756,62 +1751,54 @@ constexpr AttributePoolInfo::ParseTableT_ AttributePoolInfo::InternalGeneratePar
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
       // uint64 reset_cost_gold = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AttributePoolInfo, _impl_.reset_cost_gold_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AttributePoolInfo, _impl_.reset_cost_gold_), 6>(),
+       {64, 6, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.reset_cost_gold_)}},
       // uint32 pool_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.pool_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.pool_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.pool_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 total = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.total_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.total_), 1>(),
+       {24, 1, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.total_)}},
       // uint32 remaining = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.remaining_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.remaining_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.remaining_)}},
       // uint32 dimension_cap = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.dimension_cap_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.dimension_cap_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.dimension_cap_)}},
       // bool unlocked = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(AttributePoolInfo, _impl_.unlocked_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(AttributePoolInfo, _impl_.unlocked_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlocked_)}},
       // uint32 unlock_level = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.unlock_level_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributePoolInfo, _impl_.unlock_level_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlock_level_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 pool_id = 1;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 total = 3;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.total_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.total_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 remaining = 4;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.remaining_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.remaining_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 dimension_cap = 5;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.dimension_cap_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.dimension_cap_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool unlocked = 6;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlocked_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlocked_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 unlock_level = 7;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlock_level_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.unlock_level_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 reset_cost_gold = 8;
-      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.reset_cost_gold_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.reset_cost_gold_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\21\0\4\0\0\0\0\0\0\0\0\0\0\0\0\0"
-      "AttributePoolInfo"
-      "name"
     }},
   };
 }
@@ -1821,9 +1808,6 @@ inline constexpr AttributePoolInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         pool_id_{0u},
         total_{0u},
         remaining_{0u},
@@ -1848,7 +1832,7 @@ inline void* PROTOBUF_NONNULL AttributePoolInfo::PlacementNew_(
   return ::new (mem) AttributePoolInfo(arena);
 }
 constexpr auto AttributePoolInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(AttributePoolInfo), alignof(AttributePoolInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(AttributePoolInfo), alignof(AttributePoolInfo));
 }
 constexpr auto AttributePoolInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -1936,11 +1920,11 @@ constexpr AttributeDimensionInfo::ParseTableT_ AttributeDimensionInfo::InternalG
     {
       PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      9, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294966796,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1950,77 +1934,52 @@ constexpr AttributeDimensionInfo::ParseTableT_ AttributeDimensionInfo::InternalG
       ::_pbi::TcParser::GetTable<::AttributeDimensionInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 sort = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.sort_), 5>(),
+       {64, 5, 0,
+        PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.sort_)}},
       // uint32 dimension_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.dimension_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.dimension_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.dimension_id_)}},
       // uint32 pool_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.pool_id_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.pool_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.pool_id_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.name_)}},
-      // string desc = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 allocated = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.allocated_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.allocated_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.allocated_)}},
       // uint64 value = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AttributeDimensionInfo, _impl_.value_), 4>(),
-       {48, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AttributeDimensionInfo, _impl_.value_), 2>(),
+       {48, 2, 0,
         PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.value_)}},
       // uint32 cap = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.cap_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.cap_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.cap_)}},
-      // uint32 sort = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.sort_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.sort_)}},
-      // uint32 bonus = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AttributeDimensionInfo, _impl_.bonus_), 8>(),
-       {72, 8, 0,
-        PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.bonus_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 dimension_id = 1;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.dimension_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.dimension_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pool_id = 2;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 4;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 allocated = 5;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 value = 6;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.value_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.value_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 cap = 7;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.cap_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.cap_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 sort = 8;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.sort_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.sort_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus = 9;
-      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.bonus_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.bonus_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\26\0\0\4\4\0\0\0\0\0\0\0\0\0\0\0"
-      "AttributeDimensionInfo"
-      "name"
-      "desc"
     }},
   };
 }
@@ -2030,12 +1989,6 @@ inline constexpr AttributeDimensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         dimension_id_{0u},
         pool_id_{0u},
         value_{::uint64_t{0u}},
@@ -2060,7 +2013,7 @@ inline void* PROTOBUF_NONNULL AttributeDimensionInfo::PlacementNew_(
   return ::new (mem) AttributeDimensionInfo(arena);
 }
 constexpr auto AttributeDimensionInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(AttributeDimensionInfo), alignof(AttributeDimensionInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(AttributeDimensionInfo), alignof(AttributeDimensionInfo));
 }
 constexpr auto AttributeDimensionInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -4164,44 +4117,38 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_._has_bits_),
-        12, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.dimension_id_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.pool_id_),
-        PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.allocated_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.value_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.cap_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.sort_),
         PROTOBUF_FIELD_OFFSET(::AttributeDimensionInfo, _impl_.bonus_),
-        2,
-        3,
         0,
         1,
-        5,
+        3,
+        2,
         4,
+        5,
         6,
-        7,
-        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_._has_bits_),
-        11, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.pool_id_),
-        PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.total_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.remaining_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.dimension_cap_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.unlocked_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.unlock_level_),
         PROTOBUF_FIELD_OFFSET(::AttributePoolInfo, _impl_.reset_cost_gold_),
-        1,
         0,
+        1,
         2,
         3,
         4,
         5,
         6,
-        7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AttributeSchemeInfo, _impl_._has_bits_),
         5, // hasbit index offset
@@ -4232,14 +4179,14 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_._has_bits_),
         8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.combat_id_),
-        PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.value_),
         PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.percent_),
         PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.sort_),
-        1,
+        PROTOBUF_FIELD_OFFSET(::CombatAttributeInfo, _impl_.attribute_id_),
         0,
-        3,
         2,
+        1,
+        3,
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AttributePanelInfo, _impl_._has_bits_),
@@ -4404,30 +4351,30 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::AttributeDimensionInfo)},
-        {21, sizeof(::AttributePoolInfo)},
-        {40, sizeof(::AttributeSchemeInfo)},
-        {47, sizeof(::DerivedAttributeInfo)},
-        {66, sizeof(::CombatAttributeInfo)},
-        {79, sizeof(::AttributePanelInfo)},
-        {114, sizeof(::GetAttributePanelRequest)},
-        {115, sizeof(::GetAttributePanelResponse)},
-        {122, sizeof(::AllocateAttributePointsRequest_AllocatedEntry_DoNotUse)},
-        {129, sizeof(::AllocateAttributePointsRequest)},
-        {136, sizeof(::AllocateAttributePointsResponse)},
-        {143, sizeof(::ResetAttributePointsRequest)},
-        {148, sizeof(::ResetAttributePointsResponse)},
-        {155, sizeof(::AutoAllocateAttributePointsRequest)},
-        {160, sizeof(::AutoAllocateAttributePointsResponse_SuggestedEntry_DoNotUse)},
-        {167, sizeof(::AutoAllocateAttributePointsResponse)},
-        {176, sizeof(::CreateAttributeSchemeRequest)},
-        {183, sizeof(::CreateAttributeSchemeResponse)},
-        {194, sizeof(::SwitchAttributeSchemeRequest)},
-        {199, sizeof(::SwitchAttributeSchemeResponse)},
-        {206, sizeof(::RenameAttributeSchemeRequest)},
-        {213, sizeof(::RenameAttributeSchemeResponse)},
-        {220, sizeof(::AttributePanelChangedS2C)},
-        {225, sizeof(::GmSetPlayerLevelRequest)},
-        {230, sizeof(::GmSetPlayerLevelResponse)},
+        {17, sizeof(::AttributePoolInfo)},
+        {34, sizeof(::AttributeSchemeInfo)},
+        {41, sizeof(::DerivedAttributeInfo)},
+        {60, sizeof(::CombatAttributeInfo)},
+        {73, sizeof(::AttributePanelInfo)},
+        {108, sizeof(::GetAttributePanelRequest)},
+        {109, sizeof(::GetAttributePanelResponse)},
+        {116, sizeof(::AllocateAttributePointsRequest_AllocatedEntry_DoNotUse)},
+        {123, sizeof(::AllocateAttributePointsRequest)},
+        {130, sizeof(::AllocateAttributePointsResponse)},
+        {137, sizeof(::ResetAttributePointsRequest)},
+        {142, sizeof(::ResetAttributePointsResponse)},
+        {149, sizeof(::AutoAllocateAttributePointsRequest)},
+        {154, sizeof(::AutoAllocateAttributePointsResponse_SuggestedEntry_DoNotUse)},
+        {161, sizeof(::AutoAllocateAttributePointsResponse)},
+        {170, sizeof(::CreateAttributeSchemeRequest)},
+        {177, sizeof(::CreateAttributeSchemeResponse)},
+        {188, sizeof(::SwitchAttributeSchemeRequest)},
+        {193, sizeof(::SwitchAttributeSchemeResponse)},
+        {200, sizeof(::RenameAttributeSchemeRequest)},
+        {207, sizeof(::RenameAttributeSchemeResponse)},
+        {214, sizeof(::AttributePanelChangedS2C)},
+        {219, sizeof(::GmSetPlayerLevelRequest)},
+        {224, sizeof(::GmSetPlayerLevelResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -4464,98 +4411,99 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fattribute_2eproto[
     "base/tip.proto\032\035proto/common/base/empty."
     "proto\032.proto/common/component/equipment_"
     "effects.proto\032,proto/common/component/su"
-    "pport_effects.proto\"\247\001\n\026AttributeDimensi"
+    "pport_effects.proto\"\243\001\n\026AttributeDimensi"
     "onInfo\022\024\n\014dimension_id\030\001 \001(\r\022\017\n\007pool_id\030"
-    "\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\014\n\004desc\030\004 \001(\t\022\021\n\tall"
-    "ocated\030\005 \001(\r\022\r\n\005value\030\006 \001(\004\022\013\n\003cap\030\007 \001(\r"
-    "\022\014\n\004sort\030\010 \001(\r\022\r\n\005bonus\030\t \001(\r\"\254\001\n\021Attrib"
-    "utePoolInfo\022\017\n\007pool_id\030\001 \001(\r\022\014\n\004name\030\002 \001"
-    "(\t\022\r\n\005total\030\003 \001(\r\022\021\n\tremaining\030\004 \001(\r\022\025\n\r"
-    "dimension_cap\030\005 \001(\r\022\020\n\010unlocked\030\006 \001(\010\022\024\n"
-    "\014unlock_level\030\007 \001(\r\022\027\n\017reset_cost_gold\030\010"
-    " \001(\004\"6\n\023AttributeSchemeInfo\022\021\n\tscheme_id"
-    "\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\"\251\001\n\024DerivedAttribut"
-    "eInfo\022\022\n\nmax_health\030\001 \001(\004\022\020\n\010max_mana\030\002 "
-    "\001(\004\022\027\n\017physical_attack\030\003 \001(\004\022\024\n\014magic_at"
-    "tack\030\004 \001(\004\022\r\n\005speed\030\005 \001(\004\022\017\n\007defense\030\006 \001"
-    "(\004\022\016\n\006health\030\007 \001(\004\022\014\n\004mana\030\010 \001(\004\"d\n\023Comb"
-    "atAttributeInfo\022\021\n\tcombat_id\030\001 \001(\r\022\014\n\004na"
-    "me\030\002 \001(\t\022\r\n\005value\030\003 \001(\004\022\017\n\007percent\030\004 \001(\010"
-    "\022\014\n\004sort\030\005 \001(\r\"\221\004\n\022AttributePanelInfo\022!\n"
-    "\005pools\030\001 \003(\0132\022.AttributePoolInfo\022+\n\ndime"
-    "nsions\030\002 \003(\0132\027.AttributeDimensionInfo\022%\n"
-    "\007schemes\030\003 \003(\0132\024.AttributeSchemeInfo\022\030\n\020"
-    "active_scheme_id\030\004 \001(\r\022\023\n\013max_schemes\030\005 "
-    "\001(\r\022&\n\007derived\030\006 \001(\0132\025.DerivedAttributeI"
-    "nfo\022\r\n\005level\030\007 \001(\r\022\035\n\025switch_cooldown_un"
-    "til\030\010 \001(\004\022\037\n\027create_scheme_cost_gold\030\t \001"
-    "(\004\022$\n\006combat\030\n \003(\0132\024.CombatAttributeInfo"
-    "\022,\n\021equipment_effects\030\013 \001(\0132\021.EquipmentE"
-    "ffects\022.\n\017support_effects\030\014 \001(\0132\025.Suppor"
-    "tEffectSummary\022\021\n\ttotal_exp\030\r \001(\004\022\031\n\021cur"
-    "rent_level_exp\030\016 \001(\004\022\026\n\016next_level_exp\030\017"
-    " \001(\004\022\024\n\014is_max_level\030\020 \001(\010\"\032\n\030GetAttribu"
-    "tePanelRequest\"g\n\031GetAttributePanelRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022\"\n\005panel\030\002 \001(\0132\023.AttributePanelInfo\""
-    "\246\001\n\036AllocateAttributePointsRequest\022\017\n\007po"
-    "ol_id\030\001 \001(\r\022A\n\tallocated\030\002 \003(\0132..Allocat"
-    "eAttributePointsRequest.AllocatedEntry\0320"
-    "\n\016AllocatedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002"
-    " \001(\r:\0028\001\"m\n\037AllocateAttributePointsRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022\"\n\005panel\030\002 \001(\0132\023.AttributePanelInfo\""
-    ".\n\033ResetAttributePointsRequest\022\017\n\007pool_i"
-    "d\030\001 \001(\r\"j\n\034ResetAttributePointsResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "\"\n\005panel\030\002 \001(\0132\023.AttributePanelInfo\"5\n\"A"
-    "utoAllocateAttributePointsRequest\022\017\n\007poo"
-    "l_id\030\001 \001(\r\"\330\001\n#AutoAllocateAttributePoin"
-    "tsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
-    "nfoMessage\022\017\n\007pool_id\030\002 \001(\r\022F\n\tsuggested"
-    "\030\003 \003(\01323.AutoAllocateAttributePointsResp"
-    "onse.SuggestedEntry\0320\n\016SuggestedEntry\022\013\n"
-    "\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"G\n\034CreateA"
-    "ttributeSchemeRequest\022\014\n\004name\030\001 \001(\t\022\031\n\021c"
-    "lient_request_id\030\002 \001(\004\"\220\001\n\035CreateAttribu"
-    "teSchemeResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022\"\n\005panel\030\002 \001(\0132\023.Attrib"
-    "utePanelInfo\022\021\n\tscheme_id\030\003 \001(\r\022\020\n\010repla"
-    "yed\030\004 \001(\010\"1\n\034SwitchAttributeSchemeReques"
-    "t\022\021\n\tscheme_id\030\001 \001(\r\"k\n\035SwitchAttributeS"
-    "chemeResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "\002 \001(\r\022\021\n\tallocated\030\005 \001(\r\022\r\n\005value\030\006 \001(\004\022"
+    "\013\n\003cap\030\007 \001(\r\022\014\n\004sort\030\010 \001(\r\022\r\n\005bonus\030\t \001("
+    "\rJ\004\010\003\020\004J\004\010\004\020\005R\004nameR\004desc\"\252\001\n\021AttributeP"
+    "oolInfo\022\017\n\007pool_id\030\001 \001(\r\022\r\n\005total\030\003 \001(\r\022"
+    "\021\n\tremaining\030\004 \001(\r\022\025\n\rdimension_cap\030\005 \001("
+    "\r\022\020\n\010unlocked\030\006 \001(\010\022\024\n\014unlock_level\030\007 \001("
+    "\r\022\027\n\017reset_cost_gold\030\010 \001(\004J\004\010\002\020\003R\004name\"6"
+    "\n\023AttributeSchemeInfo\022\021\n\tscheme_id\030\001 \001(\r"
+    "\022\014\n\004name\030\002 \001(\t\"\251\001\n\024DerivedAttributeInfo\022"
+    "\022\n\nmax_health\030\001 \001(\004\022\020\n\010max_mana\030\002 \001(\004\022\027\n"
+    "\017physical_attack\030\003 \001(\004\022\024\n\014magic_attack\030\004"
+    " \001(\004\022\r\n\005speed\030\005 \001(\004\022\017\n\007defense\030\006 \001(\004\022\016\n\006"
+    "health\030\007 \001(\004\022\014\n\004mana\030\010 \001(\004\"x\n\023CombatAttr"
+    "ibuteInfo\022\021\n\tcombat_id\030\001 \001(\r\022\r\n\005value\030\003 "
+    "\001(\004\022\017\n\007percent\030\004 \001(\010\022\014\n\004sort\030\005 \001(\r\022\024\n\014at"
+    "tribute_id\030\006 \001(\rJ\004\010\002\020\003R\004name\"\221\004\n\022Attribu"
+    "tePanelInfo\022!\n\005pools\030\001 \003(\0132\022.AttributePo"
+    "olInfo\022+\n\ndimensions\030\002 \003(\0132\027.AttributeDi"
+    "mensionInfo\022%\n\007schemes\030\003 \003(\0132\024.Attribute"
+    "SchemeInfo\022\030\n\020active_scheme_id\030\004 \001(\r\022\023\n\013"
+    "max_schemes\030\005 \001(\r\022&\n\007derived\030\006 \001(\0132\025.Der"
+    "ivedAttributeInfo\022\r\n\005level\030\007 \001(\r\022\035\n\025swit"
+    "ch_cooldown_until\030\010 \001(\004\022\037\n\027create_scheme"
+    "_cost_gold\030\t \001(\004\022$\n\006combat\030\n \003(\0132\024.Comba"
+    "tAttributeInfo\022,\n\021equipment_effects\030\013 \001("
+    "\0132\021.EquipmentEffects\022.\n\017support_effects\030"
+    "\014 \001(\0132\025.SupportEffectSummary\022\021\n\ttotal_ex"
+    "p\030\r \001(\004\022\031\n\021current_level_exp\030\016 \001(\004\022\026\n\016ne"
+    "xt_level_exp\030\017 \001(\004\022\024\n\014is_max_level\030\020 \001(\010"
+    "\"\032\n\030GetAttributePanelRequest\"g\n\031GetAttri"
+    "butePanelResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022\"\n\005panel\030\002 \001(\0132\023.Attri"
+    "butePanelInfo\"\246\001\n\036AllocateAttributePoint"
+    "sRequest\022\017\n\007pool_id\030\001 \001(\r\022A\n\tallocated\030\002"
+    " \003(\0132..AllocateAttributePointsRequest.Al"
+    "locatedEntry\0320\n\016AllocatedEntry\022\013\n\003key\030\001 "
+    "\001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"m\n\037AllocateAttrib"
+    "utePointsResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022\"\n\005panel\030\002 \001(\0132\023.Attri"
+    "butePanelInfo\".\n\033ResetAttributePointsReq"
+    "uest\022\017\n\007pool_id\030\001 \001(\r\"j\n\034ResetAttributeP"
+    "ointsResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
     "ipInfoMessage\022\"\n\005panel\030\002 \001(\0132\023.Attribute"
-    "PanelInfo\"\?\n\034RenameAttributeSchemeReques"
-    "t\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\"k\n\035Re"
-    "nameAttributeSchemeResponse\022&\n\rerror_mes"
+    "PanelInfo\"5\n\"AutoAllocateAttributePoints"
+    "Request\022\017\n\007pool_id\030\001 \001(\r\"\330\001\n#AutoAllocat"
+    "eAttributePointsResponse\022&\n\rerror_messag"
+    "e\030\001 \001(\0132\017.TipInfoMessage\022\017\n\007pool_id\030\002 \001("
+    "\r\022F\n\tsuggested\030\003 \003(\01323.AutoAllocateAttri"
+    "butePointsResponse.SuggestedEntry\0320\n\016Sug"
+    "gestedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:"
+    "\0028\001\"G\n\034CreateAttributeSchemeRequest\022\014\n\004n"
+    "ame\030\001 \001(\t\022\031\n\021client_request_id\030\002 \001(\004\"\220\001\n"
+    "\035CreateAttributeSchemeResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022\"\n\005panel\030"
+    "\002 \001(\0132\023.AttributePanelInfo\022\021\n\tscheme_id\030"
+    "\003 \001(\r\022\020\n\010replayed\030\004 \001(\010\"1\n\034SwitchAttribu"
+    "teSchemeRequest\022\021\n\tscheme_id\030\001 \001(\r\"k\n\035Sw"
+    "itchAttributeSchemeResponse\022&\n\rerror_mes"
     "sage\030\001 \001(\0132\017.TipInfoMessage\022\"\n\005panel\030\002 \001"
-    "(\0132\023.AttributePanelInfo\">\n\030AttributePane"
-    "lChangedS2C\022\"\n\005panel\030\001 \001(\0132\023.AttributePa"
-    "nelInfo\"(\n\027GmSetPlayerLevelRequest\022\r\n\005le"
-    "vel\030\001 \001(\r\"f\n\030GmSetPlayerLevelResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\"\n"
-    "\005panel\030\002 \001(\0132\023.AttributePanelInfo2\253\006\n\032Sc"
-    "eneAttributeClientPlayer\022J\n\021GetAttribute"
-    "Panel\022\031.GetAttributePanelRequest\032\032.GetAt"
-    "tributePanelResponse\022\\\n\027AllocateAttribut"
-    "ePoints\022\037.AllocateAttributePointsRequest"
-    "\032 .AllocateAttributePointsResponse\022S\n\024Re"
-    "setAttributePoints\022\034.ResetAttributePoint"
-    "sRequest\032\035.ResetAttributePointsResponse\022"
-    "h\n\033AutoAllocateAttributePoints\022#.AutoAll"
-    "ocateAttributePointsRequest\032$.AutoAlloca"
-    "teAttributePointsResponse\022V\n\025CreateAttri"
-    "buteScheme\022\035.CreateAttributeSchemeReques"
-    "t\032\036.CreateAttributeSchemeResponse\022V\n\025Swi"
-    "tchAttributeScheme\022\035.SwitchAttributeSche"
-    "meRequest\032\036.SwitchAttributeSchemeRespons"
-    "e\022V\n\025RenameAttributeScheme\022\035.RenameAttri"
-    "buteSchemeRequest\032\036.RenameAttributeSchem"
-    "eResponse\022G\n\033NotifyAttributePanelChanged"
-    "\022\031.AttributePanelChangedS2C\032\006.Empty\"\005\210\231\310"
-    "\001\002\022G\n\020GmSetPlayerLevel\022\030.GmSetPlayerLeve"
-    "lRequest\032\031.GmSetPlayerLevelResponse\032\n\200\250\303"
-    "\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "(\0132\023.AttributePanelInfo\"\?\n\034RenameAttribu"
+    "teSchemeRequest\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004na"
+    "me\030\002 \001(\t\"k\n\035RenameAttributeSchemeRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022\"\n\005panel\030\002 \001(\0132\023.AttributePanelInfo\">\n"
+    "\030AttributePanelChangedS2C\022\"\n\005panel\030\001 \001(\013"
+    "2\023.AttributePanelInfo\"(\n\027GmSetPlayerLeve"
+    "lRequest\022\r\n\005level\030\001 \001(\r\"f\n\030GmSetPlayerLe"
+    "velResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\022\"\n\005panel\030\002 \001(\0132\023.AttributePa"
+    "nelInfo2\253\006\n\032SceneAttributeClientPlayer\022J"
+    "\n\021GetAttributePanel\022\031.GetAttributePanelR"
+    "equest\032\032.GetAttributePanelResponse\022\\\n\027Al"
+    "locateAttributePoints\022\037.AllocateAttribut"
+    "ePointsRequest\032 .AllocateAttributePoints"
+    "Response\022S\n\024ResetAttributePoints\022\034.Reset"
+    "AttributePointsRequest\032\035.ResetAttributeP"
+    "ointsResponse\022h\n\033AutoAllocateAttributePo"
+    "ints\022#.AutoAllocateAttributePointsReques"
+    "t\032$.AutoAllocateAttributePointsResponse\022"
+    "V\n\025CreateAttributeScheme\022\035.CreateAttribu"
+    "teSchemeRequest\032\036.CreateAttributeSchemeR"
+    "esponse\022V\n\025SwitchAttributeScheme\022\035.Switc"
+    "hAttributeSchemeRequest\032\036.SwitchAttribut"
+    "eSchemeResponse\022V\n\025RenameAttributeScheme"
+    "\022\035.RenameAttributeSchemeRequest\032\036.Rename"
+    "AttributeSchemeResponse\022G\n\033NotifyAttribu"
+    "tePanelChanged\022\031.AttributePanelChangedS2"
+    "C\032\006.Empty\"\005\210\231\310\001\002\022G\n\020GmSetPlayerLevel\022\030.G"
+    "mSetPlayerLevelRequest\032\031.GmSetPlayerLeve"
+    "lResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006p"
+    "roto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fattribute_2eproto_deps[5] = {
@@ -4569,7 +4517,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fattribute_2ep
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fattribute_2eproto = {
     false,
     false,
-    3871,
+    3885,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fattribute_2eproto,
     "proto/scene/player_attribute.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fattribute_2eproto_once,
@@ -4593,45 +4541,21 @@ AttributeDimensionInfo::AttributeDimensionInfo(::google::protobuf::Arena* PROTOB
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:AttributeDimensionInfo)
 }
-PROTOBUF_NDEBUG_INLINE AttributeDimensionInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::AttributeDimensionInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_),
-        desc_(arena, from.desc_) {}
-
 AttributeDimensionInfo::AttributeDimensionInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const AttributeDimensionInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const AttributeDimensionInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, AttributeDimensionInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, AttributeDimensionInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  AttributeDimensionInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, dimension_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, dimension_id_),
-           offsetof(Impl_, bonus_) -
-               offsetof(Impl_, dimension_id_) +
-               sizeof(Impl_::bonus_));
-
-  // @@protoc_insertion_point(copy_constructor:AttributeDimensionInfo)
 }
 PROTOBUF_NDEBUG_INLINE AttributeDimensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena),
-        desc_(arena) {}
+      : _cached_size_{0} {}
 
 inline void AttributeDimensionInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -4653,8 +4577,6 @@ inline void AttributeDimensionInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -4692,20 +4614,11 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.dimension_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_) -
-        reinterpret_cast<char*>(&_impl_.dimension_id_)) + sizeof(_impl_.sort_));
+        reinterpret_cast<char*>(&_impl_.bonus_) -
+        reinterpret_cast<char*>(&_impl_.dimension_id_)) + sizeof(_impl_.bonus_));
   }
-  _impl_.bonus_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -4730,7 +4643,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 dimension_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_dimension_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4739,7 +4652,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   }
 
   // uint32 pool_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_pool_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4747,28 +4660,8 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AttributeDimensionInfo.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  // string desc = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AttributeDimensionInfo.desc");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // uint32 allocated = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_allocated() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4777,7 +4670,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   }
 
   // uint64 value = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -4786,7 +4679,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   }
 
   // uint32 cap = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cap() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4795,7 +4688,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   }
 
   // uint32 sort = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_sort() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4804,7 +4697,7 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
   }
 
   // uint32 bonus = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_bonus() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4837,67 +4730,51 @@ PROTOBUF_NOINLINE void AttributeDimensionInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string desc = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // uint32 dimension_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_dimension_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_dimension_id());
       }
     }
     // uint32 pool_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_pool_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pool_id());
       }
     }
     // uint64 value = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_value());
       }
     }
     // uint32 allocated = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_allocated() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_allocated());
       }
     }
     // uint32 cap = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cap() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap());
       }
     }
     // uint32 sort = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_sort() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort());
       }
     }
-  }
-   {
     // uint32 bonus = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_bonus() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus());
@@ -4921,59 +4798,41 @@ void AttributeDimensionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_dimension_id() != 0) {
         _this->_impl_.dimension_id_ = from._impl_.dimension_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_pool_id() != 0) {
         _this->_impl_.pool_id_ = from._impl_.pool_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_value() != 0) {
         _this->_impl_.value_ = from._impl_.value_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_allocated() != 0) {
         _this->_impl_.allocated_ = from._impl_.allocated_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cap() != 0) {
         _this->_impl_.cap_ = from._impl_.cap_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_sort() != 0) {
         _this->_impl_.sort_ = from._impl_.sort_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_bonus() != 0) {
-      _this->_impl_.bonus_ = from._impl_.bonus_;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_bonus() != 0) {
+        _this->_impl_.bonus_ = from._impl_.bonus_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -4991,12 +4850,8 @@ void AttributeDimensionInfo::CopyFrom(const AttributeDimensionInfo& from) {
 
 void AttributeDimensionInfo::InternalSwap(AttributeDimensionInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(AttributeDimensionInfo, _impl_.bonus_)
       + sizeof(AttributeDimensionInfo::_impl_.bonus_)
@@ -5019,43 +4874,21 @@ AttributePoolInfo::AttributePoolInfo(::google::protobuf::Arena* PROTOBUF_NULLABL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:AttributePoolInfo)
 }
-PROTOBUF_NDEBUG_INLINE AttributePoolInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::AttributePoolInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 AttributePoolInfo::AttributePoolInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const AttributePoolInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const AttributePoolInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, AttributePoolInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, AttributePoolInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  AttributePoolInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, pool_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, pool_id_),
-           offsetof(Impl_, reset_cost_gold_) -
-               offsetof(Impl_, pool_id_) +
-               sizeof(Impl_::reset_cost_gold_));
-
-  // @@protoc_insertion_point(copy_constructor:AttributePoolInfo)
 }
 PROTOBUF_NDEBUG_INLINE AttributePoolInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void AttributePoolInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -5077,7 +4910,6 @@ inline void AttributePoolInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -5115,10 +4947,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.pool_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.reset_cost_gold_) -
         reinterpret_cast<char*>(&_impl_.pool_id_)) + sizeof(_impl_.reset_cost_gold_));
@@ -5147,7 +4976,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 pool_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_pool_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5155,18 +4984,8 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AttributePoolInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 total = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_total() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5175,7 +4994,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   }
 
   // uint32 remaining = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_remaining() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5184,7 +5003,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   }
 
   // uint32 dimension_cap = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_dimension_cap() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5193,7 +5012,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   }
 
   // bool unlocked = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -5202,7 +5021,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   }
 
   // uint32 unlock_level = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_unlock_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5211,7 +5030,7 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
   }
 
   // uint64 reset_cost_gold = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_reset_cost_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -5244,57 +5063,50 @@ PROTOBUF_NOINLINE void AttributePoolInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // uint32 pool_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_pool_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pool_id());
       }
     }
     // uint32 total = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_total() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_total());
       }
     }
     // uint32 remaining = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_remaining() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_remaining());
       }
     }
     // uint32 dimension_cap = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_dimension_cap() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_dimension_cap());
       }
     }
     // bool unlocked = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_unlocked() != 0) {
         total_size += 2;
       }
     }
     // uint32 unlock_level = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_unlock_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_unlock_level());
       }
     }
     // uint64 reset_cost_gold = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_reset_cost_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_reset_cost_gold());
@@ -5318,47 +5130,38 @@ void AttributePoolInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_pool_id() != 0) {
         _this->_impl_.pool_id_ = from._impl_.pool_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_total() != 0) {
         _this->_impl_.total_ = from._impl_.total_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_remaining() != 0) {
         _this->_impl_.remaining_ = from._impl_.remaining_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_dimension_cap() != 0) {
         _this->_impl_.dimension_cap_ = from._impl_.dimension_cap_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_unlocked() != 0) {
         _this->_impl_.unlocked_ = from._impl_.unlocked_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_unlock_level() != 0) {
         _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_reset_cost_gold() != 0) {
         _this->_impl_.reset_cost_gold_ = from._impl_.reset_cost_gold_;
       }
@@ -5379,11 +5182,8 @@ void AttributePoolInfo::CopyFrom(const AttributePoolInfo& from) {
 
 void AttributePoolInfo::InternalSwap(AttributePoolInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(AttributePoolInfo, _impl_.reset_cost_gold_)
       + sizeof(AttributePoolInfo::_impl_.reset_cost_gold_)
@@ -6002,52 +5802,30 @@ CombatAttributeInfo::CombatAttributeInfo(::google::protobuf::Arena* PROTOBUF_NUL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:CombatAttributeInfo)
 }
-PROTOBUF_NDEBUG_INLINE CombatAttributeInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::CombatAttributeInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 CombatAttributeInfo::CombatAttributeInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const CombatAttributeInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const CombatAttributeInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, CombatAttributeInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, CombatAttributeInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  CombatAttributeInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, combat_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, combat_id_),
-           offsetof(Impl_, sort_) -
-               offsetof(Impl_, combat_id_) +
-               sizeof(Impl_::sort_));
-
-  // @@protoc_insertion_point(copy_constructor:CombatAttributeInfo)
 }
 PROTOBUF_NDEBUG_INLINE CombatAttributeInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void CombatAttributeInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, combat_id_),
            0,
-           offsetof(Impl_, sort_) -
+           offsetof(Impl_, attribute_id_) -
                offsetof(Impl_, combat_id_) +
-               sizeof(Impl_::sort_));
+               sizeof(Impl_::attribute_id_));
 }
 CombatAttributeInfo::~CombatAttributeInfo() {
   // @@protoc_insertion_point(destructor:CombatAttributeInfo)
@@ -6060,7 +5838,6 @@ inline void CombatAttributeInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -6098,13 +5875,10 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     ::memset(&_impl_.combat_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_) -
-        reinterpret_cast<char*>(&_impl_.combat_id_)) + sizeof(_impl_.sort_));
+        reinterpret_cast<char*>(&_impl_.attribute_id_) -
+        reinterpret_cast<char*>(&_impl_.combat_id_)) + sizeof(_impl_.attribute_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -6130,7 +5904,7 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 combat_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_combat_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -6138,18 +5912,8 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CombatAttributeInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint64 value = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -6158,7 +5922,7 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
   }
 
   // bool percent = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_percent() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -6167,11 +5931,20 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
   }
 
   // uint32 sort = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_sort() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           5, this_._internal_sort(), target);
+    }
+  }
+
+  // uint32 attribute_id = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_attribute_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          6, this_._internal_attribute_id(), target);
     }
   }
 
@@ -6201,38 +5974,38 @@ PROTOBUF_NOINLINE void CombatAttributeInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // uint32 combat_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_combat_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_combat_id());
       }
     }
     // bool percent = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_percent() != 0) {
         total_size += 2;
       }
     }
     // uint64 value = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_value());
       }
     }
     // uint32 sort = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_sort() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort());
+      }
+    }
+    // uint32 attribute_id = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_attribute_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_attribute_id());
       }
     }
   }
@@ -6255,32 +6028,28 @@ void CombatAttributeInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_combat_id() != 0) {
         _this->_impl_.combat_id_ = from._impl_.combat_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_percent() != 0) {
         _this->_impl_.percent_ = from._impl_.percent_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_value() != 0) {
         _this->_impl_.value_ = from._impl_.value_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_sort() != 0) {
         _this->_impl_.sort_ = from._impl_.sort_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_attribute_id() != 0) {
+        _this->_impl_.attribute_id_ = from._impl_.attribute_id_;
       }
     }
   }
@@ -6299,14 +6068,11 @@ void CombatAttributeInfo::CopyFrom(const CombatAttributeInfo& from) {
 
 void CombatAttributeInfo::InternalSwap(CombatAttributeInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.sort_)
-      + sizeof(CombatAttributeInfo::_impl_.sort_)
+      PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.attribute_id_)
+      + sizeof(CombatAttributeInfo::_impl_.attribute_id_)
       - PROTOBUF_FIELD_OFFSET(CombatAttributeInfo, _impl_.combat_id_)>(
           reinterpret_cast<char*>(&_impl_.combat_id_),
           reinterpret_cast<char*>(&other->_impl_.combat_id_));

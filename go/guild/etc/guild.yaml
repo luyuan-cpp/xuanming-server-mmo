@@ -48,8 +48,9 @@ MySQL:
   MaxOpenConn: 20
   MaxIdleConn: 5
 
-# 建表策略(D-14 §4):不写或 true = 启动时 schemamigrate.Up(GET_LOCK 串行,锁忙重试 3 次);
-# false = 只跑只读 Plan,不干净就拒绝启动,并提示 `guild -f etc/guild.yaml -migrate`。K8s 非 dev 档固定 false。
+# 建表策略(D-14 §4):不写或 false = 启动时只跑只读 Plan,不干净就拒绝启动,并提示 `guild -f etc/guild.yaml -migrate`;
+# true = 直接拒启(常驻进程不做 DDL)。表只由 -migrate 建:本机 start_game.ps1 的写者启动目录生成器
+# (tools/scripts/lib/sql_boot_catalog_local.ps1)代跑,K8s 是 guild-migrate Job;ConfigMap 各档都是 false(dev 档镜像本文件)。
 Schema:
   AutoMigrate: false
 

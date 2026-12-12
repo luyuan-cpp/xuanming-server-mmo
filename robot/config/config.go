@@ -908,7 +908,7 @@ func (c *MerchantSmokeConfig) validate() error {
 // MallArrivalSmokeConfig 是官方商品到账冒烟(下单 → 模拟付款 → 发货进背包 → 订单已发货)的参数。
 // 模拟付款器只许连本机商城的独立mock适配器，所以run_mode必须显式写dev；sku_id没有缺省值，
 // 必须与 etc/mall_arrival_smoke_seed.sql 种进商城库的那条一致,item_config_id / count_per_unit 是它的发放内容
-// (SKU 应答里不带发放内容,冒烟按这里的期望核对背包增量)。
+// (冒烟拿它们核对 SKU 应答里的发放物编号与背包增量)。
 type MallArrivalSmokeConfig struct {
 	RunMode               string `yaml:"run_mode"`                // 必须写 "dev"
 	MallURL               string `yaml:"mall_url"`                // 商城地址,只允许 http://<回环IP>:<端口>;缺省 http://127.0.0.1:18120
@@ -1109,10 +1109,10 @@ func (c *Config) validate() error {
 		return err
 	}
 	switch c.Mode {
-	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "ranked-tournament-read-smoke", "tournament-registration-smoke", "tournament-season-smoke", "tactical-puzzle-smoke", "fault-drill", "equip-forge-topup", "asset-arrival-prepare":
+	case "", "stress", "login-test", "currency-crash-snapshot", "currency-topup", "battle-smoke", "attribute-smoke", "pet-smoke", "pet-acquisition-smoke", "equip-smoke", "equip-forge-smoke", "chat-smoke", "guild-smoke", "trade-smoke", "team-smoke", "team-follow-smoke", "afk-pass-follow-smoke", "team-backfill-smoke", "pvp-team-smoke", "travel-smoke", "friend-smoke", "mail-smoke", "rank-smoke", "channel-smoke", "ordering-smoke", "sync-smoke", "features-smoke", "merchant-smoke", "mall-arrival-smoke", "heartbeat-idle-smoke", "gate-migrate-smoke", "ranked-tournament-read-smoke", "tournament-registration-smoke", "tournament-season-smoke", "tournament-bracket-smoke", "tactical-puzzle-smoke", "fault-drill", "equip-forge-topup", "asset-arrival-prepare":
 		// valid
 	default:
-		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, ranked-tournament-read-smoke, tournament-registration-smoke, tournament-season-smoke, tactical-puzzle-smoke, fault-drill, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
+		return fmt.Errorf("unknown mode %q (expected stress, login-test, currency-crash-snapshot, currency-topup, battle-smoke, attribute-smoke, pet-smoke, pet-acquisition-smoke, equip-smoke, equip-forge-smoke, chat-smoke, guild-smoke, trade-smoke, team-smoke, team-follow-smoke, afk-pass-follow-smoke, team-backfill-smoke, pvp-team-smoke, travel-smoke, friend-smoke, mail-smoke, rank-smoke, channel-smoke, ordering-smoke, sync-smoke, features-smoke, merchant-smoke, mall-arrival-smoke, heartbeat-idle-smoke, gate-migrate-smoke, ranked-tournament-read-smoke, tournament-registration-smoke, tournament-season-smoke, tournament-bracket-smoke, tactical-puzzle-smoke, fault-drill, equip-forge-topup, or asset-arrival-prepare)", c.Mode)
 	}
 	if c.Mode == "asset-arrival-prepare" {
 		return c.ValidateAssetArrivalPrepare()

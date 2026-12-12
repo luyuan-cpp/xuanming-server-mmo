@@ -64,12 +64,12 @@ func (s *abandonStore) ReleaseLease(_ context.Context, op Op, _ uint64) error {
 
 // abandonRig 是一轮放弃的全部替身。默认装配下唯一的候选(op_id=1)满足全部六个条件。
 type abandonRig struct {
-	loop     *Loop
-	m        *Metrics
-	store    *abandonStore
-	ledger   *fakeLedger
-	holder   *storeAbandonLedger
-	applier  *fakeApplier
+	loop    *Loop
+	m       *Metrics
+	store   *abandonStore
+	ledger  *fakeLedger
+	holder  *storeAbandonLedger
+	applier *fakeApplier
 }
 
 // storeAbandonLedger 是自动放弃用的账本替身:写权行的 released 和账本出自同一次读。账本为 nil 表示没有写权行。

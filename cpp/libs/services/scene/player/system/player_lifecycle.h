@@ -1250,8 +1250,9 @@ public:
 	// 进场路由把玩家派到本节点(SceneHandler::PlayerEnterGameNode 的守护段只组上下文、调本函数)。顺序(设计 §5.3):
 	//   0. 栅栏(只读):enter_fence::DecideAll(实体, 待入场, 改派条目)。拒 → 计数、WARN、推 tip、返回 kRejected;
 	//   1. ReconcileRelocateOnReentry;2. 摘旧会话(只摘属于本玩家的映射);3. 交接 / 废黜两道 owner_epoch 判定;
-	//   4. 实体在:同一个客户端 → EnterScene → kEnteredExisting;换了客户端 → 照第 5 步登记、不发 A2′ → kLoadRequired,
-	//      复用之前先认领(player-save-direct-commit.md §9 第 13 条);5. 预登记会话、覆盖待入场上下文(同一会话合并,§5.5);
+	//   4. 实体在:同一个客户端 → EnterScene → kEnteredExisting;换了客户端 → 先把这次的登记(世代、交接资格)装到实体上,
+	//      再照第 5 步登记、不发 A2′ → kLoadRequired,复用之前先认领(player-save-direct-commit.md §9 第 13 条);
+	//   5. 预登记会话、覆盖待入场上下文(同一会话合并,§5.5);
 	//   6. BeginFenceConfirm → kLoadRequired。
 	// 只在 scene 逻辑线程上调用。
 	static EnterGameNodeOutcome HandleEnterGameNode(Guid playerId, PlayerEnterContext ctx);
@@ -1516,7 +1517,7 @@ public:
 	// 其余和没有结论:走 HandlePlayerAsyncLoadFailed(回 tip、清待入场条目)。
 	// 实体在是换了客户端的复用(HandleEnterGameNode 第 4 步):CLAIMED 由 CompleteReuseAfterClaim 完成入场;被拒的实体已被废黜,
 	// 不存盘销毁,玩家重登从库里载入。结果未知的认领在实体在时一直重试到有结论(PlayerStoreClient::Options::claimOutcomeRequired);
-	// 没有可用的结果(行坏了、组不出请求)时实体保持原样,ResaveAfterAbandonedReuse 补存一笔定去留。
+	// 没有可用的结果(行坏了、组不出请求)时实体的内存与代次保持原样,ResaveAfterAbandonedReuse 补存一笔定去留。
 	static void HandlePlayerStoreClaimed(Guid playerId, const playerstore::LoadAndClaimResponse* response);
 
 	// 停机拆除前留证据:存盘还没有明确结果的玩家,他们最后一次提交之后的进度随进程丢失。旧路径上是空操作。
@@ -1552,6 +1553,17 @@ public:
 	// 落点会话身份已被更新的登录取代(stale 或 conflict),scene_manager 一个字节都没改;陈旧请求方不应以同一会话重试
 	// (docs/design/scene-enter-chain-residuals.md §5.2 ⑤)。交接收到它走 ResolveTravelOutcome(kFailed),与其余非 0 码相同。
 	static constexpr uint32_t kSmErrPlacementSessionSuperseded = 25;
+	// 玩家主动选线(EnterSceneRequest.client_channel_pick=true)的三个业务拒绝,别的 EnterScene 永远收不到
+	// (docs/design/world-channel-switch.md §4.4;依次是 ErrChannelUnavailable / ErrChannelFull / ErrChannelSwitchCooldown)。
+	// 只供下面的 SceneChangeRejectionTip 翻成能说明原因的 tip。
+	static constexpr uint32_t kSmErrChannelUnavailable = 22;
+	static constexpr uint32_t kSmErrChannelFull = 23;
+	static constexpr uint32_t kSmErrChannelSwitchCooldown = 24;
+
+	// scene_manager 拒绝了玩家自己发起的换图时,推给他的 tip 码。主动选线的三个业务拒绝各有自己的码,玩家看得到是满了、
+	// 线不可用还是冷却中;其余拒绝玩家做不了什么,统一是 kEnterSceneFailed。
+	// 新增一个码时,客户端的 SceneChannelClient.IsSwitchFailureTip 必须同批认它,否则客户端会等满 75 秒。
+	static uint32_t SceneChangeRejectionTip(uint32_t smErrorCode);
 
 	// scene_manager 以 smErrorCode 拒绝了一条 EnterScene 时,这次拒绝是否**一定**发生在该请求的任何落点写之前。
 	// 只经 SmReplyProvesNoPlacementWrite 使用(与应答里 scene_manager 自己的声明一起判),不单独当凭据:单凭码推断出处要靠
@@ -1659,7 +1671,7 @@ public:
 	// HandleSceneChangeEnterSceneReply 收到 18 时(同 zone 跨节点换图,targetZoneId = 本 zone;玩家自己换图按 kPlayer,
 	// 组队跟随按 kServer)。
 	// 返回 kTravelAccepted = 已进入交接;非 0 = tip id,且未改任何状态(kServer 的调用方只记日志,不推给客户端)。
-	// 自带一份最小校验(实体有效 / 未在退出 / 未在交接 / 不在战斗 / 会话活着 —— kServer 时离线托管中也算 —— /
+	// 自带一份最小校验(实体有效 / 未在退出 / 不在等复用认领 / 未在交接 / 不在战斗 / 会话活着 —— kServer 时离线托管中也算 —— /
 	// 有可达的 scene_manager):18 到达时
 	// 离发请求已经隔了一个往返,玩家可能刚进备战或刚断线,不能只信发请求那一刻的检查。scene_manager 预检的理由:
 	// SET 之后才发现没有 SM 只能按"标记已发出"销毁并踢线,常见情形(请求时 SM 就不在)要在冻结之前挡住。
@@ -1673,6 +1685,7 @@ public:
 	// 以及旧版 scene_manager 不回显时仍按 player_id 对应答。详见 PlayerSceneChangeInFlightComp。
 	// 该玩家有一份作废交接的撤销还没确认时同样为真(按 player_id 判,见 handoff_mark_withdraw.h):入场登记之上的
 	// 第二道,旧标记万一还带着当前 owner_epoch 活着,这时发跨节点 EnterScene 会免存盘过门。
+	// 换了客户端的复用正在等认领(HandleEnterGameNode 第 4 步)同样为真:认领一成就按那次路由重新落场景,备战也在此列。
 	// 镜像 CreateScene 在途(PlayerMirrorCreateInFlightComp,同一 TTL 内)同样为真:镜像随后会自动进场,
 	// 与它同时在途的换图 / 传送 / 跟随会让玩家被搬两次。闸只读;新普通换图、交接、退出提交或权威落点成功
 	// 会摘掉旧镜像令牌,永久撤销其自动进场资格,不受随后 UTC 恢复影响。
@@ -1873,8 +1886,9 @@ public:
 	// ── 疏散 / 排空改派的待确认表(契约与判定见 relocate_confirm.h;设计见 cross-zone-scene-travel.md
 	//    「CPP-3 疏散 / 排空改派的待确认表」)──────────────────────────────────────────
 
-	// 进场路由把玩家派回了本节点。只由 HandleEnterGameNode 调用:排在入场会话栅栏放行之后(陈旧路由带着别的会话到达时
-	// 会把条目误结清,所以必须先过栅栏),擦旧会话、丢弃旧实体、登记待入场条目之前。
+	// 进场路由把玩家派回了本节点。HandleEnterGameNode 调用:排在入场会话栅栏放行之后(陈旧路由带着别的会话到达时
+	// 会把条目误结清,所以必须先过栅栏),擦旧会话、丢弃旧实体、登记待入场条目之前。换了客户端的复用等到认领之后,由
+	// CompleteReuseAfterClaim 再调一次:等认领期间排空可能又签了票据。
 	//   1. 该玩家还没派发的改派票据作废(cancelled_on_reentry):这次进场要么复用实体并取消退出,要么废黜实体后重载,
 	//      那次退出都不会再正常收尾;留着票据只会在下一次、会话已换的退出里被误消费。
 	//      例外(relocate_confirm::CancelsTicketOnReentry):整节点疏散中、sessionId 就是票据里那条有效会话、且被打断的
@@ -2029,6 +2043,7 @@ private:
 
 	// 一笔存盘被明确拒绝、不会再有落地回调时,按实体状态收尾:
 	//   退出中(UnregisterPlayer)        → 回 tip 并踢线(会话还在时),不存盘销毁,否则退出永远等不到收尾;
+	//                                     换了客户端的复用正在等认领时不处置,留给认领的结论(§9 第 13 条);
 	//   交接中且标记未发(requestedAtMs=0) → AbortTravelHandoff;
 	//   其余                            → 保留实体,这次不落盘,之后的存盘照常再试。
 	static void DisposeRefusedSave(Guid playerId, const char* exitReasonTag, const char* handoffAbortReason);
@@ -2217,7 +2232,8 @@ private:
 	//                                      (TravelInitiator::kServer,team-follow-server-trail.md §3.7),其余被拒只记日志;
 	//                                      都不回 tip;
 	//   * error_code == 18               → 目标场景在别的节点:用记下的目标 StartTravelHandoff(本 zone)——§11.2 被动交接链;
-	//   * 其它非 0                       → 换图失败,回 kEnterSceneFailed tip(EnterSceneC2S 的同步应答早已返回"已受理");
+	//   * 其它非 0                       → 换图失败,回 SceneChangeRejectionTip 给的 tip(EnterSceneC2S 的同步应答早已返回
+	//                                      "已受理");
 	//   * 0                              → 同节点换图成功,组件已摘,无事可做。
 	static void HandleSceneChangeEnterSceneReply(entt::entity playerEntity, Guid playerId,
 												 PlayerSceneChangeInFlightComp target,

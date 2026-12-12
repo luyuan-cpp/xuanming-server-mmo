@@ -99,6 +99,13 @@ jobs:
             tools/data_table_exporter/requirements.txt
             tools/data_table_exporter/requirements-dev.txt
 
+      # 导表器写 .go 之前先过 gofmt(core/file_utils.write_file,docs/design/go-format-gate.md):
+      # 单元测试与下面几步重建 Tip 段表、表管理器都会写 Go,没有 gofmt 会直接报错。
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/shared/go.mod
+          cache: false
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -203,7 +210,8 @@ jobs:
             state/mapping/tip_enum_ids/tip_enum_ids.json \
             ../../generated/code/proto/tip \
             ../../generated/code/java/tip \
-            ../../generated/tables/tip_text.json)"
+            ../../generated/tables/tip_text.json \
+            ../../generated/tables/tip_axis.json)"
           if [ -n "$dirty" ]; then
             echo "Tip.xlsx/state differs from the committed controlled outputs:"
             echo "$dirty"
@@ -365,6 +373,11 @@ jobs:
       - name: 校验配置表索引未腐坏
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python tools/gen_schema_index.py --check
+
+      # 玩家看到的名字和说明都来自客户端配置表（服务端只发行 ID）：TableText.xlsx 漏一格，英文客户端就显示中文。
+      - name: 校验客户端可见的配置表文字都有译文
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python tools/check_table_text_coverage.py
         working-directory: tools/data_table_exporter
 
       # 六门语言的表管理器全部由 TableSchema 渲染，不需要 protoc 就能重建。

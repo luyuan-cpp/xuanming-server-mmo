@@ -203,7 +203,9 @@ func sqlTraceStore(t *testing.T, r *sqlTraceRecorder) *Store {
 	t.Helper()
 	s := &Store{DB: r.openDB(t), Config: config.GlobalMatchConf{HardLatencyMs: 200}}
 	s.roleGuard = func(context.Context, *sql.Tx, []*pb.MatchAuthorityTicketRecord) error { return nil }
-	s.entryGuard = func(context.Context, *sql.Tx, []*pb.MatchAuthorityTicketRecord, *matchEntryOriginal) error { return nil }
+	s.entryGuard = func(context.Context, *sql.Tx, []*pb.MatchAuthorityTicketRecord, *matchEntryOriginal) error {
+		return nil
+	}
 	return s
 }
 

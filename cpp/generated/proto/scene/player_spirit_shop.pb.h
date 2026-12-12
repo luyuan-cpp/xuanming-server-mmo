@@ -281,28 +281,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopLimitGroupView final : pu
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
     kGroupIdFieldNumber = 1,
     kResetKindFieldNumber = 3,
     kMaxWeightFieldNumber = 4,
     kUsedWeightFieldNumber = 5,
     kNextResetMsFieldNumber = 6,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint32 group_id = 1;
   void clear_group_id() ;
   [[nodiscard]] ::uint32_t group_id() const;
@@ -357,8 +341,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopLimitGroupView final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          0, 37,
+      ::google::protobuf::internal::TcParseTable<3, 5,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -386,7 +370,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopLimitGroupView final : pu
         const SpiritShopLimitGroupView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t group_id_;
     ::uint32_t reset_kind_;
     ::uint32_t max_weight_;
@@ -911,10 +894,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopGoodsView final : public 
   // accessors -------------------------------------------------------
   enum : int {
     kItemsFieldNumber = 11,
-    kNameFieldNumber = 4,
-    kDescriptionFieldNumber = 5,
     kIconKeyFieldNumber = 6,
-    kBadgeTextFieldNumber = 7,
     kGoodsIdFieldNumber = 1,
     kTabIdFieldNumber = 2,
     kSortOrderFieldNumber = 3,
@@ -955,36 +935,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopGoodsView final : public 
   ::google::protobuf::RepeatedPtrField<::SpiritShopItemEntry>* PROTOBUF_NONNULL _internal_mutable_items();
 
   public:
-  // string name = 4;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 5;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 6;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -998,21 +948,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopGoodsView final : public 
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string badge_text = 7;
-  void clear_badge_text() ;
-  [[nodiscard]] const ::std::string& badge_text() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_badge_text(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_badge_text();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_badge_text();
-  void set_allocated_badge_text(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_badge_text() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_badge_text(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_badge_text();
 
   public:
   // uint32 goods_id = 1;
@@ -1199,8 +1134,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopGoodsView final : public 
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 23,
-                          1, 77,
+      ::google::protobuf::internal::TcParseTable<5, 20,
+                          1, 52,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1229,10 +1164,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SpiritShopGoodsView final : public 
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::SpiritShopItemEntry > items_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr badge_text_;
     ::uint32_t goods_id_;
     ::uint32_t tab_id_;
     ::uint32_t sort_order_;
@@ -2471,7 +2403,7 @@ inline void SpiritShopItemEntry::_internal_set_bound(bool value) {
 inline void SpiritShopLimitGroupView::clear_group_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.group_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t SpiritShopLimitGroupView::group_id() const {
   // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.group_id)
@@ -2479,7 +2411,7 @@ inline ::uint32_t SpiritShopLimitGroupView::group_id() const {
 }
 inline void SpiritShopLimitGroupView::set_group_id(::uint32_t value) {
   _internal_set_group_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.group_id)
 }
 inline ::uint32_t SpiritShopLimitGroupView::_internal_group_id() const {
@@ -2491,75 +2423,11 @@ inline void SpiritShopLimitGroupView::_internal_set_group_id(::uint32_t value) {
   _impl_.group_id_ = value;
 }
 
-// string name = 2;
-inline void SpiritShopLimitGroupView::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SpiritShopLimitGroupView::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SpiritShopLimitGroupView::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopLimitGroupView::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SpiritShopLimitGroupView.name)
-  return _s;
-}
-inline const ::std::string& SpiritShopLimitGroupView::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SpiritShopLimitGroupView::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopLimitGroupView::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SpiritShopLimitGroupView::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SpiritShopLimitGroupView.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SpiritShopLimitGroupView::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SpiritShopLimitGroupView.name)
-}
-
 // uint32 reset_kind = 3;
 inline void SpiritShopLimitGroupView::clear_reset_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reset_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SpiritShopLimitGroupView::reset_kind() const {
   // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.reset_kind)
@@ -2567,7 +2435,7 @@ inline ::uint32_t SpiritShopLimitGroupView::reset_kind() const {
 }
 inline void SpiritShopLimitGroupView::set_reset_kind(::uint32_t value) {
   _internal_set_reset_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.reset_kind)
 }
 inline ::uint32_t SpiritShopLimitGroupView::_internal_reset_kind() const {
@@ -2583,7 +2451,7 @@ inline void SpiritShopLimitGroupView::_internal_set_reset_kind(::uint32_t value)
 inline void SpiritShopLimitGroupView::clear_max_weight() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_weight_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SpiritShopLimitGroupView::max_weight() const {
   // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.max_weight)
@@ -2591,7 +2459,7 @@ inline ::uint32_t SpiritShopLimitGroupView::max_weight() const {
 }
 inline void SpiritShopLimitGroupView::set_max_weight(::uint32_t value) {
   _internal_set_max_weight(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.max_weight)
 }
 inline ::uint32_t SpiritShopLimitGroupView::_internal_max_weight() const {
@@ -2607,7 +2475,7 @@ inline void SpiritShopLimitGroupView::_internal_set_max_weight(::uint32_t value)
 inline void SpiritShopLimitGroupView::clear_used_weight() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.used_weight_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SpiritShopLimitGroupView::used_weight() const {
   // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.used_weight)
@@ -2615,7 +2483,7 @@ inline ::uint32_t SpiritShopLimitGroupView::used_weight() const {
 }
 inline void SpiritShopLimitGroupView::set_used_weight(::uint32_t value) {
   _internal_set_used_weight(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.used_weight)
 }
 inline ::uint32_t SpiritShopLimitGroupView::_internal_used_weight() const {
@@ -2631,7 +2499,7 @@ inline void SpiritShopLimitGroupView::_internal_set_used_weight(::uint32_t value
 inline void SpiritShopLimitGroupView::clear_next_reset_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_reset_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t SpiritShopLimitGroupView::next_reset_ms() const {
   // @@protoc_insertion_point(field_get:SpiritShopLimitGroupView.next_reset_ms)
@@ -2639,7 +2507,7 @@ inline ::uint64_t SpiritShopLimitGroupView::next_reset_ms() const {
 }
 inline void SpiritShopLimitGroupView::set_next_reset_ms(::uint64_t value) {
   _internal_set_next_reset_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SpiritShopLimitGroupView.next_reset_ms)
 }
 inline ::uint64_t SpiritShopLimitGroupView::_internal_next_reset_ms() const {
@@ -2659,7 +2527,7 @@ inline void SpiritShopLimitGroupView::_internal_set_next_reset_ms(::uint64_t val
 inline void SpiritShopGoodsView::clear_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SpiritShopGoodsView::goods_id() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.goods_id)
@@ -2667,7 +2535,7 @@ inline ::uint32_t SpiritShopGoodsView::goods_id() const {
 }
 inline void SpiritShopGoodsView::set_goods_id(::uint32_t value) {
   _internal_set_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.goods_id)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_goods_id() const {
@@ -2683,7 +2551,7 @@ inline void SpiritShopGoodsView::_internal_set_goods_id(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_tab_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tab_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SpiritShopGoodsView::tab_id() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.tab_id)
@@ -2691,7 +2559,7 @@ inline ::uint32_t SpiritShopGoodsView::tab_id() const {
 }
 inline void SpiritShopGoodsView::set_tab_id(::uint32_t value) {
   _internal_set_tab_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.tab_id)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_tab_id() const {
@@ -2707,7 +2575,7 @@ inline void SpiritShopGoodsView::_internal_set_tab_id(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SpiritShopGoodsView::sort_order() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.sort_order)
@@ -2715,7 +2583,7 @@ inline ::uint32_t SpiritShopGoodsView::sort_order() const {
 }
 inline void SpiritShopGoodsView::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.sort_order)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_sort_order() const {
@@ -2727,139 +2595,11 @@ inline void SpiritShopGoodsView::_internal_set_sort_order(::uint32_t value) {
   _impl_.sort_order_ = value;
 }
 
-// string name = 4;
-inline void SpiritShopGoodsView::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SpiritShopGoodsView::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SpiritShopGoodsView.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SpiritShopGoodsView::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SpiritShopGoodsView.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SpiritShopGoodsView.name)
-  return _s;
-}
-inline const ::std::string& SpiritShopGoodsView::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SpiritShopGoodsView::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SpiritShopGoodsView::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SpiritShopGoodsView.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SpiritShopGoodsView::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SpiritShopGoodsView.name)
-}
-
-// string description = 5;
-inline void SpiritShopGoodsView::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& SpiritShopGoodsView::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SpiritShopGoodsView.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SpiritShopGoodsView::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SpiritShopGoodsView.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SpiritShopGoodsView.description)
-  return _s;
-}
-inline const ::std::string& SpiritShopGoodsView::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SpiritShopGoodsView::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SpiritShopGoodsView::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SpiritShopGoodsView.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SpiritShopGoodsView::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SpiritShopGoodsView.description)
-}
-
 // string icon_key = 6;
 inline void SpiritShopGoodsView::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& SpiritShopGoodsView::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -2869,13 +2609,13 @@ inline const ::std::string& SpiritShopGoodsView::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SpiritShopGoodsView::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:SpiritShopGoodsView.icon_key)
   return _s;
@@ -2895,10 +2635,10 @@ inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::_internal_mutable_ic
 inline ::std::string* PROTOBUF_NULLABLE SpiritShopGoodsView::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SpiritShopGoodsView.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -2908,9 +2648,9 @@ inline ::std::string* PROTOBUF_NULLABLE SpiritShopGoodsView::release_icon_key() 
 inline void SpiritShopGoodsView::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -2919,75 +2659,11 @@ inline void SpiritShopGoodsView::set_allocated_icon_key(::std::string* PROTOBUF_
   // @@protoc_insertion_point(field_set_allocated:SpiritShopGoodsView.icon_key)
 }
 
-// string badge_text = 7;
-inline void SpiritShopGoodsView::clear_badge_text() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.badge_text_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& SpiritShopGoodsView::badge_text() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SpiritShopGoodsView.badge_text)
-  return _internal_badge_text();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SpiritShopGoodsView::set_badge_text(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.badge_text_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SpiritShopGoodsView.badge_text)
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::mutable_badge_text()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_badge_text();
-  // @@protoc_insertion_point(field_mutable:SpiritShopGoodsView.badge_text)
-  return _s;
-}
-inline const ::std::string& SpiritShopGoodsView::_internal_badge_text() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.badge_text_.Get();
-}
-inline void SpiritShopGoodsView::_internal_set_badge_text(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.badge_text_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SpiritShopGoodsView::_internal_mutable_badge_text() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.badge_text_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SpiritShopGoodsView::release_badge_text() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SpiritShopGoodsView.badge_text)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.badge_text_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.badge_text_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SpiritShopGoodsView::set_allocated_badge_text(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.badge_text_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.badge_text_.IsDefault()) {
-    _impl_.badge_text_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SpiritShopGoodsView.badge_text)
-}
-
 // uint32 currency_type = 8;
 inline void SpiritShopGoodsView::clear_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SpiritShopGoodsView::currency_type() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.currency_type)
@@ -2995,7 +2671,7 @@ inline ::uint32_t SpiritShopGoodsView::currency_type() const {
 }
 inline void SpiritShopGoodsView::set_currency_type(::uint32_t value) {
   _internal_set_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.currency_type)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_currency_type() const {
@@ -3011,7 +2687,7 @@ inline void SpiritShopGoodsView::_internal_set_currency_type(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_unit_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unit_price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t SpiritShopGoodsView::unit_price() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.unit_price)
@@ -3019,7 +2695,7 @@ inline ::uint64_t SpiritShopGoodsView::unit_price() const {
 }
 inline void SpiritShopGoodsView::set_unit_price(::uint64_t value) {
   _internal_set_unit_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.unit_price)
 }
 inline ::uint64_t SpiritShopGoodsView::_internal_unit_price() const {
@@ -3035,7 +2711,7 @@ inline void SpiritShopGoodsView::_internal_set_unit_price(::uint64_t value) {
 inline void SpiritShopGoodsView::clear_max_buy_per_request() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_buy_per_request_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SpiritShopGoodsView::max_buy_per_request() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.max_buy_per_request)
@@ -3043,7 +2719,7 @@ inline ::uint32_t SpiritShopGoodsView::max_buy_per_request() const {
 }
 inline void SpiritShopGoodsView::set_max_buy_per_request(::uint32_t value) {
   _internal_set_max_buy_per_request(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.max_buy_per_request)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_max_buy_per_request() const {
@@ -3114,7 +2790,7 @@ SpiritShopGoodsView::_internal_mutable_items() {
 inline void SpiritShopGoodsView::clear_limit_reset_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.limit_reset_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SpiritShopGoodsView::limit_reset_kind() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.limit_reset_kind)
@@ -3122,7 +2798,7 @@ inline ::uint32_t SpiritShopGoodsView::limit_reset_kind() const {
 }
 inline void SpiritShopGoodsView::set_limit_reset_kind(::uint32_t value) {
   _internal_set_limit_reset_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.limit_reset_kind)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_limit_reset_kind() const {
@@ -3138,7 +2814,7 @@ inline void SpiritShopGoodsView::_internal_set_limit_reset_kind(::uint32_t value
 inline void SpiritShopGoodsView::clear_limit_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.limit_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t SpiritShopGoodsView::limit_count() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.limit_count)
@@ -3146,7 +2822,7 @@ inline ::uint32_t SpiritShopGoodsView::limit_count() const {
 }
 inline void SpiritShopGoodsView::set_limit_count(::uint32_t value) {
   _internal_set_limit_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.limit_count)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_limit_count() const {
@@ -3162,7 +2838,7 @@ inline void SpiritShopGoodsView::_internal_set_limit_count(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_bought_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bought_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SpiritShopGoodsView::bought_count() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.bought_count)
@@ -3170,7 +2846,7 @@ inline ::uint32_t SpiritShopGoodsView::bought_count() const {
 }
 inline void SpiritShopGoodsView::set_bought_count(::uint32_t value) {
   _internal_set_bought_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.bought_count)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_bought_count() const {
@@ -3186,7 +2862,7 @@ inline void SpiritShopGoodsView::_internal_set_bought_count(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_limit_group_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.limit_group_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SpiritShopGoodsView::limit_group_id() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.limit_group_id)
@@ -3194,7 +2870,7 @@ inline ::uint32_t SpiritShopGoodsView::limit_group_id() const {
 }
 inline void SpiritShopGoodsView::set_limit_group_id(::uint32_t value) {
   _internal_set_limit_group_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.limit_group_id)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_limit_group_id() const {
@@ -3210,7 +2886,7 @@ inline void SpiritShopGoodsView::_internal_set_limit_group_id(::uint32_t value) 
 inline void SpiritShopGoodsView::clear_limit_group_weight() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.limit_group_weight_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SpiritShopGoodsView::limit_group_weight() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.limit_group_weight)
@@ -3218,7 +2894,7 @@ inline ::uint32_t SpiritShopGoodsView::limit_group_weight() const {
 }
 inline void SpiritShopGoodsView::set_limit_group_weight(::uint32_t value) {
   _internal_set_limit_group_weight(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.limit_group_weight)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_limit_group_weight() const {
@@ -3234,7 +2910,7 @@ inline void SpiritShopGoodsView::_internal_set_limit_group_weight(::uint32_t val
 inline void SpiritShopGoodsView::clear_next_reset_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_reset_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t SpiritShopGoodsView::next_reset_ms() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.next_reset_ms)
@@ -3242,7 +2918,7 @@ inline ::uint64_t SpiritShopGoodsView::next_reset_ms() const {
 }
 inline void SpiritShopGoodsView::set_next_reset_ms(::uint64_t value) {
   _internal_set_next_reset_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.next_reset_ms)
 }
 inline ::uint64_t SpiritShopGoodsView::_internal_next_reset_ms() const {
@@ -3258,7 +2934,7 @@ inline void SpiritShopGoodsView::_internal_set_next_reset_ms(::uint64_t value) {
 inline void SpiritShopGoodsView::clear_start_time_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.start_time_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint64_t SpiritShopGoodsView::start_time_ms() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.start_time_ms)
@@ -3266,7 +2942,7 @@ inline ::uint64_t SpiritShopGoodsView::start_time_ms() const {
 }
 inline void SpiritShopGoodsView::set_start_time_ms(::uint64_t value) {
   _internal_set_start_time_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.start_time_ms)
 }
 inline ::uint64_t SpiritShopGoodsView::_internal_start_time_ms() const {
@@ -3282,7 +2958,7 @@ inline void SpiritShopGoodsView::_internal_set_start_time_ms(::uint64_t value) {
 inline void SpiritShopGoodsView::clear_end_time_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.end_time_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint64_t SpiritShopGoodsView::end_time_ms() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.end_time_ms)
@@ -3290,7 +2966,7 @@ inline ::uint64_t SpiritShopGoodsView::end_time_ms() const {
 }
 inline void SpiritShopGoodsView::set_end_time_ms(::uint64_t value) {
   _internal_set_end_time_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.end_time_ms)
 }
 inline ::uint64_t SpiritShopGoodsView::_internal_end_time_ms() const {
@@ -3306,7 +2982,7 @@ inline void SpiritShopGoodsView::_internal_set_end_time_ms(::uint64_t value) {
 inline void SpiritShopGoodsView::clear_grant_mode() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.grant_mode_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t SpiritShopGoodsView::grant_mode() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.grant_mode)
@@ -3314,7 +2990,7 @@ inline ::uint32_t SpiritShopGoodsView::grant_mode() const {
 }
 inline void SpiritShopGoodsView::set_grant_mode(::uint32_t value) {
   _internal_set_grant_mode(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.grant_mode)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_grant_mode() const {
@@ -3330,7 +3006,7 @@ inline void SpiritShopGoodsView::_internal_set_grant_mode(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_original_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.original_price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t SpiritShopGoodsView::original_price() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.original_price)
@@ -3338,7 +3014,7 @@ inline ::uint64_t SpiritShopGoodsView::original_price() const {
 }
 inline void SpiritShopGoodsView::set_original_price(::uint64_t value) {
   _internal_set_original_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.original_price)
 }
 inline ::uint64_t SpiritShopGoodsView::_internal_original_price() const {
@@ -3354,7 +3030,7 @@ inline void SpiritShopGoodsView::_internal_set_original_price(::uint64_t value) 
 inline void SpiritShopGoodsView::clear_min_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.min_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t SpiritShopGoodsView::min_level() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.min_level)
@@ -3362,7 +3038,7 @@ inline ::uint32_t SpiritShopGoodsView::min_level() const {
 }
 inline void SpiritShopGoodsView::set_min_level(::uint32_t value) {
   _internal_set_min_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.min_level)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_min_level() const {
@@ -3378,7 +3054,7 @@ inline void SpiritShopGoodsView::_internal_set_min_level(::uint32_t value) {
 inline void SpiritShopGoodsView::clear_max_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t SpiritShopGoodsView::max_level() const {
   // @@protoc_insertion_point(field_get:SpiritShopGoodsView.max_level)
@@ -3386,7 +3062,7 @@ inline ::uint32_t SpiritShopGoodsView::max_level() const {
 }
 inline void SpiritShopGoodsView::set_max_level(::uint32_t value) {
   _internal_set_max_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:SpiritShopGoodsView.max_level)
 }
 inline ::uint32_t SpiritShopGoodsView::_internal_max_level() const {

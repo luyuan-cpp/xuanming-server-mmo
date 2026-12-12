@@ -54,11 +54,11 @@ constexpr FestivalBeastPermanentEligibility::ParseTableT_ FestivalBeastPermanent
     {
       PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967264,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -82,17 +82,14 @@ constexpr FestivalBeastPermanentEligibility::ParseTableT_ FestivalBeastPermanent
        {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.reward_pet_table_id_)}},
       // uint32 source_activity_instance_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_), 4>(),
+       {32, 4, 0,
         PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_)}},
       // uint64 earned_at_ms = 5;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FestivalBeastPermanentEligibility, _impl_.earned_at_ms_), 3>(),
        {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.earned_at_ms_)}},
-      // uint64 earned_battle_id = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FestivalBeastPermanentEligibility, _impl_.earned_battle_id_), 4>(),
-       {48, 4, 0,
-        PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.earned_battle_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
@@ -104,11 +101,9 @@ constexpr FestivalBeastPermanentEligibility::ParseTableT_ FestivalBeastPermanent
       // uint32 reward_pet_table_id = 3;
       {PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.reward_pet_table_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 source_activity_instance_id = 4;
-      {PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 earned_at_ms = 5;
       {PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.earned_at_ms_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // uint64 earned_battle_id = 6;
-      {PROTOBUF_FIELD_OFFSET(FestivalBeastPermanentEligibility, _impl_.earned_battle_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
@@ -130,7 +125,6 @@ inline constexpr FestivalBeastPermanentEligibility::Impl_::Impl_(
         reward_definition_version_{0u},
         reward_pet_table_id_{0u},
         earned_at_ms_{::uint64_t{0u}},
-        earned_battle_id_{::uint64_t{0u}},
         source_activity_instance_id_{0u} {}
 
 template <typename>
@@ -239,9 +233,9 @@ constexpr FestivalBeastPeriodProgress::ParseTableT_ FestivalBeastPeriodProgress:
       0, // no _extensions_
       5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294967272,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
+      4,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -261,13 +255,10 @@ constexpr FestivalBeastPeriodProgress::ParseTableT_ FestivalBeastPeriodProgress:
        {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.wins_)}},
       // uint32 required_wins = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FestivalBeastPeriodProgress, _impl_.required_wins_), 4>(),
-       {24, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(FestivalBeastPeriodProgress, _impl_.required_wins_), 3>(),
+       {24, 3, 0,
         PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.required_wins_)}},
-      // uint64 last_win_at_ms = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(FestivalBeastPeriodProgress, _impl_.last_win_at_ms_), 3>(),
-       {32, 3, 0,
-        PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.last_win_at_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string reward_identity = 5;
       {::_pbi::TcParser::FastUS1,
        {42, 0, 0,
@@ -282,15 +273,13 @@ constexpr FestivalBeastPeriodProgress::ParseTableT_ FestivalBeastPeriodProgress:
       // uint32 wins = 2;
       {PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.wins_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 required_wins = 3;
-      {PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.required_wins_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // uint64 last_win_at_ms = 4;
-      {PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.last_win_at_ms_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.required_wins_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string reward_identity = 5;
       {PROTOBUF_FIELD_OFFSET(FestivalBeastPeriodProgress, _impl_.reward_identity_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\33\0\0\0\0\17\0\0"
+      "\33\0\0\0\17\0\0\0"
       "FestivalBeastPeriodProgress"
       "reward_identity"
     }},
@@ -307,7 +296,6 @@ inline constexpr FestivalBeastPeriodProgress::Impl_::Impl_(
             ::_pbi::ConstantInitialized()),
         activity_instance_id_{0u},
         wins_{0u},
-        last_win_at_ms_{::uint64_t{0u}},
         required_wins_{0u} {}
 
 template <typename>
@@ -1047,32 +1035,28 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_._has_bits_),
-        8, // hasbit index offset
+        7, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_.activity_instance_id_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_.wins_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_.required_wins_),
-        PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_.last_win_at_ms_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPeriodProgress, _impl_.reward_identity_),
         1,
         2,
-        4,
         3,
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.reward_identity_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.reward_definition_version_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.reward_pet_table_id_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.source_activity_instance_id_),
         PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.earned_at_ms_),
-        PROTOBUF_FIELD_OFFSET(::FestivalBeastPermanentEligibility, _impl_.earned_battle_id_),
         0,
         1,
         2,
-        5,
-        3,
         4,
+        3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::FestivalBeastClaimReceipt, _impl_._has_bits_),
         9, // hasbit index offset
@@ -1137,10 +1121,10 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::FestivalBeastPeriodProgress)},
-        {13, sizeof(::FestivalBeastPermanentEligibility)},
-        {28, sizeof(::FestivalBeastClaimReceipt)},
-        {43, sizeof(::FestivalBeastPendingLaunch)},
-        {74, sizeof(::PlayerFestivalBeastComp)},
+        {11, sizeof(::FestivalBeastPermanentEligibility)},
+        {24, sizeof(::FestivalBeastClaimReceipt)},
+        {39, sizeof(::FestivalBeastPendingLaunch)},
+        {70, sizeof(::PlayerFestivalBeastComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1153,43 +1137,43 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5ffestival_5fbeast_5fcomp_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n7proto/common/component/player_festival"
-    "_beast_comp.proto\"\221\001\n\033FestivalBeastPerio"
+    "_beast_comp.proto\"\217\001\n\033FestivalBeastPerio"
     "dProgress\022\034\n\024activity_instance_id\030\001 \001(\r\022"
-    "\014\n\004wins\030\002 \001(\r\022\025\n\rrequired_wins\030\003 \001(\r\022\026\n\016"
-    "last_win_at_ms\030\004 \001(\004\022\027\n\017reward_identity\030"
-    "\005 \001(\t\"\321\001\n!FestivalBeastPermanentEligibil"
-    "ity\022\027\n\017reward_identity\030\001 \001(\t\022!\n\031reward_d"
-    "efinition_version\030\002 \001(\r\022\033\n\023reward_pet_ta"
-    "ble_id\030\003 \001(\r\022#\n\033source_activity_instance"
-    "_id\030\004 \001(\r\022\024\n\014earned_at_ms\030\005 \001(\004\022\030\n\020earne"
-    "d_battle_id\030\006 \001(\004\"\257\001\n\031FestivalBeastClaim"
-    "Receipt\022\027\n\017reward_identity\030\001 \001(\t\022\022\n\nrequ"
-    "est_id\030\002 \001(\t\022!\n\031reward_definition_versio"
-    "n\030\003 \001(\r\022\033\n\023reward_pet_table_id\030\004 \001(\r\022\016\n\006"
-    "pet_id\030\005 \001(\004\022\025\n\rclaimed_at_ms\030\006 \001(\004\"\356\002\n\032"
-    "FestivalBeastPendingLaunch\022\022\n\nrequest_id"
-    "\030\001 \001(\t\022\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017"
-    "config_revision\030\003 \001(\r\022\027\n\017reward_identity"
-    "\030\004 \001(\t\022\025\n\rlocked_pet_id\030\005 \001(\004\022\032\n\022locked_"
-    "owner_level\030\006 \001(\r\022\027\n\017matched_tier_id\030\007 \001"
-    "(\r\022\030\n\020battle_config_id\030\010 \001(\r\022\024\n\014launch_s"
-    "tate\030\t \001(\r\022\021\n\tbattle_id\030\n \001(\004\022\027\n\017request"
-    "ed_at_ms\030\013 \001(\004\022\026\n\016admitted_at_ms\030\014 \001(\004\022\025"
-    "\n\rreject_tip_id\030\r \001(\r\022\025\n\rreject_reason\030\016"
-    " \001(\t\"\214\002\n\027PlayerFestivalBeastComp\022\026\n\016stat"
-    "e_revision\030\001 \001(\004\0225\n\017period_progress\030\002 \003("
-    "\0132\034.FestivalBeastPeriodProgress\0229\n\religi"
-    "bilities\030\003 \003(\0132\".FestivalBeastPermanentE"
-    "ligibility\0222\n\016claim_receipts\030\004 \003(\0132\032.Fes"
-    "tivalBeastClaimReceipt\0223\n\016pending_launch"
-    "\030\005 \001(\0132\033.FestivalBeastPendingLaunchB\022Z\020c"
-    "ommon/componentb\006proto3"
+    "\014\n\004wins\030\002 \001(\r\022\025\n\rrequired_wins\030\003 \001(\r\022\027\n\017"
+    "reward_identity\030\005 \001(\tJ\004\010\004\020\005R\016last_win_at"
+    "_ms\"\317\001\n!FestivalBeastPermanentEligibilit"
+    "y\022\027\n\017reward_identity\030\001 \001(\t\022!\n\031reward_def"
+    "inition_version\030\002 \001(\r\022\033\n\023reward_pet_tabl"
+    "e_id\030\003 \001(\r\022#\n\033source_activity_instance_i"
+    "d\030\004 \001(\r\022\024\n\014earned_at_ms\030\005 \001(\004J\004\010\006\020\007R\020ear"
+    "ned_battle_id\"\257\001\n\031FestivalBeastClaimRece"
+    "ipt\022\027\n\017reward_identity\030\001 \001(\t\022\022\n\nrequest_"
+    "id\030\002 \001(\t\022!\n\031reward_definition_version\030\003 "
+    "\001(\r\022\033\n\023reward_pet_table_id\030\004 \001(\r\022\016\n\006pet_"
+    "id\030\005 \001(\004\022\025\n\rclaimed_at_ms\030\006 \001(\004\"\356\002\n\032Fest"
+    "ivalBeastPendingLaunch\022\022\n\nrequest_id\030\001 \001"
+    "(\t\022\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017conf"
+    "ig_revision\030\003 \001(\r\022\027\n\017reward_identity\030\004 \001"
+    "(\t\022\025\n\rlocked_pet_id\030\005 \001(\004\022\032\n\022locked_owne"
+    "r_level\030\006 \001(\r\022\027\n\017matched_tier_id\030\007 \001(\r\022\030"
+    "\n\020battle_config_id\030\010 \001(\r\022\024\n\014launch_state"
+    "\030\t \001(\r\022\021\n\tbattle_id\030\n \001(\004\022\027\n\017requested_a"
+    "t_ms\030\013 \001(\004\022\026\n\016admitted_at_ms\030\014 \001(\004\022\025\n\rre"
+    "ject_tip_id\030\r \001(\r\022\025\n\rreject_reason\030\016 \001(\t"
+    "\"\214\002\n\027PlayerFestivalBeastComp\022\026\n\016state_re"
+    "vision\030\001 \001(\004\0225\n\017period_progress\030\002 \003(\0132\034."
+    "FestivalBeastPeriodProgress\0229\n\religibili"
+    "ties\030\003 \003(\0132\".FestivalBeastPermanentEligi"
+    "bility\0222\n\016claim_receipts\030\004 \003(\0132\032.Festiva"
+    "lBeastClaimReceipt\0223\n\016pending_launch\030\005 \001"
+    "(\0132\033.FestivalBeastPendingLaunchB\022Z\020commo"
+    "n/componentb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ffestival_5fbeast_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ffestival_5fbeast_5fcomp_2eproto = {
     false,
     false,
-    1263,
+    1259,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5ffestival_5fbeast_5fcomp_2eproto,
     "proto/common/component/player_festival_beast_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ffestival_5fbeast_5fcomp_2eproto_once,
@@ -1312,7 +1296,7 @@ PROTOBUF_NOINLINE void FestivalBeastPeriodProgress::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.reward_identity_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000eU)) {
     ::memset(&_impl_.activity_instance_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.required_wins_) -
         reinterpret_cast<char*>(&_impl_.activity_instance_id_)) + sizeof(_impl_.required_wins_));
@@ -1359,20 +1343,11 @@ PROTOBUF_NOINLINE void FestivalBeastPeriodProgress::Clear() {
   }
 
   // uint32 required_wins = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_required_wins() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           3, this_._internal_required_wins(), target);
-    }
-  }
-
-  // uint64 last_win_at_ms = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (this_._internal_last_win_at_ms() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          4, this_._internal_last_win_at_ms(), target);
     }
   }
 
@@ -1411,7 +1386,7 @@ PROTOBUF_NOINLINE void FestivalBeastPeriodProgress::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     // string reward_identity = 5;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_reward_identity().empty()) {
@@ -1433,15 +1408,8 @@ PROTOBUF_NOINLINE void FestivalBeastPeriodProgress::Clear() {
             this_._internal_wins());
       }
     }
-    // uint64 last_win_at_ms = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (this_._internal_last_win_at_ms() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_last_win_at_ms());
-      }
-    }
     // uint32 required_wins = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_required_wins() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_required_wins());
@@ -1465,7 +1433,7 @@ void FestivalBeastPeriodProgress::MergeImpl(::google::protobuf::MessageLite& to_
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_reward_identity().empty()) {
         _this->_internal_set_reward_identity(from._internal_reward_identity());
@@ -1486,11 +1454,6 @@ void FestivalBeastPeriodProgress::MergeImpl(::google::protobuf::MessageLite& to_
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (from._internal_last_win_at_ms() != 0) {
-        _this->_impl_.last_win_at_ms_ = from._impl_.last_win_at_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_required_wins() != 0) {
         _this->_impl_.required_wins_ = from._impl_.required_wins_;
       }
@@ -1637,7 +1600,7 @@ PROTOBUF_NOINLINE void FestivalBeastPermanentEligibility::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.reward_identity_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.reward_definition_version_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.source_activity_instance_id_) -
         reinterpret_cast<char*>(&_impl_.reward_definition_version_)) + sizeof(_impl_.source_activity_instance_id_));
@@ -1694,7 +1657,7 @@ PROTOBUF_NOINLINE void FestivalBeastPermanentEligibility::Clear() {
   }
 
   // uint32 source_activity_instance_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_source_activity_instance_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1708,15 +1671,6 @@ PROTOBUF_NOINLINE void FestivalBeastPermanentEligibility::Clear() {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           5, this_._internal_earned_at_ms(), target);
-    }
-  }
-
-  // uint64 earned_battle_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (this_._internal_earned_battle_id() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          6, this_._internal_earned_battle_id(), target);
     }
   }
 
@@ -1745,7 +1699,7 @@ PROTOBUF_NOINLINE void FestivalBeastPermanentEligibility::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // string reward_identity = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_reward_identity().empty()) {
@@ -1774,15 +1728,8 @@ PROTOBUF_NOINLINE void FestivalBeastPermanentEligibility::Clear() {
             this_._internal_earned_at_ms());
       }
     }
-    // uint64 earned_battle_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (this_._internal_earned_battle_id() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_earned_battle_id());
-      }
-    }
     // uint32 source_activity_instance_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_source_activity_instance_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_source_activity_instance_id());
@@ -1806,7 +1753,7 @@ void FestivalBeastPermanentEligibility::MergeImpl(::google::protobuf::MessageLit
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_reward_identity().empty()) {
         _this->_internal_set_reward_identity(from._internal_reward_identity());
@@ -1832,11 +1779,6 @@ void FestivalBeastPermanentEligibility::MergeImpl(::google::protobuf::MessageLit
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (from._internal_earned_battle_id() != 0) {
-        _this->_impl_.earned_battle_id_ = from._impl_.earned_battle_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_source_activity_instance_id() != 0) {
         _this->_impl_.source_activity_instance_id_ = from._impl_.source_activity_instance_id_;
       }

@@ -369,7 +369,7 @@ message SetCraftProxyStallResponse {
 
 message CraftProxyStallInfo {
   uint64 master_player_id = 1;
-  string master_name = 2;
+  string master_name = 2;          // 宗师玩家名；取不到为空，客户端按 master_player_id 显示占位。
   uint32 forge_mastery_tier = 3;
   uint32 scroll_mastery_tier = 4;
   uint32 top_quality_rate_bps = 5;

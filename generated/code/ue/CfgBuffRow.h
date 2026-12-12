@@ -218,6 +218,7 @@ struct FCfgBuffRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Buff")
 	FString required_tag;
 
+	/** 第二个状态标签。催动(battle_op=14)两格都填=目标须同时带有两种状态才催动;要「带有哪种就催动哪种」,拆成两条效果各填一格(如160061/160062)。 延长(battle_op=15)与触发类效果两格都填=带有其中一种即可。 */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|Buff")
 	FString second_required_tag;
 

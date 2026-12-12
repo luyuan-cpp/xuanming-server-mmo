@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetEquipAttributeCapAttrIdRow resolves EquipAttributeCap.attr_id -> EquipAttribute row.
 func GetEquipAttributeCapAttrIdRow(row *pb.EquipAttributeCapTable) (*pb.EquipAttributeTable, bool) {
-    return EquipAttributeTableManagerInstance.FindById(row.AttrId)
+	return EquipAttributeTableManagerInstance.FindById(row.AttrId)
 }
 
 // GetEquipAttributeCapAttrIdRowById resolves EquipAttributeCap.attr_id -> EquipAttribute row (by EquipAttributeCap id).
 func GetEquipAttributeCapAttrIdRowById(tableId uint32) (*pb.EquipAttributeTable, bool) {
-    row, ok := EquipAttributeCapTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetEquipAttributeCapAttrIdRow(row)
+	row, ok := EquipAttributeCapTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetEquipAttributeCapAttrIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetEquipAttributeCapAttrIdRowById(tableId uint32) (*pb.EquipAttributeTable,
 
 // FindEquipAttributeCapRowsByAttrId returns all EquipAttributeCap rows whose attr_id == key.
 func FindEquipAttributeCapRowsByAttrId(key uint32) []*pb.EquipAttributeCapTable {
-    return EquipAttributeCapTableManagerInstance.GetByAttrId(key)
+	return EquipAttributeCapTableManagerInstance.GetByAttrId(key)
 }

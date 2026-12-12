@@ -33,7 +33,7 @@ func NewRequestAccountDeletionLogic(ctx context.Context, svcCtx *svc.ServiceCont
 // Apple 账号随申请带上这次重新授权拿到的授权码,用来撤销 Sign in with Apple 授权(§8)。
 func (l *RequestAccountDeletionLogic) RequestAccountDeletion(in *login.AccountDeletionRequest) (*login.AccountDeletionResponse, error) {
 	if l.svcCtx.AccountDeletion == nil {
-		return deletionTip(table.LoginError_kLoginDataSerializeFailed), nil
+		return deletionTip(table.LoginError_kLoginAccountDeletionBusy), nil
 	}
 	authType := in.GetAuthType()
 	if authType == "" {

@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetPlayModeBattleConfigIdRow resolves PlayMode.battle_config_id -> Dungeon row.
 func GetPlayModeBattleConfigIdRow(row *pb.PlayModeTable) (*pb.DungeonTable, bool) {
-    return DungeonTableManagerInstance.FindById(row.BattleConfigId)
+	return DungeonTableManagerInstance.FindById(row.BattleConfigId)
 }
 
 // GetPlayModeBattleConfigIdRowById resolves PlayMode.battle_config_id -> Dungeon row (by PlayMode id).
 func GetPlayModeBattleConfigIdRowById(tableId uint32) (*pb.DungeonTable, bool) {
-    row, ok := PlayModeTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetPlayModeBattleConfigIdRow(row)
+	row, ok := PlayModeTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetPlayModeBattleConfigIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetPlayModeBattleConfigIdRowById(tableId uint32) (*pb.DungeonTable, bool) {
 
 // FindPlayModeRowsByBattleConfigId returns all PlayMode rows whose battle_config_id == key.
 func FindPlayModeRowsByBattleConfigId(key uint32) []*pb.PlayModeTable {
-    return PlayModeTableManagerInstance.GetByBattleConfigId(key)
+	return PlayModeTableManagerInstance.GetByBattleConfigId(key)
 }

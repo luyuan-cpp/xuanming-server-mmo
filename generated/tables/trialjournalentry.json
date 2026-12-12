@@ -219,9 +219,9 @@
   {
    "chapter_id": 4,
    "chapter_name": "卷四 · 三境明雷",
-   "desc": "八景岛明雷首领：每 3 回合蓄风点名，次拍未借防御或护盾化解风击将折损阵脚。",
+   "desc": "沧澜港明雷首领：每 3 回合蓄风点名，次拍未借防御或护盾化解风击将折损阵脚。",
    "difficulty": 1,
-   "display_name": "八景岛·风眼引风",
+   "display_name": "沧澜港·风眼引风",
    "enabled": true,
    "icon_key": "UI/TrialJournal/wild_wind",
    "id": 401,

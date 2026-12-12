@@ -24,7 +24,7 @@ import (
 // 列建成了一个恒为 NULL 的普通列,唯一键建在它上面也不冲突(NULL 不参与唯一约束)。
 // 第三步复核这才判红 —— 那一次运行是 fail-closed 的,**但索引已经留在库里了**。
 //
-// 于是下一次运行(AutoMigrate 每次重启都跑)就成了真正的坑:只按索引名判断的话,
+// 于是下一次运行(运维重跑 -migrate)就成了真正的坑:只按索引名判断的话,
 // 迁移会从快路径直接 return nil(迁移"成功"),SnapshotStore 探测置 uniqueGuidKey=true、
 // 写路径切到 ODKU —— 而唯一键挂在一个恒为 NULL 的列上,ODKU 永远撞不到重复键,
 // 同一个 guid 静默落成多行、全程零报错。一次 fail-closed 在重跑时翻成了 fail-open。
@@ -76,7 +76,7 @@ func TestSnapshotMigration_RefusesKeyPresentColumnBroken(t *testing.T) {
 //
 // 这里刻意**不**让 NewSnapshotStore 失败:退路那条语句在有键无键的表上都去重正确,
 // fail-safe 到功能正确的一侧比拒启动更合适(与探测失败分支同口径)。
-// 真正把人拦下来的是上面那条迁移用例 —— 它会让服务在 AutoMigrate 路径上起不来。
+// 真正把人拦下来的是上面那条迁移用例 —— 它会让 -migrate 失败退出,不把坏形状当成迁移成功。
 func TestSnapshotStore_ProbeRejectsKeyPresentColumnBroken(t *testing.T) {
 	db := storetest.NewMigratedDB(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)

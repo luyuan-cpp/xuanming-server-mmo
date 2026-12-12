@@ -3761,7 +3761,7 @@ uint32_t PlayerAppearanceSystem::SendCosmeticGift(entt::entity player,
 		{
 			return static_cast<uint32_t>(kCosmeticGiftInvalidTarget);
 		}
-		normalizedStr = row->name();
+		normalizedStr.clear();  // 通行证只按 target_id_u32 认,没有稳定字符串键;不拿展示名当标识
 		priceDiamond = row->premium_price();
 		break;
 	}

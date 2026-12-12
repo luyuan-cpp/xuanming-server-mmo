@@ -1142,14 +1142,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
 
   // accessors -------------------------------------------------------
   enum : int {
-    kFreeItemNameFieldNumber = 7,
     kFreeItemIconKeyFieldNumber = 8,
     kFreeCosmeticKeyFieldNumber = 10,
-    kFreeCosmeticNameFieldNumber = 11,
-    kPremiumItemNameFieldNumber = 16,
     kPremiumItemIconKeyFieldNumber = 17,
     kPremiumCosmeticKeyFieldNumber = 19,
-    kPremiumCosmeticNameFieldNumber = 20,
     kTierIdFieldNumber = 1,
     kTierIndexFieldNumber = 2,
     kRequiredPointsFieldNumber = 3,
@@ -1165,21 +1161,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
     kPremiumGoldFieldNumber = 18,
     kPremiumCanClaimFieldNumber = 22,
   };
-  // string free_item_name = 7;
-  void clear_free_item_name() ;
-  [[nodiscard]] const ::std::string& free_item_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_free_item_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_free_item_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_free_item_name();
-  void set_allocated_free_item_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_free_item_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_free_item_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_free_item_name();
-
-  public:
   // string free_item_icon_key = 8;
   void clear_free_item_icon_key() ;
   [[nodiscard]] const ::std::string& free_item_icon_key() const;
@@ -1210,36 +1191,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
   ::std::string* PROTOBUF_NONNULL _internal_mutable_free_cosmetic_key();
 
   public:
-  // string free_cosmetic_name = 11;
-  void clear_free_cosmetic_name() ;
-  [[nodiscard]] const ::std::string& free_cosmetic_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_free_cosmetic_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_free_cosmetic_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_free_cosmetic_name();
-  void set_allocated_free_cosmetic_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_free_cosmetic_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_free_cosmetic_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_free_cosmetic_name();
-
-  public:
-  // string premium_item_name = 16;
-  void clear_premium_item_name() ;
-  [[nodiscard]] const ::std::string& premium_item_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_premium_item_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_premium_item_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_premium_item_name();
-  void set_allocated_premium_item_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_premium_item_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_premium_item_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_premium_item_name();
-
-  public:
   // string premium_item_icon_key = 17;
   void clear_premium_item_icon_key() ;
   [[nodiscard]] const ::std::string& premium_item_icon_key() const;
@@ -1268,21 +1219,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
   const ::std::string& _internal_premium_cosmetic_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_premium_cosmetic_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_premium_cosmetic_key();
-
-  public:
-  // string premium_cosmetic_name = 20;
-  void clear_premium_cosmetic_name() ;
-  [[nodiscard]] const ::std::string& premium_cosmetic_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_premium_cosmetic_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_premium_cosmetic_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_premium_cosmetic_name();
-  void set_allocated_premium_cosmetic_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_premium_cosmetic_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_premium_cosmetic_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_premium_cosmetic_name();
 
   public:
   // uint32 tier_id = 1;
@@ -1429,8 +1365,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 22,
-                          0, 189,
+      ::google::protobuf::internal::TcParseTable<5, 18,
+                          0, 119,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1458,14 +1394,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassTierView final : public :
         const TravelPassTierView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr free_item_name_;
     ::google::protobuf::internal::ArenaStringPtr free_item_icon_key_;
     ::google::protobuf::internal::ArenaStringPtr free_cosmetic_key_;
-    ::google::protobuf::internal::ArenaStringPtr free_cosmetic_name_;
-    ::google::protobuf::internal::ArenaStringPtr premium_item_name_;
     ::google::protobuf::internal::ArenaStringPtr premium_item_icon_key_;
     ::google::protobuf::internal::ArenaStringPtr premium_cosmetic_key_;
-    ::google::protobuf::internal::ArenaStringPtr premium_cosmetic_name_;
     ::uint32_t tier_id_;
     ::uint32_t tier_index_;
     ::uint32_t required_points_;
@@ -1635,7 +1567,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassCatalogEntry final : publ
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
     kIconKeyFieldNumber = 3,
     kBannerAssetKeyFieldNumber = 4,
     kPassIdFieldNumber = 1,
@@ -1649,21 +1580,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassCatalogEntry final : publ
     kClaimableCountFieldNumber = 11,
     kOpenForUnlockFieldNumber = 13,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // string icon_key = 3;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -1798,8 +1714,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassCatalogEntry final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 13,
-                          0, 67,
+      ::google::protobuf::internal::TcParseTable<4, 12,
+                          0, 63,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1827,7 +1743,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassCatalogEntry final : publ
         const TravelPassCatalogEntry& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
     ::google::protobuf::internal::ArenaStringPtr banner_asset_key_;
     ::uint32_t pass_id_;
@@ -2426,27 +2341,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerActivityRewardItem final : pu
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 3,
     kIconKeyFieldNumber = 4,
     kBindingDescriptionFieldNumber = 5,
     kCountFieldNumber = 2,
     kItemConfigIdFieldNumber = 1,
   };
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // string icon_key = 4;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -2501,8 +2400,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerActivityRewardItem final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 64,
+      ::google::protobuf::internal::TcParseTable<3, 4,
+                          0, 60,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2530,7 +2429,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerActivityRewardItem final : pu
         const PlayerActivityRewardItem& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
     ::google::protobuf::internal::ArenaStringPtr binding_description_;
     ::uint64_t count_;
@@ -4877,11 +4775,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
     kTiersFieldNumber = 29,
     kUnlockedCosmeticKeysFieldNumber = 30,
     kUnavailableReasonFieldNumber = 2,
-    kNameFieldNumber = 7,
-    kDescriptionFieldNumber = 8,
     kIconKeyFieldNumber = 9,
     kBannerAssetKeyFieldNumber = 10,
     kEquippedFrameKeyFieldNumber = 31,
+    kEquippedTitleKeyFieldNumber = 32,
     kServerNowMsFieldNumber = 3,
     kPassRevisionFieldNumber = 4,
     kPassIdFieldNumber = 5,
@@ -4905,9 +4802,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
     kBindDiamondBalanceFieldNumber = 25,
     kClaimablePremiumCountFieldNumber = 27,
     kRetroactivePremiumCountFieldNumber = 28,
-    kBookshelfFieldNumber = 34,
-    kEquippedTitleKeyFieldNumber = 32,
     kActivePassIdFieldNumber = 33,
+    kBookshelfFieldNumber = 34,
   };
   // repeated .TravelPassTierView tiers = 29;
   [[nodiscard]] int tiers_size()
@@ -4972,36 +4868,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
   ::std::string* PROTOBUF_NONNULL _internal_mutable_unavailable_reason();
 
   public:
-  // string name = 7;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 8;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 9;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -5045,6 +4911,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
   const ::std::string& _internal_equipped_frame_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_equipped_frame_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_equipped_frame_key();
+
+  public:
+  // string equipped_title_key = 32;
+  void clear_equipped_title_key() ;
+  [[nodiscard]] const ::std::string& equipped_title_key() const;
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_equipped_title_key(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_equipped_title_key();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_equipped_title_key();
+  void set_allocated_equipped_title_key(::std::string* PROTOBUF_NULLABLE value);
+
+  private:
+  const ::std::string& _internal_equipped_title_key() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_equipped_title_key(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_equipped_title_key();
 
   public:
   // uint64 server_now_ms = 3;
@@ -5277,6 +5158,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
   void _internal_set_retroactive_premium_count(::uint32_t value);
 
   public:
+  // uint32 active_pass_id = 33;
+  void clear_active_pass_id() ;
+  [[nodiscard]] ::uint32_t active_pass_id() const;
+  void set_active_pass_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_active_pass_id() const;
+  void _internal_set_active_pass_id(::uint32_t value);
+
+  public:
   // repeated .TravelPassCatalogEntry bookshelf = 34;
   [[nodiscard]] int bookshelf_size()
       const;
@@ -5298,37 +5189,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
   ::google::protobuf::RepeatedPtrField<::TravelPassCatalogEntry>* PROTOBUF_NONNULL _internal_mutable_bookshelf();
 
   public:
-  // string equipped_title_key = 32;
-  void clear_equipped_title_key() ;
-  [[nodiscard]] const ::std::string& equipped_title_key() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_equipped_title_key(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_equipped_title_key();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_equipped_title_key();
-  void set_allocated_equipped_title_key(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_equipped_title_key() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_equipped_title_key(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_equipped_title_key();
-
-  public:
-  // uint32 active_pass_id = 33;
-  void clear_active_pass_id() ;
-  [[nodiscard]] ::uint32_t active_pass_id() const;
-  void set_active_pass_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_active_pass_id() const;
-  void _internal_set_active_pass_id(::uint32_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:TravelPassSnapshot)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 34,
-                          2, 174,
+      ::google::protobuf::internal::TcParseTable<5, 32,
+                          2, 159,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -5354,16 +5220,15 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
         ::google::protobuf::internal::InternalVisibility visibility,
         ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
         const TravelPassSnapshot& from_msg);
-    ::google::protobuf::internal::HasBits<2> _has_bits_;
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::TravelPassTierView > tiers_;
     ::google::protobuf::RepeatedPtrField<::std::string> unlocked_cosmetic_keys_;
     ::google::protobuf::internal::ArenaStringPtr unavailable_reason_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
     ::google::protobuf::internal::ArenaStringPtr banner_asset_key_;
     ::google::protobuf::internal::ArenaStringPtr equipped_frame_key_;
+    ::google::protobuf::internal::ArenaStringPtr equipped_title_key_;
     ::uint64_t server_now_ms_;
     ::uint64_t pass_revision_;
     ::uint32_t pass_id_;
@@ -5387,9 +5252,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSnapshot final : public :
     ::uint64_t bind_diamond_balance_;
     ::uint32_t claimable_premium_count_;
     ::uint32_t retroactive_premium_count_;
-    ::google::protobuf::RepeatedPtrField< ::TravelPassCatalogEntry > bookshelf_;
-    ::google::protobuf::internal::ArenaStringPtr equipped_title_key_;
     ::uint32_t active_pass_id_;
+    ::google::protobuf::RepeatedPtrField< ::TravelPassCatalogEntry > bookshelf_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -9782,7 +9646,7 @@ class SceneActivityClientPlayer_Stub final : public SceneActivityClientPlayer {
 inline void PlayerActivityRewardItem::clear_item_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PlayerActivityRewardItem::item_config_id() const {
   // @@protoc_insertion_point(field_get:PlayerActivityRewardItem.item_config_id)
@@ -9790,7 +9654,7 @@ inline ::uint32_t PlayerActivityRewardItem::item_config_id() const {
 }
 inline void PlayerActivityRewardItem::set_item_config_id(::uint32_t value) {
   _internal_set_item_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PlayerActivityRewardItem.item_config_id)
 }
 inline ::uint32_t PlayerActivityRewardItem::_internal_item_config_id() const {
@@ -9806,7 +9670,7 @@ inline void PlayerActivityRewardItem::_internal_set_item_config_id(::uint32_t va
 inline void PlayerActivityRewardItem::clear_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.count_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t PlayerActivityRewardItem::count() const {
   // @@protoc_insertion_point(field_get:PlayerActivityRewardItem.count)
@@ -9814,7 +9678,7 @@ inline ::uint64_t PlayerActivityRewardItem::count() const {
 }
 inline void PlayerActivityRewardItem::set_count(::uint64_t value) {
   _internal_set_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PlayerActivityRewardItem.count)
 }
 inline ::uint64_t PlayerActivityRewardItem::_internal_count() const {
@@ -9826,75 +9690,11 @@ inline void PlayerActivityRewardItem::_internal_set_count(::uint64_t value) {
   _impl_.count_ = value;
 }
 
-// string name = 3;
-inline void PlayerActivityRewardItem::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& PlayerActivityRewardItem::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PlayerActivityRewardItem.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PlayerActivityRewardItem::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PlayerActivityRewardItem.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PlayerActivityRewardItem.name)
-  return _s;
-}
-inline const ::std::string& PlayerActivityRewardItem::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PlayerActivityRewardItem::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PlayerActivityRewardItem::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PlayerActivityRewardItem.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PlayerActivityRewardItem::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PlayerActivityRewardItem.name)
-}
-
 // string icon_key = 4;
 inline void PlayerActivityRewardItem::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& PlayerActivityRewardItem::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -9904,13 +9704,13 @@ inline const ::std::string& PlayerActivityRewardItem::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerActivityRewardItem::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerActivityRewardItem.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:PlayerActivityRewardItem.icon_key)
   return _s;
@@ -9930,10 +9730,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::_internal_mutab
 inline ::std::string* PROTOBUF_NULLABLE PlayerActivityRewardItem::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerActivityRewardItem.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -9943,9 +9743,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerActivityRewardItem::release_icon_k
 inline void PlayerActivityRewardItem::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -9958,7 +9758,7 @@ inline void PlayerActivityRewardItem::set_allocated_icon_key(::std::string* PROT
 inline void PlayerActivityRewardItem::clear_binding_description() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.binding_description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& PlayerActivityRewardItem::binding_description() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -9968,13 +9768,13 @@ inline const ::std::string& PlayerActivityRewardItem::binding_description() cons
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PlayerActivityRewardItem::set_binding_description(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.binding_description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PlayerActivityRewardItem.binding_description)
 }
 inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::mutable_binding_description()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_binding_description();
   // @@protoc_insertion_point(field_mutable:PlayerActivityRewardItem.binding_description)
   return _s;
@@ -9994,10 +9794,10 @@ inline ::std::string* PROTOBUF_NONNULL PlayerActivityRewardItem::_internal_mutab
 inline ::std::string* PROTOBUF_NULLABLE PlayerActivityRewardItem::release_binding_description() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PlayerActivityRewardItem.binding_description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.binding_description_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.binding_description_.Set("", GetArena());
@@ -10007,9 +9807,9 @@ inline ::std::string* PROTOBUF_NULLABLE PlayerActivityRewardItem::release_bindin
 inline void PlayerActivityRewardItem::set_allocated_binding_description(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.binding_description_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.binding_description_.IsDefault()) {
@@ -15550,7 +15350,7 @@ inline void ClaimFestivalBeastRewardResponse::_internal_set_claimed_at_ms(::uint
 inline void TravelPassTierView::clear_tier_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tier_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t TravelPassTierView::tier_id() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.tier_id)
@@ -15558,7 +15358,7 @@ inline ::uint32_t TravelPassTierView::tier_id() const {
 }
 inline void TravelPassTierView::set_tier_id(::uint32_t value) {
   _internal_set_tier_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.tier_id)
 }
 inline ::uint32_t TravelPassTierView::_internal_tier_id() const {
@@ -15574,7 +15374,7 @@ inline void TravelPassTierView::_internal_set_tier_id(::uint32_t value) {
 inline void TravelPassTierView::clear_tier_index() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tier_index_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t TravelPassTierView::tier_index() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.tier_index)
@@ -15582,7 +15382,7 @@ inline ::uint32_t TravelPassTierView::tier_index() const {
 }
 inline void TravelPassTierView::set_tier_index(::uint32_t value) {
   _internal_set_tier_index(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.tier_index)
 }
 inline ::uint32_t TravelPassTierView::_internal_tier_index() const {
@@ -15598,7 +15398,7 @@ inline void TravelPassTierView::_internal_set_tier_index(::uint32_t value) {
 inline void TravelPassTierView::clear_required_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t TravelPassTierView::required_points() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.required_points)
@@ -15606,7 +15406,7 @@ inline ::uint32_t TravelPassTierView::required_points() const {
 }
 inline void TravelPassTierView::set_required_points(::uint32_t value) {
   _internal_set_required_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.required_points)
 }
 inline ::uint32_t TravelPassTierView::_internal_required_points() const {
@@ -15622,7 +15422,7 @@ inline void TravelPassTierView::_internal_set_required_points(::uint32_t value) 
 inline void TravelPassTierView::clear_reached() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reached_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline bool TravelPassTierView::reached() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.reached)
@@ -15630,7 +15430,7 @@ inline bool TravelPassTierView::reached() const {
 }
 inline void TravelPassTierView::set_reached(bool value) {
   _internal_set_reached(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.reached)
 }
 inline bool TravelPassTierView::_internal_reached() const {
@@ -15646,7 +15446,7 @@ inline void TravelPassTierView::_internal_set_reached(bool value) {
 inline void TravelPassTierView::clear_free_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t TravelPassTierView::free_item_id() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.free_item_id)
@@ -15654,7 +15454,7 @@ inline ::uint32_t TravelPassTierView::free_item_id() const {
 }
 inline void TravelPassTierView::set_free_item_id(::uint32_t value) {
   _internal_set_free_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_item_id)
 }
 inline ::uint32_t TravelPassTierView::_internal_free_item_id() const {
@@ -15670,7 +15470,7 @@ inline void TravelPassTierView::_internal_set_free_item_id(::uint32_t value) {
 inline void TravelPassTierView::clear_free_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t TravelPassTierView::free_item_count() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.free_item_count)
@@ -15678,7 +15478,7 @@ inline ::uint32_t TravelPassTierView::free_item_count() const {
 }
 inline void TravelPassTierView::set_free_item_count(::uint32_t value) {
   _internal_set_free_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_item_count)
 }
 inline ::uint32_t TravelPassTierView::_internal_free_item_count() const {
@@ -15690,75 +15490,11 @@ inline void TravelPassTierView::_internal_set_free_item_count(::uint32_t value) 
   _impl_.free_item_count_ = value;
 }
 
-// string free_item_name = 7;
-inline void TravelPassTierView::clear_free_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.free_item_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TravelPassTierView::free_item_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassTierView.free_item_name)
-  return _internal_free_item_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_free_item_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.free_item_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassTierView.free_item_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_free_item_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_free_item_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassTierView.free_item_name)
-  return _s;
-}
-inline const ::std::string& TravelPassTierView::_internal_free_item_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.free_item_name_.Get();
-}
-inline void TravelPassTierView::_internal_set_free_item_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.free_item_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_free_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.free_item_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassTierView.free_item_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.free_item_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.free_item_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassTierView::set_allocated_free_item_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.free_item_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.free_item_name_.IsDefault()) {
-    _impl_.free_item_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.free_item_name)
-}
-
 // string free_item_icon_key = 8;
 inline void TravelPassTierView::clear_free_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_item_icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TravelPassTierView::free_item_icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -15768,13 +15504,13 @@ inline const ::std::string& TravelPassTierView::free_item_icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_free_item_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.free_item_icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_item_icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_free_item_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_free_item_icon_key();
   // @@protoc_insertion_point(field_mutable:TravelPassTierView.free_item_icon_key)
   return _s;
@@ -15794,10 +15530,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_fre
 inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassTierView.free_item_icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.free_item_icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.free_item_icon_key_.Set("", GetArena());
@@ -15807,9 +15543,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_item_ic
 inline void TravelPassTierView::set_allocated_free_item_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.free_item_icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.free_item_icon_key_.IsDefault()) {
@@ -15822,7 +15558,7 @@ inline void TravelPassTierView::set_allocated_free_item_icon_key(::std::string* 
 inline void TravelPassTierView::clear_free_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t TravelPassTierView::free_gold() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.free_gold)
@@ -15830,7 +15566,7 @@ inline ::uint64_t TravelPassTierView::free_gold() const {
 }
 inline void TravelPassTierView::set_free_gold(::uint64_t value) {
   _internal_set_free_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_gold)
 }
 inline ::uint64_t TravelPassTierView::_internal_free_gold() const {
@@ -15846,7 +15582,7 @@ inline void TravelPassTierView::_internal_set_free_gold(::uint64_t value) {
 inline void TravelPassTierView::clear_free_cosmetic_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_cosmetic_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& TravelPassTierView::free_cosmetic_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -15856,13 +15592,13 @@ inline const ::std::string& TravelPassTierView::free_cosmetic_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_free_cosmetic_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.free_cosmetic_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_cosmetic_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_free_cosmetic_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_free_cosmetic_key();
   // @@protoc_insertion_point(field_mutable:TravelPassTierView.free_cosmetic_key)
   return _s;
@@ -15882,10 +15618,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_fre
 inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_cosmetic_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassTierView.free_cosmetic_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.free_cosmetic_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.free_cosmetic_key_.Set("", GetArena());
@@ -15895,9 +15631,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_cosmeti
 inline void TravelPassTierView::set_allocated_free_cosmetic_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.free_cosmetic_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.free_cosmetic_key_.IsDefault()) {
@@ -15906,75 +15642,11 @@ inline void TravelPassTierView::set_allocated_free_cosmetic_key(::std::string* P
   // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.free_cosmetic_key)
 }
 
-// string free_cosmetic_name = 11;
-inline void TravelPassTierView::clear_free_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.free_cosmetic_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& TravelPassTierView::free_cosmetic_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassTierView.free_cosmetic_name)
-  return _internal_free_cosmetic_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_free_cosmetic_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.free_cosmetic_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassTierView.free_cosmetic_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_free_cosmetic_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_free_cosmetic_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassTierView.free_cosmetic_name)
-  return _s;
-}
-inline const ::std::string& TravelPassTierView::_internal_free_cosmetic_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.free_cosmetic_name_.Get();
-}
-inline void TravelPassTierView::_internal_set_free_cosmetic_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.free_cosmetic_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_free_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.free_cosmetic_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_free_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassTierView.free_cosmetic_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.free_cosmetic_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.free_cosmetic_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassTierView::set_allocated_free_cosmetic_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.free_cosmetic_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.free_cosmetic_name_.IsDefault()) {
-    _impl_.free_cosmetic_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.free_cosmetic_name)
-}
-
 // bool free_claimed = 12;
 inline void TravelPassTierView::clear_free_claimed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_claimed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline bool TravelPassTierView::free_claimed() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.free_claimed)
@@ -15982,7 +15654,7 @@ inline bool TravelPassTierView::free_claimed() const {
 }
 inline void TravelPassTierView::set_free_claimed(bool value) {
   _internal_set_free_claimed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_claimed)
 }
 inline bool TravelPassTierView::_internal_free_claimed() const {
@@ -15998,7 +15670,7 @@ inline void TravelPassTierView::_internal_set_free_claimed(bool value) {
 inline void TravelPassTierView::clear_free_can_claim() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.free_can_claim_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline bool TravelPassTierView::free_can_claim() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.free_can_claim)
@@ -16006,7 +15678,7 @@ inline bool TravelPassTierView::free_can_claim() const {
 }
 inline void TravelPassTierView::set_free_can_claim(bool value) {
   _internal_set_free_can_claim(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.free_can_claim)
 }
 inline bool TravelPassTierView::_internal_free_can_claim() const {
@@ -16022,7 +15694,7 @@ inline void TravelPassTierView::_internal_set_free_can_claim(bool value) {
 inline void TravelPassTierView::clear_premium_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t TravelPassTierView::premium_item_id() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.premium_item_id)
@@ -16030,7 +15702,7 @@ inline ::uint32_t TravelPassTierView::premium_item_id() const {
 }
 inline void TravelPassTierView::set_premium_item_id(::uint32_t value) {
   _internal_set_premium_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_item_id)
 }
 inline ::uint32_t TravelPassTierView::_internal_premium_item_id() const {
@@ -16046,7 +15718,7 @@ inline void TravelPassTierView::_internal_set_premium_item_id(::uint32_t value) 
 inline void TravelPassTierView::clear_premium_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t TravelPassTierView::premium_item_count() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.premium_item_count)
@@ -16054,7 +15726,7 @@ inline ::uint32_t TravelPassTierView::premium_item_count() const {
 }
 inline void TravelPassTierView::set_premium_item_count(::uint32_t value) {
   _internal_set_premium_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_item_count)
 }
 inline ::uint32_t TravelPassTierView::_internal_premium_item_count() const {
@@ -16066,75 +15738,11 @@ inline void TravelPassTierView::_internal_set_premium_item_count(::uint32_t valu
   _impl_.premium_item_count_ = value;
 }
 
-// string premium_item_name = 16;
-inline void TravelPassTierView::clear_premium_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.premium_item_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& TravelPassTierView::premium_item_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassTierView.premium_item_name)
-  return _internal_premium_item_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_premium_item_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.premium_item_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassTierView.premium_item_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_premium_item_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_premium_item_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassTierView.premium_item_name)
-  return _s;
-}
-inline const ::std::string& TravelPassTierView::_internal_premium_item_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.premium_item_name_.Get();
-}
-inline void TravelPassTierView::_internal_set_premium_item_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.premium_item_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_premium_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.premium_item_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassTierView.premium_item_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.premium_item_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.premium_item_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassTierView::set_allocated_premium_item_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.premium_item_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.premium_item_name_.IsDefault()) {
-    _impl_.premium_item_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.premium_item_name)
-}
-
 // string premium_item_icon_key = 17;
 inline void TravelPassTierView::clear_premium_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_item_icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& TravelPassTierView::premium_item_icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -16144,13 +15752,13 @@ inline const ::std::string& TravelPassTierView::premium_item_icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_premium_item_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.premium_item_icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_item_icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_premium_item_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_premium_item_icon_key();
   // @@protoc_insertion_point(field_mutable:TravelPassTierView.premium_item_icon_key)
   return _s;
@@ -16170,10 +15778,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_pre
 inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassTierView.premium_item_icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.premium_item_icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.premium_item_icon_key_.Set("", GetArena());
@@ -16183,9 +15791,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_item
 inline void TravelPassTierView::set_allocated_premium_item_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.premium_item_icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.premium_item_icon_key_.IsDefault()) {
@@ -16198,7 +15806,7 @@ inline void TravelPassTierView::set_allocated_premium_item_icon_key(::std::strin
 inline void TravelPassTierView::clear_premium_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint64_t TravelPassTierView::premium_gold() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.premium_gold)
@@ -16206,7 +15814,7 @@ inline ::uint64_t TravelPassTierView::premium_gold() const {
 }
 inline void TravelPassTierView::set_premium_gold(::uint64_t value) {
   _internal_set_premium_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_gold)
 }
 inline ::uint64_t TravelPassTierView::_internal_premium_gold() const {
@@ -16222,7 +15830,7 @@ inline void TravelPassTierView::_internal_set_premium_gold(::uint64_t value) {
 inline void TravelPassTierView::clear_premium_cosmetic_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_cosmetic_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& TravelPassTierView::premium_cosmetic_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -16232,13 +15840,13 @@ inline const ::std::string& TravelPassTierView::premium_cosmetic_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_premium_cosmetic_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.premium_cosmetic_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_cosmetic_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_premium_cosmetic_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_premium_cosmetic_key();
   // @@protoc_insertion_point(field_mutable:TravelPassTierView.premium_cosmetic_key)
   return _s;
@@ -16258,10 +15866,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_pre
 inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_cosmetic_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassTierView.premium_cosmetic_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.premium_cosmetic_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.premium_cosmetic_key_.Set("", GetArena());
@@ -16271,9 +15879,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_cosm
 inline void TravelPassTierView::set_allocated_premium_cosmetic_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.premium_cosmetic_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.premium_cosmetic_key_.IsDefault()) {
@@ -16282,75 +15890,11 @@ inline void TravelPassTierView::set_allocated_premium_cosmetic_key(::std::string
   // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.premium_cosmetic_key)
 }
 
-// string premium_cosmetic_name = 20;
-inline void TravelPassTierView::clear_premium_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.premium_cosmetic_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-}
-inline const ::std::string& TravelPassTierView::premium_cosmetic_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassTierView.premium_cosmetic_name)
-  return _internal_premium_cosmetic_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassTierView::set_premium_cosmetic_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  _impl_.premium_cosmetic_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassTierView.premium_cosmetic_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::mutable_premium_cosmetic_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  ::std::string* _s = _internal_mutable_premium_cosmetic_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassTierView.premium_cosmetic_name)
-  return _s;
-}
-inline const ::std::string& TravelPassTierView::_internal_premium_cosmetic_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.premium_cosmetic_name_.Get();
-}
-inline void TravelPassTierView::_internal_set_premium_cosmetic_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.premium_cosmetic_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassTierView::_internal_mutable_premium_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.premium_cosmetic_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassTierView::release_premium_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassTierView.premium_cosmetic_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-  auto* released = _impl_.premium_cosmetic_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.premium_cosmetic_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassTierView::set_allocated_premium_cosmetic_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-  }
-  _impl_.premium_cosmetic_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.premium_cosmetic_name_.IsDefault()) {
-    _impl_.premium_cosmetic_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassTierView.premium_cosmetic_name)
-}
-
 // bool premium_claimed = 21;
 inline void TravelPassTierView::clear_premium_claimed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_claimed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool TravelPassTierView::premium_claimed() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.premium_claimed)
@@ -16358,7 +15902,7 @@ inline bool TravelPassTierView::premium_claimed() const {
 }
 inline void TravelPassTierView::set_premium_claimed(bool value) {
   _internal_set_premium_claimed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_claimed)
 }
 inline bool TravelPassTierView::_internal_premium_claimed() const {
@@ -16374,7 +15918,7 @@ inline void TravelPassTierView::_internal_set_premium_claimed(bool value) {
 inline void TravelPassTierView::clear_premium_can_claim() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_can_claim_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool TravelPassTierView::premium_can_claim() const {
   // @@protoc_insertion_point(field_get:TravelPassTierView.premium_can_claim)
@@ -16382,7 +15926,7 @@ inline bool TravelPassTierView::premium_can_claim() const {
 }
 inline void TravelPassTierView::set_premium_can_claim(bool value) {
   _internal_set_premium_can_claim(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:TravelPassTierView.premium_can_claim)
 }
 inline bool TravelPassTierView::_internal_premium_can_claim() const {
@@ -16402,7 +15946,7 @@ inline void TravelPassTierView::_internal_set_premium_can_claim(bool value) {
 inline void TravelPassCatalogEntry::clear_pass_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pass_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TravelPassCatalogEntry::pass_id() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.pass_id)
@@ -16410,7 +15954,7 @@ inline ::uint32_t TravelPassCatalogEntry::pass_id() const {
 }
 inline void TravelPassCatalogEntry::set_pass_id(::uint32_t value) {
   _internal_set_pass_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.pass_id)
 }
 inline ::uint32_t TravelPassCatalogEntry::_internal_pass_id() const {
@@ -16422,75 +15966,11 @@ inline void TravelPassCatalogEntry::_internal_set_pass_id(::uint32_t value) {
   _impl_.pass_id_ = value;
 }
 
-// string name = 2;
-inline void TravelPassCatalogEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TravelPassCatalogEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassCatalogEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassCatalogEntry.name)
-  return _s;
-}
-inline const ::std::string& TravelPassCatalogEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void TravelPassCatalogEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassCatalogEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassCatalogEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassCatalogEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassCatalogEntry.name)
-}
-
 // string icon_key = 3;
 inline void TravelPassCatalogEntry::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TravelPassCatalogEntry::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -16500,13 +15980,13 @@ inline const ::std::string& TravelPassCatalogEntry::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassCatalogEntry::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:TravelPassCatalogEntry.icon_key)
   return _s;
@@ -16526,10 +16006,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::_internal_mutable
 inline ::std::string* PROTOBUF_NULLABLE TravelPassCatalogEntry::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassCatalogEntry.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -16539,9 +16019,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassCatalogEntry::release_icon_key
 inline void TravelPassCatalogEntry::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -16554,7 +16034,7 @@ inline void TravelPassCatalogEntry::set_allocated_icon_key(::std::string* PROTOB
 inline void TravelPassCatalogEntry::clear_banner_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.banner_asset_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& TravelPassCatalogEntry::banner_asset_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -16564,13 +16044,13 @@ inline const ::std::string& TravelPassCatalogEntry::banner_asset_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassCatalogEntry::set_banner_asset_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.banner_asset_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.banner_asset_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::mutable_banner_asset_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_banner_asset_key();
   // @@protoc_insertion_point(field_mutable:TravelPassCatalogEntry.banner_asset_key)
   return _s;
@@ -16590,10 +16070,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassCatalogEntry::_internal_mutable
 inline ::std::string* PROTOBUF_NULLABLE TravelPassCatalogEntry::release_banner_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassCatalogEntry.banner_asset_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.banner_asset_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.banner_asset_key_.Set("", GetArena());
@@ -16603,9 +16083,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassCatalogEntry::release_banner_a
 inline void TravelPassCatalogEntry::set_allocated_banner_asset_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.banner_asset_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.banner_asset_key_.IsDefault()) {
@@ -16618,7 +16098,7 @@ inline void TravelPassCatalogEntry::set_allocated_banner_asset_key(::std::string
 inline void TravelPassCatalogEntry::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t TravelPassCatalogEntry::sort_order() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.sort_order)
@@ -16626,7 +16106,7 @@ inline ::uint32_t TravelPassCatalogEntry::sort_order() const {
 }
 inline void TravelPassCatalogEntry::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.sort_order)
 }
 inline ::uint32_t TravelPassCatalogEntry::_internal_sort_order() const {
@@ -16642,7 +16122,7 @@ inline void TravelPassCatalogEntry::_internal_set_sort_order(::uint32_t value) {
 inline void TravelPassCatalogEntry::clear_is_archived() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_archived_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline bool TravelPassCatalogEntry::is_archived() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.is_archived)
@@ -16650,7 +16130,7 @@ inline bool TravelPassCatalogEntry::is_archived() const {
 }
 inline void TravelPassCatalogEntry::set_is_archived(bool value) {
   _internal_set_is_archived(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.is_archived)
 }
 inline bool TravelPassCatalogEntry::_internal_is_archived() const {
@@ -16666,7 +16146,7 @@ inline void TravelPassCatalogEntry::_internal_set_is_archived(bool value) {
 inline void TravelPassCatalogEntry::clear_is_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline bool TravelPassCatalogEntry::is_active() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.is_active)
@@ -16674,7 +16154,7 @@ inline bool TravelPassCatalogEntry::is_active() const {
 }
 inline void TravelPassCatalogEntry::set_is_active(bool value) {
   _internal_set_is_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.is_active)
 }
 inline bool TravelPassCatalogEntry::_internal_is_active() const {
@@ -16690,7 +16170,7 @@ inline void TravelPassCatalogEntry::_internal_set_is_active(bool value) {
 inline void TravelPassCatalogEntry::clear_progress_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.progress_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t TravelPassCatalogEntry::progress_points() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.progress_points)
@@ -16698,7 +16178,7 @@ inline ::uint32_t TravelPassCatalogEntry::progress_points() const {
 }
 inline void TravelPassCatalogEntry::set_progress_points(::uint32_t value) {
   _internal_set_progress_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.progress_points)
 }
 inline ::uint32_t TravelPassCatalogEntry::_internal_progress_points() const {
@@ -16714,7 +16194,7 @@ inline void TravelPassCatalogEntry::_internal_set_progress_points(::uint32_t val
 inline void TravelPassCatalogEntry::clear_max_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t TravelPassCatalogEntry::max_points() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.max_points)
@@ -16722,7 +16202,7 @@ inline ::uint32_t TravelPassCatalogEntry::max_points() const {
 }
 inline void TravelPassCatalogEntry::set_max_points(::uint32_t value) {
   _internal_set_max_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.max_points)
 }
 inline ::uint32_t TravelPassCatalogEntry::_internal_max_points() const {
@@ -16738,7 +16218,7 @@ inline void TravelPassCatalogEntry::_internal_set_max_points(::uint32_t value) {
 inline void TravelPassCatalogEntry::clear_premium_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline bool TravelPassCatalogEntry::premium_unlocked() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.premium_unlocked)
@@ -16746,7 +16226,7 @@ inline bool TravelPassCatalogEntry::premium_unlocked() const {
 }
 inline void TravelPassCatalogEntry::set_premium_unlocked(bool value) {
   _internal_set_premium_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.premium_unlocked)
 }
 inline bool TravelPassCatalogEntry::_internal_premium_unlocked() const {
@@ -16762,7 +16242,7 @@ inline void TravelPassCatalogEntry::_internal_set_premium_unlocked(bool value) {
 inline void TravelPassCatalogEntry::clear_claimable_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.claimable_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t TravelPassCatalogEntry::claimable_count() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.claimable_count)
@@ -16770,7 +16250,7 @@ inline ::uint32_t TravelPassCatalogEntry::claimable_count() const {
 }
 inline void TravelPassCatalogEntry::set_claimable_count(::uint32_t value) {
   _internal_set_claimable_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.claimable_count)
 }
 inline ::uint32_t TravelPassCatalogEntry::_internal_claimable_count() const {
@@ -16786,7 +16266,7 @@ inline void TravelPassCatalogEntry::_internal_set_claimable_count(::uint32_t val
 inline void TravelPassCatalogEntry::clear_open_for_progress() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.open_for_progress_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool TravelPassCatalogEntry::open_for_progress() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.open_for_progress)
@@ -16794,7 +16274,7 @@ inline bool TravelPassCatalogEntry::open_for_progress() const {
 }
 inline void TravelPassCatalogEntry::set_open_for_progress(bool value) {
   _internal_set_open_for_progress(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.open_for_progress)
 }
 inline bool TravelPassCatalogEntry::_internal_open_for_progress() const {
@@ -16810,7 +16290,7 @@ inline void TravelPassCatalogEntry::_internal_set_open_for_progress(bool value) 
 inline void TravelPassCatalogEntry::clear_open_for_unlock() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.open_for_unlock_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline bool TravelPassCatalogEntry::open_for_unlock() const {
   // @@protoc_insertion_point(field_get:TravelPassCatalogEntry.open_for_unlock)
@@ -16818,7 +16298,7 @@ inline bool TravelPassCatalogEntry::open_for_unlock() const {
 }
 inline void TravelPassCatalogEntry::set_open_for_unlock(bool value) {
   _internal_set_open_for_unlock(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:TravelPassCatalogEntry.open_for_unlock)
 }
 inline bool TravelPassCatalogEntry::_internal_open_for_unlock() const {
@@ -16838,7 +16318,7 @@ inline void TravelPassCatalogEntry::_internal_set_open_for_unlock(bool value) {
 inline void TravelPassSnapshot::clear_available() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool TravelPassSnapshot::available() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.available)
@@ -16846,7 +16326,7 @@ inline bool TravelPassSnapshot::available() const {
 }
 inline void TravelPassSnapshot::set_available(bool value) {
   _internal_set_available(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.available)
 }
 inline bool TravelPassSnapshot::_internal_available() const {
@@ -16926,7 +16406,7 @@ inline void TravelPassSnapshot::set_allocated_unavailable_reason(::std::string* 
 inline void TravelPassSnapshot::clear_server_now_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.server_now_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t TravelPassSnapshot::server_now_ms() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.server_now_ms)
@@ -16934,7 +16414,7 @@ inline ::uint64_t TravelPassSnapshot::server_now_ms() const {
 }
 inline void TravelPassSnapshot::set_server_now_ms(::uint64_t value) {
   _internal_set_server_now_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.server_now_ms)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_server_now_ms() const {
@@ -16950,7 +16430,7 @@ inline void TravelPassSnapshot::_internal_set_server_now_ms(::uint64_t value) {
 inline void TravelPassSnapshot::clear_pass_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pass_revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t TravelPassSnapshot::pass_revision() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.pass_revision)
@@ -16958,7 +16438,7 @@ inline ::uint64_t TravelPassSnapshot::pass_revision() const {
 }
 inline void TravelPassSnapshot::set_pass_revision(::uint64_t value) {
   _internal_set_pass_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.pass_revision)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_pass_revision() const {
@@ -16974,7 +16454,7 @@ inline void TravelPassSnapshot::_internal_set_pass_revision(::uint64_t value) {
 inline void TravelPassSnapshot::clear_pass_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pass_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t TravelPassSnapshot::pass_id() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.pass_id)
@@ -16982,7 +16462,7 @@ inline ::uint32_t TravelPassSnapshot::pass_id() const {
 }
 inline void TravelPassSnapshot::set_pass_id(::uint32_t value) {
   _internal_set_pass_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.pass_id)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_pass_id() const {
@@ -16998,7 +16478,7 @@ inline void TravelPassSnapshot::_internal_set_pass_id(::uint32_t value) {
 inline void TravelPassSnapshot::clear_config_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.config_revision_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t TravelPassSnapshot::config_revision() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.config_revision)
@@ -17006,7 +16486,7 @@ inline ::uint32_t TravelPassSnapshot::config_revision() const {
 }
 inline void TravelPassSnapshot::set_config_revision(::uint32_t value) {
   _internal_set_config_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.config_revision)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_config_revision() const {
@@ -17018,139 +16498,11 @@ inline void TravelPassSnapshot::_internal_set_config_revision(::uint32_t value) 
   _impl_.config_revision_ = value;
 }
 
-// string name = 7;
-inline void TravelPassSnapshot::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& TravelPassSnapshot::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassSnapshot.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassSnapshot.name)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.name)
-  return _s;
-}
-inline const ::std::string& TravelPassSnapshot::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void TravelPassSnapshot::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassSnapshot.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassSnapshot::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassSnapshot.name)
-}
-
-// string description = 8;
-inline void TravelPassSnapshot::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& TravelPassSnapshot::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TravelPassSnapshot.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TravelPassSnapshot.description)
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.description)
-  return _s;
-}
-inline const ::std::string& TravelPassSnapshot::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void TravelPassSnapshot::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TravelPassSnapshot.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TravelPassSnapshot::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TravelPassSnapshot.description)
-}
-
 // string icon_key = 9;
 inline void TravelPassSnapshot::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& TravelPassSnapshot::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17160,13 +16512,13 @@ inline const ::std::string& TravelPassSnapshot::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.icon_key)
   return _s;
@@ -17186,10 +16538,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_ico
 inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassSnapshot.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -17199,9 +16551,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_icon_key() {
 inline void TravelPassSnapshot::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -17214,7 +16566,7 @@ inline void TravelPassSnapshot::set_allocated_icon_key(::std::string* PROTOBUF_N
 inline void TravelPassSnapshot::clear_banner_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.banner_asset_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& TravelPassSnapshot::banner_asset_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17224,13 +16576,13 @@ inline const ::std::string& TravelPassSnapshot::banner_asset_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_banner_asset_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.banner_asset_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.banner_asset_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_banner_asset_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_banner_asset_key();
   // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.banner_asset_key)
   return _s;
@@ -17250,10 +16602,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_ban
 inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_banner_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassSnapshot.banner_asset_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.banner_asset_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.banner_asset_key_.Set("", GetArena());
@@ -17263,9 +16615,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_banner_asset
 inline void TravelPassSnapshot::set_allocated_banner_asset_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.banner_asset_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.banner_asset_key_.IsDefault()) {
@@ -17278,7 +16630,7 @@ inline void TravelPassSnapshot::set_allocated_banner_asset_key(::std::string* PR
 inline void TravelPassSnapshot::clear_starts_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.starts_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t TravelPassSnapshot::starts_at_ms() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.starts_at_ms)
@@ -17286,7 +16638,7 @@ inline ::uint64_t TravelPassSnapshot::starts_at_ms() const {
 }
 inline void TravelPassSnapshot::set_starts_at_ms(::uint64_t value) {
   _internal_set_starts_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.starts_at_ms)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_starts_at_ms() const {
@@ -17302,7 +16654,7 @@ inline void TravelPassSnapshot::_internal_set_starts_at_ms(::uint64_t value) {
 inline void TravelPassSnapshot::clear_ends_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ends_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t TravelPassSnapshot::ends_at_ms() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.ends_at_ms)
@@ -17310,7 +16662,7 @@ inline ::uint64_t TravelPassSnapshot::ends_at_ms() const {
 }
 inline void TravelPassSnapshot::set_ends_at_ms(::uint64_t value) {
   _internal_set_ends_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.ends_at_ms)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_ends_at_ms() const {
@@ -17326,7 +16678,7 @@ inline void TravelPassSnapshot::_internal_set_ends_at_ms(::uint64_t value) {
 inline void TravelPassSnapshot::clear_open_for_progress() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.open_for_progress_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline bool TravelPassSnapshot::open_for_progress() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.open_for_progress)
@@ -17334,7 +16686,7 @@ inline bool TravelPassSnapshot::open_for_progress() const {
 }
 inline void TravelPassSnapshot::set_open_for_progress(bool value) {
   _internal_set_open_for_progress(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.open_for_progress)
 }
 inline bool TravelPassSnapshot::_internal_open_for_progress() const {
@@ -17350,7 +16702,7 @@ inline void TravelPassSnapshot::_internal_set_open_for_progress(bool value) {
 inline void TravelPassSnapshot::clear_open_for_unlock() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.open_for_unlock_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline bool TravelPassSnapshot::open_for_unlock() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.open_for_unlock)
@@ -17358,7 +16710,7 @@ inline bool TravelPassSnapshot::open_for_unlock() const {
 }
 inline void TravelPassSnapshot::set_open_for_unlock(bool value) {
   _internal_set_open_for_unlock(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.open_for_unlock)
 }
 inline bool TravelPassSnapshot::_internal_open_for_unlock() const {
@@ -17374,7 +16726,7 @@ inline void TravelPassSnapshot::_internal_set_open_for_unlock(bool value) {
 inline void TravelPassSnapshot::clear_progress_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.progress_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint32_t TravelPassSnapshot::progress_points() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.progress_points)
@@ -17382,7 +16734,7 @@ inline ::uint32_t TravelPassSnapshot::progress_points() const {
 }
 inline void TravelPassSnapshot::set_progress_points(::uint32_t value) {
   _internal_set_progress_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.progress_points)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_progress_points() const {
@@ -17398,7 +16750,7 @@ inline void TravelPassSnapshot::_internal_set_progress_points(::uint32_t value) 
 inline void TravelPassSnapshot::clear_max_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t TravelPassSnapshot::max_points() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.max_points)
@@ -17406,7 +16758,7 @@ inline ::uint32_t TravelPassSnapshot::max_points() const {
 }
 inline void TravelPassSnapshot::set_max_points(::uint32_t value) {
   _internal_set_max_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.max_points)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_max_points() const {
@@ -17422,7 +16774,7 @@ inline void TravelPassSnapshot::_internal_set_max_points(::uint32_t value) {
 inline void TravelPassSnapshot::clear_pve_win_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pve_win_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t TravelPassSnapshot::pve_win_points() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.pve_win_points)
@@ -17430,7 +16782,7 @@ inline ::uint32_t TravelPassSnapshot::pve_win_points() const {
 }
 inline void TravelPassSnapshot::set_pve_win_points(::uint32_t value) {
   _internal_set_pve_win_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.pve_win_points)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_pve_win_points() const {
@@ -17446,7 +16798,7 @@ inline void TravelPassSnapshot::_internal_set_pve_win_points(::uint32_t value) {
 inline void TravelPassSnapshot::clear_hard_or_pvp_win_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.hard_or_pvp_win_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t TravelPassSnapshot::hard_or_pvp_win_points() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.hard_or_pvp_win_points)
@@ -17454,7 +16806,7 @@ inline ::uint32_t TravelPassSnapshot::hard_or_pvp_win_points() const {
 }
 inline void TravelPassSnapshot::set_hard_or_pvp_win_points(::uint32_t value) {
   _internal_set_hard_or_pvp_win_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.hard_or_pvp_win_points)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_hard_or_pvp_win_points() const {
@@ -17470,7 +16822,7 @@ inline void TravelPassSnapshot::_internal_set_hard_or_pvp_win_points(::uint32_t 
 inline void TravelPassSnapshot::clear_pvp_qualified_other_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pvp_qualified_other_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t TravelPassSnapshot::pvp_qualified_other_points() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.pvp_qualified_other_points)
@@ -17478,7 +16830,7 @@ inline ::uint32_t TravelPassSnapshot::pvp_qualified_other_points() const {
 }
 inline void TravelPassSnapshot::set_pvp_qualified_other_points(::uint32_t value) {
   _internal_set_pvp_qualified_other_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.pvp_qualified_other_points)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_pvp_qualified_other_points() const {
@@ -17494,7 +16846,7 @@ inline void TravelPassSnapshot::_internal_set_pvp_qualified_other_points(::uint3
 inline void TravelPassSnapshot::clear_premium_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool TravelPassSnapshot::premium_unlocked() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.premium_unlocked)
@@ -17502,7 +16854,7 @@ inline bool TravelPassSnapshot::premium_unlocked() const {
 }
 inline void TravelPassSnapshot::set_premium_unlocked(bool value) {
   _internal_set_premium_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.premium_unlocked)
 }
 inline bool TravelPassSnapshot::_internal_premium_unlocked() const {
@@ -17518,7 +16870,7 @@ inline void TravelPassSnapshot::_internal_set_premium_unlocked(bool value) {
 inline void TravelPassSnapshot::clear_premium_unlocked_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_unlocked_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint64_t TravelPassSnapshot::premium_unlocked_at_ms() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.premium_unlocked_at_ms)
@@ -17526,7 +16878,7 @@ inline ::uint64_t TravelPassSnapshot::premium_unlocked_at_ms() const {
 }
 inline void TravelPassSnapshot::set_premium_unlocked_at_ms(::uint64_t value) {
   _internal_set_premium_unlocked_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.premium_unlocked_at_ms)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_premium_unlocked_at_ms() const {
@@ -17542,7 +16894,7 @@ inline void TravelPassSnapshot::_internal_set_premium_unlocked_at_ms(::uint64_t 
 inline void TravelPassSnapshot::clear_premium_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint32_t TravelPassSnapshot::premium_currency_type() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.premium_currency_type)
@@ -17550,7 +16902,7 @@ inline ::uint32_t TravelPassSnapshot::premium_currency_type() const {
 }
 inline void TravelPassSnapshot::set_premium_currency_type(::uint32_t value) {
   _internal_set_premium_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.premium_currency_type)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_premium_currency_type() const {
@@ -17566,7 +16918,7 @@ inline void TravelPassSnapshot::_internal_set_premium_currency_type(::uint32_t v
 inline void TravelPassSnapshot::clear_premium_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint64_t TravelPassSnapshot::premium_price() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.premium_price)
@@ -17574,7 +16926,7 @@ inline ::uint64_t TravelPassSnapshot::premium_price() const {
 }
 inline void TravelPassSnapshot::set_premium_price(::uint64_t value) {
   _internal_set_premium_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.premium_price)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_premium_price() const {
@@ -17590,7 +16942,7 @@ inline void TravelPassSnapshot::_internal_set_premium_price(::uint64_t value) {
 inline void TravelPassSnapshot::clear_diamond_balance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.diamond_balance_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint64_t TravelPassSnapshot::diamond_balance() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.diamond_balance)
@@ -17598,7 +16950,7 @@ inline ::uint64_t TravelPassSnapshot::diamond_balance() const {
 }
 inline void TravelPassSnapshot::set_diamond_balance(::uint64_t value) {
   _internal_set_diamond_balance(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.diamond_balance)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_diamond_balance() const {
@@ -17614,7 +16966,7 @@ inline void TravelPassSnapshot::_internal_set_diamond_balance(::uint64_t value) 
 inline void TravelPassSnapshot::clear_bind_diamond_balance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bind_diamond_balance_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline ::uint64_t TravelPassSnapshot::bind_diamond_balance() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.bind_diamond_balance)
@@ -17622,7 +16974,7 @@ inline ::uint64_t TravelPassSnapshot::bind_diamond_balance() const {
 }
 inline void TravelPassSnapshot::set_bind_diamond_balance(::uint64_t value) {
   _internal_set_bind_diamond_balance(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.bind_diamond_balance)
 }
 inline ::uint64_t TravelPassSnapshot::_internal_bind_diamond_balance() const {
@@ -17638,7 +16990,7 @@ inline void TravelPassSnapshot::_internal_set_bind_diamond_balance(::uint64_t va
 inline void TravelPassSnapshot::clear_claimable_free_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.claimable_free_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t TravelPassSnapshot::claimable_free_count() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.claimable_free_count)
@@ -17646,7 +16998,7 @@ inline ::uint32_t TravelPassSnapshot::claimable_free_count() const {
 }
 inline void TravelPassSnapshot::set_claimable_free_count(::uint32_t value) {
   _internal_set_claimable_free_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.claimable_free_count)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_claimable_free_count() const {
@@ -17662,7 +17014,7 @@ inline void TravelPassSnapshot::_internal_set_claimable_free_count(::uint32_t va
 inline void TravelPassSnapshot::clear_claimable_premium_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.claimable_premium_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
 }
 inline ::uint32_t TravelPassSnapshot::claimable_premium_count() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.claimable_premium_count)
@@ -17670,7 +17022,7 @@ inline ::uint32_t TravelPassSnapshot::claimable_premium_count() const {
 }
 inline void TravelPassSnapshot::set_claimable_premium_count(::uint32_t value) {
   _internal_set_claimable_premium_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.claimable_premium_count)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_claimable_premium_count() const {
@@ -17686,7 +17038,7 @@ inline void TravelPassSnapshot::_internal_set_claimable_premium_count(::uint32_t
 inline void TravelPassSnapshot::clear_retroactive_premium_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retroactive_premium_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
 }
 inline ::uint32_t TravelPassSnapshot::retroactive_premium_count() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.retroactive_premium_count)
@@ -17694,7 +17046,7 @@ inline ::uint32_t TravelPassSnapshot::retroactive_premium_count() const {
 }
 inline void TravelPassSnapshot::set_retroactive_premium_count(::uint32_t value) {
   _internal_set_retroactive_premium_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.retroactive_premium_count)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_retroactive_premium_count() const {
@@ -17837,7 +17189,7 @@ TravelPassSnapshot::_internal_mutable_unlocked_cosmetic_keys() {
 inline void TravelPassSnapshot::clear_equipped_frame_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_frame_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline const ::std::string& TravelPassSnapshot::equipped_frame_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17847,13 +17199,13 @@ inline const ::std::string& TravelPassSnapshot::equipped_frame_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_equipped_frame_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   _impl_.equipped_frame_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.equipped_frame_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_equipped_frame_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::std::string* _s = _internal_mutable_equipped_frame_key();
   // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.equipped_frame_key)
   return _s;
@@ -17873,10 +17225,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_equ
 inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_equipped_frame_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassSnapshot.equipped_frame_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   auto* released = _impl_.equipped_frame_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.equipped_frame_key_.Set("", GetArena());
@@ -17886,9 +17238,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_equipped_fra
 inline void TravelPassSnapshot::set_allocated_equipped_frame_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   _impl_.equipped_frame_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.equipped_frame_key_.IsDefault()) {
@@ -17901,7 +17253,7 @@ inline void TravelPassSnapshot::set_allocated_equipped_frame_key(::std::string* 
 inline void TravelPassSnapshot::clear_equipped_title_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_title_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline const ::std::string& TravelPassSnapshot::equipped_title_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17911,13 +17263,13 @@ inline const ::std::string& TravelPassSnapshot::equipped_title_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TravelPassSnapshot::set_equipped_title_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   _impl_.equipped_title_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.equipped_title_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::mutable_equipped_title_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::std::string* _s = _internal_mutable_equipped_title_key();
   // @@protoc_insertion_point(field_mutable:TravelPassSnapshot.equipped_title_key)
   return _s;
@@ -17937,10 +17289,10 @@ inline ::std::string* PROTOBUF_NONNULL TravelPassSnapshot::_internal_mutable_equ
 inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_equipped_title_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TravelPassSnapshot.equipped_title_key)
-  if (!CheckHasBit(_impl_._has_bits_[1], 0x00000001U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   auto* released = _impl_.equipped_title_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.equipped_title_key_.Set("", GetArena());
@@ -17950,9 +17302,9 @@ inline ::std::string* PROTOBUF_NULLABLE TravelPassSnapshot::release_equipped_tit
 inline void TravelPassSnapshot::set_allocated_equipped_title_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
   _impl_.equipped_title_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.equipped_title_key_.IsDefault()) {
@@ -17965,7 +17317,7 @@ inline void TravelPassSnapshot::set_allocated_equipped_title_key(::std::string* 
 inline void TravelPassSnapshot::clear_active_pass_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_pass_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
 }
 inline ::uint32_t TravelPassSnapshot::active_pass_id() const {
   // @@protoc_insertion_point(field_get:TravelPassSnapshot.active_pass_id)
@@ -17973,7 +17325,7 @@ inline ::uint32_t TravelPassSnapshot::active_pass_id() const {
 }
 inline void TravelPassSnapshot::set_active_pass_id(::uint32_t value) {
   _internal_set_active_pass_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_set:TravelPassSnapshot.active_pass_id)
 }
 inline ::uint32_t TravelPassSnapshot::_internal_active_pass_id() const {

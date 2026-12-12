@@ -470,49 +470,39 @@ func TestEnsureSchemaStrategy(t *testing.T) {
 	cases := []struct {
 		name      string
 		cfg       config.Config
-		up, plan  *fakeSchemaRunner
+		plan      *fakeSchemaRunner
 		wantErr   string
 		wantCalls int
 	}{
-		// 常驻入口一律拒绝 AutoMigrate=true:不论 Up 本会成功、出错、报需人工项、锁忙还是报缺索引 / 多余列,
-		// 都在调用任何 runner 之前拒启。这几条只断言拒启文案与零调用(见下方循环),不看 wantErr / wantCalls。
-		{name: "AutoMigrate=true 拒启(Up 本会成功)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}},
-		{name: "AutoMigrate=true 拒启(Up 本会出错)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}, errs: []error{errors.New("boom")}}},
-		{name: "AutoMigrate=true 拒启(Up 本会报需人工项)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{manual}}},
-		{name: "AutoMigrate=true 拒启(Up 本会锁忙后成功)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean},
-				errs: []error{schemamigrate.ErrLockBusy, schemamigrate.ErrLockBusy, nil}}},
-		{name: "AutoMigrate=true 拒启(Up 本会锁忙用尽)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{clean},
-				errs: []error{schemamigrate.ErrLockBusy}}},
-		{name: "AutoMigrate=true 拒启(Up 本会报缺索引)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}},
-		{name: "AutoMigrate=true 拒启(Up 本会报多余列)", cfg: autoMigrate(true),
-			up: &fakeSchemaRunner{reports: []schemamigrate.Report{extraColumn}}},
+		// 常驻入口一律拒绝 AutoMigrate=true,在调用 plan 之前拒启;这条只断言拒启文案与零调用(见下方循环)。
+		// ensureSchema 的参数里没有 Up,常驻路径发不出 DDL 由签名保证,这里不另测。
+		{name: "AutoMigrate=true 在任何 I/O 前拒启", cfg: autoMigrate(true)},
+		{name: "省略 Schema 段同样只读核对", cfg: config.Config{},
+			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}, wantCalls: 1},
 		{name: "只读核对通过", cfg: autoMigrate(false),
 			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}, wantCalls: 1},
+		{name: "只读核对只有多余列告警照常启动", cfg: autoMigrate(false),
+			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{extraColumn}}, wantCalls: 1},
 		{name: "只读核对发现待执行语句", cfg: autoMigrate(false),
 			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{pending}}, wantErr: migrateRemedyCommand, wantCalls: 1},
+		{name: "只读核对发现需人工项", cfg: autoMigrate(false),
+			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{manual}}, wantErr: migrateRemedyCommand, wantCalls: 1},
+		{name: "只读核对出错", cfg: autoMigrate(false),
+			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{clean}, errs: []error{errors.New("boom")}}, wantErr: migrateRemedyCommand, wantCalls: 1},
 		{name: "只读核对缺索引", cfg: autoMigrate(false),
 			plan: &fakeSchemaRunner{reports: []schemamigrate.Report{missingIndex}}, wantErr: "missing 1 proto-declared", wantCalls: 1},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			up, plan := tc.up, tc.plan
-			if up == nil {
-				up = &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}
-			}
+			plan := tc.plan
 			if plan == nil {
 				plan = &fakeSchemaRunner{reports: []schemamigrate.Report{clean}}
 			}
-			err := ensureSchema(context.Background(), nil, tc.cfg, up.run, plan.run)
-			if tc.cfg.ShouldAutoMigrate() {
-				if err == nil || !strings.Contains(err.Error(), "must not run automatic DDL") || up.calls != 0 || plan.calls != 0 {
-					t.Fatalf("常驻启动不得申请 DDL: err=%v up=%d plan=%d", err, up.calls, plan.calls)
+			err := ensureSchema(context.Background(), nil, tc.cfg, plan.run)
+			if tc.cfg.AutoMigrateRequested() {
+				if err == nil || !strings.Contains(err.Error(), "must not run automatic DDL") || plan.calls != 0 {
+					t.Fatalf("显式 AutoMigrate=true 应在任何 I/O 前拒启: err=%v plan=%d", err, plan.calls)
 				}
 				return
 			}
@@ -525,12 +515,8 @@ func TestEnsureSchemaStrategy(t *testing.T) {
 					t.Fatalf("错误 = %v,期望包含 %q", err, tc.wantErr)
 				}
 			}
-			calls := up.calls
-			if !tc.cfg.ShouldAutoMigrate() {
-				calls = plan.calls
-			}
-			if calls != tc.wantCalls {
-				t.Fatalf("runner 调用 %d 次,期望 %d 次", calls, tc.wantCalls)
+			if plan.calls != tc.wantCalls {
+				t.Fatalf("plan 调用 %d 次,期望 %d 次", plan.calls, tc.wantCalls)
 			}
 		})
 	}

@@ -1316,7 +1316,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerRenameOp final : public ::goo
     kHoldIdFieldNumber = 3,
     kCardItemIdFieldNumber = 4,
     kCardCountFieldNumber = 5,
-    kStartedMsFieldNumber = 6,
   };
   // string name = 2;
   void clear_name() ;
@@ -1373,21 +1372,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerRenameOp final : public ::goo
   void _internal_set_card_count(::uint32_t value);
 
   public:
-  // uint64 started_ms = 6;
-  void clear_started_ms() ;
-  [[nodiscard]] ::uint64_t started_ms() const;
-  void set_started_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_started_ms() const;
-  void _internal_set_started_ms(::uint64_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:PlayerRenameOp)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 27,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1421,7 +1410,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerRenameOp final : public ::goo
     ::uint64_t hold_id_;
     ::uint32_t card_item_id_;
     ::uint32_t card_count_;
-    ::uint64_t started_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2608,12 +2596,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
     kAppearanceSwitchSeqFieldNumber = 10,
     kLightCardTrialWeekStartMsFieldNumber = 16,
     kLightCardTrialUsedFieldNumber = 17,
-    kCelebrationBindGoldClaimedFieldNumber = 21,
-    kCelebrationWeekStartMsFieldNumber = 20,
-    kCosmeticGiftWeekStartMsFieldNumber = 22,
     kCosmeticGiftSentCountFieldNumber = 23,
-    kCelebrationCheerReceivedFieldNumber = 27,
+    kCosmeticGiftWeekStartMsFieldNumber = 22,
     kCelebrationFortunePointsFieldNumber = 26,
+    kCelebrationCheerReceivedFieldNumber = 27,
     kEquippedSkillVfxFieldNumber = 14,
     kEquippedShowcaseCosmeticsFieldNumber = 19,
   };
@@ -2854,24 +2840,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   void _internal_set_light_card_trial_used(::uint32_t value);
 
   public:
-  // uint32 celebration_bind_gold_claimed = 21;
-  void clear_celebration_bind_gold_claimed() ;
-  [[nodiscard]] ::uint32_t celebration_bind_gold_claimed() const;
-  void set_celebration_bind_gold_claimed(::uint32_t value);
+  // uint32 cosmetic_gift_sent_count = 23;
+  void clear_cosmetic_gift_sent_count() ;
+  [[nodiscard]] ::uint32_t cosmetic_gift_sent_count() const;
+  void set_cosmetic_gift_sent_count(::uint32_t value);
 
   private:
-  ::uint32_t _internal_celebration_bind_gold_claimed() const;
-  void _internal_set_celebration_bind_gold_claimed(::uint32_t value);
-
-  public:
-  // uint64 celebration_week_start_ms = 20;
-  void clear_celebration_week_start_ms() ;
-  [[nodiscard]] ::uint64_t celebration_week_start_ms() const;
-  void set_celebration_week_start_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_celebration_week_start_ms() const;
-  void _internal_set_celebration_week_start_ms(::uint64_t value);
+  ::uint32_t _internal_cosmetic_gift_sent_count() const;
+  void _internal_set_cosmetic_gift_sent_count(::uint32_t value);
 
   public:
   // uint64 cosmetic_gift_week_start_ms = 22;
@@ -2884,14 +2860,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   void _internal_set_cosmetic_gift_week_start_ms(::uint64_t value);
 
   public:
-  // uint32 cosmetic_gift_sent_count = 23;
-  void clear_cosmetic_gift_sent_count() ;
-  [[nodiscard]] ::uint32_t cosmetic_gift_sent_count() const;
-  void set_cosmetic_gift_sent_count(::uint32_t value);
+  // uint64 celebration_fortune_points = 26;
+  void clear_celebration_fortune_points() ;
+  [[nodiscard]] ::uint64_t celebration_fortune_points() const;
+  void set_celebration_fortune_points(::uint64_t value);
 
   private:
-  ::uint32_t _internal_cosmetic_gift_sent_count() const;
-  void _internal_set_cosmetic_gift_sent_count(::uint32_t value);
+  ::uint64_t _internal_celebration_fortune_points() const;
+  void _internal_set_celebration_fortune_points(::uint64_t value);
 
   public:
   // uint32 celebration_cheer_received = 27;
@@ -2902,16 +2878,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
   private:
   ::uint32_t _internal_celebration_cheer_received() const;
   void _internal_set_celebration_cheer_received(::uint32_t value);
-
-  public:
-  // uint64 celebration_fortune_points = 26;
-  void clear_celebration_fortune_points() ;
-  [[nodiscard]] ::uint64_t celebration_fortune_points() const;
-  void set_celebration_fortune_points(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_celebration_fortune_points() const;
-  void _internal_set_celebration_fortune_points(::uint64_t value);
 
   public:
   // map<uint32, uint32> equipped_skill_vfx = 14;
@@ -2950,7 +2916,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 26,
+      ::google::protobuf::internal::TcParseTable<5, 24,
                           4, 86,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -2997,12 +2963,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerProfileComp final : public ::
     ::uint64_t appearance_switch_seq_;
     ::uint64_t light_card_trial_week_start_ms_;
     ::uint32_t light_card_trial_used_;
-    ::uint32_t celebration_bind_gold_claimed_;
-    ::uint64_t celebration_week_start_ms_;
-    ::uint64_t cosmetic_gift_week_start_ms_;
     ::uint32_t cosmetic_gift_sent_count_;
-    ::uint32_t celebration_cheer_received_;
+    ::uint64_t cosmetic_gift_week_start_ms_;
     ::uint64_t celebration_fortune_points_;
+    ::uint32_t celebration_cheer_received_;
     ::google::protobuf::internal::MapField<PlayerProfileComp_EquippedSkillVfxEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_skill_vfx_;
     ::google::protobuf::internal::MapField<PlayerProfileComp_EquippedShowcaseCosmeticsEntry_DoNotUse, ::uint32_t, ::uint32_t> equipped_showcase_cosmetics_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -4111,7 +4075,7 @@ inline int PlayerProfileComp::equipped_skill_vfx_size() const {
 inline void PlayerProfileComp::clear_equipped_skill_vfx() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_skill_vfx_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerProfileComp::_internal_equipped_skill_vfx() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -4127,7 +4091,7 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerProfileComp::mutable_equipped_skill_vfx()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerProfileComp.equipped_skill_vfx)
   return _internal_mutable_equipped_skill_vfx();
 }
@@ -4278,7 +4242,7 @@ inline int PlayerProfileComp::equipped_showcase_cosmetics_size() const {
 inline void PlayerProfileComp::clear_equipped_showcase_cosmetics() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_showcase_cosmetics_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline const ::google::protobuf::Map<::uint32_t, ::uint32_t>& PlayerProfileComp::_internal_equipped_showcase_cosmetics() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -4294,64 +4258,16 @@ inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerP
 }
 inline ::google::protobuf::Map<::uint32_t, ::uint32_t>* PROTOBUF_NONNULL PlayerProfileComp::mutable_equipped_showcase_cosmetics()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_mutable_map:PlayerProfileComp.equipped_showcase_cosmetics)
   return _internal_mutable_equipped_showcase_cosmetics();
-}
-
-// uint64 celebration_week_start_ms = 20;
-inline void PlayerProfileComp::clear_celebration_week_start_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.celebration_week_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
-}
-inline ::uint64_t PlayerProfileComp::celebration_week_start_ms() const {
-  // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_week_start_ms)
-  return _internal_celebration_week_start_ms();
-}
-inline void PlayerProfileComp::set_celebration_week_start_ms(::uint64_t value) {
-  _internal_set_celebration_week_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
-  // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_week_start_ms)
-}
-inline ::uint64_t PlayerProfileComp::_internal_celebration_week_start_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.celebration_week_start_ms_;
-}
-inline void PlayerProfileComp::_internal_set_celebration_week_start_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.celebration_week_start_ms_ = value;
-}
-
-// uint32 celebration_bind_gold_claimed = 21;
-inline void PlayerProfileComp::clear_celebration_bind_gold_claimed() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.celebration_bind_gold_claimed_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
-}
-inline ::uint32_t PlayerProfileComp::celebration_bind_gold_claimed() const {
-  // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_bind_gold_claimed)
-  return _internal_celebration_bind_gold_claimed();
-}
-inline void PlayerProfileComp::set_celebration_bind_gold_claimed(::uint32_t value) {
-  _internal_set_celebration_bind_gold_claimed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
-  // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_bind_gold_claimed)
-}
-inline ::uint32_t PlayerProfileComp::_internal_celebration_bind_gold_claimed() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.celebration_bind_gold_claimed_;
-}
-inline void PlayerProfileComp::_internal_set_celebration_bind_gold_claimed(::uint32_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.celebration_bind_gold_claimed_ = value;
 }
 
 // uint64 cosmetic_gift_week_start_ms = 22;
 inline void PlayerProfileComp::clear_cosmetic_gift_week_start_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_week_start_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint64_t PlayerProfileComp::cosmetic_gift_week_start_ms() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.cosmetic_gift_week_start_ms)
@@ -4359,7 +4275,7 @@ inline ::uint64_t PlayerProfileComp::cosmetic_gift_week_start_ms() const {
 }
 inline void PlayerProfileComp::set_cosmetic_gift_week_start_ms(::uint64_t value) {
   _internal_set_cosmetic_gift_week_start_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.cosmetic_gift_week_start_ms)
 }
 inline ::uint64_t PlayerProfileComp::_internal_cosmetic_gift_week_start_ms() const {
@@ -4375,7 +4291,7 @@ inline void PlayerProfileComp::_internal_set_cosmetic_gift_week_start_ms(::uint6
 inline void PlayerProfileComp::clear_cosmetic_gift_sent_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_gift_sent_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t PlayerProfileComp::cosmetic_gift_sent_count() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.cosmetic_gift_sent_count)
@@ -4383,7 +4299,7 @@ inline ::uint32_t PlayerProfileComp::cosmetic_gift_sent_count() const {
 }
 inline void PlayerProfileComp::set_cosmetic_gift_sent_count(::uint32_t value) {
   _internal_set_cosmetic_gift_sent_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.cosmetic_gift_sent_count)
 }
 inline ::uint32_t PlayerProfileComp::_internal_cosmetic_gift_sent_count() const {
@@ -4454,7 +4370,7 @@ PlayerProfileComp::_internal_mutable_cosmetic_gift_pending_deliveries() {
 inline void PlayerProfileComp::clear_celebration_fortune_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_fortune_points_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint64_t PlayerProfileComp::celebration_fortune_points() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_fortune_points)
@@ -4462,7 +4378,7 @@ inline ::uint64_t PlayerProfileComp::celebration_fortune_points() const {
 }
 inline void PlayerProfileComp::set_celebration_fortune_points(::uint64_t value) {
   _internal_set_celebration_fortune_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_fortune_points)
 }
 inline ::uint64_t PlayerProfileComp::_internal_celebration_fortune_points() const {
@@ -4478,7 +4394,7 @@ inline void PlayerProfileComp::_internal_set_celebration_fortune_points(::uint64
 inline void PlayerProfileComp::clear_celebration_cheer_received() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.celebration_cheer_received_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t PlayerProfileComp::celebration_cheer_received() const {
   // @@protoc_insertion_point(field_get:PlayerProfileComp.celebration_cheer_received)
@@ -4486,7 +4402,7 @@ inline ::uint32_t PlayerProfileComp::celebration_cheer_received() const {
 }
 inline void PlayerProfileComp::set_celebration_cheer_received(::uint32_t value) {
   _internal_set_celebration_cheer_received(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:PlayerProfileComp.celebration_cheer_received)
 }
 inline ::uint32_t PlayerProfileComp::_internal_celebration_cheer_received() const {
@@ -4660,30 +4576,6 @@ inline ::uint32_t PlayerRenameOp::_internal_card_count() const {
 inline void PlayerRenameOp::_internal_set_card_count(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_count_ = value;
-}
-
-// uint64 started_ms = 6;
-inline void PlayerRenameOp::clear_started_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.started_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline ::uint64_t PlayerRenameOp::started_ms() const {
-  // @@protoc_insertion_point(field_get:PlayerRenameOp.started_ms)
-  return _internal_started_ms();
-}
-inline void PlayerRenameOp::set_started_ms(::uint64_t value) {
-  _internal_set_started_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  // @@protoc_insertion_point(field_set:PlayerRenameOp.started_ms)
-}
-inline ::uint64_t PlayerRenameOp::_internal_started_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.started_ms_;
-}
-inline void PlayerRenameOp::_internal_set_started_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.started_ms_ = value;
 }
 
 // -------------------------------------------------------------------

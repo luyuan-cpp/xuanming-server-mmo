@@ -5,7 +5,7 @@
 .DESCRIPTION
     对应 2026-12-10 事故报告的 §6.2(docs/ops/incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md):
     网关崩溃留下的孤儿会话 30 秒租约到期、player_locator 正在清理的那一刻,重登的 EnterGame 被拒,客户端收到进入场景失败的提示。
-    修复后 login 遇到「上一条会话还在清理」先等(累计至多 5 秒)再重做提交。
+    修复后 login 遇到「上一条会话还在清理」先等(至多 25 秒)再重做提交。
 
     步骤(每一步的理由与否决的做法见 docs/design/smoke-only-defect-gates.md 第 7 节 C):
       1. hold 腿登录进场;
@@ -20,8 +20,8 @@
     退出码:0 = 一次进场成功,login 记了「上一条会话还在清理,等一等」之后记了 EnterGame complete;
             1 = 期望被违反、等待超时或环境没备好;
             2 = EnterGame 没落在清理窗口里(login 没有那条等待日志),不算通过。
-    结果行的 cleanup_window_s 是「清理中」持续了多久:约 2 秒是正常,30 秒以上说明租约清理的第一次重试没有被提前
-    (go/player_locator/internal/logic/leasemonitor.go 的 hastenFirstHolderReleaseRetry),login 的等待盖不住。
+    结果行的 cleanup_window_s 是「清理中」持续了多久:约 2 秒是正常,30 秒以上说明租约清理没有按 scene_manager 给的重试提示
+    提前重试(go/player_locator/internal/logic/leasemonitor.go 的 scheduleHolderReleaseRetry),login 的等待盖不住。
     前置:这套服已经用 tools/scripts/start_game.ps1 起好。只面向本机回环环境,全程约 6~8 分钟。
 .EXAMPLE
     pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1

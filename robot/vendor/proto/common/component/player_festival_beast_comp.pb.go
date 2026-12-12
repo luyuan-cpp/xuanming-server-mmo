@@ -27,7 +27,6 @@ type FestivalBeastPeriodProgress struct {
 	ActivityInstanceId uint32                 `protobuf:"varint,1,opt,name=activity_instance_id,json=activityInstanceId,proto3" json:"activity_instance_id,omitempty"`
 	Wins               uint32                 `protobuf:"varint,2,opt,name=wins,proto3" json:"wins,omitempty"`
 	RequiredWins       uint32                 `protobuf:"varint,3,opt,name=required_wins,json=requiredWins,proto3" json:"required_wins,omitempty"`
-	LastWinAtMs        uint64                 `protobuf:"varint,4,opt,name=last_win_at_ms,json=lastWinAtMs,proto3" json:"last_win_at_ms,omitempty"`
 	RewardIdentity     string                 `protobuf:"bytes,5,opt,name=reward_identity,json=rewardIdentity,proto3" json:"reward_identity,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -84,13 +83,6 @@ func (x *FestivalBeastPeriodProgress) GetRequiredWins() uint32 {
 	return 0
 }
 
-func (x *FestivalBeastPeriodProgress) GetLastWinAtMs() uint64 {
-	if x != nil {
-		return x.LastWinAtMs
-	}
-	return 0
-}
-
 func (x *FestivalBeastPeriodProgress) GetRewardIdentity() string {
 	if x != nil {
 		return x.RewardIdentity
@@ -106,7 +98,6 @@ type FestivalBeastPermanentEligibility struct {
 	RewardPetTableId         uint32                 `protobuf:"varint,3,opt,name=reward_pet_table_id,json=rewardPetTableId,proto3" json:"reward_pet_table_id,omitempty"`
 	SourceActivityInstanceId uint32                 `protobuf:"varint,4,opt,name=source_activity_instance_id,json=sourceActivityInstanceId,proto3" json:"source_activity_instance_id,omitempty"`
 	EarnedAtMs               uint64                 `protobuf:"varint,5,opt,name=earned_at_ms,json=earnedAtMs,proto3" json:"earned_at_ms,omitempty"`
-	EarnedBattleId           uint64                 `protobuf:"varint,6,opt,name=earned_battle_id,json=earnedBattleId,proto3" json:"earned_battle_id,omitempty"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -172,13 +163,6 @@ func (x *FestivalBeastPermanentEligibility) GetSourceActivityInstanceId() uint32
 func (x *FestivalBeastPermanentEligibility) GetEarnedAtMs() uint64 {
 	if x != nil {
 		return x.EarnedAtMs
-	}
-	return 0
-}
-
-func (x *FestivalBeastPermanentEligibility) GetEarnedBattleId() uint64 {
-	if x != nil {
-		return x.EarnedBattleId
 	}
 	return 0
 }
@@ -497,21 +481,19 @@ var File_proto_common_component_player_festival_beast_comp_proto protoreflect.Fi
 
 const file_proto_common_component_player_festival_beast_comp_proto_rawDesc = "" +
 	"\n" +
-	"7proto/common/component/player_festival_beast_comp.proto\"\xd6\x01\n" +
+	"7proto/common/component/player_festival_beast_comp.proto\"\xc7\x01\n" +
 	"\x1bFestivalBeastPeriodProgress\x120\n" +
 	"\x14activity_instance_id\x18\x01 \x01(\rR\x12activityInstanceId\x12\x12\n" +
 	"\x04wins\x18\x02 \x01(\rR\x04wins\x12#\n" +
-	"\rrequired_wins\x18\x03 \x01(\rR\frequiredWins\x12#\n" +
-	"\x0elast_win_at_ms\x18\x04 \x01(\x04R\vlastWinAtMs\x12'\n" +
-	"\x0freward_identity\x18\x05 \x01(\tR\x0erewardIdentity\"\xc2\x02\n" +
+	"\rrequired_wins\x18\x03 \x01(\rR\frequiredWins\x12'\n" +
+	"\x0freward_identity\x18\x05 \x01(\tR\x0erewardIdentityJ\x04\b\x04\x10\x05R\x0elast_win_at_ms\"\xb0\x02\n" +
 	"!FestivalBeastPermanentEligibility\x12'\n" +
 	"\x0freward_identity\x18\x01 \x01(\tR\x0erewardIdentity\x12:\n" +
 	"\x19reward_definition_version\x18\x02 \x01(\rR\x17rewardDefinitionVersion\x12-\n" +
 	"\x13reward_pet_table_id\x18\x03 \x01(\rR\x10rewardPetTableId\x12=\n" +
 	"\x1bsource_activity_instance_id\x18\x04 \x01(\rR\x18sourceActivityInstanceId\x12 \n" +
 	"\fearned_at_ms\x18\x05 \x01(\x04R\n" +
-	"earnedAtMs\x12(\n" +
-	"\x10earned_battle_id\x18\x06 \x01(\x04R\x0eearnedBattleId\"\x89\x02\n" +
+	"earnedAtMsJ\x04\b\x06\x10\aR\x10earned_battle_id\"\x89\x02\n" +
 	"\x19FestivalBeastClaimReceipt\x12'\n" +
 	"\x0freward_identity\x18\x01 \x01(\tR\x0erewardIdentity\x12\x1d\n" +
 	"\n" +

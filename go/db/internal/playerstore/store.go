@@ -32,7 +32,7 @@ const (
 	// sqlFenceDetachedRelease 是实体已经没了的空行释放的「围住并释放」(fenceDetachedRelease):代次抬到请求的、持有者清空、released=1、
 	// 序号取大。世代和数据行不动。
 	sqlFenceDetachedRelease = "UPDATE player_store SET owner_epoch=?,holder_instance=?,released=1,save_seq=GREATEST(save_seq,?) WHERE player_id=? AND kind=0"
-	sqlSelectColumns = "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='player_store'"
+	sqlSelectColumns        = "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='player_store'"
 )
 
 // requiredColumns 是 player_store 的全部列,要与 proto 的 message player_store 一致。

@@ -32,6 +32,9 @@ class PaymentQueryControllerTest {
             assertEquals(1, first.skus().size());
             assertEquals(1, first.skus().getFirst().skuId());
             assertEquals(4, first.skus().getFirst().available());
+            assertEquals(10, first.skus().getFirst().itemConfigId());
+            assertEquals(1, first.skus().getFirst().countPerUnit());
+            assertEquals(0, first.skus().getFirst().currencyAmount());
             assertEquals(2, controller.skus(request, new DeliveryApi.SkuPage(1, 1)).skus().getFirst().skuId());
             assertTrue(controller.skus(request, new DeliveryApi.SkuPage(2, 1)).skus().isEmpty());
             assertEquals(400, assertThrows(CommerceException.class,

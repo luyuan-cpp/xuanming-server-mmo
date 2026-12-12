@@ -493,6 +493,7 @@ type KillSwitchConf struct {
 
 // EnterChainPoolConf 配 EnterGame 异步入场链的并发准入:一个 goroutine 池,每条在跑的入场链占一个 worker。
 // 池是并发准入上限,不是队列:Submit 非阻塞,池满时链不启动,EnterGame 回 kLoginEnterGameBusy。
+// 中途停下来等待的链不占名额(svc.PauseEnterChain),它们另有上限。
 // Size 缺省 512 按 Little 定律定(2026-12-07):开新区时单个 login 峰值 2,500 个新号/s × 整段 apply 100 ms
 // = 250 条链同时在跑,留一倍余量吸收 apply 的长尾(docs/design/capacity-model-hok-scale.md §4.4)。
 // 整块不配时 go-zero 不填内层缺省,Size 为 0,由 svc.NewServiceContext 退回同一个 512。

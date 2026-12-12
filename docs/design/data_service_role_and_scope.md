@@ -50,9 +50,11 @@ Scene ── Kafka 流水/快照 ──▶ data_service ──▶ 全局 MySQL
 - `go/data_service/internal/routing/router.go` — player_id → zone → Redis 路由
 
 ## 全局库落库消费者与号段发号 (2026-09-08 追加)
-落地 `docs/design/node-id-overhaul-plan-20260908.md` §2.0c 与 §6。全局库 = `SnapshotMySQL` 指向的库,表结构唯一真源是 `proto/common/database/rollback_database_table.proto`,由 `internal/store/schema.go` 用 proto2mysql 建表/补列(启动 `Schema.AutoMigrate`,或部署阶段 `data_service -f <yaml> -migrate`)。
+落地 `docs/design/node-id-overhaul-plan-20260908.md` §2.0c 与 §6。全局库 = `SnapshotMySQL` 指向的库,表结构唯一真源是 `proto/common/database/rollback_database_table.proto`,由 `internal/store/schema.go` 用 proto2mysql 建表/补列(启动 `Schema.AutoMigrate`,或部署阶段 `data_service -f <yaml> -migrate`)。〔2026-12-11 更正:只剩部署阶段 `-migrate` 一条路:常驻进程不跑 DDL,显式 `Schema.AutoMigrate=true` 直接拒启,见下一段的更正。〕
 
 `Schema.AutoMigrate` **没配 = true**(整段 `Schema:` 缺失、或 `Schema: {}` 都按建表处理),只有显式写 `false` 才关掉。它在代码里是 `*bool` 而不是带 `default=true` 的裸 bool:go-zero 的 mapping 不下钻一个"整段 optional 且未出现"的嵌套结构,里面的 default 标签一个都不会回填,裸 bool 会让一份没有 `Schema:` 段的 yaml 静默变成"启动不建表" —— 三个 store 全打在一张表都没有的库上,rollback / 流水查询 / `AllocateIdSegment` 每一次调用都在运行期炸(收口手写 DDL 之前,store 自带的 `CREATE TABLE IF NOT EXISTS` 还兜着这一层)。同一个坑在 go/db 的 `BlobGuardConfig` 与 login 的 `IdSegment.Enabled` 上各踩过一次。
+
+〔2026-12-11 更正:上面「没配 = 建表」是启动期建表年代的口径,已不成立。常驻 data_service 现在没配和 false 一样只读核对表结构,显式 true 在 `NewServiceContext` 里直接 panic 拒启;`*bool` 只用来认出显式 true,`ShouldAutoMigrate`(没配 = true)只剩单测调用。本机启动器(`tools/scripts/lib/sql_boot_catalog_local.ps1`)与 K8s 各档 ConfigMap 都固定写 false。〕
 
 ### 两条 Kafka 消费者(`internal/kafka/`)
 | 消费者 | topic → 表 | 落库方式 | 坏消息 | DB 故障 |
@@ -123,7 +125,12 @@ proto2mysql 的 `syncTableSchema` 只在表**不存在**时执行完整的 `CREA
 
 存量表的列一个 `pb:N` 注释都没有,所以升级那一次会对**每一列**发 `MODIFY COLUMN`(顺带 `longblob→mediumblob`、`varchar→mediumtext`),等于整表重写。启动路径只给这件事 5 分钟(`svc.autoMigrateTimeout`),大表会超时(进程侧三个 store 全置 nil、服务降级,MySQL 侧那条 ALTER 还在跑)。`migrateSchemaOn` 因此在同步前先检测并打一条 Error 日志点名该表。**刻意没有**把启动路径改成"拒绝重写、只许 `-migrate`":那会把所有存量 dev 库上的 data_service 一次性锁死在 fail-closed 状态,代价比它防的问题大。存量库升级请走 `data_service -f <yaml> -migrate`(不设时限)。回归用例:`store/schema_legacy_integration_test.go`(老 DDL 建表 + 种数据 → 迁移 → 数据在、新列在、索引在、二次迁移零变更)。
 
+〔2026-12-11 更正:「启动路径只给 5 分钟」与「刻意没有把启动路径改成只许 `-migrate`」两句已不成立:常驻进程一律不跑 DDL,没有引用的 `svc.autoMigrateTimeout` 当天第二轮已删除。`MigrateSchema` 现在也只给空库建表(表齐全的库跳过、半成品拒绝,已有表不自动升级或修补),「存量库升级走 `-migrate`」同样不再适用。〕
+
 ### 配置键(`etc/data_service.yaml`)
+
+〔2026-12-11 更正:下面 `Schema.AutoMigrate` 那行的注释已不成立:常驻进程没配或 false 都只读核对,见到 true 直接拒启;建表只走 `data_service -f <yaml> -migrate`。`etc/data_service.yaml` 当天已改成 false,拿它可以直接起常驻进程;本机启动器与 K8s 照旧固定写 false,不读样例里的值。〕
+
 ```yaml
 Schema:
   AutoMigrate: true            # 没配 = true;生产显式设 false,改跑 data_service -f <yaml> -migrate

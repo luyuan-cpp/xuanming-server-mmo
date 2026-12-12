@@ -133,12 +133,12 @@ type Loops struct {
 	// Ownership 在 Run 之前绑定,对账与终态载荷置空共用。nil = 本副本负责全部分片,只用于单副本部署与单测;
 	// 多副本部署时必须绑定,否则每个副本都会对账、置空全部分片(都幂等,结论不错,但读写量随副本数翻倍)。
 	Ownership ShardOwnership
-	store              MaintenanceStore
-	ledgers            LedgerReader
-	cfg                LoopConfig
-	campaign           Campaign
-	now                func() time.Time
-	jitter             func(time.Duration) time.Duration
+	store     MaintenanceStore
+	ledgers   LedgerReader
+	cfg       LoopConfig
+	campaign  Campaign
+	now       func() time.Time
+	jitter    func(time.Duration) time.Duration
 }
 
 // NewLoops 校验参数并构造。ledgers 可为 nil:此时不跑对账(只在 ReconcileInterval > 0 时要求非 nil)。

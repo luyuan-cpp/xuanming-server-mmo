@@ -155,10 +155,11 @@ type NodeInfo struct {
 	// 字段号 13 上线后不复用；废弃时写 `reserved 13;`（AGENTS.md §4.3）。
 	MaxConnections uint32 `protobuf:"varint,13,opt,name=max_connections,json=maxConnections,proto3" json:"max_connections,omitempty"`
 	// 可分配状态（R6）：此刻接不接新工作。battle 与 scene 填写，其它节点留 0（UNSPECIFIED）。
-	// - battle：新房间。etcd 首次发布前填 CLOSED；建房准入闸打开且 Agones 放行许可后改 OPEN；排空、停机或维护关闸时改回 CLOSED。
-	//   match 选点排除 CLOSED。
-	// - scene：新场景、新玩家与疏散落点。平时留 UNSPECIFIED（按开放处理）；计划排空开始时改 CLOSED，之后不再打开
-	//   （docs/design/scene-node-planned-drain.md §4.2）。scene_manager 选点排除 CLOSED，不影响它是不是活着、是不是场景属主。
+	//   - battle：新房间。etcd 首次发布前填 CLOSED；建房准入闸打开且 Agones 放行许可后改 OPEN；排空、停机或维护关闸时改回 CLOSED。
+	//     match 选点排除 CLOSED。
+	//   - scene：新场景、新玩家与疏散落点。平时留 UNSPECIFIED（按开放处理）；计划排空开始时改 CLOSED，之后不再打开
+	//     （docs/design/scene-node-planned-drain.md §4.2）。scene_manager 选点排除 CLOSED，不影响它是不是活着、是不是场景属主。
+	//
 	// 只在变化时写 etcd，并按 watch 回读到的自身登记对账（cpp/libs/engine/core/node/system/node/node_admission_advertise.h），稳态零写入。
 	// 负载不放这里：房间数随 CreateBattleResponse.room_count 捎回，不周期写注册信息（写放大与读量随进程数平方增长）。
 	// UNSPECIFIED 视为可选（旧节点 / 未上报）。只是提示，能否建房、建场景仍由节点自己的准入判定。

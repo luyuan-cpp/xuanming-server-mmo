@@ -9,8 +9,9 @@ message CraftedSkillBookEntry {
   uint32 scroll_id = 3;          // 产出所属卷宗 SkillScrollCraft.id。
   uint32 rarity_tier = 4;        // 0 常规 / 1 稀世绝学。
   bool bound = 5;                // true = 仅自用绑定（消耗绑定残页或绑定天工秘墨产物强制绑定，防洗白）。
-  string crafter_name = 6;       // 宗师署名（非空时展示「宗师 XXX 亲手撰」或佩戴雅号印款）。
-  uint64 crafter_player_id = 7;  // 宗师玩家 ID（仅追溯，0 = 非宗师出品）。
+  string crafter_name = 6;       // 宗师署名，只存玩家名。
+  uint64 crafter_player_id = 7;  // 宗师玩家 ID；0 = 非宗师出品。
+  uint32 crafter_title_id = 8;   // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 }
 
 // 玩家轻量化手艺熟练度、未学技能书架、已通过书解锁的永久技能及主城原子代打配置。

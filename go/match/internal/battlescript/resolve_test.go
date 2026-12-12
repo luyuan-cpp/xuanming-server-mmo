@@ -112,14 +112,14 @@ func TestResolverFallsBackWhenChoiceIsUnusable(t *testing.T) {
 	unknownSkill.Roles[0].Rules[0].SkillId = 4242 // 配表删了这个技能:通过版已不再合法
 	cases := map[string]fakePlayers{
 		"read failure": {failRead: true},
-		"script gone": {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_PLAYER, PlayerScriptID: 901}}}},
+		"script gone":  {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_PLAYER, PlayerScriptID: 901}}}},
 		"no longer validates": {
 			loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_PLAYER, PlayerScriptID: 902}}},
 			approved: map[uint64]*battle.BattleScript{902: unknownSkill},
 		},
-		"official gone":     {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_OFFICIAL, OfficialScriptID: 77}}}},
-		"official monster":  {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_OFFICIAL, OfficialScriptID: 2}}}},
-		"unknown origin":    {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin(9)}}}},
+		"official gone":    {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_OFFICIAL, OfficialScriptID: 77}}}},
+		"official monster": {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin_BATTLE_SCRIPT_ORIGIN_OFFICIAL, OfficialScriptID: 2}}}},
+		"unknown origin":   {loadouts: map[uint64][]Choice{scriptOwner: {{Origin: battle.EBattleScriptOrigin(9)}}}},
 	}
 	for name, players := range cases {
 		withBinding := resolverFor(t, players, binding(0, 0, sidePlayer, 3))

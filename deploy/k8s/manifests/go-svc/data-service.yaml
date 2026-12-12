@@ -28,7 +28,7 @@ spec:
   #     (先落库后提交 offset + 幂等落库,不丢不重);
   #   - 发号靠两份预留记录上的 CAS、每个实例各发各的块,名字登记靠唯一键,本来就不依赖单实例;
   #   - 多个 zone 的 data-service 早就在共用同一个全局库、同一组 topic 与消费组 —— 它一直是多实例的。
-  # 多副本的两个前提在服务侧:启动期迁移由库级命名锁串行(store.acquireMigrateLock);store 装配不起来就拒启
+  # 多副本的两个前提在服务侧:常驻进程不跑迁移(Schema.AutoMigrate=true 直接拒启,表由 data-service-migrate Job 建);store 装配不起来就拒启
   # (ConfigMap 的 Store.Required: true),不让一个每次调用都报错的实例进发现池、按比例吃掉请求。
   # 消费并行度的上限是分区数(transaction_log 6 / player_snapshot 3),副本超过它只是多一份 RPC 容量。
   # MySQL 连接预算:目录三个池每片一个,存档库每库一个,流水库一个;K=1 时每实例约 90 条,K=64 时每片收窄后约 426 条。

@@ -28,7 +28,7 @@
 | Battle 结算入箱签名 | Secret `domain-service-secrets` 的 key `player-inbox-match` → 容器 `MMORPG_PLAYER_INBOX_SECRET_MATCH`,**只在全球匹配启用时注入**(`Add-PlayerInboxMatchSecretEnv`)。缺失或不足 32 字节时照常启动,但打一条 ERROR `MMORPG_PLAYER_INBOX_SECRET_MATCH is missing`,gauge `player_inbox_battle_producer_ready` 为 0,`EnqueueBattleSettlement` / `LookupBattleSettlement` 一律回 Unavailable(2026-10-30) | `player_inbox.go` `resolveMatchProducer` |
 | 入箱开关 | 服务 yaml `PlayerInbox.EnqueueTypes`(空 = 停用入箱)。**GM 域只放封锁 / 解封**(货币与物品获取各两种),列了 `GM_ATTACH_CURRENCY_DEBT` 启动即拒(见下) | 设计 §3.3;`config.ParseEnqueueTypes` |
 | 消费开关 | git 跟踪的 `bin/etc/game_config.yaml` 的 `player_inbox.consumer_enabled`(只认小写 `true` / `false`)。K8s 的 node-config 整段复制这一段;`-PlayerInboxConsumer on|off` 只核对、不改值(§2.1) | 设计 §11.5、§11.7;`k8s_deploy.ps1` |
-| 分片 | `RowShard = mix64(player_id) % 64`(2026-10-16 起)。启动与 `-migrate` 在表结构对齐之后核对行布局,不一致拒启(§2.2) | `internal/inbox/shard.go` |
+| 分片 | `RowShard = mix64(player_id) % 64`(2026-10-16 起)。旧公式写过数据的库按 §2.2 处置;2026-12-11 起启动与 `-migrate` 不再整表核对行布局 | `internal/inbox/shard.go` |
 | 对账读口 | data_service `GetPlayerInboxLedger`(读 `player_store` 资产行,不校验、原样返回) | 设计 §5.1、§9.3 |
 
 **部署侧与服务配置的键名契约**(K8s ConfigMap 由 `k8s_deploy.ps1` 生成,键名必须与 `go/player_inbox/internal/config` 逐字一致):
@@ -70,7 +70,7 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
 
 | 步 | 动作 | 验收 |
 |---|---|---|
-| 1 | 收件箱库与表就位(K8s:`infra-up` 的 `player-inbox-migrate` Job;本地:`player_inbox -f etc/player_inbox.yaml -migrate`。常驻进程只核对表结构、不建表,`Schema.AutoMigrate: true` 会拒启(`player_inbox.go` 的 `ensureSchema`);2026-12-11 更正,原文写本地可以靠启动期 AutoMigrate);TiDB 上的索引预切由 `-migrate` 自动做(§12) | `plan` 只出现 `inbox_ledger`(以及已放行的 `fence_*`)的 ADD COLUMN;`SHOW COLUMNS FROM zone_<N>_db.player_database` 末列是 `inbox_ledger`;`kubectl -n mmorpg-infra get job player-inbox-migrate` 为 1/1;`-migrate` 输出里有 `row shard layout check OK` |
+| 1 | 收件箱库与表就位(K8s:`infra-up` 的 `player-inbox-migrate` Job;本地:`player_inbox -f etc/player_inbox.yaml -migrate`。常驻进程只核对表结构、不建表,`Schema.AutoMigrate: true` 会拒启(`player_inbox.go` 的 `ensureSchema`);2026-12-11 更正,原文写本地可以靠启动期 AutoMigrate);TiDB 上的索引预切由 `-migrate` 自动做(§12) | `plan` 只出现 `inbox_ledger`(以及已放行的 `fence_*`)的 ADD COLUMN;`SHOW COLUMNS FROM zone_<N>_db.player_database` 末列是 `inbox_ledger`;`kubectl -n mmorpg-infra get job player-inbox-migrate` 为 1/1;`-migrate` 输出里有 `schema migration OK`(2026-12-11 起不再打印 `row shard layout check OK`:整表核对已删,见 §2.2) |
 | 2 | 全部 zone 的 go/db 升到认识新字段的版本 | `kubectl get statefulset db -o jsonpath='{..image}'` 各 zone 一致 |
 | 3 | 部署收件箱服务,`EnqueueTypes` **为空** | `player-inbox` 两副本 Ready;etcd 有 `PlayerInboxNodeService.rpc/...` 键;`GmSanctionPlayer` 返回 `kPlayerInboxDisabled`;写路径打印 `player-inbox consumer gate: consumer_enabled=false ... enqueue_types=0 ... OK` |
 | 4 | 全部 scene 升级,`consumer_enabled=false`(`bin/etc/game_config.yaml` 仓库默认是 `true`,要走这一步先改成 `false` 并提交;K8s:逐 zone `zone-up`) | **这就是回滚下限**。存档能原样往返 `inbox_ledger`,scene 不发 Fetch(收件箱 `player_inbox_fetch_total` 不涨)。每个 scene 启动时打一行 WARN `[PlayerInbox] metric=inbox_consumer_disabled`,之后每 5 分钟补打一行:这一步出现它是预期的 |
@@ -175,14 +175,15 @@ NotifyResendIntervalSeconds, GaugeIntervalSeconds, ReconcileIntervalMinutes, Rec
 - 旧的 PENDING 行再也拉不到;
 - 旧流行若挂着 `notify_due_ms`,所在分片的提醒补发每一轮都整片报错。
 
-新版在表结构对齐之后、接请求之前逐表核对 `(shard, player_id)`(`inbox.CheckRowShards`):
-- 启动路径:不一致即拒启。
-- `-migrate`:以退出码 4(需人工)退出。K8s 的 `player-inbox-migrate` Job 停下,不反复重试。
-- 错误信息写明表名、不一致的行数和第一行。
+原先启动与 `-migrate` 在表结构对齐之后逐表扫 `(shard, player_id)`(`inbox.CheckRowShards`),不一致就拒启、以退出码 4 退出。**2026-12-11 起这道整表核对已删除**:每场战斗结算都会入箱,表只增不减,每次启动扫全表的代价随行数线性增长。理由与没采用的做法见设计 §4.2 的 2026-12-11 修订。
+
+现在怎么发现旧公式的库:
+- **TiDB**:收件箱的表 2026-12-11 起是聚簇主键,之前建的都是非聚簇。旧库的表过不了 `schemamigrate` 的主键布局守卫:`-migrate` 以退出码 4 退出,常驻启动拒启,报 `primary key layout mismatch: table player_inbox_... is NONCLUSTERED on TiDB, proto declares CLUSTERED`。
+- **MySQL 开发库**:没有这道守卫,启动不会拦。只有旧流行挂着 `notify_due_ms` 时才有症状:所在分片的提醒补发每一轮都报 `inbox: corrupt stream row shard=… player_id=…`;其余旧行静默不可见,不报任何错。所以用 10-16 之前的版本写过数据的库,不要等症状,直接按下面清表。
 
 处置:
-- **只在一次性的开发 / 测试库上**清表重来;其他库停下来上报,不要删行。
-- 清表(或整库重建)之后,再跑 `player_inbox -f etc/player_inbox.yaml -migrate`,输出里应有 `row shard layout check OK`;直接启动时不拒启即通过:
+- **只在一次性的开发 / 测试库上**清表重来;其他库停下来上报,不要删行。项目尚未上线,负责人已定玩家数据可以完全清空。
+- 清表(或整库重建)之后,再跑 `player_inbox -f etc/player_inbox.yaml -migrate`,输出里应有 `schema migration OK`;直接启动时不拒启即通过:
   ```sql
   -- 只在一次性的开发 / 测试库上执行
   DROP TABLE IF EXISTS mmorpg_player_inbox.player_inbox_stream, mmorpg_player_inbox.player_inbox_item,
@@ -548,8 +549,8 @@ v1 **不做自动隔离**。
    - **整笔延后**:`Executor deferred ... type=PLAYER_INBOX_MSG_BATTLE_SETTLEMENT` 与 `metric=inbox_deferred reason=executor_defer`
      (2026-11-06 起 `Executor deferred` 的 WARN 在一段连续延后里只打首次、换了一条时与每连续 8 次重试一条,封顶后约 8 分钟一条,其余是 DEBUG,
      行尾 `streak=` 是连续失败次数;两包都满时另有同一节拍的 `metric=bag_grant_overflow_rejected consecutive_rejections=`)。scene 本地按 1s→60s 退避重试、不重新拉取,
-     所以 `delivery_count` 不涨;条件一解除,玩家在线时下一次重试就应用。两包都满造成的延后,这一行的 `reason=` 是 `kBagItemNotStacked`
-     的号(以导表产物为准);玩家从临时格取回之后不等退避,下一个 tick 就重试。
+     所以 `delivery_count` 不涨;条件一解除,玩家在线时下一次重试就应用。两包都满造成的延后,这一行的 `reason=` 是 `kBagInsufficientBagSpace`
+     的号(以导表产物为准;2026-12-11 之前的日志里是已退役的 `kBagItemNotStacked` = 6006);玩家从临时格取回之后不等退避,下一个 tick 就重试。
    - **停用该域**:`Executor reported version skew` 与 `metric=inbox_halted reason=version_skew`。实体重建(退出完成后再登录,或换节点)才重拉,每次重拉都会再停,
      `delivery_count` 随登录次数上涨,`PlayerInboxPoisonSuspect` 多半是这一类。
 3. 按下表对原因。处置完成后用 `LookupByRequest`(`producer_kind=PLAYER_INBOX_PRODUCER_MATCH`,`request_id`=battle_id)确认 `state=PLAYER_INBOX_ITEM_APPLIED`;

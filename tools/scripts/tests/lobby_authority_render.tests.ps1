@@ -7,16 +7,11 @@ $RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $tokens = $null; $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $RepoRoot 'tools/scripts/k8s_deploy.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw '部署脚本语法错误' }
-foreach ($definition in $ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.FunctionDefinitionAst] }) {
-    . ([scriptblock]::Create($definition.Extent.Text))
-}
-# 只读取正式脚本的声明数据；不导入入口、密钥初始化或任何集群操作。
-$catalog = @($ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$GoSvcCatalogue' })
-$assetCallers = @($ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$script:AssetOpCallers' })
-if ($catalog.Count -ne 1 -or $assetCallers.Count -ne 1) { throw '渲染夹具要求唯一服务目录和资产调用方声明' }
-$GoSvcCatalogue = & ([scriptblock]::Create($catalog[0].Right.Extent.Text))
-# ConfigMap 公共准备段会读取 trade 的 SecretEnv，即使当前只渲染 mail/rank，也必须装配真实声明。
-$script:AssetOpCallers = & ([scriptblock]::Create($assetCallers[0].Right.Extent.Text))
+# 只读取正式脚本的声明(函数与纯数据常量,见 lib/deploy_declarations.ps1)；不导入入口、密钥初始化或任何集群操作。
+. (Join-Path $PSScriptRoot 'lib/deploy_declarations.ps1')
+foreach ($declaration in (Get-DeployScriptDeclarations -Ast $ast)) { . $declaration }
+# 服务目录与资产调用方声明都是纯数据常量,上面已一并导入;ConfigMap 公共准备段会读取 trade 的 SecretEnv，即使当前只渲染 mail/rank 也要有。
+if ($null -eq $GoSvcCatalogue -or $script:AssetOpCallers -isnot [Collections.IDictionary]) { throw '渲染夹具要求服务目录和资产调用方声明' }
 $script:AssetOpsOn = $false; $script:AssetOpSecrets = @{}
 $ReleaseProfile = 'dev'; $InfraNamespace = 'fixture-infra'
 # 玩家域与控制两套 Redis Cluster:dev 不建;下面渲染 prod 时临时都取 3(非 dev 档必须显式,开控制集群也必须开玩家域集群)。
@@ -72,10 +67,12 @@ Assert-Render ($guildLoginKeys.Count -eq 0) "帮会不该渲染登录态段（�
 Assert-Render ($guild['MySQL.DbPlacement.DefaultCluster'] -eq 'main' -and $guild['MySQL.DbPlacement.SqlClusters.main.Hosts'] -eq $GlobalAuthorityTiDBHost) '帮会缺 DbPlacement，或默认集群不是权威入口'
 Assert-Render ($mail['DbPlacement.DefaultCluster'] -eq 'main' -and $mail['DbPlacement.SqlClusters.main.Hosts'] -eq $GlobalAuthorityTiDBHost) '邮件缺顶层 DbPlacement'
 Assert-Render ($mail['GuildRpc.Endpoints'] -eq '[guild.fixture-infra:50300]') '邮件读帮会要连 infra 里的 guild Service，不是本机地址'
-foreach ($key in @('Timeout','ApplicationQuotaPerMinute','AssetOp.Enabled','Activity.TrialResult.Topic','Activity.TrialResult.Partitions','IdSegment.Step','MySQL.MaxOpenConn','ControlRedis.PoolSizePerNode')) {
+foreach ($key in @('Timeout','ApplicationQuotaPerMinute','AssetOp.ReconcileIntervalMs','Activity.TrialResult.Topic','Activity.TrialResult.Partitions','IdSegment.Step','MySQL.MaxOpenConn','ControlRedis.PoolSizePerNode')) {
     $source = Get-YamlScalar -Path (Join-Path $RepoRoot 'go/guild/etc/guild.yaml') -KeyPath $key
     Assert-Render ($source.Found -and $guild[$key] -eq $source.Value) "帮会${key}未镜像权威配置"
 }
+# AssetOp.Enabled 不照抄服务 yaml:资产通道关着(-AssetOps off,缺省,夹具即此)时写 false,开着且是 dev 档才照抄(生产见下面 prod 的断言)。
+Assert-Render ($guild['AssetOp.Enabled'] -eq 'false') '资产通道关着时帮会 AssetOp.Enabled 必须写 false(否则 guild 带着 Enabled=true 却拿不到签名密钥)'
 # 玩家域按 playerredis 的形状渲染:服务 yaml 和 ConfigMap 的 PlayerRedis.PoolSizePerNode 同值。
 $guildPlayerPool = Get-YamlScalar -Path (Join-Path $RepoRoot 'go/guild/etc/guild.yaml') -KeyPath 'PlayerRedis.PoolSizePerNode'
 Assert-Render ($guildPlayerPool.Found -and $guild['PlayerRedis.PoolSizePerNode'] -eq $guildPlayerPool.Value) '帮会玩家域池未镜像权威配置'
@@ -207,9 +204,11 @@ $MatchTiDBHost = $savedMatchHost; $PhysicalRegion = $savedRegion
 $scene = New-NodeDeploymentYaml -NodeName 'scene' -Replicas 1 -RpcPort 22000 -StartCommand './scene' -ConfigMapName 'fixture-scene' -SceneNodeType 0
 $fleet = New-SceneFleetYaml -FleetName 'fixture-scene' -Replicas 1 -SceneNodeType 0 -RpcPort 22000 -StartCommand './scene' -ConfigMapName 'fixture-scene' -RoleLabel 'scene' -ZoneIdLabel 1 -ZoneLabel 'fixture'
 $gate = New-NodeDeploymentYaml -NodeName 'gate' -Replicas 1 -RpcPort 18000 -StartCommand './gate' -ConfigMapName 'fixture-gate'
-foreach ($caller in @('guild','trade','mail')) {
-    $envName = 'MMORPG_ASSET_OP_SECRET_' + $caller.ToUpperInvariant()
-    Assert-Render ($scene.Contains($envName) -and $fleet.Contains($envName)) "两种scene编排都必须引用${caller}资产密钥"
+# 资产通道验签密钥只在 -AssetOps on 时给 scene(调用方只有 $script:AssetOpCallers 里的 guild / trade);夹具是缺省的 off,
+# 三份都不该带。on 的注入与指纹见 k8s_deploy_contract.tests.ps1「zone-up -AssetOps on」一案。
+foreach ($caller in @($script:AssetOpCallers.Keys)) {
+    $envName = $script:AssetOpCallers[$caller].Env
+    Assert-Render (-not $scene.Contains($envName) -and -not $fleet.Contains($envName)) "资产通道关着时两种scene编排都不该引用${caller}资产密钥"
     Assert-Render (-not $gate.Contains($envName)) 'gate不能获得scene资产签名密钥'
 }
 foreach ($caller in @('scene','trade')) {

@@ -8,13 +8,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 2,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/island/bajing-continuous-20261127-v001/scene.bin",
-   "spawn_x": 70.00000000000001,
-   "spawn_y": 205.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 3,
    "nav_bin_file": "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001/scene.bin",
    "spawn_x": 152.0,

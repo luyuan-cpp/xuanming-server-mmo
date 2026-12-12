@@ -6,7 +6,7 @@ option go_package = "robot/proto/guild";
 import "proto/db/proto_option.proto";
 
 // 帮会独占库 mmorpg_guild 的表结构,唯一事实源(port-decisions D-14,§8 已修订)。
-// - 建表 / 加列只经 go/schemamigrate(go/guild 的 -migrate 与启动期 Schema.AutoMigrate);业务 SQL 手写。
+// - 建表 / 加列只经 go/schemamigrate,入口只有 go/guild 的 -migrate(常驻启动只读核对,不发 DDL);业务 SQL 手写。
 // - D-14 §2:主键只用整数 / 枚举列;每表至多一个唯一键。string 列的建法(proto2mysql v0.2.0 起):进唯一键的列建成
 //   **整列** VARCHAR(191)(utf8mb4_0900_bin、NOT NULL DEFAULT ''),唯一键覆盖整列(STATISTICS.SUB_PART = NULL,不再是 191 前缀);
 //   其余 string 列仍是可空的 MEDIUMTEXT。依据见 docs/design/guild-phase2/01-storage.md 的 2026-09-28 落码修正。
@@ -25,9 +25,6 @@ message GuildRecord {
   option(OptionPrimaryKey) = "guild_id";
   option(OptionUniqueKey) = "name_norm";      // 生成 uk_guild;帮名全服唯一,判重只看规范化值
   option(OptionIndex) = "zone_id;leader_id";  // idx_guild_0 = 按区查询(zone_id IN 合服组);idx_guild_1 = 按会长查
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;        // data_service 号段 biz_tag=guild
   string name = 2;            // 展示名:TrimSpace 后原样保存,不建索引;≤ MaxGuildNameRunes=24
@@ -55,9 +52,6 @@ message GuildRecord {
 message GuildPlayerStateRecord {
   option(OptionTableName) = "guild_player_state";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;       // 每玩家一行,只作串行化锁行(§2.1 规则 3);INSERT IGNORE 于事务外建行
   uint64 updated_ms = 2;      // 最近一次加锁写入的时刻,仅诊断用
@@ -69,9 +63,6 @@ message GuildMemberRecord {
   option(OptionTableName) = "guild_member";
   option(OptionPrimaryKey) = "guild_id,player_id";
   option(OptionUniqueKey) = "player_id";      // 生成 uk_guild_member;一人至多一个帮
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint64 player_id = 2;
@@ -87,9 +78,6 @@ message GuildApplicationRecord {
   option(OptionTableName) = "guild_application";
   option(OptionPrimaryKey) = "guild_id,player_id";
   option(OptionIndex) = "player_id;expire_ms";  // idx_guild_application_0 = 本人申请;idx_guild_application_1 = 过期清理
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint64 player_id = 2;        // 申请人
@@ -153,9 +141,6 @@ enum GuildDailyCounterKind {
 message GuildPlayerOpSeqRecord {              // 锁序位置 5
   option(OptionTableName) = "guild_player_op_seq";
   option(OptionPrimaryKey) = "player_id,stream";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint32 stream = 2;           // AssetOpStream 数值(本文件不 import asset_op.proto,避免库表定义依赖通道协议)
@@ -170,16 +155,13 @@ message GuildAssetOpRecord {                  // 锁序位置 6
   option(OptionPrimaryKey) = "op_id";
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";  // 生成 uk_guild_asset_op;同一序号只可能有一条指令
   // idx_guild_asset_op_0 = 到期领取 / 终态清理 / 回档前检查(B5d);列是 (status, next_attempt_ms, op_id, player_id)
-  //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(TiDB 上主键非聚簇,
-  //   不带它就要整段读完再排序),player_id 让按玩家分片的条件在索引上判,别的副本的行不回表;
+  //   (2026-11-11,缺口清单第 25 条):op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,
+  //   不带它就要整段读完再排序;2026-12-11 主键改成聚簇,这一列照留,不动索引定义),player_id 让按玩家分片的条件在索引上判,别的副本的行不回表;
   // idx_guild_asset_op_1 = 按帮查;
   // idx_guild_asset_op_2 = AllocateSeq 对未决行加锁读、离帮提前截止、本人待结算列表(只扫未决行)、
   //   落地唤醒按玩家列未决行(GuildAssetStore.ListPendingByPlayer,非加锁读)。
   // 索引名从 0 起编号,组只能追加到末尾、不得调序(见文件头改表纪律)。
   option(OptionIndex) = "status,next_attempt_ms,op_id,player_id;guild_id,op_id;player_id,stream,stream_epoch,status,seq";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 op_id = 1;              // data_service 号段 biz_tag=guild_asset_op;同时作资产通道的 correlation_id
   uint64 player_id = 2;
@@ -226,9 +208,6 @@ message GuildDailyCounterRecord {             // 锁序位置 7
   option(OptionTableName) = "guild_daily_counter";
   option(OptionPrimaryKey) = "player_id,counter_kind,ref_id,period_key";
   option(OptionIndex) = "period_key";  // idx_guild_daily_counter_0:过期清理按周期键范围删,否则全表扫
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   GuildDailyCounterKind counter_kind = 2;
@@ -254,9 +233,6 @@ message GuildDailyCounterRecord {             // 锁序位置 7
 message GuildActivityProgressRecord {         // 锁序位置 8
   option(OptionTableName) = "guild_activity_progress";
   option(OptionPrimaryKey) = "guild_id,activity_id,period_key";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint32 activity_id = 2;            // GuildActivity.id
@@ -310,9 +286,6 @@ message GuildTrialBattleRecord {              // 锁序位置 9
   option(OptionTableName) = "guild_trial_battle";
   option(OptionPrimaryKey) = "battle_id";
   option(OptionIndex) = "guild_id,state;state,created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 battle_id = 1;                // match 从发号器领的永久 ID(biz_tag=battle,不能解析);与 BattleResultEvent.battle_id、SharedRedis 结果键同值
   uint64 guild_id = 2;                 // 发起帮会;插入后不变(本表的守卫行就按它取)
@@ -358,9 +331,6 @@ message GuildTrialLobbyRecord {
   option(OptionTableName) = "guild_trial_lobby";
   option(OptionPrimaryKey) = "lobby_id";
   option(OptionIndex) = "guild_id,state,lobby_id;state,updated_ms,lobby_id;state,lobby_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 lobby_id = 1;
   uint64 guild_id = 2;
   uint32 activity_id = 3;
@@ -379,9 +349,6 @@ message GuildTrialLobbySlotRecord {
   option(OptionTableName) = "guild_trial_lobby_slot";
   option(OptionPrimaryKey) = "player_id";
   option(OptionIndex) = "lobby_id,player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 player_id = 1;
   uint64 lobby_id = 2;                 // 0为已结清占位墓碑；非0须核真实大厅精确终态
   uint64 cooldown_until_ms = 3;        // 业务冷却，不充当未知开局已结束的证据
@@ -403,9 +370,6 @@ message GuildTrialLaunchRecord {
   option(OptionTableName) = "guild_trial_launch";
   option(OptionPrimaryKey) = "request_id";
   option(OptionIndex) = "state,updated_ms;battle_id;state,next_check_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 request_id = 1;
   uint64 battle_id = 2;
   uint32 state = 3;                    // 1=PREPARED，2=STARTED，3=TERMINAL
@@ -428,9 +392,6 @@ message GuildTrialLaunchRoleRecord {
   option(OptionTableName) = "guild_trial_launch_role";
   option(OptionPrimaryKey) = "player_id,request_id";
   option(OptionIndex) = "request_id,player_id;player_id,state,request_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 player_id = 1;
   uint64 request_id = 2;
   string account = 3;
@@ -450,9 +411,6 @@ message GuildTrialRewardOwedRecord {          // 锁序位置 10
   option(OptionTableName) = "guild_trial_reward_owed";
   option(OptionPrimaryKey) = "player_id,battle_id";
   option(OptionIndex) = "created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 battle_id = 2;
@@ -495,9 +453,6 @@ message GuildClientRequestRecord {            // 锁序位置 11
   option(OptionTableName) = "guild_client_request";
   option(OptionPrimaryKey) = "player_id,client_request_id";
   option(OptionIndex) = "created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 client_request_id = 2;        // DonateToGuildRequest / BuyGuildShopGoodsRequest.client_request_id,非 0
@@ -513,9 +468,6 @@ message GuildNameHoldRecord {
   option(OptionTableName) = "guild_name_hold";
   option(OptionPrimaryKey) = "hold_id";
   option(OptionUniqueKey) = "name_norm";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 hold_id = 1;
   string name_norm = 2;
@@ -531,9 +483,6 @@ message GuildWarLeylineRecord {
   option(OptionTableName) = "guild_war_leyline";
   option(OptionPrimaryKey) = "zone_id,leyline_id";
   option(OptionIndex) = "owner_guild_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint32 zone_id = 1;
   uint32 leyline_id = 2;             // 1=八仙岛(scene 2) / 2=碧渊水宫(scene 5) / 3=月汐湾(scene 3)
@@ -553,9 +502,6 @@ message GuildWarGarrisonRecord {
   option(OptionTableName) = "guild_war_garrison";
   option(OptionPrimaryKey) = "guild_id,slot_index";
   option(OptionUniqueKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint32 slot_index = 2;             // 1..5
@@ -573,9 +519,6 @@ message GuildWarGarrisonRecord {
 message GuildWarWeeklyProgressRecord {
   option(OptionTableName) = "guild_war_weekly_progress";
   option(OptionPrimaryKey) = "guild_id,week_key";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint32 week_key = 2;               // gameday.WeekKey(ISO 周,周一 05:00 UTC+8)
@@ -596,9 +539,6 @@ message GuildWarPlayerStateRecord {
   option(OptionTableName) = "guild_war_player_state";
   option(OptionPrimaryKey) = "player_id";
   option(OptionIndex) = "zone_id,open_challenge";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint32 zone_id = 2;
@@ -628,9 +568,6 @@ message GuildWarBountyRecord {
   option(OptionTableName) = "guild_war_bounty";
   option(OptionPrimaryKey) = "bounty_id";
   option(OptionIndex) = "target_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 bounty_id = 1;              // 发号器永久 ID
   uint32 zone_id = 2;
@@ -659,9 +596,6 @@ message GuildWarBattleRecord {
   option(OptionTableName) = "guild_war_battle";
   option(OptionPrimaryKey) = "battle_id";
   option(OptionIndex) = "attacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 battle_id = 1;
   uint32 zone_id = 2;
@@ -700,9 +634,6 @@ message GuildWarBattleRecord {
 message GuildWarRivalryRecord {
   option(OptionTableName) = "guild_war_rivalry";
   option(OptionPrimaryKey) = "guild_id_low,guild_id_high,week_key";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id_low = 1;
   uint64 guild_id_high = 2;
@@ -717,9 +648,6 @@ message GuildJianghuRivalSummaryRecord {
   option(OptionTableName) = "guild_jianghu_rival_summary";
   option(OptionPrimaryKey) = "guild_id,rival_guild_id";
   option(OptionIndex) = "guild_id,last_battle_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint64 rival_guild_id = 2;
@@ -735,9 +663,6 @@ message GuildJianghuGrudgeRecord {
   option(OptionTableName) = "guild_jianghu_grudge_record";
   option(OptionPrimaryKey) = "guild_id,battle_id";
   option(OptionIndex) = "guild_id,finished_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 guild_id = 1;
   uint64 battle_id = 2;
@@ -757,9 +682,6 @@ message GuildWarFeudRecord {
   option(OptionTableName) = "guild_war_feud";
   option(OptionPrimaryKey) = "feud_id";
   option(OptionIndex) = "zone_id,status,ends_at_ms;issuer_guild_id,created_at_ms;target_guild_id,created_at_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 feud_id = 1;
   uint32 zone_id = 2;
@@ -787,9 +709,6 @@ message GuildWarFeudRecord {
 message GuildJianghuGrudgeAppliedRecord {
   option(OptionTableName) = "guild_jianghu_grudge_applied";
   option(OptionPrimaryKey) = "battle_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 battle_id = 1;
   uint64 applied_ms = 2;            // 入账时刻(库时钟),只供排查与日后按保留期清理
@@ -809,9 +728,6 @@ message GuildWarCreditOwedRecord {          // 锁序位置 24
   option(OptionTableName) = "guild_war_credit_owed";
   option(OptionPrimaryKey) = "player_id,op_id";
   option(OptionIndex) = "created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 op_id = 2;                  // 事务前预发的指令号;转换时原样用作 guild_asset_op.op_id(幂等键)
@@ -842,9 +758,6 @@ message GuildEmblemRefundOwedRecord {          // 锁序位置 25
   option(OptionTableName) = "guild_emblem_refund_owed";
   option(OptionPrimaryKey) = "player_id,purchase_op_id";
   option(OptionIndex) = "created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;              // 下单人(付款的角色)
   uint64 purchase_op_id = 2;         // 已扣到账的那笔买断指令的 op_id;一笔买断至多一行、至多退一次

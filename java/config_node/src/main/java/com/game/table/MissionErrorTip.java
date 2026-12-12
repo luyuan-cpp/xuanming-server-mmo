@@ -48,21 +48,9 @@ public final class MissionErrorTip extends com.google.protobuf.GeneratedFile {
      */
     kMissionIdNotInRewardList(5002),
     /**
-     * <code>kPlayerMissionComponentNotFound = 5003;</code>
-     */
-    kPlayerMissionComponentNotFound(5003),
-    /**
      * <code>kMissionIdRepeated = 5004;</code>
      */
     kMissionIdRepeated(5004),
-    /**
-     * <code>kConditionIdOutOfRange = 5005;</code>
-     */
-    kConditionIdOutOfRange(5005),
-    /**
-     * <code>kMissionNotInProgress = 5006;</code>
-     */
-    kMissionNotInProgress(5006),
     UNRECOGNIZED(-1),
     ;
 
@@ -92,21 +80,9 @@ public final class MissionErrorTip extends com.google.protobuf.GeneratedFile {
      */
     public static final int kMissionIdNotInRewardList_VALUE = 5002;
     /**
-     * <code>kPlayerMissionComponentNotFound = 5003;</code>
-     */
-    public static final int kPlayerMissionComponentNotFound_VALUE = 5003;
-    /**
      * <code>kMissionIdRepeated = 5004;</code>
      */
     public static final int kMissionIdRepeated_VALUE = 5004;
-    /**
-     * <code>kConditionIdOutOfRange = 5005;</code>
-     */
-    public static final int kConditionIdOutOfRange_VALUE = 5005;
-    /**
-     * <code>kMissionNotInProgress = 5006;</code>
-     */
-    public static final int kMissionNotInProgress_VALUE = 5006;
 
 
     public final int getNumber() {
@@ -137,10 +113,7 @@ public final class MissionErrorTip extends com.google.protobuf.GeneratedFile {
         case 5000: return kMissionTypeAlreadyExists;
         case 5001: return kMissionAlreadyCompleted;
         case 5002: return kMissionIdNotInRewardList;
-        case 5003: return kPlayerMissionComponentNotFound;
         case 5004: return kMissionIdRepeated;
-        case 5005: return kConditionIdOutOfRange;
-        case 5006: return kMissionNotInProgress;
         default: return null;
       }
     }
@@ -206,15 +179,12 @@ public final class MissionErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\027mission_error_tip.proto*\374\001\n\rmission_er" +
+      "\n\027mission_error_tip.proto*\235\001\n\rmission_er" +
       "ror\022\024\n\020kMission_errorOK\020\000\022\036\n\031kMissionTyp" +
       "eAlreadyExists\020\210\'\022\035\n\030kMissionAlreadyComp" +
       "leted\020\211\'\022\036\n\031kMissionIdNotInRewardList\020\212\'" +
-      "\022$\n\037kPlayerMissionComponentNotFound\020\213\'\022\027" +
-      "\n\022kMissionIdRepeated\020\214\'\022\033\n\026kConditionIdO" +
-      "utOfRange\020\215\'\022\032\n\025kMissionNotInProgress\020\216\'" +
-      "B$\n\016com.game.tableZ\022generated/pb/tableb\006" +
-      "proto3"
+      "\022\027\n\022kMissionIdRepeated\020\214\'B$\n\016com.game.ta" +
+      "bleZ\022generated/pb/tableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

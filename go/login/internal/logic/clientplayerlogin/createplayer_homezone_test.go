@@ -241,9 +241,9 @@ func TestCreatePlayer_HomeZoneRegistrationFailsClosed(t *testing.T) {
 			if resp.ErrorMessage == nil {
 				t.Fatal("create succeeded without a player_route mapping")
 			}
-			if got := resp.ErrorMessage.Id; got != uint32(table.LoginError_kLoginDataSerializeFailed) {
-				t.Fatalf("tip = %d, want the existing id-gen/serialize tip %d",
-					got, uint32(table.LoginError_kLoginDataSerializeFailed))
+			if got := resp.ErrorMessage.Id; got != uint32(table.LoginError_kLoginCreatePlayerBusy) {
+				t.Fatalf("tip = %d, want the create-player busy tip %d",
+					got, uint32(table.LoginError_kLoginCreatePlayerBusy))
 			}
 			if len(resp.Players) != 0 {
 				t.Fatalf("response carries %d player(s) after a failed create", len(resp.Players))
@@ -335,7 +335,7 @@ func TestRegisterHomeZonePlacementStorageID(t *testing.T) {
 	fake := &fakeRegisterClient{}
 	l := NewCreatePlayerLogic(context.Background(), &svc.ServiceContext{HomeZone: homezone.New(fake, 0, 0, 0)})
 	tip := l.registerHomeZone(hzAccount, hzPlayerID)
-	if tip == nil || tip.Id != uint32(table.LoginError_kLoginDataSerializeFailed) {
+	if tip == nil || tip.Id != uint32(table.LoginError_kLoginCreatePlayerBusy) {
 		t.Fatalf("missing StorageShards must refuse the new player, got tip %v", tip)
 	}
 	if fake.calls != 0 {
@@ -343,7 +343,7 @@ func TestRegisterHomeZonePlacementStorageID(t *testing.T) {
 	}
 }
 
-// registerHomeZone 单测:成功返回 nil;任何失败都返回既有的 kLoginDataSerializeFailed。
+// registerHomeZone 单测:成功返回 nil;任何失败都返回 kLoginCreatePlayerBusy。
 func TestRegisterHomeZone(t *testing.T) {
 	savedPlacement := config.AppConfig.Placement
 	t.Cleanup(func() { config.AppConfig.Placement = savedPlacement })
@@ -371,8 +371,8 @@ func TestRegisterHomeZone(t *testing.T) {
 			if tip == nil {
 				t.Fatal("want a failure tip")
 			}
-			if tip.Id != uint32(table.LoginError_kLoginDataSerializeFailed) {
-				t.Fatalf("tip = %d, want %d", tip.Id, uint32(table.LoginError_kLoginDataSerializeFailed))
+			if tip.Id != uint32(table.LoginError_kLoginCreatePlayerBusy) {
+				t.Fatalf("tip = %d, want %d", tip.Id, uint32(table.LoginError_kLoginCreatePlayerBusy))
 			}
 		})
 	}

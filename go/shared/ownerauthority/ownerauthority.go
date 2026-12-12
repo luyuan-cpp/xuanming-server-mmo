@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS owner_transition_log (
 
 // DDLTiDB 是 TiDB 上的建表语句。owner_record 的主键和别的表一样聚簇:player_id 是发号器打散过的 ID,用不着按行号打散
 // (2026-12-11 去掉 NONCLUSTERED 与 SHARD_ROW_ID_BITS / PRE_SPLIT_REGIONS,docs/design/horizontal-scale-logical-db.md §8.6)。
+// 三张表都显式写聚簇:这份语句由运维重放,不经本仓钉了会话变量的迁移连接,不能看集群的全局默认值。
 const DDLTiDB = `
 CREATE TABLE IF NOT EXISTS owner_record (
     player_id          BIGINT UNSIGNED NOT NULL,
@@ -96,7 +97,7 @@ CREATE TABLE IF NOT EXISTS owner_instance_lease (
     instance_epoch    INT UNSIGNED NOT NULL,
     lease_deadline_ms BIGINT       NOT NULL,
     updated_at_ms     BIGINT       NOT NULL,
-    PRIMARY KEY (pod_name)
+    PRIMARY KEY (pod_name) /*T![clustered_index] CLUSTERED */
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 CREATE TABLE IF NOT EXISTS owner_transition_log (
@@ -107,7 +108,7 @@ CREATE TABLE IF NOT EXISTS owner_transition_log (
     action        VARCHAR(32)     NOT NULL,
     detail        VARCHAR(512)    NOT NULL DEFAULT '',
     created_at_ms BIGINT          NOT NULL,
-    PRIMARY KEY (id),
+    PRIMARY KEY (id) /*T![clustered_index] CLUSTERED */,
     KEY idx_player_epoch (player_id, owner_epoch),
     KEY idx_created_at (created_at_ms)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
@@ -316,12 +317,12 @@ func OpenStrongDB(ctx context.Context, dsn, expectedDatabase, backendRaw string,
 }
 
 // VerifySchema checks at service startup that all three owner-authority tables and their
-// critical columns exist with expected types/nullability before serving traffic.
+// critical columns exist with expected types/nullability before serving traffic; on TiDB their
+// primary keys must also be clustered.
 func VerifySchema(ctx context.Context, db *sql.DB) error {
 	const hint = "shared/ownerauthority DDLMySQL/DDLTiDB"
-	if err := authoritysql.CheckTables(ctx, db, hint,
-		"owner_record", "owner_instance_lease", "owner_transition_log",
-	); err != nil {
+	ownerTables := []string{"owner_record", "owner_instance_lease", "owner_transition_log"}
+	if err := authoritysql.CheckTables(ctx, db, hint, ownerTables...); err != nil {
 		return err
 	}
 	if err := authoritysql.CheckColumnSpecs(ctx, db, hint, "owner_record",
@@ -338,10 +339,18 @@ func VerifySchema(ctx context.Context, db *sql.DB) error {
 	); err != nil {
 		return err
 	}
-	return authoritysql.CheckColumnSpecs(ctx, db, hint, "owner_transition_log",
+	if err := authoritysql.CheckColumnSpecs(ctx, db, hint, "owner_transition_log",
 		authoritysql.ColumnSpec{Name: "id", DataType: "bigint", Nullable: "NO", Key: "PRI"},
 		authoritysql.ColumnSpec{Name: "player_id", DataType: "bigint", Nullable: "NO"},
-	)
+	); err != nil {
+		return err
+	}
+	// 主键聚簇(docs/design/horizontal-scale-logical-db.md §8.6):这三张表不经迁移入口建,布局只在这里核;MySQL 上不核。
+	var schema string
+	if err := db.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&schema); err != nil {
+		return fmt.Errorf("ownerauthority read current database: %w", err)
+	}
+	return authoritysql.RequireClusteredPrimaryKeys(ctx, db, schema, ownerTables)
 }
 
 // Query reads the authoritative owner_record row for playerID.

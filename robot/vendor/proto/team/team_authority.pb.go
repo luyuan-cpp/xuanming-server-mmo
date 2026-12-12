@@ -617,6 +617,7 @@ func (x *TeamApplicationIndexRecord) GetExpiresMs() uint64 {
 	return 0
 }
 
+// 回执从 created_ms 起留够保留期再删（go/match/internal/authority/request_receipt_purge.go，30 天）；索引给这个清理翻页用。
 type TeamActionReceiptRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ActorId       uint64                 `protobuf:"varint,1,opt,name=actor_id,json=actorId,proto3" json:"actor_id,omitempty"`
@@ -1337,7 +1338,7 @@ const file_proto_team_team_authority_proto_rawDesc = "" +
 	"\fapplicant_id\x18\x01 \x01(\x04R\vapplicantId\x12\x17\n" +
 	"\ateam_id\x18\x02 \x01(\x04R\x06teamId\x12\x1d\n" +
 	"\n" +
-	"expires_ms\x18\x03 \x01(\x04R\texpiresMs:X\x8a\x92\xf4\x01\x16team_application_index\x92\x92\xf4\x01\x14applicant_id,team_idڒ\xf4\x01\x1fapplicant_id,expires_ms,team_id\"\xed\x02\n" +
+	"expires_ms\x18\x03 \x01(\x04R\texpiresMs:X\x8a\x92\xf4\x01\x16team_application_index\x92\x92\xf4\x01\x14applicant_id,team_idڒ\xf4\x01\x1fapplicant_id,expires_ms,team_id\"\x9e\x03\n" +
 	"\x17TeamActionReceiptRecord\x12\x19\n" +
 	"\bactor_id\x18\x01 \x01(\x04R\aactorId\x12!\n" +
 	"\frequest_high\x18\x02 \x01(\x04R\vrequestHigh\x12\x1f\n" +
@@ -1349,7 +1350,7 @@ const file_proto_team_team_authority_proto_rawDesc = "" +
 	"\x0eowner_revision\x18\a \x01(\x04R\rownerRevision\x12\x16\n" +
 	"\x06result\x18\b \x01(\fR\x06result\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\t \x01(\x04R\tcreatedMs:>\x8a\x92\xf4\x01\x13team_action_receipt\x92\x92\xf4\x01!actor_id,request_high,request_low\"\x87\x02\n" +
+	"created_ms\x18\t \x01(\x04R\tcreatedMs:o\x8a\x92\xf4\x01\x13team_action_receipt\x92\x92\xf4\x01!actor_id,request_high,request_lowڒ\xf4\x01,created_ms,actor_id,request_high,request_low\"\x87\x02\n" +
 	"\x10TeamLaunchMember\x124\n" +
 	"\boriginal\x18\x01 \x01(\v2\x18.teampb.TeamOriginalRoleR\boriginal\x12!\n" +
 	"\froster_order\x18\x02 \x01(\rR\vrosterOrder\x12\x16\n" +

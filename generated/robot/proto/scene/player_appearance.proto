@@ -25,7 +25,9 @@ message CharacterAppearanceEntry
 {
 	uint32 config_id = 1;     // CharacterAppearance.id(永久主键)
 	string appearance_id = 2; // 稳定资源外观 ID(如 "00_reference_topright_boy")
-	string name = 3;          // 中文展示名
+	// 原 name：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（CharacterAppearance 表）。
+	reserved 3;
+	reserved "name";
 	uint32 sort_order = 4;    // 界面排序(升序)
 	bool trial_used = 5;      // 由玩家 appearance_trial_used_bits 对应 bit 算出
 	bool owned = 6;           // 是否已永久拥有(含当前永久形象;已拥有可 0 消耗免费切换)
@@ -38,13 +40,13 @@ message CharacterAppearanceSeriesProgress
 {
 	uint32 series_id = 1;                    // AppearanceSeries.id
 	string series_key = 2;                   // 稳定系列标识符(如 "lantern_courtyard")
-	string name = 3;                         // 系列中文名
+	// 原 name/completion_badge_name/epilogue_title：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（AppearanceSeries 表，按 series_id）。
+	reserved 3, 8, 9;
+	reserved "name", "completion_badge_name", "epilogue_title";
 	uint32 sort_order = 4;                   // 图鉴展示排序(升序)
 	uint32 owned_count = 5;                  // 该系列当前已永久拥有的现役成员数(试用不计入)
 	uint32 total_count = 6;                  // 该系列当前启用的现役成员总数
 	bool completed = 7;                      // total_count > 0 && owned_count >= total_count(集齐即点亮印章与解锁合篇)
-	string completion_badge_name = 8;        // 集齐印章/铭牌展示名(纯装饰,无数值)
-	string epilogue_title = 9;               // 集齐解锁合篇故事篇名(正文由客户端查 AppearanceSeries 本地配表)
 	repeated string member_appearance_ids = 10; // 该系列当前启用的成员 appearance_id(按 sort_order 升序)
 	uint32 missing_unlockable_count = 11;       // 该系列中当前缺失且可卡换解锁的成员数
 	uint64 bundle_original_diamond = 12;        // 补齐缺失成员折前原价(真实灵石)
@@ -98,7 +100,9 @@ message ShowcaseCosmeticEntry
 	uint32 config_id = 1;             // CosmeticShowcase.id
 	string cosmetic_key = 2;
 	uint32 slot_kind = 3;             // 1=脚底阵纹 2=入场/胜利横幅 3=聊天气泡 4=分享卡底纹 5=名片底纹
-	string name = 4;
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（CosmeticShowcase 表）。
+	reserved 4, 13, 14;
+	reserved "name", "acquire_hint", "desc";
 	string asset_key = 5;
 	string secondary_asset_key = 6;
 	uint32 sort_order = 7;
@@ -107,8 +111,6 @@ message ShowcaseCosmeticEntry
 	uint32 card_item_count = 10;
 	uint32 owned_card_count = 11;
 	uint32 spirit_shop_goods_id = 12; // 默认 305
-	string acquire_hint = 13;
-	string desc = 14;
 }
 
 // 灵宠幻化目录项（纯外观表现，零战斗/成长属性）。
@@ -116,15 +118,15 @@ message PetCosmeticEntry
 {
 	uint32 config_id = 1;            // PetCosmetic.id(永久主键)
 	string cosmetic_key = 2;         // 稳定外观标识键
-	string name = 3;                 // 中文展示名
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（PetCosmetic 表）。
+	reserved 3, 10, 11;
+	reserved "name", "acquire_hint", "desc";
 	uint32 target_pet_table_id = 4;  // 适用灵宠种类 ID(0 = 通用)
 	uint32 visual_pet_table_id = 5;  // 表现复用灵宠种类 ID
 	string visual_art_key = 6;       // 客户端外观资源键
 	uint32 sort_order = 7;           // 展示排序(升序)
 	bool owned = 8;                  // 是否已永久拥有
 	uint64 mall_sku_id = 9;          // 官方商城永久衣柜对应 SKU ID(0 = 非直售/未上架)
-	string acquire_hint = 10;        // 未拥有且未上架时展示的取得条件
-	string desc = 11;                // 外观简述
 	uint32 card_item_id = 12;        // 解锁券道具 ID(0 = 仅专属获取;非 0 = 允许耗券永久解锁)
 	uint32 card_item_count = 13;     // 每次解锁消耗券张数
 	uint32 owned_card_count = 14;    // 玩家背包当前可用解锁券张数(已扣预留)
@@ -143,7 +145,9 @@ message SkillVfxCosmeticEntry
 {
 	uint32 config_id = 1;            // SkillVfxCosmetic.id(永久主键)
 	string vfx_key = 2;              // 稳定特效标识键
-	string name = 3;                 // 中文展示名
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（SkillVfxCosmetic 表）。
+	reserved 3, 12, 13;
+	reserved "name", "acquire_hint", "desc";
 	uint32 skill_table_id = 4;       // 适用技能 ID(Skill.id)
 	string fx_id = 5;                // 主特效帧条 ID
 	string projectile_fx_id = 6;     // 可选飞行段帧条 ID
@@ -152,8 +156,6 @@ message SkillVfxCosmeticEntry
 	uint32 sort_order = 9;           // 展示排序(升序)
 	bool owned = 10;                 // 是否已永久拥有
 	uint64 mall_sku_id = 11;         // 官方商城永久衣柜对应 SKU ID(0 = 非直售/未上架)
-	string acquire_hint = 12;        // 未拥有且未上架时展示的取得条件
-	string desc = 13;                // 特效简述
 	uint32 card_item_id = 14;        // 解锁券道具 ID(0 = 仅专属获取;非 0 = 允许耗券永久解锁)
 	uint32 card_item_count = 15;     // 每次解锁消耗券张数
 	uint32 owned_card_count = 16;    // 玩家背包当前可用解锁券张数(已扣预留)

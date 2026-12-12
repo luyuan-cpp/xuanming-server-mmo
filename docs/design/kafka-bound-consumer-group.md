@@ -244,6 +244,10 @@ reader 模式连续自己结束代次时退避;owner 终止而代次还在时只
 另有 `go/shared/cmd/kafka_dlq/main_test.go`、guild `trial_result_bound_test.go`、match `result_consumer_test.go`,
 以及 `tools/scripts/tests/k8s_deploy_contract.tests.ps1` 的三份告警契约。
 go 模块要求的 kafka-go 版本有下限检查 `go/shared/kafkautil/kafka_go_version_test.go`(§16.5)。
+入组失败的日志分级有 `bound_consumer_join_log_test.go`(前 7 次 info、第 8 次起 error、入组成功后从 1 数,§16.8);
+冒烟规则 `go-kafka-group-not-joined` 与这句文案的对应由 `tools/scripts/tests/smoke_gate.tests.ps1`「日志原文」一条守住。
+本机 compose 与调试栈的 kafka、mysql、redis 镜像与 K8s 清单逐字相同、K8s 一侧钉补丁版本与摘要、所有 Redis 同一个镜像,由 `tools/scripts/tests/infra_image_pin_contract.tests.ps1` 守住(§16.10、§16.11)。
+启动脚本认在跑的游戏进程、认不出时拒绝启动,由 `tools/scripts/tests/start_game_command_contract.tests.ps1`「在跑的游戏进程」一条守住(§16.11)。
 
 ## 12. 残余与取舍
 
@@ -274,6 +278,12 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
   各项的问题、取舍与边界见 §15。
 - 2026-12-11:查明本机三个组从没入过组(kafka-go v0.4.47 只发 JoinGroup v1,本机 broker 是 Kafka 4.0.0);13 个模块升到 kafka-go v0.4.50,
   go/shared 加 kafka-go 版本下限检查(§16)。
+- 2026-12-11 当晚:入组失败日志按连续次数分级(连续第 8 次起 error,冒烟规则 `go-kafka-group-not-joined` 判红,§16.8);
+  `start_game.ps1` 在游戏没在跑时让 compose 按定义重建不一致的基础设施容器,本机 kafka 跟上钉版(§16.7);§16.4、§16.6 相应就地修订。
+- 2026-12-11 同日再补:调试栈 mysql、kafka 的缺省镜像与本机 compose 的 match 私有集群跟上 K8s,新增以 K8s 清单为准的镜像一致性测试(§16.10);
+  §16.9 第二条就地订正。
+- 2026-12-11 同日三补:mysql、redis 改钉补丁版本与摘要,单实例 redis 从 dev 的 7.2 改成线上集群的 8.10.2,测试要求摘要并把三套 Redis 并成一组;
+  启动脚本遇到认不出的(以管理员身份起的)游戏进程拒绝启动(§16.11);§16.10 三处就地订正。
 
 ## 15. 设计记录:2026-11-26 收掉的评审建议项
 
@@ -357,7 +367,7 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
 
 **现象**:冒烟门禁窗口在一次没注入故障的本机启动里,看到 data_service 两个审计组(`data_service-transaction-log`、`data_service-player-snapshot`)
 与 guild 的 `guild-trial` 各打一百多行 error 级别的 `[kafka-bound] group=<组>: waiting for the next generation failed; consumer keeps running, retry in about <d>: EOF`
-(§2 等下一代次失败的分支)。
+(§2 等下一代次失败的分支;这是当时的文案,当晚改成按连续次数分级,见 §16.8)。
 
 **结论:是缺陷,不是启动期的正常重试**。这三个组在本机从没入过组,一条也没消费。
 
@@ -390,7 +400,7 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
    这份文件已经不在了,仓库里没有脚本写它,`docs/PROGRESS.md` 里也没有记录。此前 2026-11-30 的启动日志(`run/logs/game-launcher/20261130-054222-030/docker.log`)
    有 `No such image: apache/kafka:4.3.1@sha256:77e3…`;2026-12-03 起的 36 轮启动用的都是这个容器。
    `start_game.ps1` 起基础设施用 `up -d --no-recreate --pull never`,对已存在的容器也不查镜像(`Ensure-LocalComposeImages -SkipExistingContainers`),
-   所以已存在的容器会一直被沿用,compose 里的钉版和其它配置改动都到不了它。这段时间各窗口在本机做的「Kafka 4.3.1」核对,实际跑在 4.0.0 上。
+   所以已存在的容器会一直被沿用,compose 里的钉版和其它配置改动都到不了它(当晚已改:游戏没在跑时由 compose 按定义重建,见 §16.7)。这段时间各窗口在本机做的「Kafka 4.3.1」核对,实际跑在 4.0.0 上。
 4. **线上没遇到,但隐患在客户端**:K8s 清单同样钉 4.3.1,4.3.1 接受 v1。可只要 broker 是 4.0.0 这一版,v0.4.47 的消费组就整组不消费;
    问题在于客户端只会发一个版本,能不能工作取决于 broker 恰好是哪一版。
 
@@ -398,7 +408,8 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
 
 本机不跑告警。线上同样的情形会被停滞告警兜住:lag 探针把从没提交过的分区按日志起点算积压(`PartitionOffsets.Backlog`),
 `CommitStall` 见已提交位点不动就计时,有流量时 `DataServiceAuditConsumerStalled`、`GuildTrialResultConsumerLagging`(§9)会响。
-本机这一层靠冒烟门禁的日志判红([smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 B)。
+本机这一层当时什么都没挡住:冒烟门禁([smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 B)没有「出现 error 就判红」的规则
+(健康启动里 error 行太多,否决了),也没有针对这一行的规则。2026-12-11 当晚补了 `go-kafka-group-not-joined`(§16.8)。
 
 ### 16.4 修法
 
@@ -414,9 +425,9 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
   - 其余差别是:CreateTopics、DeleteTopics 改为协商版本;ListGroups 多了 ProtocolType,并修了错误检查;OffsetFetch 修了错误检查;
     OffsetCommit 的 `CommittedLeaderEpoch` 最低版本从 v5 改成 v6。都不影响本仓的用法。
   - 代码、告警规则与运维手册里「按 v0.4.47 源码核对」的注释改成 v0.4.50。
-- **日志级别不变**:这一行保持 error,`kafka_bound_consumer_retry_total{stage="join"}` 照旧计数。健康启动应为 0 行(match 在同一个 broker 上一直是 0 行),
-  出现就说明协调者不可达或 broker 拒绝。现有日志里没有出现过别的原因;以后健康启动里若见到非 EOF 的暂时原因
-  (Kafka 刚清空时协调者未就绪、几个成员同时入组时的 RebalanceInProgress),再按存盘重试的做法分级(头几次记 info,持续失败才记 error)。
+- **日志级别**(2026-12-11 当晚修订。原写「保持 error,以后健康启动里见到非 EOF 的暂时原因再按存盘重试的做法分级」;负责人定「不等证据,
+  先按最标准的定」,当晚就分了级):按连续失败次数分级,连续第 1–7 次记 info,第 8 次起每次记 error 并写明还没入组,见 §16.8。
+  `kafka_bound_consumer_retry_total{stage="join"}` 每次失败照旧计数。
 
 ### 16.5 不用起服的检查
 
@@ -433,21 +444,217 @@ Java 版(`luyuan-java/xuanming-server-mmo`)的 match、guild、data 消费者用
 | CI `go-modules-ci.yml` 中 go/shared 那一格 | 每次推 main,以及改到 `go/**` 的 PR | 把报出的模块的 kafka-go 升到 v0.4.50 或更高(或去掉 replace),go.sum 换成对应的两行 |
 | Gemini | 本次交付验收(命令见 `docs/PROGRESS.md` 2026-12-11 同主题条目) | 同上 |
 
+版本检查只管「客户端只会发 v1」这一个原因。不管什么原因,组一直入不了组都由 §16.8 的分级日志与冒烟规则兜住;本机 broker 与 compose 定义不一致
+由 §16.7 的启动脚本改动消掉。
+
 ### 16.6 被否决的做法
 
-- **把这一行降成 info**:11 轮里只有它说明这三个组整轮没消费,降级等于把缺陷藏起来。
+- **把这一行整行降成 info**:11 轮里只有它说明这三个组整轮没消费,降级等于把缺陷藏起来。(仍否决。§16.8 是按连续次数分级:
+  暂时的几次记 info,一直入不了组照样是 error,冒烟判红。)
 - **只升 shared**:其余 12 个模块的 go.mod 仍列着 v0.4.47,与 shared 的新要求对不上,`-mod=readonly` 构建会报 go.mod 需要更新。
 - **把本机 broker 换回 4.3.1 就算修好**:4.3.1 接受 v1,但客户端只会发一个版本这件事还在,碰上 4.0.0 或以后再删 v0–v1 的版本,又会整组不消费。
 - **入组失败太久就让 owner 退出**:进程重启解决不了协议不兼容,线上已经有停滞告警。
 
-### 16.7 本机 kafka 容器与 compose 定义不一致(要负责人定,本窗口没改)
+### 16.7 本机容器与 compose 定义不一致:启动脚本改为让 compose 按定义重建(2026-12-11 当晚修)
 
-- **现状**:本机 `kafka` 容器是 4.0.0。客户端升级之后它不再引起这个缺陷,但它不是 compose 钉的版本;`--no-recreate` 也让之后对 compose 中
-  kafka 服务的改动都到不了它,包括同日「Kafka 写入收口」条目改的 `auto.create.topics.enable=false`。
-- **恢复本机**(需负责人同意:会删掉旧容器并联网拉镜像):`docker rm -f kafka` 删容器、保留命名卷 `deploy_kafka-data`,再跑 `start_game.ps1`。
-  容器不存在时,`Ensure-LocalComposeImages` 会按钉版拉 `apache/kafka:4.3.1@sha256:77e3…` 并新建容器。新 broker 若因 cluster id 不一致起不来,
-  卷也要删,本机 Kafka 数据随之清空(游戏未上线,可以清)。
-- **启动脚本该补的检查**:已有的基础设施容器与 compose 当前定义不一致就停下,并给出上面的恢复步骤。比对容器标签 `com.docker.compose.config-hash`
-  与 `docker compose config --hash <服务>`,镜像和环境变量的改动都能查出来。本窗口没做,原因有两条:
-  - 一加上,本机下一次启动就会停在 kafka 上,直到有人重建容器;要不要这样做、什么时候做,由负责人定。
-  - `start_game.ps1` 里有别的窗口还没提交的改动。
+原标题「本机 kafka 容器与 compose 定义不一致(要负责人定,本窗口没改)」,当时提议在启动脚本里比对哈希、不一致就停下。负责人当晚定:
+找出的问题当场修;游戏未上线,玩家数据可以清空。下面是改后的做法,原提议为什么没采用见本节末。
+
+- **根因不止 kafka 一个容器**:`start_game.ps1` 起基础设施一律 `up -d --no-recreate --pull never`,镜像预检也跳过已存在的容器
+  (`Ensure-LocalComposeImages -SkipExistingContainers`)。compose 定义改了什么(钉版、环境变量、命令、挂载),已存在的容器都不变。
+  - kafka 停在 4.0.0 八天是一例。
+  - compose 里 redis 的 `--maxclients` / `--enable-debug-command`、etcd 的换镜像与压缩参数,早就各写了一段「只对新建的容器生效,要手工 `--force-recreate`」。
+  - 同日「Kafka 写入收口」改的 `auto.create.topics.enable=false` 也到不了本机 broker。
+- **改法:判据交给 compose,脚本只决定这次让不让它重建**:
+  - 本仓的 Go 服务、C++ 节点与网关都没在跑时,`up -d --pull never` 不再带 `--no-recreate`。compose 按自己的判据重建与定义不一致的既有容器:
+    服务定义的哈希(镜像引用、环境变量、命令、挂载)、本机镜像 ID 变了、网络或命名卷对不上。共用网络命名空间(`network_mode: service:X`)的容器
+    随 X 一起重建(Redis 集群 1–5 号节点挂在 0 号上)。命名卷保留,数据不丢。
+  - 有在跑的,照旧带 `--no-recreate` 原样复用,并告警一行 `Game processes are running (...); existing Docker containers are reused as they are...`,
+    改动等下次停服后启动时生效。原因:在跑的 C++ 节点经不起 etcd 单独重启。compose 里 etcd 段写明,C++ etcd 流重建还没有运行证据,
+    可能进入约 181s 一轮的失租重注册循环。网关的认法与第 5 步复用网关时相同(`java.exe` 的命令行里有本仓的网关 jar)。
+  - 镜像预检不再跳过已存在的容器(删掉 `-SkipExistingContainers`):重建要用的镜像必须在本机,`--pull never` 不会替我们拉。
+    本地已有的不联网;缺的按钉版拉一次,拉不到就停(fail-closed)。
+  - 代码:`tools/scripts/start_game.ps1` 的 `Get-LocalInfraRecreateArguments` 与第 2 步的 compose up。契约测试
+    `tools/scripts/tests/start_game_command_contract.tests.ps1` 的「Docker 镜像预检」「基础设施容器重建开关」两条,CI `deploy-config-tests.yml` 的 pwsh 契约测试跑。
+  - compose 文件里 redis、etcd 那几段「只对新建的容器生效」与 `docs/ops/etcd-maintenance-runbook.md` 的对应段,同步改成新的生效方式。
+- **本机下一次停服后启动会发生什么**(交给 Gemini 时要知道):
+  - kafka 按钉版 `apache/kafka:4.3.1@sha256:77e3…` 重建,本机没有这个镜像就先拉。命名卷 `deploy_kafka-data` 照用:4.0.0 写的 KRaft 日志
+    4.3.1 能读(升级方向),cluster id 两边都来自 compose 的 `KAFKA_CLUSTER_ID`。
+  - 起不来时(`Kafka 在 120 秒内未就绪`)看 `docker --context desktop-linux logs kafka`。要删卷重来,本机 Kafka 数据随之清空(游戏未上线,可以清):
+    停服,`docker --context desktop-linux rm -f kafka`、`docker --context desktop-linux volume rm deploy_kafka-data`,再起。
+  - 别的窗口对 compose 的改动这时才第一次在本机生效,其中有 `auto.create.topics.enable=false`(漏建的 topic,写入直接报错)和 redis、etcd 的参数。
+    这次启动若有新的报错,先对照这几项。
+  - 其它与定义不一致的容器(redis、etcd、mysql 等)也各重建一次,数据都在命名卷里。
+- **原提议为什么没采用**(在脚本里比对容器标签 `com.docker.compose.config-hash` 与 `docker compose config --hash`,不一致就停下):
+  - 比对不准。按 docker/compose main 的源码核过(`cmd/compose/config.go`、`internal/confighash/hash.go`、`pkg/compose/create.go`、`pkg/compose/reconcile.go`):
+    建容器时写进标签的哈希,是把 `network_mode: service:X` 换成 `container:<X 的容器 ID>` 之后算的,`config --hash` 算的是没换的。
+    Redis 集群 1–5 号节点两边永远对不上,每次启动都会误报。compose 判断要不要重建还看镜像 ID、网络与命名卷,脚本里另写一份必然与 compose 不一致。
+  - 停下要人手工删容器。纯 AI 开发没人顺手做,本机就会一直停在那里;compose 自己重建、保留命名卷就是标准做法。
+- **另外两个没采用的做法**:
+  - 每次启动对基础设施一律 `--force-recreate`:没改动也重启 MySQL、Redis、Kafka、etcd,每次启动多等一轮就绪;游戏在跑时同样撞上 etcd 单独重启的问题。
+  - 先跑 `compose up --dry-run`,解析输出看哪些会重建再决定:输出是给人看的文字,不是接口,compose 换个版本措辞就变;判据仍是 compose 的,
+    多这一步只换来一个更脆的解析。
+- **与同日 mysql、redis 改钉版叠加**:同日别的窗口把 compose 的 mysql 从 `mysql:latest` 改成 `mysql:8.0`、单实例 redis 从 `redis:latest`
+  改成 `redis:7.2`,与 K8s 相同(写本节时还在工作区、没提交)。以前的 `latest` 让本机跑在 MySQL 9.x、Redis 8.x 上。两处改动叠在一起,下一次停服后
+  启动时 compose 会自动按新钉版重建这两个容器,而旧卷是更高版本写的:MySQL 8.0 拒绝降级启动(`Downgrade is not supported`),Redis 7.2 读不了新版本的
+  RDB(`Can't handle RDB format version`)。容器起不来,启动停在等它就绪那一步,不会带着旧数据半启动(fail-closed)。
+  - 处置归那个窗口:compose 里 mysql、redis 两段注释写了「停服后删掉卷再起」,步骤指向[冒烟门禁](smoke-only-defect-gates.md)第 7 节 A。
+  - 清的时候要守的两条:MySQL、Redis 一起清,只清一个两边的数据对不上;etcd 不动,里面发号器的 `/id_issuer/`、`/id_registry/` 两组键必须保留
+    ([压测清场](../rules/stress-testing.md)第 6 条)。上线前数据可以清空。
+
+### 16.8 入组失败的日志分级与冒烟判红(2026-12-11 当晚补)
+
+- **为什么改**:§16.4 原定「日志级别不变,以后见到暂时原因再分级」;负责人当晚定「不等证据,先按最标准的定」。
+  - 暂时的失败按 info 记:Kafka 官方 Java 客户端(`AbstractCoordinator`)把再均衡、协调者在加载或切换这类入组失败都按 info 记,自己重试。
+  - 持续失败升成 error:本仓 scene 存盘重试已是这个做法,没发出去的第一次记 WARN,连续第 13 次记 ERROR
+    ([smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 B「顺带发现」第三条)。Java 客户端没有这一档,一直入不了组也只有 info,
+    靠消费延迟告警发现;本仓本机不跑告警,所以要这一档给冒烟判红。
+- **规则**(`go/shared/kafkautil/group_lag.go` 的 `logBoundJoinFailure`):按连续失败次数分级,入组成功一次就从头数。
+  - 连续第 1–7 次:info,`[kafka-bound] group=<组>: waiting for the next generation failed (<n> in a row); consumer keeps running, retry in about <d>: <原因>`。
+  - 连续第 8 次起:每次 error,文案多一句 `STILL NOT IN THE GROUP, nothing is consumed until it joins`。
+  - 每次失败照旧退避,照旧计 `kafka_bound_consumer_retry_total{stage="join"}`。线上的停滞告警不变。
+- **为什么是 7 次**:
+  - 时间怎么算:失败交到 Run 之后两边同时计时,下一次入组在较晚的那个之后。kafka-go 自己等 `JoinGroupBackoff`(缺省 5s;RebalanceInProgress 例外,
+    它不离组也不等,由 broker 的再均衡超时节流);Run 按 §2 的退避等(1s 起翻倍、封顶 30s,生产抖动取 [d/2, d])。
+    第 8 次失败离第 1 次,RebalanceInProgress 时至少约 45s(0.5+1+2+4+8+15+15),EOF 这类至少约 58s(每段至少 5s),不抖动时 91–99s。
+  - 暂时的原因都在这之内恢复:几个实例同时起停的再均衡、broker 刚起时协调者还在加载位点。
+  - 过了还没入组,这个组就一条也没消费。§16.1 的缺陷换成这套规则,每轮从一分钟左右起每 15–30 秒一行 error,照样判红。
+- **冒烟判红**:`tools/scripts/lib/smoke_gate.ps1` 加规则 `go-kafka-group-not-joined`,只认 error 档那句;info 档不判红。
+- **检查**:
+
+| 谁跑 | 何时 | 查什么 | 红了怎么办 |
+|---|---|---|---|
+| CI `go-modules-ci.yml` 中 go/shared 那一格 | 每次推 main,以及改到 `go/**` 的 PR | `TestBoundConsumerGroupJoinFailureLogsErrorOnlyWhenItPersists`:前 7 次 info、第 8 次 error、成功后从 1 数;文案整句钉住 | 改文案要同时改冒烟规则与 `smoke_gate.tests.ps1` 的样例 |
+| CI `deploy-config-tests.yml` 的 pwsh 契约测试 | 改到 `tools/scripts/**` 或 `go/shared/kafkautil/group_lag.go` 的推送与 PR | `smoke_gate.tests.ps1`:error 档样例判红、info 档样例不判红;「日志原文」一条从 group_lag.go 取 error 格式串拼一行,必须命中这条规则 | 同上 |
+| Gemini 跑的一键冒烟门禁 | 每次交付验收 | 本轮日志里出现 error 档 | 一直入不了组是真异常:按 [runbook §6](../ops/kafka-bound-consumer-runbook.md) 查原因,交回 Claude |
+
+### 16.9 漏洞分析:这些改动挡不住什么
+
+- **游戏一直有进程在跑**:compose 的改动一直到不了已有容器,每次启动只告警。要停服再启动一次。
+- **调试栈的 mysql 仍是浮动 tag**(当天已修,见 §16.10):原写「`deploy/debug/compose.game.yml` 的缺省镜像还是 `${MYSQL_IMAGE:-mysql:latest}`,
+  与本机 compose、K8s 的 8.0 不一致;属于 mysql 改钉版那个窗口的范围,本窗口没改」。负责人随后选在本窗口改;动手时查出调试栈的 kafka
+  与本机 compose 的 match 私有集群也没跟上 K8s,三处一起改,并加了测试。调试栈已建好的基础设施不会被脚本替换,换镜像要整栈重来(§16.10)。
+- **版本下限只管 kafka-go**:C++ 的 librdkafka、Java 的 kafka-clients 入组前自己协商版本,不受这条检查管;它们入不了组时不会打本节的日志,
+  要看各自的日志与线上的停滞告警。
+- **冒烟跑得太短**:一直入不了组要一分钟上下才出现 error 档。冒烟门禁一轮远长于此,按现有场景不受影响;以后若有不到一分钟的冒烟,
+  这条规则抓不到,要另看 lag 探针的 `have no committed offset` 行。
+
+### 16.10 本机与调试栈的基础设施镜像跟上 K8s,改由测试守住(2026-12-11 同日补)
+
+- **起因**:负责人选「在这里改」,把调试栈的 MySQL 缺省镜像钉到 8.0。动手前按同一类问题把三份部署定义逐个对了一遍,不止这一处没跟上:
+
+| 位置 | 改前 | K8s 清单 | 怎么漏的 |
+|---|---|---|---|
+| 调试栈 `deploy/debug/compose.game.yml` 的 mysql | `${MYSQL_IMAGE:-mysql:latest}` | `mysql:8.0` | 12-11 本机 compose 改钉版时没带上调试栈 |
+| 调试栈的 kafka、kafka-init | `${KAFKA_IMAGE:-apache/kafka:latest}` | `apache/kafka:4.3.1@sha256:77e3…` | 10-15「四处统一钉」只数了 K8s 两处与本机 compose 两处 |
+| 本机 compose 的 match 私有 Redis Cluster(六个节点与建群) | `redis:7.2` | `redis-match-cluster.yaml`:`redis:8.10.2@sha256:6f81…` | 11-12 K8s 升 8.10.2 时只改了 K8s;12-11 本机钉版的记录写成「六个节点原来就是 7.2」,当成已对齐 |
+
+  三处是同一个形态:改了 K8s 或其中一份 compose,漏了别的副本。部署手册里写着「四处同改」,也没挡住。调试栈的 kafka 还是本节缺陷的近亲:
+  调试栈不许自动拉取,用的是本机缓存的 `latest`,而本机主栈那份 `latest` 缓存就停在 4.0.0。
+- **改法**:
+  - 调试栈:mysql 缺省 `mysql:8.0`,kafka 与 kafka-init 缺省 `apache/kafka:4.3.1@sha256:77e3…`,与 K8s 逐字相同,仍可用 `MYSQL_IMAGE`、`KAFKA_IMAGE` 覆盖。
+  - 本机 compose 的 match 集群七处改成 `redis:8.10.2@sha256:6f81…`。从 7.2 升上来,nodes.conf 与 AOF 新版本照读,不用清卷。
+    `start_game.ps1` 的基础设施清单含这七个服务:下一次停服后启动,镜像预检先拉缺的镜像,§16.7 的改动让 compose 按新镜像重建它们,
+    `redis-cluster-init` 再跑一次,集群已建好就跳过。
+  - 新测试 `tools/scripts/tests/infra_image_pin_contract.tests.ps1`:kafka、mysql、单实例 redis、match 私有集群四组,每组以 K8s 清单为基准,
+    本机 compose 与调试栈的服务逐个与它比;K8s 一侧必须写明标签,不许是 `latest`(当天 §16.11 收紧:redis 并成一组,K8s 一侧必须是补丁版本加摘要)。etcd(`etcd_maintenance_contract`)、玩家域与控制集群及
+    `deploy/compose.redis-cluster.yml`(`redis_player_cluster_contract`)早有测试守,不重复。CI 的 `deploy-config-tests.yml` 自动扫到它,
+    触发路径已含三份部署定义。
+  - 部署手册 `deploy/k8s/README.md` 的 kafka 钉版一节就地订正为六处;`tools/scripts/README.md` 加「基础设施镜像」一段:先拉镜像的命令,
+    以及已建过的调试栈怎样重来。
+- **设计要点**:
+  - 事实源是 K8s 清单,compose 只跟随。测试只比「是否逐字相同」,不写死版本号:换版本时 K8s 与 compose 同批改,测试不用动;只改一边就红。
+    写死版本号的测试每次升级都要跟着改,久了大家习惯「顺手改测试」,就等于没守。
+  - 按仓库名挑镜像(`mysql:`、`redis:`、`apache/kafka:`),同一份清单里的 busybox、redis_exporter 不会误入;同一份清单里同一个仓库只许一个取值,
+    节点、等待、建群几处也就顺带对上了。
+  - 调试栈写成 `${变量:-缺省}`,核对缺省值;写成没有缺省值的变量,测试直接判红,不让它悄悄绕过。
+  - 用 Python 按测试的同一套规则对 HEAD(`81189e208`)重放:12 处不一致全部判红(调试栈 kafka 2 处;mysql 2 处,本机 compose 与调试栈各一;
+    本机单实例 redis 1 处;match 集群 7 处);对改后的工作区重放,0 处。这条测试早在的话,同一天另一个窗口改的本机 mysql、redis 也会被它要求。
+- **调试栈换镜像的后果**:调试栈的启动与重编脚本把建好的基础设施容器当成不可替换。`start_docker_debug.py` 要求容器的镜像 ID 等于 compose
+  解析出的镜像,`rebuild_all_docker_debug.py` 同样核对,不符就拒绝,不替人换镜像。这是对的:换镜像等于换数据的主人,MySQL 不许从新版本
+  降回 8.0,Kafka 的 KRaft 元数据只升不降。所以已建过的调试栈要 `down -v` 整栈重来,步骤在 `tools/scripts/README.md`「基础设施镜像」。
+  整栈一起清时发号器的水位不用保留,因为没有哪个库还留着旧号;主栈只清数据库时必须保留 etcd 的 `/id_issuer/`、`/id_registry/`,两者不矛盾。
+- **没采用的做法**:
+  - 调试栈另钉一套版本:两个本机栈版本不同,冒烟结果互相印证不了。
+  - 测试里写死期望的版本号:理由见上。
+  - mysql、单实例 redis 也钉摘要:K8s 只钉标签,compose 跟随 K8s。要钉摘要就 K8s 与 compose 一起钉,那是供应链加固,不是这一路要解决的
+    「本机与线上版本不同」(与 `docs/design/smoke-only-defect-gates.md` 第 7 节 A 第 6 条的定案相同)。**当天订正:改为采用,K8s 与 compose
+    一起钉(§16.11)。** 只钉标签时,补丁版本本身就会在机器之间、本机与线上之间不同,这正是这一路要解决的问题,不只是供应链加固。
+  - 让调试栈脚本自动换基础设施镜像:与「基础设施建好不替换」的设计冲突,MySQL 降级本来也无法原地完成。
+- **还挡不住的**:
+  - K8s 清单本身选的版本对不对,测试不管,它就是基准。
+  - 只钉标签的 `mysql:8.0`、`redis:7.2`,不同机器上缓存的可能是不同补丁版本;钉了摘要的 kafka、etcd、Redis 集群没有这个问题。(当天已修,见 §16.11。)
+  - 本机 compose 的 `nacos` 仍是 `latest`:只给 Java 的 nacos profile 用,`start_game.ps1` 不起它,归 Java 待办(`docs/notes/todo_zh.md` 第 297 条)。
+  - 通行证(`deploy/passport/docker-compose.yml`)等别的 compose 各有用途与钉法,不在这四组之内。
+- **检查**:
+
+| 谁跑 | 何时 | 查什么 | 红了怎么办 |
+|---|---|---|---|
+| CI `deploy-config-tests.yml` 的 pwsh 契约测试 | 改到 `deploy/k8s/manifests/**`、`deploy/docker-compose.yml`、`deploy/debug/**`、`tools/scripts/**` 的推送与 PR | `infra_image_pin_contract.tests.ps1`:四组镜像与 K8s 清单逐字相同 | 照报错把漏改的那处改成 K8s 的引用;要换版本就 K8s 与 compose 同批改 |
+| Gemini | 这次交付验收 | 本机跑这个测试;停服后启动一次,match 集群换成 8.10.2、`redis-cluster-init` 退出 0;建过调试栈的,按 README 整栈重来后起得来 | 首错日志交回 Claude |
+
+### 16.11 mysql、redis 改钉摘要,单实例 redis 跟上线上集群;启动脚本认不出管理员身份起的进程时拒绝启动(2026-12-11 同日三补)
+
+- **起因**:负责人重申「查出的问题当场修,文档里登记成残余也算留」。§16.10「还挡不住的」记的「只钉标签会漂补丁版本」,以及上一轮交付时
+  说的「以管理员身份起的进程,启动脚本认不出」,都按这条当场修。动手时又查出单实例 redis 的版本跟错了对象。
+- **mysql、redis 改钉补丁版本与摘要**:
+  - 只钉标签时,`mysql:8.0`、`redis:7.2` 会被上游重推:每台机器、K8s 每次拉镜像拿到的是当时的补丁版本,各自缓存的可能不同。
+    仓库里 kafka、etcd、Redis 集群、通行证早已写成「补丁版本@摘要」,这两个是例外。
+  - 摘要的来源:12-11 向 registry-1.docker.io 查 manifest index 的 `docker-content-digest`(查法同 `deploy/passport/docker-compose.yml` 文件头)。
+    `mysql:8.0` 当天指向 8.0.46 的 `sha256:7dcddc01…`,与通行证库已钉的是同一个,查 `8.0.47` 没有这个标签;所以 mysql 这一步只是把当天的
+    内容钉住,版本没变。`redis:7.2` 当天指向 7.2.17(Docker Hub 标签列表比对摘要),但单实例 redis 没有停在 7.2,见下一条。
+  - 写补丁版本而不写 `mysql:8.0@sha256:…`:带摘要时标签只给人看,写浮动标签会让人以为是「8.0 的最新版」;仓库里其余钉法都写补丁版本。
+  - 改了:K8s `mysql.yaml`、`mysql-backup-cronjob.yaml`(备份要与服务端同一个 mysqldump),本机 compose 与调试栈的 mysql。
+- **单实例 redis 从 7.2 改成线上集群的 8.10.2(版本跟错了对象)**:
+  - 生产只剩三套 Redis Cluster,都钉 `redis:8.10.2@sha256:6f81…`,同一版本、同一份运维口径(`redis-cluster-all-domains-20261110.md` §0 第 1 条)。
+    K8s 的单实例 `redis.yaml` 只在 dev 没开控制集群时部署;本机与调试栈的单实例同样是在顶替线上那几套集群。
+  - 12-11 别的窗口把本机 redis 从 `latest` 钉到 `redis:7.2`,依据是 dev 的 `redis.yaml`,并写下「线上是 7.2」。线上其实是 8.10.2,
+    `latest` 在 2026-10 拉到的也正是 8.10.2(`redis-cluster.yaml` 文件头)。钉成 7.2 等于把本机从线上版本往回退,还多出「旧卷 RDB 读不了」的一次性处置。
+  - 改了:K8s `redis.yaml`(dev 单实例,7.2 → 8.10.2,升级方向,PVC 里旧版本写的 AOF 新版本照读)、本机 compose 与调试栈的 redis。
+  - 别处文档写的版本要求都还满足:`#!lua` 要 Redis ≥ 7(`cross-zone-scene-travel.md`)、WAITAOF 要 ≥ 7.2(`db-retry-owner-routing.md`)、
+    guild 启动核 MySQL ≥ 8.0.29(`guild-phase2/92-handoff.md`)。那些文档里「K8s 是 redis:7.2」「mysql:8.0」的字样是写时的事实,不逐篇改;
+    现在的版本以清单为准,由测试守住。
+- **测试收紧**(`infra_image_pin_contract.tests.ps1`):
+  - K8s 一侧必须是「仓库:补丁版本@sha256:64 位摘要」,`latest`、`8.0`、`7.2` 这类都判红。以后谁把哪处改回只钉标签,测试就红。
+  - Redis 并成一组:基准是 `redis-cluster.yaml`(玩家域与控制集群),`redis-match-cluster.yaml`、`redis.yaml`、本机 compose 的单实例与
+    match 集群七处、调试栈的 redis 都必须与它逐字相同。「所有 Redis 同一个版本」从一句设计原则变成了测试。
+  - 用 Python 按同一套规则重放:HEAD(`81189e208`)15 处判红(kafka 2、mysql 基准只钉标签 1 外加 2 处不一致、redis 10),工作区 0 处。
+- **启动脚本认不出以管理员身份起的进程:拒绝启动**:
+  - 问题:§16.7「游戏在跑就不重建基础设施」按 WMI 的 `ExecutablePath`(网关按 `CommandLine`)认本仓的进程。以管理员身份起的进程,
+    非管理员的 PowerShell 读到的这两个字段是空的,原来的判断当它们没在跑。
+  - 查下去不止这一处:第 3 步 `Repair-PidRecords` 用 `Get-Process` 的路径核对 PID 记录,读不到同样当失效删掉;`go_services.ps1` 认已在跑的
+    实例(`Test-InstanceProcessIdentity`)也要路径对得上,对不上就再起一份。也就是游戏在跑时重建 etcd 等容器之后,还会再起第二份实例。
+  - 改法:`start_game.ps1` 抽出 `Get-RunningGameProcessLabels`。读得到路径的照旧按本仓路径、网关 jar 认;名字是本仓的 Go 服务或
+    gate、scene、battle,路径读不到,又在本登录会话里的,直接报错停下(在任何 compose 与 PID 记录操作之前),点名这些进程,告诉人两条路:
+    在管理员 PowerShell 里把它们停掉,或在管理员 PowerShell 里跑启动脚本(那里读得到路径,认得清)。
+  - 为什么只认本会话:系统服务在会话 0,别的登录用户在各自的会话,它们的路径同样读不到;不按会话过滤,一个叫 `db.exe` 的系统服务
+    就能让本机永远起不来。
+  - 读不到命令行的 `java.exe` 不算:本机常有别的 JVM(IDE、构建守护进程),一律拒绝误伤太大;网关第 5 步另按 8081 的归属核对
+    (`Save-GatewayPid`),认不出时告警、不写 PID。
+  - 先试过「认不出的按在跑算、跳过重建、只告警」:只挡住了重建,PID 记录照样被删、实例照样再起一份,所以改成停下。
+  - 写的时候踩到一个 PowerShell 的坑:变量名可以带 `?`,`"$name? (PID …)"` 展开的是变量 `$name?`(空串),要写 `"${name}? …"`。
+    最终版本不再用这种标签,但用解析器把全仓 181 个 PowerShell 脚本的可展开字符串扫了一遍,没有别处这样写。
+- **顺带订正**:`deploy/compose.redis-cluster.yml` 文件头「那一套是 match 私有的 redis:7.2」随 §16.10 过时,改成两套同一个摘要。
+- **换镜像之后会发生什么**(交给 Gemini 时要知道):
+  - 本机主栈下一次停服后启动:mysql 若本机缓存的 `mysql:8.0` 就是 8.0.46 这一份,镜像 ID 相同,不重建;是更早的 8.0.x 就按新镜像重建,
+    8.0 内的补丁升级原地完成。redis 换成 8.10.2 重建:卷里是 7.2 写的数据照读;是以前 `latest` 拉到的比 8.10.2 更新的版本写的,
+    RDB 读不了(`Can't handle RDB format version`),按冒烟门禁文档第 7 节 A 删卷再起。
+  - 调试栈:mysql、redis 换了镜像,已建好的会被启动与重编脚本拒绝,与 §16.10 一样整栈重来。
+  - dev 的 K8s:下一次 `infra-up` / `all-up` 会改 `sts/redis` 的 Pod 模板,`k8s_deploy.ps1` 在任何写操作之前拒绝,要显式加
+    `-ConfirmRedisCoreRestart`(重启 redis-0,dev 才部署这个单实例)。`mysql.yaml` 的镜像字符串变了,Pod 模板跟着变,下一次 apply
+    会重建集群内 MySQL 这一个 Pod:集群里缓存的若是更早的 8.0.x,这是一次 8.0 内的补丁升级,原地完成;数据在 PVC 上。
+    集群内 MySQL 只给 dev、kind 用。
+- **没采用的做法**:
+  - 单实例 redis 留在 7.2、只钉摘要:测试能过,但本机与 dev 仍跑在线上没有的版本上,§16.10 要解决的「本机与线上版本不同」原样留着。
+  - mysql 升到 8.4(Java 版用 8.4.11):线上数据层是 TiDB,本机 8.0 是在模拟它;8.4 还改了认证插件的缺省,牵动各语言驱动。不在这一路。
+  - 启动脚本一律要求在管理员 PowerShell 里跑:改变所有人的用法,只为一个少见的情形;认不出时停下并说明,已经挡住了。
+- **还挡不住的**:
+  - 摘要钉住的是当天的内容;上游出了安全补丁,要有人按 `deploy/passport/docker-compose.yml` 文件头的查法取新摘要,K8s 与 compose 同批改。
+    没有自动提醒。
+  - 启动脚本在管理员 PowerShell 里跑、游戏进程却是普通权限起的:读得到路径,照常认,不受影响。
+- **检查**:
+
+| 谁跑 | 何时 | 查什么 | 红了怎么办 |
+|---|---|---|---|
+| CI `deploy-config-tests.yml` 的 pwsh 契约测试 | 改到 `deploy/k8s/manifests/**`、两份 compose、`tools/scripts/**` 的推送与 PR | `infra_image_pin_contract.tests.ps1`:三组镜像与 K8s 清单逐字相同,K8s 一侧是补丁版本加摘要;`start_game_command_contract.tests.ps1`「在跑的游戏进程」:认得出的、不算的、认不出时停下并点名 | 照报错改;换版本就 K8s 与 compose 同批改 |
+| Gemini | 这次交付验收 | 本机跑这两个测试;停服后启动一次,`docker --context desktop-linux exec redis redis-server --version` 是 8.10.2,mysql 的 `SELECT VERSION()` 是 8.0.46;建过调试栈的整栈重来后起得来 | 首错日志交回 Claude |

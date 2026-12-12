@@ -623,9 +623,9 @@ constexpr SkillScrollCatalogInfo::ParseTableT_ SkillScrollCatalogInfo::InternalG
       0, // no _extensions_
       16, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294901760,  // skipmap
+      4294901766,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      16,  // num_field_entries
+      14,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -640,107 +640,93 @@ constexpr SkillScrollCatalogInfo::ParseTableT_ SkillScrollCatalogInfo::InternalG
        {386, 0, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.skill_table_ids_)}},
       // uint32 scroll_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.scroll_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.scroll_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.scroll_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.name_)}},
-      // string description = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 2, 0,
-        PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 rarity_tier = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rarity_tier_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rarity_tier_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rarity_tier_)}},
       // uint32 fragment_item_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.fragment_item_id_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.fragment_item_id_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.fragment_item_id_)}},
       // uint32 random_fragment_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.random_fragment_count_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.random_fragment_count_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_fragment_count_)}},
       // uint64 random_gold_cost = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.random_gold_cost_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.random_gold_cost_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_gold_cost_)}},
       // uint32 targeted_fragment_count = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.targeted_fragment_count_), 9>(),
-       {64, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.targeted_fragment_count_), 7>(),
+       {64, 7, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_fragment_count_)}},
       // uint64 targeted_gold_cost = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.targeted_gold_cost_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.targeted_gold_cost_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_gold_cost_)}},
       // uint32 dismantle_fragment_count = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.dismantle_fragment_count_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.dismantle_fragment_count_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.dismantle_fragment_count_)}},
       // uint32 rare_scroll_item_id = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_scroll_item_id_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_scroll_item_id_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_item_id_)}},
       // uint32 rare_scroll_count = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_scroll_count_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_scroll_count_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_count_)}},
       // uint32 rare_ink_item_id = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_ink_item_id_), 13>(),
-       {104, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_ink_item_id_), 11>(),
+       {104, 11, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_item_id_)}},
       // uint32 rare_ink_count = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_ink_count_), 14>(),
-       {112, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_ink_count_), 12>(),
+       {112, 12, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_count_)}},
       // uint64 rare_gold_cost = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_gold_cost_), 15>(),
-       {120, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillScrollCatalogInfo, _impl_.rare_gold_cost_), 13>(),
+       {120, 13, 0,
         PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_gold_cost_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 scroll_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.scroll_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 3;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.description_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.scroll_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rarity_tier = 4;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 fragment_item_id = 5;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.fragment_item_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.fragment_item_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 random_fragment_count = 6;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_fragment_count_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_fragment_count_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 random_gold_cost = 7;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_gold_cost_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.random_gold_cost_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 targeted_fragment_count = 8;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_fragment_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_fragment_count_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 targeted_gold_cost = 9;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_gold_cost_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.targeted_gold_cost_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 dismantle_fragment_count = 10;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.dismantle_fragment_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.dismantle_fragment_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rare_scroll_item_id = 11;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_item_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_item_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rare_scroll_count = 12;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_scroll_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rare_ink_item_id = 13;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_item_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_item_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rare_ink_count = 14;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_ink_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 rare_gold_cost = 15;
-      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_gold_cost_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_gold_cost_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated uint32 skill_table_ids = 16;
       {PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.skill_table_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     }},
     // no aux_entries
     {{
-      "\26\0\4\13\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-      "SkillScrollCatalogInfo"
-      "name"
-      "description"
     }},
   };
 }
@@ -756,12 +742,6 @@ inline constexpr SkillScrollCatalogInfo::Impl_::Impl_(
          }
         ,
         _skill_table_ids_cached_byte_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         scroll_id_{0u},
         rarity_tier_{0u},
         fragment_item_id_{0u},
@@ -4548,9 +4528,9 @@ constexpr SkillCatalogEntry::ParseTableT_ SkillCatalogEntry::InternalGeneratePar
       0, // no _extensions_
       31, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      2147483648,  // skipmap
+      2147483686,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      31,  // num_field_entries
+      28,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -4562,194 +4542,179 @@ constexpr SkillCatalogEntry::ParseTableT_ SkillCatalogEntry::InternalGeneratePar
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 skill_table_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.skill_table_id_), 5>(),
-       {8, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.skill_table_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.skill_table_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.name_)}},
-      // string description = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.icon_key_)}},
       // uint32 class_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.class_id_), 6>(),
-       {40, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.class_id_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.class_id_)}},
-      // string category = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 3, 0,
-        PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.category_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bool passive = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SkillCatalogEntry, _impl_.passive_), 19>(),
-       {56, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SkillCatalogEntry, _impl_.passive_), 16>(),
+       {56, 16, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.passive_)}},
       // uint32 target_team = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.target_team_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.target_team_), 4>(),
+       {64, 4, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.target_team_)}},
       // uint32 max_targets = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.max_targets_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.max_targets_), 5>(),
+       {72, 5, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_targets_)}},
       // uint32 unlock_level = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.unlock_level_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.unlock_level_), 6>(),
+       {80, 6, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlock_level_)}},
       // uint32 max_rank = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.max_rank_), 10>(),
-       {88, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.max_rank_), 7>(),
+       {88, 7, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_rank_)}},
       // uint32 rank = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.rank_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.rank_), 8>(),
+       {96, 8, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_)}},
       // uint32 rank_limit = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.rank_limit_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.rank_limit_), 9>(),
+       {104, 9, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_limit_)}},
       // double mana_percent = 14;
       {::_pbi::TcParser::FastF64S1,
-       {113, 13, 0,
+       {113, 10, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.mana_percent_)}},
       // uint32 cooldown_rounds = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.cooldown_rounds_), 15>(),
-       {120, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillCatalogEntry, _impl_.cooldown_rounds_), 12>(),
+       {120, 12, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.cooldown_rounds_)}},
       // uint64 next_rank_cost = 16;
       {::_pbi::TcParser::FastV64S2,
-       {384, 14, 0,
+       {384, 11, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.next_rank_cost_)}},
       // uint32 upgrade_block_tip_id = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 16, 0,
+       {392, 13, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.upgrade_block_tip_id_)}},
       // uint32 duration_rounds = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 17, 0,
+       {400, 14, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.duration_rounds_)}},
       // bool allow_dead_target = 19;
       {::_pbi::TcParser::FastV8S2,
-       {408, 20, 0,
+       {408, 17, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.allow_dead_target_)}},
       // uint32 ability_kind = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 18, 0,
+       {416, 15, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.ability_kind_)}},
       // uint32 caster_mask = 21;
       {::_pbi::TcParser::FastV32S2,
-       {424, 23, 0,
+       {424, 20, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.caster_mask_)}},
       // uint32 action_tags = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 24, 0,
+       {432, 21, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.action_tags_)}},
       // .SupportSkillPreview support_preview = 23;
       {::_pbi::TcParser::FastMtS2,
-       {442, 4, 0,
+       {442, 1, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.support_preview_)}},
       // uint32 season_id = 24;
       {::_pbi::TcParser::FastV32S2,
-       {448, 25, 0,
+       {448, 22, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.season_id_)}},
       // uint32 scroll_id = 25;
       {::_pbi::TcParser::FastV32S2,
-       {456, 26, 0,
+       {456, 23, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.scroll_id_)}},
       // uint32 rarity_tier = 26;
       {::_pbi::TcParser::FastV32S2,
-       {464, 27, 0,
+       {464, 24, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rarity_tier_)}},
       // bool craft_unlock_required = 27;
       {::_pbi::TcParser::FastV8S2,
-       {472, 21, 0,
+       {472, 18, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.craft_unlock_required_)}},
       // bool unlocked_by_book = 28;
       {::_pbi::TcParser::FastV8S2,
-       {480, 22, 0,
+       {480, 19, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlocked_by_book_)}},
       // uint32 secondary_target_policy = 29;
       {::_pbi::TcParser::FastV32S2,
-       {488, 28, 0,
+       {488, 25, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.secondary_target_policy_)}},
       // uint32 exclusive_group = 30;
       {::_pbi::TcParser::FastV32S2,
-       {496, 29, 0,
+       {496, 26, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.exclusive_group_)}},
       // bool equipped = 31;
       {::_pbi::TcParser::FastV8S2,
-       {504, 30, 0,
+       {504, 27, 0,
         PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.equipped_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 skill_table_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 3;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 4;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 class_id = 5;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.class_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string category = 6;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.category_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.class_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool passive = 7;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.passive_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.passive_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 target_team = 8;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.target_team_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.target_team_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_targets = 9;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_targets_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_targets_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 unlock_level = 10;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlock_level_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlock_level_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_rank = 11;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_rank_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.max_rank_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rank = 12;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rank_limit = 13;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_limit_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rank_limit_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // double mana_percent = 14;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.mana_percent_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.mana_percent_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 cooldown_rounds = 15;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.cooldown_rounds_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.cooldown_rounds_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_rank_cost = 16;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.next_rank_cost_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.next_rank_cost_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 upgrade_block_tip_id = 17;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.upgrade_block_tip_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.upgrade_block_tip_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 duration_rounds = 18;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.duration_rounds_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.duration_rounds_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool allow_dead_target = 19;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.allow_dead_target_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.allow_dead_target_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 ability_kind = 20;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.ability_kind_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.ability_kind_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 caster_mask = 21;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.caster_mask_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.caster_mask_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 action_tags = 22;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.action_tags_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.action_tags_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .SupportSkillPreview support_preview = 23;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.support_preview_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.support_preview_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 season_id = 24;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.season_id_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.season_id_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scroll_id = 25;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.scroll_id_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.scroll_id_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rarity_tier = 26;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool craft_unlock_required = 27;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.craft_unlock_required_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.craft_unlock_required_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool unlocked_by_book = 28;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlocked_by_book_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.unlocked_by_book_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 secondary_target_policy = 29;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.secondary_target_policy_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.secondary_target_policy_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 exclusive_group = 30;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.exclusive_group_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.exclusive_group_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool equipped = 31;
-      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.equipped_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.equipped_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4759,12 +4724,9 @@ constexpr SkillCatalogEntry::ParseTableT_ SkillCatalogEntry::InternalGeneratePar
         #endif
     }},
     {{
-      "\21\0\4\13\10\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\21\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SkillCatalogEntry"
-      "name"
-      "description"
       "icon_key"
-      "category"
     }},
   };
 }
@@ -4774,16 +4736,7 @@ inline constexpr SkillCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        category_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         support_preview_{nullptr},
@@ -8771,13 +8724,10 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_._has_bits_),
-        34, // hasbit index offset
+        31, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.skill_table_id_),
-        PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.class_id_),
-        PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.category_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.passive_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.target_team_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.max_targets_),
@@ -8803,37 +8753,34 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.secondary_target_policy_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.exclusive_group_),
         PROTOBUF_FIELD_OFFSET(::SkillCatalogEntry, _impl_.equipped_),
-        5,
-        0,
-        1,
         2,
-        6,
+        0,
         3,
-        19,
+        16,
+        4,
+        5,
+        6,
         7,
         8,
         9,
         10,
-        11,
         12,
+        11,
         13,
-        15,
         14,
-        16,
         17,
+        15,
         20,
-        18,
+        21,
+        1,
+        22,
         23,
         24,
-        4,
+        18,
+        19,
         25,
         26,
         27,
-        21,
-        22,
-        28,
-        29,
-        30,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillLoadoutSchemeInfo_AttributeAllocatedEntry_DoNotUse, _impl_._has_bits_),
         5, // hasbit index offset
@@ -9021,10 +8968,8 @@ const ::uint32_t
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_._has_bits_),
-        19, // hasbit index offset
+        17, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.scroll_id_),
-        PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.rarity_tier_),
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.fragment_item_id_),
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.random_fragment_count_),
@@ -9038,21 +8983,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.rare_ink_count_),
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.rare_gold_cost_),
         PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.skill_table_ids_),
-        3,
         1,
         2,
+        3,
         4,
         5,
-        6,
         7,
-        9,
+        6,
         8,
+        9,
         10,
         11,
         12,
         13,
-        14,
-        15,
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CraftProxyDigestSummary, _impl_._has_bits_),
@@ -9406,45 +9349,45 @@ static const ::_pbi::MigrationSchema
         {42, sizeof(::ListSkillsRequest)},
         {47, sizeof(::ListSkillsResponse)},
         {66, sizeof(::SkillCatalogEntry)},
-        {131, sizeof(::SkillLoadoutSchemeInfo_AttributeAllocatedEntry_DoNotUse)},
-        {138, sizeof(::SkillLoadoutSchemeInfo)},
-        {159, sizeof(::SkillLoadoutSnapshot)},
-        {206, sizeof(::SaveSkillLoadoutRequest_AttributeAllocatedEntry_DoNotUse)},
-        {213, sizeof(::SaveSkillLoadoutRequest)},
-        {238, sizeof(::SaveSkillLoadoutResponse)},
-        {251, sizeof(::SwitchSkillLoadoutRequest)},
-        {262, sizeof(::SwitchSkillLoadoutResponse)},
-        {275, sizeof(::RentSkillLoadoutSlotsRequest)},
-        {286, sizeof(::RentSkillLoadoutSlotsResponse)},
-        {303, sizeof(::SkillCraftMasterySnapshot)},
-        {316, sizeof(::SkillScrollCatalogInfo)},
-        {351, sizeof(::CraftProxyDigestSummary)},
-        {366, sizeof(::SkillCraftingStateSnapshot)},
-        {415, sizeof(::GetSkillCraftingStateRequest)},
-        {416, sizeof(::GetSkillCraftingStateResponse)},
-        {423, sizeof(::CraftSkillBookRequest)},
-        {438, sizeof(::CraftSkillBookResponse)},
-        {453, sizeof(::LearnSkillBookRequest)},
-        {464, sizeof(::LearnSkillBookResponse)},
-        {477, sizeof(::DismantleSkillBookRequest)},
-        {486, sizeof(::DismantleSkillBookResponse)},
-        {499, sizeof(::SealSkillBookRequest)},
-        {508, sizeof(::SealSkillBookResponse)},
-        {523, sizeof(::UnsealSkillBookRequest)},
-        {532, sizeof(::UnsealSkillBookResponse)},
-        {545, sizeof(::SetCraftProxyStallRequest)},
-        {560, sizeof(::SetCraftProxyStallResponse)},
-        {567, sizeof(::CraftProxyStallInfo)},
-        {606, sizeof(::AckCraftProxyDigestRequest)},
-        {607, sizeof(::AckCraftProxyDigestResponse)},
-        {614, sizeof(::ListCraftProxyStallsRequest)},
-        {615, sizeof(::ListCraftProxyStallsResponse)},
-        {622, sizeof(::ClaimScrollCollectionMilestoneRequest)},
-        {633, sizeof(::ClaimScrollCollectionMilestoneResponse)},
-        {646, sizeof(::BatchDismantleSkillBooksRequest)},
-        {655, sizeof(::BatchDismantleSkillBooksResponse)},
-        {670, sizeof(::UpgradeSkillRequest)},
-        {681, sizeof(::UpgradeSkillResponse)},
+        {125, sizeof(::SkillLoadoutSchemeInfo_AttributeAllocatedEntry_DoNotUse)},
+        {132, sizeof(::SkillLoadoutSchemeInfo)},
+        {153, sizeof(::SkillLoadoutSnapshot)},
+        {200, sizeof(::SaveSkillLoadoutRequest_AttributeAllocatedEntry_DoNotUse)},
+        {207, sizeof(::SaveSkillLoadoutRequest)},
+        {232, sizeof(::SaveSkillLoadoutResponse)},
+        {245, sizeof(::SwitchSkillLoadoutRequest)},
+        {256, sizeof(::SwitchSkillLoadoutResponse)},
+        {269, sizeof(::RentSkillLoadoutSlotsRequest)},
+        {280, sizeof(::RentSkillLoadoutSlotsResponse)},
+        {297, sizeof(::SkillCraftMasterySnapshot)},
+        {310, sizeof(::SkillScrollCatalogInfo)},
+        {341, sizeof(::CraftProxyDigestSummary)},
+        {356, sizeof(::SkillCraftingStateSnapshot)},
+        {405, sizeof(::GetSkillCraftingStateRequest)},
+        {406, sizeof(::GetSkillCraftingStateResponse)},
+        {413, sizeof(::CraftSkillBookRequest)},
+        {428, sizeof(::CraftSkillBookResponse)},
+        {443, sizeof(::LearnSkillBookRequest)},
+        {454, sizeof(::LearnSkillBookResponse)},
+        {467, sizeof(::DismantleSkillBookRequest)},
+        {476, sizeof(::DismantleSkillBookResponse)},
+        {489, sizeof(::SealSkillBookRequest)},
+        {498, sizeof(::SealSkillBookResponse)},
+        {513, sizeof(::UnsealSkillBookRequest)},
+        {522, sizeof(::UnsealSkillBookResponse)},
+        {535, sizeof(::SetCraftProxyStallRequest)},
+        {550, sizeof(::SetCraftProxyStallResponse)},
+        {557, sizeof(::CraftProxyStallInfo)},
+        {596, sizeof(::AckCraftProxyDigestRequest)},
+        {597, sizeof(::AckCraftProxyDigestResponse)},
+        {604, sizeof(::ListCraftProxyStallsRequest)},
+        {605, sizeof(::ListCraftProxyStallsResponse)},
+        {612, sizeof(::ClaimScrollCollectionMilestoneRequest)},
+        {623, sizeof(::ClaimScrollCollectionMilestoneResponse)},
+        {636, sizeof(::BatchDismantleSkillBooksRequest)},
+        {645, sizeof(::BatchDismantleSkillBooksResponse)},
+        {660, sizeof(::UpgradeSkillRequest)},
+        {671, sizeof(::UpgradeSkillResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -9524,256 +9467,256 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fskill_2eproto[] AB
     "ry\022\024\n\014player_level\030\004 \001(\r\022\020\n\010class_id\030\005 \001"
     "(\r\022\030\n\020currency_balance\030\006 \001(\004\022\016\n\006pet_id\030\007"
     " \001(\004\022&\n\007loadout\030\010 \001(\0132\025.SkillLoadoutSnap"
-    "shot\"\321\005\n\021SkillCatalogEntry\022\026\n\016skill_tabl"
-    "e_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\023\n\013description\030"
-    "\003 \001(\t\022\020\n\010icon_key\030\004 \001(\t\022\020\n\010class_id\030\005 \001("
-    "\r\022\020\n\010category\030\006 \001(\t\022\017\n\007passive\030\007 \001(\010\022\023\n\013"
-    "target_team\030\010 \001(\r\022\023\n\013max_targets\030\t \001(\r\022\024"
-    "\n\014unlock_level\030\n \001(\r\022\020\n\010max_rank\030\013 \001(\r\022\014"
-    "\n\004rank\030\014 \001(\r\022\022\n\nrank_limit\030\r \001(\r\022\024\n\014mana"
-    "_percent\030\016 \001(\001\022\027\n\017cooldown_rounds\030\017 \001(\r\022"
-    "\026\n\016next_rank_cost\030\020 \001(\004\022\034\n\024upgrade_block"
-    "_tip_id\030\021 \001(\r\022\027\n\017duration_rounds\030\022 \001(\r\022\031"
-    "\n\021allow_dead_target\030\023 \001(\010\022\024\n\014ability_kin"
-    "d\030\024 \001(\r\022\023\n\013caster_mask\030\025 \001(\r\022\023\n\013action_t"
-    "ags\030\026 \001(\r\022-\n\017support_preview\030\027 \001(\0132\024.Sup"
-    "portSkillPreview\022\021\n\tseason_id\030\030 \001(\r\022\021\n\ts"
-    "croll_id\030\031 \001(\r\022\023\n\013rarity_tier\030\032 \001(\r\022\035\n\025c"
-    "raft_unlock_required\030\033 \001(\010\022\030\n\020unlocked_b"
-    "y_book\030\034 \001(\010\022\037\n\027secondary_target_policy\030"
-    "\035 \001(\r\022\027\n\017exclusive_group\030\036 \001(\r\022\020\n\010equipp"
-    "ed\030\037 \001(\010\"\342\002\n\026SkillLoadoutSchemeInfo\022\021\n\ts"
-    "cheme_id\030\001 \001(\r\022\020\n\010role_tag\030\002 \001(\r\022\031\n\021pass"
-    "ive_skill_ids\030\003 \003(\r\022\031\n\021pursuit_skill_ids"
-    "\030\004 \003(\r\022\031\n\021opening_skill_ids\030\005 \003(\r\022\014\n\004nam"
-    "e\030\006 \001(\t\022L\n\023attribute_allocated\030\007 \003(\0132/.S"
-    "killLoadoutSchemeInfo.AttributeAllocated"
-    "Entry\022\033\n\023attribute_remaining\030\010 \001(\r\022\036\n\026at"
-    "tribute_total_points\030\t \001(\r\0329\n\027AttributeA"
-    "llocatedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001("
-    "\r:\0028\001\"\220\005\n\024SkillLoadoutSnapshot\022\026\n\016custom"
-    "_enabled\030\001 \001(\010\022\030\n\020active_scheme_id\030\002 \001(\r"
-    "\022\025\n\rstate_version\030\003 \001(\004\022\031\n\021max_passive_s"
-    "lots\030\004 \001(\r\022\031\n\021max_pursuit_slots\030\005 \001(\r\022\031\n"
-    "\021max_opening_slots\030\006 \001(\r\022(\n\007schemes\030\007 \003("
-    "\0132\027.SkillLoadoutSchemeInfo\022\027\n\017last_reque"
-    "st_id\030\010 \001(\t\022\030\n\020unlocked_schemes\030\t \001(\r\022\023\n"
-    "\013max_schemes\030\n \001(\r\022\024\n\014free_schemes\030\013 \001(\r"
-    "\022 \n\030light_card_bonus_schemes\030\014 \001(\r\022\032\n\022re"
-    "nted_extra_slots\030\r \001(\r\022\033\n\023rent_expires_a"
-    "t_sec\030\016 \001(\004\022\026\n\016server_now_sec\030\017 \001(\004\022\037\n\027r"
-    "ent_unit_price_diamond\030\020 \001(\004\022\030\n\020rent_per"
-    "iod_days\030\021 \001(\r\022\037\n\027rent_max_remaining_day"
-    "s\030\022 \001(\r\022\027\n\017diamond_balance\030\023 \001(\004\022!\n\031attr"
-    "ibute_reset_cost_gold\030\024 \001(\004\022\'\n\037attribute"
-    "_switch_cooldown_until\030\025 \001(\004\022\"\n\032active_a"
-    "ttribute_scheme_id\030\026 \001(\r\"\232\003\n\027SaveSkillLo"
-    "adoutRequest\022\021\n\tscheme_id\030\001 \001(\r\022\020\n\010role_"
-    "tag\030\002 \001(\r\022\031\n\021passive_skill_ids\030\003 \003(\r\022\031\n\021"
-    "pursuit_skill_ids\030\004 \003(\r\022\031\n\021opening_skill"
-    "_ids\030\005 \003(\r\022\025\n\rstate_version\030\006 \001(\004\022\022\n\nreq"
-    "uest_id\030\007 \001(\t\022\014\n\004name\030\010 \001(\t\022#\n\033update_at"
-    "tribute_allocation\030\t \001(\010\022M\n\023attribute_al"
-    "located\030\n \003(\01320.SaveSkillLoadoutRequest."
-    "AttributeAllocatedEntry\022!\n\031reset_attribu"
-    "te_if_needed\030\013 \001(\010\0329\n\027AttributeAllocated"
-    "Entry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\253\001"
-    "\n\030SaveSkillLoadoutResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022\"\n\005state\030\002 \001("
-    "\0132\023.ListSkillsResponse\022\022\n\nrequest_id\030\003 \001"
-    "(\t\022\020\n\010replayed\030\004 \001(\010\022\035\n\025attribute_sync_n"
-    "otice\030\005 \001(\t\"v\n\031SwitchSkillLoadoutRequest"
-    "\022\021\n\tscheme_id\030\001 \001(\r\022\025\n\rstate_version\030\002 \001"
-    "(\004\022\022\n\nrequest_id\030\003 \001(\t\022\033\n\023skip_attribute"
-    "_sync\030\004 \001(\010\"\255\001\n\032SwitchSkillLoadoutRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022\"\n\005state\030\002 \001(\0132\023.ListSkillsResponse\022\022"
-    "\n\nrequest_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001(\010\022\035\n\025"
-    "attribute_sync_notice\030\005 \001(\t\"\212\001\n\034RentSkil"
-    "lLoadoutSlotsRequest\022\031\n\021client_request_i"
-    "d\030\001 \001(\004\022\033\n\023target_rented_slots\030\002 \001(\r\022\023\n\013"
-    "add_periods\030\003 \001(\r\022\035\n\025expected_cost_diamo"
-    "nd\030\004 \001(\004\"\350\001\n\035RentSkillLoadoutSlotsRespon"
-    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022\"\n\005state\030\002 \001(\0132\023.ListSkillsResponse\022\031"
-    "\n\021client_request_id\030\003 \001(\004\022\020\n\010replayed\030\004 "
-    "\001(\010\022\032\n\022rented_extra_slots\030\005 \001(\r\022\033\n\023rent_"
-    "expires_at_sec\030\006 \001(\004\022\025\n\rspent_diamond\030\007 "
-    "\001(\004\"x\n\031SkillCraftMasterySnapshot\022\014\n\004tier"
-    "\030\001 \001(\r\022\021\n\ttier_name\030\002 \001(\t\022\013\n\003exp\030\003 \001(\r\022\025"
-    "\n\rnext_tier_exp\030\004 \001(\r\022\026\n\016bonus_rate_bps\030"
-    "\005 \001(\r\"\260\003\n\026SkillScrollCatalogInfo\022\021\n\tscro"
-    "ll_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\023\n\013description"
-    "\030\003 \001(\t\022\023\n\013rarity_tier\030\004 \001(\r\022\030\n\020fragment_"
-    "item_id\030\005 \001(\r\022\035\n\025random_fragment_count\030\006"
-    " \001(\r\022\030\n\020random_gold_cost\030\007 \001(\004\022\037\n\027target"
-    "ed_fragment_count\030\010 \001(\r\022\032\n\022targeted_gold"
-    "_cost\030\t \001(\004\022 \n\030dismantle_fragment_count\030"
-    "\n \001(\r\022\033\n\023rare_scroll_item_id\030\013 \001(\r\022\031\n\021ra"
-    "re_scroll_count\030\014 \001(\r\022\030\n\020rare_ink_item_i"
-    "d\030\r \001(\r\022\026\n\016rare_ink_count\030\016 \001(\r\022\026\n\016rare_"
-    "gold_cost\030\017 \001(\004\022\027\n\017skill_table_ids\030\020 \003(\r"
-    "\"\310\001\n\027CraftProxyDigestSummary\022\030\n\020orders_c"
-    "ompleted\030\001 \001(\r\022\034\n\024supreme_forged_count\030\002"
-    " \001(\r\022 \n\030rare_books_crafted_count\030\003 \001(\r\022\027"
-    "\n\017net_gold_earned\030\004 \001(\004\022\027\n\017last_buyer_na"
-    "me\030\005 \001(\t\022!\n\031newly_unlocked_title_mask\030\006 "
-    "\001(\r\"\262\006\n\032SkillCraftingStateSnapshot\022\035\n\025sc"
-    "roll_craft_revision\030\001 \001(\004\0221\n\rforge_maste"
-    "ry\030\002 \001(\0132\032.SkillCraftMasterySnapshot\0222\n\016"
-    "scroll_mastery\030\003 \001(\0132\032.SkillCraftMastery"
-    "Snapshot\022(\n\007scrolls\030\004 \003(\0132\027.SkillScrollC"
-    "atalogInfo\022+\n\013skill_books\030\005 \003(\0132\026.Crafte"
-    "dSkillBookEntry\022\037\n\027book_unlocked_skill_i"
-    "ds\030\006 \003(\r\022\024\n\014gold_balance\030\007 \001(\004\022\026\n\016fragme"
-    "nt_owned\030\010 \001(\004\022\031\n\021rare_scroll_owned\030\t \001("
-    "\004\022\026\n\016rare_ink_owned\030\n \001(\004\022\030\n\020proxy_stall"
-    "_open\030\013 \001(\010\022\034\n\024proxy_forge_fee_gold\030\014 \001("
-    "\004\022\035\n\025proxy_scroll_fee_gold\030\r \001(\004\022!\n\031craf"
-    "t_unlock_gate_enabled\030\016 \001(\010\022\036\n\026proxy_ord"
-    "ers_completed\030\017 \001(\r\022\034\n\024supreme_forged_co"
-    "unt\030\020 \001(\r\022 \n\030rare_books_crafted_count\030\021 "
-    "\001(\r\022\033\n\023master_showcase_tag\030\022 \001(\r\022\037\n\027equi"
-    "pped_craft_title_id\030\023 \001(\r\022 \n\030unlocked_cr"
-    "aft_title_ids\030\024 \003(\r\022\027\n\017team_free_proxy\030\025"
-    " \001(\010\022%\n\035claimed_scroll_milestone_bits\030\026 "
-    "\001(\014\0225\n\023unread_proxy_digest\030\030 \001(\0132\030.Craft"
-    "ProxyDigestSummaryJ\004\010\027\020\030\"\036\n\034GetSkillCraf"
-    "tingStateRequest\"s\n\035GetSkillCraftingStat"
-    "eResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022*\n\005state\030\002 \001(\0132\033.SkillCrafting"
-    "StateSnapshot\"\265\002\n\025CraftSkillBookRequest\022"
-    ".\n\004mode\030\001 \001(\0162 .CraftSkillBookRequest.Cr"
-    "aftMode\022\021\n\tscroll_id\030\002 \001(\r\022\035\n\025target_ski"
-    "ll_table_id\030\003 \001(\r\022\031\n\021expected_revision\030\004"
-    " \001(\004\022\031\n\021client_request_id\030\005 \001(\004\022\036\n\026proxy"
-    "_master_player_id\030\006 \001(\004\"d\n\tCraftMode\022\032\n\026"
-    "CRAFT_MODE_UNSPECIFIED\020\000\022\022\n\016RANDOM_REGUL"
-    "AR\020\001\022\024\n\020TARGETED_REGULAR\020\002\022\021\n\rTARGETED_R"
-    "ARE\020\003\"\350\001\n\026CraftSkillBookResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021clie"
-    "nt_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022,\n"
-    "\014crafted_book\030\004 \001(\0132\026.CraftedSkillBookEn"
-    "try\022\037\n\027bonus_fragments_granted\030\005 \001(\r\022*\n\005"
-    "state\030\006 \001(\0132\033.SkillCraftingStateSnapshot"
-    "\"n\n\025LearnSkillBookRequest\022\017\n\007book_id\030\001 \001"
-    "(\004\022\016\n\006pet_id\030\002 \001(\004\022\031\n\021expected_revision\030"
-    "\003 \001(\004\022\031\n\021client_request_id\030\004 \001(\004\"\271\001\n\026Lea"
-    "rnSkillBookResponse\022&\n\rerror_message\030\001 \001"
+    "shot\"\313\005\n\021SkillCatalogEntry\022\026\n\016skill_tabl"
+    "e_id\030\001 \001(\r\022\020\n\010icon_key\030\004 \001(\t\022\020\n\010class_id"
+    "\030\005 \001(\r\022\017\n\007passive\030\007 \001(\010\022\023\n\013target_team\030\010"
+    " \001(\r\022\023\n\013max_targets\030\t \001(\r\022\024\n\014unlock_leve"
+    "l\030\n \001(\r\022\020\n\010max_rank\030\013 \001(\r\022\014\n\004rank\030\014 \001(\r\022"
+    "\022\n\nrank_limit\030\r \001(\r\022\024\n\014mana_percent\030\016 \001("
+    "\001\022\027\n\017cooldown_rounds\030\017 \001(\r\022\026\n\016next_rank_"
+    "cost\030\020 \001(\004\022\034\n\024upgrade_block_tip_id\030\021 \001(\r"
+    "\022\027\n\017duration_rounds\030\022 \001(\r\022\031\n\021allow_dead_"
+    "target\030\023 \001(\010\022\024\n\014ability_kind\030\024 \001(\r\022\023\n\013ca"
+    "ster_mask\030\025 \001(\r\022\023\n\013action_tags\030\026 \001(\r\022-\n\017"
+    "support_preview\030\027 \001(\0132\024.SupportSkillPrev"
+    "iew\022\021\n\tseason_id\030\030 \001(\r\022\021\n\tscroll_id\030\031 \001("
+    "\r\022\023\n\013rarity_tier\030\032 \001(\r\022\035\n\025craft_unlock_r"
+    "equired\030\033 \001(\010\022\030\n\020unlocked_by_book\030\034 \001(\010\022"
+    "\037\n\027secondary_target_policy\030\035 \001(\r\022\027\n\017excl"
+    "usive_group\030\036 \001(\r\022\020\n\010equipped\030\037 \001(\010J\004\010\002\020"
+    "\003J\004\010\003\020\004J\004\010\006\020\007R\004nameR\013descriptionR\010catego"
+    "ry\"\342\002\n\026SkillLoadoutSchemeInfo\022\021\n\tscheme_"
+    "id\030\001 \001(\r\022\020\n\010role_tag\030\002 \001(\r\022\031\n\021passive_sk"
+    "ill_ids\030\003 \003(\r\022\031\n\021pursuit_skill_ids\030\004 \003(\r"
+    "\022\031\n\021opening_skill_ids\030\005 \003(\r\022\014\n\004name\030\006 \001("
+    "\t\022L\n\023attribute_allocated\030\007 \003(\0132/.SkillLo"
+    "adoutSchemeInfo.AttributeAllocatedEntry\022"
+    "\033\n\023attribute_remaining\030\010 \001(\r\022\036\n\026attribut"
+    "e_total_points\030\t \001(\r\0329\n\027AttributeAllocat"
+    "edEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\""
+    "\220\005\n\024SkillLoadoutSnapshot\022\026\n\016custom_enabl"
+    "ed\030\001 \001(\010\022\030\n\020active_scheme_id\030\002 \001(\r\022\025\n\rst"
+    "ate_version\030\003 \001(\004\022\031\n\021max_passive_slots\030\004"
+    " \001(\r\022\031\n\021max_pursuit_slots\030\005 \001(\r\022\031\n\021max_o"
+    "pening_slots\030\006 \001(\r\022(\n\007schemes\030\007 \003(\0132\027.Sk"
+    "illLoadoutSchemeInfo\022\027\n\017last_request_id\030"
+    "\010 \001(\t\022\030\n\020unlocked_schemes\030\t \001(\r\022\023\n\013max_s"
+    "chemes\030\n \001(\r\022\024\n\014free_schemes\030\013 \001(\r\022 \n\030li"
+    "ght_card_bonus_schemes\030\014 \001(\r\022\032\n\022rented_e"
+    "xtra_slots\030\r \001(\r\022\033\n\023rent_expires_at_sec\030"
+    "\016 \001(\004\022\026\n\016server_now_sec\030\017 \001(\004\022\037\n\027rent_un"
+    "it_price_diamond\030\020 \001(\004\022\030\n\020rent_period_da"
+    "ys\030\021 \001(\r\022\037\n\027rent_max_remaining_days\030\022 \001("
+    "\r\022\027\n\017diamond_balance\030\023 \001(\004\022!\n\031attribute_"
+    "reset_cost_gold\030\024 \001(\004\022\'\n\037attribute_switc"
+    "h_cooldown_until\030\025 \001(\004\022\"\n\032active_attribu"
+    "te_scheme_id\030\026 \001(\r\"\232\003\n\027SaveSkillLoadoutR"
+    "equest\022\021\n\tscheme_id\030\001 \001(\r\022\020\n\010role_tag\030\002 "
+    "\001(\r\022\031\n\021passive_skill_ids\030\003 \003(\r\022\031\n\021pursui"
+    "t_skill_ids\030\004 \003(\r\022\031\n\021opening_skill_ids\030\005"
+    " \003(\r\022\025\n\rstate_version\030\006 \001(\004\022\022\n\nrequest_i"
+    "d\030\007 \001(\t\022\014\n\004name\030\010 \001(\t\022#\n\033update_attribut"
+    "e_allocation\030\t \001(\010\022M\n\023attribute_allocate"
+    "d\030\n \003(\01320.SaveSkillLoadoutRequest.Attrib"
+    "uteAllocatedEntry\022!\n\031reset_attribute_if_"
+    "needed\030\013 \001(\010\0329\n\027AttributeAllocatedEntry\022"
+    "\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\253\001\n\030Save"
+    "SkillLoadoutResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022\"\n\005state\030\002 \001(\0132\023.Li"
+    "stSkillsResponse\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010"
+    "replayed\030\004 \001(\010\022\035\n\025attribute_sync_notice\030"
+    "\005 \001(\t\"v\n\031SwitchSkillLoadoutRequest\022\021\n\tsc"
+    "heme_id\030\001 \001(\r\022\025\n\rstate_version\030\002 \001(\004\022\022\n\n"
+    "request_id\030\003 \001(\t\022\033\n\023skip_attribute_sync\030"
+    "\004 \001(\010\"\255\001\n\032SwitchSkillLoadoutResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022\"\n\005"
+    "state\030\002 \001(\0132\023.ListSkillsResponse\022\022\n\nrequ"
+    "est_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001(\010\022\035\n\025attrib"
+    "ute_sync_notice\030\005 \001(\t\"\212\001\n\034RentSkillLoado"
+    "utSlotsRequest\022\031\n\021client_request_id\030\001 \001("
+    "\004\022\033\n\023target_rented_slots\030\002 \001(\r\022\023\n\013add_pe"
+    "riods\030\003 \001(\r\022\035\n\025expected_cost_diamond\030\004 \001"
+    "(\004\"\350\001\n\035RentSkillLoadoutSlotsResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022\"\n\005"
+    "state\030\002 \001(\0132\023.ListSkillsResponse\022\031\n\021clie"
+    "nt_request_id\030\003 \001(\004\022\020\n\010replayed\030\004 \001(\010\022\032\n"
+    "\022rented_extra_slots\030\005 \001(\r\022\033\n\023rent_expire"
+    "s_at_sec\030\006 \001(\004\022\025\n\rspent_diamond\030\007 \001(\004\"x\n"
+    "\031SkillCraftMasterySnapshot\022\014\n\004tier\030\001 \001(\r"
+    "\022\021\n\ttier_name\030\002 \001(\t\022\013\n\003exp\030\003 \001(\r\022\025\n\rnext"
+    "_tier_exp\030\004 \001(\r\022\026\n\016bonus_rate_bps\030\005 \001(\r\""
+    "\254\003\n\026SkillScrollCatalogInfo\022\021\n\tscroll_id\030"
+    "\001 \001(\r\022\023\n\013rarity_tier\030\004 \001(\r\022\030\n\020fragment_i"
+    "tem_id\030\005 \001(\r\022\035\n\025random_fragment_count\030\006 "
+    "\001(\r\022\030\n\020random_gold_cost\030\007 \001(\004\022\037\n\027targete"
+    "d_fragment_count\030\010 \001(\r\022\032\n\022targeted_gold_"
+    "cost\030\t \001(\004\022 \n\030dismantle_fragment_count\030\n"
+    " \001(\r\022\033\n\023rare_scroll_item_id\030\013 \001(\r\022\031\n\021rar"
+    "e_scroll_count\030\014 \001(\r\022\030\n\020rare_ink_item_id"
+    "\030\r \001(\r\022\026\n\016rare_ink_count\030\016 \001(\r\022\026\n\016rare_g"
+    "old_cost\030\017 \001(\004\022\027\n\017skill_table_ids\030\020 \003(\rJ"
+    "\004\010\002\020\003J\004\010\003\020\004R\004nameR\013description\"\310\001\n\027Craft"
+    "ProxyDigestSummary\022\030\n\020orders_completed\030\001"
+    " \001(\r\022\034\n\024supreme_forged_count\030\002 \001(\r\022 \n\030ra"
+    "re_books_crafted_count\030\003 \001(\r\022\027\n\017net_gold"
+    "_earned\030\004 \001(\004\022\027\n\017last_buyer_name\030\005 \001(\t\022!"
+    "\n\031newly_unlocked_title_mask\030\006 \001(\r\"\262\006\n\032Sk"
+    "illCraftingStateSnapshot\022\035\n\025scroll_craft"
+    "_revision\030\001 \001(\004\0221\n\rforge_mastery\030\002 \001(\0132\032"
+    ".SkillCraftMasterySnapshot\0222\n\016scroll_mas"
+    "tery\030\003 \001(\0132\032.SkillCraftMasterySnapshot\022("
+    "\n\007scrolls\030\004 \003(\0132\027.SkillScrollCatalogInfo"
+    "\022+\n\013skill_books\030\005 \003(\0132\026.CraftedSkillBook"
+    "Entry\022\037\n\027book_unlocked_skill_ids\030\006 \003(\r\022\024"
+    "\n\014gold_balance\030\007 \001(\004\022\026\n\016fragment_owned\030\010"
+    " \001(\004\022\031\n\021rare_scroll_owned\030\t \001(\004\022\026\n\016rare_"
+    "ink_owned\030\n \001(\004\022\030\n\020proxy_stall_open\030\013 \001("
+    "\010\022\034\n\024proxy_forge_fee_gold\030\014 \001(\004\022\035\n\025proxy"
+    "_scroll_fee_gold\030\r \001(\004\022!\n\031craft_unlock_g"
+    "ate_enabled\030\016 \001(\010\022\036\n\026proxy_orders_comple"
+    "ted\030\017 \001(\r\022\034\n\024supreme_forged_count\030\020 \001(\r\022"
+    " \n\030rare_books_crafted_count\030\021 \001(\r\022\033\n\023mas"
+    "ter_showcase_tag\030\022 \001(\r\022\037\n\027equipped_craft"
+    "_title_id\030\023 \001(\r\022 \n\030unlocked_craft_title_"
+    "ids\030\024 \003(\r\022\027\n\017team_free_proxy\030\025 \001(\010\022%\n\035cl"
+    "aimed_scroll_milestone_bits\030\026 \001(\014\0225\n\023unr"
+    "ead_proxy_digest\030\030 \001(\0132\030.CraftProxyDiges"
+    "tSummaryJ\004\010\027\020\030\"\036\n\034GetSkillCraftingStateR"
+    "equest\"s\n\035GetSkillCraftingStateResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "*\n\005state\030\002 \001(\0132\033.SkillCraftingStateSnaps"
+    "hot\"\265\002\n\025CraftSkillBookRequest\022.\n\004mode\030\001 "
+    "\001(\0162 .CraftSkillBookRequest.CraftMode\022\021\n"
+    "\tscroll_id\030\002 \001(\r\022\035\n\025target_skill_table_i"
+    "d\030\003 \001(\r\022\031\n\021expected_revision\030\004 \001(\004\022\031\n\021cl"
+    "ient_request_id\030\005 \001(\004\022\036\n\026proxy_master_pl"
+    "ayer_id\030\006 \001(\004\"d\n\tCraftMode\022\032\n\026CRAFT_MODE"
+    "_UNSPECIFIED\020\000\022\022\n\016RANDOM_REGULAR\020\001\022\024\n\020TA"
+    "RGETED_REGULAR\020\002\022\021\n\rTARGETED_RARE\020\003\"\350\001\n\026"
+    "CraftSkillBookResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_request"
+    "_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022,\n\014crafted_b"
+    "ook\030\004 \001(\0132\026.CraftedSkillBookEntry\022\037\n\027bon"
+    "us_fragments_granted\030\005 \001(\r\022*\n\005state\030\006 \001("
+    "\0132\033.SkillCraftingStateSnapshot\"n\n\025LearnS"
+    "killBookRequest\022\017\n\007book_id\030\001 \001(\004\022\016\n\006pet_"
+    "id\030\002 \001(\004\022\031\n\021expected_revision\030\003 \001(\004\022\031\n\021c"
+    "lient_request_id\030\004 \001(\004\"\271\001\n\026LearnSkillBoo"
+    "kResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010"
+    "replayed\030\003 \001(\010\022\036\n\026learned_skill_table_id"
+    "\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillCraftingSta"
+    "teSnapshot\"b\n\031DismantleSkillBookRequest\022"
+    "\017\n\007book_id\030\001 \001(\004\022\031\n\021expected_revision\030\002 "
+    "\001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\271\001\n\032Disma"
+    "ntleSkillBookResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022\031\n\021client_request_"
+    "id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\032\n\022refunded_f"
+    "ragments\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillCra"
+    "ftingStateSnapshot\"]\n\024SealSkillBookReque"
+    "st\022\017\n\007book_id\030\001 \001(\004\022\031\n\021expected_revision"
+    "\030\002 \001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\301\001\n\025Se"
+    "alSkillBookResponse\022&\n\rerror_message\030\001 \001"
     "(\0132\017.TipInfoMessage\022\031\n\021client_request_id"
-    "\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\036\n\026learned_skil"
-    "l_table_id\030\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillC"
-    "raftingStateSnapshot\"b\n\031DismantleSkillBo"
-    "okRequest\022\017\n\007book_id\030\001 \001(\004\022\031\n\021expected_r"
-    "evision\030\002 \001(\004\022\031\n\021client_request_id\030\003 \001(\004"
-    "\"\271\001\n\032DismantleSkillBookResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021clien"
-    "t_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\032\n\022"
-    "refunded_fragments\030\004 \001(\r\022*\n\005state\030\005 \001(\0132"
-    "\033.SkillCraftingStateSnapshot\"]\n\024SealSkil"
-    "lBookRequest\022\017\n\007book_id\030\001 \001(\004\022\031\n\021expecte"
-    "d_revision\030\002 \001(\004\022\031\n\021client_request_id\030\003 "
-    "\001(\004\"\301\001\n\025SealSkillBookResponse\022&\n\rerror_m"
-    "essage\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_"
-    "request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\017\n\007it"
-    "em_id\030\004 \001(\004\022\026\n\016skill_table_id\030\005 \001(\r\022*\n\005s"
-    "tate\030\006 \001(\0132\033.SkillCraftingStateSnapshot\""
-    "_\n\026UnsealSkillBookRequest\022\017\n\007item_id\030\001 \001"
-    "(\004\022\031\n\021expected_revision\030\002 \001(\004\022\031\n\021client_"
-    "request_id\030\003 \001(\004\"\311\001\n\027UnsealSkillBookResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010repla"
-    "yed\030\003 \001(\010\022-\n\runsealed_book\030\004 \001(\0132\026.Craft"
-    "edSkillBookEntry\022*\n\005state\030\005 \001(\0132\033.SkillC"
-    "raftingStateSnapshot\"\275\001\n\031SetCraftProxySt"
-    "allRequest\022\014\n\004open\030\001 \001(\010\022\034\n\024proxy_forge_"
-    "fee_gold\030\002 \001(\004\022\035\n\025proxy_scroll_fee_gold\030"
-    "\003 \001(\004\022\033\n\023master_showcase_tag\030\004 \001(\r\022\037\n\027eq"
-    "uipped_craft_title_id\030\005 \001(\r\022\027\n\017team_free"
-    "_proxy\030\006 \001(\010\"p\n\032SetCraftProxyStallRespon"
+    "\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\017\n\007item_id\030\004 \001("
+    "\004\022\026\n\016skill_table_id\030\005 \001(\r\022*\n\005state\030\006 \001(\013"
+    "2\033.SkillCraftingStateSnapshot\"_\n\026UnsealS"
+    "killBookRequest\022\017\n\007item_id\030\001 \001(\004\022\031\n\021expe"
+    "cted_revision\030\002 \001(\004\022\031\n\021client_request_id"
+    "\030\003 \001(\004\"\311\001\n\027UnsealSkillBookResponse\022&\n\rer"
+    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021cl"
+    "ient_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022"
+    "-\n\runsealed_book\030\004 \001(\0132\026.CraftedSkillBoo"
+    "kEntry\022*\n\005state\030\005 \001(\0132\033.SkillCraftingSta"
+    "teSnapshot\"\275\001\n\031SetCraftProxyStallRequest"
+    "\022\014\n\004open\030\001 \001(\010\022\034\n\024proxy_forge_fee_gold\030\002"
+    " \001(\004\022\035\n\025proxy_scroll_fee_gold\030\003 \001(\004\022\033\n\023m"
+    "aster_showcase_tag\030\004 \001(\r\022\037\n\027equipped_cra"
+    "ft_title_id\030\005 \001(\r\022\027\n\017team_free_proxy\030\006 \001"
+    "(\010\"p\n\032SetCraftProxyStallResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022*\n\005stat"
+    "e\030\002 \001(\0132\033.SkillCraftingStateSnapshot\"\227\004\n"
+    "\023CraftProxyStallInfo\022\030\n\020master_player_id"
+    "\030\001 \001(\004\022\023\n\013master_name\030\002 \001(\t\022\032\n\022forge_mas"
+    "tery_tier\030\003 \001(\r\022\033\n\023scroll_mastery_tier\030\004"
+    " \001(\r\022\034\n\024top_quality_rate_bps\030\005 \001(\r\022\035\n\025sc"
+    "roll_bonus_rate_bps\030\006 \001(\r\022\034\n\024proxy_forge"
+    "_fee_gold\030\007 \001(\004\022\035\n\025proxy_scroll_fee_gold"
+    "\030\010 \001(\004\022\036\n\026proxy_orders_completed\030\t \001(\r\022\034"
+    "\n\024supreme_forged_count\030\n \001(\r\022 \n\030rare_boo"
+    "ks_crafted_count\030\013 \001(\r\022\033\n\023master_showcas"
+    "e_tag\030\014 \001(\r\022\037\n\027equipped_craft_title_id\030\r"
+    " \001(\r\022\027\n\017team_free_proxy\030\016 \001(\010\022\036\n\026viewer_"
+    "gets_free_proxy\030\017 \001(\010\022\031\n\021recent_24h_orde"
+    "rs\030\020 \001(\r\022\032\n\022recent_24h_supreme\030\021 \001(\r\022\020\n\010"
+    "hot_rank\030\022 \001(\r\"\034\n\032AckCraftProxyDigestReq"
+    "uest\"q\n\033AckCraftProxyDigestResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022*\n\005s"
+    "tate\030\002 \001(\0132\033.SkillCraftingStateSnapshot\""
+    "\035\n\033ListCraftProxyStallsRequest\"l\n\034ListCr"
+    "aftProxyStallsResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\022$\n\006stalls\030\002 \003(\0132\024"
+    ".CraftProxyStallInfo\"\210\001\n%ClaimScrollColl"
+    "ectionMilestoneRequest\022\021\n\tscroll_id\030\001 \001("
+    "\r\022\026\n\016milestone_tier\030\002 \001(\r\022\031\n\021expected_re"
+    "vision\030\003 \001(\004\022\031\n\021client_request_id\030\004 \001(\004\""
+    "\305\001\n&ClaimScrollCollectionMilestoneRespon"
     "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022*\n\005state\030\002 \001(\0132\033.SkillCraftingStateSn"
-    "apshot\"\227\004\n\023CraftProxyStallInfo\022\030\n\020master"
-    "_player_id\030\001 \001(\004\022\023\n\013master_name\030\002 \001(\t\022\032\n"
-    "\022forge_mastery_tier\030\003 \001(\r\022\033\n\023scroll_mast"
-    "ery_tier\030\004 \001(\r\022\034\n\024top_quality_rate_bps\030\005"
-    " \001(\r\022\035\n\025scroll_bonus_rate_bps\030\006 \001(\r\022\034\n\024p"
-    "roxy_forge_fee_gold\030\007 \001(\004\022\035\n\025proxy_scrol"
-    "l_fee_gold\030\010 \001(\004\022\036\n\026proxy_orders_complet"
-    "ed\030\t \001(\r\022\034\n\024supreme_forged_count\030\n \001(\r\022 "
-    "\n\030rare_books_crafted_count\030\013 \001(\r\022\033\n\023mast"
-    "er_showcase_tag\030\014 \001(\r\022\037\n\027equipped_craft_"
-    "title_id\030\r \001(\r\022\027\n\017team_free_proxy\030\016 \001(\010\022"
-    "\036\n\026viewer_gets_free_proxy\030\017 \001(\010\022\031\n\021recen"
-    "t_24h_orders\030\020 \001(\r\022\032\n\022recent_24h_supreme"
-    "\030\021 \001(\r\022\020\n\010hot_rank\030\022 \001(\r\"\034\n\032AckCraftProx"
-    "yDigestRequest\"q\n\033AckCraftProxyDigestRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022*\n\005state\030\002 \001(\0132\033.SkillCraftingStat"
-    "eSnapshot\"\035\n\033ListCraftProxyStallsRequest"
-    "\"l\n\034ListCraftProxyStallsResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022$\n\006stal"
-    "ls\030\002 \003(\0132\024.CraftProxyStallInfo\"\210\001\n%Claim"
-    "ScrollCollectionMilestoneRequest\022\021\n\tscro"
-    "ll_id\030\001 \001(\r\022\026\n\016milestone_tier\030\002 \001(\r\022\031\n\021e"
-    "xpected_revision\030\003 \001(\004\022\031\n\021client_request"
-    "_id\030\004 \001(\004\"\305\001\n&ClaimScrollCollectionMiles"
-    "toneResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022\031\n\021client_request_id\030\002 \001(\004\022"
-    "\020\n\010replayed\030\003 \001(\010\022\032\n\022rewarded_fragments\030"
-    "\004 \001(\r\022*\n\005state\030\005 \001(\0132\033.SkillCraftingStat"
-    "eSnapshot\"i\n\037BatchDismantleSkillBooksReq"
-    "uest\022\020\n\010book_ids\030\001 \003(\004\022\031\n\021expected_revis"
-    "ion\030\002 \001(\004\022\031\n\021client_request_id\030\003 \001(\004\"\331\001\n"
-    " BatchDismantleSkillBooksResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021cli"
-    "ent_request_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\030"
-    "\n\020dismantled_count\030\004 \001(\r\022\032\n\022refunded_fra"
-    "gments\030\005 \001(\r\022*\n\005state\030\006 \001(\0132\033.SkillCraft"
-    "ingStateSnapshot\"c\n\023UpgradeSkillRequest\022"
-    "\026\n\016skill_table_id\030\001 \001(\r\022\025\n\rexpected_rank"
-    "\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\016\n\006pet_id\030\004 \001(\004\"\217\001"
-    "\n\024UpgradeSkillResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022\"\n\005state\030\002 \001(\0132\023."
-    "ListSkillsResponse\022\026\n\016upgraded_count\030\003 \001"
-    "(\r\022\023\n\013stop_tip_id\030\004 \001(\r2\262\013\n\026SceneSkillCl"
-    "ientPlayer\022;\n\014ReleaseSkill\022\024.ReleaseSkil"
-    "lRequest\032\025.ReleaseSkillResponse\022/\n\017Notif"
-    "ySkillUsed\022\r.SkillUsedS2C\032\006.Empty\"\005\210\231\310\001\002"
-    "\022=\n\026NotifySkillInterrupted\022\024.SkillInterr"
-    "uptedS2C\032\006.Empty\"\005\210\231\310\001\002\0225\n\nListSkills\022\022."
-    "ListSkillsRequest\032\023.ListSkillsResponse\022;"
-    "\n\014UpgradeSkill\022\024.UpgradeSkillRequest\032\025.U"
-    "pgradeSkillResponse\022V\n\025GetSkillCraftingS"
-    "tate\022\035.GetSkillCraftingStateRequest\032\036.Ge"
-    "tSkillCraftingStateResponse\022A\n\016CraftSkil"
-    "lBook\022\026.CraftSkillBookRequest\032\027.CraftSki"
-    "llBookResponse\022A\n\016LearnSkillBook\022\026.Learn"
-    "SkillBookRequest\032\027.LearnSkillBookRespons"
-    "e\022M\n\022DismantleSkillBook\022\032.DismantleSkill"
-    "BookRequest\032\033.DismantleSkillBookResponse"
-    "\022M\n\022SetCraftProxyStall\022\032.SetCraftProxySt"
-    "allRequest\032\033.SetCraftProxyStallResponse\022"
-    "S\n\024ListCraftProxyStalls\022\034.ListCraftProxy"
-    "StallsRequest\032\035.ListCraftProxyStallsResp"
-    "onse\022G\n\020SaveSkillLoadout\022\030.SaveSkillLoad"
-    "outRequest\032\031.SaveSkillLoadoutResponse\022M\n"
-    "\022SwitchSkillLoadout\022\032.SwitchSkillLoadout"
-    "Request\032\033.SwitchSkillLoadoutResponse\022>\n\r"
-    "SealSkillBook\022\025.SealSkillBookRequest\032\026.S"
-    "ealSkillBookResponse\022D\n\017UnsealSkillBook\022"
-    "\027.UnsealSkillBookRequest\032\030.UnsealSkillBo"
-    "okResponse\022q\n\036ClaimScrollCollectionMiles"
-    "tone\022&.ClaimScrollCollectionMilestoneReq"
-    "uest\032\'.ClaimScrollCollectionMilestoneRes"
-    "ponse\022_\n\030BatchDismantleSkillBooks\022 .Batc"
-    "hDismantleSkillBooksRequest\032!.BatchDisma"
-    "ntleSkillBooksResponse\022V\n\025RentSkillLoado"
-    "utSlots\022\035.RentSkillLoadoutSlotsRequest\032\036"
-    ".RentSkillLoadoutSlotsResponse\022P\n\023AckCra"
-    "ftProxyDigest\022\033.AckCraftProxyDigestReque"
-    "st\032\034.AckCraftProxyDigestResponse\032\n\200\250\303\001\001\210"
-    "\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "ge\022\031\n\021client_request_id\030\002 \001(\004\022\020\n\010replaye"
+    "d\030\003 \001(\010\022\032\n\022rewarded_fragments\030\004 \001(\r\022*\n\005s"
+    "tate\030\005 \001(\0132\033.SkillCraftingStateSnapshot\""
+    "i\n\037BatchDismantleSkillBooksRequest\022\020\n\010bo"
+    "ok_ids\030\001 \003(\004\022\031\n\021expected_revision\030\002 \001(\004\022"
+    "\031\n\021client_request_id\030\003 \001(\004\"\331\001\n BatchDism"
+    "antleSkillBooksResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_reques"
+    "t_id\030\002 \001(\004\022\020\n\010replayed\030\003 \001(\010\022\030\n\020dismantl"
+    "ed_count\030\004 \001(\r\022\032\n\022refunded_fragments\030\005 \001"
+    "(\r\022*\n\005state\030\006 \001(\0132\033.SkillCraftingStateSn"
+    "apshot\"c\n\023UpgradeSkillRequest\022\026\n\016skill_t"
+    "able_id\030\001 \001(\r\022\025\n\rexpected_rank\030\002 \001(\r\022\r\n\005"
+    "count\030\003 \001(\r\022\016\n\006pet_id\030\004 \001(\004\"\217\001\n\024UpgradeS"
+    "killResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\022\"\n\005state\030\002 \001(\0132\023.ListSkills"
+    "Response\022\026\n\016upgraded_count\030\003 \001(\r\022\023\n\013stop"
+    "_tip_id\030\004 \001(\r2\262\013\n\026SceneSkillClientPlayer"
+    "\022;\n\014ReleaseSkill\022\024.ReleaseSkillRequest\032\025"
+    ".ReleaseSkillResponse\022/\n\017NotifySkillUsed"
+    "\022\r.SkillUsedS2C\032\006.Empty\"\005\210\231\310\001\002\022=\n\026Notify"
+    "SkillInterrupted\022\024.SkillInterruptedS2C\032\006"
+    ".Empty\"\005\210\231\310\001\002\0225\n\nListSkills\022\022.ListSkills"
+    "Request\032\023.ListSkillsResponse\022;\n\014UpgradeS"
+    "kill\022\024.UpgradeSkillRequest\032\025.UpgradeSkil"
+    "lResponse\022V\n\025GetSkillCraftingState\022\035.Get"
+    "SkillCraftingStateRequest\032\036.GetSkillCraf"
+    "tingStateResponse\022A\n\016CraftSkillBook\022\026.Cr"
+    "aftSkillBookRequest\032\027.CraftSkillBookResp"
+    "onse\022A\n\016LearnSkillBook\022\026.LearnSkillBookR"
+    "equest\032\027.LearnSkillBookResponse\022M\n\022Disma"
+    "ntleSkillBook\022\032.DismantleSkillBookReques"
+    "t\032\033.DismantleSkillBookResponse\022M\n\022SetCra"
+    "ftProxyStall\022\032.SetCraftProxyStallRequest"
+    "\032\033.SetCraftProxyStallResponse\022S\n\024ListCra"
+    "ftProxyStalls\022\034.ListCraftProxyStallsRequ"
+    "est\032\035.ListCraftProxyStallsResponse\022G\n\020Sa"
+    "veSkillLoadout\022\030.SaveSkillLoadoutRequest"
+    "\032\031.SaveSkillLoadoutResponse\022M\n\022SwitchSki"
+    "llLoadout\022\032.SwitchSkillLoadoutRequest\032\033."
+    "SwitchSkillLoadoutResponse\022>\n\rSealSkillB"
+    "ook\022\025.SealSkillBookRequest\032\026.SealSkillBo"
+    "okResponse\022D\n\017UnsealSkillBook\022\027.UnsealSk"
+    "illBookRequest\032\030.UnsealSkillBookResponse"
+    "\022q\n\036ClaimScrollCollectionMilestone\022&.Cla"
+    "imScrollCollectionMilestoneRequest\032\'.Cla"
+    "imScrollCollectionMilestoneResponse\022_\n\030B"
+    "atchDismantleSkillBooks\022 .BatchDismantle"
+    "SkillBooksRequest\032!.BatchDismantleSkillB"
+    "ooksResponse\022V\n\025RentSkillLoadoutSlots\022\035."
+    "RentSkillLoadoutSlotsRequest\032\036.RentSkill"
+    "LoadoutSlotsResponse\022P\n\023AckCraftProxyDig"
+    "est\022\033.AckCraftProxyDigestRequest\032\034.AckCr"
+    "aftProxyDigestResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005sc"
+    "ene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto_deps[8] = {
@@ -9790,7 +9733,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto = {
     false,
     false,
-    11068,
+    11058,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fskill_2eproto,
     "proto/scene/player_skill.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fskill_2eproto_once,
@@ -11603,7 +11546,7 @@ void ListSkillsResponse::InternalSwap(ListSkillsResponse* PROTOBUF_RESTRICT PROT
 void SkillCatalogEntry::clear_support_preview() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.support_preview_ != nullptr) _impl_.support_preview_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 SkillCatalogEntry::SkillCatalogEntry(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -11620,10 +11563,7 @@ PROTOBUF_NDEBUG_INLINE SkillCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] const ::SkillCatalogEntry& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        icon_key_(arena, from.icon_key_),
-        category_(arena, from.category_) {}
+        icon_key_(arena, from.icon_key_) {}
 
 SkillCatalogEntry::SkillCatalogEntry(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -11640,7 +11580,7 @@ SkillCatalogEntry::SkillCatalogEntry(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.support_preview_ = (CheckHasBit(cached_has_bits, 0x00000010U))
+  _impl_.support_preview_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.support_preview_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -11657,10 +11597,7 @@ PROTOBUF_NDEBUG_INLINE SkillCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        description_(arena),
-        icon_key_(arena),
-        category_(arena) {}
+        icon_key_(arena) {}
 
 inline void SkillCatalogEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -11682,10 +11619,7 @@ inline void SkillCatalogEntry::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.category_.Destroy();
   delete this_._impl_.support_preview_;
   this_._impl_.~Impl_();
 }
@@ -11724,43 +11658,34 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.category_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(_impl_.support_preview_ != nullptr);
       _impl_.support_preview_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.skill_table_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.target_team_) -
-        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.target_team_));
+        reinterpret_cast<char*>(&_impl_.max_rank_) -
+        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.max_rank_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.max_targets_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.cooldown_rounds_) -
-        reinterpret_cast<char*>(&_impl_.max_targets_)) + sizeof(_impl_.cooldown_rounds_));
+    ::memset(&_impl_.rank_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.ability_kind_) -
+        reinterpret_cast<char*>(&_impl_.rank_)) + sizeof(_impl_.ability_kind_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.upgrade_block_tip_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.caster_mask_) -
-        reinterpret_cast<char*>(&_impl_.upgrade_block_tip_id_)) + sizeof(_impl_.caster_mask_));
+    ::memset(&_impl_.passive_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.scroll_id_) -
+        reinterpret_cast<char*>(&_impl_.passive_)) + sizeof(_impl_.scroll_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
-    ::memset(&_impl_.action_tags_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
+    ::memset(&_impl_.rarity_tier_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.equipped_) -
-        reinterpret_cast<char*>(&_impl_.action_tags_)) + sizeof(_impl_.equipped_));
+        reinterpret_cast<char*>(&_impl_.rarity_tier_)) + sizeof(_impl_.equipped_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -11786,7 +11711,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 skill_table_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11794,28 +11719,8 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillCatalogEntry.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string description = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillCatalogEntry.description");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // string icon_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11825,7 +11730,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 class_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_class_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11833,18 +11738,8 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
     }
   }
 
-  // string category = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_category().empty()) {
-      const ::std::string& _s = this_._internal_category();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillCatalogEntry.category");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
-    }
-  }
-
   // bool passive = 7;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_passive() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -11853,7 +11748,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 target_team = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_target_team() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11862,7 +11757,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 max_targets = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_max_targets() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11871,7 +11766,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 unlock_level = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_unlock_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11880,7 +11775,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 max_rank = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_max_rank() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11889,7 +11784,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 rank = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_rank() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11898,7 +11793,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 rank_limit = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_rank_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11907,7 +11802,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // double mana_percent = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_mana_percent()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -11916,7 +11811,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 cooldown_rounds = 15;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_cooldown_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11925,7 +11820,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint64 next_rank_cost = 16;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_next_rank_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -11934,7 +11829,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 upgrade_block_tip_id = 17;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_upgrade_block_tip_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11943,7 +11838,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 duration_rounds = 18;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_duration_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11952,7 +11847,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // bool allow_dead_target = 19;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_allow_dead_target() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -11961,7 +11856,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 ability_kind = 20;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_ability_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11970,7 +11865,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 caster_mask = 21;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_caster_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11979,7 +11874,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 action_tags = 22;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_action_tags() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11988,14 +11883,14 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // .SupportSkillPreview support_preview = 23;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         23, *this_._impl_.support_preview_, this_._impl_.support_preview_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 season_id = 24;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12004,7 +11899,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 scroll_id = 25;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_scroll_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12013,7 +11908,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 rarity_tier = 26;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_rarity_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12022,7 +11917,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // bool craft_unlock_required = 27;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_craft_unlock_required() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12031,7 +11926,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // bool unlocked_by_book = 28;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_unlocked_by_book() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12040,7 +11935,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 secondary_target_policy = 29;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_secondary_target_policy() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12049,7 +11944,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // uint32 exclusive_group = 30;
-  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_exclusive_group() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -12058,7 +11953,7 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   }
 
   // bool equipped = 31;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (this_._internal_equipped() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -12092,217 +11987,196 @@ PROTOBUF_NOINLINE void SkillCatalogEntry::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string category = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_category().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_category());
-      }
-    }
     // .SupportSkillPreview support_preview = 23;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.support_preview_);
     }
     // uint32 skill_table_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 class_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_class_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_class_id());
       }
     }
     // uint32 target_team = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_target_team() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_team());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 max_targets = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_max_targets() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_targets());
       }
     }
     // uint32 unlock_level = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_unlock_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_unlock_level());
       }
     }
     // uint32 max_rank = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_max_rank() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_rank());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 rank = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_rank() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rank());
       }
     }
     // uint32 rank_limit = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_rank_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rank_limit());
       }
     }
     // double mana_percent = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_mana_percent()) != 0) {
         total_size += 9;
       }
     }
     // uint64 next_rank_cost = 16;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_next_rank_cost() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_next_rank_cost());
       }
     }
     // uint32 cooldown_rounds = 15;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_cooldown_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cooldown_rounds());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 upgrade_block_tip_id = 17;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_upgrade_block_tip_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_upgrade_block_tip_id());
       }
     }
     // uint32 duration_rounds = 18;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_duration_rounds() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_duration_rounds());
       }
     }
     // uint32 ability_kind = 20;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_ability_kind() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_ability_kind());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // bool passive = 7;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_passive() != 0) {
         total_size += 2;
       }
     }
     // bool allow_dead_target = 19;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_allow_dead_target() != 0) {
         total_size += 3;
       }
     }
     // bool craft_unlock_required = 27;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_craft_unlock_required() != 0) {
         total_size += 3;
       }
     }
     // bool unlocked_by_book = 28;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_unlocked_by_book() != 0) {
         total_size += 3;
       }
     }
     // uint32 caster_mask = 21;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_caster_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_caster_mask());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
     // uint32 action_tags = 22;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_action_tags() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_action_tags());
       }
     }
     // uint32 season_id = 24;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_season_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_season_id());
       }
     }
     // uint32 scroll_id = 25;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_scroll_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_scroll_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
     // uint32 rarity_tier = 26;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_rarity_tier() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_rarity_tier());
       }
     }
     // uint32 secondary_target_policy = 29;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_secondary_target_policy() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_secondary_target_policy());
       }
     }
     // uint32 exclusive_group = 30;
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_exclusive_group() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_exclusive_group());
       }
     }
     // bool equipped = 31;
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (this_._internal_equipped() != 0) {
         total_size += 3;
       }
@@ -12328,24 +12202,6 @@ void SkillCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -12354,16 +12210,7 @@ void SkillCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_category().empty()) {
-        _this->_internal_set_category(from._internal_category());
-      } else {
-        if (_this->_impl_.category_.IsDefault()) {
-          _this->_internal_set_category("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.support_preview_ != nullptr);
       if (_this->_impl_.support_preview_ == nullptr) {
         _this->_impl_.support_preview_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.support_preview_);
@@ -12371,138 +12218,138 @@ void SkillCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.support_preview_->MergeFrom(*from._impl_.support_preview_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_class_id() != 0) {
         _this->_impl_.class_id_ = from._impl_.class_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_target_team() != 0) {
         _this->_impl_.target_team_ = from._impl_.target_team_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_max_targets() != 0) {
+        _this->_impl_.max_targets_ = from._impl_.max_targets_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_unlock_level() != 0) {
+        _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_max_rank() != 0) {
+        _this->_impl_.max_rank_ = from._impl_.max_rank_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_max_targets() != 0) {
-        _this->_impl_.max_targets_ = from._impl_.max_targets_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_unlock_level() != 0) {
-        _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_max_rank() != 0) {
-        _this->_impl_.max_rank_ = from._impl_.max_rank_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_rank() != 0) {
         _this->_impl_.rank_ = from._impl_.rank_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_rank_limit() != 0) {
         _this->_impl_.rank_limit_ = from._impl_.rank_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_mana_percent()) != 0) {
         _this->_impl_.mana_percent_ = from._impl_.mana_percent_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_next_rank_cost() != 0) {
         _this->_impl_.next_rank_cost_ = from._impl_.next_rank_cost_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_cooldown_rounds() != 0) {
         _this->_impl_.cooldown_rounds_ = from._impl_.cooldown_rounds_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_upgrade_block_tip_id() != 0) {
+        _this->_impl_.upgrade_block_tip_id_ = from._impl_.upgrade_block_tip_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_duration_rounds() != 0) {
+        _this->_impl_.duration_rounds_ = from._impl_.duration_rounds_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_ability_kind() != 0) {
+        _this->_impl_.ability_kind_ = from._impl_.ability_kind_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_upgrade_block_tip_id() != 0) {
-        _this->_impl_.upgrade_block_tip_id_ = from._impl_.upgrade_block_tip_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_duration_rounds() != 0) {
-        _this->_impl_.duration_rounds_ = from._impl_.duration_rounds_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_ability_kind() != 0) {
-        _this->_impl_.ability_kind_ = from._impl_.ability_kind_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_passive() != 0) {
         _this->_impl_.passive_ = from._impl_.passive_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_allow_dead_target() != 0) {
         _this->_impl_.allow_dead_target_ = from._impl_.allow_dead_target_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_craft_unlock_required() != 0) {
         _this->_impl_.craft_unlock_required_ = from._impl_.craft_unlock_required_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_unlocked_by_book() != 0) {
         _this->_impl_.unlocked_by_book_ = from._impl_.unlocked_by_book_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_caster_mask() != 0) {
         _this->_impl_.caster_mask_ = from._impl_.caster_mask_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x7f000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_action_tags() != 0) {
         _this->_impl_.action_tags_ = from._impl_.action_tags_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (from._internal_scroll_id() != 0) {
         _this->_impl_.scroll_id_ = from._impl_.scroll_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_rarity_tier() != 0) {
         _this->_impl_.rarity_tier_ = from._impl_.rarity_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_secondary_target_policy() != 0) {
         _this->_impl_.secondary_target_policy_ = from._impl_.secondary_target_policy_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_exclusive_group() != 0) {
         _this->_impl_.exclusive_group_ = from._impl_.exclusive_group_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (from._internal_equipped() != 0) {
         _this->_impl_.equipped_ = from._impl_.equipped_;
       }
@@ -12527,10 +12374,7 @@ void SkillCatalogEntry::InternalSwap(SkillCatalogEntry* PROTOBUF_RESTRICT PROTOB
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.category_, &other->_impl_.category_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SkillCatalogEntry, _impl_.equipped_)
       + sizeof(SkillCatalogEntry::_impl_.equipped_)
@@ -16390,9 +16234,7 @@ PROTOBUF_NDEBUG_INLINE SkillScrollCatalogInfo::Impl_::Impl_(
           , from.skill_table_ids_
         }
         ,
-        _skill_table_ids_cached_byte_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_) {}
+        _skill_table_ids_cached_byte_size_{0} {}
 
 SkillScrollCatalogInfo::SkillScrollCatalogInfo(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -16427,9 +16269,7 @@ PROTOBUF_NDEBUG_INLINE SkillScrollCatalogInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::SkillScrollCatalogInfo, _impl_.skill_table_ids_)>()
          }
         ,
-        _skill_table_ids_cached_byte_size_{0},
-        name_(arena),
-        description_(arena) {}
+        _skill_table_ids_cached_byte_size_{0} {}
 
 inline void SkillScrollCatalogInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -16451,8 +16291,6 @@ inline void SkillScrollCatalogInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -16490,26 +16328,18 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.skill_table_ids_.Clear();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.skill_table_ids_.Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.scroll_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.random_gold_cost_) -
-        reinterpret_cast<char*>(&_impl_.scroll_id_)) + sizeof(_impl_.random_gold_cost_));
+        reinterpret_cast<char*>(&_impl_.targeted_fragment_count_) -
+        reinterpret_cast<char*>(&_impl_.scroll_id_)) + sizeof(_impl_.targeted_fragment_count_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.targeted_gold_cost_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    ::memset(&_impl_.dismantle_fragment_count_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.rare_gold_cost_) -
-        reinterpret_cast<char*>(&_impl_.targeted_gold_cost_)) + sizeof(_impl_.rare_gold_cost_));
+        reinterpret_cast<char*>(&_impl_.dismantle_fragment_count_)) + sizeof(_impl_.rare_gold_cost_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -16535,7 +16365,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 scroll_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_scroll_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16543,28 +16373,8 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillScrollCatalogInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string description = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillScrollCatalogInfo.description");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 rarity_tier = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_rarity_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16573,7 +16383,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 fragment_item_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_fragment_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16582,7 +16392,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 random_fragment_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_random_fragment_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16591,7 +16401,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint64 random_gold_cost = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_random_gold_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -16600,7 +16410,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 targeted_fragment_count = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_targeted_fragment_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16609,7 +16419,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint64 targeted_gold_cost = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_targeted_gold_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -16618,7 +16428,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 dismantle_fragment_count = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_dismantle_fragment_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16627,7 +16437,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 rare_scroll_item_id = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_rare_scroll_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16636,7 +16446,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 rare_scroll_count = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_rare_scroll_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16645,7 +16455,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 rare_ink_item_id = 13;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_rare_ink_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16654,7 +16464,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint32 rare_ink_count = 14;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_rare_ink_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16663,7 +16473,7 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
   }
 
   // uint64 rare_gold_cost = 15;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_rare_gold_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -16715,108 +16525,94 @@ PROTOBUF_NOINLINE void SkillScrollCatalogInfo::Clear() {
               this_._internal_skill_table_ids(), 2,
               this_._impl_._skill_table_ids_cached_byte_size_);
     }
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // uint32 scroll_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_scroll_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scroll_id());
       }
     }
     // uint32 rarity_tier = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_rarity_tier() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rarity_tier());
       }
     }
     // uint32 fragment_item_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_fragment_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_fragment_item_id());
       }
     }
     // uint32 random_fragment_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_random_fragment_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_random_fragment_count());
       }
     }
     // uint64 random_gold_cost = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_random_gold_cost() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_random_gold_cost());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 targeted_gold_cost = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_targeted_gold_cost() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_targeted_gold_cost());
       }
     }
     // uint32 targeted_fragment_count = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_targeted_fragment_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_targeted_fragment_count());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     // uint32 dismantle_fragment_count = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_dismantle_fragment_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_dismantle_fragment_count());
       }
     }
     // uint32 rare_scroll_item_id = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_rare_scroll_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rare_scroll_item_id());
       }
     }
     // uint32 rare_scroll_count = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_rare_scroll_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rare_scroll_count());
       }
     }
     // uint32 rare_ink_item_id = 13;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_rare_ink_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rare_ink_item_id());
       }
     }
     // uint32 rare_ink_count = 14;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_rare_ink_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rare_ink_count());
       }
     }
     // uint64 rare_gold_cost = 15;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_rare_gold_cost() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_rare_gold_cost());
@@ -16845,86 +16641,68 @@ void SkillScrollCatalogInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
       _this->_internal_mutable_skill_table_ids()->MergeFrom(from._internal_skill_table_ids());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_scroll_id() != 0) {
         _this->_impl_.scroll_id_ = from._impl_.scroll_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_rarity_tier() != 0) {
         _this->_impl_.rarity_tier_ = from._impl_.rarity_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_fragment_item_id() != 0) {
         _this->_impl_.fragment_item_id_ = from._impl_.fragment_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_random_fragment_count() != 0) {
         _this->_impl_.random_fragment_count_ = from._impl_.random_fragment_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_random_gold_cost() != 0) {
         _this->_impl_.random_gold_cost_ = from._impl_.random_gold_cost_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_targeted_gold_cost() != 0) {
         _this->_impl_.targeted_gold_cost_ = from._impl_.targeted_gold_cost_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_targeted_fragment_count() != 0) {
         _this->_impl_.targeted_fragment_count_ = from._impl_.targeted_fragment_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_dismantle_fragment_count() != 0) {
         _this->_impl_.dismantle_fragment_count_ = from._impl_.dismantle_fragment_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_rare_scroll_item_id() != 0) {
         _this->_impl_.rare_scroll_item_id_ = from._impl_.rare_scroll_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_rare_scroll_count() != 0) {
         _this->_impl_.rare_scroll_count_ = from._impl_.rare_scroll_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_rare_ink_item_id() != 0) {
         _this->_impl_.rare_ink_item_id_ = from._impl_.rare_ink_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_rare_ink_count() != 0) {
         _this->_impl_.rare_ink_count_ = from._impl_.rare_ink_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_rare_gold_cost() != 0) {
         _this->_impl_.rare_gold_cost_ = from._impl_.rare_gold_cost_;
       }
@@ -16945,13 +16723,9 @@ void SkillScrollCatalogInfo::CopyFrom(const SkillScrollCatalogInfo& from) {
 
 void SkillScrollCatalogInfo::InternalSwap(SkillScrollCatalogInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.skill_table_ids_.InternalSwap(&other->_impl_.skill_table_ids_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SkillScrollCatalogInfo, _impl_.rare_gold_cost_)
       + sizeof(SkillScrollCatalogInfo::_impl_.rare_gold_cost_)

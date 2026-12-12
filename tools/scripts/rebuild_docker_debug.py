@@ -160,9 +160,9 @@ def _load_runtime_data_manifest(path: Path) -> dict:
                     or (directory / name).stat().st_size != artifact["size"]):
                 raise RuntimeError("Invalid official table artifact path/size")
             expected[name] = artifact["sha256"]
-    # 正式导表器还输出未列入表 manifest 的 Tip 文案；只允许保持 baseline 摘要不变。
+    # 正式导表器还输出未列入表 manifest 的 Tip 文案与段 / 故障码表；只允许保持 baseline 摘要不变。
     supplemental = report.get("supplementalTableSha256", {})
-    if (set(supplemental) - {"tip_text.json"}
+    if (set(supplemental) - {"tip_text.json", "tip_axis.json"}
             or any(report.get("unchangedTableSha256", {}).get(n) != sha for n, sha in supplemental.items())):
         raise RuntimeError("Unsupported or changed supplemental table artifact")
     expected.update(supplemental)

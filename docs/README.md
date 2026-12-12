@@ -495,6 +495,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [data-service-startup-isolation.md](design/data-service-startup-isolation.md) — data_service 启动期故障隔离:一个 SQL 集群连不上时照样启动
 - [fair-monetization-v2-asset-seams.md](design/fair-monetization-v2-asset-seams.md) — 公平商业化 V2 的三处扣真实灵石接缝：帮徽买断、好友赠礼、Steam DLC
 - [go-error-text-english.md](design/go-error-text-english.md) — Go 错误值文案英文化：口径、改法与核查流程
+- [go-format-gate.md](design/go-format-gate.md) — Go 排版门禁（gofmt）
 - [guideng-market-scene9-and-map19003-nav-20261128.md](design/guideng-market-scene9-and-map19003-nav-20261128.md) — 桂灯集（`guideng-market` / 场景 9）、地图 19003（`map19003` / 场景 19003）与碧渊水宫 `v2` 四仓导航接入设计方案
 - [hd4x-batch-and-legacy-cleanup-20261203.md](design/hd4x-batch-and-legacy-cleanup-20261203.md) — 高清双节地图批次收口（28/16/8100/30/1007/15000/23/23007/4000）与四仓旧小尺寸像素地图清理设计
 - [hd4x-remaining8-and-new-scenes-20261204.md](design/hd4x-remaining8-and-new-scenes-20261204.md) — 剩余 8 张高清地图收口、新场景 `31`/`7000` 登记与全仓旧版清理设计（`v146`，共 55 张在线大世界地图）

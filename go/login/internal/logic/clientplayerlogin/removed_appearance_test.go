@@ -117,7 +117,7 @@ func TestEnterGameRechecksRemovedAppearanceCopyAgainstTheSave(t *testing.T) {
 		projection.err = accountdirectory.ErrUnavailable
 		resp, err := h.l.EnterGame(&loginpb.EnterGameRequest{PlayerId: identityPlayerID})
 		require.NoError(t, err)
-		require.Equal(t, uint32(table.LoginError_kLoginDataSerializeFailed), resp.GetErrorMessage().GetId())
+		require.Equal(t, uint32(table.LoginError_kLoginAccountDataLoadFailed), resp.GetErrorMessage().GetId())
 		require.EqualValues(t, 0, h.locator.setSessionCalls.Load())
 	})
 

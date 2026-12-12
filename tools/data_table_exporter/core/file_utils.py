@@ -2,29 +2,84 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import logging
 import os
 import shutil
+import subprocess
+import time
+from collections.abc import Callable
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+# Windows 下被 git diff / TGitCache / 杀软等进程瞬时只读 mmap 或占用时，覆盖写已有文件会报
+# ERROR_USER_MAPPED_FILE(映射为 EINVAL/Errno 22)或 PermissionError(EACCES)，短暂退避即可恢复。
+_WINDOWS_WRITE_RETRY_DELAYS: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4, 0.8)
+
+
+def _retry_windows_transient_write(path: Path, action: Callable[[], object]) -> None:
+    """在 Windows 覆盖已有文件遇到瞬时占用锁(EINVAL/EACCES)时做有界重试。"""
+    for attempt, delay in enumerate(_WINDOWS_WRITE_RETRY_DELAYS, start=1):
+        try:
+            action()
+            return
+        except OSError as exc:
+            if (
+                os.name != "nt"
+                or exc.errno not in (errno.EINVAL, errno.EACCES)
+                or not path.is_file()
+            ):
+                raise
+            logger.warning(
+                "Retrying write to %s after transient Windows file lock (%s); attempt %d/%d",
+                path,
+                exc,
+                attempt,
+                len(_WINDOWS_WRITE_RETRY_DELAYS) + 1,
+            )
+            time.sleep(delay)
+    action()
+
 
 def write_file(path: Path | str, content: str) -> None:
-    """Write *content* to *path*, creating parent directories as needed."""
+    """Write *content* to *path*, creating parent directories as needed.
+
+    Go 源码(``.go``)先过 gofmt 再落盘:生成物与手写代码守同一个排版标准,入库的 Go 由
+    tools/scripts/check_go_format.py 在提交前与 CI 里查(docs/design/go-format-gate.md)。
+    模板手拼做不到与 gofmt 逐字一致(常量块与 map 字面量的列对齐随名字长短变),所以统一在这里排。
+    """
     path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(content)
+    if path.suffix == ".go":
+        content = gofmt_source(content, path)
+    write_file_bytes(path, content.encode("utf-8"))
+
+
+def gofmt_source(content: str, path: Path) -> str:
+    """用 gofmt 排版一份 Go 源码;找不到 gofmt 或源码解析不了时抛错,调用方不会写出没排版或坏掉的文件。"""
+    # shortcut: 每个 .go 起一个 gofmt 进程(本机约 25 ms,整次导表约多 6 秒);导表慢到要紧时改成写完后对输出目录跑一次 gofmt -w。
+    gofmt = shutil.which("gofmt")
+    if gofmt is None:
+        raise RuntimeError(f"gofmt not found on PATH; install Go so generated Go code can be formatted: {path}")
+    result = subprocess.run([gofmt], input=content.encode("utf-8"), capture_output=True)
+    if result.returncode != 0:
+        detail = result.stderr.decode("utf-8", errors="replace").strip()
+        raise ValueError(f"generated Go code does not parse, refusing to write {path}: {detail}")
+    return result.stdout.decode("utf-8")
 
 
 def write_file_bytes(path: Path | str, data: bytes) -> None:
     """Write binary *data* to *path*, creating parent directories as needed."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(data)
+    if path.is_file():
+        try:
+            if path.read_bytes() == data:
+                return
+        except OSError:
+            pass
+    _retry_windows_transient_write(path, lambda: path.write_bytes(data))
 
 
 def md5_hash(file_path: Path | str, block_size: int = 2 ** 20) -> str | None:
@@ -69,7 +124,7 @@ def md5_copy_file(src: Path, dst: Path) -> None:
             raise OSError(f"无法读取部署目标文件: {dst}")
         if src_digest == dst_digest:
             return
-    shutil.copyfile(str(src), str(dst))
+    _retry_windows_transient_write(dst, lambda: shutil.copyfile(str(src), str(dst)))
     logger.debug("Copied %s → %s", src, dst)
 
 

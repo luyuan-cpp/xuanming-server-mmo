@@ -66,7 +66,7 @@ func TestRetiredAppearanceOnlyReturnsExistingExactRetry(t *testing.T) {
 			assertRejected := func(name string, gender uint32) {
 				t.Helper()
 				response, err := h.l.CreatePlayer(&loginpb.CreatePlayerRequest{Name: name, Gender: gender, AppearanceId: id})
-				if err != nil || response.GetErrorMessage().GetId() != uint32(table.LoginError_kLoginUnknownError) || len(response.GetPlayers()) != 0 {
+				if err != nil || response.GetErrorMessage().GetId() != uint32(table.CommonError_kInvalidParameter) || len(response.GetPlayers()) != 0 {
 					t.Fatalf("退役外观的新建或错配未拒绝: %v %v", response, err)
 				}
 			}
@@ -109,7 +109,7 @@ func TestCreatePlayerAppearanceIsSavedInAccountAndResponse(t *testing.T) {
 	fake := &fakeRegisterClient{}
 	h := newCreatePlayerHarnessWithNames(t, homezone.New(fake, 0, 0, 0), fake)
 	rejected, err := h.l.CreatePlayer(&loginpb.CreatePlayerRequest{AppearanceId: "05_celestial_musician_girl"})
-	if err != nil || rejected.GetErrorMessage().GetId() != uint32(table.LoginError_kLoginUnknownError) {
+	if err != nil || rejected.GetErrorMessage().GetId() != uint32(table.CommonError_kInvalidParameter) {
 		t.Fatalf("非初始形象的新建角应被拒绝: %v %v", rejected, err)
 	}
 	response, err := h.l.CreatePlayer(&loginpb.CreatePlayerRequest{AppearanceId: "01_ice_sword_girl"})

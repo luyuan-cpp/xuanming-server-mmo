@@ -59,11 +59,13 @@ public final class DeliveryStore {
     public DeliveryApi.Skus skus(DeliveryApi.SkuPage page) {
         if (page == null || page.afterSkuId() < 0 || page.limit() < 1 || page.limit() > 100)
             throw new CommerceException(400, "商品分页非法");
-        return new DeliveryApi.Skus(jdbc.query("SELECT s.id,g.title,s.price_minor,s.currency,s.stock-s.lock_stock FROM "
+        return new DeliveryApi.Skus(jdbc.query("SELECT s.id,g.title,s.price_minor,s.currency,s.stock-s.lock_stock,"
+                + "g.item_config_id,g.count_per_unit,g.currency_type,g.currency_amount FROM "
                 + "pms_sku_stock s JOIN commerce_sku_grant g ON g.sku_id=s.id WHERE "
                 + "s.published=1 AND s.stock>s.lock_stock AND s.id>? ORDER BY s.id LIMIT ?",
             (r, n)
-                -> new DeliveryApi.Sku(r.getLong(1), r.getString(2), r.getLong(3), r.getString(4), r.getLong(5)),
+                -> new DeliveryApi.Sku(r.getLong(1), r.getString(2), r.getLong(3), r.getString(4), r.getLong(5),
+                    r.getInt(6), r.getInt(7), r.getInt(8), r.getLong(9)),
             page.afterSkuId(), page.limit()));
     }
     public List<DeliveryApi.Intent> poll(int limit) {

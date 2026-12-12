@@ -1434,7 +1434,7 @@ void ApplyCredit(entt::entity player, PlayerAssetOpLedgerComp& ledgerComp, const
 			player, bags.bags[kInventory], creditItems, txType, request.correlation_id());
 		if (error != kSuccess)
 		{
-			if (error == kBagItemNotStacked)
+			if (error == kBagInsufficientBagSpace)
 			{
 				Answer(response, ASSET_OP_OUTCOME_RETRY, kAssetBagFull);
 			}

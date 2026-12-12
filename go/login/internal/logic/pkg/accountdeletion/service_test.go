@@ -176,7 +176,7 @@ func TestRequestBlockedAndNotFoundLeaveSessionsAlone(t *testing.T) {
 	}{
 		"预检没过":  {blocked, table.LoginError_kLoginAccountDeletionBlocked},
 		"没有账号":  {&dspb.AccountDeletionResponse{Outcome: dspb.AccountDeletionOutcome_ACCOUNT_DELETION_OUTCOME_NOT_FOUND}, table.LoginError_kLoginAccountNotFound},
-		"这次没判成": {&dspb.AccountDeletionResponse{Outcome: dspb.AccountDeletionOutcome_ACCOUNT_DELETION_OUTCOME_RETRY}, table.LoginError_kLoginDataSerializeFailed},
+		"这次没判成": {&dspb.AccountDeletionResponse{Outcome: dspb.AccountDeletionOutcome_ACCOUNT_DELETION_OUTCOME_RETRY}, table.LoginError_kLoginAccountDeletionBusy},
 	} {
 		sessions := &fakeSessions{}
 		apple := &fakeApple{}

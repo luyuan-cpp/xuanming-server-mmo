@@ -62,9 +62,9 @@ constexpr SpiritShopLimitGroupView::ParseTableT_ SpiritShopLimitGroupView::Inter
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967234,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -76,51 +76,43 @@ constexpr SpiritShopLimitGroupView::ParseTableT_ SpiritShopLimitGroupView::Inter
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 group_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.group_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.group_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.group_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 reset_kind = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.reset_kind_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.reset_kind_), 1>(),
+       {24, 1, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.reset_kind_)}},
       // uint32 max_weight = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.max_weight_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.max_weight_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.max_weight_)}},
       // uint32 used_weight = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.used_weight_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopLimitGroupView, _impl_.used_weight_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.used_weight_)}},
       // uint64 next_reset_ms = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SpiritShopLimitGroupView, _impl_.next_reset_ms_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SpiritShopLimitGroupView, _impl_.next_reset_ms_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.next_reset_ms_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 group_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.group_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.group_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 reset_kind = 3;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.reset_kind_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.reset_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_weight = 4;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.max_weight_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.max_weight_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 used_weight = 5;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.used_weight_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.used_weight_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_reset_ms = 6;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.next_reset_ms_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.next_reset_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\30\0\4\0\0\0\0\0"
-      "SpiritShopLimitGroupView"
-      "name"
     }},
   };
 }
@@ -130,9 +122,6 @@ inline constexpr SpiritShopLimitGroupView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         group_id_{0u},
         reset_kind_{0u},
         max_weight_{0u},
@@ -155,7 +144,7 @@ inline void* PROTOBUF_NONNULL SpiritShopLimitGroupView::PlacementNew_(
   return ::new (mem) SpiritShopLimitGroupView(arena);
 }
 constexpr auto SpiritShopLimitGroupView::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(SpiritShopLimitGroupView), alignof(SpiritShopLimitGroupView));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(SpiritShopLimitGroupView), alignof(SpiritShopLimitGroupView));
 }
 constexpr auto SpiritShopLimitGroupView::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -525,9 +514,9 @@ constexpr SpiritShopGoodsView::ParseTableT_ SpiritShopGoodsView::InternalGenerat
       0, // no _extensions_
       23, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4286578688,  // skipmap
+      4286578776,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      23,  // num_field_entries
+      20,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -539,96 +528,87 @@ constexpr SpiritShopGoodsView::ParseTableT_ SpiritShopGoodsView::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 goods_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.goods_id_), 5>(),
-       {8, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.goods_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.goods_id_)}},
       // uint32 tab_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.tab_id_), 6>(),
-       {16, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.tab_id_), 3>(),
+       {16, 3, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.tab_id_)}},
       // uint32 sort_order = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.sort_order_), 7>(),
-       {24, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.sort_order_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.sort_order_)}},
-      // string name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.name_)}},
-      // string description = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
-        PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 3, 0,
+       {50, 1, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.icon_key_)}},
-      // string badge_text = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 4, 0,
-        PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.badge_text_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 currency_type = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.currency_type_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.currency_type_), 5>(),
+       {64, 5, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.currency_type_)}},
       // uint64 unit_price = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SpiritShopGoodsView, _impl_.unit_price_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SpiritShopGoodsView, _impl_.unit_price_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.unit_price_)}},
       // uint32 max_buy_per_request = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.max_buy_per_request_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.max_buy_per_request_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_buy_per_request_)}},
       // repeated .SpiritShopItemEntry items = 11;
       {::_pbi::TcParser::FastMtR1,
        {90, 0, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.items_)}},
       // uint32 limit_reset_kind = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_reset_kind_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_reset_kind_), 8>(),
+       {96, 8, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_reset_kind_)}},
       // uint32 limit_count = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_count_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_count_), 9>(),
+       {104, 9, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_count_)}},
       // uint32 bought_count = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.bought_count_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.bought_count_), 10>(),
+       {112, 10, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.bought_count_)}},
       // uint32 limit_group_id = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_group_id_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SpiritShopGoodsView, _impl_.limit_group_id_), 11>(),
+       {120, 11, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_id_)}},
       // uint32 limit_group_weight = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 15, 0,
+       {384, 12, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_weight_)}},
       // uint64 next_reset_ms = 17;
       {::_pbi::TcParser::FastV64S2,
-       {392, 16, 0,
+       {392, 13, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.next_reset_ms_)}},
       // uint64 start_time_ms = 18;
       {::_pbi::TcParser::FastV64S2,
-       {400, 17, 0,
+       {400, 14, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.start_time_ms_)}},
       // uint64 end_time_ms = 19;
       {::_pbi::TcParser::FastV64S2,
-       {408, 18, 0,
+       {408, 15, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.end_time_ms_)}},
       // uint32 grant_mode = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 20, 0,
+       {416, 17, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.grant_mode_)}},
       // uint64 original_price = 21;
       {::_pbi::TcParser::FastV64S2,
-       {424, 19, 0,
+       {424, 16, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.original_price_)}},
       // uint32 min_level = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 21, 0,
+       {432, 18, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.min_level_)}},
       // uint32 max_level = 23;
       {::_pbi::TcParser::FastV32S2,
-       {440, 22, 0,
+       {440, 19, 0,
         PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_level_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -642,51 +622,45 @@ constexpr SpiritShopGoodsView::ParseTableT_ SpiritShopGoodsView::InternalGenerat
       65535, 65535
     }}, {{
       // uint32 goods_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.goods_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.goods_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 tab_id = 2;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.tab_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.tab_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 sort_order = 3;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.sort_order_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 4;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 5;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.description_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.sort_order_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 6;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.icon_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string badge_text = 7;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.badge_text_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 currency_type = 8;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.currency_type_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.currency_type_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 unit_price = 9;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.unit_price_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.unit_price_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 max_buy_per_request = 10;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_buy_per_request_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_buy_per_request_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .SpiritShopItemEntry items = 11;
       {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.items_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 limit_reset_kind = 12;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_reset_kind_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_reset_kind_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 limit_count = 13;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bought_count = 14;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.bought_count_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.bought_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 limit_group_id = 15;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 limit_group_weight = 16;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_weight_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.limit_group_weight_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_reset_ms = 17;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.next_reset_ms_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.next_reset_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 start_time_ms = 18;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.start_time_ms_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.start_time_ms_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 end_time_ms = 19;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.end_time_ms_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.end_time_ms_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 grant_mode = 20;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.grant_mode_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.grant_mode_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 original_price = 21;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.original_price_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.original_price_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 min_level = 22;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.min_level_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.min_level_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_level = 23;
-      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_level_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_level_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -696,12 +670,9 @@ constexpr SpiritShopGoodsView::ParseTableT_ SpiritShopGoodsView::InternalGenerat
         #endif
     }},
     {{
-      "\23\0\0\0\4\13\10\12\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\23\0\0\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SpiritShopGoodsView"
-      "name"
-      "description"
       "icon_key"
-      "badge_text"
     }},
   };
 }
@@ -716,16 +687,7 @@ inline constexpr SpiritShopGoodsView::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.items_)>()
          }
         ,
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        badge_text_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         goods_id_{0u},
@@ -1585,29 +1547,24 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.group_id_),
-        PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.reset_kind_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.max_weight_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.used_weight_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopLimitGroupView, _impl_.next_reset_ms_),
-        1,
         0,
+        1,
         2,
         3,
         4,
-        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_._has_bits_),
-        26, // hasbit index offset
+        23, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.goods_id_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.tab_id_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.sort_order_),
-        PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.badge_text_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.currency_type_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.unit_price_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.max_buy_per_request_),
@@ -1624,29 +1581,26 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.original_price_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.min_level_),
         PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.max_level_),
-        5,
-        6,
-        7,
-        1,
         2,
         3,
         4,
+        1,
+        5,
+        6,
+        7,
+        0,
         8,
         9,
         10,
-        0,
         11,
         12,
         13,
         14,
         15,
-        16,
         17,
+        16,
         18,
-        20,
         19,
-        21,
-        22,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SpiritShopInfo, _impl_._has_bits_),
         9, // hasbit index offset
@@ -1704,12 +1658,12 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::SpiritShopItemEntry)},
         {9, sizeof(::SpiritShopLimitGroupView)},
-        {24, sizeof(::SpiritShopGoodsView)},
-        {73, sizeof(::SpiritShopInfo)},
-        {88, sizeof(::GetSpiritShopInfoRequest)},
-        {89, sizeof(::GetSpiritShopInfoResponse)},
-        {96, sizeof(::BuySpiritShopGoodsRequest)},
-        {113, sizeof(::BuySpiritShopGoodsResponse)},
+        {22, sizeof(::SpiritShopGoodsView)},
+        {65, sizeof(::SpiritShopInfo)},
+        {80, sizeof(::GetSpiritShopInfoRequest)},
+        {81, sizeof(::GetSpiritShopInfoResponse)},
+        {88, sizeof(::BuySpiritShopGoodsRequest)},
+        {105, sizeof(::BuySpiritShopGoodsResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1729,47 +1683,46 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fspirit_5fshop_2epr
     "n/base/tip.proto\032\034proto/scene/player_bag"
     ".proto\"P\n\023SpiritShopItemEntry\022\026\n\016item_co"
     "nfig_id\030\001 \001(\r\022\022\n\nitem_count\030\002 \001(\r\022\r\n\005bou"
-    "nd\030\003 \001(\010\"\216\001\n\030SpiritShopLimitGroupView\022\020\n"
-    "\010group_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\022\n\nreset_k"
-    "ind\030\003 \001(\r\022\022\n\nmax_weight\030\004 \001(\r\022\023\n\013used_we"
-    "ight\030\005 \001(\r\022\025\n\rnext_reset_ms\030\006 \001(\004\"\217\004\n\023Sp"
-    "iritShopGoodsView\022\020\n\010goods_id\030\001 \001(\r\022\016\n\006t"
-    "ab_id\030\002 \001(\r\022\022\n\nsort_order\030\003 \001(\r\022\014\n\004name\030"
-    "\004 \001(\t\022\023\n\013description\030\005 \001(\t\022\020\n\010icon_key\030\006"
-    " \001(\t\022\022\n\nbadge_text\030\007 \001(\t\022\025\n\rcurrency_typ"
-    "e\030\010 \001(\r\022\022\n\nunit_price\030\t \001(\004\022\033\n\023max_buy_p"
-    "er_request\030\n \001(\r\022#\n\005items\030\013 \003(\0132\024.Spirit"
-    "ShopItemEntry\022\030\n\020limit_reset_kind\030\014 \001(\r\022"
-    "\023\n\013limit_count\030\r \001(\r\022\024\n\014bought_count\030\016 \001"
-    "(\r\022\026\n\016limit_group_id\030\017 \001(\r\022\032\n\022limit_grou"
-    "p_weight\030\020 \001(\r\022\025\n\rnext_reset_ms\030\021 \001(\004\022\025\n"
-    "\rstart_time_ms\030\022 \001(\004\022\023\n\013end_time_ms\030\023 \001("
-    "\004\022\022\n\ngrant_mode\030\024 \001(\r\022\026\n\016original_price\030"
-    "\025 \001(\004\022\021\n\tmin_level\030\026 \001(\r\022\021\n\tmax_level\030\027 "
-    "\001(\r\"\314\001\n\016SpiritShopInfo\022\026\n\016server_time_ms"
-    "\030\001 \001(\004\022\025\n\rshop_revision\030\002 \001(\004\022\027\n\017diamond"
-    "_balance\030\003 \001(\004\022\034\n\024bind_diamond_balance\030\004"
-    " \001(\004\022/\n\014limit_groups\030\005 \003(\0132\031.SpiritShopL"
-    "imitGroupView\022#\n\005goods\030\006 \003(\0132\024.SpiritSho"
-    "pGoodsView\"\032\n\030GetSpiritShopInfoRequest\"b"
-    "\n\031GetSpiritShopInfoResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\035\n\004info\030\002 \001("
-    "\0132\017.SpiritShopInfo\"\335\001\n\031BuySpiritShopGood"
-    "sRequest\022\031\n\021client_request_id\030\001 \001(\004\022\020\n\010g"
-    "oods_id\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\036\n\026expected"
-    "_currency_type\030\004 \001(\r\022\033\n\023expected_unit_pr"
-    "ice\030\005 \001(\004\022,\n\016expected_items\030\006 \003(\0132\024.Spir"
-    "itShopItemEntry\022\031\n\021chosen_item_index\030\007 \001"
-    "(\r\"\214\001\n\032BuySpiritShopGoodsResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\035\n\004inf"
-    "o\030\002 \001(\0132\017.SpiritShopInfo\022\025\n\003bag\030\003 \001(\0132\010."
-    "BagInfo\022\020\n\010replayed\030\004 \001(\0102\304\001\n\033SceneSpiri"
-    "tShopClientPlayer\022J\n\021GetSpiritShopInfo\022\031"
-    ".GetSpiritShopInfoRequest\032\032.GetSpiritSho"
-    "pInfoResponse\022M\n\022BuySpiritShopGoods\022\032.Bu"
-    "ySpiritShopGoodsRequest\032\033.BuySpiritShopG"
-    "oodsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003"
-    "b\006proto3"
+    "nd\030\003 \001(\010\"\214\001\n\030SpiritShopLimitGroupView\022\020\n"
+    "\010group_id\030\001 \001(\r\022\022\n\nreset_kind\030\003 \001(\r\022\022\n\nm"
+    "ax_weight\030\004 \001(\r\022\023\n\013used_weight\030\005 \001(\r\022\025\n\r"
+    "next_reset_ms\030\006 \001(\004J\004\010\002\020\003R\004name\"\211\004\n\023Spir"
+    "itShopGoodsView\022\020\n\010goods_id\030\001 \001(\r\022\016\n\006tab"
+    "_id\030\002 \001(\r\022\022\n\nsort_order\030\003 \001(\r\022\020\n\010icon_ke"
+    "y\030\006 \001(\t\022\025\n\rcurrency_type\030\010 \001(\r\022\022\n\nunit_p"
+    "rice\030\t \001(\004\022\033\n\023max_buy_per_request\030\n \001(\r\022"
+    "#\n\005items\030\013 \003(\0132\024.SpiritShopItemEntry\022\030\n\020"
+    "limit_reset_kind\030\014 \001(\r\022\023\n\013limit_count\030\r "
+    "\001(\r\022\024\n\014bought_count\030\016 \001(\r\022\026\n\016limit_group"
+    "_id\030\017 \001(\r\022\032\n\022limit_group_weight\030\020 \001(\r\022\025\n"
+    "\rnext_reset_ms\030\021 \001(\004\022\025\n\rstart_time_ms\030\022 "
+    "\001(\004\022\023\n\013end_time_ms\030\023 \001(\004\022\022\n\ngrant_mode\030\024"
+    " \001(\r\022\026\n\016original_price\030\025 \001(\004\022\021\n\tmin_leve"
+    "l\030\026 \001(\r\022\021\n\tmax_level\030\027 \001(\rJ\004\010\004\020\005J\004\010\005\020\006J\004"
+    "\010\007\020\010R\004nameR\013descriptionR\nbadge_text\"\314\001\n\016"
+    "SpiritShopInfo\022\026\n\016server_time_ms\030\001 \001(\004\022\025"
+    "\n\rshop_revision\030\002 \001(\004\022\027\n\017diamond_balance"
+    "\030\003 \001(\004\022\034\n\024bind_diamond_balance\030\004 \001(\004\022/\n\014"
+    "limit_groups\030\005 \003(\0132\031.SpiritShopLimitGrou"
+    "pView\022#\n\005goods\030\006 \003(\0132\024.SpiritShopGoodsVi"
+    "ew\"\032\n\030GetSpiritShopInfoRequest\"b\n\031GetSpi"
+    "ritShopInfoResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022\035\n\004info\030\002 \001(\0132\017.Spir"
+    "itShopInfo\"\335\001\n\031BuySpiritShopGoodsRequest"
+    "\022\031\n\021client_request_id\030\001 \001(\004\022\020\n\010goods_id\030"
+    "\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\036\n\026expected_currenc"
+    "y_type\030\004 \001(\r\022\033\n\023expected_unit_price\030\005 \001("
+    "\004\022,\n\016expected_items\030\006 \003(\0132\024.SpiritShopIt"
+    "emEntry\022\031\n\021chosen_item_index\030\007 \001(\r\"\214\001\n\032B"
+    "uySpiritShopGoodsResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022\035\n\004info\030\002 \001(\0132"
+    "\017.SpiritShopInfo\022\025\n\003bag\030\003 \001(\0132\010.BagInfo\022"
+    "\020\n\010replayed\030\004 \001(\0102\304\001\n\033SceneSpiritShopCli"
+    "entPlayer\022J\n\021GetSpiritShopInfo\022\031.GetSpir"
+    "itShopInfoRequest\032\032.GetSpiritShopInfoRes"
+    "ponse\022M\n\022BuySpiritShopGoods\022\032.BuySpiritS"
+    "hopGoodsRequest\032\033.BuySpiritShopGoodsResp"
+    "onse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fspirit_5fshop_2eproto_deps[3] = {
@@ -1781,7 +1734,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fspirit_5fshop
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fspirit_5fshop_2eproto = {
     false,
     false,
-    1808,
+    1800,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fspirit_5fshop_2eproto,
     "proto/scene/player_spirit_shop.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fspirit_5fshop_2eproto_once,
@@ -2053,43 +2006,21 @@ SpiritShopLimitGroupView::SpiritShopLimitGroupView(::google::protobuf::Arena* PR
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:SpiritShopLimitGroupView)
 }
-PROTOBUF_NDEBUG_INLINE SpiritShopLimitGroupView::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::SpiritShopLimitGroupView& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 SpiritShopLimitGroupView::SpiritShopLimitGroupView(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const SpiritShopLimitGroupView& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const SpiritShopLimitGroupView& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, SpiritShopLimitGroupView_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, SpiritShopLimitGroupView_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  SpiritShopLimitGroupView* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, group_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, group_id_),
-           offsetof(Impl_, next_reset_ms_) -
-               offsetof(Impl_, group_id_) +
-               sizeof(Impl_::next_reset_ms_));
-
-  // @@protoc_insertion_point(copy_constructor:SpiritShopLimitGroupView)
 }
 PROTOBUF_NDEBUG_INLINE SpiritShopLimitGroupView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void SpiritShopLimitGroupView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -2111,7 +2042,6 @@ inline void SpiritShopLimitGroupView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -2149,10 +2079,7 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     ::memset(&_impl_.group_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.next_reset_ms_) -
         reinterpret_cast<char*>(&_impl_.group_id_)) + sizeof(_impl_.next_reset_ms_));
@@ -2181,7 +2108,7 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 group_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_group_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2189,18 +2116,8 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SpiritShopLimitGroupView.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 reset_kind = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_reset_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2209,7 +2126,7 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
   }
 
   // uint32 max_weight = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_max_weight() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2218,7 +2135,7 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
   }
 
   // uint32 used_weight = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_used_weight() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2227,7 +2144,7 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
   }
 
   // uint64 next_reset_ms = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_next_reset_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2260,44 +2177,37 @@ PROTOBUF_NOINLINE void SpiritShopLimitGroupView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // uint32 group_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_group_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_group_id());
       }
     }
     // uint32 reset_kind = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_reset_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_reset_kind());
       }
     }
     // uint32 max_weight = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_max_weight() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_weight());
       }
     }
     // uint32 used_weight = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_used_weight() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_used_weight());
       }
     }
     // uint64 next_reset_ms = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_next_reset_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_next_reset_ms());
@@ -2321,37 +2231,28 @@ void SpiritShopLimitGroupView::MergeImpl(::google::protobuf::MessageLite& to_msg
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_group_id() != 0) {
         _this->_impl_.group_id_ = from._impl_.group_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_reset_kind() != 0) {
         _this->_impl_.reset_kind_ = from._impl_.reset_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_max_weight() != 0) {
         _this->_impl_.max_weight_ = from._impl_.max_weight_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_used_weight() != 0) {
         _this->_impl_.used_weight_ = from._impl_.used_weight_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_next_reset_ms() != 0) {
         _this->_impl_.next_reset_ms_ = from._impl_.next_reset_ms_;
       }
@@ -2372,11 +2273,8 @@ void SpiritShopLimitGroupView::CopyFrom(const SpiritShopLimitGroupView& from) {
 
 void SpiritShopLimitGroupView::InternalSwap(SpiritShopLimitGroupView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SpiritShopLimitGroupView, _impl_.next_reset_ms_)
       + sizeof(SpiritShopLimitGroupView::_impl_.next_reset_ms_)
@@ -2412,10 +2310,7 @@ PROTOBUF_NDEBUG_INLINE SpiritShopGoodsView::Impl_::Impl_(
           , from.items_
         }
         ,
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        icon_key_(arena, from.icon_key_),
-        badge_text_(arena, from.badge_text_) {}
+        icon_key_(arena, from.icon_key_) {}
 
 SpiritShopGoodsView::SpiritShopGoodsView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -2450,10 +2345,7 @@ PROTOBUF_NDEBUG_INLINE SpiritShopGoodsView::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::SpiritShopGoodsView, _impl_.items_)>()
          }
         ,
-        name_(arena),
-        description_(arena),
-        icon_key_(arena),
-        badge_text_(arena) {}
+        icon_key_(arena) {}
 
 inline void SpiritShopGoodsView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -2475,10 +2367,7 @@ inline void SpiritShopGoodsView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.badge_text_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -2516,37 +2405,28 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.items_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.badge_text_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.goods_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_order_) -
-        reinterpret_cast<char*>(&_impl_.goods_id_)) + sizeof(_impl_.sort_order_));
+        reinterpret_cast<char*>(&_impl_.max_buy_per_request_) -
+        reinterpret_cast<char*>(&_impl_.goods_id_)) + sizeof(_impl_.max_buy_per_request_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.currency_type_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.limit_group_weight_) -
-        reinterpret_cast<char*>(&_impl_.currency_type_)) + sizeof(_impl_.limit_group_weight_));
+    ::memset(&_impl_.limit_reset_kind_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.end_time_ms_) -
+        reinterpret_cast<char*>(&_impl_.limit_reset_kind_)) + sizeof(_impl_.end_time_ms_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
-    ::memset(&_impl_.next_reset_ms_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
+    ::memset(&_impl_.original_price_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.max_level_) -
-        reinterpret_cast<char*>(&_impl_.next_reset_ms_)) + sizeof(_impl_.max_level_));
+        reinterpret_cast<char*>(&_impl_.original_price_)) + sizeof(_impl_.max_level_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2572,7 +2452,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 goods_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_goods_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2581,7 +2461,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 tab_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_tab_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2590,7 +2470,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 sort_order = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2598,28 +2478,8 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
     }
   }
 
-  // string name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SpiritShopGoodsView.name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
-  // string description = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SpiritShopGoodsView.description");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // string icon_key = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -2628,18 +2488,8 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
     }
   }
 
-  // string badge_text = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_badge_text().empty()) {
-      const ::std::string& _s = this_._internal_badge_text();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SpiritShopGoodsView.badge_text");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
   // uint32 currency_type = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2648,7 +2498,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint64 unit_price = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_unit_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2657,7 +2507,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 max_buy_per_request = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_max_buy_per_request() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2679,7 +2529,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 limit_reset_kind = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_limit_reset_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2688,7 +2538,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 limit_count = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_limit_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2697,7 +2547,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 bought_count = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_bought_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2706,7 +2556,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 limit_group_id = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_limit_group_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2715,7 +2565,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 limit_group_weight = 16;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_limit_group_weight() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2724,7 +2574,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint64 next_reset_ms = 17;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_next_reset_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2733,7 +2583,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint64 start_time_ms = 18;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_start_time_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2742,7 +2592,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint64 end_time_ms = 19;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_end_time_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2751,7 +2601,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 grant_mode = 20;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_grant_mode() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2760,7 +2610,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint64 original_price = 21;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_original_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2769,7 +2619,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 min_level = 22;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_min_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2778,7 +2628,7 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
   }
 
   // uint32 max_level = 23;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_max_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2819,159 +2669,138 @@ PROTOBUF_NOINLINE void SpiritShopGoodsView::Clear() {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-    // string name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string badge_text = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_badge_text().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_badge_text());
-      }
-    }
     // uint32 goods_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_goods_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_goods_id());
       }
     }
     // uint32 tab_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_tab_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_tab_id());
       }
     }
     // uint32 sort_order = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 currency_type = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_currency_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_currency_type());
       }
     }
     // uint64 unit_price = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_unit_price() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_unit_price());
       }
     }
     // uint32 max_buy_per_request = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_max_buy_per_request() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_buy_per_request());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 limit_reset_kind = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_limit_reset_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_limit_reset_kind());
       }
     }
     // uint32 limit_count = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_limit_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_limit_count());
       }
     }
     // uint32 bought_count = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_bought_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bought_count());
       }
     }
     // uint32 limit_group_id = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_limit_group_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_limit_group_id());
       }
     }
     // uint32 limit_group_weight = 16;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_limit_group_weight() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_limit_group_weight());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // uint64 next_reset_ms = 17;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_next_reset_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_next_reset_ms());
       }
     }
     // uint64 start_time_ms = 18;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_start_time_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_start_time_ms());
       }
     }
     // uint64 end_time_ms = 19;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_end_time_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_end_time_ms());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
     // uint64 original_price = 21;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_original_price() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_original_price());
       }
     }
     // uint32 grant_mode = 20;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_grant_mode() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_grant_mode());
       }
     }
     // uint32 min_level = 22;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_min_level() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_min_level());
       }
     }
     // uint32 max_level = 23;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_max_level() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_max_level());
@@ -3003,24 +2832,6 @@ void SpiritShopGoodsView::MergeImpl(::google::protobuf::MessageLite& to_msg,
           from._internal_items());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -3029,105 +2840,96 @@ void SpiritShopGoodsView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_badge_text().empty()) {
-        _this->_internal_set_badge_text(from._internal_badge_text());
-      } else {
-        if (_this->_impl_.badge_text_.IsDefault()) {
-          _this->_internal_set_badge_text("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_goods_id() != 0) {
         _this->_impl_.goods_id_ = from._impl_.goods_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_tab_id() != 0) {
         _this->_impl_.tab_id_ = from._impl_.tab_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_currency_type() != 0) {
+        _this->_impl_.currency_type_ = from._impl_.currency_type_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_unit_price() != 0) {
+        _this->_impl_.unit_price_ = from._impl_.unit_price_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_max_buy_per_request() != 0) {
+        _this->_impl_.max_buy_per_request_ = from._impl_.max_buy_per_request_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_currency_type() != 0) {
-        _this->_impl_.currency_type_ = from._impl_.currency_type_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_unit_price() != 0) {
-        _this->_impl_.unit_price_ = from._impl_.unit_price_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_max_buy_per_request() != 0) {
-        _this->_impl_.max_buy_per_request_ = from._impl_.max_buy_per_request_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_limit_reset_kind() != 0) {
         _this->_impl_.limit_reset_kind_ = from._impl_.limit_reset_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_limit_count() != 0) {
         _this->_impl_.limit_count_ = from._impl_.limit_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_bought_count() != 0) {
         _this->_impl_.bought_count_ = from._impl_.bought_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_limit_group_id() != 0) {
         _this->_impl_.limit_group_id_ = from._impl_.limit_group_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_limit_group_weight() != 0) {
         _this->_impl_.limit_group_weight_ = from._impl_.limit_group_weight_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_next_reset_ms() != 0) {
         _this->_impl_.next_reset_ms_ = from._impl_.next_reset_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_start_time_ms() != 0) {
         _this->_impl_.start_time_ms_ = from._impl_.start_time_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_end_time_ms() != 0) {
         _this->_impl_.end_time_ms_ = from._impl_.end_time_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000f0000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_original_price() != 0) {
         _this->_impl_.original_price_ = from._impl_.original_price_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_grant_mode() != 0) {
         _this->_impl_.grant_mode_ = from._impl_.grant_mode_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_min_level() != 0) {
         _this->_impl_.min_level_ = from._impl_.min_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_max_level() != 0) {
         _this->_impl_.max_level_ = from._impl_.max_level_;
       }
@@ -3153,10 +2955,7 @@ void SpiritShopGoodsView::InternalSwap(SpiritShopGoodsView* PROTOBUF_RESTRICT PR
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.items_.InternalSwap(&other->_impl_.items_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.badge_text_, &other->_impl_.badge_text_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SpiritShopGoodsView, _impl_.max_level_)
       + sizeof(SpiritShopGoodsView::_impl_.max_level_)

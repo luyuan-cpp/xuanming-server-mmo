@@ -298,6 +298,44 @@ class LocalizationGenTests(unittest.TestCase):
             with self.assertRaisesRegex(LocalizationError, "商店审核红线禁用词"):
                 validate_localization(cfg)
 
+    def test_rejects_design_notes_and_internal_skill_codes_in_player_text(self) -> None:
+        for zh, en, reported in (
+            ("群体治疗；首测参数，待平衡。", "Heals allies.", "design note '首测参数'"),
+            ("群体治疗。", "Heals allies; CBT params.", "design note 'cbt params'"),
+            ("携带驱散技（A34）打断蓄力。", "Bring a Dispel skill.", "internal skill code 'A34'"),
+            ("第二赛季技能。", "Season skill (SS302).", "internal skill code 'SS302'"),
+        ):
+            with self.subTest(zh=zh, en=en), tempfile.TemporaryDirectory() as td:
+                cfg = _make_cfg(Path(td))
+                _write_ui_xlsx(
+                    cfg.localization.source_dir / "UiText.xlsx",
+                    [[100001, "SKILL_HINT", "Common", zh, en, ""]],
+                )
+                with self.assertRaisesRegex(LocalizationError, reported):
+                    validate_localization(cfg)
+
+    def test_season_labels_and_levels_are_not_mistaken_for_skill_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = _make_cfg(Path(td))
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "UiText.xlsx",
+                [[100001, "SEASON_HINT", "Common", "S10 赛季，30 级开放，伤害 +15%。", "Season S10, Lv.30, DMG +15%.", ""]],
+            )
+            self.assertIsNotNone(validate_localization(cfg))
+
+    def test_tip_base_text_is_checked_too(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            cfg = _make_cfg(Path(td), with_tip=True)
+            _write_ui_xlsx(
+                cfg.localization.source_dir / "UiText.xlsx",
+                [[100001, "COMMON_OK", "Common", "确定", "OK", ""]],
+            )
+            workbook = openpyxl.load_workbook(cfg.tip_file)
+            workbook.active.append(["SkillNotReady", "技能冷却中（首测参数）", None])
+            workbook.save(cfg.tip_file)
+            with self.assertRaisesRegex(LocalizationError, "Tip.xlsx SkillNotReady: player text contains the design note"):
+                validate_localization(cfg)
+
     def test_rejects_unknown_tip_name_in_overlay(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             cfg = _make_cfg(Path(td), with_tip=True)

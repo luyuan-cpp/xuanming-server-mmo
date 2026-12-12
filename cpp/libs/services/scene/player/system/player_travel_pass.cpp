@@ -489,7 +489,7 @@ namespace
 		{
 			return kTravelPassItemBlocked;
 		}
-		if (bagErr == kBagAddItemBagFull || bagErr == kBagItemNotStacked)
+		if (bagErr == kBagAddItemBagFull || bagErr == kBagInsufficientBagSpace)
 		{
 			return kTravelPassBagFull;
 		}

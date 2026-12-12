@@ -85,7 +85,7 @@ public:
 	//   kInvalidParameter   —— 空批次或 battleId 为 0;
 	//   kServiceUnavailable —— 没配发件密钥(不接改投);玩家身上缺 PlayerMailOutboxComp(加载不变量被破坏,ERROR);
 	//                          或请求号暂取不到(号段暂缺,WARN);
-	//   kBagItemNotStacked  —— 待寄队列放不下这几封(邮件长期寄不出去,WARN)。
+	//   kBagInsufficientBagSpace  —— 待寄队列放不下这几封(邮件长期寄不出去,WARN)。
 	// 只取号,不改存档;取了号而这一笔最终没提交,号作废即可(发号器的号不要求连续)。
 	static uint32_t PrepareBattleOverflow(entt::entity player, uint64_t battleId, const mail_outbox_rules::MailItems& items,
 										  PreparedMails& out);

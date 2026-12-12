@@ -9,9 +9,6 @@ message MailRecord {
   option (OptionPrimaryKey) = "mail_id";
   option (OptionUniqueKey) = "sender_kind,request_id";
   option (OptionIndex) = "owner_player_id,mail_id;kind,expire_ms;guild_id,mail_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
   uint64 mail_id = 1;
   uint64 owner_player_id = 2;
   uint64 guild_id = 3;
@@ -144,12 +141,10 @@ message MailAssetOpRecord {
   option (OptionPrimaryKey) = "op_id";
   option (OptionUniqueKey) = "player_id,stream,stream_epoch,seq";
   // idx_mail_asset_op_0 = 重投到期扫描 (status, next_attempt_ms, op_id, player_id)(2026-11-11,缺口清单第 25 条):
-  // op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(TiDB 上主键非聚簇,不带它就要整段读完再排序);
+  // op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,不带它就要整段读完再排序;
+  // 2026-12-11 主键改成聚簇,这一列照留,不动索引定义);
   // player_id 让按玩家分片的条件在索引上判,别的副本的行不回表。
   option (OptionIndex) = "status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,mail_id,claim_version;mail_id,status";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
   uint64 op_id = 1;
   uint64 player_id = 2;
   uint32 stream = 3;

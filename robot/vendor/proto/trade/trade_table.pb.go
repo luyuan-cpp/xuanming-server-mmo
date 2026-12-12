@@ -1160,8 +1160,10 @@ type TradeCommerceWorkflow struct {
 	PaymentRevoked  bool   `protobuf:"varint,26,opt,name=payment_revoked,json=paymentRevoked,proto3" json:"payment_revoked,omitempty"`
 	// 官方指定买家定向寄售单的目标角色 ID（0 = 公开单，非 0 时仅允许该角色购买）。
 	DesignatedBuyerPlayerId uint64 `protobuf:"varint,27,opt,name=designated_buyer_player_id,json=designatedBuyerPlayerId,proto3" json:"designated_buyer_player_id,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// 悬赏求书求购单(kind 7)的条款,建单时写定、之后不改(docs/design/skill-book-wanted-order-trade-escrow.md §3.1)。
+	WantedSkillBook *TradeWantedSkillBookTerms `protobuf:"bytes,28,opt,name=wanted_skill_book,json=wantedSkillBook,proto3" json:"wanted_skill_book,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *TradeCommerceWorkflow) Reset() {
@@ -1383,6 +1385,98 @@ func (x *TradeCommerceWorkflow) GetDesignatedBuyerPlayerId() uint64 {
 	return 0
 }
 
+func (x *TradeCommerceWorkflow) GetWantedSkillBook() *TradeWantedSkillBookTerms {
+	if x != nil {
+		return x.WantedSkillBook
+	}
+	return nil
+}
+
+// 求购单条款。揭榜的快照核对、悬赏榜展示与交付金额都只读它。
+type TradeWantedSkillBookTerms struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	SkillTableId           uint32                 `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`                               // 求购的常规永久技能
+	ScrollId               uint32                 `protobuf:"varint,2,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`                                             // 所属卷宗(展示与筛选)
+	RequireMasterSignature bool                   `protobuf:"varint,3,opt,name=require_master_signature,json=requireMasterSignature,proto3" json:"require_master_signature,omitempty"` // 只收带宗师署名的封卷道籍
+	RewardGold             uint64                 `protobuf:"varint,4,opt,name=reward_gold,json=rewardGold,proto3" json:"reward_gold,omitempty"`                                       // 托管的悬赏银两(100..50000,流通银两)
+	SellerNetGold          uint64                 `protobuf:"varint,5,opt,name=seller_net_gold,json=sellerNetGold,proto3" json:"seller_net_gold,omitempty"`                            // 税后交给揭榜人的银两 = reward - ceil(reward*500/10000),建单时算定
+	PosterName             string                 `protobuf:"bytes,6,opt,name=poster_name,json=posterName,proto3" json:"poster_name,omitempty"`                                        // 发榜时的角色名快照(展示)
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *TradeWantedSkillBookTerms) Reset() {
+	*x = TradeWantedSkillBookTerms{}
+	mi := &file_proto_trade_trade_table_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TradeWantedSkillBookTerms) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TradeWantedSkillBookTerms) ProtoMessage() {}
+
+func (x *TradeWantedSkillBookTerms) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_trade_trade_table_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TradeWantedSkillBookTerms.ProtoReflect.Descriptor instead.
+func (*TradeWantedSkillBookTerms) Descriptor() ([]byte, []int) {
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *TradeWantedSkillBookTerms) GetSkillTableId() uint32 {
+	if x != nil {
+		return x.SkillTableId
+	}
+	return 0
+}
+
+func (x *TradeWantedSkillBookTerms) GetScrollId() uint32 {
+	if x != nil {
+		return x.ScrollId
+	}
+	return 0
+}
+
+func (x *TradeWantedSkillBookTerms) GetRequireMasterSignature() bool {
+	if x != nil {
+		return x.RequireMasterSignature
+	}
+	return false
+}
+
+func (x *TradeWantedSkillBookTerms) GetRewardGold() uint64 {
+	if x != nil {
+		return x.RewardGold
+	}
+	return 0
+}
+
+func (x *TradeWantedSkillBookTerms) GetSellerNetGold() uint64 {
+	if x != nil {
+		return x.SellerNetGold
+	}
+	return 0
+}
+
+func (x *TradeWantedSkillBookTerms) GetPosterName() string {
+	if x != nil {
+		return x.PosterName
+	}
+	return ""
+}
+
 // 合同转人工的记录。stage、status 是转人工之前的值;reason 是类别(commerce 包的 manualReason* 常量);
 // detail 是错误原文,截到 256 字节。
 type TradeCommerceQuarantine struct {
@@ -1398,7 +1492,7 @@ type TradeCommerceQuarantine struct {
 
 func (x *TradeCommerceQuarantine) Reset() {
 	*x = TradeCommerceQuarantine{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[7]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +1504,7 @@ func (x *TradeCommerceQuarantine) String() string {
 func (*TradeCommerceQuarantine) ProtoMessage() {}
 
 func (x *TradeCommerceQuarantine) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[7]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +1517,7 @@ func (x *TradeCommerceQuarantine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeCommerceQuarantine.ProtoReflect.Descriptor instead.
 func (*TradeCommerceQuarantine) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{7}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *TradeCommerceQuarantine) GetStage() string {
@@ -1464,7 +1558,7 @@ func (x *TradeCommerceQuarantine) GetAtMs() uint64 {
 // 一次人工处理(go/trade/cmd/commercefix resolve)。
 type TradeCommerceManualAction struct {
 	state          protoimpl.MessageState   `protogen:"open.v1"`
-	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"` // resume / reissue / refund / partial / redirect / void-auction
+	Action         string                   `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"` // resume / reissue / refund / partial / redirect / void-auction / close-as-is
 	Operator       string                   `protobuf:"bytes,2,opt,name=operator,proto3" json:"operator,omitempty"`
 	Reason         string                   `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"` // 操作人写的依据,例如工单号和核对结论
 	AtMs           uint64                   `protobuf:"varint,4,opt,name=at_ms,json=atMs,proto3" json:"at_ms,omitempty"`
@@ -1483,14 +1577,18 @@ type TradeCommerceManualAction struct {
 	// void-auction(第 3 类):联动的另一张合同(拍品记出价号,出价记拍品号)。
 	LinkedCommerceId uint64 `protobuf:"varint,15,opt,name=linked_commerce_id,json=linkedCommerceId,proto3" json:"linked_commerce_id,omitempty"`
 	// partial(第 2 类):每条部分发放 / 部分扣出的腿与人工认定的缺口。
-	PartialParts  []*TradeCommercePartialPart `protobuf:"bytes,16,rep,name=partial_parts,json=partialParts,proto3" json:"partial_parts,omitempty"`
+	PartialParts []*TradeCommercePartialPart `protobuf:"bytes,16,rep,name=partial_parts,json=partialParts,proto3" json:"partial_parts,omitempty"`
+	// 双人复核(docs/design/admin-identity-and-dual-control.md §5.6):后台流水号与批准人;发起人就是上面的 operator。
+	// 同一合同上 approval_id 不重复,重放同一个批准号回原结果。没经双人复核的处置(本机开发)两项为空。
+	ApprovalId    string `protobuf:"bytes,17,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
+	Approver      string `protobuf:"bytes,18,opt,name=approver,proto3" json:"approver,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TradeCommerceManualAction) Reset() {
 	*x = TradeCommerceManualAction{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[8]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1502,7 +1600,7 @@ func (x *TradeCommerceManualAction) String() string {
 func (*TradeCommerceManualAction) ProtoMessage() {}
 
 func (x *TradeCommerceManualAction) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[8]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1515,7 +1613,7 @@ func (x *TradeCommerceManualAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeCommerceManualAction.ProtoReflect.Descriptor instead.
 func (*TradeCommerceManualAction) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{8}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *TradeCommerceManualAction) GetAction() string {
@@ -1630,6 +1728,20 @@ func (x *TradeCommerceManualAction) GetPartialParts() []*TradeCommercePartialPar
 	return nil
 }
 
+func (x *TradeCommerceManualAction) GetApprovalId() string {
+	if x != nil {
+		return x.ApprovalId
+	}
+	return ""
+}
+
+func (x *TradeCommerceManualAction) GetApprover() string {
+	if x != nil {
+		return x.Approver
+	}
+	return ""
+}
+
 // partial 动作里人工认定的一条腿的缺口(commerce.ResolveManual)。缺口只含实例、宝宝和整条货币:
 // 按数量的物品是一整批,scene 不会只成一部分(资产通道 §4.33)。
 type TradeCommercePartialPart struct {
@@ -1642,7 +1754,7 @@ type TradeCommercePartialPart struct {
 
 func (x *TradeCommercePartialPart) Reset() {
 	*x = TradeCommercePartialPart{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[9]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1654,7 +1766,7 @@ func (x *TradeCommercePartialPart) String() string {
 func (*TradeCommercePartialPart) ProtoMessage() {}
 
 func (x *TradeCommercePartialPart) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[9]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1667,7 +1779,7 @@ func (x *TradeCommercePartialPart) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeCommercePartialPart.ProtoReflect.Descriptor instead.
 func (*TradeCommercePartialPart) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{9}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *TradeCommercePartialPart) GetLeg() string {
@@ -1695,7 +1807,7 @@ type TradeRoleIdentity struct {
 
 func (x *TradeRoleIdentity) Reset() {
 	*x = TradeRoleIdentity{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[10]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1707,7 +1819,7 @@ func (x *TradeRoleIdentity) String() string {
 func (*TradeRoleIdentity) ProtoMessage() {}
 
 func (x *TradeRoleIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[10]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1720,7 +1832,7 @@ func (x *TradeRoleIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeRoleIdentity.ProtoReflect.Descriptor instead.
 func (*TradeRoleIdentity) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{10}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *TradeRoleIdentity) GetAccount() string {
@@ -1766,7 +1878,7 @@ type TradeRmbConsignmentWorkflow struct {
 
 func (x *TradeRmbConsignmentWorkflow) Reset() {
 	*x = TradeRmbConsignmentWorkflow{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[11]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1778,7 +1890,7 @@ func (x *TradeRmbConsignmentWorkflow) String() string {
 func (*TradeRmbConsignmentWorkflow) ProtoMessage() {}
 
 func (x *TradeRmbConsignmentWorkflow) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[11]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1791,7 +1903,7 @@ func (x *TradeRmbConsignmentWorkflow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeRmbConsignmentWorkflow.ProtoReflect.Descriptor instead.
 func (*TradeRmbConsignmentWorkflow) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{11}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *TradeRmbConsignmentWorkflow) GetSellerAccount() string {
@@ -1941,7 +2053,7 @@ type TradeCommerceLeg struct {
 
 func (x *TradeCommerceLeg) Reset() {
 	*x = TradeCommerceLeg{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[12]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1953,7 +2065,7 @@ func (x *TradeCommerceLeg) String() string {
 func (*TradeCommerceLeg) ProtoMessage() {}
 
 func (x *TradeCommerceLeg) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[12]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1966,7 +2078,7 @@ func (x *TradeCommerceLeg) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeCommerceLeg.ProtoReflect.Descriptor instead.
 func (*TradeCommerceLeg) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{12}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *TradeCommerceLeg) GetRole() string {
@@ -2062,7 +2174,7 @@ type TradeSellerCreditRecord struct {
 
 func (x *TradeSellerCreditRecord) Reset() {
 	*x = TradeSellerCreditRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[13]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2074,7 +2186,7 @@ func (x *TradeSellerCreditRecord) String() string {
 func (*TradeSellerCreditRecord) ProtoMessage() {}
 
 func (x *TradeSellerCreditRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[13]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2087,7 +2199,7 @@ func (x *TradeSellerCreditRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerCreditRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerCreditRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{13}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *TradeSellerCreditRecord) GetSellerPlayerId() uint64 {
@@ -2257,7 +2369,7 @@ type TradeSellerCompletedOrderRecord struct {
 
 func (x *TradeSellerCompletedOrderRecord) Reset() {
 	*x = TradeSellerCompletedOrderRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[14]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2269,7 +2381,7 @@ func (x *TradeSellerCompletedOrderRecord) String() string {
 func (*TradeSellerCompletedOrderRecord) ProtoMessage() {}
 
 func (x *TradeSellerCompletedOrderRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[14]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2282,7 +2394,7 @@ func (x *TradeSellerCompletedOrderRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerCompletedOrderRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerCompletedOrderRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{14}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *TradeSellerCompletedOrderRecord) GetRecordId() uint64 {
@@ -2340,7 +2452,7 @@ type TradeSellerReviewRecord struct {
 
 func (x *TradeSellerReviewRecord) Reset() {
 	*x = TradeSellerReviewRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2352,7 +2464,7 @@ func (x *TradeSellerReviewRecord) String() string {
 func (*TradeSellerReviewRecord) ProtoMessage() {}
 
 func (x *TradeSellerReviewRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[15]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2365,7 +2477,7 @@ func (x *TradeSellerReviewRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerReviewRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerReviewRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{15}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *TradeSellerReviewRecord) GetReviewId() uint64 {
@@ -2468,7 +2580,7 @@ type TradeSellerViolationRecord struct {
 
 func (x *TradeSellerViolationRecord) Reset() {
 	*x = TradeSellerViolationRecord{}
-	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2480,7 +2592,7 @@ func (x *TradeSellerViolationRecord) String() string {
 func (*TradeSellerViolationRecord) ProtoMessage() {}
 
 func (x *TradeSellerViolationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_trade_trade_table_proto_msgTypes[16]
+	mi := &file_proto_trade_trade_table_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2493,7 +2605,7 @@ func (x *TradeSellerViolationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TradeSellerViolationRecord.ProtoReflect.Descriptor instead.
 func (*TradeSellerViolationRecord) Descriptor() ([]byte, []int) {
-	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{16}
+	return file_proto_trade_trade_table_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TradeSellerViolationRecord) GetViolationId() uint64 {
@@ -2556,7 +2668,7 @@ var File_proto_trade_trade_table_proto protoreflect.FileDescriptor
 
 const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\n" +
-	"\x1dproto/trade/trade_table.proto\x12\x05trade\x1a\x1aproto/trade/commerce.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/trade/jubaozhai.proto\x1a!proto/common/asset/asset_op.proto\"\xc5\x06\n" +
+	"\x1dproto/trade/trade_table.proto\x12\x05trade\x1a\x1aproto/trade/commerce.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/trade/jubaozhai.proto\x1a!proto/common/asset/asset_op.proto\"\xb6\x06\n" +
 	"\x12TradeListingRecord\x12\x1d\n" +
 	"\n" +
 	"listing_id\x18\x01 \x01(\x04R\tlistingId\x12(\n" +
@@ -2581,22 +2693,22 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"created_ms\x18\x11 \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x12 \x01(\x04R\tupdatedMs\x12\x18\n" +
-	"\aversion\x18\x13 \x01(\x04R\aversion:\xa8\x01\x8a\x92\xf4\x01\rtrade_listing\x92\x92\xf4\x01\n" +
-	"listing_idڒ\xf4\x01smarket_zone,status,category,subcategory,price_fen;status,category,subcategory,price_fen;seller_player_id,listing_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xbc\x01\n" +
+	"\aversion\x18\x13 \x01(\x04R\aversion:\x99\x01\x8a\x92\xf4\x01\rtrade_listing\x92\x92\xf4\x01\n" +
+	"listing_idڒ\xf4\x01smarket_zone,status,category,subcategory,price_fen;status,category,subcategory,price_fen;seller_player_id,listing_id\"\xad\x01\n" +
 	"\x13TradeFavoriteRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
 	"listing_id\x18\x02 \x01(\x04R\tlistingId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:J\x8a\x92\xf4\x01\x0etrade_favorite\x92\x92\xf4\x01\x14player_id,listing_idڒ\xf4\x01\n" +
-	"listing_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdb\x01\n" +
+	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:;\x8a\x92\xf4\x01\x0etrade_favorite\x92\x92\xf4\x01\x14player_id,listing_idڒ\xf4\x01\n" +
+	"listing_id\"\xcc\x01\n" +
 	"\x16TradePlayerOpSeqRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x14\n" +
 	"\x05epoch\x18\x04 \x01(\x04R\x05epoch\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:<\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xe5\b\n" +
+	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:-\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xd6\b\n" +
 	"\x12TradeAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -2632,7 +2744,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"lastSendMs\x12'\n" +
 	"\x0fescrow_snapshot\x18\x19 \x01(\fR\x0eescrowSnapshot\x12.\n" +
 	"\x13receipt_ack_pending\x18\x1a \x01(\bR\x11receiptAckPending\x12+\n" +
-	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xb6\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01_status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xf7\a\n" +
+	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xa7\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01_status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xe8\a\n" +
 	"\x13TradeCommerceRecord\x12\x1f\n" +
 	"\vcommerce_id\x18\x01 \x01(\x04R\n" +
 	"commerceId\x12\x1f\n" +
@@ -2662,9 +2774,9 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eworkflow_proto\x18\x13 \x01(\fR\rworkflowProto\x12\x1b\n" +
 	"\tparent_id\x18\x14 \x01(\x04R\bparentId\x12'\n" +
 	"\x0fcounterparty_id\x18\x15 \x01(\x04R\x0ecounterpartyId\x12\x17\n" +
-	"\aon_book\x18\x16 \x01(\bR\x06onBook:\x9b\x02\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xd3\x01status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status\xe2\x92\xf4\x01\vrequest_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"]\n" +
+	"\aon_book\x18\x16 \x01(\bR\x06onBook:\x8c\x02\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xd3\x01status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status\xe2\x92\xf4\x01\vrequest_key\"]\n" +
 	"\x18TradeCommerceGuardRecord\x12\x19\n" +
-	"\bguard_id\x18\x01 \x01(\x04R\aguardId:&\x8a\x92\xf4\x01\x14trade_commerce_guard\x92\x92\xf4\x01\bguard_id\"\x85\n" +
+	"\bguard_id\x18\x01 \x01(\x04R\aguardId:&\x8a\x92\xf4\x01\x14trade_commerce_guard\x92\x92\xf4\x01\bguard_id\"\xd3\n" +
 	"\n" +
 	"\x15TradeCommerceWorkflow\x12?\n" +
 	"\rseller_assets\x18\x01 \x01(\v2\x1a.trade.TradeAssetSelectionR\fsellerAssets\x12=\n" +
@@ -2697,13 +2809,23 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0emanual_actions\x18\x18 \x03(\v2 .trade.TradeCommerceManualActionR\rmanualActions\x12)\n" +
 	"\x10payment_revision\x18\x19 \x01(\rR\x0fpaymentRevision\x12'\n" +
 	"\x0fpayment_revoked\x18\x1a \x01(\bR\x0epaymentRevoked\x12;\n" +
-	"\x1adesignated_buyer_player_id\x18\x1b \x01(\x04R\x17designatedBuyerPlayerId\"\x8c\x01\n" +
+	"\x1adesignated_buyer_player_id\x18\x1b \x01(\x04R\x17designatedBuyerPlayerId\x12L\n" +
+	"\x11wanted_skill_book\x18\x1c \x01(\v2 .trade.TradeWantedSkillBookTermsR\x0fwantedSkillBook\"\x82\x02\n" +
+	"\x19TradeWantedSkillBookTerms\x12$\n" +
+	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1b\n" +
+	"\tscroll_id\x18\x02 \x01(\rR\bscrollId\x128\n" +
+	"\x18require_master_signature\x18\x03 \x01(\bR\x16requireMasterSignature\x12\x1f\n" +
+	"\vreward_gold\x18\x04 \x01(\x04R\n" +
+	"rewardGold\x12&\n" +
+	"\x0fseller_net_gold\x18\x05 \x01(\x04R\rsellerNetGold\x12\x1f\n" +
+	"\vposter_name\x18\x06 \x01(\tR\n" +
+	"posterName\"\x8c\x01\n" +
 	"\x17TradeCommerceQuarantine\x12\x14\n" +
 	"\x05stage\x18\x01 \x01(\tR\x05stage\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\rR\x06status\x12\x16\n" +
 	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x16\n" +
 	"\x06detail\x18\x04 \x01(\tR\x06detail\x12\x13\n" +
-	"\x05at_ms\x18\x05 \x01(\x04R\x04atMs\"\xa6\x05\n" +
+	"\x05at_ms\x18\x05 \x01(\x04R\x04atMs\"\xe3\x05\n" +
 	"\x19TradeCommerceManualAction\x12\x16\n" +
 	"\x06action\x18\x01 \x01(\tR\x06action\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x16\n" +
@@ -2724,7 +2846,10 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eidentity_after\x18\r \x01(\v2\x18.trade.TradeRoleIdentityR\ridentityAfter\x12'\n" +
 	"\x0fretargeted_legs\x18\x0e \x03(\tR\x0eretargetedLegs\x12,\n" +
 	"\x12linked_commerce_id\x18\x0f \x01(\x04R\x10linkedCommerceId\x12D\n" +
-	"\rpartial_parts\x18\x10 \x03(\v2\x1f.trade.TradeCommercePartialPartR\fpartialParts\"T\n" +
+	"\rpartial_parts\x18\x10 \x03(\v2\x1f.trade.TradeCommercePartialPartR\fpartialParts\x12\x1f\n" +
+	"\vapproval_id\x18\x11 \x01(\tR\n" +
+	"approvalId\x12\x1a\n" +
+	"\bapprover\x18\x12 \x01(\tR\bapprover\"T\n" +
 	"\x18TradeCommercePartialPart\x12\x10\n" +
 	"\x03leg\x18\x01 \x01(\tR\x03leg\x12&\n" +
 	"\amissing\x18\x02 \x01(\v2\f.AssetBundleR\amissing\"T\n" +
@@ -2762,7 +2887,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\bsnapshot\x18\x06 \x01(\v2\x0e.AssetSnapshotR\bsnapshot\x12\x18\n" +
 	"\aoutcome\x18\a \x01(\rR\aoutcome\x12#\n" +
 	"\rsuperseded_by\x18\b \x01(\tR\fsupersededBy\x12&\n" +
-	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xf2\a\n" +
+	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xe3\a\n" +
 	"\x17TradeSellerCreditRecord\x12(\n" +
 	"\x10seller_player_id\x18\x01 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12#\n" +
@@ -2787,14 +2912,14 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x11positive_rate_bps\x18\x14 \x01(\rR\x0fpositiveRateBps\x12\x1b\n" +
 	"\trisk_tier\x18\x15 \x01(\tR\briskTier\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs:K\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x1fseller_player_id,owner_revision\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xba\x02\n" +
+	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs:<\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x1fseller_player_id,owner_revision\"\xab\x02\n" +
 	"\x1fTradeSellerCompletedOrderRecord\x12\x1b\n" +
 	"\trecord_id\x18\x01 \x01(\x04R\brecordId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
 	"\x10seller_player_id\x18\x03 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x04 \x01(\x04R\rownerRevision\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:o\x8a\x92\xf4\x01\x1ctrade_seller_completed_order\x92\x92\xf4\x01\trecord_idڒ\xf4\x01\x1fseller_player_id,owner_revision\xe2\x92\xf4\x01\border_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xb6\x04\n" +
+	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:`\x8a\x92\xf4\x01\x1ctrade_seller_completed_order\x92\x92\xf4\x01\trecord_idڒ\xf4\x01\x1fseller_player_id,owner_revision\xe2\x92\xf4\x01\border_id\"\xa7\x04\n" +
 	"\x17TradeSellerReviewRecord\x12\x1b\n" +
 	"\treview_id\x18\x01 \x01(\x04R\breviewId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
@@ -2809,7 +2934,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	" \x01(\bR\x0fcountedForScore\x12\x18\n" +
 	"\acomment\x18\v \x01(\tR\acomment\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\f \x01(\x04R\tcreatedMs:x\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\treview_idڒ\xf4\x011seller_player_id,seller_owner_revision,created_ms\xe2\x92\xf4\x01\border_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xa5\x03\n" +
+	"created_ms\x18\f \x01(\x04R\tcreatedMs:i\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\treview_idڒ\xf4\x011seller_player_id,seller_owner_revision,created_ms\xe2\x92\xf4\x01\border_id\"\x96\x03\n" +
 	"\x1aTradeSellerViolationRecord\x12!\n" +
 	"\fviolation_id\x18\x01 \x01(\x04R\vviolationId\x12\x17\n" +
 	"\acase_id\x18\x02 \x01(\tR\x06caseId\x12\x19\n" +
@@ -2819,7 +2944,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eseller_account\x18\x06 \x01(\tR\rsellerAccount\x12\x16\n" +
 	"\x06reason\x18\a \x01(\tR\x06reason\x12\x1f\n" +
 	"\vrecorded_ms\x18\b \x01(\x04R\n" +
-	"recordedMs:r\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\fviolation_idڒ\xf4\x01&seller_player_id,seller_owner_revision\xe2\x92\xf4\x01\acase_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04*\xfb\x01\n" +
+	"recordedMs:c\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\fviolation_idڒ\xf4\x01&seller_player_id,seller_owner_revision\xe2\x92\xf4\x01\acase_id*\xfb\x01\n" +
 	"\rListingStatus\x12\x1e\n" +
 	"\x1aLISTING_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18LISTING_STATUS_ESCROWING\x10\x01\x12\x19\n" +
@@ -2860,7 +2985,7 @@ func file_proto_trade_trade_table_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_trade_trade_table_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_proto_trade_trade_table_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_proto_trade_trade_table_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_proto_trade_trade_table_proto_goTypes = []any{
 	(ListingStatus)(0),                      // 0: trade.ListingStatus
 	(TradeAssetOpKind)(0),                   // 1: trade.TradeAssetOpKind
@@ -2873,50 +2998,52 @@ var file_proto_trade_trade_table_proto_goTypes = []any{
 	(*TradeCommerceRecord)(nil),             // 8: trade.TradeCommerceRecord
 	(*TradeCommerceGuardRecord)(nil),        // 9: trade.TradeCommerceGuardRecord
 	(*TradeCommerceWorkflow)(nil),           // 10: trade.TradeCommerceWorkflow
-	(*TradeCommerceQuarantine)(nil),         // 11: trade.TradeCommerceQuarantine
-	(*TradeCommerceManualAction)(nil),       // 12: trade.TradeCommerceManualAction
-	(*TradeCommercePartialPart)(nil),        // 13: trade.TradeCommercePartialPart
-	(*TradeRoleIdentity)(nil),               // 14: trade.TradeRoleIdentity
-	(*TradeRmbConsignmentWorkflow)(nil),     // 15: trade.TradeRmbConsignmentWorkflow
-	(*TradeCommerceLeg)(nil),                // 16: trade.TradeCommerceLeg
-	(*TradeSellerCreditRecord)(nil),         // 17: trade.TradeSellerCreditRecord
-	(*TradeSellerCompletedOrderRecord)(nil), // 18: trade.TradeSellerCompletedOrderRecord
-	(*TradeSellerReviewRecord)(nil),         // 19: trade.TradeSellerReviewRecord
-	(*TradeSellerViolationRecord)(nil),      // 20: trade.TradeSellerViolationRecord
-	(ListingCategory)(0),                    // 21: trade.ListingCategory
-	(*TradeAssetSelection)(nil),             // 22: trade.TradeAssetSelection
-	(*asset.AssetBundle)(nil),               // 23: AssetBundle
-	(*RmbConsignmentView)(nil),              // 24: trade.RmbConsignmentView
-	(*asset.AssetSnapshot)(nil),             // 25: AssetSnapshot
+	(*TradeWantedSkillBookTerms)(nil),       // 11: trade.TradeWantedSkillBookTerms
+	(*TradeCommerceQuarantine)(nil),         // 12: trade.TradeCommerceQuarantine
+	(*TradeCommerceManualAction)(nil),       // 13: trade.TradeCommerceManualAction
+	(*TradeCommercePartialPart)(nil),        // 14: trade.TradeCommercePartialPart
+	(*TradeRoleIdentity)(nil),               // 15: trade.TradeRoleIdentity
+	(*TradeRmbConsignmentWorkflow)(nil),     // 16: trade.TradeRmbConsignmentWorkflow
+	(*TradeCommerceLeg)(nil),                // 17: trade.TradeCommerceLeg
+	(*TradeSellerCreditRecord)(nil),         // 18: trade.TradeSellerCreditRecord
+	(*TradeSellerCompletedOrderRecord)(nil), // 19: trade.TradeSellerCompletedOrderRecord
+	(*TradeSellerReviewRecord)(nil),         // 20: trade.TradeSellerReviewRecord
+	(*TradeSellerViolationRecord)(nil),      // 21: trade.TradeSellerViolationRecord
+	(ListingCategory)(0),                    // 22: trade.ListingCategory
+	(*TradeAssetSelection)(nil),             // 23: trade.TradeAssetSelection
+	(*asset.AssetBundle)(nil),               // 24: AssetBundle
+	(*RmbConsignmentView)(nil),              // 25: trade.RmbConsignmentView
+	(*asset.AssetSnapshot)(nil),             // 26: AssetSnapshot
 }
 var file_proto_trade_trade_table_proto_depIdxs = []int32{
-	21, // 0: trade.TradeListingRecord.category:type_name -> trade.ListingCategory
+	22, // 0: trade.TradeListingRecord.category:type_name -> trade.ListingCategory
 	0,  // 1: trade.TradeListingRecord.status:type_name -> trade.ListingStatus
 	1,  // 2: trade.TradeAssetOpRecord.kind:type_name -> trade.TradeAssetOpKind
 	2,  // 3: trade.TradeAssetOpRecord.status:type_name -> trade.TradeAssetOpStatus
 	3,  // 4: trade.TradeAssetOpRecord.ref_kind:type_name -> trade.TradeAssetOpRefKind
-	22, // 5: trade.TradeCommerceWorkflow.seller_assets:type_name -> trade.TradeAssetSelection
-	22, // 6: trade.TradeCommerceWorkflow.buyer_assets:type_name -> trade.TradeAssetSelection
-	16, // 7: trade.TradeCommerceWorkflow.legs:type_name -> trade.TradeCommerceLeg
-	23, // 8: trade.TradeCommerceWorkflow.official_bundle:type_name -> AssetBundle
-	15, // 9: trade.TradeCommerceWorkflow.rmb:type_name -> trade.TradeRmbConsignmentWorkflow
-	14, // 10: trade.TradeCommerceWorkflow.seller_identity:type_name -> trade.TradeRoleIdentity
-	14, // 11: trade.TradeCommerceWorkflow.buyer_identity:type_name -> trade.TradeRoleIdentity
-	11, // 12: trade.TradeCommerceWorkflow.quarantine:type_name -> trade.TradeCommerceQuarantine
-	12, // 13: trade.TradeCommerceWorkflow.manual_actions:type_name -> trade.TradeCommerceManualAction
-	11, // 14: trade.TradeCommerceManualAction.quarantine:type_name -> trade.TradeCommerceQuarantine
-	14, // 15: trade.TradeCommerceManualAction.identity_before:type_name -> trade.TradeRoleIdentity
-	14, // 16: trade.TradeCommerceManualAction.identity_after:type_name -> trade.TradeRoleIdentity
-	13, // 17: trade.TradeCommerceManualAction.partial_parts:type_name -> trade.TradeCommercePartialPart
-	23, // 18: trade.TradeCommercePartialPart.missing:type_name -> AssetBundle
-	24, // 19: trade.TradeRmbConsignmentWorkflow.registered_listing:type_name -> trade.RmbConsignmentView
-	23, // 20: trade.TradeCommerceLeg.bundle:type_name -> AssetBundle
-	25, // 21: trade.TradeCommerceLeg.snapshot:type_name -> AssetSnapshot
-	22, // [22:22] is the sub-list for method output_type
-	22, // [22:22] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	23, // 5: trade.TradeCommerceWorkflow.seller_assets:type_name -> trade.TradeAssetSelection
+	23, // 6: trade.TradeCommerceWorkflow.buyer_assets:type_name -> trade.TradeAssetSelection
+	17, // 7: trade.TradeCommerceWorkflow.legs:type_name -> trade.TradeCommerceLeg
+	24, // 8: trade.TradeCommerceWorkflow.official_bundle:type_name -> AssetBundle
+	16, // 9: trade.TradeCommerceWorkflow.rmb:type_name -> trade.TradeRmbConsignmentWorkflow
+	15, // 10: trade.TradeCommerceWorkflow.seller_identity:type_name -> trade.TradeRoleIdentity
+	15, // 11: trade.TradeCommerceWorkflow.buyer_identity:type_name -> trade.TradeRoleIdentity
+	12, // 12: trade.TradeCommerceWorkflow.quarantine:type_name -> trade.TradeCommerceQuarantine
+	13, // 13: trade.TradeCommerceWorkflow.manual_actions:type_name -> trade.TradeCommerceManualAction
+	11, // 14: trade.TradeCommerceWorkflow.wanted_skill_book:type_name -> trade.TradeWantedSkillBookTerms
+	12, // 15: trade.TradeCommerceManualAction.quarantine:type_name -> trade.TradeCommerceQuarantine
+	15, // 16: trade.TradeCommerceManualAction.identity_before:type_name -> trade.TradeRoleIdentity
+	15, // 17: trade.TradeCommerceManualAction.identity_after:type_name -> trade.TradeRoleIdentity
+	14, // 18: trade.TradeCommerceManualAction.partial_parts:type_name -> trade.TradeCommercePartialPart
+	24, // 19: trade.TradeCommercePartialPart.missing:type_name -> AssetBundle
+	25, // 20: trade.TradeRmbConsignmentWorkflow.registered_listing:type_name -> trade.RmbConsignmentView
+	24, // 21: trade.TradeCommerceLeg.bundle:type_name -> AssetBundle
+	26, // 22: trade.TradeCommerceLeg.snapshot:type_name -> AssetSnapshot
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_proto_trade_trade_table_proto_init() }
@@ -2932,7 +3059,7 @@ func file_proto_trade_trade_table_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_trade_trade_table_proto_rawDesc), len(file_proto_trade_trade_table_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

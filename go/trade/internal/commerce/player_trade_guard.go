@@ -19,10 +19,10 @@ const (
 	// 允许熟人当面交易贵重品，但强制执行：互加好友满 N 天（默认 7 天）+ 近 7 日中位参考价偏离拦截或 48 小时冷静锁。
 	PlayerTradeModeAcquaintanceLocked = "acquaintance_locked"
 
-	DefaultMinFriendDurationMs     uint64 = 7 * 24 * 3600 * 1000
-	DefaultCoolingLockDurationMs   uint64 = 48 * 3600 * 1000
+	DefaultMinFriendDurationMs      uint64 = 7 * 24 * 3600 * 1000
+	DefaultCoolingLockDurationMs    uint64 = 48 * 3600 * 1000
 	DefaultMaxReferenceDeviationPct uint32 = 50
-	dayMs                          uint64 = 24 * 3600 * 1000
+	dayMs                           uint64 = 24 * 3600 * 1000
 )
 
 // FriendRelationReader 查询两名角色在权威好友服务中的系统好友关系与持续时长（绝不信客户端备注）。

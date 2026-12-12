@@ -29,18 +29,18 @@ func TestControlFamilyTableIsComplete(t *testing.T) {
 // 金样:设计稿 §3.1 的键形例子。tag 写在原来 zone 或实体号的位置,同一个 tag 的键必然同槽。
 func TestControlTagShapes(t *testing.T) {
 	cases := map[string]string{
-		ZoneControlTag(ControlFamilySceneControl, 7):                    "{ctl:7}",
-		ZoneControlTag(ControlFamilyLoginQueue, 3):                      "{q:3}",
-		ZoneControlTag(ControlFamilyGateMark, 0):                        "{gm:0}",
-		ZoneControlTag(ControlFamilyGuildRank, 12):                      "{gr:12}",
-		ControlTag(ControlFamilyAssetWake, "63"):                        "{aw:63}",
-		ControlTag(ControlFamilyGuild, "900"):                           "{g:900}",
-		ControlTag(ControlFamilyPlayerGuild, "42"):                      "{pg:42}",
+		ZoneControlTag(ControlFamilySceneControl, 7):                         "{ctl:7}",
+		ZoneControlTag(ControlFamilyLoginQueue, 3):                           "{q:3}",
+		ZoneControlTag(ControlFamilyGateMark, 0):                             "{gm:0}",
+		ZoneControlTag(ControlFamilyGuildRank, 12):                           "{gr:12}",
+		ControlTag(ControlFamilyAssetWake, "63"):                             "{aw:63}",
+		ControlTag(ControlFamilyGuild, "900"):                                "{g:900}",
+		ControlTag(ControlFamilyPlayerGuild, "42"):                           "{pg:42}",
 		ControlTag(ControlFamilyPlayerLocator, ControlPlayerLocatorIdentity): "{pl:gix}",
-		ControlTag(ControlFamilyFriend, "42"):                           "{f:42}",
-		ControlTag(ControlFamilyFriendRequestQuota, "42"):               "{rq:42}",
-		ControlTag(ControlFamilyFriendDirectory, "42"):                  "{directory:42}",
-		ControlTag(ControlFamilyGuildApply, "42"):                       "{apply:42}",
+		ControlTag(ControlFamilyFriend, "42"):                                "{f:42}",
+		ControlTag(ControlFamilyFriendRequestQuota, "42"):                    "{rq:42}",
+		ControlTag(ControlFamilyFriendDirectory, "42"):                       "{directory:42}",
+		ControlTag(ControlFamilyGuildApply, "42"):                            "{apply:42}",
 	}
 	for got, want := range cases {
 		if got != want {
@@ -70,8 +70,8 @@ func TestIsControlTag(t *testing.T) {
 	}
 	no := []string{
 		"", "ctl", "ctl:", ":7", "unknown:7", "CTL:7", "player:7",
-		"42",                             // 玩家 tag
-		"afps",                           // slot-tag
+		"42",                                     // 玩家 tag
+		"afps",                                   // slot-tag
 		"7a1c2d3e-0b4f-4f6e-9c1d-2e3f4a5b6c7d:3", // 登录连接身份
 	}
 	for _, tag := range no {

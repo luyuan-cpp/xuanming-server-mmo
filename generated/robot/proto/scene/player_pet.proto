@@ -11,15 +11,16 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 
 // 宝宝(宠物)客户端协议,设计文档 docs/design/player-pet.md §4。
 //
-// 与属性加点同一套交互口径:全量下发(PetListInfo),客户端零配表(维度名/说明/上限/剩余点
-// 全由服务器给);每个写操作成功后回全量列表,客户端整体覆盖,不做增量合并。
+// 与属性加点同一套交互口径:全量下发(PetListInfo),数值、上限、剩余点全由服务器给,名字与说明由客户端按 ID
+// 查自己的配置表;每个写操作成功后回全量列表,客户端整体覆盖,不做增量合并。
 
 // 宝宝的一级属性维度(与角色面板同结构,取表 AttributeDimension 中 owner_type=1 的行)
 message PetDimensionInfo {
   uint32 dimension_id = 1;
   uint32 pool_id = 2;
-  string name = 3;         // 体质 / 灵力 / 力量 / 敏捷
-  string desc = 4;
+  // 原 name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（AttributeDimension 表，按 dimension_id）。
+  reserved 3, 4;
+  reserved "name", "desc";
   uint32 allocated = 5;    // 已分配点
   uint64 value = 6;        // 面板显示值 = 自然成长 + 生效的已分配。加点不生效(已分配超过本版本总量或单项上限)时
                            // 已分配部分按 0 计,allocated 仍是存储值(docs/design/player-pet.md §3.3)
@@ -40,10 +41,12 @@ message PetDerivedInfo {
   uint64 mana = 8;
 }
 
-// 宝宝灵阶突破（五阶养成闭环）下一阶预览，客户端零配表直接渲染。
+// 宝宝灵阶突破（五阶养成闭环）下一阶预览；阶名由客户端按 next_tier 查 PetTier 表。
 message PetTierAscensionInfo {
   uint32 next_tier = 1;            // 下一灵阶（2..5）；已满阶为 0
-  string next_tier_name = 2;
+  // 原 next_tier_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（PetTier 表）。
+  reserved 2;
+  reserved "next_tier_name";
   string next_art_key = 3;
   uint32 min_pet_level = 4;
   uint32 cost_item_id = 5;
@@ -58,7 +61,7 @@ message PetTierAscensionInfo {
 message PetInfo {
   uint64 pet_id = 1;
   uint32 pet_table_id = 2;
-  string name = 3;                       // 展示名(玩家未改名时是 PetTable.name)
+  string name = 3;                       // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
   uint32 level = 4;
   uint32 quality = 5;                    // 品质(PetTable.quality)
   uint32 model_id = 6;                   // 客户端模型
@@ -72,11 +75,12 @@ message PetInfo {
   PetDerivedInfo derived = 14;
   repeated uint32 skill_table_ids = 15;
   uint32 cultivation_tier = 17;
-  string cultivation_tier_name = 18;
+  // 原 cultivation_tier_name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（阶名查 PetTier 表，种类说明查 Pet 表）。
+  reserved 16, 18;
+  reserved "cultivation_tier_name", "desc";
   string cultivation_art_key = 19;
   PetEntriesInfo entries = 20;
   PetTierAscensionInfo next_tier = 21;   // 下一灵阶突破预览（已满阶时 next_tier == 0）
-  string desc = 16;                      // 种类说明(PetTable.desc),客户端 tooltip 用
   uint32 cosmetic_id = 22;               // 当前生效的灵宠幻化 ID（PetCosmetic.id；0 = 原形）
   string cosmetic_art_key = 23;          // 当前生效的灵宠幻化客户端资源键（空串 = 原形；缺图回退原形）
 }
@@ -189,11 +193,12 @@ message GmGrantPetResponse {
 // 普通玩家商店。价格、上架种类、下一购买序号由服务端给出。
 message PetShopOffer {
   uint32 pet_table_id = 1;
-  string name = 2;
+  // 原 name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Pet 表，按 pet_table_id）。
+  reserved 2, 6;
+  reserved "name", "desc";
   uint32 model_id = 3;
   uint32 unlock_level = 4;
   uint64 price_gold = 5;
-  string desc = 6;
 }
 
 message GetPetShopRequest {}
@@ -221,8 +226,9 @@ message BuyPetResponse {
 // 条目目录与快照。收益全由服务端计算，不从美术示例或客户端表推导。
 message PetEntryInfo {
   uint32 id = 1;
-  string name = 2;
-  string desc = 3;
+  // 原 name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（PetEntry 表，按 id）。
+  reserved 2, 3;
+  reserved "name", "desc";
   uint32 category = 4;
   uint32 channel = 5;
   uint32 state_kind = 6;

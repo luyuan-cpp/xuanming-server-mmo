@@ -1,5 +1,5 @@
 #requires -Version 7
-# ci-linux-skip: 必填参数 MSBuildPath / EvidenceDir,只在 Windows 上由调用方带参数执行
+# ci-skip: 必填参数 MSBuildPath / EvidenceDir(用本机 MSBuild 跑夹具工程);改到 lib/no_raw_pointer_project.ps1 时由 Gemini 在 Windows 开发机上带参数跑
 param([Parameter(Mandatory)][string]$MSBuildPath, [Parameter(Mandatory)][string]$EvidenceDir)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false

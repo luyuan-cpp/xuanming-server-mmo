@@ -499,7 +499,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalCoopRecord final : publ
     kTeammateNamesFieldNumber = 5,
     kBestRoundsFieldNumber = 1,
     kPartySizeFieldNumber = 2,
-    kAchievedAtMsFieldNumber = 3,
     kBattleIdFieldNumber = 6,
     kPetTableIdFieldNumber = 4,
   };
@@ -550,16 +549,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalCoopRecord final : publ
   void _internal_set_party_size(::uint32_t value);
 
   public:
-  // uint64 achieved_at_ms = 3;
-  void clear_achieved_at_ms() ;
-  [[nodiscard]] ::uint64_t achieved_at_ms() const;
-  void set_achieved_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_achieved_at_ms() const;
-  void _internal_set_achieved_at_ms(::uint64_t value);
-
-  public:
   // uint64 battle_id = 6;
   void clear_battle_id() ;
   [[nodiscard]] ::uint64_t battle_id() const;
@@ -584,7 +573,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalCoopRecord final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 45,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -616,7 +605,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalCoopRecord final : publ
     ::google::protobuf::RepeatedPtrField<::std::string> teammate_names_;
     ::uint32_t best_rounds_;
     ::uint32_t party_size_;
-    ::uint64_t achieved_at_ms_;
     ::uint64_t battle_id_;
     ::uint32_t pet_table_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -1022,7 +1010,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSoloRecord final : publ
   // accessors -------------------------------------------------------
   enum : int {
     kLoadoutFieldNumber = 3,
-    kAchievedAtMsFieldNumber = 2,
     kBattleIdFieldNumber = 4,
     kBestRoundsFieldNumber = 1,
   };
@@ -1040,16 +1027,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSoloRecord final : publ
   private:
   const ::TrialJournalLoadoutSnapshot& _internal_loadout() const;
   ::TrialJournalLoadoutSnapshot* PROTOBUF_NONNULL _internal_mutable_loadout();
-
-  public:
-  // uint64 achieved_at_ms = 2;
-  void clear_achieved_at_ms() ;
-  [[nodiscard]] ::uint64_t achieved_at_ms() const;
-  void set_achieved_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_achieved_at_ms() const;
-  void _internal_set_achieved_at_ms(::uint64_t value);
 
   public:
   // uint64 battle_id = 4;
@@ -1076,7 +1053,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSoloRecord final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
+      ::google::protobuf::internal::TcParseTable<2, 3,
                           1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1106,7 +1083,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSoloRecord final : publ
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::TrialJournalLoadoutSnapshot* PROTOBUF_NULLABLE loadout_;
-    ::uint64_t achieved_at_ms_;
     ::uint64_t battle_id_;
     ::uint32_t best_rounds_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -1828,7 +1804,7 @@ inline void TrialJournalLoadoutSnapshot::_internal_set_season_seal_id(::uint32_t
 inline void TrialJournalSoloRecord::clear_best_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TrialJournalSoloRecord::best_rounds() const {
   // @@protoc_insertion_point(field_get:TrialJournalSoloRecord.best_rounds)
@@ -1836,7 +1812,7 @@ inline ::uint32_t TrialJournalSoloRecord::best_rounds() const {
 }
 inline void TrialJournalSoloRecord::set_best_rounds(::uint32_t value) {
   _internal_set_best_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:TrialJournalSoloRecord.best_rounds)
 }
 inline ::uint32_t TrialJournalSoloRecord::_internal_best_rounds() const {
@@ -1846,30 +1822,6 @@ inline ::uint32_t TrialJournalSoloRecord::_internal_best_rounds() const {
 inline void TrialJournalSoloRecord::_internal_set_best_rounds(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_rounds_ = value;
-}
-
-// uint64 achieved_at_ms = 2;
-inline void TrialJournalSoloRecord::clear_achieved_at_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.achieved_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline ::uint64_t TrialJournalSoloRecord::achieved_at_ms() const {
-  // @@protoc_insertion_point(field_get:TrialJournalSoloRecord.achieved_at_ms)
-  return _internal_achieved_at_ms();
-}
-inline void TrialJournalSoloRecord::set_achieved_at_ms(::uint64_t value) {
-  _internal_set_achieved_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  // @@protoc_insertion_point(field_set:TrialJournalSoloRecord.achieved_at_ms)
-}
-inline ::uint64_t TrialJournalSoloRecord::_internal_achieved_at_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.achieved_at_ms_;
-}
-inline void TrialJournalSoloRecord::_internal_set_achieved_at_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.achieved_at_ms_ = value;
 }
 
 // .TrialJournalLoadoutSnapshot loadout = 3;
@@ -1974,7 +1926,7 @@ inline void TrialJournalSoloRecord::set_allocated_loadout(::TrialJournalLoadoutS
 inline void TrialJournalSoloRecord::clear_battle_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint64_t TrialJournalSoloRecord::battle_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalSoloRecord.battle_id)
@@ -1982,7 +1934,7 @@ inline ::uint64_t TrialJournalSoloRecord::battle_id() const {
 }
 inline void TrialJournalSoloRecord::set_battle_id(::uint64_t value) {
   _internal_set_battle_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:TrialJournalSoloRecord.battle_id)
 }
 inline ::uint64_t TrialJournalSoloRecord::_internal_battle_id() const {
@@ -2046,35 +1998,11 @@ inline void TrialJournalCoopRecord::_internal_set_party_size(::uint32_t value) {
   _impl_.party_size_ = value;
 }
 
-// uint64 achieved_at_ms = 3;
-inline void TrialJournalCoopRecord::clear_achieved_at_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.achieved_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint64_t TrialJournalCoopRecord::achieved_at_ms() const {
-  // @@protoc_insertion_point(field_get:TrialJournalCoopRecord.achieved_at_ms)
-  return _internal_achieved_at_ms();
-}
-inline void TrialJournalCoopRecord::set_achieved_at_ms(::uint64_t value) {
-  _internal_set_achieved_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:TrialJournalCoopRecord.achieved_at_ms)
-}
-inline ::uint64_t TrialJournalCoopRecord::_internal_achieved_at_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.achieved_at_ms_;
-}
-inline void TrialJournalCoopRecord::_internal_set_achieved_at_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.achieved_at_ms_ = value;
-}
-
 // uint32 pet_table_id = 4;
 inline void TrialJournalCoopRecord::clear_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t TrialJournalCoopRecord::pet_table_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalCoopRecord.pet_table_id)
@@ -2082,7 +2010,7 @@ inline ::uint32_t TrialJournalCoopRecord::pet_table_id() const {
 }
 inline void TrialJournalCoopRecord::set_pet_table_id(::uint32_t value) {
   _internal_set_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TrialJournalCoopRecord.pet_table_id)
 }
 inline ::uint32_t TrialJournalCoopRecord::_internal_pet_table_id() const {
@@ -2170,7 +2098,7 @@ TrialJournalCoopRecord::_internal_mutable_teammate_names() {
 inline void TrialJournalCoopRecord::clear_battle_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint64_t TrialJournalCoopRecord::battle_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalCoopRecord.battle_id)
@@ -2178,7 +2106,7 @@ inline ::uint64_t TrialJournalCoopRecord::battle_id() const {
 }
 inline void TrialJournalCoopRecord::set_battle_id(::uint64_t value) {
   _internal_set_battle_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TrialJournalCoopRecord.battle_id)
 }
 inline ::uint64_t TrialJournalCoopRecord::_internal_battle_id() const {

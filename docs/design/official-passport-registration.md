@@ -184,7 +184,7 @@ AuthProviders:
 2. **网关**：请求头 `X-Passport-Webhook-Secret` 按 SHA-256 摘要常量时间比较 `passport.webhook-secret`（至少 32 字节；没配就回 404，入口关着）；密钥核对过才读请求体，最多读 64 KiB + 1 字节（不用 `@RequestBody`：它先把整个请求体读进内存，集群内谁都能用一个大请求撑爆网关）；原样转给 login。状态码给 Casdoor 的重投用：200 处理完；400 请求体不对，不必重投；401 密钥不对；503 login 暂时处理不了。网关的 Ingress 只路由 `/api`，这个入口公网够不着。
 3. **login**：令牌存在全地域共用的登录域，任一 login 都能处理，网关不按区选路、可以重试。核对不了或吊销失败回 `Unavailable`（网关 503，Casdoor 按 `maxRetries: 10`、指数退避重投）；格式不对回 `InvalidArgument`。请求体带玩家邮箱、手机号，`HandlePassportEvent` 进了请求体日志屏蔽名单（`internal/rpclogging`）。
 4. **Casdoor 侧**（`deploy/passport/init_data.json` 的 `webhooks`）：回调挂在 `built-in` 组织下、`singleOrgOnly: false`。原因是 v4.27.1 只让 `built-in` 的回调连内网地址（`object/webhook_util.go` 的 `sendWebhook`：别的组织的回调走「只许公网」的 HTTP 客户端，防组织管理员拿回调探内网）。事件是 `set-password`、`update-user`、`delete-user`。仓库里缺省关着（`isEnabled: false`、地址与密钥是占位）；生产由 `deploy/k8s/passport/render-init-data.ps1` 填地址与密钥并打开。
-5. **部署**：网关的密钥经 `k8s_deploy.ps1` 工作负载密钥目录 `gateway-passport-webhook` 注入（部署机设 `MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET` 才注入，没设就不注入、入口关着），与 Casdoor 回调请求头是同一个值。
+5. **部署**：网关的密钥经 `k8s_deploy.ps1` 工作负载密钥目录 `gateway-passport-webhook` 注入（部署机设 `MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET` 才注入，没设就不注入、入口关着），与 Casdoor 回调请求头是同一个值。不粘滞：上次设过、这次没设，部署在 gateway 工作负载 apply 之后删掉残留的 Secret `gateway-passport-webhook`（工作负载密钥目录只建不删，关掉的入口不该还留着凭据；2026-12-11 补上，此前只停注入不删 Secret，契约测试「gateway 官方通行证回调密钥没设」一案就是挡这个的）。
 6. **删用户**：后台控制台删用户时，请求体里是整个用户（带用户 id），按 `user_gone` 整号吊销并踢线。只剩组织与用户名时（本项目注销用应用凭据删，请求体只有 owner / name）已经查不到这是谁（`sub` 随用户一起没了），这一条按 `ignored` 计：这时游戏账号本身正被注销流程删掉，令牌早已吊销；别的情形下，这个人的游戏令牌在下一次刷新或登录时按 `user_gone` 吊销（§3.6）。
 
 ### 3.8 客户端加固：正式包锁地址、桌面多端口回调、手机回调（2026-11-26，11-27 改定安卓不用 App Links）

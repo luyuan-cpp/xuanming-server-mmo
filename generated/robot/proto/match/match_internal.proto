@@ -345,7 +345,8 @@ message StartGuildWarBattleRequest {
   uint32 match_mode = 2;                              // MatchMode: 9=GUILD_WAR_PVP / 10=GUILD_WAR_SIEGE
   repeated uint64 attacker_player_ids = 3;            // team_index=0 真人角色 ID(1..5)
   repeated uint64 defender_player_ids = 4;            // team_index=1 真人角色 ID(LIVE_PVP 时 1..5;SIEGE 时为空)
-  repeated BattlePlayerSnapshot ai_defender_snapshots = 5; // SIEGE 守旗阵快照(强制置 team_index=1, ai_controlled=true)
+  repeated BattlePlayerSnapshot ai_defender_snapshots = 5; // SIEGE 守旗阵快照(强制置 team_index=1, ai_controlled=true;0..5 个,
+                                                            // 为空 = 守方由 battle_config_id 的灵脉守卫副本模板出镇守使怪物)
   BattleActivityContext activity_context = 6;         // kind 必须为 BATTLE_ACTIVITY_KIND_GUILD_WAR
   uint64 request_id = 7;                              // 调用方幂等请求号
   common.base.ServiceCallAuth auth = 8;

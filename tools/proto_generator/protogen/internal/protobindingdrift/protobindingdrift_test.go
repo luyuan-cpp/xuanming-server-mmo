@@ -20,7 +20,8 @@
 //
 // source_code_info 哪边都没有（两种生成器内嵌时都去掉，这里也不加 --include_source_info）。
 //
-// 本包只有这一个测试文件，不依赖生成器的其他包：生成器模块在 Linux 上只验证过 internal/persistschema。
+// 生成器从描述符推导出来的消息号、事件号与路由表由同包的 derived_ids_test.go 查。两个文件都不依赖生成器的其他包：
+// 生成器模块在 Linux 上只验证过 internal/persistschema。
 package protobindingdrift
 
 import (

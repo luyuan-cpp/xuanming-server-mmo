@@ -11,7 +11,7 @@
 #include "engine/core/error_handling/error_handling.h"
 #include "engine/core/macros/return_define.h"
 #include "table/proto/tip/asset_error_tip.pb.h" // kAssetFrozen / kAssetInvalidBundle — 按 guid 扣出的错误码
-#include "table/proto/tip/bag_error_tip.pb.h"   // kBagItemNotStacked — 两包都放不下(结算日志限频)
+#include "table/proto/tip/bag_error_tip.pb.h"   // kBagInsufficientBagSpace — 两包都放不下(结算日志限频)
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "table/code/item_table.h"
 
@@ -232,7 +232,7 @@ namespace
         uint32_t rejections{0};
     };
 
-    // 两包都放不下(Bag::AddItems 静默回 kBagItemNotStacked)时记一次:按 BagService::IsGrantOverflowWarnDue 的节拍打 WARN,
+    // 两包都放不下(Bag::AddItems 静默回 kBagInsufficientBagSpace)时记一次:按 BagService::IsGrantOverflowWarnDue 的节拍打 WARN,
     // 其余打 DEBUG。不带调用栈:这是玩家自己能造出来、能维持很久的状态,不是故障。
     void NoteGrantOverflowRejected(entt::entity player, uint64_t playerId, uint64_t correlationId, const Bag& temporary)
     {
@@ -476,7 +476,7 @@ uint32_t BagService::ConsumeInventoryAndGrant(entt::entity playerEntity,
             //     来源保留(战斗结算整笔延后,玩家取回腾位后重试即应用)。
             // 两包都放不下而被拒是玩家能造出来的状态,按玩家限频打 WARN(首次,之后每 kGrantOverflowWarnEveryRejections 次);
             // 其余失败码是故障,Bag::AddItems 里已按 ERROR 打过,这里不再记。
-            if (result == kBagItemNotStacked) {
+            if (result == kBagInsufficientBagSpace) {
                 if (overflowRoute != nullptr && overflowRoute->accept && overflowRoute->commit) {
                     const auto accepted = overflowRoute->accept(gained);
                     if (accepted == kSuccess) {

@@ -502,19 +502,24 @@ P1-8 无上界数组，逐个核过，都按内容的数量增长，不按游玩
 
 期次进度里的 `last_updated_at_ms` 只写不读，同日作为没人读的字段删掉（§9.5）。
 
-**同一次核实又修了三处**（2026-12-11，P1-3 子会话补；未编译、未运行）。三处都是 scene 本地的表校验或单个玩家的购买预检，不引入跨实例状态：
-- **每期纪念键数**。一期领到的纪念键都记在这一期的 `unlocked_cosmetic_keys` 里，满 `kMaxCosmeticsPerSeason`（64）个之后再领带键的档位一律失败（`AddCosmeticKey`），那几档永远领不到。以前不查。现在 `ValidateTables` 数每期「档位 × 轨道」里带键的格子，超过 64 时 scene 拒绝启动；热更校验的是候选表、走同一个函数，不过就整包不换。
-  - 数格子而不数不同的键：领取位一次性，一个格子对一个玩家最多记一个键，格子数就是玩家这一期键数的上界，策划把某一格的键换掉也不会多记。
-  - 唯一会少算的是「已发布的格子去掉键、再加一个带键的新格」，那属于改已发布档位的奖励。现在每期 3 格，离 64 很远。
-  - 用例 `PlayerTravelPassTest.MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`：正好 64 格通过，65 格不通过。
-- **开卡附赠的头像框**。轻享卡、季享卡开卡送的头像框记在 `bonus_cosmetic_keys`（上限 `kMaxBonusCosmetics` 64）。原来扣款之后才记、记不进去也不管（`(void)GrantBonusCosmetic`）：附赠键已满 64 个又没有这个框的玩家，灵石扣了、天数加了，框静默丢了。
-  - 现在 `AfkPassSystem::Buy` 在第一段只读预检里先问 `PlayerTravelPassSystem::CanGrantBonusCosmetic`（与记框同一判定、不改组件），记不进去就整单拒绝（`kAfkPassUnavailable`），和满包零扣费同一原则。第二段记框的结果也检查，失败打 ERROR。
-  - 附赠键的个数没法在表上核：每期都可以换新框，玩家几年累积的键数不受现表行数约束，所以靠购买时的预检兜住。按每期换两个新框算，32 期才会碰到，在那之前调大常数。
-  - 用例 `AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`：附赠键满了被拒、零扣费；已经有这个框时照常开卡。
+**同一次核实又修了三处**（2026-12-11，P1-3 子会话补；同日第二轮把前两处从「在表上数格子」「购买时兜住、逼近上限再调大常数」改成按构造封顶；未编译、未运行）。三处都只看 scene 本地的表和单个玩家的组件，不引入跨实例状态：
+- **每期纪念键数按构造封顶**。一期领到的纪念键都记在这一期的 `unlocked_cosmetic_keys` 里，满 `kMaxCosmeticsPerSeason`（64）个之后再领带键的档位一律失败（`AddCosmeticKey`）：那几档永远领不到，「一键全领」碰上它也整单失败。
+  - 键只随某个「档位 × 轨道」领取位的首次置位而记，一位最多记一个；领取位不会被清掉（渠道退款只把典藏翻回未解锁）。所以一期的键数不超过领取位的个数。
+  - 档位序号上限从 64 改成 32（`kMaxTiersPerSeason`，`ResolveTierRow` 在启动与热更时拦），`kMaxCosmeticsPerSeason` 直接定义成 2 × 32 = 64：领奖不会因为键满而失败，和表怎么改无关。现在每期 10 档。领取掩码仍是 `uint64`，只用低 32 位，存档大小不变。
+  - 第一轮是在表上数带键的格子、超过 64 拒绝启动，已删。它会少算：策划把已发布格子的键去掉、再给新格子加键，领过旧格的玩家就比表上多一个键，而改已发布档位的奖励是允许的操作。
+  - 用例 `PlayerTravelPassTest.TierIndexBeyondThePerSeasonCapFailsValidation`：第一期最后一档挪到序号 32 通过，挪到 33 不通过。
+- **开卡附赠的头像框，每个套餐只送一次**。轻享卡、季享卡开卡送的头像框记在 `bonus_cosmetic_keys`（上限 `kMaxBonusCosmetics` 64）。原来扣款之后才记、记不进去也不管（`(void)GrantBonusCosmetic`）：附赠键已满 64 个又没有这个框的玩家，灵石扣了、天数加了，框静默丢了。第一轮加了扣款前预检；但按键去重的话，策划每期给套餐换一个框，老玩家每次开卡就多一个键，几年后满 64 个，之后的卡一张也买不了，当时只能写「逼近之前调大常数」。
+  - 现在每个挂机卡套餐对一个玩家只结算一次附赠框，记在新字段 `PlayerTravelPassComp.bonus_frame_granted_plan_mask = 7` 的第 `AfkPassRule.id − 1` 位：送了、或者玩家本来就有这个键，就置位，之后再开这个套餐不再送。附赠键只随某一位的首次置位而多一个，所以键数 ≤ 置位数 ≤ 64，连买多少年都不会因为框记不下而买不了卡。`ValidateComp` 核「键数 ≤ 置位数」，不符就是坏存档。
+  - 套餐 id 因此限 1..64，`AfkPassRule` 加表级 `(cfg_ids_permanent)`（台账 `afkpassrule_ids.txt`，现在 1、2）：复用旧 id，新套餐的框会被当成已送过。表里有越界的套餐 id 时，开通一律回 `kAfkPassUnavailable`。
+  - 策划规则：**想让老玩家也拿到新框，就开新的套餐 id，别在已发布的套餐上换 `bonus_frame_key`**；换了的话，只有没从这个套餐拿过框的人拿到新框。客户端套餐卡的附赠文案不变。
+  - 预检保留：`CanGrantBonusCosmetic` 在组件副本上跑同一个 `AddBonusCosmeticKey`，两边判定不会分叉。正常存档走不到拒绝；拒了就是存档坏了，整单拒绝、零扣费。扣款后记框的结果也检查，失败打 ERROR。
+  - 存档每人最多多 11 字节。
+  - 用例：`TravelPassRulesTest.BonusFrameIsRecordedOncePerPlan`；`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`（坏存档：键满而一位没置，零扣费拒绝；已有这个框时照常开卡并置位）。
 - **期次 id 与档位 id 钉死**。存档按期次 id 记进度、按档位序号记领取位（第 `tier_index − 1` 位）。策划给已发布档位换了序号，或者把退役期次的 id 给了新的一期，玩家身上的领取位、典藏态、纪念键就对到别的内容上：该领的领不到，领过的能再领。两道防线：
-  - 两张表加表级 `(cfg_ids_permanent)`：导表器把出现过的 id 记进台账，删行或复用退役 id 整批不产出，`table-bundle rollback` 也拒绝丢行的回滚。台账 `tools/data_table_exporter/state/permanent_ids/travelpassseason_ids.txt`、`travelpasstier_ids.txt` 由下一次导表按现表初始化（6 行、60 行），和导出产物一起提交。
+  - 两张表加表级 `(cfg_ids_permanent)`：导表器把出现过的 id 记进台账，删掉发布过的行或复用退役 id 整批不产出，`table-bundle rollback` 也拒绝丢行的回滚。台账 `tools/data_table_exporter/state/permanent_ids/travelpassseason_ids.txt`、`travelpasstier_ids.txt`（6 行、60 行）和导出产物一起提交。
   - 档位 id 固定为「期次 id × 100 + 序号」（现有 60 行全部符合），`ResolveTierRow` 校验，启动与热更都过。想改序号只能换 id，旧 id 一消失导表就失败。用例 `PlayerTravelPassTest.TierIndexChangedUnderTheSameIdFailsValidation`；期次数上限的用例同步改成按这条规则生成档位 id。
   - 改已发布档位的奖励内容（同 id、同序号）不拦：那是策划的内容决定，不会让存档错位。
+- 上面那条期次行数校验不用改：发布过的期次行删不掉（台账的 `retired=` 只给从未发布过的行），表上的行数不会少于玩家可能有进度的期次。
 - Java 版、Python 版照做，登记在 Java 仓 `PARITY.md`。
 
 ### 9.4 已提交快照只留证据（2026-12-11，在线内存）

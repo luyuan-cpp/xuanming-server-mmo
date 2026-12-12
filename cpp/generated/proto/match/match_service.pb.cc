@@ -231,6 +231,10 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto, /* tracker*/ nullptr,},
         // ::match::GetTournamentHighlightsResponse
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto, /* tracker*/ nullptr,},
+        // ::match::GmAdvanceTournamentStageRequest
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto, /* tracker*/ nullptr,},
+        // ::match::GmAdvanceTournamentStageResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto, /* tracker*/ nullptr,},
         // ::match::JianghuDuelMemberView
         {&::_pbi::kDescriptorMethods, &::descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto, /* tracker*/ nullptr,},
         // ::match::JianghuDuelInviteView
@@ -970,7 +974,7 @@ constexpr auto TrialChallengeCardView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[117],
+      &file_reflection_data[119],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -2727,7 +2731,7 @@ constexpr auto TacticalPuzzleProfileView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[125],
+      &file_reflection_data[127],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -3202,7 +3206,7 @@ constexpr auto StartTacticalPuzzleBattleRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[134],
+      &file_reflection_data[136],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -3511,7 +3515,7 @@ constexpr auto SendBattleSpectateChatRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[141],
+      &file_reflection_data[143],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -3963,7 +3967,7 @@ constexpr auto RespondJianghuDuelInviteRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[107],
+      &file_reflection_data[109],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -6073,7 +6077,7 @@ constexpr auto PullBattleSpectateChatRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[143],
+      &file_reflection_data[145],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -6840,7 +6844,7 @@ constexpr auto ListTacticalPuzzlesRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[126],
+      &file_reflection_data[128],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -6964,7 +6968,7 @@ constexpr auto ListJianghuGrudgesRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[111],
+      &file_reflection_data[113],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -7353,7 +7357,7 @@ constexpr auto LikeTacticalPuzzleRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[136],
+      &file_reflection_data[138],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -7919,7 +7923,7 @@ constexpr auto JianghuGrudgeBattleLogEntry::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[109],
+      &file_reflection_data[111],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -8080,7 +8084,7 @@ constexpr auto JianghuDuelMemberView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[101],
+      &file_reflection_data[103],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -8272,6 +8276,154 @@ const ::_pbi::ClassData* InviteTournamentMemberRequest_get_class_data() {
 }
 }  // namespace
 #endif  // PROTOBUF_CUSTOM_VTABLE
+class GmAdvanceTournamentStageRequest::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<GmAdvanceTournamentStageRequest>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_._has_bits_);
+};
+
+constexpr GmAdvanceTournamentStageRequest::ParseTableT_ GmAdvanceTournamentStageRequest::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::GmAdvanceTournamentStageRequest>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // .match.TournamentStage expected_stage = 2;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GmAdvanceTournamentStageRequest, _impl_.expected_stage_), 1>(),
+       {16, 1, 0,
+        PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.expected_stage_)}},
+      // uint32 season_id = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(GmAdvanceTournamentStageRequest, _impl_.season_id_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.season_id_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // uint32 season_id = 1;
+      {PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.season_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // .match.TournamentStage expected_stage = 2;
+      {PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.expected_stage_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+    }},
+    // no aux_entries
+    {{
+    }},
+  };
+}
+
+
+inline constexpr GmAdvanceTournamentStageRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        season_id_{0u},
+        expected_stage_{static_cast< ::match::TournamentStage >(0)} {}
+
+template <typename>
+constexpr GmAdvanceTournamentStageRequest::GmAdvanceTournamentStageRequest(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL GmAdvanceTournamentStageRequest::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) GmAdvanceTournamentStageRequest(arena);
+}
+constexpr auto GmAdvanceTournamentStageRequest::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(GmAdvanceTournamentStageRequest), alignof(GmAdvanceTournamentStageRequest));
+}
+constexpr auto GmAdvanceTournamentStageRequest::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &GmAdvanceTournamentStageRequest::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<GmAdvanceTournamentStageRequest>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &GmAdvanceTournamentStageRequest::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<GmAdvanceTournamentStageRequest>(), &GmAdvanceTournamentStageRequest::ByteSizeLong,
+              &GmAdvanceTournamentStageRequest::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[101],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct GmAdvanceTournamentStageRequestGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr GmAdvanceTournamentStageRequestGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 GmAdvanceTournamentStageRequest_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(GmAdvanceTournamentStageRequest::InternalGenerateClassData_(
+            _default, &GmAdvanceTournamentStageRequest_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<GmAdvanceTournamentStageRequest>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~GmAdvanceTournamentStageRequestGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) GmAdvanceTournamentStageRequest _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<GmAdvanceTournamentStageRequest>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequestGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST GmAdvanceTournamentStageRequestGlobalsTypeInternal GmAdvanceTournamentStageRequest_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* GmAdvanceTournamentStageRequest_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return GmAdvanceTournamentStageRequest_globals_.GetClassData();
+#else
+  return GmAdvanceTournamentStageRequest_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
 class GetTrialChallengeCardRequest::_Internal {
  public:
   using HasBits = decltype(::std::declval<GetTrialChallengeCardRequest>()._impl_._has_bits_);
@@ -8362,7 +8514,7 @@ constexpr auto GetTrialChallengeCardRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[120],
+      &file_reflection_data[122],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -9074,7 +9226,7 @@ constexpr auto GetTacticalPuzzleSolutionReplayRequest::InternalGenerateClassData
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[138],
+      &file_reflection_data[140],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -9215,7 +9367,7 @@ constexpr auto GetTacticalPuzzleRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[128],
+      &file_reflection_data[130],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -9356,7 +9508,7 @@ constexpr auto GetSharedTrialReplayRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[122],
+      &file_reflection_data[124],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -10300,7 +10452,7 @@ constexpr auto DismissJianghuGrudgeRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[113],
+      &file_reflection_data[115],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -10441,7 +10593,7 @@ constexpr auto DeleteTacticalPuzzleRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[132],
+      &file_reflection_data[134],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -10730,7 +10882,7 @@ constexpr auto CreateTrialChallengeCardRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[118],
+      &file_reflection_data[120],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -11055,7 +11207,7 @@ constexpr auto CreateJianghuDuelInviteRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[103],
+      &file_reflection_data[105],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -11203,7 +11355,7 @@ constexpr auto ConfirmJianghuDuelMemberRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[105],
+      &file_reflection_data[107],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -12202,7 +12354,7 @@ constexpr auto BattleSpectateChatMessage::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[140],
+      &file_reflection_data[142],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -14948,7 +15100,7 @@ constexpr auto StartTacticalPuzzleBattleResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[135],
+      &file_reflection_data[137],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -15850,7 +16002,7 @@ constexpr auto SendBattleSpectateChatResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[142],
+      &file_reflection_data[144],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -16706,7 +16858,7 @@ constexpr auto PullBattleSpectateChatResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[144],
+      &file_reflection_data[146],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -17390,7 +17542,7 @@ constexpr auto LikeTacticalPuzzleResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[137],
+      &file_reflection_data[139],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -17782,7 +17934,7 @@ constexpr auto JianghuGrudgeEntry::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[110],
+      &file_reflection_data[112],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -18095,7 +18247,7 @@ constexpr auto JianghuDuelInviteView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[102],
+      &file_reflection_data[104],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -18413,7 +18565,7 @@ constexpr auto GetTrialChallengeCardResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[121],
+      &file_reflection_data[123],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -18999,7 +19151,7 @@ constexpr auto GetTacticalPuzzleSolutionReplayResponse::InternalGenerateClassDat
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[139],
+      &file_reflection_data[141],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -19158,7 +19310,7 @@ constexpr auto GetSharedTrialReplayResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[123],
+      &file_reflection_data[125],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -19766,7 +19918,7 @@ constexpr auto DismissJianghuGrudgeResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[114],
+      &file_reflection_data[116],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -19913,7 +20065,7 @@ constexpr auto DeleteTacticalPuzzleResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[133],
+      &file_reflection_data[135],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -20219,7 +20371,7 @@ constexpr auto CreateTrialChallengeCardResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[119],
+      &file_reflection_data[121],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -21872,7 +22024,7 @@ constexpr auto TacticalPuzzleSummaryView::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[124],
+      &file_reflection_data[126],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -22058,7 +22210,7 @@ constexpr auto SaveTacticalPuzzleDraftRequest::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[130],
+      &file_reflection_data[132],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -22376,7 +22528,7 @@ constexpr auto RespondJianghuDuelInviteResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[108],
+      &file_reflection_data[110],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -22939,7 +23091,7 @@ constexpr auto ListJianghuGrudgesResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[112],
+      &file_reflection_data[114],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -23428,7 +23580,7 @@ constexpr auto JianghuDuelStatusS2C::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[116],
+      &file_reflection_data[118],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -23575,7 +23727,7 @@ constexpr auto JianghuDuelInviteS2C::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[115],
+      &file_reflection_data[117],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -23622,6 +23774,165 @@ const ::_pbi::ClassData* JianghuDuelInviteS2C_get_class_data() {
   return JianghuDuelInviteS2C_globals_.GetClassData();
 #else
   return JianghuDuelInviteS2C_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class GmAdvanceTournamentStageResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<GmAdvanceTournamentStageResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_._has_bits_);
+};
+
+constexpr GmAdvanceTournamentStageResponse::ParseTableT_ GmAdvanceTournamentStageResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      2, 8,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967292,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      2,  // num_field_entries
+      2,  // num_aux_entries
+      offsetof(ParseTableT_, aux_entries),
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::match::GmAdvanceTournamentStageResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      // .match.TournamentSeasonView season = 2;
+      {::_pbi::TcParser::FastMtS1,
+       {18, 1, 1,
+        PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.season_)}},
+      // .TipInfoMessage error_message = 1;
+      {::_pbi::TcParser::FastMtS1,
+       {10, 0, 0,
+        PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.error_message_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // .TipInfoMessage error_message = 1;
+      {PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.error_message_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // .match.TournamentSeasonView season = 2;
+      {PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.season_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+    }},
+    {{
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::TipInfoMessage>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::TipInfoMessage_globals_},
+        #endif
+        #ifndef PROTOBUF_MESSAGE_GLOBALS
+        {::_pbi::TcParser::GetTable<::match::TournamentSeasonView>()},
+        #else
+        {::_pbi::FieldAuxMessageGlobals(), &::match::TournamentSeasonView_globals_},
+        #endif
+    }},
+    {{
+    }},
+  };
+}
+
+
+inline constexpr GmAdvanceTournamentStageResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        error_message_{nullptr},
+        season_{nullptr} {}
+
+template <typename>
+constexpr GmAdvanceTournamentStageResponse::GmAdvanceTournamentStageResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) GmAdvanceTournamentStageResponse(arena);
+}
+constexpr auto GmAdvanceTournamentStageResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(GmAdvanceTournamentStageResponse), alignof(GmAdvanceTournamentStageResponse));
+}
+constexpr auto GmAdvanceTournamentStageResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &GmAdvanceTournamentStageResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<GmAdvanceTournamentStageResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &GmAdvanceTournamentStageResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<GmAdvanceTournamentStageResponse>(), &GmAdvanceTournamentStageResponse::ByteSizeLong,
+              &GmAdvanceTournamentStageResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[102],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct GmAdvanceTournamentStageResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr GmAdvanceTournamentStageResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 GmAdvanceTournamentStageResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(GmAdvanceTournamentStageResponse::InternalGenerateClassData_(
+            _default, &GmAdvanceTournamentStageResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<GmAdvanceTournamentStageResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~GmAdvanceTournamentStageResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) GmAdvanceTournamentStageResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<GmAdvanceTournamentStageResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST GmAdvanceTournamentStageResponseGlobalsTypeInternal GmAdvanceTournamentStageResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* GmAdvanceTournamentStageResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return GmAdvanceTournamentStageResponse_globals_.GetClassData();
+#else
+  return GmAdvanceTournamentStageResponse_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -24522,7 +24833,7 @@ constexpr auto CreateJianghuDuelInviteResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[104],
+      &file_reflection_data[106],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -24681,7 +24992,7 @@ constexpr auto ConfirmJianghuDuelMemberResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[106],
+      &file_reflection_data[108],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -25003,7 +25314,7 @@ constexpr auto SaveTacticalPuzzleDraftResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[131],
+      &file_reflection_data[133],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -25185,7 +25496,7 @@ constexpr auto ListTacticalPuzzlesResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[127],
+      &file_reflection_data[129],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -25344,7 +25655,7 @@ constexpr auto GetTacticalPuzzleResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[129],
+      &file_reflection_data[131],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto,
@@ -27525,6 +27836,20 @@ const ::uint32_t
         0,
         2,
         0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageRequest, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageRequest, _impl_.season_id_),
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageRequest, _impl_.expected_stage_),
+        0,
+        1,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageResponse, _impl_._has_bits_),
+        5, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageResponse, _impl_.error_message_),
+        PROTOBUF_FIELD_OFFSET(::match::GmAdvanceTournamentStageResponse, _impl_.season_),
+        0,
+        1,
+        0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::match::JianghuDuelMemberView, _impl_._has_bits_),
         6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::match::JianghuDuelMemberView, _impl_.player_id_),
@@ -28097,50 +28422,52 @@ static const ::_pbi::MigrationSchema
         {1358, sizeof(::match::TournamentHighlightEntry)},
         {1365, sizeof(::match::GetTournamentHighlightsRequest)},
         {1370, sizeof(::match::GetTournamentHighlightsResponse)},
-        {1381, sizeof(::match::JianghuDuelMemberView)},
-        {1390, sizeof(::match::JianghuDuelInviteView)},
-        {1431, sizeof(::match::CreateJianghuDuelInviteRequest)},
-        {1442, sizeof(::match::CreateJianghuDuelInviteResponse)},
-        {1449, sizeof(::match::ConfirmJianghuDuelMemberRequest)},
-        {1456, sizeof(::match::ConfirmJianghuDuelMemberResponse)},
-        {1463, sizeof(::match::RespondJianghuDuelInviteRequest)},
-        {1470, sizeof(::match::RespondJianghuDuelInviteResponse)},
-        {1477, sizeof(::match::JianghuGrudgeBattleLogEntry)},
-        {1492, sizeof(::match::JianghuGrudgeEntry)},
-        {1515, sizeof(::match::ListJianghuGrudgesRequest)},
-        {1516, sizeof(::match::ListJianghuGrudgesResponse)},
-        {1527, sizeof(::match::DismissJianghuGrudgeRequest)},
-        {1532, sizeof(::match::DismissJianghuGrudgeResponse)},
-        {1537, sizeof(::match::JianghuDuelInviteS2C)},
-        {1542, sizeof(::match::JianghuDuelStatusS2C)},
-        {1549, sizeof(::match::TrialChallengeCardView)},
-        {1582, sizeof(::match::CreateTrialChallengeCardRequest)},
-        {1587, sizeof(::match::CreateTrialChallengeCardResponse)},
-        {1594, sizeof(::match::GetTrialChallengeCardRequest)},
-        {1599, sizeof(::match::GetTrialChallengeCardResponse)},
-        {1606, sizeof(::match::GetSharedTrialReplayRequest)},
-        {1611, sizeof(::match::GetSharedTrialReplayResponse)},
-        {1618, sizeof(::match::TacticalPuzzleSummaryView)},
-        {1661, sizeof(::match::TacticalPuzzleProfileView)},
-        {1674, sizeof(::match::ListTacticalPuzzlesRequest)},
-        {1685, sizeof(::match::ListTacticalPuzzlesResponse)},
-        {1696, sizeof(::match::GetTacticalPuzzleRequest)},
-        {1701, sizeof(::match::GetTacticalPuzzleResponse)},
-        {1708, sizeof(::match::SaveTacticalPuzzleDraftRequest)},
-        {1721, sizeof(::match::SaveTacticalPuzzleDraftResponse)},
-        {1728, sizeof(::match::DeleteTacticalPuzzleRequest)},
-        {1733, sizeof(::match::DeleteTacticalPuzzleResponse)},
-        {1738, sizeof(::match::StartTacticalPuzzleBattleRequest)},
-        {1747, sizeof(::match::StartTacticalPuzzleBattleResponse)},
-        {1756, sizeof(::match::LikeTacticalPuzzleRequest)},
-        {1761, sizeof(::match::LikeTacticalPuzzleResponse)},
-        {1770, sizeof(::match::GetTacticalPuzzleSolutionReplayRequest)},
-        {1775, sizeof(::match::GetTacticalPuzzleSolutionReplayResponse)},
-        {1782, sizeof(::match::BattleSpectateChatMessage)},
-        {1797, sizeof(::match::SendBattleSpectateChatRequest)},
-        {1804, sizeof(::match::SendBattleSpectateChatResponse)},
-        {1821, sizeof(::match::PullBattleSpectateChatRequest)},
-        {1830, sizeof(::match::PullBattleSpectateChatResponse)},
+        {1381, sizeof(::match::GmAdvanceTournamentStageRequest)},
+        {1388, sizeof(::match::GmAdvanceTournamentStageResponse)},
+        {1395, sizeof(::match::JianghuDuelMemberView)},
+        {1404, sizeof(::match::JianghuDuelInviteView)},
+        {1445, sizeof(::match::CreateJianghuDuelInviteRequest)},
+        {1456, sizeof(::match::CreateJianghuDuelInviteResponse)},
+        {1463, sizeof(::match::ConfirmJianghuDuelMemberRequest)},
+        {1470, sizeof(::match::ConfirmJianghuDuelMemberResponse)},
+        {1477, sizeof(::match::RespondJianghuDuelInviteRequest)},
+        {1484, sizeof(::match::RespondJianghuDuelInviteResponse)},
+        {1491, sizeof(::match::JianghuGrudgeBattleLogEntry)},
+        {1506, sizeof(::match::JianghuGrudgeEntry)},
+        {1529, sizeof(::match::ListJianghuGrudgesRequest)},
+        {1530, sizeof(::match::ListJianghuGrudgesResponse)},
+        {1541, sizeof(::match::DismissJianghuGrudgeRequest)},
+        {1546, sizeof(::match::DismissJianghuGrudgeResponse)},
+        {1551, sizeof(::match::JianghuDuelInviteS2C)},
+        {1556, sizeof(::match::JianghuDuelStatusS2C)},
+        {1563, sizeof(::match::TrialChallengeCardView)},
+        {1596, sizeof(::match::CreateTrialChallengeCardRequest)},
+        {1601, sizeof(::match::CreateTrialChallengeCardResponse)},
+        {1608, sizeof(::match::GetTrialChallengeCardRequest)},
+        {1613, sizeof(::match::GetTrialChallengeCardResponse)},
+        {1620, sizeof(::match::GetSharedTrialReplayRequest)},
+        {1625, sizeof(::match::GetSharedTrialReplayResponse)},
+        {1632, sizeof(::match::TacticalPuzzleSummaryView)},
+        {1675, sizeof(::match::TacticalPuzzleProfileView)},
+        {1688, sizeof(::match::ListTacticalPuzzlesRequest)},
+        {1699, sizeof(::match::ListTacticalPuzzlesResponse)},
+        {1710, sizeof(::match::GetTacticalPuzzleRequest)},
+        {1715, sizeof(::match::GetTacticalPuzzleResponse)},
+        {1722, sizeof(::match::SaveTacticalPuzzleDraftRequest)},
+        {1735, sizeof(::match::SaveTacticalPuzzleDraftResponse)},
+        {1742, sizeof(::match::DeleteTacticalPuzzleRequest)},
+        {1747, sizeof(::match::DeleteTacticalPuzzleResponse)},
+        {1752, sizeof(::match::StartTacticalPuzzleBattleRequest)},
+        {1761, sizeof(::match::StartTacticalPuzzleBattleResponse)},
+        {1770, sizeof(::match::LikeTacticalPuzzleRequest)},
+        {1775, sizeof(::match::LikeTacticalPuzzleResponse)},
+        {1784, sizeof(::match::GetTacticalPuzzleSolutionReplayRequest)},
+        {1789, sizeof(::match::GetTacticalPuzzleSolutionReplayResponse)},
+        {1796, sizeof(::match::BattleSpectateChatMessage)},
+        {1811, sizeof(::match::SendBattleSpectateChatRequest)},
+        {1818, sizeof(::match::SendBattleSpectateChatResponse)},
+        {1835, sizeof(::match::PullBattleSpectateChatRequest)},
+        {1844, sizeof(::match::PullBattleSpectateChatResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -28245,6 +28572,8 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
         &::match::TournamentHighlightEntry_globals_,
         &::match::GetTournamentHighlightsRequest_globals_,
         &::match::GetTournamentHighlightsResponse_globals_,
+        &::match::GmAdvanceTournamentStageRequest_globals_,
+        &::match::GmAdvanceTournamentStageResponse_globals_,
         &::match::JianghuDuelMemberView_globals_,
         &::match::JianghuDuelInviteView_globals_,
         &::match::CreateJianghuDuelInviteRequest_globals_,
@@ -28759,430 +29088,439 @@ const char descriptor_table_protodef_proto_2fmatch_2fmatch_5fservice_2eproto[] A
     "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\021"
     "\n\tseason_id\030\002 \001(\r\0223\n\nhighlights\030\003 \003(\0132\037."
     "match.TournamentHighlightEntry\022\026\n\016server"
-    "_time_ms\030\004 \001(\004\"K\n\025JianghuDuelMemberView\022"
-    "\021\n\tplayer_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\022\021\n\tconf"
-    "irmed\030\003 \001(\010\"\341\004\n\025JianghuDuelInviteView\022\026\n"
-    "\016duel_invite_id\030\001 \001(\004\022)\n\twrit_tier\030\002 \001(\016"
-    "2\026.match.JianghuWritTier\022\021\n\tteam_size\030\003 "
-    "\001(\r\022,\n\005state\030\004 \001(\0162\035.match.JianghuDuelIn"
-    "viteState\022\035\n\025challenger_captain_id\030\005 \001(\004"
-    "\022\037\n\027challenger_captain_name\030\006 \001(\t\022\031\n\021tar"
-    "get_captain_id\030\007 \001(\004\022\033\n\023target_captain_n"
-    "ame\030\010 \001(\t\022\027\n\017side_a_guild_id\030\t \001(\004\022\031\n\021si"
-    "de_a_guild_name\030\n \001(\t\022\027\n\017side_b_guild_id"
-    "\030\013 \001(\004\022\031\n\021side_b_guild_name\030\014 \001(\t\0228\n\022cha"
-    "llenger_members\030\r \003(\0132\034.match.JianghuDue"
-    "lMemberView\0224\n\016target_members\030\016 \003(\0132\034.ma"
-    "tch.JianghuDuelMemberView\022\025\n\rcreated_at_"
-    "ms\030\017 \001(\004\022\025\n\rexpires_at_ms\030\020 \001(\004\022\033\n\023confi"
-    "rm_deadline_ms\030\021 \001(\004\022\021\n\tbattle_id\030\022 \001(\004\022"
-    "\026\n\016server_time_ms\030\023 \001(\004\"\237\001\n\036CreateJiangh"
-    "uDuelInviteRequest\022\030\n\020target_player_id\030\001"
+    "_time_ms\030\004 \001(\004\"d\n\037GmAdvanceTournamentSta"
+    "geRequest\022\021\n\tseason_id\030\001 \001(\r\022.\n\016expected"
+    "_stage\030\002 \001(\0162\026.match.TournamentStage\"w\n "
+    "GmAdvanceTournamentStageResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022+\n\006seas"
+    "on\030\002 \001(\0132\033.match.TournamentSeasonView\"K\n"
+    "\025JianghuDuelMemberView\022\021\n\tplayer_id\030\001 \001("
+    "\004\022\014\n\004name\030\002 \001(\t\022\021\n\tconfirmed\030\003 \001(\010\"\341\004\n\025J"
+    "ianghuDuelInviteView\022\026\n\016duel_invite_id\030\001"
     " \001(\004\022)\n\twrit_tier\030\002 \001(\0162\026.match.JianghuW"
-    "ritTier\022\035\n\025challenger_member_ids\030\003 \003(\004\022\031"
-    "\n\021target_member_ids\030\004 \003(\004\"w\n\037CreateJiang"
-    "huDuelInviteResponse\022&\n\rerror_message\030\001 "
-    "\001(\0132\017.TipInfoMessage\022,\n\006invite\030\002 \001(\0132\034.m"
-    "atch.JianghuDuelInviteView\"H\n\037ConfirmJia"
-    "nghuDuelMemberRequest\022\026\n\016duel_invite_id\030"
-    "\001 \001(\004\022\r\n\005agree\030\002 \001(\010\"x\n ConfirmJianghuDu"
-    "elMemberResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022,\n\006invite\030\002 \001(\0132\034.match"
-    ".JianghuDuelInviteView\"I\n\037RespondJianghu"
-    "DuelInviteRequest\022\026\n\016duel_invite_id\030\001 \001("
-    "\004\022\016\n\006accept\030\002 \001(\010\"x\n RespondJianghuDuelI"
-    "nviteResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022,\n\006invite\030\002 \001(\0132\034.match.Ji"
-    "anghuDuelInviteView\"\266\001\n\033JianghuGrudgeBat"
-    "tleLogEntry\022\021\n\tbattle_id\030\001 \001(\004\022\030\n\020outcom"
-    "e_for_self\030\002 \001(\r\022\024\n\014total_rounds\030\003 \001(\r\022)"
-    "\n\twrit_tier\030\004 \001(\0162\026.match.JianghuWritTie"
-    "r\022\021\n\tteam_size\030\005 \001(\r\022\026\n\016finished_at_ms\030\006"
-    " \001(\004\"\373\001\n\022JianghuGrudgeEntry\022\026\n\016peer_play"
-    "er_id\030\001 \001(\004\022\021\n\tpeer_name\030\002 \001(\t\022\014\n\004wins\030\003"
-    " \001(\r\022\016\n\006losses\030\004 \001(\r\022\r\n\005draws\030\005 \001(\r\022\022\n\nw"
-    "in_streak\030\006 \001(\r\022\023\n\013lose_streak\030\007 \001(\r\022\026\n\016"
-    "last_battle_ms\030\010 \001(\004\022\023\n\013peer_online\030\t \001("
-    "\010\0227\n\013recent_logs\030\n \003(\0132\".match.JianghuGr"
-    "udgeBattleLogEntry\"\033\n\031ListJianghuGrudges"
-    "Request\"\276\001\n\032ListJianghuGrudgesResponse\022&"
-    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022*"
-    "\n\007grudges\030\002 \003(\0132\031.match.JianghuGrudgeEnt"
-    "ry\0224\n\016active_invites\030\003 \003(\0132\034.match.Jiang"
-    "huDuelInviteView\022\026\n\016server_time_ms\030\004 \001(\004"
-    "\"5\n\033DismissJianghuGrudgeRequest\022\026\n\016peer_"
-    "player_id\030\001 \001(\004\"F\n\034DismissJianghuGrudgeR"
+    "ritTier\022\021\n\tteam_size\030\003 \001(\r\022,\n\005state\030\004 \001("
+    "\0162\035.match.JianghuDuelInviteState\022\035\n\025chal"
+    "lenger_captain_id\030\005 \001(\004\022\037\n\027challenger_ca"
+    "ptain_name\030\006 \001(\t\022\031\n\021target_captain_id\030\007 "
+    "\001(\004\022\033\n\023target_captain_name\030\010 \001(\t\022\027\n\017side"
+    "_a_guild_id\030\t \001(\004\022\031\n\021side_a_guild_name\030\n"
+    " \001(\t\022\027\n\017side_b_guild_id\030\013 \001(\004\022\031\n\021side_b_"
+    "guild_name\030\014 \001(\t\0228\n\022challenger_members\030\r"
+    " \003(\0132\034.match.JianghuDuelMemberView\0224\n\016ta"
+    "rget_members\030\016 \003(\0132\034.match.JianghuDuelMe"
+    "mberView\022\025\n\rcreated_at_ms\030\017 \001(\004\022\025\n\rexpir"
+    "es_at_ms\030\020 \001(\004\022\033\n\023confirm_deadline_ms\030\021 "
+    "\001(\004\022\021\n\tbattle_id\030\022 \001(\004\022\026\n\016server_time_ms"
+    "\030\023 \001(\004\"\237\001\n\036CreateJianghuDuelInviteReques"
+    "t\022\030\n\020target_player_id\030\001 \001(\004\022)\n\twrit_tier"
+    "\030\002 \001(\0162\026.match.JianghuWritTier\022\035\n\025challe"
+    "nger_member_ids\030\003 \003(\004\022\031\n\021target_member_i"
+    "ds\030\004 \003(\004\"w\n\037CreateJianghuDuelInviteRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022,\n\006invite\030\002 \001(\0132\034.match.JianghuDuelI"
+    "nviteView\"H\n\037ConfirmJianghuDuelMemberReq"
+    "uest\022\026\n\016duel_invite_id\030\001 \001(\004\022\r\n\005agree\030\002 "
+    "\001(\010\"x\n ConfirmJianghuDuelMemberResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    ",\n\006invite\030\002 \001(\0132\034.match.JianghuDuelInvit"
+    "eView\"I\n\037RespondJianghuDuelInviteRequest"
+    "\022\026\n\016duel_invite_id\030\001 \001(\004\022\016\n\006accept\030\002 \001(\010"
+    "\"x\n RespondJianghuDuelInviteResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\006"
+    "invite\030\002 \001(\0132\034.match.JianghuDuelInviteVi"
+    "ew\"\266\001\n\033JianghuGrudgeBattleLogEntry\022\021\n\tba"
+    "ttle_id\030\001 \001(\004\022\030\n\020outcome_for_self\030\002 \001(\r\022"
+    "\024\n\014total_rounds\030\003 \001(\r\022)\n\twrit_tier\030\004 \001(\016"
+    "2\026.match.JianghuWritTier\022\021\n\tteam_size\030\005 "
+    "\001(\r\022\026\n\016finished_at_ms\030\006 \001(\004\"\373\001\n\022JianghuG"
+    "rudgeEntry\022\026\n\016peer_player_id\030\001 \001(\004\022\021\n\tpe"
+    "er_name\030\002 \001(\t\022\014\n\004wins\030\003 \001(\r\022\016\n\006losses\030\004 "
+    "\001(\r\022\r\n\005draws\030\005 \001(\r\022\022\n\nwin_streak\030\006 \001(\r\022\023"
+    "\n\013lose_streak\030\007 \001(\r\022\026\n\016last_battle_ms\030\010 "
+    "\001(\004\022\023\n\013peer_online\030\t \001(\010\0227\n\013recent_logs\030"
+    "\n \003(\0132\".match.JianghuGrudgeBattleLogEntr"
+    "y\"\033\n\031ListJianghuGrudgesRequest\"\276\001\n\032ListJ"
+    "ianghuGrudgesResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022*\n\007grudges\030\002 \003(\0132\031"
+    ".match.JianghuGrudgeEntry\0224\n\016active_invi"
+    "tes\030\003 \003(\0132\034.match.JianghuDuelInviteView\022"
+    "\026\n\016server_time_ms\030\004 \001(\004\"5\n\033DismissJiangh"
+    "uGrudgeRequest\022\026\n\016peer_player_id\030\001 \001(\004\"F"
+    "\n\034DismissJianghuGrudgeResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\"D\n\024Jiangh"
+    "uDuelInviteS2C\022,\n\006invite\030\001 \001(\0132\034.match.J"
+    "ianghuDuelInviteView\"Y\n\024JianghuDuelStatu"
+    "sS2C\022,\n\006invite\030\001 \001(\0132\034.match.JianghuDuel"
+    "InviteView\022\023\n\013reason_code\030\002 \001(\t\"\342\002\n\026Tria"
+    "lChallengeCardView\022\017\n\007card_id\030\001 \001(\004\022\027\n\017o"
+    "wner_player_id\030\002 \001(\004\022\022\n\nowner_name\030\003 \001(\t"
+    "\022\021\n\tbattle_id\030\004 \001(\004\022\030\n\020journal_entry_id\030"
+    "\005 \001(\r\022\032\n\022trial_rule_version\030\006 \001(\r\022\020\n\010vow"
+    "_mask\030\007 \001(\r\022\024\n\014total_rounds\030\010 \001(\r\022\022\n\npar"
+    "ty_size\030\t \001(\r\022\024\n\014pet_table_id\030\n \001(\r\022\033\n\023a"
+    "rtifact_effect_ids\030\013 \003(\r\022\026\n\016season_seal_"
+    "id\030\014 \001(\r\022\022\n\nhas_replay\030\r \001(\010\022\022\n\ncreated_"
+    "ms\030\016 \001(\004\022\022\n\nexpires_ms\030\017 \001(\004\"4\n\037CreateTr"
+    "ialChallengeCardRequest\022\021\n\tbattle_id\030\001 \001"
+    "(\004\"w\n CreateTrialChallengeCardResponse\022&"
+    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022+"
+    "\n\004card\030\002 \001(\0132\035.match.TrialChallengeCardV"
+    "iew\"/\n\034GetTrialChallengeCardRequest\022\017\n\007c"
+    "ard_id\030\001 \001(\004\"t\n\035GetTrialChallengeCardRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022+\n\004card\030\002 \001(\0132\035.match.TrialChallen"
+    "geCardView\".\n\033GetSharedTrialReplayReques"
+    "t\022\017\n\007card_id\030\001 \001(\004\"m\n\034GetSharedTrialRepl"
+    "ayResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022%\n\006replay\030\002 \001(\0132\025.BattleRepla"
+    "yEnvelope\"\371\003\n\031TacticalPuzzleSummaryView\022"
+    "\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020author_player_id\030\002"
+    " \001(\004\022\023\n\013author_name\030\003 \001(\t\022)\n\005state\030\004 \001(\016"
+    "2\032.match.TacticalPuzzleState\022\025\n\rspec_rev"
+    "ision\030\005 \001(\r\022\r\n\005title\030\006 \001(\t\022\021\n\thint_text\030"
+    "\007 \001(\t\022\020\n\010tag_mask\030\010 \001(\r\022!\n\004spec\030\t \001(\0132\023."
+    "TacticalPuzzleSpec\022\032\n\022author_best_rounds"
+    "\030\n \001(\r\022\025\n\rattempt_count\030\013 \001(\r\022\023\n\013clear_c"
+    "ount\030\014 \001(\r\022\032\n\022global_best_rounds\030\r \001(\r\022\022"
+    "\n\nlike_count\030\016 \001(\r\022\024\n\014self_cleared\030\017 \001(\010"
+    "\022\030\n\020self_best_rounds\030\020 \001(\r\022\022\n\nself_liked"
+    "\030\021 \001(\010\022\033\n\023has_solution_replay\030\022 \001(\010\022\024\n\014p"
+    "ublished_ms\030\023 \001(\004\022\022\n\nupdated_ms\030\024 \001(\004\"\253\001"
+    "\n\031TacticalPuzzleProfileView\022\027\n\017published"
+    "_count\030\001 \001(\r\022\023\n\013draft_count\030\002 \001(\r\022\033\n\023tot"
+    "al_cleared_count\030\003 \001(\r\022\034\n\024total_likes_re"
+    "ceived\030\004 \001(\r\022\022\n\nhonor_tier\030\005 \001(\rJ\004\010\006\020\007R\013"
+    "honor_title\"\177\n\032ListTacticalPuzzlesReques"
+    "t\022)\n\003tab\030\001 \001(\0162\034.match.TacticalPuzzleLis"
+    "tTab\022\027\n\017tag_filter_mask\030\002 \001(\r\022\016\n\006offset\030"
+    "\003 \001(\r\022\r\n\005limit\030\004 \001(\r\"\300\001\n\033ListTacticalPuz"
+    "zlesResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\0221\n\007puzzles\030\002 \003(\0132 .match.Ta"
+    "cticalPuzzleSummaryView\022\023\n\013total_count\030\003"
+    " \001(\r\0221\n\007profile\030\004 \001(\0132 .match.TacticalPu"
+    "zzleProfileView\"-\n\030GetTacticalPuzzleRequ"
+    "est\022\021\n\tpuzzle_id\030\001 \001(\004\"u\n\031GetTacticalPuz"
+    "zleResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\0220\n\006puzzle\030\002 \001(\0132 .match.Tact"
+    "icalPuzzleSummaryView\"\212\001\n\036SaveTacticalPu"
+    "zzleDraftRequest\022\021\n\tpuzzle_id\030\001 \001(\004\022\r\n\005t"
+    "itle\030\002 \001(\t\022\021\n\thint_text\030\003 \001(\t\022\020\n\010tag_mas"
+    "k\030\004 \001(\r\022!\n\004spec\030\005 \001(\0132\023.TacticalPuzzleSp"
+    "ec\"{\n\037SaveTacticalPuzzleDraftResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\0220\n"
+    "\006puzzle\030\002 \001(\0132 .match.TacticalPuzzleSumm"
+    "aryView\"0\n\033DeleteTacticalPuzzleRequest\022\021"
+    "\n\tpuzzle_id\030\001 \001(\004\"F\n\034DeleteTacticalPuzzl"
+    "eResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\"c\n StartTacticalPuzzleBattleRe"
+    "quest\022\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020is_author_ve"
+    "rify\030\002 \001(\010\022\022\n\nrequest_id\030\003 \001(\t\"u\n!StartT"
+    "acticalPuzzleBattleResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id"
+    "\030\002 \001(\004\022\025\n\rspec_revision\030\003 \001(\r\".\n\031LikeTac"
+    "ticalPuzzleRequest\022\021\n\tpuzzle_id\030\001 \001(\004\"l\n"
+    "\032LikeTacticalPuzzleResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\022\n\nlike_coun"
+    "t\030\002 \001(\r\022\022\n\nself_liked\030\003 \001(\010\";\n&GetTactic"
+    "alPuzzleSolutionReplayRequest\022\021\n\tpuzzle_"
+    "id\030\001 \001(\004\"x\n\'GetTacticalPuzzleSolutionRep"
+    "layResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
+    "InfoMessage\022%\n\006replay\030\002 \001(\0132\025.BattleRepl"
+    "ayEnvelope\"\251\001\n\031BattleSpectateChatMessage"
+    "\022\013\n\003seq\030\001 \001(\004\022\030\n\020sender_player_id\030\002 \001(\004\022"
+    "\023\n\013sender_name\030\003 \001(\t\022+\n\004role\030\004 \001(\0162\035.mat"
+    "ch.BattleSpectateChatRole\022\017\n\007content\030\005 \001"
+    "(\t\022\022\n\ncreated_ms\030\006 \001(\004\"C\n\035SendBattleSpec"
+    "tateChatRequest\022\021\n\tbattle_id\030\001 \001(\004\022\017\n\007co"
+    "ntent\030\002 \001(\t\"\350\001\n\036SendBattleSpectateChatRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 \001"
+    "(\010\022\024\n\014battle_ended\030\004 \001(\010\022\031\n\021cooldown_unt"
+    "il_ms\030\005 \001(\004\0221\n\007message\030\006 \001(\0132 .match.Bat"
+    "tleSpectateChatMessage\022\026\n\016server_time_ms"
+    "\030\007 \001(\004\"T\n\035PullBattleSpectateChatRequest\022"
+    "\021\n\tbattle_id\030\001 \001(\004\022\021\n\tafter_seq\030\002 \001(\004\022\r\n"
+    "\005limit\030\003 \001(\r\"\375\001\n\036PullBattleSpectateChatR"
     "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\"D\n\024JianghuDuelInviteS2C\022,\n\006invit"
-    "e\030\001 \001(\0132\034.match.JianghuDuelInviteView\"Y\n"
-    "\024JianghuDuelStatusS2C\022,\n\006invite\030\001 \001(\0132\034."
-    "match.JianghuDuelInviteView\022\023\n\013reason_co"
-    "de\030\002 \001(\t\"\342\002\n\026TrialChallengeCardView\022\017\n\007c"
-    "ard_id\030\001 \001(\004\022\027\n\017owner_player_id\030\002 \001(\004\022\022\n"
-    "\nowner_name\030\003 \001(\t\022\021\n\tbattle_id\030\004 \001(\004\022\030\n\020"
-    "journal_entry_id\030\005 \001(\r\022\032\n\022trial_rule_ver"
-    "sion\030\006 \001(\r\022\020\n\010vow_mask\030\007 \001(\r\022\024\n\014total_ro"
-    "unds\030\010 \001(\r\022\022\n\nparty_size\030\t \001(\r\022\024\n\014pet_ta"
-    "ble_id\030\n \001(\r\022\033\n\023artifact_effect_ids\030\013 \003("
-    "\r\022\026\n\016season_seal_id\030\014 \001(\r\022\022\n\nhas_replay\030"
-    "\r \001(\010\022\022\n\ncreated_ms\030\016 \001(\004\022\022\n\nexpires_ms\030"
-    "\017 \001(\004\"4\n\037CreateTrialChallengeCardRequest"
-    "\022\021\n\tbattle_id\030\001 \001(\004\"w\n CreateTrialChalle"
-    "ngeCardResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022+\n\004card\030\002 \001(\0132\035.match.Tr"
-    "ialChallengeCardView\"/\n\034GetTrialChalleng"
-    "eCardRequest\022\017\n\007card_id\030\001 \001(\004\"t\n\035GetTria"
-    "lChallengeCardResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022+\n\004card\030\002 \001(\0132\035.m"
-    "atch.TrialChallengeCardView\".\n\033GetShared"
-    "TrialReplayRequest\022\017\n\007card_id\030\001 \001(\004\"m\n\034G"
-    "etSharedTrialReplayResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022%\n\006replay\030\002 "
-    "\001(\0132\025.BattleReplayEnvelope\"\371\003\n\031TacticalP"
-    "uzzleSummaryView\022\021\n\tpuzzle_id\030\001 \001(\004\022\030\n\020a"
-    "uthor_player_id\030\002 \001(\004\022\023\n\013author_name\030\003 \001"
-    "(\t\022)\n\005state\030\004 \001(\0162\032.match.TacticalPuzzle"
-    "State\022\025\n\rspec_revision\030\005 \001(\r\022\r\n\005title\030\006 "
-    "\001(\t\022\021\n\thint_text\030\007 \001(\t\022\020\n\010tag_mask\030\010 \001(\r"
-    "\022!\n\004spec\030\t \001(\0132\023.TacticalPuzzleSpec\022\032\n\022a"
-    "uthor_best_rounds\030\n \001(\r\022\025\n\rattempt_count"
-    "\030\013 \001(\r\022\023\n\013clear_count\030\014 \001(\r\022\032\n\022global_be"
-    "st_rounds\030\r \001(\r\022\022\n\nlike_count\030\016 \001(\r\022\024\n\014s"
-    "elf_cleared\030\017 \001(\010\022\030\n\020self_best_rounds\030\020 "
-    "\001(\r\022\022\n\nself_liked\030\021 \001(\010\022\033\n\023has_solution_"
-    "replay\030\022 \001(\010\022\024\n\014published_ms\030\023 \001(\004\022\022\n\nup"
-    "dated_ms\030\024 \001(\004\"\253\001\n\031TacticalPuzzleProfile"
-    "View\022\027\n\017published_count\030\001 \001(\r\022\023\n\013draft_c"
-    "ount\030\002 \001(\r\022\033\n\023total_cleared_count\030\003 \001(\r\022"
-    "\034\n\024total_likes_received\030\004 \001(\r\022\022\n\nhonor_t"
-    "ier\030\005 \001(\rJ\004\010\006\020\007R\013honor_title\"\177\n\032ListTact"
-    "icalPuzzlesRequest\022)\n\003tab\030\001 \001(\0162\034.match."
-    "TacticalPuzzleListTab\022\027\n\017tag_filter_mask"
-    "\030\002 \001(\r\022\016\n\006offset\030\003 \001(\r\022\r\n\005limit\030\004 \001(\r\"\300\001"
-    "\n\033ListTacticalPuzzlesResponse\022&\n\rerror_m"
-    "essage\030\001 \001(\0132\017.TipInfoMessage\0221\n\007puzzles"
-    "\030\002 \003(\0132 .match.TacticalPuzzleSummaryView"
-    "\022\023\n\013total_count\030\003 \001(\r\0221\n\007profile\030\004 \001(\0132 "
-    ".match.TacticalPuzzleProfileView\"-\n\030GetT"
-    "acticalPuzzleRequest\022\021\n\tpuzzle_id\030\001 \001(\004\""
-    "u\n\031GetTacticalPuzzleResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\0220\n\006puzzle\030\002"
-    " \001(\0132 .match.TacticalPuzzleSummaryView\"\212"
-    "\001\n\036SaveTacticalPuzzleDraftRequest\022\021\n\tpuz"
-    "zle_id\030\001 \001(\004\022\r\n\005title\030\002 \001(\t\022\021\n\thint_text"
-    "\030\003 \001(\t\022\020\n\010tag_mask\030\004 \001(\r\022!\n\004spec\030\005 \001(\0132\023"
-    ".TacticalPuzzleSpec\"{\n\037SaveTacticalPuzzl"
-    "eDraftResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\0220\n\006puzzle\030\002 \001(\0132 .match.T"
-    "acticalPuzzleSummaryView\"0\n\033DeleteTactic"
-    "alPuzzleRequest\022\021\n\tpuzzle_id\030\001 \001(\004\"F\n\034De"
-    "leteTacticalPuzzleResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\"c\n StartTacti"
-    "calPuzzleBattleRequest\022\021\n\tpuzzle_id\030\001 \001("
-    "\004\022\030\n\020is_author_verify\030\002 \001(\010\022\022\n\nrequest_i"
-    "d\030\003 \001(\t\"u\n!StartTacticalPuzzleBattleResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022\021\n\tbattle_id\030\002 \001(\004\022\025\n\rspec_revision"
-    "\030\003 \001(\r\".\n\031LikeTacticalPuzzleRequest\022\021\n\tp"
-    "uzzle_id\030\001 \001(\004\"l\n\032LikeTacticalPuzzleResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022\022\n\nlike_count\030\002 \001(\r\022\022\n\nself_liked\030\003"
-    " \001(\010\";\n&GetTacticalPuzzleSolutionReplayR"
-    "equest\022\021\n\tpuzzle_id\030\001 \001(\004\"x\n\'GetTactical"
-    "PuzzleSolutionReplayResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022%\n\006replay\030\002"
-    " \001(\0132\025.BattleReplayEnvelope\"\251\001\n\031BattleSp"
-    "ectateChatMessage\022\013\n\003seq\030\001 \001(\004\022\030\n\020sender"
-    "_player_id\030\002 \001(\004\022\023\n\013sender_name\030\003 \001(\t\022+\n"
-    "\004role\030\004 \001(\0162\035.match.BattleSpectateChatRo"
-    "le\022\017\n\007content\030\005 \001(\t\022\022\n\ncreated_ms\030\006 \001(\004\""
-    "C\n\035SendBattleSpectateChatRequest\022\021\n\tbatt"
-    "le_id\030\001 \001(\004\022\017\n\007content\030\002 \001(\t\"\350\001\n\036SendBat"
-    "tleSpectateChatResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id\030\002 \001"
-    "(\004\022\017\n\007enabled\030\003 \001(\010\022\024\n\014battle_ended\030\004 \001("
-    "\010\022\031\n\021cooldown_until_ms\030\005 \001(\004\0221\n\007message\030"
-    "\006 \001(\0132 .match.BattleSpectateChatMessage\022"
-    "\026\n\016server_time_ms\030\007 \001(\004\"T\n\035PullBattleSpe"
-    "ctateChatRequest\022\021\n\tbattle_id\030\001 \001(\004\022\021\n\ta"
-    "fter_seq\030\002 \001(\004\022\r\n\005limit\030\003 \001(\r\"\375\001\n\036PullBa"
-    "ttleSpectateChatResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022\021\n\tbattle_id\030\002 "
-    "\001(\004\022\017\n\007enabled\030\003 \001(\010\022\024\n\014battle_ended\030\004 \001"
-    "(\010\022\031\n\021cooldown_until_ms\030\005 \001(\004\022\022\n\nlatest_"
-    "seq\030\006 \001(\004\0222\n\010messages\030\007 \003(\0132 .match.Batt"
-    "leSpectateChatMessage\022\026\n\016server_time_ms\030"
-    "\010 \001(\004*\202\003\n\tMatchMode\022\032\n\026MATCH_MODE_UNSPEC"
-    "IFIED\020\000\022\022\n\016MATCH_MODE_5V5\020\001\022\022\n\016MATCH_MOD"
-    "E_3V3\020\002\022\022\n\016MATCH_MODE_1V1\020\003\022\027\n\023MATCH_MOD"
-    "E_PVE_SOLO\020\004\022\027\n\023MATCH_MODE_PVE_TEAM\020\005\022\034\n"
-    "\030MATCH_MODE_PVP_CHALLENGE\020\006\022\027\n\023MATCH_MOD"
-    "E_PVP_TEAM\020\007\022\033\n\027MATCH_MODE_POLARITY_5V5\020"
-    "\010\022\034\n\030MATCH_MODE_GUILD_WAR_PVP\020\t\022\036\n\032MATCH"
-    "_MODE_GUILD_WAR_SIEGE\020\n\022 \n\034MATCH_MODE_SE"
-    "ASON_TOURNAMENT\020\013\022\033\n\027MATCH_MODE_JIANGHU_"
-    "DUEL\020\014\022\032\n\026MATCH_MODE_SKILL_CLONE\020\r*\247\001\n\nQ"
-    "ueueState\022\033\n\027QUEUE_STATE_UNSPECIFIED\020\000\022\026"
-    "\n\022QUEUE_STATE_QUEUED\020\001\022\027\n\023QUEUE_STATE_MA"
-    "TCHED\020\002\022\025\n\021QUEUE_STATE_READY\020\003\022\030\n\024QUEUE_"
-    "STATE_ENTERING\020\004\022\032\n\026QUEUE_STATE_NOT_QUEU"
-    "ED\020\005*j\n\021eSpectateDelivery\022\032\n\026SPECTATE_DE"
-    "LIVERY_NONE\020\000\022\034\n\030SPECTATE_DELIVERY_DIREC"
-    "T\020\001\022\033\n\027SPECTATE_DELIVERY_LOBBY\020\002*\247\001\n\027Bat"
-    "tleScriptReviewState\022$\n BATTLE_SCRIPT_RE"
-    "VIEW_UNSPECIFIED\020\000\022 \n\034BATTLE_SCRIPT_REVI"
-    "EW_PENDING\020\001\022!\n\035BATTLE_SCRIPT_REVIEW_APP"
-    "ROVED\020\002\022!\n\035BATTLE_SCRIPT_REVIEW_REJECTED"
-    "\020\003*\250\001\n\nRankedTier\022\033\n\027RANKED_TIER_UNSPECI"
-    "FIED\020\000\022\026\n\022RANKED_TIER_CHUSHI\020\001\022\030\n\024RANKED"
-    "_TIER_QINGFENG\020\002\022\030\n\024RANKED_TIER_YUNZHANG"
-    "\020\003\022\027\n\023RANKED_TIER_TIANSHU\020\004\022\030\n\024RANKED_TI"
-    "ER_WUSHUANG\020\005*\232\001\n\021RankedSeasonState\022#\n\037R"
-    "ANKED_SEASON_STATE_UNSPECIFIED\020\000\022\036\n\032RANK"
-    "ED_SEASON_STATE_ACTIVE\020\001\022 \n\034RANKED_SEASO"
-    "N_STATE_SETTLING\020\002\022\036\n\032RANKED_SEASON_STAT"
-    "E_CLOSED\020\003*\234\002\n\020RankedRewardKind\022\"\n\036RANKE"
-    "D_REWARD_KIND_UNSPECIFIED\020\000\022 \n\034RANKED_RE"
-    "WARD_AVATAR_PATTERN\020\001\022!\n\035RANKED_REWARD_C"
-    "ARD_BACKGROUND\020\002\022\032\n\026RANKED_REWARD_TALISM"
-    "AN\020\003\022\034\n\030RANKED_REWARD_TIER_BADGE\020\004\022\034\n\030RA"
-    "NKED_REWARD_TIER_TITLE\020\005\022&\n\"RANKED_REWAR"
-    "D_CHAMPION_INSCRIPTION\020\006\022\037\n\033RANKED_REWAR"
-    "D_WIN_MILESTONE\020\007*\304\001\n\027RankedMatchRatingS"
-    "tatus\022#\n\037RANKED_MATCH_RATING_UNSPECIFIED"
-    "\020\000\022\037\n\033RANKED_MATCH_RATING_PENDING\020\001\022!\n\035R"
-    "ANKED_MATCH_RATING_CONFIRMED\020\002\022\034\n\030RANKED"
-    "_MATCH_RATING_VOID\020\003\022\"\n\036RANKED_MATCH_RAT"
-    "ING_ZERO_ROUND\020\004*\263\001\n\017TournamentStage\022 \n\034"
-    "TOURNAMENT_STAGE_UNSPECIFIED\020\000\022!\n\035TOURNA"
-    "MENT_STAGE_REGISTRATION\020\001\022\036\n\032TOURNAMENT_"
-    "STAGE_QUALIFIER\020\002\022\035\n\031TOURNAMENT_STAGE_KN"
-    "OCKOUT\020\003\022\034\n\030TOURNAMENT_STAGE_SETTLED\020\004*\371"
-    "\001\n\024TournamentSquadState\022&\n\"TOURNAMENT_SQ"
-    "UAD_STATE_UNSPECIFIED\020\000\022 \n\034TOURNAMENT_SQ"
-    "UAD_STATE_DRAFT\020\001\022%\n!TOURNAMENT_SQUAD_ST"
-    "ATE_REGISTERED\020\002\022%\n!TOURNAMENT_SQUAD_STA"
-    "TE_ELIMINATED\020\003\022#\n\037TOURNAMENT_SQUAD_STAT"
-    "E_CHAMPION\020\004\022$\n TOURNAMENT_SQUAD_STATE_D"
-    "ISBANDED\020\005*\255\001\n\024TournamentMemberRole\022&\n\"T"
-    "OURNAMENT_MEMBER_ROLE_UNSPECIFIED\020\000\022\"\n\036T"
-    "OURNAMENT_MEMBER_ROLE_CAPTAIN\020\001\022\"\n\036TOURN"
-    "AMENT_MEMBER_ROLE_STARTER\020\002\022%\n!TOURNAMEN"
-    "T_MEMBER_ROLE_SUBSTITUTE\020\003*\254\001\n\024Tournamen"
-    "tMatchPhase\022&\n\"TOURNAMENT_MATCH_PHASE_UN"
-    "SPECIFIED\020\000\022$\n TOURNAMENT_MATCH_PHASE_QU"
-    "ALIFIER\020\001\022#\n\037TOURNAMENT_MATCH_PHASE_KNOC"
-    "KOUT\020\002\022!\n\035TOURNAMENT_MATCH_PHASE_WARMUP\020"
-    "\003*\337\002\n\025TournamentSquadEmblem\022\'\n#TOURNAMEN"
-    "T_SQUAD_EMBLEM_UNSPECIFIED\020\000\022!\n\035TOURNAME"
-    "NT_SQUAD_EMBLEM_SWORD\020\001\022!\n\035TOURNAMENT_SQ"
-    "UAD_EMBLEM_TAIJI\020\002\022#\n\037TOURNAMENT_SQUAD_E"
-    "MBLEM_FURNACE\020\003\022!\n\035TOURNAMENT_SQUAD_EMBL"
-    "EM_LOTUS\020\004\022!\n\035TOURNAMENT_SQUAD_EMBLEM_CR"
-    "ANE\020\005\022#\n\037TOURNAMENT_SQUAD_EMBLEM_THUNDER"
-    "\020\006\022!\n\035TOURNAMENT_SQUAD_EMBLEM_BAGUA\020\007\022$\n"
-    " TOURNAMENT_SQUAD_EMBLEM_CAULDRON\020\010*\305\002\n\024"
-    "TournamentMatchState\022&\n\"TOURNAMENT_MATCH"
-    "_STATE_UNSPECIFIED\020\000\022+\n\'TOURNAMENT_MATCH"
-    "_STATE_WAITING_OPPONENT\020\001\022 \n\034TOURNAMENT_"
-    "MATCH_STATE_READY\020\002\022$\n TOURNAMENT_MATCH_"
-    "STATE_IN_BATTLE\020\003\022#\n\037TOURNAMENT_MATCH_ST"
-    "ATE_FINISHED\020\004\022\036\n\032TOURNAMENT_MATCH_STATE"
-    "_BYE\020\005\022\"\n\036TOURNAMENT_MATCH_STATE_FORFEIT"
-    "\020\006\022\'\n#TOURNAMENT_MATCH_STATE_INTERMISSIO"
-    "N\020\007*\212\003\n\030TournamentRewardTierKind\022&\n\"TOUR"
-    "NAMENT_REWARD_TIER_UNSPECIFIED\020\000\022#\n\037TOUR"
-    "NAMENT_REWARD_TIER_CHAMPION\020\001\022$\n TOURNAM"
-    "ENT_REWARD_TIER_RUNNER_UP\020\002\022\037\n\033TOURNAMEN"
-    "T_REWARD_TIER_TOP4\020\003\022\037\n\033TOURNAMENT_REWAR"
-    "D_TIER_TOP8\020\004\022 \n\034TOURNAMENT_REWARD_TIER_"
-    "TOP16\020\005\022&\n\"TOURNAMENT_REWARD_TIER_PARTIC"
-    "IPANT\020\006\022 \n\034TOURNAMENT_REWARD_TIER_CHEER\020"
-    "\007\022&\n\"TOURNAMENT_REWARD_TIER_THIRD_PLACE\020"
-    "\010\022%\n!TOURNAMENT_REWARD_TIER_PREDICTION\020\t"
-    "*\307\001\n\035TournamentRewardDeliveryState\022*\n&TO"
-    "URNAMENT_REWARD_DELIVERY_UNSPECIFIED\020\000\022("
-    "\n$TOURNAMENT_REWARD_DELIVERY_CLAIMABLE\020\001"
-    "\022&\n\"TOURNAMENT_REWARD_DELIVERY_CLAIMED\020\002"
-    "\022(\n$TOURNAMENT_REWARD_DELIVERY_ABANDONED"
-    "\020\003*\342\001\n\026TournamentHighlightTag\022(\n$TOURNAM"
-    "ENT_HIGHLIGHT_TAG_UNSPECIFIED\020\000\022\"\n\036TOURN"
-    "AMENT_HIGHLIGHT_TAG_FINAL\020\001\022)\n%TOURNAMEN"
-    "T_HIGHLIGHT_TAG_BO3_THRILLER\020\002\022(\n$TOURNA"
-    "MENT_HIGHLIGHT_TAG_THIRD_PLACE\020\003\022%\n!TOUR"
-    "NAMENT_HIGHLIGHT_TAG_HIGH_MVP\020\004*s\n\017Jiang"
-    "huWritTier\022!\n\035JIANGHU_WRIT_TIER_UNSPECIF"
-    "IED\020\000\022\034\n\030JIANGHU_WRIT_TIER_SILVER\020\001\022\037\n\033J"
-    "IANGHU_WRIT_TIER_GOLD_ITEM\020\002*\323\002\n\026Jianghu"
-    "DuelInviteState\022)\n%JIANGHU_DUEL_INVITE_S"
-    "TATE_UNSPECIFIED\020\000\0226\n2JIANGHU_DUEL_INVIT"
-    "E_STATE_AWAITING_CHALLENGER_TEAM\020\001\022,\n(JI"
-    "ANGHU_DUEL_INVITE_STATE_PENDING_TARGET\020\002"
-    "\0222\n.JIANGHU_DUEL_INVITE_STATE_AWAITING_T"
-    "ARGET_TEAM\020\003\022%\n!JIANGHU_DUEL_INVITE_STAT"
-    "E_MATCHED\020\004\022&\n\"JIANGHU_DUEL_INVITE_STATE"
-    "_DECLINED\020\005\022%\n!JIANGHU_DUEL_INVITE_STATE"
-    "_ABORTED\020\006*\202\001\n\023TacticalPuzzleState\022%\n!TA"
-    "CTICAL_PUZZLE_STATE_UNSPECIFIED\020\000\022\037\n\033TAC"
-    "TICAL_PUZZLE_STATE_DRAFT\020\001\022#\n\037TACTICAL_P"
-    "UZZLE_STATE_PUBLISHED\020\002*\200\002\n\025TacticalPuzz"
-    "leListTab\022(\n$TACTICAL_PUZZLE_LIST_TAB_UN"
-    "SPECIFIED\020\000\022 \n\034TACTICAL_PUZZLE_LIST_TAB_"
-    "HOT\020\001\022#\n\037TACTICAL_PUZZLE_LIST_TAB_NEWEST"
-    "\020\002\022$\n TACTICAL_PUZZLE_LIST_TAB_HARDEST\020\003"
-    "\022\'\n#TACTICAL_PUZZLE_LIST_TAB_MY_CREATED\020"
-    "\004\022\'\n#TACTICAL_PUZZLE_LIST_TAB_MY_CLEARED"
-    "\020\005*\227\001\n\026BattleSpectateChatRole\022)\n%BATTLE_"
-    "SPECTATE_CHAT_ROLE_UNSPECIFIED\020\000\022)\n%BATT"
-    "LE_SPECTATE_CHAT_ROLE_PARTICIPANT\020\001\022\'\n#B"
-    "ATTLE_SPECTATE_CHAT_ROLE_SPECTATOR\020\0022\331-\n"
-    "\014MatchService\022^\n\023GetNetworkProbePlan\022!.m"
-    "atch.GetNetworkProbePlanRequest\032\".match."
-    "GetNetworkProbePlanResponse\"\000\022[\n\022CommitN"
-    "etworkProbe\022 .match.CommitNetworkProbeRe"
-    "quest\032!.match.CommitNetworkProbeResponse"
-    "\"\000\022@\n\tJoinQueue\022\027.match.JoinQueueRequest"
-    "\032\030.match.JoinQueueResponse\"\000\0222\n\013CancelQu"
-    "eue\022\031.match.CancelQueueRequest\032\006.Empty\"\000"
-    "\022O\n\016GetQueueStatus\022\034.match.GetQueueStatu"
-    "sRequest\032\035.match.GetQueueStatusResponse\""
-    "\000\022R\n\017ChallengePlayer\022\035.match.ChallengePl"
-    "ayerRequest\032\036.match.ChallengePlayerRespo"
-    "nse\"\000\022U\n\020RespondChallenge\022\036.match.Respon"
-    "dChallengeRequest\032\037.match.RespondChallen"
-    "geResponse\"\000\022A\n\025NotifyChallengeInvite\022\031."
-    "match.ChallengeInviteS2C\032\006.Empty\"\005\210\231\310\001\002\022"
-    "A\n\025NotifyChallengeResult\022\031.match.Challen"
-    "geResultS2C\032\006.Empty\"\005\210\231\310\001\002\022F\n\013WatchBattl"
-    "e\022\031.match.WatchBattleRequest\032\032.match.Wat"
-    "chBattleResponse\"\000\022R\n\023RequestBattleTicke"
-    "t\022\033.RequestBattleTicketRequest\032\034.Request"
-    "BattleTicketResponse\"\000\022a\n\024ListWatchableB"
-    "attles\022\".match.ListWatchableBattlesReque"
-    "st\032#.match.ListWatchableBattlesResponse\""
-    "\000\022X\n\021ListBattleReports\022\037.match.ListBattl"
-    "eReportsRequest\032 .match.ListBattleReport"
-    "sResponse\"\000\022R\n\017GetBattleReport\022\035.match.G"
-    "etBattleReportRequest\032\036.match.GetBattleR"
-    "eportResponse\"\000\022X\n\021ListBattleScripts\022\037.m"
-    "atch.ListBattleScriptsRequest\032 .match.Li"
-    "stBattleScriptsResponse\"\000\022[\n\022SubmitBattl"
-    "eScript\022 .match.SubmitBattleScriptReques"
-    "t\032!.match.SubmitBattleScriptResponse\"\000\022["
-    "\n\022DeleteBattleScript\022 .match.DeleteBattl"
-    "eScriptRequest\032!.match.DeleteBattleScrip"
-    "tResponse\"\000\022g\n\026SetBattleScriptLoadout\022$."
-    "match.SetBattleScriptLoadoutRequest\032%.ma"
-    "tch.SetBattleScriptLoadoutResponse\"\000\022U\n\020"
-    "GetRankedProfile\022\036.match.GetRankedProfil"
-    "eRequest\032\037.match.GetRankedProfileRespons"
-    "e\"\000\022U\n\020SaveRankedPreset\022\036.match.SaveRank"
-    "edPresetRequest\032\037.match.SaveRankedPreset"
-    "Response\"\000\022a\n\024UpdateRankedCosmetic\022\".mat"
-    "ch.UpdateRankedCosmeticRequest\032#.match.U"
-    "pdateRankedCosmeticResponse\"\000\022d\n\025GetRank"
-    "edBattleResult\022#.match.GetRankedBattleRe"
-    "sultRequest\032$.match.GetRankedBattleResul"
-    "tResponse\"\000\022d\n\025GetTournamentOverview\022#.m"
-    "atch.GetTournamentOverviewRequest\032$.matc"
-    "h.GetTournamentOverviewResponse\"\000\022d\n\025Cre"
-    "ateTournamentSquad\022#.match.CreateTournam"
-    "entSquadRequest\032$.match.CreateTournament"
-    "SquadResponse\"\000\022g\n\026InviteTournamentMembe"
-    "r\022$.match.InviteTournamentMemberRequest\032"
-    "%.match.InviteTournamentMemberResponse\"\000"
-    "\022j\n\027RespondTournamentInvite\022%.match.Resp"
-    "ondTournamentInviteRequest\032&.match.Respo"
-    "ndTournamentInviteResponse\"\000\022a\n\024LeaveTou"
-    "rnamentSquad\022\".match.LeaveTournamentSqua"
-    "dRequest\032#.match.LeaveTournamentSquadRes"
-    "ponse\"\000\022g\n\026UpdateTournamentLineup\022$.matc"
-    "h.UpdateTournamentLineupRequest\032%.match."
-    "UpdateTournamentLineupResponse\"\000\022j\n\027Regi"
-    "sterTournamentSquad\022%.match.RegisterTour"
-    "namentSquadRequest\032&.match.RegisterTourn"
-    "amentSquadResponse\"\000\022j\n\027ListTournamentSt"
-    "andings\022%.match.ListTournamentStandingsR"
-    "equest\032&.match.ListTournamentStandingsRe"
-    "sponse\"\000\022a\n\024StartTournamentMatch\022\".match"
-    ".StartTournamentMatchRequest\032#.match.Sta"
-    "rtTournamentMatchResponse\"\000\022a\n\024CheerTour"
-    "namentSquad\022\".match.CheerTournamentSquad"
-    "Request\032#.match.CheerTournamentSquadResp"
-    "onse\"\000\022d\n\025ClaimTournamentReward\022#.match."
-    "ClaimTournamentRewardRequest\032$.match.Cla"
-    "imTournamentRewardResponse\"\000\022v\n\033SendTour"
-    "namentSpectateCheer\022).match.SendTourname"
-    "ntSpectateCheerRequest\032*.match.SendTourn"
-    "amentSpectateCheerResponse\"\000\022s\n\032GetTourn"
-    "amentSpectateCheer\022(.match.GetTournament"
-    "SpectateCheerRequest\032).match.GetTourname"
-    "ntSpectateCheerResponse\"\000\022v\n\033UpdateTourn"
-    "amentSquadEmblem\022).match.UpdateTournamen"
-    "tSquadEmblemRequest\032*.match.UpdateTourna"
-    "mentSquadEmblemResponse\"\000\022d\n\025StartTourna"
-    "mentWarmup\022#.match.StartTournamentWarmup"
-    "Request\032$.match.StartTournamentWarmupRes"
-    "ponse\"\000\022g\n\026PredictTournamentMatch\022$.matc"
-    "h.PredictTournamentMatchRequest\032%.match."
-    "PredictTournamentMatchResponse\"\000\022y\n\034GetT"
-    "ournamentPredictionBoard\022*.match.GetTour"
-    "namentPredictionBoardRequest\032+.match.Get"
-    "TournamentPredictionBoardResponse\"\000\022a\n\024B"
-    "anTournamentLeyline\022\".match.BanTournamen"
-    "tLeylineRequest\032#.match.BanTournamentLey"
-    "lineResponse\"\000\022j\n\027GetTournamentHighlight"
-    "s\022%.match.GetTournamentHighlightsRequest"
-    "\032&.match.GetTournamentHighlightsResponse"
-    "\"\000\022j\n\027CreateJianghuDuelInvite\022%.match.Cr"
-    "eateJianghuDuelInviteRequest\032&.match.Cre"
-    "ateJianghuDuelInviteResponse\"\000\022m\n\030Confir"
-    "mJianghuDuelMember\022&.match.ConfirmJiangh"
-    "uDuelMemberRequest\032\'.match.ConfirmJiangh"
-    "uDuelMemberResponse\"\000\022m\n\030RespondJianghuD"
-    "uelInvite\022&.match.RespondJianghuDuelInvi"
-    "teRequest\032\'.match.RespondJianghuDuelInvi"
-    "teResponse\"\000\022[\n\022ListJianghuGrudges\022 .mat"
-    "ch.ListJianghuGrudgesRequest\032!.match.Lis"
-    "tJianghuGrudgesResponse\"\000\022a\n\024DismissJian"
-    "ghuGrudge\022\".match.DismissJianghuGrudgeRe"
-    "quest\032#.match.DismissJianghuGrudgeRespon"
-    "se\"\000\022E\n\027NotifyJianghuDuelInvite\022\033.match."
-    "JianghuDuelInviteS2C\032\006.Empty\"\005\210\231\310\001\002\022E\n\027N"
-    "otifyJianghuDuelStatus\022\033.match.JianghuDu"
-    "elStatusS2C\032\006.Empty\"\005\210\231\310\001\002\022m\n\030CreateTria"
-    "lChallengeCard\022&.match.CreateTrialChalle"
-    "ngeCardRequest\032\'.match.CreateTrialChalle"
-    "ngeCardResponse\"\000\022d\n\025GetTrialChallengeCa"
-    "rd\022#.match.GetTrialChallengeCardRequest\032"
-    "$.match.GetTrialChallengeCardResponse\"\000\022"
-    "a\n\024GetSharedTrialReplay\022\".match.GetShare"
-    "dTrialReplayRequest\032#.match.GetSharedTri"
-    "alReplayResponse\"\000\022^\n\023ListTacticalPuzzle"
-    "s\022!.match.ListTacticalPuzzlesRequest\032\".m"
-    "atch.ListTacticalPuzzlesResponse\"\000\022X\n\021Ge"
-    "tTacticalPuzzle\022\037.match.GetTacticalPuzzl"
-    "eRequest\032 .match.GetTacticalPuzzleRespon"
-    "se\"\000\022j\n\027SaveTacticalPuzzleDraft\022%.match."
-    "SaveTacticalPuzzleDraftRequest\032&.match.S"
-    "aveTacticalPuzzleDraftResponse\"\000\022a\n\024Dele"
-    "teTacticalPuzzle\022\".match.DeleteTacticalP"
-    "uzzleRequest\032#.match.DeleteTacticalPuzzl"
-    "eResponse\"\000\022p\n\031StartTacticalPuzzleBattle"
-    "\022\'.match.StartTacticalPuzzleBattleReques"
-    "t\032(.match.StartTacticalPuzzleBattleRespo"
-    "nse\"\000\022[\n\022LikeTacticalPuzzle\022 .match.Like"
-    "TacticalPuzzleRequest\032!.match.LikeTactic"
-    "alPuzzleResponse\"\000\022\202\001\n\037GetTacticalPuzzle"
-    "SolutionReplay\022-.match.GetTacticalPuzzle"
-    "SolutionReplayRequest\032..match.GetTactica"
-    "lPuzzleSolutionReplayResponse\"\000\022g\n\026SendB"
-    "attleSpectateChat\022$.match.SendBattleSpec"
-    "tateChatRequest\032%.match.SendBattleSpecta"
-    "teChatResponse\"\000\022g\n\026PullBattleSpectateCh"
-    "at\022$.match.PullBattleSpectateChatRequest"
-    "\032%.match.PullBattleSpectateChatResponse\""
-    "\000\032\005\210\250\303\001\001B\021Z\013match/match\230\324a\025b\006proto3"
+    "Message\022\021\n\tbattle_id\030\002 \001(\004\022\017\n\007enabled\030\003 "
+    "\001(\010\022\024\n\014battle_ended\030\004 \001(\010\022\031\n\021cooldown_un"
+    "til_ms\030\005 \001(\004\022\022\n\nlatest_seq\030\006 \001(\004\0222\n\010mess"
+    "ages\030\007 \003(\0132 .match.BattleSpectateChatMes"
+    "sage\022\026\n\016server_time_ms\030\010 \001(\004*\202\003\n\tMatchMo"
+    "de\022\032\n\026MATCH_MODE_UNSPECIFIED\020\000\022\022\n\016MATCH_"
+    "MODE_5V5\020\001\022\022\n\016MATCH_MODE_3V3\020\002\022\022\n\016MATCH_"
+    "MODE_1V1\020\003\022\027\n\023MATCH_MODE_PVE_SOLO\020\004\022\027\n\023M"
+    "ATCH_MODE_PVE_TEAM\020\005\022\034\n\030MATCH_MODE_PVP_C"
+    "HALLENGE\020\006\022\027\n\023MATCH_MODE_PVP_TEAM\020\007\022\033\n\027M"
+    "ATCH_MODE_POLARITY_5V5\020\010\022\034\n\030MATCH_MODE_G"
+    "UILD_WAR_PVP\020\t\022\036\n\032MATCH_MODE_GUILD_WAR_S"
+    "IEGE\020\n\022 \n\034MATCH_MODE_SEASON_TOURNAMENT\020\013"
+    "\022\033\n\027MATCH_MODE_JIANGHU_DUEL\020\014\022\032\n\026MATCH_M"
+    "ODE_SKILL_CLONE\020\r*\247\001\n\nQueueState\022\033\n\027QUEU"
+    "E_STATE_UNSPECIFIED\020\000\022\026\n\022QUEUE_STATE_QUE"
+    "UED\020\001\022\027\n\023QUEUE_STATE_MATCHED\020\002\022\025\n\021QUEUE_"
+    "STATE_READY\020\003\022\030\n\024QUEUE_STATE_ENTERING\020\004\022"
+    "\032\n\026QUEUE_STATE_NOT_QUEUED\020\005*j\n\021eSpectate"
+    "Delivery\022\032\n\026SPECTATE_DELIVERY_NONE\020\000\022\034\n\030"
+    "SPECTATE_DELIVERY_DIRECT\020\001\022\033\n\027SPECTATE_D"
+    "ELIVERY_LOBBY\020\002*\247\001\n\027BattleScriptReviewSt"
+    "ate\022$\n BATTLE_SCRIPT_REVIEW_UNSPECIFIED\020"
+    "\000\022 \n\034BATTLE_SCRIPT_REVIEW_PENDING\020\001\022!\n\035B"
+    "ATTLE_SCRIPT_REVIEW_APPROVED\020\002\022!\n\035BATTLE"
+    "_SCRIPT_REVIEW_REJECTED\020\003*\250\001\n\nRankedTier"
+    "\022\033\n\027RANKED_TIER_UNSPECIFIED\020\000\022\026\n\022RANKED_"
+    "TIER_CHUSHI\020\001\022\030\n\024RANKED_TIER_QINGFENG\020\002\022"
+    "\030\n\024RANKED_TIER_YUNZHANG\020\003\022\027\n\023RANKED_TIER"
+    "_TIANSHU\020\004\022\030\n\024RANKED_TIER_WUSHUANG\020\005*\232\001\n"
+    "\021RankedSeasonState\022#\n\037RANKED_SEASON_STAT"
+    "E_UNSPECIFIED\020\000\022\036\n\032RANKED_SEASON_STATE_A"
+    "CTIVE\020\001\022 \n\034RANKED_SEASON_STATE_SETTLING\020"
+    "\002\022\036\n\032RANKED_SEASON_STATE_CLOSED\020\003*\234\002\n\020Ra"
+    "nkedRewardKind\022\"\n\036RANKED_REWARD_KIND_UNS"
+    "PECIFIED\020\000\022 \n\034RANKED_REWARD_AVATAR_PATTE"
+    "RN\020\001\022!\n\035RANKED_REWARD_CARD_BACKGROUND\020\002\022"
+    "\032\n\026RANKED_REWARD_TALISMAN\020\003\022\034\n\030RANKED_RE"
+    "WARD_TIER_BADGE\020\004\022\034\n\030RANKED_REWARD_TIER_"
+    "TITLE\020\005\022&\n\"RANKED_REWARD_CHAMPION_INSCRI"
+    "PTION\020\006\022\037\n\033RANKED_REWARD_WIN_MILESTONE\020\007"
+    "*\304\001\n\027RankedMatchRatingStatus\022#\n\037RANKED_M"
+    "ATCH_RATING_UNSPECIFIED\020\000\022\037\n\033RANKED_MATC"
+    "H_RATING_PENDING\020\001\022!\n\035RANKED_MATCH_RATIN"
+    "G_CONFIRMED\020\002\022\034\n\030RANKED_MATCH_RATING_VOI"
+    "D\020\003\022\"\n\036RANKED_MATCH_RATING_ZERO_ROUND\020\004*"
+    "\263\001\n\017TournamentStage\022 \n\034TOURNAMENT_STAGE_"
+    "UNSPECIFIED\020\000\022!\n\035TOURNAMENT_STAGE_REGIST"
+    "RATION\020\001\022\036\n\032TOURNAMENT_STAGE_QUALIFIER\020\002"
+    "\022\035\n\031TOURNAMENT_STAGE_KNOCKOUT\020\003\022\034\n\030TOURN"
+    "AMENT_STAGE_SETTLED\020\004*\371\001\n\024TournamentSqua"
+    "dState\022&\n\"TOURNAMENT_SQUAD_STATE_UNSPECI"
+    "FIED\020\000\022 \n\034TOURNAMENT_SQUAD_STATE_DRAFT\020\001"
+    "\022%\n!TOURNAMENT_SQUAD_STATE_REGISTERED\020\002\022"
+    "%\n!TOURNAMENT_SQUAD_STATE_ELIMINATED\020\003\022#"
+    "\n\037TOURNAMENT_SQUAD_STATE_CHAMPION\020\004\022$\n T"
+    "OURNAMENT_SQUAD_STATE_DISBANDED\020\005*\255\001\n\024To"
+    "urnamentMemberRole\022&\n\"TOURNAMENT_MEMBER_"
+    "ROLE_UNSPECIFIED\020\000\022\"\n\036TOURNAMENT_MEMBER_"
+    "ROLE_CAPTAIN\020\001\022\"\n\036TOURNAMENT_MEMBER_ROLE"
+    "_STARTER\020\002\022%\n!TOURNAMENT_MEMBER_ROLE_SUB"
+    "STITUTE\020\003*\254\001\n\024TournamentMatchPhase\022&\n\"TO"
+    "URNAMENT_MATCH_PHASE_UNSPECIFIED\020\000\022$\n TO"
+    "URNAMENT_MATCH_PHASE_QUALIFIER\020\001\022#\n\037TOUR"
+    "NAMENT_MATCH_PHASE_KNOCKOUT\020\002\022!\n\035TOURNAM"
+    "ENT_MATCH_PHASE_WARMUP\020\003*\337\002\n\025TournamentS"
+    "quadEmblem\022\'\n#TOURNAMENT_SQUAD_EMBLEM_UN"
+    "SPECIFIED\020\000\022!\n\035TOURNAMENT_SQUAD_EMBLEM_S"
+    "WORD\020\001\022!\n\035TOURNAMENT_SQUAD_EMBLEM_TAIJI\020"
+    "\002\022#\n\037TOURNAMENT_SQUAD_EMBLEM_FURNACE\020\003\022!"
+    "\n\035TOURNAMENT_SQUAD_EMBLEM_LOTUS\020\004\022!\n\035TOU"
+    "RNAMENT_SQUAD_EMBLEM_CRANE\020\005\022#\n\037TOURNAME"
+    "NT_SQUAD_EMBLEM_THUNDER\020\006\022!\n\035TOURNAMENT_"
+    "SQUAD_EMBLEM_BAGUA\020\007\022$\n TOURNAMENT_SQUAD"
+    "_EMBLEM_CAULDRON\020\010*\305\002\n\024TournamentMatchSt"
+    "ate\022&\n\"TOURNAMENT_MATCH_STATE_UNSPECIFIE"
+    "D\020\000\022+\n\'TOURNAMENT_MATCH_STATE_WAITING_OP"
+    "PONENT\020\001\022 \n\034TOURNAMENT_MATCH_STATE_READY"
+    "\020\002\022$\n TOURNAMENT_MATCH_STATE_IN_BATTLE\020\003"
+    "\022#\n\037TOURNAMENT_MATCH_STATE_FINISHED\020\004\022\036\n"
+    "\032TOURNAMENT_MATCH_STATE_BYE\020\005\022\"\n\036TOURNAM"
+    "ENT_MATCH_STATE_FORFEIT\020\006\022\'\n#TOURNAMENT_"
+    "MATCH_STATE_INTERMISSION\020\007*\212\003\n\030Tournamen"
+    "tRewardTierKind\022&\n\"TOURNAMENT_REWARD_TIE"
+    "R_UNSPECIFIED\020\000\022#\n\037TOURNAMENT_REWARD_TIE"
+    "R_CHAMPION\020\001\022$\n TOURNAMENT_REWARD_TIER_R"
+    "UNNER_UP\020\002\022\037\n\033TOURNAMENT_REWARD_TIER_TOP"
+    "4\020\003\022\037\n\033TOURNAMENT_REWARD_TIER_TOP8\020\004\022 \n\034"
+    "TOURNAMENT_REWARD_TIER_TOP16\020\005\022&\n\"TOURNA"
+    "MENT_REWARD_TIER_PARTICIPANT\020\006\022 \n\034TOURNA"
+    "MENT_REWARD_TIER_CHEER\020\007\022&\n\"TOURNAMENT_R"
+    "EWARD_TIER_THIRD_PLACE\020\010\022%\n!TOURNAMENT_R"
+    "EWARD_TIER_PREDICTION\020\t*\307\001\n\035TournamentRe"
+    "wardDeliveryState\022*\n&TOURNAMENT_REWARD_D"
+    "ELIVERY_UNSPECIFIED\020\000\022(\n$TOURNAMENT_REWA"
+    "RD_DELIVERY_CLAIMABLE\020\001\022&\n\"TOURNAMENT_RE"
+    "WARD_DELIVERY_CLAIMED\020\002\022(\n$TOURNAMENT_RE"
+    "WARD_DELIVERY_ABANDONED\020\003*\342\001\n\026Tournament"
+    "HighlightTag\022(\n$TOURNAMENT_HIGHLIGHT_TAG"
+    "_UNSPECIFIED\020\000\022\"\n\036TOURNAMENT_HIGHLIGHT_T"
+    "AG_FINAL\020\001\022)\n%TOURNAMENT_HIGHLIGHT_TAG_B"
+    "O3_THRILLER\020\002\022(\n$TOURNAMENT_HIGHLIGHT_TA"
+    "G_THIRD_PLACE\020\003\022%\n!TOURNAMENT_HIGHLIGHT_"
+    "TAG_HIGH_MVP\020\004*s\n\017JianghuWritTier\022!\n\035JIA"
+    "NGHU_WRIT_TIER_UNSPECIFIED\020\000\022\034\n\030JIANGHU_"
+    "WRIT_TIER_SILVER\020\001\022\037\n\033JIANGHU_WRIT_TIER_"
+    "GOLD_ITEM\020\002*\323\002\n\026JianghuDuelInviteState\022)"
+    "\n%JIANGHU_DUEL_INVITE_STATE_UNSPECIFIED\020"
+    "\000\0226\n2JIANGHU_DUEL_INVITE_STATE_AWAITING_"
+    "CHALLENGER_TEAM\020\001\022,\n(JIANGHU_DUEL_INVITE"
+    "_STATE_PENDING_TARGET\020\002\0222\n.JIANGHU_DUEL_"
+    "INVITE_STATE_AWAITING_TARGET_TEAM\020\003\022%\n!J"
+    "IANGHU_DUEL_INVITE_STATE_MATCHED\020\004\022&\n\"JI"
+    "ANGHU_DUEL_INVITE_STATE_DECLINED\020\005\022%\n!JI"
+    "ANGHU_DUEL_INVITE_STATE_ABORTED\020\006*\202\001\n\023Ta"
+    "cticalPuzzleState\022%\n!TACTICAL_PUZZLE_STA"
+    "TE_UNSPECIFIED\020\000\022\037\n\033TACTICAL_PUZZLE_STAT"
+    "E_DRAFT\020\001\022#\n\037TACTICAL_PUZZLE_STATE_PUBLI"
+    "SHED\020\002*\200\002\n\025TacticalPuzzleListTab\022(\n$TACT"
+    "ICAL_PUZZLE_LIST_TAB_UNSPECIFIED\020\000\022 \n\034TA"
+    "CTICAL_PUZZLE_LIST_TAB_HOT\020\001\022#\n\037TACTICAL"
+    "_PUZZLE_LIST_TAB_NEWEST\020\002\022$\n TACTICAL_PU"
+    "ZZLE_LIST_TAB_HARDEST\020\003\022\'\n#TACTICAL_PUZZ"
+    "LE_LIST_TAB_MY_CREATED\020\004\022\'\n#TACTICAL_PUZ"
+    "ZLE_LIST_TAB_MY_CLEARED\020\005*\227\001\n\026BattleSpec"
+    "tateChatRole\022)\n%BATTLE_SPECTATE_CHAT_ROL"
+    "E_UNSPECIFIED\020\000\022)\n%BATTLE_SPECTATE_CHAT_"
+    "ROLE_PARTICIPANT\020\001\022\'\n#BATTLE_SPECTATE_CH"
+    "AT_ROLE_SPECTATOR\020\0022\310.\n\014MatchService\022^\n\023"
+    "GetNetworkProbePlan\022!.match.GetNetworkPr"
+    "obePlanRequest\032\".match.GetNetworkProbePl"
+    "anResponse\"\000\022[\n\022CommitNetworkProbe\022 .mat"
+    "ch.CommitNetworkProbeRequest\032!.match.Com"
+    "mitNetworkProbeResponse\"\000\022@\n\tJoinQueue\022\027"
+    ".match.JoinQueueRequest\032\030.match.JoinQueu"
+    "eResponse\"\000\0222\n\013CancelQueue\022\031.match.Cance"
+    "lQueueRequest\032\006.Empty\"\000\022O\n\016GetQueueStatu"
+    "s\022\034.match.GetQueueStatusRequest\032\035.match."
+    "GetQueueStatusResponse\"\000\022R\n\017ChallengePla"
+    "yer\022\035.match.ChallengePlayerRequest\032\036.mat"
+    "ch.ChallengePlayerResponse\"\000\022U\n\020RespondC"
+    "hallenge\022\036.match.RespondChallengeRequest"
+    "\032\037.match.RespondChallengeResponse\"\000\022A\n\025N"
+    "otifyChallengeInvite\022\031.match.ChallengeIn"
+    "viteS2C\032\006.Empty\"\005\210\231\310\001\002\022A\n\025NotifyChalleng"
+    "eResult\022\031.match.ChallengeResultS2C\032\006.Emp"
+    "ty\"\005\210\231\310\001\002\022F\n\013WatchBattle\022\031.match.WatchBa"
+    "ttleRequest\032\032.match.WatchBattleResponse\""
+    "\000\022R\n\023RequestBattleTicket\022\033.RequestBattle"
+    "TicketRequest\032\034.RequestBattleTicketRespo"
+    "nse\"\000\022a\n\024ListWatchableBattles\022\".match.Li"
+    "stWatchableBattlesRequest\032#.match.ListWa"
+    "tchableBattlesResponse\"\000\022X\n\021ListBattleRe"
+    "ports\022\037.match.ListBattleReportsRequest\032 "
+    ".match.ListBattleReportsResponse\"\000\022R\n\017Ge"
+    "tBattleReport\022\035.match.GetBattleReportReq"
+    "uest\032\036.match.GetBattleReportResponse\"\000\022X"
+    "\n\021ListBattleScripts\022\037.match.ListBattleSc"
+    "riptsRequest\032 .match.ListBattleScriptsRe"
+    "sponse\"\000\022[\n\022SubmitBattleScript\022 .match.S"
+    "ubmitBattleScriptRequest\032!.match.SubmitB"
+    "attleScriptResponse\"\000\022[\n\022DeleteBattleScr"
+    "ipt\022 .match.DeleteBattleScriptRequest\032!."
+    "match.DeleteBattleScriptResponse\"\000\022g\n\026Se"
+    "tBattleScriptLoadout\022$.match.SetBattleSc"
+    "riptLoadoutRequest\032%.match.SetBattleScri"
+    "ptLoadoutResponse\"\000\022U\n\020GetRankedProfile\022"
+    "\036.match.GetRankedProfileRequest\032\037.match."
+    "GetRankedProfileResponse\"\000\022U\n\020SaveRanked"
+    "Preset\022\036.match.SaveRankedPresetRequest\032\037"
+    ".match.SaveRankedPresetResponse\"\000\022a\n\024Upd"
+    "ateRankedCosmetic\022\".match.UpdateRankedCo"
+    "smeticRequest\032#.match.UpdateRankedCosmet"
+    "icResponse\"\000\022d\n\025GetRankedBattleResult\022#."
+    "match.GetRankedBattleResultRequest\032$.mat"
+    "ch.GetRankedBattleResultResponse\"\000\022d\n\025Ge"
+    "tTournamentOverview\022#.match.GetTournamen"
+    "tOverviewRequest\032$.match.GetTournamentOv"
+    "erviewResponse\"\000\022d\n\025CreateTournamentSqua"
+    "d\022#.match.CreateTournamentSquadRequest\032$"
+    ".match.CreateTournamentSquadResponse\"\000\022g"
+    "\n\026InviteTournamentMember\022$.match.InviteT"
+    "ournamentMemberRequest\032%.match.InviteTou"
+    "rnamentMemberResponse\"\000\022j\n\027RespondTourna"
+    "mentInvite\022%.match.RespondTournamentInvi"
+    "teRequest\032&.match.RespondTournamentInvit"
+    "eResponse\"\000\022a\n\024LeaveTournamentSquad\022\".ma"
+    "tch.LeaveTournamentSquadRequest\032#.match."
+    "LeaveTournamentSquadResponse\"\000\022g\n\026Update"
+    "TournamentLineup\022$.match.UpdateTournamen"
+    "tLineupRequest\032%.match.UpdateTournamentL"
+    "ineupResponse\"\000\022j\n\027RegisterTournamentSqu"
+    "ad\022%.match.RegisterTournamentSquadReques"
+    "t\032&.match.RegisterTournamentSquadRespons"
+    "e\"\000\022j\n\027ListTournamentStandings\022%.match.L"
+    "istTournamentStandingsRequest\032&.match.Li"
+    "stTournamentStandingsResponse\"\000\022a\n\024Start"
+    "TournamentMatch\022\".match.StartTournamentM"
+    "atchRequest\032#.match.StartTournamentMatch"
+    "Response\"\000\022a\n\024CheerTournamentSquad\022\".mat"
+    "ch.CheerTournamentSquadRequest\032#.match.C"
+    "heerTournamentSquadResponse\"\000\022d\n\025ClaimTo"
+    "urnamentReward\022#.match.ClaimTournamentRe"
+    "wardRequest\032$.match.ClaimTournamentRewar"
+    "dResponse\"\000\022v\n\033SendTournamentSpectateChe"
+    "er\022).match.SendTournamentSpectateCheerRe"
+    "quest\032*.match.SendTournamentSpectateChee"
+    "rResponse\"\000\022s\n\032GetTournamentSpectateChee"
+    "r\022(.match.GetTournamentSpectateCheerRequ"
+    "est\032).match.GetTournamentSpectateCheerRe"
+    "sponse\"\000\022v\n\033UpdateTournamentSquadEmblem\022"
+    ").match.UpdateTournamentSquadEmblemReque"
+    "st\032*.match.UpdateTournamentSquadEmblemRe"
+    "sponse\"\000\022d\n\025StartTournamentWarmup\022#.matc"
+    "h.StartTournamentWarmupRequest\032$.match.S"
+    "tartTournamentWarmupResponse\"\000\022g\n\026Predic"
+    "tTournamentMatch\022$.match.PredictTourname"
+    "ntMatchRequest\032%.match.PredictTournament"
+    "MatchResponse\"\000\022y\n\034GetTournamentPredicti"
+    "onBoard\022*.match.GetTournamentPredictionB"
+    "oardRequest\032+.match.GetTournamentPredict"
+    "ionBoardResponse\"\000\022a\n\024BanTournamentLeyli"
+    "ne\022\".match.BanTournamentLeylineRequest\032#"
+    ".match.BanTournamentLeylineResponse\"\000\022j\n"
+    "\027GetTournamentHighlights\022%.match.GetTour"
+    "namentHighlightsRequest\032&.match.GetTourn"
+    "amentHighlightsResponse\"\000\022m\n\030GmAdvanceTo"
+    "urnamentStage\022&.match.GmAdvanceTournamen"
+    "tStageRequest\032\'.match.GmAdvanceTournamen"
+    "tStageResponse\"\000\022j\n\027CreateJianghuDuelInv"
+    "ite\022%.match.CreateJianghuDuelInviteReque"
+    "st\032&.match.CreateJianghuDuelInviteRespon"
+    "se\"\000\022m\n\030ConfirmJianghuDuelMember\022&.match"
+    ".ConfirmJianghuDuelMemberRequest\032\'.match"
+    ".ConfirmJianghuDuelMemberResponse\"\000\022m\n\030R"
+    "espondJianghuDuelInvite\022&.match.RespondJ"
+    "ianghuDuelInviteRequest\032\'.match.RespondJ"
+    "ianghuDuelInviteResponse\"\000\022[\n\022ListJiangh"
+    "uGrudges\022 .match.ListJianghuGrudgesReque"
+    "st\032!.match.ListJianghuGrudgesResponse\"\000\022"
+    "a\n\024DismissJianghuGrudge\022\".match.DismissJ"
+    "ianghuGrudgeRequest\032#.match.DismissJiang"
+    "huGrudgeResponse\"\000\022E\n\027NotifyJianghuDuelI"
+    "nvite\022\033.match.JianghuDuelInviteS2C\032\006.Emp"
+    "ty\"\005\210\231\310\001\002\022E\n\027NotifyJianghuDuelStatus\022\033.m"
+    "atch.JianghuDuelStatusS2C\032\006.Empty\"\005\210\231\310\001\002"
+    "\022m\n\030CreateTrialChallengeCard\022&.match.Cre"
+    "ateTrialChallengeCardRequest\032\'.match.Cre"
+    "ateTrialChallengeCardResponse\"\000\022d\n\025GetTr"
+    "ialChallengeCard\022#.match.GetTrialChallen"
+    "geCardRequest\032$.match.GetTrialChallengeC"
+    "ardResponse\"\000\022a\n\024GetSharedTrialReplay\022\"."
+    "match.GetSharedTrialReplayRequest\032#.matc"
+    "h.GetSharedTrialReplayResponse\"\000\022^\n\023List"
+    "TacticalPuzzles\022!.match.ListTacticalPuzz"
+    "lesRequest\032\".match.ListTacticalPuzzlesRe"
+    "sponse\"\000\022X\n\021GetTacticalPuzzle\022\037.match.Ge"
+    "tTacticalPuzzleRequest\032 .match.GetTactic"
+    "alPuzzleResponse\"\000\022j\n\027SaveTacticalPuzzle"
+    "Draft\022%.match.SaveTacticalPuzzleDraftReq"
+    "uest\032&.match.SaveTacticalPuzzleDraftResp"
+    "onse\"\000\022a\n\024DeleteTacticalPuzzle\022\".match.D"
+    "eleteTacticalPuzzleRequest\032#.match.Delet"
+    "eTacticalPuzzleResponse\"\000\022p\n\031StartTactic"
+    "alPuzzleBattle\022\'.match.StartTacticalPuzz"
+    "leBattleRequest\032(.match.StartTacticalPuz"
+    "zleBattleResponse\"\000\022[\n\022LikeTacticalPuzzl"
+    "e\022 .match.LikeTacticalPuzzleRequest\032!.ma"
+    "tch.LikeTacticalPuzzleResponse\"\000\022\202\001\n\037Get"
+    "TacticalPuzzleSolutionReplay\022-.match.Get"
+    "TacticalPuzzleSolutionReplayRequest\032..ma"
+    "tch.GetTacticalPuzzleSolutionReplayRespo"
+    "nse\"\000\022g\n\026SendBattleSpectateChat\022$.match."
+    "SendBattleSpectateChatRequest\032%.match.Se"
+    "ndBattleSpectateChatResponse\"\000\022g\n\026PullBa"
+    "ttleSpectateChat\022$.match.PullBattleSpect"
+    "ateChatRequest\032%.match.PullBattleSpectat"
+    "eChatResponse\"\000\032\005\210\250\303\001\001B\021Z\013match/match\230\324a"
+    "\025b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto_deps[7] = {
@@ -29198,13 +29536,13 @@ static ::absl::once_flag descriptor_table_proto_2fmatch_2fmatch_5fservice_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto = {
     false,
     false,
-    35635,
+    35969,
     descriptor_table_protodef_proto_2fmatch_2fmatch_5fservice_2eproto,
     "proto/match/match_service.proto",
     &descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto_once,
     descriptor_table_proto_2fmatch_2fmatch_5fservice_2eproto_deps,
     7,
-    145,
+    147,
     schemas,
     file_message_globals,
     TableStruct_proto_2fmatch_2fmatch_5fservice_2eproto::offsets,
@@ -62594,6 +62932,493 @@ void GetTournamentHighlightsResponse::InternalSwap(GetTournamentHighlightsRespon
 }
 
 ::google::protobuf::Metadata GetTournamentHighlightsResponse::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+GmAdvanceTournamentStageRequest::GmAdvanceTournamentStageRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GmAdvanceTournamentStageRequest_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.GmAdvanceTournamentStageRequest)
+}
+GmAdvanceTournamentStageRequest::GmAdvanceTournamentStageRequest(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GmAdvanceTournamentStageRequest& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GmAdvanceTournamentStageRequest_get_class_data()),
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena),
+#endif  // PROTOBUF_CUSTOM_VTABLE
+      _impl_(from._impl_) {
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+PROTOBUF_NDEBUG_INLINE GmAdvanceTournamentStageRequest::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void GmAdvanceTournamentStageRequest::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, season_id_),
+           0,
+           offsetof(Impl_, expected_stage_) -
+               offsetof(Impl_, season_id_) +
+               sizeof(Impl_::expected_stage_));
+}
+GmAdvanceTournamentStageRequest::~GmAdvanceTournamentStageRequest() {
+  // @@protoc_insertion_point(destructor:match.GmAdvanceTournamentStageRequest)
+  SharedDtor(*this);
+}
+inline void GmAdvanceTournamentStageRequest::SharedDtor(MessageLite& self) {
+  GmAdvanceTournamentStageRequest& this_ = static_cast<GmAdvanceTournamentStageRequest&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull GmAdvanceTournamentStageRequest_class_data_ =
+        GmAdvanceTournamentStageRequest::InternalGenerateClassData_(GmAdvanceTournamentStageRequest_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GmAdvanceTournamentStageRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GmAdvanceTournamentStageRequest_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(GmAdvanceTournamentStageRequest_class_data_.tc_table);
+  return GmAdvanceTournamentStageRequest_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GmAdvanceTournamentStageRequest::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GmAdvanceTournamentStageRequest_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&GmAdvanceTournamentStageRequest_globals_));
+  return GmAdvanceTournamentStageRequest_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const GmAdvanceTournamentStageRequest::ParseTableT_
+    GmAdvanceTournamentStageRequest::_table_ =
+        GmAdvanceTournamentStageRequest::InternalGenerateParseTable_(GmAdvanceTournamentStageRequest_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void GmAdvanceTournamentStageRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.GmAdvanceTournamentStageRequest)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.expected_stage_) -
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.expected_stage_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL GmAdvanceTournamentStageRequest::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const GmAdvanceTournamentStageRequest& this_ = static_cast<const GmAdvanceTournamentStageRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL GmAdvanceTournamentStageRequest::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const GmAdvanceTournamentStageRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.GmAdvanceTournamentStageRequest)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // uint32 season_id = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (this_._internal_season_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          1, this_._internal_season_id(), target);
+    }
+  }
+
+  // .match.TournamentStage expected_stage = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (this_._internal_expected_stage() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteEnumToArray(
+          2, this_._internal_expected_stage(), target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.GmAdvanceTournamentStageRequest)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t GmAdvanceTournamentStageRequest::ByteSizeLong(const MessageLite& base) {
+  const GmAdvanceTournamentStageRequest& this_ = static_cast<const GmAdvanceTournamentStageRequest&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t GmAdvanceTournamentStageRequest::ByteSizeLong() const {
+  const GmAdvanceTournamentStageRequest& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.GmAdvanceTournamentStageRequest)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // uint32 season_id = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (this_._internal_season_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_season_id());
+      }
+    }
+    // .match.TournamentStage expected_stage = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (this_._internal_expected_stage() != 0) {
+        total_size += 1 +
+                      ::_pbi::WireFormatLite::EnumSize(this_._internal_expected_stage());
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void GmAdvanceTournamentStageRequest::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<GmAdvanceTournamentStageRequest*>(&to_msg);
+  auto& from = static_cast<const GmAdvanceTournamentStageRequest&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.GmAdvanceTournamentStageRequest)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      if (from._internal_season_id() != 0) {
+        _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (from._internal_expected_stage() != 0) {
+        _this->_impl_.expected_stage_ = from._impl_.expected_stage_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void GmAdvanceTournamentStageRequest::CopyFrom(const GmAdvanceTournamentStageRequest& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.GmAdvanceTournamentStageRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void GmAdvanceTournamentStageRequest::InternalSwap(GmAdvanceTournamentStageRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.expected_stage_)
+      + sizeof(GmAdvanceTournamentStageRequest::_impl_.expected_stage_)
+      - PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageRequest, _impl_.season_id_)>(
+          reinterpret_cast<char*>(&_impl_.season_id_),
+          reinterpret_cast<char*>(&other->_impl_.season_id_));
+}
+
+::google::protobuf::Metadata GmAdvanceTournamentStageRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+void GmAdvanceTournamentStageResponse::clear_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ != nullptr) _impl_.error_message_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+GmAdvanceTournamentStageResponse::GmAdvanceTournamentStageResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GmAdvanceTournamentStageResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:match.GmAdvanceTournamentStageResponse)
+}
+PROTOBUF_NDEBUG_INLINE GmAdvanceTournamentStageResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::match::GmAdvanceTournamentStageResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0} {}
+
+GmAdvanceTournamentStageResponse::GmAdvanceTournamentStageResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const GmAdvanceTournamentStageResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, GmAdvanceTournamentStageResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  GmAdvanceTournamentStageResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.error_message_ = (CheckHasBit(cached_has_bits, 0x00000001U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_)
+                : nullptr;
+  _impl_.season_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+                ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.season_)
+                : nullptr;
+
+  // @@protoc_insertion_point(copy_constructor:match.GmAdvanceTournamentStageResponse)
+}
+PROTOBUF_NDEBUG_INLINE GmAdvanceTournamentStageResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0} {}
+
+inline void GmAdvanceTournamentStageResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, error_message_),
+           0,
+           offsetof(Impl_, season_) -
+               offsetof(Impl_, error_message_) +
+               sizeof(Impl_::season_));
+}
+GmAdvanceTournamentStageResponse::~GmAdvanceTournamentStageResponse() {
+  // @@protoc_insertion_point(destructor:match.GmAdvanceTournamentStageResponse)
+  SharedDtor(*this);
+}
+inline void GmAdvanceTournamentStageResponse::SharedDtor(MessageLite& self) {
+  GmAdvanceTournamentStageResponse& this_ = static_cast<GmAdvanceTournamentStageResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  delete this_._impl_.error_message_;
+  delete this_._impl_.season_;
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull GmAdvanceTournamentStageResponse_class_data_ =
+        GmAdvanceTournamentStageResponse::InternalGenerateClassData_(GmAdvanceTournamentStageResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GmAdvanceTournamentStageResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GmAdvanceTournamentStageResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(GmAdvanceTournamentStageResponse_class_data_.tc_table);
+  return GmAdvanceTournamentStageResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+GmAdvanceTournamentStageResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&GmAdvanceTournamentStageResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&GmAdvanceTournamentStageResponse_globals_));
+  return GmAdvanceTournamentStageResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const GmAdvanceTournamentStageResponse::ParseTableT_
+    GmAdvanceTournamentStageResponse::_table_ =
+        GmAdvanceTournamentStageResponse::InternalGenerateParseTable_(GmAdvanceTournamentStageResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void GmAdvanceTournamentStageResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:match.GmAdvanceTournamentStageResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(_impl_.error_message_ != nullptr);
+      _impl_.error_message_->Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(_impl_.season_ != nullptr);
+      _impl_.season_->Clear();
+    }
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const GmAdvanceTournamentStageResponse& this_ = static_cast<const GmAdvanceTournamentStageResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const GmAdvanceTournamentStageResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:match.GmAdvanceTournamentStageResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // .TipInfoMessage error_message = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        1, *this_._impl_.error_message_, this_._impl_.error_message_->GetCachedSize(), target,
+        stream);
+  }
+
+  // .match.TournamentSeasonView season = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
+        2, *this_._impl_.season_, this_._impl_.season_->GetCachedSize(), target,
+        stream);
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:match.GmAdvanceTournamentStageResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t GmAdvanceTournamentStageResponse::ByteSizeLong(const MessageLite& base) {
+  const GmAdvanceTournamentStageResponse& this_ = static_cast<const GmAdvanceTournamentStageResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t GmAdvanceTournamentStageResponse::ByteSizeLong() const {
+  const GmAdvanceTournamentStageResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:match.GmAdvanceTournamentStageResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    // .TipInfoMessage error_message = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.error_message_);
+    }
+    // .match.TournamentSeasonView season = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      total_size += 1 +
+                    ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.season_);
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void GmAdvanceTournamentStageResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<GmAdvanceTournamentStageResponse*>(&to_msg);
+  auto& from = static_cast<const GmAdvanceTournamentStageResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:match.GmAdvanceTournamentStageResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      ABSL_DCHECK(from._impl_.error_message_ != nullptr);
+      if (_this->_impl_.error_message_ == nullptr) {
+        _this->_impl_.error_message_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.error_message_);
+      } else {
+        _this->_impl_.error_message_->MergeFrom(*from._impl_.error_message_);
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      ABSL_DCHECK(from._impl_.season_ != nullptr);
+      if (_this->_impl_.season_ == nullptr) {
+        _this->_impl_.season_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.season_);
+      } else {
+        _this->_impl_.season_->MergeFrom(*from._impl_.season_);
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void GmAdvanceTournamentStageResponse::CopyFrom(const GmAdvanceTournamentStageResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:match.GmAdvanceTournamentStageResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void GmAdvanceTournamentStageResponse::InternalSwap(GmAdvanceTournamentStageResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.season_)
+      + sizeof(GmAdvanceTournamentStageResponse::_impl_.season_)
+      - PROTOBUF_FIELD_OFFSET(GmAdvanceTournamentStageResponse, _impl_.error_message_)>(
+          reinterpret_cast<char*>(&_impl_.error_message_),
+          reinterpret_cast<char*>(&other->_impl_.error_message_));
+}
+
+::google::protobuf::Metadata GmAdvanceTournamentStageResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

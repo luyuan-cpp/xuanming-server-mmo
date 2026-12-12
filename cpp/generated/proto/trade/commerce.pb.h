@@ -1031,8 +1031,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WantedSkillBookOrderView final : pu
   enum : int {
     kOrderIdFieldNumber = 1,
     kPosterNameFieldNumber = 3,
-    kSkillNameFieldNumber = 5,
-    kScrollNameFieldNumber = 7,
     kPosterPlayerIdFieldNumber = 2,
     kSkillTableIdFieldNumber = 4,
     kScrollIdFieldNumber = 6,
@@ -1073,36 +1071,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WantedSkillBookOrderView final : pu
   const ::std::string& _internal_poster_name() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_poster_name(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_poster_name();
-
-  public:
-  // string skill_name = 5;
-  void clear_skill_name() ;
-  [[nodiscard]] const ::std::string& skill_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_skill_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_skill_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_skill_name();
-  void set_allocated_skill_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_skill_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_skill_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_skill_name();
-
-  public:
-  // string scroll_name = 7;
-  void clear_scroll_name() ;
-  [[nodiscard]] const ::std::string& scroll_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_scroll_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_scroll_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_scroll_name();
-  void set_allocated_scroll_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_scroll_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_scroll_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_scroll_name();
 
   public:
   // uint64 poster_player_id = 2;
@@ -1219,8 +1187,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WantedSkillBookOrderView final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 15,
-                          0, 87,
+      ::google::protobuf::internal::TcParseTable<4, 13,
+                          0, 66,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1250,8 +1218,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED WantedSkillBookOrderView final : pu
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr order_id_;
     ::google::protobuf::internal::ArenaStringPtr poster_name_;
-    ::google::protobuf::internal::ArenaStringPtr skill_name_;
-    ::google::protobuf::internal::ArenaStringPtr scroll_name_;
     ::uint64_t poster_player_id_;
     ::uint32_t skill_table_id_;
     ::uint32_t scroll_id_;
@@ -1418,25 +1384,25 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeOfferInstance final : public :
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 4,
+    kPetCustomNameFieldNumber = 4,
     kInstanceIdFieldNumber = 1,
     kConfigIdFieldNumber = 2,
     kCountFieldNumber = 3,
     kLevelFieldNumber = 5,
   };
-  // string name = 4;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
+  // string pet_custom_name = 4;
+  void clear_pet_custom_name() ;
+  [[nodiscard]] const ::std::string& pet_custom_name() const;
   template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
+  void set_pet_custom_name(Arg_&& arg, Args_... args);
+  ::std::string* PROTOBUF_NONNULL mutable_pet_custom_name();
+  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_pet_custom_name();
+  void set_allocated_pet_custom_name(::std::string* PROTOBUF_NULLABLE value);
 
   private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
+  const ::std::string& _internal_pet_custom_name() const;
+  PROTOBUF_ALWAYS_INLINE void _internal_set_pet_custom_name(const ::std::string& value);
+  ::std::string* PROTOBUF_NONNULL _internal_mutable_pet_custom_name();
 
   public:
   // uint64 instance_id = 1;
@@ -1484,7 +1450,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeOfferInstance final : public :
   class _Internal;
   using ParseTableT_ =
       ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 37,
+                          0, 48,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1512,7 +1478,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeOfferInstance final : public :
         const TradeOfferInstance& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
+    ::google::protobuf::internal::ArenaStringPtr pet_custom_name_;
     ::uint64_t instance_id_;
     ::uint32_t config_id_;
     ::uint32_t count_;
@@ -1672,26 +1638,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeMarketView final : public ::go
 
   // accessors -------------------------------------------------------
   enum : int {
-    kTitleFieldNumber = 3,
     kMarketIdFieldNumber = 1,
     kItemConfigIdFieldNumber = 2,
     kCurrencyTypeFieldNumber = 4,
   };
-  // string title = 3;
-  void clear_title() ;
-  [[nodiscard]] const ::std::string& title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_title();
-  void set_allocated_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_title();
-
-  public:
   // uint32 market_id = 1;
   void clear_market_id() ;
   [[nodiscard]] ::uint32_t market_id() const;
@@ -1726,8 +1676,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeMarketView final : public ::go
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 4,
-                          0, 35,
+      ::google::protobuf::internal::TcParseTable<2, 3,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1755,7 +1705,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TradeMarketView final : public ::go
         const TradeMarketView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr title_;
     ::uint32_t market_id_;
     ::uint32_t item_config_id_;
     ::uint32_t currency_type_;
@@ -4067,27 +4016,15 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED OfficialSkuView final : public ::go
 
   // accessors -------------------------------------------------------
   enum : int {
-    kTitleFieldNumber = 2,
     kCurrencyFieldNumber = 4,
     kSkuIdFieldNumber = 1,
     kPriceMinorFieldNumber = 3,
     kAvailableFieldNumber = 5,
+    kGrantItemConfigIdFieldNumber = 6,
+    kGrantItemCountFieldNumber = 7,
+    kGrantCurrencyAmountFieldNumber = 9,
+    kGrantCurrencyTypeFieldNumber = 8,
   };
-  // string title = 2;
-  void clear_title() ;
-  [[nodiscard]] const ::std::string& title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_title();
-  void set_allocated_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_title();
-
-  public:
   // string currency = 4;
   void clear_currency() ;
   [[nodiscard]] const ::std::string& currency() const;
@@ -4133,12 +4070,52 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED OfficialSkuView final : public ::go
   void _internal_set_available(::uint64_t value);
 
   public:
+  // uint32 grant_item_config_id = 6;
+  void clear_grant_item_config_id() ;
+  [[nodiscard]] ::uint32_t grant_item_config_id() const;
+  void set_grant_item_config_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_grant_item_config_id() const;
+  void _internal_set_grant_item_config_id(::uint32_t value);
+
+  public:
+  // uint32 grant_item_count = 7;
+  void clear_grant_item_count() ;
+  [[nodiscard]] ::uint32_t grant_item_count() const;
+  void set_grant_item_count(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_grant_item_count() const;
+  void _internal_set_grant_item_count(::uint32_t value);
+
+  public:
+  // uint64 grant_currency_amount = 9;
+  void clear_grant_currency_amount() ;
+  [[nodiscard]] ::uint64_t grant_currency_amount() const;
+  void set_grant_currency_amount(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_grant_currency_amount() const;
+  void _internal_set_grant_currency_amount(::uint64_t value);
+
+  public:
+  // uint32 grant_currency_type = 8;
+  void clear_grant_currency_type() ;
+  [[nodiscard]] ::uint32_t grant_currency_type() const;
+  void set_grant_currency_type(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_grant_currency_type() const;
+  void _internal_set_grant_currency_type(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:trade.OfficialSkuView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 43,
+      ::google::protobuf::internal::TcParseTable<4, 8,
+                          0, 46,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -4166,11 +4143,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED OfficialSkuView final : public ::go
         const OfficialSkuView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr title_;
     ::google::protobuf::internal::ArenaStringPtr currency_;
     ::uint64_t sku_id_;
     ::uint64_t price_minor_;
     ::uint64_t available_;
+    ::uint32_t grant_item_config_id_;
+    ::uint32_t grant_item_count_;
+    ::uint64_t grant_currency_amount_;
+    ::uint32_t grant_currency_type_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -19805,68 +19785,68 @@ inline void TradeOfferInstance::_internal_set_count(::uint32_t value) {
   _impl_.count_ = value;
 }
 
-// string name = 4;
-inline void TradeOfferInstance::clear_name() {
+// string pet_custom_name = 4;
+inline void TradeOfferInstance::clear_pet_custom_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
+  _impl_.pet_custom_name_.ClearToEmpty();
   ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
-inline const ::std::string& TradeOfferInstance::name() const
+inline const ::std::string& TradeOfferInstance::pet_custom_name() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeOfferInstance.name)
-  return _internal_name();
+  // @@protoc_insertion_point(field_get:trade.TradeOfferInstance.pet_custom_name)
+  return _internal_pet_custom_name();
 }
 template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeOfferInstance::set_name(Arg_&& arg, Args_... args) {
+PROTOBUF_ALWAYS_INLINE void TradeOfferInstance::set_pet_custom_name(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeOfferInstance.name)
+  _impl_.pet_custom_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
+  // @@protoc_insertion_point(field_set:trade.TradeOfferInstance.pet_custom_name)
 }
-inline ::std::string* PROTOBUF_NONNULL TradeOfferInstance::mutable_name()
+inline ::std::string* PROTOBUF_NONNULL TradeOfferInstance::mutable_pet_custom_name()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
   SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:trade.TradeOfferInstance.name)
+  ::std::string* _s = _internal_mutable_pet_custom_name();
+  // @@protoc_insertion_point(field_mutable:trade.TradeOfferInstance.pet_custom_name)
   return _s;
 }
-inline const ::std::string& TradeOfferInstance::_internal_name() const {
+inline const ::std::string& TradeOfferInstance::_internal_pet_custom_name() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
+  return _impl_.pet_custom_name_.Get();
 }
-inline void TradeOfferInstance::_internal_set_name(const ::std::string& value) {
+inline void TradeOfferInstance::_internal_set_pet_custom_name(const ::std::string& value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
+  _impl_.pet_custom_name_.Set(value, GetArena());
 }
-inline ::std::string* PROTOBUF_NONNULL TradeOfferInstance::_internal_mutable_name() {
+inline ::std::string* PROTOBUF_NONNULL TradeOfferInstance::_internal_mutable_pet_custom_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
+  return _impl_.pet_custom_name_.Mutable( GetArena());
 }
-inline ::std::string* PROTOBUF_NULLABLE TradeOfferInstance::release_name() {
+inline ::std::string* PROTOBUF_NULLABLE TradeOfferInstance::release_pet_custom_name() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeOfferInstance.name)
+  // @@protoc_insertion_point(field_release:trade.TradeOfferInstance.pet_custom_name)
   if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
   ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
+  auto* released = _impl_.pet_custom_name_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
+    _impl_.pet_custom_name_.Set("", GetArena());
   }
   return released;
 }
-inline void TradeOfferInstance::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
+inline void TradeOfferInstance::set_allocated_pet_custom_name(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
     SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
     ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
+  _impl_.pet_custom_name_.SetAllocated(value, GetArena());
+  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.pet_custom_name_.IsDefault()) {
+    _impl_.pet_custom_name_.Set("", GetArena());
   }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeOfferInstance.name)
+  // @@protoc_insertion_point(field_set_allocated:trade.TradeOfferInstance.pet_custom_name)
 }
 
 // uint32 level = 5;
@@ -20708,7 +20688,7 @@ inline void BrowseCommerceOffersResponse::_internal_set_server_now_ms(::uint64_t
 inline void OfficialSkuView::clear_sku_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sku_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint64_t OfficialSkuView::sku_id() const {
   // @@protoc_insertion_point(field_get:trade.OfficialSkuView.sku_id)
@@ -20716,7 +20696,7 @@ inline ::uint64_t OfficialSkuView::sku_id() const {
 }
 inline void OfficialSkuView::set_sku_id(::uint64_t value) {
   _internal_set_sku_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:trade.OfficialSkuView.sku_id)
 }
 inline ::uint64_t OfficialSkuView::_internal_sku_id() const {
@@ -20728,75 +20708,11 @@ inline void OfficialSkuView::_internal_set_sku_id(::uint64_t value) {
   _impl_.sku_id_ = value;
 }
 
-// string title = 2;
-inline void OfficialSkuView::clear_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& OfficialSkuView::title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.OfficialSkuView.title)
-  return _internal_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void OfficialSkuView::set_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.OfficialSkuView.title)
-}
-inline ::std::string* PROTOBUF_NONNULL OfficialSkuView::mutable_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_title();
-  // @@protoc_insertion_point(field_mutable:trade.OfficialSkuView.title)
-  return _s;
-}
-inline const ::std::string& OfficialSkuView::_internal_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.title_.Get();
-}
-inline void OfficialSkuView::_internal_set_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL OfficialSkuView::_internal_mutable_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE OfficialSkuView::release_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.OfficialSkuView.title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void OfficialSkuView::set_allocated_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.title_.IsDefault()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.OfficialSkuView.title)
-}
-
 // uint64 price_minor = 3;
 inline void OfficialSkuView::clear_price_minor() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_minor_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t OfficialSkuView::price_minor() const {
   // @@protoc_insertion_point(field_get:trade.OfficialSkuView.price_minor)
@@ -20804,7 +20720,7 @@ inline ::uint64_t OfficialSkuView::price_minor() const {
 }
 inline void OfficialSkuView::set_price_minor(::uint64_t value) {
   _internal_set_price_minor(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:trade.OfficialSkuView.price_minor)
 }
 inline ::uint64_t OfficialSkuView::_internal_price_minor() const {
@@ -20820,7 +20736,7 @@ inline void OfficialSkuView::_internal_set_price_minor(::uint64_t value) {
 inline void OfficialSkuView::clear_currency() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& OfficialSkuView::currency() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -20830,13 +20746,13 @@ inline const ::std::string& OfficialSkuView::currency() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void OfficialSkuView::set_currency(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.currency_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:trade.OfficialSkuView.currency)
 }
 inline ::std::string* PROTOBUF_NONNULL OfficialSkuView::mutable_currency()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_currency();
   // @@protoc_insertion_point(field_mutable:trade.OfficialSkuView.currency)
   return _s;
@@ -20856,10 +20772,10 @@ inline ::std::string* PROTOBUF_NONNULL OfficialSkuView::_internal_mutable_curren
 inline ::std::string* PROTOBUF_NULLABLE OfficialSkuView::release_currency() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:trade.OfficialSkuView.currency)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.currency_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.currency_.Set("", GetArena());
@@ -20869,9 +20785,9 @@ inline ::std::string* PROTOBUF_NULLABLE OfficialSkuView::release_currency() {
 inline void OfficialSkuView::set_allocated_currency(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.currency_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.currency_.IsDefault()) {
@@ -20884,7 +20800,7 @@ inline void OfficialSkuView::set_allocated_currency(::std::string* PROTOBUF_NULL
 inline void OfficialSkuView::clear_available() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint64_t OfficialSkuView::available() const {
   // @@protoc_insertion_point(field_get:trade.OfficialSkuView.available)
@@ -20892,7 +20808,7 @@ inline ::uint64_t OfficialSkuView::available() const {
 }
 inline void OfficialSkuView::set_available(::uint64_t value) {
   _internal_set_available(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:trade.OfficialSkuView.available)
 }
 inline ::uint64_t OfficialSkuView::_internal_available() const {
@@ -20902,6 +20818,102 @@ inline ::uint64_t OfficialSkuView::_internal_available() const {
 inline void OfficialSkuView::_internal_set_available(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_ = value;
+}
+
+// uint32 grant_item_config_id = 6;
+inline void OfficialSkuView::clear_grant_item_config_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_item_config_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t OfficialSkuView::grant_item_config_id() const {
+  // @@protoc_insertion_point(field_get:trade.OfficialSkuView.grant_item_config_id)
+  return _internal_grant_item_config_id();
+}
+inline void OfficialSkuView::set_grant_item_config_id(::uint32_t value) {
+  _internal_set_grant_item_config_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:trade.OfficialSkuView.grant_item_config_id)
+}
+inline ::uint32_t OfficialSkuView::_internal_grant_item_config_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.grant_item_config_id_;
+}
+inline void OfficialSkuView::_internal_set_grant_item_config_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_item_config_id_ = value;
+}
+
+// uint32 grant_item_count = 7;
+inline void OfficialSkuView::clear_grant_item_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_item_count_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint32_t OfficialSkuView::grant_item_count() const {
+  // @@protoc_insertion_point(field_get:trade.OfficialSkuView.grant_item_count)
+  return _internal_grant_item_count();
+}
+inline void OfficialSkuView::set_grant_item_count(::uint32_t value) {
+  _internal_set_grant_item_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:trade.OfficialSkuView.grant_item_count)
+}
+inline ::uint32_t OfficialSkuView::_internal_grant_item_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.grant_item_count_;
+}
+inline void OfficialSkuView::_internal_set_grant_item_count(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_item_count_ = value;
+}
+
+// uint32 grant_currency_type = 8;
+inline void OfficialSkuView::clear_grant_currency_type() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_currency_type_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t OfficialSkuView::grant_currency_type() const {
+  // @@protoc_insertion_point(field_get:trade.OfficialSkuView.grant_currency_type)
+  return _internal_grant_currency_type();
+}
+inline void OfficialSkuView::set_grant_currency_type(::uint32_t value) {
+  _internal_set_grant_currency_type(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:trade.OfficialSkuView.grant_currency_type)
+}
+inline ::uint32_t OfficialSkuView::_internal_grant_currency_type() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.grant_currency_type_;
+}
+inline void OfficialSkuView::_internal_set_grant_currency_type(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_currency_type_ = value;
+}
+
+// uint64 grant_currency_amount = 9;
+inline void OfficialSkuView::clear_grant_currency_amount() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_currency_amount_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+}
+inline ::uint64_t OfficialSkuView::grant_currency_amount() const {
+  // @@protoc_insertion_point(field_get:trade.OfficialSkuView.grant_currency_amount)
+  return _internal_grant_currency_amount();
+}
+inline void OfficialSkuView::set_grant_currency_amount(::uint64_t value) {
+  _internal_set_grant_currency_amount(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  // @@protoc_insertion_point(field_set:trade.OfficialSkuView.grant_currency_amount)
+}
+inline ::uint64_t OfficialSkuView::_internal_grant_currency_amount() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.grant_currency_amount_;
+}
+inline void OfficialSkuView::_internal_set_grant_currency_amount(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.grant_currency_amount_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -23564,7 +23576,7 @@ inline void GetMarketDepthResponse::_internal_set_server_now_ms(::uint64_t value
 inline void TradeMarketView::clear_market_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.market_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t TradeMarketView::market_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeMarketView.market_id)
@@ -23572,7 +23584,7 @@ inline ::uint32_t TradeMarketView::market_id() const {
 }
 inline void TradeMarketView::set_market_id(::uint32_t value) {
   _internal_set_market_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:trade.TradeMarketView.market_id)
 }
 inline ::uint32_t TradeMarketView::_internal_market_id() const {
@@ -23588,7 +23600,7 @@ inline void TradeMarketView::_internal_set_market_id(::uint32_t value) {
 inline void TradeMarketView::clear_item_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t TradeMarketView::item_config_id() const {
   // @@protoc_insertion_point(field_get:trade.TradeMarketView.item_config_id)
@@ -23596,7 +23608,7 @@ inline ::uint32_t TradeMarketView::item_config_id() const {
 }
 inline void TradeMarketView::set_item_config_id(::uint32_t value) {
   _internal_set_item_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:trade.TradeMarketView.item_config_id)
 }
 inline ::uint32_t TradeMarketView::_internal_item_config_id() const {
@@ -23608,75 +23620,11 @@ inline void TradeMarketView::_internal_set_item_config_id(::uint32_t value) {
   _impl_.item_config_id_ = value;
 }
 
-// string title = 3;
-inline void TradeMarketView::clear_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TradeMarketView::title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.TradeMarketView.title)
-  return _internal_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TradeMarketView::set_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.TradeMarketView.title)
-}
-inline ::std::string* PROTOBUF_NONNULL TradeMarketView::mutable_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_title();
-  // @@protoc_insertion_point(field_mutable:trade.TradeMarketView.title)
-  return _s;
-}
-inline const ::std::string& TradeMarketView::_internal_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.title_.Get();
-}
-inline void TradeMarketView::_internal_set_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TradeMarketView::_internal_mutable_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TradeMarketView::release_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.TradeMarketView.title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TradeMarketView::set_allocated_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.title_.IsDefault()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.TradeMarketView.title)
-}
-
 // uint32 currency_type = 4;
 inline void TradeMarketView::clear_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TradeMarketView::currency_type() const {
   // @@protoc_insertion_point(field_get:trade.TradeMarketView.currency_type)
@@ -23684,7 +23632,7 @@ inline ::uint32_t TradeMarketView::currency_type() const {
 }
 inline void TradeMarketView::set_currency_type(::uint32_t value) {
   _internal_set_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:trade.TradeMarketView.currency_type)
 }
 inline ::uint32_t TradeMarketView::_internal_currency_type() const {
@@ -27921,7 +27869,7 @@ inline void WantedSkillBookOrderView::set_allocated_order_id(::std::string* PROT
 inline void WantedSkillBookOrderView::clear_poster_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.poster_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t WantedSkillBookOrderView::poster_player_id() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.poster_player_id)
@@ -27929,7 +27877,7 @@ inline ::uint64_t WantedSkillBookOrderView::poster_player_id() const {
 }
 inline void WantedSkillBookOrderView::set_poster_player_id(::uint64_t value) {
   _internal_set_poster_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.poster_player_id)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_poster_player_id() const {
@@ -28009,7 +27957,7 @@ inline void WantedSkillBookOrderView::set_allocated_poster_name(::std::string* P
 inline void WantedSkillBookOrderView::clear_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t WantedSkillBookOrderView::skill_table_id() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.skill_table_id)
@@ -28017,7 +27965,7 @@ inline ::uint32_t WantedSkillBookOrderView::skill_table_id() const {
 }
 inline void WantedSkillBookOrderView::set_skill_table_id(::uint32_t value) {
   _internal_set_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.skill_table_id)
 }
 inline ::uint32_t WantedSkillBookOrderView::_internal_skill_table_id() const {
@@ -28029,75 +27977,11 @@ inline void WantedSkillBookOrderView::_internal_set_skill_table_id(::uint32_t va
   _impl_.skill_table_id_ = value;
 }
 
-// string skill_name = 5;
-inline void WantedSkillBookOrderView::clear_skill_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.skill_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& WantedSkillBookOrderView::skill_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.skill_name)
-  return _internal_skill_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void WantedSkillBookOrderView::set_skill_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.skill_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.skill_name)
-}
-inline ::std::string* PROTOBUF_NONNULL WantedSkillBookOrderView::mutable_skill_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_skill_name();
-  // @@protoc_insertion_point(field_mutable:trade.WantedSkillBookOrderView.skill_name)
-  return _s;
-}
-inline const ::std::string& WantedSkillBookOrderView::_internal_skill_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.skill_name_.Get();
-}
-inline void WantedSkillBookOrderView::_internal_set_skill_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.skill_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL WantedSkillBookOrderView::_internal_mutable_skill_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.skill_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE WantedSkillBookOrderView::release_skill_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.WantedSkillBookOrderView.skill_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.skill_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.skill_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void WantedSkillBookOrderView::set_allocated_skill_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.skill_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.skill_name_.IsDefault()) {
-    _impl_.skill_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.WantedSkillBookOrderView.skill_name)
-}
-
 // uint32 scroll_id = 6;
 inline void WantedSkillBookOrderView::clear_scroll_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scroll_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t WantedSkillBookOrderView::scroll_id() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.scroll_id)
@@ -28105,7 +27989,7 @@ inline ::uint32_t WantedSkillBookOrderView::scroll_id() const {
 }
 inline void WantedSkillBookOrderView::set_scroll_id(::uint32_t value) {
   _internal_set_scroll_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.scroll_id)
 }
 inline ::uint32_t WantedSkillBookOrderView::_internal_scroll_id() const {
@@ -28117,75 +28001,11 @@ inline void WantedSkillBookOrderView::_internal_set_scroll_id(::uint32_t value) 
   _impl_.scroll_id_ = value;
 }
 
-// string scroll_name = 7;
-inline void WantedSkillBookOrderView::clear_scroll_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.scroll_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& WantedSkillBookOrderView::scroll_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.scroll_name)
-  return _internal_scroll_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void WantedSkillBookOrderView::set_scroll_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.scroll_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.scroll_name)
-}
-inline ::std::string* PROTOBUF_NONNULL WantedSkillBookOrderView::mutable_scroll_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_scroll_name();
-  // @@protoc_insertion_point(field_mutable:trade.WantedSkillBookOrderView.scroll_name)
-  return _s;
-}
-inline const ::std::string& WantedSkillBookOrderView::_internal_scroll_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.scroll_name_.Get();
-}
-inline void WantedSkillBookOrderView::_internal_set_scroll_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.scroll_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL WantedSkillBookOrderView::_internal_mutable_scroll_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.scroll_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE WantedSkillBookOrderView::release_scroll_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:trade.WantedSkillBookOrderView.scroll_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.scroll_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.scroll_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void WantedSkillBookOrderView::set_allocated_scroll_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.scroll_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.scroll_name_.IsDefault()) {
-    _impl_.scroll_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:trade.WantedSkillBookOrderView.scroll_name)
-}
-
 // bool require_master_signature = 8;
 inline void WantedSkillBookOrderView::clear_require_master_signature() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.require_master_signature_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool WantedSkillBookOrderView::require_master_signature() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.require_master_signature)
@@ -28193,7 +28013,7 @@ inline bool WantedSkillBookOrderView::require_master_signature() const {
 }
 inline void WantedSkillBookOrderView::set_require_master_signature(bool value) {
   _internal_set_require_master_signature(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.require_master_signature)
 }
 inline bool WantedSkillBookOrderView::_internal_require_master_signature() const {
@@ -28209,7 +28029,7 @@ inline void WantedSkillBookOrderView::_internal_set_require_master_signature(boo
 inline void WantedSkillBookOrderView::clear_reward_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reward_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t WantedSkillBookOrderView::reward_gold() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.reward_gold)
@@ -28217,7 +28037,7 @@ inline ::uint64_t WantedSkillBookOrderView::reward_gold() const {
 }
 inline void WantedSkillBookOrderView::set_reward_gold(::uint64_t value) {
   _internal_set_reward_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.reward_gold)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_reward_gold() const {
@@ -28233,7 +28053,7 @@ inline void WantedSkillBookOrderView::_internal_set_reward_gold(::uint64_t value
 inline void WantedSkillBookOrderView::clear_seller_net_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seller_net_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t WantedSkillBookOrderView::seller_net_gold() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.seller_net_gold)
@@ -28241,7 +28061,7 @@ inline ::uint64_t WantedSkillBookOrderView::seller_net_gold() const {
 }
 inline void WantedSkillBookOrderView::set_seller_net_gold(::uint64_t value) {
   _internal_set_seller_net_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.seller_net_gold)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_seller_net_gold() const {
@@ -28257,7 +28077,7 @@ inline void WantedSkillBookOrderView::_internal_set_seller_net_gold(::uint64_t v
 inline void WantedSkillBookOrderView::clear_phase() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.phase_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::trade::WantedSkillBookOrderPhase WantedSkillBookOrderView::phase() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.phase)
@@ -28265,7 +28085,7 @@ inline ::trade::WantedSkillBookOrderPhase WantedSkillBookOrderView::phase() cons
 }
 inline void WantedSkillBookOrderView::set_phase(::trade::WantedSkillBookOrderPhase value) {
   _internal_set_phase(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.phase)
 }
 inline ::trade::WantedSkillBookOrderPhase WantedSkillBookOrderView::_internal_phase() const {
@@ -28281,7 +28101,7 @@ inline void WantedSkillBookOrderView::_internal_set_phase(::trade::WantedSkillBo
 inline void WantedSkillBookOrderView::clear_fulfiller_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fulfiller_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t WantedSkillBookOrderView::fulfiller_player_id() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.fulfiller_player_id)
@@ -28289,7 +28109,7 @@ inline ::uint64_t WantedSkillBookOrderView::fulfiller_player_id() const {
 }
 inline void WantedSkillBookOrderView::set_fulfiller_player_id(::uint64_t value) {
   _internal_set_fulfiller_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.fulfiller_player_id)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_fulfiller_player_id() const {
@@ -28305,7 +28125,7 @@ inline void WantedSkillBookOrderView::_internal_set_fulfiller_player_id(::uint64
 inline void WantedSkillBookOrderView::clear_created_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.created_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t WantedSkillBookOrderView::created_ms() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.created_ms)
@@ -28313,7 +28133,7 @@ inline ::uint64_t WantedSkillBookOrderView::created_ms() const {
 }
 inline void WantedSkillBookOrderView::set_created_ms(::uint64_t value) {
   _internal_set_created_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.created_ms)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_created_ms() const {
@@ -28329,7 +28149,7 @@ inline void WantedSkillBookOrderView::_internal_set_created_ms(::uint64_t value)
 inline void WantedSkillBookOrderView::clear_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.version_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint64_t WantedSkillBookOrderView::version() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.version)
@@ -28337,7 +28157,7 @@ inline ::uint64_t WantedSkillBookOrderView::version() const {
 }
 inline void WantedSkillBookOrderView::set_version(::uint64_t value) {
   _internal_set_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.version)
 }
 inline ::uint64_t WantedSkillBookOrderView::_internal_version() const {
@@ -28353,7 +28173,7 @@ inline void WantedSkillBookOrderView::_internal_set_version(::uint64_t value) {
 inline void WantedSkillBookOrderView::clear_is_mine() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_mine_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool WantedSkillBookOrderView::is_mine() const {
   // @@protoc_insertion_point(field_get:trade.WantedSkillBookOrderView.is_mine)
@@ -28361,7 +28181,7 @@ inline bool WantedSkillBookOrderView::is_mine() const {
 }
 inline void WantedSkillBookOrderView::set_is_mine(bool value) {
   _internal_set_is_mine(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:trade.WantedSkillBookOrderView.is_mine)
 }
 inline bool WantedSkillBookOrderView::_internal_is_mine() const {

@@ -603,3 +603,4 @@
 602=ScenePetClientPlayerUnlockPetSquadPresetSlot
 603=SceneSeasonClientPlayerExpandSavedBuildSlots
 604=ClientPlayerTeamRequestTeamVoiceToken
+605=MatchServiceGmAdvanceTournamentStage

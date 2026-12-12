@@ -128,17 +128,14 @@ func (x *HostedRecapSummary) GetPendingAck() bool {
 type AfkPassPlanView struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	PlanId            uint32                 `protobuf:"varint,1,opt,name=plan_id,json=planId,proto3" json:"plan_id,omitempty"`                                    // AfkPassRule.id（1 = 30天月享卡，2 = 90天季享卡）
-	PlanName          string                 `protobuf:"bytes,2,opt,name=plan_name,json=planName,proto3" json:"plan_name,omitempty"`                               // 套餐展示名
 	PeriodDays        uint32                 `protobuf:"varint,3,opt,name=period_days,json=periodDays,proto3" json:"period_days,omitempty"`                        // 单次开通增加天数
 	PriceCurrencyType uint32                 `protobuf:"varint,4,opt,name=price_currency_type,json=priceCurrencyType,proto3" json:"price_currency_type,omitempty"` // 结算货币（CurrencyType）
 	Price             uint64                 `protobuf:"varint,5,opt,name=price,proto3" json:"price,omitempty"`                                                    // 价格
 	BonusItemId       uint32                 `protobuf:"varint,6,opt,name=bonus_item_id,json=bonusItemId,proto3" json:"bonus_item_id,omitempty"`                   // 开卡一次性直赠绑定道具 ID（0 = 无）
 	BonusItemCount    uint32                 `protobuf:"varint,7,opt,name=bonus_item_count,json=bonusItemCount,proto3" json:"bonus_item_count,omitempty"`          // 开卡一次性直赠绑定道具数量
-	BonusItemName     string                 `protobuf:"bytes,8,opt,name=bonus_item_name,json=bonusItemName,proto3" json:"bonus_item_name,omitempty"`              // 道具展示名
 	BonusItemIconKey  string                 `protobuf:"bytes,9,opt,name=bonus_item_icon_key,json=bonusItemIconKey,proto3" json:"bonus_item_icon_key,omitempty"`   // 道具图标资源键
 	BonusFrameKey     string                 `protobuf:"bytes,10,opt,name=bonus_frame_key,json=bonusFrameKey,proto3" json:"bonus_frame_key,omitempty"`             // 开卡一次性附赠的零战力纪念头像框键（空 = 无）
 	IconKey           string                 `protobuf:"bytes,11,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`                                 // 套餐令牌图标资源键
-	Desc              string                 `protobuf:"bytes,12,opt,name=desc,proto3" json:"desc,omitempty"`                                                      // 套餐说明
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -180,13 +177,6 @@ func (x *AfkPassPlanView) GetPlanId() uint32 {
 	return 0
 }
 
-func (x *AfkPassPlanView) GetPlanName() string {
-	if x != nil {
-		return x.PlanName
-	}
-	return ""
-}
-
 func (x *AfkPassPlanView) GetPeriodDays() uint32 {
 	if x != nil {
 		return x.PeriodDays
@@ -222,13 +212,6 @@ func (x *AfkPassPlanView) GetBonusItemCount() uint32 {
 	return 0
 }
 
-func (x *AfkPassPlanView) GetBonusItemName() string {
-	if x != nil {
-		return x.BonusItemName
-	}
-	return ""
-}
-
 func (x *AfkPassPlanView) GetBonusItemIconKey() string {
 	if x != nil {
 		return x.BonusItemIconKey
@@ -246,13 +229,6 @@ func (x *AfkPassPlanView) GetBonusFrameKey() string {
 func (x *AfkPassPlanView) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *AfkPassPlanView) GetDesc() string {
-	if x != nil {
-		return x.Desc
 	}
 	return ""
 }
@@ -979,22 +955,19 @@ const file_proto_scene_player_afk_pass_proto_rawDesc = "" +
 	"\n" +
 	"item_count\x18\a \x01(\rR\titemCount\x12\x1f\n" +
 	"\vpending_ack\x18\b \x01(\bR\n" +
-	"pendingAck\"\xaa\x03\n" +
+	"pendingAck\"\x85\x03\n" +
 	"\x0fAfkPassPlanView\x12\x17\n" +
-	"\aplan_id\x18\x01 \x01(\rR\x06planId\x12\x1b\n" +
-	"\tplan_name\x18\x02 \x01(\tR\bplanName\x12\x1f\n" +
+	"\aplan_id\x18\x01 \x01(\rR\x06planId\x12\x1f\n" +
 	"\vperiod_days\x18\x03 \x01(\rR\n" +
 	"periodDays\x12.\n" +
 	"\x13price_currency_type\x18\x04 \x01(\rR\x11priceCurrencyType\x12\x14\n" +
 	"\x05price\x18\x05 \x01(\x04R\x05price\x12\"\n" +
 	"\rbonus_item_id\x18\x06 \x01(\rR\vbonusItemId\x12(\n" +
-	"\x10bonus_item_count\x18\a \x01(\rR\x0ebonusItemCount\x12&\n" +
-	"\x0fbonus_item_name\x18\b \x01(\tR\rbonusItemName\x12-\n" +
+	"\x10bonus_item_count\x18\a \x01(\rR\x0ebonusItemCount\x12-\n" +
 	"\x13bonus_item_icon_key\x18\t \x01(\tR\x10bonusItemIconKey\x12&\n" +
 	"\x0fbonus_frame_key\x18\n" +
 	" \x01(\tR\rbonusFrameKey\x12\x19\n" +
-	"\bicon_key\x18\v \x01(\tR\aiconKey\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\"\x87\x06\n" +
+	"\bicon_key\x18\v \x01(\tR\aiconKeyJ\x04\b\x02\x10\x03J\x04\b\b\x10\tJ\x04\b\f\x10\rR\tplan_nameR\x0fbonus_item_nameR\x04desc\"\x87\x06\n" +
 	"\vAfkPassInfo\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x01 \x01(\x04R\texpiresAt\x12\x1d\n" +

@@ -49,7 +49,7 @@ const (
 	warStartThird     uint64 = 8103
 )
 
-// 灵脉号与所在地图取自 war.AllLeylines:1 八仙岛(图 2)、2 青岚镇(图 4)。
+// 灵脉号与所在地图取自 war.AllLeylines:1 沧澜港(图 6)、2 青岚镇(图 4)。
 const (
 	warStartLeylineBaxian    uint32 = 1
 	warStartLeylineQinglan   uint32 = 2
@@ -247,7 +247,7 @@ func TestWarStartIntegrationFieldPlayerOffLeylineDropsClientHints(t *testing.T) 
 	require.Equal(t, pb.GuildWarBattleKind_GUILD_WAR_BATTLE_KIND_FIELD_ROAD, resp.GetWarBattleKind())
 }
 
-// 野外直打、目标在灵脉图上:灵脉号按目标所在的图推(青岚镇),不是客户端给的八仙岛。
+// 野外直打、目标在灵脉图上:灵脉号按目标所在的图推(青岚镇),不是客户端给的沧澜港。
 func TestWarStartIntegrationFieldPlayerOnLeylineUsesTheTargetScene(t *testing.T) {
 	env := newWarStartEnv(t)
 	env.setLeylineOwner(t, warStartLeylineBaxian, warStartThirdG)

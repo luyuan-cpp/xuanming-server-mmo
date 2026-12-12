@@ -11,8 +11,8 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 
 // 宝宝(宠物)客户端协议,设计文档 docs/design/player-pet.md §4。
 //
-// 与属性加点同一套交互口径:全量下发(PetListInfo),客户端零配表(维度名/说明/上限/剩余点
-// 全由服务器给);每个写操作成功后回全量列表,客户端整体覆盖,不做增量合并。
+// 与属性加点同一套交互口径:全量下发(PetListInfo),数值、上限、剩余点全由服务器给,名字与说明由客户端按 ID
+// 查自己的配置表;每个写操作成功后回全量列表,客户端整体覆盖,不做增量合并。
 
 // 宝宝的一级属性维度(与角色面板同结构,取表 AttributeDimension 中 owner_type=1 的行)
 message PetDimensionInfo {

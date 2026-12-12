@@ -3,8 +3,8 @@ package battlescript
 import (
 	"testing"
 
-	"shared/generated/table"
 	pbtable "shared/generated/pb/table"
+	"shared/generated/table"
 )
 
 // 内置官方配置对真实导出表(仓库根 generated/tables)整份校验:剧本引用的技能、Buff、怪物、副本都还在,

@@ -11,7 +11,7 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 // 官方灵石百宝阁(docs/design/spirit-shop-and-starter-packs-v1.md):
 // 承接真钱充值所得灵石(CURRENCY_TYPE_DIAMOND = 1)的游戏内官方直购货架,
 // 支持单物品与双物品(如绑定 3001+3002 首套修行提速包)原子直发、共享组终身限额、单品限购与报价防呆。
-// 客户端零配表:所有展示名、说明、价格、绑定态、双余额与剩余限额均由服务端权威下发。
+// 价格、绑定态、双余额与剩余限额均由服务端权威下发;商品名、说明、角标由客户端按 goods_id 查自己的配置表。
 
 message SpiritShopItemEntry {
   uint32 item_config_id = 1;
@@ -21,7 +21,9 @@ message SpiritShopItemEntry {
 
 message SpiritShopLimitGroupView {
   uint32 group_id = 1;
-  string name = 2;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（SpiritShopLimitGroup 表，按 group_id）。
+  reserved 2;
+  reserved "name";
   uint32 reset_kind = 3;     // 0 = 终身不重置,1 = 每周重置(UTC+8 周一 05:00)
   uint32 max_weight = 4;     // 共享组总上限(如首套提速 = 300 份)
   uint32 used_weight = 5;    // 请求者已用权重
@@ -32,10 +34,10 @@ message SpiritShopGoodsView {
   uint32 goods_id = 1;
   uint32 tab_id = 2;                 // 1 = 首套提速,2 = 精进配套,3 = 外观便利
   uint32 sort_order = 3;
-  string name = 4;
-  string description = 5;
+  // 原 name/description/badge_text：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（SpiritShopGoods 表，按 goods_id；商品表名字或说明留空时取 items 第一项的 Item 表名字 / 说明）。
+  reserved 4, 5, 7;
+  reserved "name", "description", "badge_text";
   string icon_key = 6;
-  string badge_text = 7;
   uint32 currency_type = 8;          // CurrencyType(首批核心商品统一为 1 = 灵石)
   uint64 unit_price = 9;             // 单份价格
   uint32 max_buy_per_request = 10;   // 单次请求最大份数(1..99)

@@ -51,7 +51,7 @@ spec:
   # 多实例安全(设计 §10):每个事务只碰一个 (player, domain),流行 FOR UPDATE 串行化同一条流;
   # 清理 / 补发 / 扫描型 gauge / 对账四个后台循环只在 go/shared/leader 选出的领导者上跑(补发每步都是 CAS,
   # 领导者切换期间重叠无害)。node_id 由 etcd CAS 分配(go/shared/noderegistry),scene 在全部实例间挑。
-  # 启动期迁移(仅 dev 档 AutoMigrate=true)由 go/schemamigrate 的 GET_LOCK 串行化,两副本同时起不会并发 DDL。
+  # 常驻进程启动只读核对表结构、不发 DDL(Schema.AutoMigrate=true 直接拒启),两副本同时起不会并发 DDL;表由 player-inbox-migrate Job 建。
   # replicas>=2 是「容错不降级」的最低冗余;改副本数要同步核对 MySQL 连接总账(Get-ManifestDeploymentReplicas 读这一行)。
   replicas: 2
   # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗

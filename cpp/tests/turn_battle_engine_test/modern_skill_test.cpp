@@ -248,9 +248,6 @@ TEST_F(ModernSkillCatalogTest, ExactAgreedCatalogHasExecutableEffectsAndSharedId
     EXPECT_EQ(Row(11016).forbid_copy(), 1u);
     for (const auto retired : {10007u, 10017u, 10028u, 10032u, 10037u, 12010u, 13002u, 13003u})
         EXPECT_FALSE(catalog.contains(retired)) << retired;
-    // 撤回技能带走的 Buff 行同样永不复用（2026-12-10 从退役的 skill_catalog.py check 挪来）。
-    for (const auto retired : {100070u, 100071u, 100170u, 100280u, 100320u, 100370u, 120100u, 120101u, 130020u, 130030u})
-        EXPECT_EQ(data->FindBuff(retired), nullptr) << retired;
 }
 
 // Pet 表的自带技能必须是宝宝能用的正式技能：运行时 ResolveSkills 会静默跳过不合法的，配错了宝宝只是少一招、不报错。
@@ -492,6 +489,65 @@ TEST_F(ModernSkillCatalogTest, PoisonCatalystCanConsumeAlliedPoisonWithoutChangi
     EXPECT_EQ(catalyzed, 2u);
     const auto& enemy = Actor(result.state(), kEnemy);
     EXPECT_FALSE(std::any_of(enemy.buffs().begin(), enemy.buffs().end(), [](const auto& buff) { return buff.buff_table_id() == 100190; }));
+}
+
+TEST_F(ModernSkillCatalogTest, PoisonBurnBlastDetonatesWhicheverStateTheTargetCarries) {
+    data->AddBuff(100190).set_application_chance(1);
+    data->AddBuff(100301).set_application_chance(1);
+    struct BlastCase { std::vector<uint32_t> stateSkills; size_t expectedDetonations; };
+    const std::vector<BlastCase> cases{{{}, 0}, {{10019}, 1}, {{10030}, 1}, {{10019, 10030}, 2}};
+    for (const auto& blastCase : cases) {
+        SCOPED_TRACE("states applied before the blast: " + std::to_string(blastCase.stateSkills.size()) +
+            (blastCase.stateSkills.empty() ? "" : ", first by skill " + std::to_string(blastCase.stateSkills.front())));
+        auto request = Request();
+        for (const uint32_t skill : blastCase.stateSkills) Learn(*request.mutable_players(0), Row(skill));
+        Learn(*request.mutable_players(1), Row(16006));
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        for (const uint32_t skill : blastCase.stateSkills) {
+            DefendAllExcept(engine);
+            engine.SubmitAction(kSelf, Cast(skill, kEnemy));
+            engine.ResolveCurrentRound();
+        }
+        DefendAllExcept(engine);
+        engine.SubmitAction(kAlly, Cast(16006, kEnemy));
+        const auto result = engine.ResolveCurrentRound();
+        size_t detonations = 0;
+        bool directHit = false;
+        for (const auto& event : result.events()) {
+            if (event.event_type() != BATTLE_EVENT_DAMAGE || event.target_id() != kEnemy) continue;
+            directHit = directHit || (event.source_id() == kAlly && event.value() > 0u);
+            if (event.instigator_id() != kAlly) continue;
+            EXPECT_EQ(event.source_id(), kSelf);
+            EXPECT_GT(event.value(), 0u);
+            ++detonations;
+        }
+        EXPECT_TRUE(directHit);
+        EXPECT_EQ(detonations, blastCase.expectedDetonations);
+    }
+}
+
+TEST_F(ModernSkillCatalogTest, AttackBasedPoisonTakesPvpScaleButFixedPoisonDoesNot) {
+    auto& poison = data->AddBuff(100190);
+    poison.set_application_chance(1);
+    for (const bool attackBased : {true, false}) {
+        SCOPED_TRACE(attackBased ? "2 x level + 25% magic attack" : "fixed table value");
+        if (!attackBased) {
+            poison.set_value_basis(0); poison.set_ratio(0); poison.set_per_level(0); poison.set_flat_value(210);
+        }
+        auto request = Request();  // 30 级、600 法攻:按攻击折算也是 2×30 + 25%×600 = 210,两种毒只差要不要乘对人系数。
+        Learn(*request.mutable_players(0), Row(10019));
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        DefendAllExcept(engine);
+        engine.SubmitAction(kSelf, Cast(10019, kEnemy));
+        engine.ResolveCurrentRound();
+        const auto state = engine.BuildStateSnapshot();
+        const auto& buffs = Actor(state, kEnemy).buffs();
+        const auto applied = std::find_if(buffs.begin(), buffs.end(), [](const auto& buff) { return buff.buff_table_id() == 100190; });
+        ASSERT_NE(applied, buffs.end());
+        EXPECT_NEAR(static_cast<double>(applied->snapshot_value()), attackBased ? 210 * turnbattle::kPvpDamageScale : 210.0, 1.0);
+    }
 }
 
 TEST_F(ModernSkillCatalogTest, FreezeBlocksDamageAndNewControlUntilItExpires) {

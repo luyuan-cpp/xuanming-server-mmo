@@ -568,3 +568,4 @@ const ScenePetClientPlayerSavePetSquadPresetMessageId = 601
 const ScenePetClientPlayerUnlockPetSquadPresetSlotMessageId = 602
 const SceneSeasonClientPlayerExpandSavedBuildSlotsMessageId = 603
 const ClientPlayerTeamRequestTeamVoiceTokenMessageId = 604
+const MatchServiceGmAdvanceTournamentStageMessageId = 605

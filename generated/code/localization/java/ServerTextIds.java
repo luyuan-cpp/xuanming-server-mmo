@@ -707,6 +707,9 @@ public final class ServerTextIds {
     /** 当前状态暂不可前往试炼 */
     public static final int SERVER_TRIAL_JOURNAL_ENTER_UNAVAILABLE = 202213;
 
+    /** {0} · {1} */
+    public static final int SERVER_SUPPORT_SOURCE_EQUIP_AFFIX_FMT = 202214;
+
 
     private ServerTextIds() {
     }

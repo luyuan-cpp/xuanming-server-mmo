@@ -63,14 +63,14 @@ func TestCatalogLooksUpFromSpecificToGeneric(t *testing.T) {
 
 func TestCatalogRejectsBadConfig(t *testing.T) {
 	cases := map[string]*battle.BattleScriptConfig{
-		"unknown script":          catalogConfig(binding(5, 0, sidePlayer, 42)),
-		"duplicate binding":       catalogConfig(binding(5, 0, sidePlayer, 1), binding(5, 0, sidePlayer, 3)),
-		"unknown dungeon":         catalogConfig(binding(5, 4242, sidePlayer, 1)),
-		"unknown match mode":      catalogConfig(binding(99, 0, sidePlayer, 1)),
-		"monster side in PVP":     catalogConfig(binding(3, 0, sideMonster, 2)),
+		"unknown script":            catalogConfig(binding(5, 0, sidePlayer, 42)),
+		"duplicate binding":         catalogConfig(binding(5, 0, sidePlayer, 1), binding(5, 0, sidePlayer, 3)),
+		"unknown dungeon":           catalogConfig(binding(5, 4242, sidePlayer, 1)),
+		"unknown match mode":        catalogConfig(binding(99, 0, sidePlayer, 1)),
+		"monster side in PVP":       catalogConfig(binding(3, 0, sideMonster, 2)),
 		"player script on monsters": catalogConfig(binding(5, 0, sideMonster, 1)),
 		"monster script on players": catalogConfig(binding(5, 0, sidePlayer, 2)),
-		"unspecified side":        catalogConfig(binding(5, 0, battle.EBattleScriptSide_BATTLE_SCRIPT_SIDE_UNSPECIFIED, 1)),
+		"unspecified side":          catalogConfig(binding(5, 0, battle.EBattleScriptSide_BATTLE_SCRIPT_SIDE_UNSPECIFIED, 1)),
 	}
 	duplicateID := catalogConfig()
 	duplicateID.Scripts[2].ScriptId = 1

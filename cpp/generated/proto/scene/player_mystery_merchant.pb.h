@@ -504,8 +504,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MysteryMerchantGoodsInfo final : pu
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 4,
-    kDescriptionFieldNumber = 5,
     kIconKeyFieldNumber = 6,
     kGoodsIdFieldNumber = 1,
     kItemConfigIdFieldNumber = 2,
@@ -517,36 +515,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MysteryMerchantGoodsInfo final : pu
     kLimitCountFieldNumber = 11,
     kBoughtCountFieldNumber = 12,
   };
-  // string name = 4;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 5;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 6;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -656,8 +624,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MysteryMerchantGoodsInfo final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
-                          0, 64,
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          0, 49,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -685,8 +653,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MysteryMerchantGoodsInfo final : pu
         const MysteryMerchantGoodsInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
     ::uint32_t goods_id_;
     ::uint32_t item_config_id_;
@@ -3104,7 +3070,7 @@ inline void MysteryMerchantState::_internal_set_updated_at_ms(::uint64_t value) 
 inline void MysteryMerchantGoodsInfo::clear_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::goods_id() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.goods_id)
@@ -3112,7 +3078,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::goods_id() const {
 }
 inline void MysteryMerchantGoodsInfo::set_goods_id(::uint32_t value) {
   _internal_set_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.goods_id)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_goods_id() const {
@@ -3128,7 +3094,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_goods_id(::uint32_t value) {
 inline void MysteryMerchantGoodsInfo::clear_item_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::item_config_id() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.item_config_id)
@@ -3136,7 +3102,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::item_config_id() const {
 }
 inline void MysteryMerchantGoodsInfo::set_item_config_id(::uint32_t value) {
   _internal_set_item_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.item_config_id)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_item_config_id() const {
@@ -3152,7 +3118,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_item_config_id(::uint32_t va
 inline void MysteryMerchantGoodsInfo::clear_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::item_count() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.item_count)
@@ -3160,7 +3126,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::item_count() const {
 }
 inline void MysteryMerchantGoodsInfo::set_item_count(::uint32_t value) {
   _internal_set_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.item_count)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_item_count() const {
@@ -3172,139 +3138,11 @@ inline void MysteryMerchantGoodsInfo::_internal_set_item_count(::uint32_t value)
   _impl_.item_count_ = value;
 }
 
-// string name = 4;
-inline void MysteryMerchantGoodsInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& MysteryMerchantGoodsInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void MysteryMerchantGoodsInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:MysteryMerchantGoodsInfo.name)
-  return _s;
-}
-inline const ::std::string& MysteryMerchantGoodsInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void MysteryMerchantGoodsInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE MysteryMerchantGoodsInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:MysteryMerchantGoodsInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void MysteryMerchantGoodsInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:MysteryMerchantGoodsInfo.name)
-}
-
-// string description = 5;
-inline void MysteryMerchantGoodsInfo::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& MysteryMerchantGoodsInfo::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void MysteryMerchantGoodsInfo::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.description)
-}
-inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:MysteryMerchantGoodsInfo.description)
-  return _s;
-}
-inline const ::std::string& MysteryMerchantGoodsInfo::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void MysteryMerchantGoodsInfo::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE MysteryMerchantGoodsInfo::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:MysteryMerchantGoodsInfo.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void MysteryMerchantGoodsInfo::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:MysteryMerchantGoodsInfo.description)
-}
-
 // string icon_key = 6;
 inline void MysteryMerchantGoodsInfo::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& MysteryMerchantGoodsInfo::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -3314,13 +3152,13 @@ inline const ::std::string& MysteryMerchantGoodsInfo::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MysteryMerchantGoodsInfo::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:MysteryMerchantGoodsInfo.icon_key)
   return _s;
@@ -3340,10 +3178,10 @@ inline ::std::string* PROTOBUF_NONNULL MysteryMerchantGoodsInfo::_internal_mutab
 inline ::std::string* PROTOBUF_NULLABLE MysteryMerchantGoodsInfo::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:MysteryMerchantGoodsInfo.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -3353,9 +3191,9 @@ inline ::std::string* PROTOBUF_NULLABLE MysteryMerchantGoodsInfo::release_icon_k
 inline void MysteryMerchantGoodsInfo::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -3368,7 +3206,7 @@ inline void MysteryMerchantGoodsInfo::set_allocated_icon_key(::std::string* PROT
 inline void MysteryMerchantGoodsInfo::clear_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::currency_type() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.currency_type)
@@ -3376,7 +3214,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::currency_type() const {
 }
 inline void MysteryMerchantGoodsInfo::set_currency_type(::uint32_t value) {
   _internal_set_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.currency_type)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_currency_type() const {
@@ -3392,7 +3230,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_currency_type(::uint32_t val
 inline void MysteryMerchantGoodsInfo::clear_original_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.original_price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t MysteryMerchantGoodsInfo::original_price() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.original_price)
@@ -3400,7 +3238,7 @@ inline ::uint64_t MysteryMerchantGoodsInfo::original_price() const {
 }
 inline void MysteryMerchantGoodsInfo::set_original_price(::uint64_t value) {
   _internal_set_original_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.original_price)
 }
 inline ::uint64_t MysteryMerchantGoodsInfo::_internal_original_price() const {
@@ -3416,7 +3254,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_original_price(::uint64_t va
 inline void MysteryMerchantGoodsInfo::clear_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t MysteryMerchantGoodsInfo::price() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.price)
@@ -3424,7 +3262,7 @@ inline ::uint64_t MysteryMerchantGoodsInfo::price() const {
 }
 inline void MysteryMerchantGoodsInfo::set_price(::uint64_t value) {
   _internal_set_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.price)
 }
 inline ::uint64_t MysteryMerchantGoodsInfo::_internal_price() const {
@@ -3440,7 +3278,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_price(::uint64_t value) {
 inline void MysteryMerchantGoodsInfo::clear_discount_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.discount_percent_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::discount_percent() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.discount_percent)
@@ -3448,7 +3286,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::discount_percent() const {
 }
 inline void MysteryMerchantGoodsInfo::set_discount_percent(::uint32_t value) {
   _internal_set_discount_percent(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.discount_percent)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_discount_percent() const {
@@ -3464,7 +3302,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_discount_percent(::uint32_t 
 inline void MysteryMerchantGoodsInfo::clear_limit_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.limit_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::limit_count() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.limit_count)
@@ -3472,7 +3310,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::limit_count() const {
 }
 inline void MysteryMerchantGoodsInfo::set_limit_count(::uint32_t value) {
   _internal_set_limit_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.limit_count)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_limit_count() const {
@@ -3488,7 +3326,7 @@ inline void MysteryMerchantGoodsInfo::_internal_set_limit_count(::uint32_t value
 inline void MysteryMerchantGoodsInfo::clear_bought_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bought_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::bought_count() const {
   // @@protoc_insertion_point(field_get:MysteryMerchantGoodsInfo.bought_count)
@@ -3496,7 +3334,7 @@ inline ::uint32_t MysteryMerchantGoodsInfo::bought_count() const {
 }
 inline void MysteryMerchantGoodsInfo::set_bought_count(::uint32_t value) {
   _internal_set_bought_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:MysteryMerchantGoodsInfo.bought_count)
 }
 inline ::uint32_t MysteryMerchantGoodsInfo::_internal_bought_count() const {

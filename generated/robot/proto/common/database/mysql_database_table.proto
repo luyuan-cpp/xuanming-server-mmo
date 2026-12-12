@@ -102,11 +102,8 @@ message player_centre_database
   option(OptionTableName) = "player_centre_database";
   option(OptionPrimaryKey) = "player_id";
   option(OptionAutoIncrementKey) = "player_id";
-  // 主键 player_id 是发号器发的永久 ID(biz_tag=player,经 MixID 打散),不是雪花。行数据按 _tidb_rowid 存,
-  // 所以 §D3 的 NONCLUSTERED + 打散照旧保留(global-data-layer-tidb-decision.md)。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 主键 player_id 是发号器发的永久 ID(biz_tag=player,经 MixID 打散),不是雪花,所以用默认的聚簇主键
+  // (2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
   uint64 player_id = 1;
   PlayerSceneContextComp scene_info = 2;
 }

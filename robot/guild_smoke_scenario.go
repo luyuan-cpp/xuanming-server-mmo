@@ -104,7 +104,7 @@ const guildSmokeRpcTimeout = 10 * time.Second
 const guildSmokeSceneReadyTimeout = 15 * time.Second
 
 // 相邻请求的最小间隔。公会消息号在 MessageLimiter 表里是读 10 次 / 秒、写 5 次 / 秒
-//(申请制与管理段的 8 个新号在 B2c 一并补了行),UpdateGuildScore 不在表里吃默认 3 次 / 窗口;
+// (申请制与管理段的 8 个新号在 B2c 一并补了行),UpdateGuildScore 不在表里吃默认 3 次 / 窗口;
 // 冒烟不追求速度,300ms 远离各档上限。
 // 注意 300ms 只挡得住"连发 3 次"(跨度 600ms);同一个消息号要连发 4 次以上时,
 // 必须另外插 guildSmokeSameIdCooldown,别指望这个间隔。
@@ -909,7 +909,7 @@ func (b *guildSmokeBot) expect(messageId uint32, request proto.Message, response
 
 // clearPushes 丢掉已经留底的推送。必须在**触发推送的那个动作之前**调用:
 // 之后 waitPush 命中的就一定是这次动作引起的,而不是上一步遗留的同类推送
-//(例如 M3 连批两人,两次都会给 D 推 MEMBER_JOINED)。
+// (例如 M3 连批两人,两次都会给 D 推 MEMBER_JOINED)。
 func (b *guildSmokeBot) clearPushes() {
 	b.mu.Lock()
 	b.pushes = nil
@@ -1113,7 +1113,7 @@ func guildSmokeCheckOfficer(guild *guildpb.GuildInfo, target uint64) error {
 }
 
 // guildSmokeCheckLeadership 断言转让之后:newLeader 既是 leader_id 也在成员表里是帮主
-//(双存储必须一致,只查一边等于没查),旧帮主 demoted 降为长老。
+// (双存储必须一致,只查一边等于没查),旧帮主 demoted 降为长老。
 // 降为长老而不是成员,是因为转让时长老位还有余量(第 1 级 2 个,受让人腾出了自己那个)。
 func guildSmokeCheckLeadership(guild *guildpb.GuildInfo, newLeader, demoted uint64) error {
 	if guild.GetLeaderId() != newLeader {

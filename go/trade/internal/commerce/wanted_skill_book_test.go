@@ -177,7 +177,6 @@ func TestWantedMismatchedBookReturnsAndReopens(t *testing.T) {
 		{"技能不对", false, func(i *componentpb.ItemComp) { i.SealedSkillBook.SkillTableId = wantedSkillID + 1 }},
 		{"已绑定", false, func(i *componentpb.ItemComp) { i.Bound = true }},
 		{"稀世书", false, func(i *componentpb.ItemComp) { i.SealedSkillBook.RarityTier = 1 }},
-		{"要署名却没有署名", true, func(i *componentpb.ItemComp) { i.SealedSkillBook.CrafterName = "" }},
 		{"要署名却没有宗师号", true, func(i *componentpb.ItemComp) { i.SealedSkillBook.CrafterPlayerId = 0 }},
 		{"不是封卷道籍", false, func(i *componentpb.ItemComp) { i.ConfigId = 3415 }},
 		{"没有封卷数据", false, func(i *componentpb.ItemComp) { i.SealedSkillBook = nil }},

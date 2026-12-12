@@ -1,8 +1,7 @@
-
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ============================================================
@@ -12,33 +11,30 @@ import (
 // Repeated columns → slice components
 // ============================================================
 
-
 type TestIdComp struct {
-    Value uint32
+	Value uint32
 }
 
 type TestLevelComp struct {
-    Value uint32
+	Value uint32
 }
 
 type TestEffectComp struct {
-    Values []uint32
+	Values []uint32
 }
-
 
 // ============================================================
 // Factory helpers — build component from a proto row
 // ============================================================
 
 func MakeTestIdComp(row *pb.TestTable) TestIdComp {
-    return TestIdComp{Value: row.Id}
+	return TestIdComp{Value: row.Id}
 }
 
 func MakeTestLevelComp(row *pb.TestTable) TestLevelComp {
-    return TestLevelComp{Value: row.Level}
+	return TestLevelComp{Value: row.Level}
 }
 
 func MakeTestEffectComp(row *pb.TestTable) TestEffectComp {
-    return TestEffectComp{Values: row.Effect}
+	return TestEffectComp{Values: row.Effect}
 }
-

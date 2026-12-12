@@ -42,12 +42,14 @@ func readAccountLifecycle(ctx context.Context, sc *svc.ServiceContext, account s
 }
 
 // loginDirectoryFailureTip 是登录读目录失败的提示。用 access token 登录而目录里没有这个账号(已注销,§7.3)按凭证无效回,
-// 客户端重新走渠道登录;其余同 accountDirectoryFailureTip(故障码)。ErrMissing 只会出在不建行的 access token 路径上。
+// 客户端重新走渠道登录;其余回故障码 kLoginAccountDataLoadFailed,建角、进游戏读目录失败也回它。ErrMissing 只会出在
+// 不建行的 access token 路径上。一律回 in-band 码,不 return err:gRPC 错误会变成 UNKNOWN,Java 网关当鉴权拒绝回 401,
+// 玩家被要求重走 OAuth,serverbase 也看不到这条故障。
 func loginDirectoryFailureTip(err error) uint32 {
 	if errors.Is(err, accountdirectory.ErrMissing) {
 		return uint32(table.LoginError_kLoginAccountNotFound)
 	}
-	return accountDirectoryFailureTip(err)
+	return uint32(table.LoginError_kLoginAccountDataLoadFailed)
 }
 
 func readAccountDirectory(ctx context.Context, sc *svc.ServiceContext, account string, create bool) (*dbpb.UserAccounts, error) {

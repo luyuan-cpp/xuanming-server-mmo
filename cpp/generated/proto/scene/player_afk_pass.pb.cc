@@ -838,11 +838,11 @@ constexpr AfkPassPlanView::ParseTableT_ AfkPassPlanView::InternalGenerateParseTa
     {
       PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_._has_bits_),
       0, // no _extensions_
-      12, 120,  // max_field_number, fast_idx_mask
+      11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294963200,  // skipmap
+      4294965378,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      12,  // num_field_entries
+      9,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -854,53 +854,44 @@ constexpr AfkPassPlanView::ParseTableT_ AfkPassPlanView::InternalGenerateParseTa
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 plan_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.plan_id_), 6>(),
-       {8, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.plan_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.plan_id_)}},
-      // string plan_name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.plan_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 period_days = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.period_days_), 7>(),
-       {24, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.period_days_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.period_days_)}},
       // uint32 price_currency_type = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.price_currency_type_), 9>(),
-       {32, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.price_currency_type_), 6>(),
+       {32, 6, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_currency_type_)}},
       // uint64 price = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AfkPassPlanView, _impl_.price_), 8>(),
-       {40, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(AfkPassPlanView, _impl_.price_), 5>(),
+       {40, 5, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_)}},
       // uint32 bonus_item_id = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.bonus_item_id_), 10>(),
-       {48, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.bonus_item_id_), 7>(),
+       {48, 7, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_id_)}},
       // uint32 bonus_item_count = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.bonus_item_count_), 11>(),
-       {56, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(AfkPassPlanView, _impl_.bonus_item_count_), 8>(),
+       {56, 8, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_count_)}},
-      // string bonus_item_name = 8;
-      {::_pbi::TcParser::FastUS1,
-       {66, 1, 0,
-        PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string bonus_item_icon_key = 9;
       {::_pbi::TcParser::FastUS1,
-       {74, 2, 0,
+       {74, 0, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_icon_key_)}},
       // string bonus_frame_key = 10;
       {::_pbi::TcParser::FastUS1,
-       {82, 3, 0,
+       {82, 1, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_frame_key_)}},
       // string icon_key = 11;
       {::_pbi::TcParser::FastUS1,
-       {90, 4, 0,
+       {90, 2, 0,
         PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.icon_key_)}},
-      // string desc = 12;
-      {::_pbi::TcParser::FastUS1,
-       {98, 5, 0,
-        PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -908,40 +899,31 @@ constexpr AfkPassPlanView::ParseTableT_ AfkPassPlanView::InternalGenerateParseTa
       65535, 65535
     }}, {{
       // uint32 plan_id = 1;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.plan_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string plan_name = 2;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.plan_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.plan_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 period_days = 3;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.period_days_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.period_days_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 price_currency_type = 4;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_currency_type_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_currency_type_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 price = 5;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.price_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 bonus_item_id = 6;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_item_count = 7;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string bonus_item_name = 8;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string bonus_item_icon_key = 9;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string bonus_frame_key = 10;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_frame_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_frame_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string icon_key = 11;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.icon_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 12;
-      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.desc_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\17\0\11\0\0\0\0\0\17\23\17\10\4\0\0\0"
+      "\17\0\0\0\0\0\0\23\17\10\0\0\0\0\0\0"
       "AfkPassPlanView"
-      "plan_name"
-      "bonus_item_name"
       "bonus_item_icon_key"
       "bonus_frame_key"
       "icon_key"
-      "desc"
     }},
   };
 }
@@ -951,12 +933,6 @@ inline constexpr AfkPassPlanView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        plan_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        bonus_item_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         bonus_item_icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -964,9 +940,6 @@ inline constexpr AfkPassPlanView::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         plan_id_{0u},
@@ -2334,31 +2307,25 @@ const ::uint32_t
         7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_._has_bits_),
-        15, // hasbit index offset
+        12, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.plan_id_),
-        PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.plan_name_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.period_days_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.price_currency_type_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.price_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.bonus_item_id_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.bonus_item_count_),
-        PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.bonus_item_name_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.bonus_item_icon_key_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.bonus_frame_key_),
         PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::AfkPassPlanView, _impl_.desc_),
-        6,
-        0,
-        7,
-        9,
-        8,
-        10,
-        11,
-        1,
-        2,
         3,
         4,
+        6,
         5,
+        7,
+        8,
+        0,
+        1,
+        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::AfkPassInfo, _impl_._has_bits_),
         20, // hasbit index offset
@@ -2470,17 +2437,17 @@ static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::HostedRecapSummary)},
         {19, sizeof(::AfkPassPlanView)},
-        {46, sizeof(::AfkPassInfo)},
-        {83, sizeof(::GetAfkPassRequest)},
-        {84, sizeof(::GetAfkPassResponse)},
-        {91, sizeof(::BuyAfkPassRequest)},
-        {104, sizeof(::BuyAfkPassResponse)},
-        {115, sizeof(::GmSetAfkPassRequest)},
-        {120, sizeof(::GmSetAfkPassResponse)},
-        {127, sizeof(::SetAfkPassSettingsRequest)},
-        {132, sizeof(::SetAfkPassSettingsResponse)},
-        {139, sizeof(::AckHostedRecapRequest)},
-        {144, sizeof(::AckHostedRecapResponse)},
+        {40, sizeof(::AfkPassInfo)},
+        {77, sizeof(::GetAfkPassRequest)},
+        {78, sizeof(::GetAfkPassResponse)},
+        {85, sizeof(::BuyAfkPassRequest)},
+        {98, sizeof(::BuyAfkPassResponse)},
+        {109, sizeof(::GmSetAfkPassRequest)},
+        {114, sizeof(::GmSetAfkPassResponse)},
+        {121, sizeof(::SetAfkPassSettingsRequest)},
+        {126, sizeof(::SetAfkPassSettingsResponse)},
+        {133, sizeof(::AckHostedRecapRequest)},
+        {138, sizeof(::AckHostedRecapResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -2507,57 +2474,57 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fafk_5fpass_2eproto
     "\030\001 \001(\004\022\020\n\010ended_at\030\002 \001(\004\022\024\n\014battle_count"
     "\030\003 \001(\r\022\021\n\twin_count\030\004 \001(\r\022\022\n\nexp_gained\030"
     "\005 \001(\004\022\025\n\rsilver_gained\030\006 \001(\004\022\022\n\nitem_cou"
-    "nt\030\007 \001(\r\022\023\n\013pending_ack\030\010 \001(\010\"\226\002\n\017AfkPas"
-    "sPlanView\022\017\n\007plan_id\030\001 \001(\r\022\021\n\tplan_name\030"
-    "\002 \001(\t\022\023\n\013period_days\030\003 \001(\r\022\033\n\023price_curr"
-    "ency_type\030\004 \001(\r\022\r\n\005price\030\005 \001(\004\022\025\n\rbonus_"
-    "item_id\030\006 \001(\r\022\030\n\020bonus_item_count\030\007 \001(\r\022"
-    "\027\n\017bonus_item_name\030\010 \001(\t\022\033\n\023bonus_item_i"
-    "con_key\030\t \001(\t\022\027\n\017bonus_frame_key\030\n \001(\t\022\020"
-    "\n\010icon_key\030\013 \001(\t\022\014\n\004desc\030\014 \001(\t\"\360\003\n\013AfkPa"
-    "ssInfo\022\022\n\nexpires_at\030\001 \001(\004\022\022\n\nserver_now"
-    "\030\002 \001(\004\022\033\n\023price_currency_type\030\003 \001(\r\022\r\n\005p"
-    "rice\030\004 \001(\004\022\023\n\013period_days\030\005 \001(\r\022\032\n\022max_r"
-    "emaining_days\030\006 \001(\r\022\033\n\023remind_before_hou"
-    "rs\030\007 \001(\r\022\017\n\007balance\030\010 \001(\004\022$\n\034auto_return"
-    "_city_on_team_end\030\t \001(\010\022)\n\014hosted_recap\030"
-    "\n \001(\0132\023.HostedRecapSummary\022\036\n\026unlocked_l"
-    "oadout_slots\030\013 \001(\r\022\037\n\027stage2_tradable_en"
-    "abled\030\014 \001(\010\022\034\n\024market_listing_limit\030\r \001("
-    "\r\022\034\n\024stall_duration_hours\030\016 \001(\r\022\037\n\027weekl"
-    "y_free_trial_quota\030\017 \001(\r\022\036\n\026weekly_free_"
-    "trial_used\030\020 \001(\r\022\037\n\005plans\030\021 \003(\0132\020.AfkPas"
-    "sPlanView\"\023\n\021GetAfkPassRequest\"X\n\022GetAfk"
-    "PassResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022\032\n\004info\030\002 \001(\0132\014.AfkPassInfo"
-    "\"\225\001\n\021BuyAfkPassRequest\022\031\n\021client_request"
-    "_id\030\001 \001(\004\022\036\n\026expected_currency_type\030\002 \001("
-    "\r\022\026\n\016expected_price\030\003 \001(\004\022\017\n\007plan_id\030\004 \001"
-    "(\r\022\034\n\024expected_period_days\030\005 \001(\r\"\201\001\n\022Buy"
-    "AfkPassResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022\032\n\004info\030\002 \001(\0132\014.AfkPassI"
-    "nfo\022\020\n\010replayed\030\003 \001(\010\022\025\n\003bag\030\004 \001(\0132\010.Bag"
-    "Info\"0\n\023GmSetAfkPassRequest\022\031\n\021remaining"
-    "_seconds\030\001 \001(\r\"Z\n\024GmSetAfkPassResponse\022&"
-    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\032"
-    "\n\004info\030\002 \001(\0132\014.AfkPassInfo\"A\n\031SetAfkPass"
-    "SettingsRequest\022$\n\034auto_return_city_on_t"
-    "eam_end\030\001 \001(\010\"`\n\032SetAfkPassSettingsRespo"
-    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
-    "age\022\032\n\004info\030\002 \001(\0132\014.AfkPassInfo\"+\n\025AckHo"
-    "stedRecapRequest\022\022\n\nstarted_at\030\001 \001(\004\"\\\n\026"
-    "AckHostedRecapResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022\032\n\004info\030\002 \001(\0132\014.A"
-    "fkPassInfo2\343\002\n\030SceneAfkPassClientPlayer\022"
-    "5\n\nGetAfkPass\022\022.GetAfkPassRequest\032\023.GetA"
-    "fkPassResponse\0225\n\nBuyAfkPass\022\022.BuyAfkPas"
-    "sRequest\032\023.BuyAfkPassResponse\022;\n\014GmSetAf"
-    "kPass\022\024.GmSetAfkPassRequest\032\025.GmSetAfkPa"
-    "ssResponse\022M\n\022SetAfkPassSettings\022\032.SetAf"
-    "kPassSettingsRequest\032\033.SetAfkPassSetting"
-    "sResponse\022A\n\016AckHostedRecap\022\026.AckHostedR"
-    "ecapRequest\032\027.AckHostedRecapResponse\032\n\200\250"
-    "\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "nt\030\007 \001(\r\022\023\n\013pending_ack\030\010 \001(\010\"\220\002\n\017AfkPas"
+    "sPlanView\022\017\n\007plan_id\030\001 \001(\r\022\023\n\013period_day"
+    "s\030\003 \001(\r\022\033\n\023price_currency_type\030\004 \001(\r\022\r\n\005"
+    "price\030\005 \001(\004\022\025\n\rbonus_item_id\030\006 \001(\r\022\030\n\020bo"
+    "nus_item_count\030\007 \001(\r\022\033\n\023bonus_item_icon_"
+    "key\030\t \001(\t\022\027\n\017bonus_frame_key\030\n \001(\t\022\020\n\010ic"
+    "on_key\030\013 \001(\tJ\004\010\002\020\003J\004\010\010\020\tJ\004\010\014\020\rR\tplan_nam"
+    "eR\017bonus_item_nameR\004desc\"\360\003\n\013AfkPassInfo"
+    "\022\022\n\nexpires_at\030\001 \001(\004\022\022\n\nserver_now\030\002 \001(\004"
+    "\022\033\n\023price_currency_type\030\003 \001(\r\022\r\n\005price\030\004"
+    " \001(\004\022\023\n\013period_days\030\005 \001(\r\022\032\n\022max_remaini"
+    "ng_days\030\006 \001(\r\022\033\n\023remind_before_hours\030\007 \001"
+    "(\r\022\017\n\007balance\030\010 \001(\004\022$\n\034auto_return_city_"
+    "on_team_end\030\t \001(\010\022)\n\014hosted_recap\030\n \001(\0132"
+    "\023.HostedRecapSummary\022\036\n\026unlocked_loadout"
+    "_slots\030\013 \001(\r\022\037\n\027stage2_tradable_enabled\030"
+    "\014 \001(\010\022\034\n\024market_listing_limit\030\r \001(\r\022\034\n\024s"
+    "tall_duration_hours\030\016 \001(\r\022\037\n\027weekly_free"
+    "_trial_quota\030\017 \001(\r\022\036\n\026weekly_free_trial_"
+    "used\030\020 \001(\r\022\037\n\005plans\030\021 \003(\0132\020.AfkPassPlanV"
+    "iew\"\023\n\021GetAfkPassRequest\"X\n\022GetAfkPassRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022\032\n\004info\030\002 \001(\0132\014.AfkPassInfo\"\225\001\n\021B"
+    "uyAfkPassRequest\022\031\n\021client_request_id\030\001 "
+    "\001(\004\022\036\n\026expected_currency_type\030\002 \001(\r\022\026\n\016e"
+    "xpected_price\030\003 \001(\004\022\017\n\007plan_id\030\004 \001(\r\022\034\n\024"
+    "expected_period_days\030\005 \001(\r\"\201\001\n\022BuyAfkPas"
+    "sResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\032\n\004info\030\002 \001(\0132\014.AfkPassInfo\022\020\n"
+    "\010replayed\030\003 \001(\010\022\025\n\003bag\030\004 \001(\0132\010.BagInfo\"0"
+    "\n\023GmSetAfkPassRequest\022\031\n\021remaining_secon"
+    "ds\030\001 \001(\r\"Z\n\024GmSetAfkPassResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004info"
+    "\030\002 \001(\0132\014.AfkPassInfo\"A\n\031SetAfkPassSettin"
+    "gsRequest\022$\n\034auto_return_city_on_team_en"
+    "d\030\001 \001(\010\"`\n\032SetAfkPassSettingsResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n"
+    "\004info\030\002 \001(\0132\014.AfkPassInfo\"+\n\025AckHostedRe"
+    "capRequest\022\022\n\nstarted_at\030\001 \001(\004\"\\\n\026AckHos"
+    "tedRecapResponse\022&\n\rerror_message\030\001 \001(\0132"
+    "\017.TipInfoMessage\022\032\n\004info\030\002 \001(\0132\014.AfkPass"
+    "Info2\343\002\n\030SceneAfkPassClientPlayer\0225\n\nGet"
+    "AfkPass\022\022.GetAfkPassRequest\032\023.GetAfkPass"
+    "Response\0225\n\nBuyAfkPass\022\022.BuyAfkPassReque"
+    "st\032\023.BuyAfkPassResponse\022;\n\014GmSetAfkPass\022"
+    "\024.GmSetAfkPassRequest\032\025.GmSetAfkPassResp"
+    "onse\022M\n\022SetAfkPassSettings\022\032.SetAfkPassS"
+    "ettingsRequest\032\033.SetAfkPassSettingsRespo"
+    "nse\022A\n\016AckHostedRecap\022\026.AckHostedRecapRe"
+    "quest\032\027.AckHostedRecapResponse\032\n\200\250\303\001\001\210\250\303"
+    "\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fafk_5fpass_2eproto_deps[3] = {
@@ -2569,7 +2536,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fafk_5fpass_2e
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fafk_5fpass_2eproto = {
     false,
     false,
-    2312,
+    2306,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fafk_5fpass_2eproto,
     "proto/scene/player_afk_pass.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fafk_5fpass_2eproto_once,
@@ -2952,12 +2919,9 @@ PROTOBUF_NDEBUG_INLINE AfkPassPlanView::Impl_::Impl_(
     [[maybe_unused]] const ::AfkPassPlanView& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        plan_name_(arena, from.plan_name_),
-        bonus_item_name_(arena, from.bonus_item_name_),
         bonus_item_icon_key_(arena, from.bonus_item_icon_key_),
         bonus_frame_key_(arena, from.bonus_frame_key_),
-        icon_key_(arena, from.icon_key_),
-        desc_(arena, from.desc_) {}
+        icon_key_(arena, from.icon_key_) {}
 
 AfkPassPlanView::AfkPassPlanView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -2987,12 +2951,9 @@ PROTOBUF_NDEBUG_INLINE AfkPassPlanView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        plan_name_(arena),
-        bonus_item_name_(arena),
         bonus_item_icon_key_(arena),
         bonus_frame_key_(arena),
-        icon_key_(arena),
-        desc_(arena) {}
+        icon_key_(arena) {}
 
 inline void AfkPassPlanView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -3014,12 +2975,9 @@ inline void AfkPassPlanView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.plan_name_.Destroy();
-  this_._impl_.bonus_item_name_.Destroy();
   this_._impl_.bonus_item_icon_key_.Destroy();
   this_._impl_.bonus_frame_key_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -3057,36 +3015,23 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.plan_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.bonus_item_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.bonus_item_icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.bonus_frame_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
     ::memset(&_impl_.plan_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.period_days_) -
-        reinterpret_cast<char*>(&_impl_.plan_id_)) + sizeof(_impl_.period_days_));
+        reinterpret_cast<char*>(&_impl_.bonus_item_id_) -
+        reinterpret_cast<char*>(&_impl_.plan_id_)) + sizeof(_impl_.bonus_item_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    ::memset(&_impl_.price_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.bonus_item_count_) -
-        reinterpret_cast<char*>(&_impl_.price_)) + sizeof(_impl_.bonus_item_count_));
-  }
+  _impl_.bonus_item_count_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -3111,7 +3056,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 plan_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_plan_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3119,18 +3064,8 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
     }
   }
 
-  // string plan_name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_plan_name().empty()) {
-      const ::std::string& _s = this_._internal_plan_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AfkPassPlanView.plan_name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 period_days = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_period_days() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3139,7 +3074,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // uint32 price_currency_type = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_price_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3148,7 +3083,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // uint64 price = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -3157,7 +3092,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // uint32 bonus_item_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_bonus_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3166,7 +3101,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // uint32 bonus_item_count = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_bonus_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3174,18 +3109,8 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
     }
   }
 
-  // string bonus_item_name = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_bonus_item_name().empty()) {
-      const ::std::string& _s = this_._internal_bonus_item_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AfkPassPlanView.bonus_item_name");
-      target = stream->WriteStringMaybeAliased(8, _s, target);
-    }
-  }
-
   // string bonus_item_icon_key = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_bonus_item_icon_key().empty()) {
       const ::std::string& _s = this_._internal_bonus_item_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -3195,7 +3120,7 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // string bonus_frame_key = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_bonus_frame_key().empty()) {
       const ::std::string& _s = this_._internal_bonus_frame_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -3205,22 +3130,12 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   }
 
   // string icon_key = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
           _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AfkPassPlanView.icon_key");
       target = stream->WriteStringMaybeAliased(11, _s, target);
-    }
-  }
-
-  // string desc = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "AfkPassPlanView.desc");
-      target = stream->WriteStringMaybeAliased(12, _s, target);
     }
   }
 
@@ -3250,87 +3165,66 @@ PROTOBUF_NOINLINE void AfkPassPlanView::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string plan_name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_plan_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_plan_name());
-      }
-    }
-    // string bonus_item_name = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_bonus_item_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_bonus_item_name());
-      }
-    }
     // string bonus_item_icon_key = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_bonus_item_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_bonus_item_icon_key());
       }
     }
     // string bonus_frame_key = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_bonus_frame_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_bonus_frame_key());
       }
     }
     // string icon_key = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string desc = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // uint32 plan_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_plan_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_plan_id());
       }
     }
     // uint32 period_days = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_period_days() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_period_days());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint64 price = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_price() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_price());
       }
     }
     // uint32 price_currency_type = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_price_currency_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_price_currency_type());
       }
     }
     // uint32 bonus_item_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_bonus_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_item_id());
       }
     }
+  }
+   {
     // uint32 bonus_item_count = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_bonus_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_item_count());
@@ -3356,24 +3250,6 @@ void AfkPassPlanView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_plan_name().empty()) {
-        _this->_internal_set_plan_name(from._internal_plan_name());
-      } else {
-        if (_this->_impl_.plan_name_.IsDefault()) {
-          _this->_internal_set_plan_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_bonus_item_name().empty()) {
-        _this->_internal_set_bonus_item_name(from._internal_bonus_item_name());
-      } else {
-        if (_this->_impl_.bonus_item_name_.IsDefault()) {
-          _this->_internal_set_bonus_item_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_bonus_item_icon_key().empty()) {
         _this->_internal_set_bonus_item_icon_key(from._internal_bonus_item_icon_key());
       } else {
@@ -3382,7 +3258,7 @@ void AfkPassPlanView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_bonus_frame_key().empty()) {
         _this->_internal_set_bonus_frame_key(from._internal_bonus_frame_key());
       } else {
@@ -3391,7 +3267,7 @@ void AfkPassPlanView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -3400,46 +3276,35 @@ void AfkPassPlanView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_plan_id() != 0) {
         _this->_impl_.plan_id_ = from._impl_.plan_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_period_days() != 0) {
         _this->_impl_.period_days_ = from._impl_.period_days_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_price() != 0) {
         _this->_impl_.price_ = from._impl_.price_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_price_currency_type() != 0) {
         _this->_impl_.price_currency_type_ = from._impl_.price_currency_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_bonus_item_id() != 0) {
         _this->_impl_.bonus_item_id_ = from._impl_.bonus_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
-      if (from._internal_bonus_item_count() != 0) {
-        _this->_impl_.bonus_item_count_ = from._impl_.bonus_item_count_;
-      }
+  }
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (from._internal_bonus_item_count() != 0) {
+      _this->_impl_.bonus_item_count_ = from._impl_.bonus_item_count_;
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -3461,12 +3326,9 @@ void AfkPassPlanView::InternalSwap(AfkPassPlanView* PROTOBUF_RESTRICT PROTOBUF_N
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.plan_name_, &other->_impl_.plan_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bonus_item_name_, &other->_impl_.bonus_item_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bonus_item_icon_key_, &other->_impl_.bonus_item_icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.bonus_frame_key_, &other->_impl_.bonus_frame_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(AfkPassPlanView, _impl_.bonus_item_count_)
       + sizeof(AfkPassPlanView::_impl_.bonus_item_count_)

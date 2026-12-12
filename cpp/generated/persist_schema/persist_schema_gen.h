@@ -33,9 +33,11 @@ struct RetiredField
     std::string_view message; // 消息全名,不带前导点
     int number;
 };
-inline constexpr std::array<RetiredField, 25> kRetiredFields = {{
+inline constexpr std::array<RetiredField, 35> kRetiredFields = {{
     {"ClientRequestRecord", 40},
     {"ClientRequestRecord", 41},
+    {"FestivalBeastPeriodProgress", 4},
+    {"FestivalBeastPermanentEligibility", 6},
     {"ItemEntry", 1},
     {"ItemEntry", 2},
     {"ItemEntry", 3},
@@ -46,13 +48,21 @@ inline constexpr std::array<RetiredField, 25> kRetiredFields = {{
     {"PlayerAllData", 4},
     {"PlayerAllData", 5},
     {"PlayerAllData", 6},
+    {"PlayerBattleResult", 44},
+    {"PlayerBattleResult", 45},
     {"PlayerCraftComp", 16},
     {"PlayerCraftComp", 17},
+    {"PlayerProfileComp", 20},
+    {"PlayerProfileComp", 21},
     {"PlayerProfileComp", 25},
+    {"PlayerRenameOp", 6},
     {"QuestAllData", 1},
     {"QuestAllData", 2},
     {"QuestAllData", 4},
     {"QuestScopeData", 3},
+    {"TravelPassSeasonProgress", 8},
+    {"TrialJournalCoopRecord", 3},
+    {"TrialJournalSoloRecord", 2},
     {"player_database", 10},
     {"player_database", 17},
     {"player_database", 18},

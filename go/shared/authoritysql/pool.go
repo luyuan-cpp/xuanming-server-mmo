@@ -15,6 +15,8 @@ import (
 
 // tidb_constraint_check_in_place_pessimistic:同键并发首发靠语句当场撞 1062 转读赢家(聊天、邮件、评级);
 // 关掉它 1062 拖到 COMMIT,写者闸门就只能判结果未知。TiDB 6.3 起才有这个变量,低于它的版本建连失败。
+// tidb_enable_clustered_index:表一律聚簇(docs/design/horizontal-scale-logical-db.md §8.6),proto 生成的建表语句不写关键字,
+// 钉在会话上建表就不看集群的全局默认值。只影响建表,运行池不建表,设了也不起作用。
 var tidbSettings = []string{
 	"SET SESSION tidb_snapshot=''",
 	"SET SESSION tidb_read_consistency='strict'",
@@ -23,6 +25,7 @@ var tidbSettings = []string{
 	"SET SESSION tidb_low_resolution_tso=OFF",
 	"SET SESSION tidb_replica_read='leader'",
 	"SET SESSION tidb_constraint_check_in_place_pessimistic=ON",
+	"SET SESSION tidb_enable_clustered_index=ON",
 }
 
 type connector struct {
@@ -359,7 +362,7 @@ var ErrUnreachable = errors.New("authority SQL startup failed")
 // Open 不记录DSN；新物理连接逐条清历史快照后再关闭staleness，禁止URL绕过。
 // 生产期望库名由领域代码常量给出；测试只能为本次随机库传入对应名字。
 func Open(ctx context.Context, dsn, expectedDatabase string, backend Backend, maxOpen int, permission Permission, options ...OpenOption) (*sql.DB, error) {
-	return open(ctx, dsn, expectedDatabase, backend, maxOpen, 5*time.Second, permission, options)
+	return open(ctx, dsn, expectedDatabase, backend, maxOpen, permission, options)
 }
 
 // OpenUnverified 只做静态校验,不连库:返回的句柄没有做过 Open 的任何一项启动核对(Ping、实际库名、强读会话、闸门表形状)。
@@ -367,19 +370,27 @@ func Open(ctx context.Context, dsn, expectedDatabase string, backend Backend, ma
 // 对同一个库跑一遍 Open 再放行(data_service 的按需打开,docs/design/data-service-startup-isolation.md §2)。
 // 每条物理连接的 pin 照旧。除此之外不要用它。
 func OpenUnverified(dsn, expectedDatabase string, backend Backend, maxOpen int, permission Permission, options ...OpenOption) (*sql.DB, error) {
-	db, _, err := newPool(dsn, expectedDatabase, backend, maxOpen, 5*time.Second, permission, options)
+	db, _, err := newPool(dsn, expectedDatabase, backend, maxOpen, permission, options)
 	return db, err
 }
 
-// OpenForMigration 与运行池复用相同的强会话约束，但DDL由迁移器的
-// statement context限制。独立池的socket预算容纳TiDB预切Region，
-// 不改变任何业务请求、锁等待或资产投递预算。
+// OpenForMigration 是迁移入口用的 Open:只收 Schema 权限,连接数固定 2 条。强会话约束与套接字时限和 Open 相同(后者由权限决定,见 ioTimeoutOf)。
 func OpenForMigration(ctx context.Context, dsn, expectedDatabase string, backend Backend, permission Permission, options ...OpenOption) (*sql.DB, error) {
 	if permission.kind != permissionSchema {
 		return nil, errors.New("migration pool requires explicit Schema permission")
 	}
 	// 迁移器占住一条连接持有GET_LOCK；取消DDL时需第二条连接发KILL QUERY。
-	return open(ctx, dsn, expectedDatabase, backend, 2, 2*time.Minute, permission, options)
+	return open(ctx, dsn, expectedDatabase, backend, 2, permission, options)
+}
+
+// ioTimeoutOf 是一条连接单次读写的时限。Schema 权限的池只跑迁移:单条 DDL 的硬超时由 schemamigrate 管(60 秒,到点旁路 KILL),
+// SPLIT 要等 Region 切完并打散。按业务的 5 秒断开的话,DDL 还在服务端跑,这边已经报错,迁移台账就停在 dirty。
+// 业务请求、锁等待、资产投递走别的权限,时限不变。
+func ioTimeoutOf(permission Permission) time.Duration {
+	if permission.kind == permissionSchema {
+		return 2 * time.Minute
+	}
+	return 5 * time.Second
 }
 
 // DSNForSchema 把控制账号的连接串指到某个逻辑库。同一集群上的逻辑库共用注册、维护账号，
@@ -403,7 +414,7 @@ func DSNForSchema(dsn, schema string) (string, error) {
 const connMaxIdle = 3 * time.Minute
 
 // newPool 是 open 不连库的那一半:校验参数、建连接器、设连接池上限。
-func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeout time.Duration, permission Permission, options []OpenOption) (*sql.DB, Backend, error) {
+func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, permission Permission, options []OpenOption) (*sql.DB, Backend, error) {
 	var opts openOptions
 	for _, option := range options {
 		option(&opts)
@@ -434,8 +445,8 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeo
 	parsed.ParseTime = true
 	parsed.MultiStatements = false
 	parsed.Timeout = time.Second
-	parsed.ReadTimeout = ioTimeout
-	parsed.WriteTimeout = ioTimeout
+	parsed.ReadTimeout = ioTimeoutOf(permission)
+	parsed.WriteTimeout = parsed.ReadTimeout
 	if opts.placement != nil && (opts.strictTLS.CAFile != "" || opts.strictTLS.ServerName != "") {
 		return nil, "", fmt.Errorf("%w: WithStrictTLS cannot be combined with dynamic WithPlacement", ErrUnsafeTLSConfig)
 	}
@@ -466,8 +477,8 @@ func newPool(dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeo
 	return db, parsedBackend, nil
 }
 
-func open(ctx context.Context, dsn, expectedDatabase string, backend Backend, maxOpen int, ioTimeout time.Duration, permission Permission, options []OpenOption) (*sql.DB, error) {
-	db, parsedBackend, err := newPool(dsn, expectedDatabase, backend, maxOpen, ioTimeout, permission, options)
+func open(ctx context.Context, dsn, expectedDatabase string, backend Backend, maxOpen int, permission Permission, options []OpenOption) (*sql.DB, error) {
+	db, parsedBackend, err := newPool(dsn, expectedDatabase, backend, maxOpen, permission, options)
 	if err != nil {
 		return nil, err
 	}

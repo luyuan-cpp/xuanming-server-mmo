@@ -693,20 +693,22 @@ def _calc_damage(
 
 
 def _apply_damage_and_shields(
-    attacker: CombatActor, target: CombatActor, amount: int, dmg_type: int, buffs_by_id: dict[int, dict[str, Any]]
+    attacker: CombatActor, target: CombatActor, amount: int, dmg_type: int, buffs_by_id: dict[int, dict[str, Any]],
+    periodic: bool = False,
 ) -> int:
     rem = amount
-    if rem <= 0 or not target.alive():
+    # Freeze blocks every kind of damage (engine: ResolveConfiguredDamage returns 0)
+    if rem <= 0 or not target.alive() or 6 in target.controls:
         return 0
     # Evasion check
     if target.mods.get(7, 0.0) > 0:
         # Simplified evasion factor applied cleanly in caller or here via deterministic expected/RNG if needed
         pass
-    # Absorb via shields
+    # Absorb via shields; periodic damage (Poison / Burn) goes straight through them
     new_shields = []
     for sh in target.shields:
         flt = sh.get("filter", 0)
-        if flt != 0 and ((flt == 1 and dmg_type != 1) or (flt == 2 and dmg_type != 0)):
+        if periodic or flt != 0 and ((flt == 1 and dmg_type != 1) or (flt == 2 and dmg_type != 0)):
             new_shields.append(sh)
             continue
         if rem > 0 and sh["cap"] > 0:
@@ -722,7 +724,7 @@ def _apply_damage_and_shields(
     target.shields = new_shields
 
     # Artifact 6 (护心珠): first 2 rounds reduce first HP dmg by 20% capped at 6% maxHp
-    if rem > 0 and 6 in target.artifacts and target.artifact_used_battle[6] == 0:
+    if rem > 0 and not periodic and 6 in target.artifacts and target.artifact_used_battle[6] == 0:
         target.artifact_used_battle[6] += 1
         red = min(int(rem * 0.20), int(target.max_hp * 0.06))
         rem = max(0, rem - red)
@@ -744,6 +746,58 @@ def _apply_damage_and_shields(
         target.hp = rev_hp
         target.revive_mark = None
     return dealt
+
+
+K_STATE_KIND_BY_TAG = {"Poison": 7, "Burn": 8}
+
+
+def _required_state_kinds(brow: dict[str, Any]) -> list[int]:
+    return [K_STATE_KIND_BY_TAG[tag] for tag in (brow.get("required_tag"), brow.get("second_required_tag")) if tag]
+
+
+def _add_dot(target: CombatActor, dot: dict[str, Any]) -> None:
+    """One instance per stack key: a weaker one never replaces a stronger one, a refresh keeps the spent extension."""
+    for i, old in enumerate(target.dots):
+        if old["key"] == dot["key"]:
+            if dot["dmg"] >= old["dmg"]:
+                target.dots[i] = {**dot, "extended": old["extended"]}
+            return
+    target.dots.append(dot)
+
+
+def _tick_dot(
+    attacker: CombatActor, target: CombatActor, dot: dict[str, Any], escalation_stacks: int,
+    buffs_by_id: dict[int, dict[str, Any]],
+) -> None:
+    dmg = dot["dmg"] * (1.0 + K_PVP_ESCALATION_STEP * escalation_stacks) * (0.5 if target.defending else 1.0)
+    _apply_damage_and_shields(attacker, target, max(1, int(dmg)), 0, buffs_by_id, periodic=True)
+
+
+def _can_detonate(target: CombatActor, brow: dict[str, Any]) -> bool:
+    """ConsumePeriodic needs every state the row names: two tags mean Poison AND Burn."""
+    return {d["kind"] for d in target.dots}.issuperset(_required_state_kinds(brow))
+
+
+def _detonate_dots(
+    attacker: CombatActor, target: CombatActor, brow: dict[str, Any], escalation_stacks: int,
+    buffs_by_id: dict[int, dict[str, Any]],
+) -> None:
+    """Resolve effect_count ticks of each matching DoT early; those ticks are spent, the rest stay."""
+    if not _can_detonate(target, brow):
+        return
+    for dot in [d for d in target.dots if d["kind"] in _required_state_kinds(brow)]:
+        for _ in range(min(dot["rounds"], max(1, int(brow.get("effect_count", 1) or 1)))):
+            dot["rounds"] -= 1
+            _tick_dot(attacker, target, dot, escalation_stacks, buffs_by_id)
+    target.dots = [d for d in target.dots if d["rounds"] > 0]
+
+
+def _extend_dots(target: CombatActor, brow: dict[str, Any]) -> None:
+    """ExtendPeriodic: any matching state, once per DoT instance."""
+    for dot in target.dots:
+        if dot["kind"] in _required_state_kinds(brow) and not dot["extended"]:
+            dot["rounds"] += max(1, int(brow.get("effect_count", 1) or 1))
+            dot["extended"] = True
 
 
 def _choose_action(
@@ -869,7 +923,8 @@ def _choose_action(
                 atk_stat = actor.phys_atk if dt == 1 else actor.mag_atk
                 score += atk_stat * atk_mult * (1.0 + 0.55 * max(0, m_tgts - 1))
                 # DoT detonate bonus
-                if any(buffs_by_id.get(bid, {}).get("battle_op") == 14 for bid in effs) and any(e.dots for e in enemies):
+                detonators = [buffs_by_id[bid] for bid in effs if buffs_by_id.get(bid, {}).get("battle_op") == 14]
+                if any(_can_detonate(e, brow) for brow in detonators for e in enemies):
                     score *= 1.45
                 # Charge bonus (slightly discounted for 1-turn delay)
                 if any(buffs_by_id.get(bid, {}).get("battle_op") == 27 for bid in effs):
@@ -1272,7 +1327,10 @@ def simulate_battle(
                             ch = float(brow.get("application_chance", 0.75) or 0.75)
                             if rng.random() < ch:
                                 dot_dmg = int((per_lvl * actor.level + ratio * actor.mag_atk) * rank_fac * (1.0 + actor.pet_entry_mods.get(7, 0.0)) * (K_PVP_DAMAGE_SCALE if is_pvp else 1.0))
-                                t.dots.append({"kind": sk, "dmg": max(1, dot_dmg), "rounds": int(brow.get("tick_count", dur) or dur)})
+                                _add_dot(t, {
+                                    "kind": sk, "key": int(brow.get("stack_key", 0) or 0) or bid, "dmg": max(1, dot_dmg),
+                                    "rounds": int(brow.get("tick_count", dur) or dur), "extended": False,
+                                })
                         elif op == 8:  # ReviveMark
                             regen = int(per_lvl * actor.level * rank_fac * sup_mult)
                             t.revive_mark = {"regen": regen, "rounds": dur, "revive_ratio": float(brow.get("secondary_ratio", 0.2) or 0.2)}
@@ -1293,13 +1351,9 @@ def simulate_battle(
                             elif rng.random() < max(0.05, ch - res):
                                 t.controls[sk] = max(t.controls.get(sk, 0), dur)
                         elif op == 14:  # ConsumePeriodic (毒火交攻 / 引火毒爆 / 炎刃引爆)
-                            if t.dots:
-                                burst = sum(d["dmg"] * d["rounds"] for d in t.dots)
-                                t.dots.clear()
-                                _apply_damage_and_shields(actor, t, burst, 0, buffs_by_id)
+                            _detonate_dots(actor, t, brow, esc_stacks, buffs_by_id)
                         elif op == 15:  # ExtendPeriodic
-                            for d in t.dots:
-                                d["rounds"] += int(brow.get("effect_count", 1) or 1)
+                            _extend_dots(t, brow)
                         elif op == 26:  # CopyTargetSkill (玄镜映法) - simplified mirror cast of best enemy dmg skill at 85%
                             cdmg, _ = _calc_damage(actor, t, 4.0 * actor.level, 0.9 * ratio, 0, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
                             _apply_damage_and_shields(actor, t, cdmg, 0, buffs_by_id)
@@ -1316,7 +1370,7 @@ def simulate_battle(
             # DoT ticks
             new_dots = []
             for d in a.dots:
-                _apply_damage_and_shields(a, a, d["dmg"], 0, buffs_by_id)
+                _tick_dot(a, a, d, esc_stacks, buffs_by_id)
                 d["rounds"] -= 1
                 if d["rounds"] > 0 and a.alive():
                     new_dots.append(d)

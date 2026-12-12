@@ -1555,7 +1555,7 @@ type BattlePetSnapshot struct {
 	// kPetActorIdBase 段的局内号,真实 pet_id 存进 BattleActorState.pet_id,结算回写只认它。
 	PetId          uint64                           `protobuf:"varint,1,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`
 	OwnerPlayerId  uint64                           `protobuf:"varint,2,opt,name=owner_player_id,json=ownerPlayerId,proto3" json:"owner_player_id,omitempty"` // 主人;决定队伍与结算归属
-	PetName        string                           `protobuf:"bytes,3,opt,name=pet_name,json=petName,proto3" json:"pet_name,omitempty"`
+	PetName        string                           `protobuf:"bytes,3,opt,name=pet_name,json=petName,proto3" json:"pet_name,omitempty"`                      // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌;战斗端据此给灵宠 actor 起名,空则发 Pet 表令牌
 	PetTableId     uint32                           `protobuf:"varint,4,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
 	Level          uint32                           `protobuf:"varint,5,opt,name=level,proto3" json:"level,omitempty"`
 	BaseAttributes *component.BaseAttributesComp    `protobuf:"bytes,6,opt,name=base_attributes,json=baseAttributes,proto3" json:"base_attributes,omitempty"`
@@ -2716,7 +2716,6 @@ type BattlePrepSealOption struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SealId        uint32                 `protobuf:"varint,1,opt,name=seal_id,json=sealId,proto3" json:"seal_id,omitempty"`
 	EffectId      uint32                 `protobuf:"varint,2,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2765,19 +2764,12 @@ func (x *BattlePrepSealOption) GetEffectId() uint32 {
 	return 0
 }
 
-func (x *BattlePrepSealOption) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 // 论剑 V3 战前 15 秒明牌变阵可选首发灵宠摘要（仅向收信本人下发）。
 type BattlePrepPetOption struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	PetId          uint64                 `protobuf:"varint,1,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`
 	PetTableId     uint32                 `protobuf:"varint,2,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
-	PetName        string                 `protobuf:"bytes,3,opt,name=pet_name,json=petName,proto3" json:"pet_name,omitempty"`
+	PetName        string                 `protobuf:"bytes,3,opt,name=pet_name,json=petName,proto3" json:"pet_name,omitempty"` // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
 	Level          uint32                 `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
 	MaxHealth      uint64                 `protobuf:"varint,5,opt,name=max_health,json=maxHealth,proto3" json:"max_health,omitempty"`
 	Speed          uint64                 `protobuf:"varint,6,opt,name=speed,proto3" json:"speed,omitempty"`
@@ -2897,7 +2889,7 @@ type BattlePrepPlayerState struct {
 	SelectedSealId     uint32                 `protobuf:"varint,3,opt,name=selected_seal_id,json=selectedSealId,proto3" json:"selected_seal_id,omitempty"`
 	SelectedPetId      uint64                 `protobuf:"varint,4,opt,name=selected_pet_id,json=selectedPetId,proto3" json:"selected_pet_id,omitempty"`
 	SelectedPetTableId uint32                 `protobuf:"varint,5,opt,name=selected_pet_table_id,json=selectedPetTableId,proto3" json:"selected_pet_table_id,omitempty"`
-	SelectedPetName    string                 `protobuf:"bytes,6,opt,name=selected_pet_name,json=selectedPetName,proto3" json:"selected_pet_name,omitempty"`
+	SelectedPetName    string                 `protobuf:"bytes,6,opt,name=selected_pet_name,json=selectedPetName,proto3" json:"selected_pet_name,omitempty"` // 玩家给灵宠起的名;没起过为空,客户端按 selected_pet_table_id 查 Pet 表
 	Ready              bool                   `protobuf:"varint,7,opt,name=ready,proto3" json:"ready,omitempty"`
 	// 本人当前提名的本局禁用技能有序列表（0..3，下标 0 为最高优先级；仅向同队下发）。
 	NominatedBanSkillIds []uint32 `protobuf:"varint,8,rep,packed,name=nominated_ban_skill_ids,json=nominatedBanSkillIds,proto3" json:"nominated_ban_skill_ids,omitempty"`
@@ -4368,7 +4360,7 @@ type FestivalBeastBattleContext struct {
 	FirstHeavyRound         uint32                 `protobuf:"varint,12,opt,name=first_heavy_round,json=firstHeavyRound,proto3" json:"first_heavy_round,omitempty"`             // 首次重击回合（默认 3）
 	TelegraphLeadRounds     uint32                 `protobuf:"varint,13,opt,name=telegraph_lead_rounds,json=telegraphLeadRounds,proto3" json:"telegraph_lead_rounds,omitempty"` // 预告提前回合数（默认 1，即 R2/5/8/11）
 	HeavyDamagePercent      uint32                 `protobuf:"varint,14,opt,name=heavy_damage_percent,json=heavyDamagePercent,proto3" json:"heavy_damage_percent,omitempty"`    // 重击倍率百分比（默认 180）
-	BossName                string                 `protobuf:"bytes,15,opt,name=boss_name,json=bossName,proto3" json:"boss_name,omitempty"`                                     // 冻结首领展示名
+	BossName                string                 `protobuf:"bytes,15,opt,name=boss_name,json=bossName,proto3" json:"boss_name,omitempty"`                                     // 冻结首领展示名：配置表令牌 @@i18n:tbl:FestivalBeastActivity:<id>:boss_name，战斗端原样转进 BattleActorState.name
 	BossHealth              uint64                 `protobuf:"varint,16,opt,name=boss_health,json=bossHealth,proto3" json:"boss_health,omitempty"`                              // 冻结档位首领气血上限
 	BossPhysicalAttack      uint64                 `protobuf:"varint,17,opt,name=boss_physical_attack,json=bossPhysicalAttack,proto3" json:"boss_physical_attack,omitempty"`    // 冻结档位首领物理攻击
 	BossDefense             uint64                 `protobuf:"varint,18,opt,name=boss_defense,json=bossDefense,proto3" json:"boss_defense,omitempty"`                           // 冻结档位首领防御
@@ -5866,7 +5858,7 @@ type BattleActorBuildSummary struct {
 	WuxingElement    uint32                 `protobuf:"varint,7,opt,name=wuxing_element,json=wuxingElement,proto3" json:"wuxing_element,omitempty"` // 1金/2木/3水/4火/5土
 	SeasonSealId     uint32                 `protobuf:"varint,8,opt,name=season_seal_id,json=seasonSealId,proto3" json:"season_seal_id,omitempty"`
 	ActivePetTableId uint32                 `protobuf:"varint,9,opt,name=active_pet_table_id,json=activePetTableId,proto3" json:"active_pet_table_id,omitempty"`
-	ActivePetName    string                 `protobuf:"bytes,10,opt,name=active_pet_name,json=activePetName,proto3" json:"active_pet_name,omitempty"`
+	ActivePetName    string                 `protobuf:"bytes,10,opt,name=active_pet_name,json=activePetName,proto3" json:"active_pet_name,omitempty"`           // 玩家给灵宠起的名;没起过为空,客户端按 active_pet_table_id 查 Pet 表
 	ActivePetElement uint32                 `protobuf:"varint,11,opt,name=active_pet_element,json=activePetElement,proto3" json:"active_pet_element,omitempty"` // 1金/2木/3水/4火/5土
 	SkillTableIds    []uint32               `protobuf:"varint,12,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
 	WuxingSigilIds   []uint32               `protobuf:"varint,13,rep,packed,name=wuxing_sigil_ids,json=wuxingSigilIds,proto3" json:"wuxing_sigil_ids,omitempty"`
@@ -6704,11 +6696,10 @@ const file_proto_battle_battle_data_proto_rawDesc = "" +
 	"\x0frequired_agrees\x18\x06 \x01(\rR\x0erequiredAgrees\x12,\n" +
 	"\x12next_allowed_round\x18\a \x01(\rR\x10nextAllowedRound\x12\x1a\n" +
 	"\brejected\x18\b \x01(\bR\brejected\x12\x16\n" +
-	"\x06passed\x18\t \x01(\bR\x06passed\"`\n" +
+	"\x06passed\x18\t \x01(\bR\x06passed\"X\n" +
 	"\x14BattlePrepSealOption\x12\x17\n" +
 	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12\x1b\n" +
-	"\teffect_id\x18\x02 \x01(\rR\beffectId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"\xc2\x02\n" +
+	"\teffect_id\x18\x02 \x01(\rR\beffectIdJ\x04\b\x03\x10\x04R\x04name\"\xc2\x02\n" +
 	"\x13BattlePrepPetOption\x12\x15\n" +
 	"\x06pet_id\x18\x01 \x01(\x04R\x05petId\x12 \n" +
 	"\fpet_table_id\x18\x02 \x01(\rR\n" +

@@ -19,6 +19,7 @@
 #include "core/network/grpc_client_call.h"
 #include "time/comp/timer_task_comp.h"
 
+#include "battle_fault_point.h"
 #include "battle_room_table.h"
 #include "battle_spectate_relay.h"
 #include "pve_llm_director.h"
@@ -128,6 +129,8 @@ public:
 
     // 常规 PvE 房间自动装配类玩家怪物 AI 开关(默认开启;可通过 MMORPG_PVE_MONSTER_AI_ENABLED=0 关闭)。
     void SetAutoHumanLikePveAiEnabled(bool enabled) { autoHumanLikePveAiEnabled = enabled; }
+    // 故障演练用的故障点(battle_fault_point.h):main.cpp 启动时按 BATTLE_FAULT_POINT 与运行模式解析后装一次,生产恒为 kNone。
+    void SetFaultPoint(battle_fault_point::FaultPoint point) { faultPoint = point; }
     // 注入节点级可选异步 LLM 慢脑导演(默认空 = 纯本地快脑;只在 EventLoop 线程调用)。
     void SetPveLlmDirector(std::shared_ptr<battle_ai::PveLlmDirector> director);
 
@@ -874,6 +877,8 @@ private:
     // 常规 PvE 房间自动装配类玩家怪物 AI 开关与可选异步慢脑导演(默认关闭)。
     bool autoHumanLikePveAiEnabled = true;
     std::shared_ptr<battle_ai::PveLlmDirector> pveLlmDirector;
+    // 已开启的故障点(SetFaultPoint);kNone = 没开。
+    battle_fault_point::FaultPoint faultPoint = battle_fault_point::FaultPoint::kNone;
     // 事件累计(EventCounters)。mutable:战斗帧出口(PushBattleFrame / BattleFrameConnOf)是 const 方法,丢帧也要计数。
     mutable EventCounters eventCounters;
 

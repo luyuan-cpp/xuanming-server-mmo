@@ -86,7 +86,6 @@ func (x *TrialJournalLoadoutSnapshot) GetSeasonSealId() uint32 {
 type TrialJournalSoloRecord struct {
 	state         protoimpl.MessageState       `protogen:"open.v1"`
 	BestRounds    uint32                       `protobuf:"varint,1,opt,name=best_rounds,json=bestRounds,proto3" json:"best_rounds,omitempty"`
-	AchievedAtMs  uint64                       `protobuf:"varint,2,opt,name=achieved_at_ms,json=achievedAtMs,proto3" json:"achieved_at_ms,omitempty"`
 	Loadout       *TrialJournalLoadoutSnapshot `protobuf:"bytes,3,opt,name=loadout,proto3" json:"loadout,omitempty"`
 	BattleId      uint64                       `protobuf:"varint,4,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"` // 刷新该单人最佳回合时的权威 battle_id（供回放与约战帖引用）
 	unknownFields protoimpl.UnknownFields
@@ -130,13 +129,6 @@ func (x *TrialJournalSoloRecord) GetBestRounds() uint32 {
 	return 0
 }
 
-func (x *TrialJournalSoloRecord) GetAchievedAtMs() uint64 {
-	if x != nil {
-		return x.AchievedAtMs
-	}
-	return 0
-}
-
 func (x *TrialJournalSoloRecord) GetLoadout() *TrialJournalLoadoutSnapshot {
 	if x != nil {
 		return x.Loadout
@@ -156,7 +148,6 @@ type TrialJournalCoopRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BestRounds    uint32                 `protobuf:"varint,1,opt,name=best_rounds,json=bestRounds,proto3" json:"best_rounds,omitempty"`
 	PartySize     uint32                 `protobuf:"varint,2,opt,name=party_size,json=partySize,proto3" json:"party_size,omitempty"`
-	AchievedAtMs  uint64                 `protobuf:"varint,3,opt,name=achieved_at_ms,json=achievedAtMs,proto3" json:"achieved_at_ms,omitempty"`
 	PetTableId    uint32                 `protobuf:"varint,4,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
 	TeammateNames []string               `protobuf:"bytes,5,rep,name=teammate_names,json=teammateNames,proto3" json:"teammate_names,omitempty"` // 开局冻结的同队其他成员展示名（至多 4 名，已脱敏）
 	BattleId      uint64                 `protobuf:"varint,6,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`               // 刷新该合战最快回合时的权威 battle_id（供回放与约战帖引用）
@@ -204,13 +195,6 @@ func (x *TrialJournalCoopRecord) GetBestRounds() uint32 {
 func (x *TrialJournalCoopRecord) GetPartySize() uint32 {
 	if x != nil {
 		return x.PartySize
-	}
-	return 0
-}
-
-func (x *TrialJournalCoopRecord) GetAchievedAtMs() uint64 {
-	if x != nil {
-		return x.AchievedAtMs
 	}
 	return 0
 }
@@ -492,23 +476,21 @@ const file_proto_common_component_player_trial_journal_comp_proto_rawDesc = "" +
 	"\fpet_table_id\x18\x01 \x01(\rR\n" +
 	"petTableId\x12.\n" +
 	"\x13artifact_effect_ids\x18\x02 \x03(\rR\x11artifactEffectIds\x12$\n" +
-	"\x0eseason_seal_id\x18\x03 \x01(\rR\fseasonSealId\"\xb4\x01\n" +
+	"\x0eseason_seal_id\x18\x03 \x01(\rR\fseasonSealId\"\xa4\x01\n" +
 	"\x16TrialJournalSoloRecord\x12\x1f\n" +
 	"\vbest_rounds\x18\x01 \x01(\rR\n" +
-	"bestRounds\x12$\n" +
-	"\x0eachieved_at_ms\x18\x02 \x01(\x04R\fachievedAtMs\x126\n" +
+	"bestRounds\x126\n" +
 	"\aloadout\x18\x03 \x01(\v2\x1c.TrialJournalLoadoutSnapshotR\aloadout\x12\x1b\n" +
-	"\tbattle_id\x18\x04 \x01(\x04R\bbattleId\"\xe4\x01\n" +
+	"\tbattle_id\x18\x04 \x01(\x04R\bbattleIdJ\x04\b\x02\x10\x03R\x0eachieved_at_ms\"\xd4\x01\n" +
 	"\x16TrialJournalCoopRecord\x12\x1f\n" +
 	"\vbest_rounds\x18\x01 \x01(\rR\n" +
 	"bestRounds\x12\x1d\n" +
 	"\n" +
-	"party_size\x18\x02 \x01(\rR\tpartySize\x12$\n" +
-	"\x0eachieved_at_ms\x18\x03 \x01(\x04R\fachievedAtMs\x12 \n" +
+	"party_size\x18\x02 \x01(\rR\tpartySize\x12 \n" +
 	"\fpet_table_id\x18\x04 \x01(\rR\n" +
 	"petTableId\x12%\n" +
 	"\x0eteammate_names\x18\x05 \x03(\tR\rteammateNames\x12\x1b\n" +
-	"\tbattle_id\x18\x06 \x01(\x04R\bbattleId\"\xe2\x02\n" +
+	"\tbattle_id\x18\x06 \x01(\x04R\bbattleIdJ\x04\b\x03\x10\x04R\x0eachieved_at_ms\"\xe2\x02\n" +
 	"\x17TrialJournalEntryRecord\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\rR\aentryId\x12!\n" +
 	"\frule_version\x18\x02 \x01(\rR\vruleVersion\x124\n" +

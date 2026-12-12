@@ -63,7 +63,7 @@ struct FCfgTravelPassTierRow : public FTableRowBase
 	UPROPERTY(BlueprintReadOnly, Category = "Config|TravelPassTier")
 	int32 pass_id = 0;
 
-	/** 期次内档位序号（1..64，映射至 free/premium 64 位领奖掩码，同 pass_id 内唯一） */
+	/** 期次内档位序号（1..32，映射至 free/premium 领奖掩码第 tier_index-1 位，同 pass_id 内唯一） */
 	UPROPERTY(BlueprintReadOnly, Category = "Config|TravelPassTier")
 	int32 tier_index = 0;
 

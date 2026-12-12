@@ -428,11 +428,11 @@ constexpr SkillVfxCosmeticEntry::ParseTableT_ SkillVfxCosmeticEntry::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_._has_bits_),
       0, // no _extensions_
-      17, 248,  // max_field_number, fast_idx_mask
+      17, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294836224,  // skipmap
+      4294842372,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      17,  // num_field_entries
+      14,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -442,139 +442,102 @@ constexpr SkillVfxCosmeticEntry::ParseTableT_ SkillVfxCosmeticEntry::InternalGen
       ::_pbi::TcParser::GetTable<::SkillVfxCosmeticEntry>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 owned_card_count = 16;
+      {::_pbi::TcParser::FastV32S2,
+       {384, 12, 0,
+        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_card_count_)}},
       // uint32 config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.config_id_), 8>(),
-       {8, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.config_id_), 5>(),
+       {8, 5, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.config_id_)}},
       // string vfx_key = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.vfx_key_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 skill_table_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.skill_table_id_), 9>(),
-       {32, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.skill_table_id_), 6>(),
+       {32, 6, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.skill_table_id_)}},
       // string fx_id = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
+       {42, 1, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.fx_id_)}},
       // string projectile_fx_id = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 3, 0,
+       {50, 2, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.projectile_fx_id_)}},
       // string telegraph_fx_id = 7;
       {::_pbi::TcParser::FastUS1,
-       {58, 4, 0,
+       {58, 3, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.telegraph_fx_id_)}},
       // string tint_hex = 8;
       {::_pbi::TcParser::FastUS1,
-       {66, 5, 0,
+       {66, 4, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.tint_hex_)}},
       // uint32 sort_order = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.sort_order_), 10>(),
-       {72, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.sort_order_), 7>(),
+       {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.sort_order_)}},
       // bool owned = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SkillVfxCosmeticEntry, _impl_.owned_), 11>(),
-       {80, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SkillVfxCosmeticEntry, _impl_.owned_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_)}},
       // uint64 mall_sku_id = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillVfxCosmeticEntry, _impl_.mall_sku_id_), 12>(),
-       {88, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SkillVfxCosmeticEntry, _impl_.mall_sku_id_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.mall_sku_id_)}},
-      // string acquire_hint = 12;
-      {::_pbi::TcParser::FastUS1,
-       {98, 6, 0,
-        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.acquire_hint_)}},
-      // string desc = 13;
-      {::_pbi::TcParser::FastUS1,
-       {106, 7, 0,
-        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 card_item_id = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.card_item_id_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.card_item_id_), 10>(),
+       {112, 10, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_id_)}},
       // uint32 card_item_count = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.card_item_count_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SkillVfxCosmeticEntry, _impl_.card_item_count_), 11>(),
+       {120, 11, 0,
         PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_count_)}},
-      // uint32 owned_card_count = 16;
-      {::_pbi::TcParser::FastV32S2,
-       {384, 15, 0,
-        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_card_count_)}},
-      // uint32 spirit_shop_goods_id = 17;
-      {::_pbi::TcParser::FastV32S2,
-       {392, 16, 0,
-        PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.spirit_shop_goods_id_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string vfx_key = 2;
       {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.vfx_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 skill_table_id = 4;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string fx_id = 5;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.fx_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.fx_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string projectile_fx_id = 6;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.projectile_fx_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.projectile_fx_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string telegraph_fx_id = 7;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.telegraph_fx_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.telegraph_fx_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string tint_hex = 8;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.tint_hex_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.tint_hex_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 9;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool owned = 10;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 mall_sku_id = 11;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.mall_sku_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string acquire_hint = 12;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.acquire_hint_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 13;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.desc_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.mall_sku_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 card_item_id = 14;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 card_item_count = 15;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 owned_card_count = 16;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 spirit_shop_goods_id = 17;
-      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\7\4\0\5\20\17\10\0\0\0\14\4\0\0\0\0\0\0\0\0\0\0"
+      "\25\0\7\0\5\20\17\10\0\0\0\0\0\0\0\0"
       "SkillVfxCosmeticEntry"
       "vfx_key"
-      "name"
       "fx_id"
       "projectile_fx_id"
       "telegraph_fx_id"
       "tint_hex"
-      "acquire_hint"
-      "desc"
     }},
   };
 }
@@ -587,9 +550,6 @@ inline constexpr SkillVfxCosmeticEntry::Impl_::Impl_(
         vfx_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         fx_id_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -600,12 +560,6 @@ inline constexpr SkillVfxCosmeticEntry::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         tint_hex_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        acquire_hint_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         config_id_{0u},
@@ -722,11 +676,11 @@ constexpr ShowcaseCosmeticEntry::ParseTableT_ ShowcaseCosmeticEntry::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_._has_bits_),
       0, // no _extensions_
-      14, 120,  // max_field_number, fast_idx_mask
+      12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294950912,  // skipmap
+      4294963208,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      14,  // num_field_entries
+      11,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -738,104 +692,86 @@ constexpr ShowcaseCosmeticEntry::ParseTableT_ ShowcaseCosmeticEntry::InternalGen
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.config_id_), 6>(),
-       {8, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.config_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.config_id_)}},
       // string cosmetic_key = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.cosmetic_key_)}},
       // uint32 slot_kind = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.slot_kind_), 7>(),
-       {24, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.slot_kind_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.slot_kind_)}},
-      // string name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string asset_key = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
+       {42, 1, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.asset_key_)}},
       // string secondary_asset_key = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 3, 0,
+       {50, 2, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.secondary_asset_key_)}},
       // uint32 sort_order = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.sort_order_), 8>(),
-       {56, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.sort_order_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.sort_order_)}},
       // bool owned = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(ShowcaseCosmeticEntry, _impl_.owned_), 9>(),
-       {64, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(ShowcaseCosmeticEntry, _impl_.owned_), 6>(),
+       {64, 6, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_)}},
       // uint32 card_item_id = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.card_item_id_), 10>(),
-       {72, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.card_item_id_), 7>(),
+       {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_id_)}},
       // uint32 card_item_count = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.card_item_count_), 11>(),
-       {80, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.card_item_count_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_count_)}},
       // uint32 owned_card_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.owned_card_count_), 12>(),
-       {88, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.owned_card_count_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_card_count_)}},
       // uint32 spirit_shop_goods_id = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_), 13>(),
-       {96, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_)}},
-      // string acquire_hint = 13;
-      {::_pbi::TcParser::FastUS1,
-       {106, 4, 0,
-        PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.acquire_hint_)}},
-      // string desc = 14;
-      {::_pbi::TcParser::FastUS1,
-       {114, 5, 0,
-        PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string cosmetic_key = 2;
       {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.cosmetic_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 slot_kind = 3;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.slot_kind_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 4;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.slot_kind_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string asset_key = 5;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.asset_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.asset_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string secondary_asset_key = 6;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.secondary_asset_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.secondary_asset_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 7;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool owned = 8;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 card_item_id = 9;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 card_item_count = 10;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 owned_card_count = 11;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 spirit_shop_goods_id = 12;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string acquire_hint = 13;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.acquire_hint_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 14;
-      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.desc_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\14\0\4\11\23\0\0\0\0\0\0\14\4\0"
+      "\25\0\14\0\11\23\0\0\0\0\0\0\0\0\0\0"
       "ShowcaseCosmeticEntry"
       "cosmetic_key"
-      "name"
       "asset_key"
       "secondary_asset_key"
-      "acquire_hint"
-      "desc"
     }},
   };
 }
@@ -848,19 +784,10 @@ inline constexpr ShowcaseCosmeticEntry::Impl_::Impl_(
         cosmetic_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         asset_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         secondary_asset_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        acquire_hint_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         config_id_{0u},
@@ -1575,9 +1502,9 @@ constexpr PetCosmeticEntry::ParseTableT_ PetCosmeticEntry::InternalGenerateParse
       0, // no _extensions_
       15, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294934528,  // skipmap
+      4294936068,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      15,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1589,108 +1516,90 @@ constexpr PetCosmeticEntry::ParseTableT_ PetCosmeticEntry::InternalGenerateParse
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.config_id_), 5>(),
-       {8, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.config_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.config_id_)}},
       // string cosmetic_key = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.cosmetic_key_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 target_pet_table_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.target_pet_table_id_), 6>(),
-       {32, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.target_pet_table_id_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.target_pet_table_id_)}},
       // uint32 visual_pet_table_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.visual_pet_table_id_), 7>(),
-       {40, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.visual_pet_table_id_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_pet_table_id_)}},
       // string visual_art_key = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 2, 0,
+       {50, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_art_key_)}},
       // uint32 sort_order = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.sort_order_), 8>(),
-       {56, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.sort_order_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.sort_order_)}},
       // bool owned = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetCosmeticEntry, _impl_.owned_), 10>(),
-       {64, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetCosmeticEntry, _impl_.owned_), 7>(),
+       {64, 7, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_)}},
       // uint64 mall_sku_id = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetCosmeticEntry, _impl_.mall_sku_id_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetCosmeticEntry, _impl_.mall_sku_id_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.mall_sku_id_)}},
-      // string acquire_hint = 10;
-      {::_pbi::TcParser::FastUS1,
-       {82, 3, 0,
-        PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.acquire_hint_)}},
-      // string desc = 11;
-      {::_pbi::TcParser::FastUS1,
-       {90, 4, 0,
-        PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 card_item_id = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.card_item_id_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.card_item_id_), 8>(),
+       {96, 8, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_id_)}},
       // uint32 card_item_count = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.card_item_count_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.card_item_count_), 9>(),
+       {104, 9, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_count_)}},
       // uint32 owned_card_count = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.owned_card_count_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.owned_card_count_), 10>(),
+       {112, 10, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_card_count_)}},
       // uint32 spirit_shop_goods_id = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.spirit_shop_goods_id_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetCosmeticEntry, _impl_.spirit_shop_goods_id_), 11>(),
+       {120, 11, 0,
         PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.spirit_shop_goods_id_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string cosmetic_key = 2;
       {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.cosmetic_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 target_pet_table_id = 4;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.target_pet_table_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.target_pet_table_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 visual_pet_table_id = 5;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_pet_table_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_pet_table_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string visual_art_key = 6;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_art_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.visual_art_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 7;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool owned = 8;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 mall_sku_id = 9;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.mall_sku_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string acquire_hint = 10;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.acquire_hint_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 11;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.desc_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.mall_sku_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 card_item_id = 12;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 card_item_count = 13;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.card_item_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 owned_card_count = 14;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.owned_card_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 spirit_shop_goods_id = 15;
-      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.spirit_shop_goods_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\20\0\14\4\0\0\16\0\0\0\14\4\0\0\0\0"
+      "\20\0\14\0\0\16\0\0\0\0\0\0\0\0\0\0"
       "PetCosmeticEntry"
       "cosmetic_key"
-      "name"
       "visual_art_key"
-      "acquire_hint"
-      "desc"
     }},
   };
 }
@@ -1703,16 +1612,7 @@ inline constexpr PetCosmeticEntry::Impl_::Impl_(
         cosmetic_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         visual_art_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        acquire_hint_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         config_id_{0u},
@@ -2823,9 +2723,9 @@ constexpr CharacterAppearanceSeriesProgress::ParseTableT_ CharacterAppearanceSer
       0, // no _extensions_
       15, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294934528,  // skipmap
+      4294934916,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      15,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2837,60 +2737,51 @@ constexpr CharacterAppearanceSeriesProgress::ParseTableT_ CharacterAppearanceSer
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 series_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.series_id_), 6>(),
-       {8, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.series_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.series_id_)}},
       // string series_key = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 2, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.series_key_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 3, 0,
-        PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 sort_order = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.sort_order_), 7>(),
-       {32, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.sort_order_), 4>(),
+       {32, 4, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.sort_order_)}},
       // uint32 owned_count = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.owned_count_), 8>(),
-       {40, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.owned_count_), 5>(),
+       {40, 5, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.owned_count_)}},
       // uint32 total_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.total_count_), 9>(),
-       {48, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.total_count_), 6>(),
+       {48, 6, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.total_count_)}},
       // bool completed = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceSeriesProgress, _impl_.completed_), 10>(),
-       {56, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceSeriesProgress, _impl_.completed_), 7>(),
+       {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.completed_)}},
-      // string completion_badge_name = 8;
-      {::_pbi::TcParser::FastUS1,
-       {66, 4, 0,
-        PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.completion_badge_name_)}},
-      // string epilogue_title = 9;
-      {::_pbi::TcParser::FastUS1,
-       {74, 5, 0,
-        PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.epilogue_title_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // repeated string member_appearance_ids = 10;
       {::_pbi::TcParser::FastUR1,
        {82, 0, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.member_appearance_ids_)}},
       // uint32 missing_unlockable_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_), 8>(),
+       {88, 8, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_)}},
       // uint64 bundle_original_diamond = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_), 9>(),
+       {96, 9, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_)}},
       // uint64 bundle_discount_diamond = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_), 13>(),
-       {104, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_), 10>(),
+       {104, 10, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_)}},
       // uint32 bundle_discount_bps = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_), 14>(),
-       {112, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_), 11>(),
+       {112, 11, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_)}},
       // repeated string missing_appearance_ids = 15;
       {::_pbi::TcParser::FastUR1,
@@ -2900,44 +2791,35 @@ constexpr CharacterAppearanceSeriesProgress::ParseTableT_ CharacterAppearanceSer
       65535, 65535
     }}, {{
       // uint32 series_id = 1;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.series_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.series_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string series_key = 2;
       {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.series_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 4;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.sort_order_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.sort_order_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 owned_count = 5;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.owned_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.owned_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 total_count = 6;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.total_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.total_count_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool completed = 7;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.completed_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
-      // string completion_badge_name = 8;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.completion_badge_name_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string epilogue_title = 9;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.epilogue_title_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.completed_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // repeated string member_appearance_ids = 10;
       {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.member_appearance_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
       // uint32 missing_unlockable_count = 11;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 bundle_original_diamond = 12;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 bundle_discount_diamond = 13;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 bundle_discount_bps = 14;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated string missing_appearance_ids = 15;
       {PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.missing_appearance_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
     }},
     // no aux_entries
     {{
-      "\41\0\12\4\0\0\0\0\25\16\25\0\0\0\0\26"
+      "\41\0\12\0\0\0\0\25\0\0\0\0\26\0\0\0"
       "CharacterAppearanceSeriesProgress"
       "series_key"
-      "name"
-      "completion_badge_name"
-      "epilogue_title"
       "member_appearance_ids"
       "missing_appearance_ids"
     }},
@@ -2960,15 +2842,6 @@ inline constexpr CharacterAppearanceSeriesProgress::Impl_::Impl_(
          }
         ,
         series_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        completion_badge_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        epilogue_title_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         series_id_{0u},
@@ -3087,9 +2960,9 @@ constexpr CharacterAppearanceEntry::ParseTableT_ CharacterAppearanceEntry::Inter
       0, // no _extensions_
       8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294967044,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -3100,63 +2973,57 @@ constexpr CharacterAppearanceEntry::ParseTableT_ CharacterAppearanceEntry::Inter
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
       // uint32 series_id = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.series_id_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.series_id_), 6>(),
+       {64, 6, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.series_id_)}},
       // uint32 config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.config_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.config_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.config_id_)}},
       // string appearance_id = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 0, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.appearance_id_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 sort_order = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.sort_order_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(CharacterAppearanceEntry, _impl_.sort_order_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.sort_order_)}},
       // bool trial_used = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.trial_used_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.trial_used_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.trial_used_)}},
       // bool owned = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.owned_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.owned_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.owned_)}},
       // bool card_unlockable = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.card_unlockable_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(CharacterAppearanceEntry, _impl_.card_unlockable_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.card_unlockable_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string appearance_id = 2;
       {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.appearance_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 4;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool trial_used = 5;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.trial_used_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.trial_used_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool owned = 6;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.owned_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.owned_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool card_unlockable = 7;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.card_unlockable_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.card_unlockable_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 series_id = 8;
-      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.series_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.series_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\30\0\15\4\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\30\0\15\0\0\0\0\0"
       "CharacterAppearanceEntry"
       "appearance_id"
-      "name"
     }},
   };
 }
@@ -3167,9 +3034,6 @@ inline constexpr CharacterAppearanceEntry::Impl_::Impl_(
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
         appearance_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         config_id_{0u},
@@ -6656,55 +6520,47 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_._has_bits_),
-        11, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.appearance_id_),
-        PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.sort_order_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.trial_used_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.owned_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.card_unlockable_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceEntry, _impl_.series_id_),
-        2,
-        0,
         1,
+        0,
+        2,
         3,
         4,
         5,
         6,
-        7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_._has_bits_),
-        18, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.series_id_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.series_key_),
-        PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.sort_order_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.owned_count_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.total_count_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.completed_),
-        PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.completion_badge_name_),
-        PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.epilogue_title_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.member_appearance_ids_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.missing_unlockable_count_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.bundle_original_diamond_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.bundle_discount_diamond_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_),
         PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.missing_appearance_ids_),
-        6,
-        2,
         3,
+        2,
+        4,
+        5,
+        6,
         7,
+        0,
         8,
         9,
         10,
-        4,
-        5,
-        0,
         11,
-        12,
-        13,
-        14,
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerAppearanceInfo_EquippedSkillVfxEntry_DoNotUse, _impl_._has_bits_),
@@ -6795,11 +6651,10 @@ const ::uint32_t
         34,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_._has_bits_),
-        17, // hasbit index offset
+        14, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.cosmetic_key_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.slot_kind_),
-        PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.asset_key_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.secondary_asset_key_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.sort_order_),
@@ -6808,55 +6663,44 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.card_item_count_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.owned_card_count_),
         PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_),
-        PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.acquire_hint_),
-        PROTOBUF_FIELD_OFFSET(::ShowcaseCosmeticEntry, _impl_.desc_),
-        6,
+        3,
         0,
-        7,
+        4,
         1,
         2,
-        3,
+        5,
+        6,
+        7,
         8,
         9,
         10,
-        11,
-        12,
-        13,
-        4,
-        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_._has_bits_),
-        18, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.cosmetic_key_),
-        PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.target_pet_table_id_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.visual_pet_table_id_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.visual_art_key_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.sort_order_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.owned_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.mall_sku_id_),
-        PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.acquire_hint_),
-        PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.card_item_id_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.card_item_count_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.owned_card_count_),
         PROTOBUF_FIELD_OFFSET(::PetCosmeticEntry, _impl_.spirit_shop_goods_id_),
-        5,
-        0,
-        1,
-        6,
-        7,
         2,
-        8,
-        10,
-        9,
+        0,
         3,
         4,
+        1,
+        5,
+        7,
+        6,
+        8,
+        9,
+        10,
         11,
-        12,
-        13,
-        14,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetEquippedCosmetic, _impl_._has_bits_),
         5, // hasbit index offset
@@ -6866,10 +6710,9 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_._has_bits_),
-        20, // hasbit index offset
+        17, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.vfx_key_),
-        PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.skill_table_id_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.fx_id_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.projectile_fx_id_),
@@ -6878,29 +6721,24 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.sort_order_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.owned_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.mall_sku_id_),
-        PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.acquire_hint_),
-        PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.card_item_id_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.card_item_count_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.owned_card_count_),
         PROTOBUF_FIELD_OFFSET(::SkillVfxCosmeticEntry, _impl_.spirit_shop_goods_id_),
-        8,
+        5,
         0,
+        6,
         1,
-        9,
         2,
         3,
         4,
-        5,
+        7,
+        8,
+        9,
         10,
         11,
         12,
-        6,
-        7,
         13,
-        14,
-        15,
-        16,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipPetCosmeticRequest, _impl_._has_bits_),
         7, // hasbit index offset
@@ -7192,40 +7030,40 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::CharacterAppearanceEntry)},
-        {19, sizeof(::CharacterAppearanceSeriesProgress)},
-        {52, sizeof(::PlayerAppearanceInfo_EquippedSkillVfxEntry_DoNotUse)},
-        {59, sizeof(::PlayerAppearanceInfo_EquippedShowcaseCosmeticsEntry_DoNotUse)},
-        {66, sizeof(::PlayerAppearanceInfo)},
-        {139, sizeof(::ShowcaseCosmeticEntry)},
-        {170, sizeof(::PetCosmeticEntry)},
-        {203, sizeof(::PetEquippedCosmetic)},
-        {210, sizeof(::SkillVfxCosmeticEntry)},
-        {247, sizeof(::EquipPetCosmeticRequest)},
-        {258, sizeof(::EquipPetCosmeticResponse)},
-        {271, sizeof(::EquipSkillVfxRequest)},
-        {282, sizeof(::EquipSkillVfxResponse)},
-        {295, sizeof(::GetAppearanceInfoRequest)},
-        {296, sizeof(::GetAppearanceInfoResponse)},
-        {303, sizeof(::SwitchAppearanceRequest)},
-        {312, sizeof(::SwitchAppearanceResponse)},
-        {321, sizeof(::StartAppearanceTrialRequest)},
-        {328, sizeof(::StartAppearanceTrialResponse)},
-        {337, sizeof(::CancelAppearanceTrialRequest)},
-        {338, sizeof(::CancelAppearanceTrialResponse)},
-        {345, sizeof(::ActorAppearanceChangedS2C)},
-        {358, sizeof(::AppearanceStateNotify)},
-        {365, sizeof(::BuyAppearanceSeriesBundleRequest)},
-        {376, sizeof(::BuyAppearanceSeriesBundleResponse)},
-        {389, sizeof(::EquipShowcaseCosmeticRequest)},
-        {400, sizeof(::EquipShowcaseCosmeticResponse)},
-        {413, sizeof(::CastCityCelebrationRequest)},
-        {422, sizeof(::CityCelebrationView)},
-        {451, sizeof(::CastCityCelebrationResponse)},
-        {464, sizeof(::ClaimCityCelebrationGiftRequest)},
-        {471, sizeof(::ClaimCityCelebrationGiftResponse)},
-        {492, sizeof(::CityCelebrationNotify)},
-        {501, sizeof(::SendCosmeticGiftRequest)},
-        {516, sizeof(::SendCosmeticGiftResponse)},
+        {17, sizeof(::CharacterAppearanceSeriesProgress)},
+        {44, sizeof(::PlayerAppearanceInfo_EquippedSkillVfxEntry_DoNotUse)},
+        {51, sizeof(::PlayerAppearanceInfo_EquippedShowcaseCosmeticsEntry_DoNotUse)},
+        {58, sizeof(::PlayerAppearanceInfo)},
+        {131, sizeof(::ShowcaseCosmeticEntry)},
+        {156, sizeof(::PetCosmeticEntry)},
+        {183, sizeof(::PetEquippedCosmetic)},
+        {190, sizeof(::SkillVfxCosmeticEntry)},
+        {221, sizeof(::EquipPetCosmeticRequest)},
+        {232, sizeof(::EquipPetCosmeticResponse)},
+        {245, sizeof(::EquipSkillVfxRequest)},
+        {256, sizeof(::EquipSkillVfxResponse)},
+        {269, sizeof(::GetAppearanceInfoRequest)},
+        {270, sizeof(::GetAppearanceInfoResponse)},
+        {277, sizeof(::SwitchAppearanceRequest)},
+        {286, sizeof(::SwitchAppearanceResponse)},
+        {295, sizeof(::StartAppearanceTrialRequest)},
+        {302, sizeof(::StartAppearanceTrialResponse)},
+        {311, sizeof(::CancelAppearanceTrialRequest)},
+        {312, sizeof(::CancelAppearanceTrialResponse)},
+        {319, sizeof(::ActorAppearanceChangedS2C)},
+        {332, sizeof(::AppearanceStateNotify)},
+        {339, sizeof(::BuyAppearanceSeriesBundleRequest)},
+        {350, sizeof(::BuyAppearanceSeriesBundleResponse)},
+        {363, sizeof(::EquipShowcaseCosmeticRequest)},
+        {374, sizeof(::EquipShowcaseCosmeticResponse)},
+        {387, sizeof(::CastCityCelebrationRequest)},
+        {396, sizeof(::CityCelebrationView)},
+        {425, sizeof(::CastCityCelebrationResponse)},
+        {438, sizeof(::ClaimCityCelebrationGiftRequest)},
+        {445, sizeof(::ClaimCityCelebrationGiftResponse)},
+        {466, sizeof(::CityCelebrationNotify)},
+        {475, sizeof(::SendCosmeticGiftRequest)},
+        {490, sizeof(::SendCosmeticGiftResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7270,214 +7108,214 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fappearance_2eproto
     "\n#proto/scene/player_appearance.proto\032\033p"
     "roto/db/proto_option.proto\032\033proto/common"
     "/base/tip.proto\032\035proto/common/base/empty"
-    ".proto\"\265\001\n\030CharacterAppearanceEntry\022\021\n\tc"
-    "onfig_id\030\001 \001(\r\022\025\n\rappearance_id\030\002 \001(\t\022\014\n"
-    "\004name\030\003 \001(\t\022\022\n\nsort_order\030\004 \001(\r\022\022\n\ntrial"
-    "_used\030\005 \001(\010\022\r\n\005owned\030\006 \001(\010\022\027\n\017card_unloc"
-    "kable\030\007 \001(\010\022\021\n\tseries_id\030\010 \001(\r\"\240\003\n!Chara"
-    "cterAppearanceSeriesProgress\022\021\n\tseries_i"
-    "d\030\001 \001(\r\022\022\n\nseries_key\030\002 \001(\t\022\014\n\004name\030\003 \001("
-    "\t\022\022\n\nsort_order\030\004 \001(\r\022\023\n\013owned_count\030\005 \001"
-    "(\r\022\023\n\013total_count\030\006 \001(\r\022\021\n\tcompleted\030\007 \001"
-    "(\010\022\035\n\025completion_badge_name\030\010 \001(\t\022\026\n\016epi"
-    "logue_title\030\t \001(\t\022\035\n\025member_appearance_i"
-    "ds\030\n \003(\t\022 \n\030missing_unlockable_count\030\013 \001"
-    "(\r\022\037\n\027bundle_original_diamond\030\014 \001(\004\022\037\n\027b"
-    "undle_discount_diamond\030\r \001(\004\022\033\n\023bundle_d"
-    "iscount_bps\030\016 \001(\r\022\036\n\026missing_appearance_"
-    "ids\030\017 \003(\t\"\256\013\n\024PlayerAppearanceInfo\022\037\n\027pe"
-    "rmanent_appearance_id\030\001 \001(\t\022\034\n\024active_ap"
-    "pearance_id\030\002 \001(\t\022\033\n\023trial_appearance_id"
-    "\030\003 \001(\t\022\030\n\020trial_expires_at\030\004 \001(\004\022\022\n\nserv"
-    "er_now\030\005 \001(\004\022\024\n\014card_item_id\030\006 \001(\r\022\027\n\017ca"
-    "rd_item_count\030\007 \001(\r\022\030\n\020owned_card_count\030"
-    "\010 \001(\r\022\036\n\026trial_duration_seconds\030\t \001(\r\022\023\n"
-    "\013mall_sku_id\030\n \001(\004\022\026\n\016mall_price_fen\030\013 \001"
-    "(\004\022\027\n\017trial_used_bits\030\014 \001(\014\022.\n\013appearanc"
-    "es\030\r \003(\0132\031.CharacterAppearanceEntry\022\022\n\no"
-    "wned_bits\030\016 \001(\014\022;\n\017series_progress\030\017 \003(\013"
-    "2\".CharacterAppearanceSeriesProgress\022\037\n\027"
-    "pet_cosmetic_owned_bits\030\020 \001(\014\022(\n\rpet_cos"
-    "metics\030\021 \003(\0132\021.PetCosmeticEntry\0224\n\026equip"
-    "ped_pet_cosmetics\030\022 \003(\0132\024.PetEquippedCos"
-    "metic\022\034\n\024skill_vfx_owned_bits\030\023 \001(\014\0223\n\023s"
-    "kill_vfx_cosmetics\030\024 \003(\0132\026.SkillVfxCosme"
-    "ticEntry\022G\n\022equipped_skill_vfx\030\025 \003(\0132+.P"
-    "layerAppearanceInfo.EquippedSkillVfxEntr"
-    "y\022\036\n\026light_card_trial_quota\030\026 \001(\r\022\035\n\025lig"
-    "ht_card_trial_used\030\027 \001(\r\022\027\n\017diamond_bala"
-    "nce\030\030 \001(\004\022\034\n\024bind_diamond_balance\030\031 \001(\004\022"
-    "$\n\034showcase_cosmetic_owned_bits\030\032 \001(\014\0222\n"
-    "\022showcase_cosmetics\030\033 \003(\0132\026.ShowcaseCosm"
-    "eticEntry\022Y\n\033equipped_showcase_cosmetics"
-    "\030\034 \003(\01324.PlayerAppearanceInfo.EquippedSh"
-    "owcaseCosmeticsEntry\022%\n\035celebration_bind"
-    "_gold_claimed\030\035 \001(\r\022(\n celebration_bind_"
-    "gold_weekly_cap\030\036 \001(\r\022$\n\034cosmetic_gift_s"
-    "ent_this_week\030\037 \001(\r\022\"\n\032cosmetic_gift_wee"
-    "kly_limit\030  \001(\r\022\"\n\032celebration_fortune_p"
-    "oints\030! \001(\004\022\"\n\032celebration_cheer_receive"
-    "d\030\" \001(\r\0226\n\030active_city_celebrations\030# \003("
-    "\0132\024.CityCelebrationView\0327\n\025EquippedSkill"
-    "VfxEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001"
-    "\032@\n\036EquippedShowcaseCosmeticsEntry\022\013\n\003ke"
-    "y\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\277\002\n\025ShowcaseC"
-    "osmeticEntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosme"
-    "tic_key\030\002 \001(\t\022\021\n\tslot_kind\030\003 \001(\r\022\014\n\004name"
-    "\030\004 \001(\t\022\021\n\tasset_key\030\005 \001(\t\022\033\n\023secondary_a"
-    "sset_key\030\006 \001(\t\022\022\n\nsort_order\030\007 \001(\r\022\r\n\005ow"
-    "ned\030\010 \001(\010\022\024\n\014card_item_id\030\t \001(\r\022\027\n\017card_"
-    "item_count\030\n \001(\r\022\030\n\020owned_card_count\030\013 \001"
-    "(\r\022\034\n\024spirit_shop_goods_id\030\014 \001(\r\022\024\n\014acqu"
-    "ire_hint\030\r \001(\t\022\014\n\004desc\030\016 \001(\t\"\336\002\n\020PetCosm"
-    "eticEntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosmetic"
-    "_key\030\002 \001(\t\022\014\n\004name\030\003 \001(\t\022\033\n\023target_pet_t"
-    "able_id\030\004 \001(\r\022\033\n\023visual_pet_table_id\030\005 \001"
-    "(\r\022\026\n\016visual_art_key\030\006 \001(\t\022\022\n\nsort_order"
-    "\030\007 \001(\r\022\r\n\005owned\030\010 \001(\010\022\023\n\013mall_sku_id\030\t \001"
-    "(\004\022\024\n\014acquire_hint\030\n \001(\t\022\014\n\004desc\030\013 \001(\t\022\024"
-    "\n\014card_item_id\030\014 \001(\r\022\027\n\017card_item_count\030"
-    "\r \001(\r\022\030\n\020owned_card_count\030\016 \001(\r\022\034\n\024spiri"
-    "t_shop_goods_id\030\017 \001(\r\":\n\023PetEquippedCosm"
-    "etic\022\016\n\006pet_id\030\001 \001(\004\022\023\n\013cosmetic_id\030\002 \001("
-    "\r\"\370\002\n\025SkillVfxCosmeticEntry\022\021\n\tconfig_id"
-    "\030\001 \001(\r\022\017\n\007vfx_key\030\002 \001(\t\022\014\n\004name\030\003 \001(\t\022\026\n"
-    "\016skill_table_id\030\004 \001(\r\022\r\n\005fx_id\030\005 \001(\t\022\030\n\020"
-    "projectile_fx_id\030\006 \001(\t\022\027\n\017telegraph_fx_i"
-    "d\030\007 \001(\t\022\020\n\010tint_hex\030\010 \001(\t\022\022\n\nsort_order\030"
-    "\t \001(\r\022\r\n\005owned\030\n \001(\010\022\023\n\013mall_sku_id\030\013 \001("
-    "\004\022\024\n\014acquire_hint\030\014 \001(\t\022\014\n\004desc\030\r \001(\t\022\024\n"
-    "\014card_item_id\030\016 \001(\r\022\027\n\017card_item_count\030\017"
-    " \001(\r\022\030\n\020owned_card_count\030\020 \001(\r\022\034\n\024spirit"
-    "_shop_goods_id\030\021 \001(\r\"t\n\027EquipPetCosmetic"
-    "Request\022\031\n\021client_request_id\030\001 \001(\004\022\016\n\006pe"
-    "t_id\030\002 \001(\004\022\023\n\013cosmetic_id\030\003 \001(\r\022\031\n\021expec"
-    "t_free_equip\030\004 \001(\010\"\247\001\n\030EquipPetCosmeticR"
+    ".proto\"\263\001\n\030CharacterAppearanceEntry\022\021\n\tc"
+    "onfig_id\030\001 \001(\r\022\025\n\rappearance_id\030\002 \001(\t\022\022\n"
+    "\nsort_order\030\004 \001(\r\022\022\n\ntrial_used\030\005 \001(\010\022\r\n"
+    "\005owned\030\006 \001(\010\022\027\n\017card_unlockable\030\007 \001(\010\022\021\n"
+    "\tseries_id\030\010 \001(\rJ\004\010\003\020\004R\004name\"\232\003\n!Charact"
+    "erAppearanceSeriesProgress\022\021\n\tseries_id\030"
+    "\001 \001(\r\022\022\n\nseries_key\030\002 \001(\t\022\022\n\nsort_order\030"
+    "\004 \001(\r\022\023\n\013owned_count\030\005 \001(\r\022\023\n\013total_coun"
+    "t\030\006 \001(\r\022\021\n\tcompleted\030\007 \001(\010\022\035\n\025member_app"
+    "earance_ids\030\n \003(\t\022 \n\030missing_unlockable_"
+    "count\030\013 \001(\r\022\037\n\027bundle_original_diamond\030\014"
+    " \001(\004\022\037\n\027bundle_discount_diamond\030\r \001(\004\022\033\n"
+    "\023bundle_discount_bps\030\016 \001(\r\022\036\n\026missing_ap"
+    "pearance_ids\030\017 \003(\tJ\004\010\003\020\004J\004\010\010\020\tJ\004\010\t\020\nR\004na"
+    "meR\025completion_badge_nameR\016epilogue_titl"
+    "e\"\256\013\n\024PlayerAppearanceInfo\022\037\n\027permanent_"
+    "appearance_id\030\001 \001(\t\022\034\n\024active_appearance"
+    "_id\030\002 \001(\t\022\033\n\023trial_appearance_id\030\003 \001(\t\022\030"
+    "\n\020trial_expires_at\030\004 \001(\004\022\022\n\nserver_now\030\005"
+    " \001(\004\022\024\n\014card_item_id\030\006 \001(\r\022\027\n\017card_item_"
+    "count\030\007 \001(\r\022\030\n\020owned_card_count\030\010 \001(\r\022\036\n"
+    "\026trial_duration_seconds\030\t \001(\r\022\023\n\013mall_sk"
+    "u_id\030\n \001(\004\022\026\n\016mall_price_fen\030\013 \001(\004\022\027\n\017tr"
+    "ial_used_bits\030\014 \001(\014\022.\n\013appearances\030\r \003(\013"
+    "2\031.CharacterAppearanceEntry\022\022\n\nowned_bit"
+    "s\030\016 \001(\014\022;\n\017series_progress\030\017 \003(\0132\".Chara"
+    "cterAppearanceSeriesProgress\022\037\n\027pet_cosm"
+    "etic_owned_bits\030\020 \001(\014\022(\n\rpet_cosmetics\030\021"
+    " \003(\0132\021.PetCosmeticEntry\0224\n\026equipped_pet_"
+    "cosmetics\030\022 \003(\0132\024.PetEquippedCosmetic\022\034\n"
+    "\024skill_vfx_owned_bits\030\023 \001(\014\0223\n\023skill_vfx"
+    "_cosmetics\030\024 \003(\0132\026.SkillVfxCosmeticEntry"
+    "\022G\n\022equipped_skill_vfx\030\025 \003(\0132+.PlayerApp"
+    "earanceInfo.EquippedSkillVfxEntry\022\036\n\026lig"
+    "ht_card_trial_quota\030\026 \001(\r\022\035\n\025light_card_"
+    "trial_used\030\027 \001(\r\022\027\n\017diamond_balance\030\030 \001("
+    "\004\022\034\n\024bind_diamond_balance\030\031 \001(\004\022$\n\034showc"
+    "ase_cosmetic_owned_bits\030\032 \001(\014\0222\n\022showcas"
+    "e_cosmetics\030\033 \003(\0132\026.ShowcaseCosmeticEntr"
+    "y\022Y\n\033equipped_showcase_cosmetics\030\034 \003(\01324"
+    ".PlayerAppearanceInfo.EquippedShowcaseCo"
+    "smeticsEntry\022%\n\035celebration_bind_gold_cl"
+    "aimed\030\035 \001(\r\022(\n celebration_bind_gold_wee"
+    "kly_cap\030\036 \001(\r\022$\n\034cosmetic_gift_sent_this"
+    "_week\030\037 \001(\r\022\"\n\032cosmetic_gift_weekly_limi"
+    "t\030  \001(\r\022\"\n\032celebration_fortune_points\030! "
+    "\001(\004\022\"\n\032celebration_cheer_received\030\" \001(\r\022"
+    "6\n\030active_city_celebrations\030# \003(\0132\024.City"
+    "CelebrationView\0327\n\025EquippedSkillVfxEntry"
+    "\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\032@\n\036Equi"
+    "ppedShowcaseCosmeticsEntry\022\013\n\003key\030\001 \001(\r\022"
+    "\r\n\005value\030\002 \001(\r:\0028\001\"\271\002\n\025ShowcaseCosmeticE"
+    "ntry\022\021\n\tconfig_id\030\001 \001(\r\022\024\n\014cosmetic_key\030"
+    "\002 \001(\t\022\021\n\tslot_kind\030\003 \001(\r\022\021\n\tasset_key\030\005 "
+    "\001(\t\022\033\n\023secondary_asset_key\030\006 \001(\t\022\022\n\nsort"
+    "_order\030\007 \001(\r\022\r\n\005owned\030\010 \001(\010\022\024\n\014card_item"
+    "_id\030\t \001(\r\022\027\n\017card_item_count\030\n \001(\r\022\030\n\020ow"
+    "ned_card_count\030\013 \001(\r\022\034\n\024spirit_shop_good"
+    "s_id\030\014 \001(\rJ\004\010\004\020\005J\004\010\r\020\016J\004\010\016\020\017R\004nameR\014acqu"
+    "ire_hintR\004desc\"\330\002\n\020PetCosmeticEntry\022\021\n\tc"
+    "onfig_id\030\001 \001(\r\022\024\n\014cosmetic_key\030\002 \001(\t\022\033\n\023"
+    "target_pet_table_id\030\004 \001(\r\022\033\n\023visual_pet_"
+    "table_id\030\005 \001(\r\022\026\n\016visual_art_key\030\006 \001(\t\022\022"
+    "\n\nsort_order\030\007 \001(\r\022\r\n\005owned\030\010 \001(\010\022\023\n\013mal"
+    "l_sku_id\030\t \001(\004\022\024\n\014card_item_id\030\014 \001(\r\022\027\n\017"
+    "card_item_count\030\r \001(\r\022\030\n\020owned_card_coun"
+    "t\030\016 \001(\r\022\034\n\024spirit_shop_goods_id\030\017 \001(\rJ\004\010"
+    "\003\020\004J\004\010\n\020\013J\004\010\013\020\014R\004nameR\014acquire_hintR\004des"
+    "c\":\n\023PetEquippedCosmetic\022\016\n\006pet_id\030\001 \001(\004"
+    "\022\023\n\013cosmetic_id\030\002 \001(\r\"\362\002\n\025SkillVfxCosmet"
+    "icEntry\022\021\n\tconfig_id\030\001 \001(\r\022\017\n\007vfx_key\030\002 "
+    "\001(\t\022\026\n\016skill_table_id\030\004 \001(\r\022\r\n\005fx_id\030\005 \001"
+    "(\t\022\030\n\020projectile_fx_id\030\006 \001(\t\022\027\n\017telegrap"
+    "h_fx_id\030\007 \001(\t\022\020\n\010tint_hex\030\010 \001(\t\022\022\n\nsort_"
+    "order\030\t \001(\r\022\r\n\005owned\030\n \001(\010\022\023\n\013mall_sku_i"
+    "d\030\013 \001(\004\022\024\n\014card_item_id\030\016 \001(\r\022\027\n\017card_it"
+    "em_count\030\017 \001(\r\022\030\n\020owned_card_count\030\020 \001(\r"
+    "\022\034\n\024spirit_shop_goods_id\030\021 \001(\rJ\004\010\003\020\004J\004\010\014"
+    "\020\rJ\004\010\r\020\016R\004nameR\014acquire_hintR\004desc\"t\n\027Eq"
+    "uipPetCosmeticRequest\022\031\n\021client_request_"
+    "id\030\001 \001(\004\022\016\n\006pet_id\030\002 \001(\004\022\023\n\013cosmetic_id\030"
+    "\003 \001(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\247\001\n\030Equ"
+    "ipPetCosmeticResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.Pl"
+    "ayerAppearanceInfo\022\016\n\006pet_id\030\003 \001(\004\022\034\n\024eq"
+    "uipped_cosmetic_id\030\004 \001(\r\022\020\n\010replayed\030\005 \001"
+    "(\010\"y\n\024EquipSkillVfxRequest\022\031\n\021client_req"
+    "uest_id\030\001 \001(\004\022\026\n\016skill_table_id\030\002 \001(\r\022\023\n"
+    "\013cosmetic_id\030\003 \001(\r\022\031\n\021expect_free_equip\030"
+    "\004 \001(\010\"\254\001\n\025EquipSkillVfxResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030"
+    "\002 \001(\0132\025.PlayerAppearanceInfo\022\026\n\016skill_ta"
+    "ble_id\030\003 \001(\r\022\034\n\024equipped_cosmetic_id\030\004 \001"
+    "(\r\022\020\n\010replayed\030\005 \001(\010\"\032\n\030GetAppearanceInf"
+    "oRequest\"h\n\031GetAppearanceInfoResponse\022&\n"
+    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022#\n"
+    "\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\"g\n\027Sw"
+    "itchAppearanceRequest\022\031\n\021client_request_"
+    "id\030\001 \001(\004\022\025\n\rappearance_id\030\002 \001(\t\022\032\n\022expec"
+    "t_free_switch\030\003 \001(\010\"y\n\030SwitchAppearanceR"
     "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
     "Message\022#\n\004info\030\002 \001(\0132\025.PlayerAppearance"
-    "Info\022\016\n\006pet_id\030\003 \001(\004\022\034\n\024equipped_cosmeti"
-    "c_id\030\004 \001(\r\022\020\n\010replayed\030\005 \001(\010\"y\n\024EquipSki"
-    "llVfxRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
-    "\026\n\016skill_table_id\030\002 \001(\r\022\023\n\013cosmetic_id\030\003"
-    " \001(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\254\001\n\025Equi"
-    "pSkillVfxResponse\022&\n\rerror_message\030\001 \001(\013"
-    "2\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.Player"
-    "AppearanceInfo\022\026\n\016skill_table_id\030\003 \001(\r\022\034"
-    "\n\024equipped_cosmetic_id\030\004 \001(\r\022\020\n\010replayed"
-    "\030\005 \001(\010\"\032\n\030GetAppearanceInfoRequest\"h\n\031Ge"
-    "tAppearanceInfoResponse\022&\n\rerror_message"
+    "Info\022\020\n\010replayed\030\003 \001(\010\"O\n\033StartAppearanc"
+    "eTrialRequest\022\031\n\021client_request_id\030\001 \001(\004"
+    "\022\025\n\rappearance_id\030\002 \001(\t\"}\n\034StartAppearan"
+    "ceTrialResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAp"
+    "pearanceInfo\022\020\n\010replayed\030\003 \001(\010\"\036\n\034Cancel"
+    "AppearanceTrialRequest\"l\n\035CancelAppearan"
+    "ceTrialResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAp"
+    "pearanceInfo\"\201\001\n\031ActorAppearanceChangedS"
+    "2C\022\016\n\006entity\030\001 \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\025\n"
+    "\rappearance_id\030\003 \001(\t\022\020\n\010is_trial\030\004 \001(\010\022\030"
+    "\n\020trial_expires_at\030\005 \001(\004\"S\n\025AppearanceSt"
+    "ateNotify\022#\n\004info\030\001 \001(\0132\025.PlayerAppearan"
+    "ceInfo\022\025\n\rtrial_expired\030\002 \001(\010\"\231\001\n BuyApp"
+    "earanceSeriesBundleRequest\022\031\n\021client_req"
+    "uest_id\030\001 \001(\004\022\021\n\tseries_id\030\002 \001(\r\022\'\n\037expe"
+    "cted_missing_appearance_ids\030\003 \003(\t\022\036\n\026exp"
+    "ected_price_diamond\030\004 \001(\004\"\261\001\n!BuyAppeara"
+    "nceSeriesBundleResponse\022&\n\rerror_message"
     "\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030\002 \001(\0132\025."
-    "PlayerAppearanceInfo\"g\n\027SwitchAppearance"
-    "Request\022\031\n\021client_request_id\030\001 \001(\004\022\025\n\rap"
-    "pearance_id\030\002 \001(\t\022\032\n\022expect_free_switch\030"
-    "\003 \001(\010\"y\n\030SwitchAppearanceResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004inf"
-    "o\030\002 \001(\0132\025.PlayerAppearanceInfo\022\020\n\010replay"
-    "ed\030\003 \001(\010\"O\n\033StartAppearanceTrialRequest\022"
-    "\031\n\021client_request_id\030\001 \001(\004\022\025\n\rappearance"
-    "_id\030\002 \001(\t\"}\n\034StartAppearanceTrialRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022#\n\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\022\020"
-    "\n\010replayed\030\003 \001(\010\"\036\n\034CancelAppearanceTria"
-    "lRequest\"l\n\035CancelAppearanceTrialRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022#\n\004info\030\002 \001(\0132\025.PlayerAppearanceInfo\"\201"
-    "\001\n\031ActorAppearanceChangedS2C\022\016\n\006entity\030\001"
-    " \001(\004\022\021\n\tplayer_id\030\002 \001(\004\022\025\n\rappearance_id"
-    "\030\003 \001(\t\022\020\n\010is_trial\030\004 \001(\010\022\030\n\020trial_expire"
-    "s_at\030\005 \001(\004\"S\n\025AppearanceStateNotify\022#\n\004i"
-    "nfo\030\001 \001(\0132\025.PlayerAppearanceInfo\022\025\n\rtria"
-    "l_expired\030\002 \001(\010\"\231\001\n BuyAppearanceSeriesB"
-    "undleRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
-    "\021\n\tseries_id\030\002 \001(\r\022\'\n\037expected_missing_a"
-    "ppearance_ids\030\003 \003(\t\022\036\n\026expected_price_di"
-    "amond\030\004 \001(\004\"\261\001\n!BuyAppearanceSeriesBundl"
-    "eResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022#\n\004info\030\002 \001(\0132\025.PlayerAppearan"
-    "ceInfo\022\020\n\010replayed\030\003 \001(\010\022\026\n\016unlocked_cou"
-    "nt\030\004 \001(\r\022\025\n\rspent_diamond\030\005 \001(\004\"|\n\034Equip"
-    "ShowcaseCosmeticRequest\022\031\n\021client_reques"
-    "t_id\030\001 \001(\004\022\021\n\tslot_kind\030\002 \001(\r\022\023\n\013cosmeti"
-    "c_id\030\003 \001(\r\022\031\n\021expect_free_equip\030\004 \001(\010\"\257\001"
-    "\n\035EquipShowcaseCosmeticResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\004info\030"
-    "\002 \001(\0132\025.PlayerAppearanceInfo\022\021\n\tslot_kin"
-    "d\030\003 \001(\r\022\034\n\024equipped_cosmetic_id\030\004 \001(\r\022\020\n"
-    "\010replayed\030\005 \001(\010\"m\n\032CastCityCelebrationRe"
-    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\026\n\016item"
-    "_config_id\030\002 \001(\r\022\034\n\024blessing_template_id"
-    "\030\003 \001(\r\"\333\002\n\023CityCelebrationView\022\026\n\016celebr"
-    "ation_id\030\001 \001(\004\022\030\n\020caster_player_id\030\002 \001(\004"
-    "\022\023\n\013caster_name\030\003 \001(\t\022\026\n\016item_config_id\030"
-    "\004 \001(\r\022\030\n\020bind_gold_reward\030\005 \001(\r\022\026\n\016start"
-    "ed_at_sec\030\006 \001(\004\022\026\n\016expires_at_sec\030\007 \001(\004\022"
-    "\027\n\017scene_config_id\030\010 \001(\r\022\025\n\rclaimed_by_m"
-    "e\030\t \001(\010\022\034\n\024blessing_template_id\030\n \001(\r\022\030\n"
-    "\020celebration_kind\030\013 \001(\r\022\023\n\013cheer_count\030\014"
-    " \001(\r\022\036\n\026fortune_points_awarded\030\r \001(\r\"\305\001\n"
-    "\033CastCityCelebrationResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022)\n\013celebrat"
-    "ion\030\002 \001(\0132\024.CityCelebrationView\022\020\n\010repla"
-    "yed\030\003 \001(\010\022\034\n\024total_fortune_points\030\004 \001(\004\022"
-    "#\n\033newly_unlocked_showcase_ids\030\005 \003(\r\"T\n\037"
-    "ClaimCityCelebrationGiftRequest\022\031\n\021clien"
-    "t_request_id\030\001 \001(\004\022\026\n\016celebration_id\030\002 \001"
-    "(\004\"\222\002\n ClaimCityCelebrationGiftResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "\026\n\016celebration_id\030\002 \001(\004\022\031\n\021granted_bind_"
-    "gold\030\003 \001(\r\022\034\n\024weekly_claimed_total\030\004 \001(\r"
-    "\022\022\n\nweekly_cap\030\005 \001(\r\022\020\n\010replayed\030\006 \001(\010\022\026"
-    "\n\016visual_buff_id\030\007 \001(\r\022\"\n\032visual_buff_ex"
-    "pires_at_sec\030\010 \001(\004\022\023\n\013cheer_count\030\t \001(\r\""
-    "~\n\025CityCelebrationNotify\022)\n\013celebration\030"
-    "\001 \001(\0132\024.CityCelebrationView\022\035\n\025active_co"
-    "unt_in_scene\030\002 \001(\r\022\033\n\023latest_cheerer_nam"
-    "e\030\003 \001(\t\"\312\001\n\027SendCosmeticGiftRequest\022\031\n\021c"
-    "lient_request_id\030\001 \001(\004\022\030\n\020target_player_"
-    "id\030\002 \001(\004\022,\n\013target_kind\030\003 \001(\0162\027.Cosmetic"
-    "GiftTargetKind\022\025\n\rtarget_id_u32\030\004 \001(\r\022\025\n"
-    "\rtarget_id_str\030\005 \001(\t\022\036\n\026expected_price_d"
-    "iamond\030\006 \001(\004\"\311\001\n\030SendCosmeticGiftRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\025\n\rgift_order_id\030\002 \001(\004\022\025\n\rspent_diamon"
-    "d\030\003 \001(\004\022\027\n\017diamond_balance\030\004 \001(\004\022\026\n\016sent"
-    "_this_week\030\005 \001(\r\022\024\n\014weekly_limit\030\006 \001(\r\022\020"
-    "\n\010replayed\030\007 \001(\010*\366\001\n\026CosmeticGiftTargetK"
-    "ind\022$\n COSMETIC_GIFT_TARGET_UNSPECIFIED\020"
-    "\000\022\"\n\036COSMETIC_GIFT_TARGET_CHARACTER\020\001\022%\n"
-    "!COSMETIC_GIFT_TARGET_PET_COSMETIC\020\002\022\"\n\036"
-    "COSMETIC_GIFT_TARGET_SKILL_VFX\020\003\022$\n COSM"
-    "ETIC_GIFT_TARGET_TRAVEL_PASS\020\004\022!\n\035COSMET"
-    "IC_GIFT_TARGET_SHOWCASE\020\0052\367\010\n\033SceneAppea"
-    "ranceClientPlayer\022J\n\021GetAppearanceInfo\022\031"
-    ".GetAppearanceInfoRequest\032\032.GetAppearanc"
-    "eInfoResponse\022G\n\020SwitchAppearance\022\030.Swit"
-    "chAppearanceRequest\032\031.SwitchAppearanceRe"
-    "sponse\022S\n\024StartAppearanceTrial\022\034.StartAp"
-    "pearanceTrialRequest\032\035.StartAppearanceTr"
-    "ialResponse\022V\n\025CancelAppearanceTrial\022\035.C"
-    "ancelAppearanceTrialRequest\032\036.CancelAppe"
-    "aranceTrialResponse\022I\n\034NotifyActorAppear"
-    "anceChanged\022\032.ActorAppearanceChangedS2C\032"
-    "\006.Empty\"\005\210\231\310\001\002\022>\n\025NotifyAppearanceState\022"
-    "\026.AppearanceStateNotify\032\006.Empty\"\005\210\231\310\001\002\022G"
-    "\n\020EquipPetCosmetic\022\030.EquipPetCosmeticReq"
-    "uest\032\031.EquipPetCosmeticResponse\022>\n\rEquip"
-    "SkillVfx\022\025.EquipSkillVfxRequest\032\026.EquipS"
-    "killVfxResponse\022b\n\031BuyAppearanceSeriesBu"
-    "ndle\022!.BuyAppearanceSeriesBundleRequest\032"
-    "\".BuyAppearanceSeriesBundleResponse\022V\n\025E"
-    "quipShowcaseCosmetic\022\035.EquipShowcaseCosm"
-    "eticRequest\032\036.EquipShowcaseCosmeticRespo"
-    "nse\022P\n\023CastCityCelebration\022\033.CastCityCel"
-    "ebrationRequest\032\034.CastCityCelebrationRes"
-    "ponse\022_\n\030ClaimCityCelebrationGift\022 .Clai"
-    "mCityCelebrationGiftRequest\032!.ClaimCityC"
-    "elebrationGiftResponse\022>\n\025NotifyCityCele"
-    "bration\022\026.CityCelebrationNotify\032\006.Empty\""
-    "\005\210\231\310\001\002\022G\n\020SendCosmeticGift\022\030.SendCosmeti"
-    "cGiftRequest\032\031.SendCosmeticGiftResponse\032"
-    "\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "PlayerAppearanceInfo\022\020\n\010replayed\030\003 \001(\010\022\026"
+    "\n\016unlocked_count\030\004 \001(\r\022\025\n\rspent_diamond\030"
+    "\005 \001(\004\"|\n\034EquipShowcaseCosmeticRequest\022\031\n"
+    "\021client_request_id\030\001 \001(\004\022\021\n\tslot_kind\030\002 "
+    "\001(\r\022\023\n\013cosmetic_id\030\003 \001(\r\022\031\n\021expect_free_"
+    "equip\030\004 \001(\010\"\257\001\n\035EquipShowcaseCosmeticRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022#\n\004info\030\002 \001(\0132\025.PlayerAppearanceIn"
+    "fo\022\021\n\tslot_kind\030\003 \001(\r\022\034\n\024equipped_cosmet"
+    "ic_id\030\004 \001(\r\022\020\n\010replayed\030\005 \001(\010\"m\n\032CastCit"
+    "yCelebrationRequest\022\031\n\021client_request_id"
+    "\030\001 \001(\004\022\026\n\016item_config_id\030\002 \001(\r\022\034\n\024blessi"
+    "ng_template_id\030\003 \001(\r\"\333\002\n\023CityCelebration"
+    "View\022\026\n\016celebration_id\030\001 \001(\004\022\030\n\020caster_p"
+    "layer_id\030\002 \001(\004\022\023\n\013caster_name\030\003 \001(\t\022\026\n\016i"
+    "tem_config_id\030\004 \001(\r\022\030\n\020bind_gold_reward\030"
+    "\005 \001(\r\022\026\n\016started_at_sec\030\006 \001(\004\022\026\n\016expires"
+    "_at_sec\030\007 \001(\004\022\027\n\017scene_config_id\030\010 \001(\r\022\025"
+    "\n\rclaimed_by_me\030\t \001(\010\022\034\n\024blessing_templa"
+    "te_id\030\n \001(\r\022\030\n\020celebration_kind\030\013 \001(\r\022\023\n"
+    "\013cheer_count\030\014 \001(\r\022\036\n\026fortune_points_awa"
+    "rded\030\r \001(\r\"\305\001\n\033CastCityCelebrationRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022)\n\013celebration\030\002 \001(\0132\024.CityCelebratio"
+    "nView\022\020\n\010replayed\030\003 \001(\010\022\034\n\024total_fortune"
+    "_points\030\004 \001(\004\022#\n\033newly_unlocked_showcase"
+    "_ids\030\005 \003(\r\"T\n\037ClaimCityCelebrationGiftRe"
+    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\026\n\016cele"
+    "bration_id\030\002 \001(\004\"\222\002\n ClaimCityCelebratio"
+    "nGiftResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022\026\n\016celebration_id\030\002 \001(\004\022\031\n"
+    "\021granted_bind_gold\030\003 \001(\r\022\034\n\024weekly_claim"
+    "ed_total\030\004 \001(\r\022\022\n\nweekly_cap\030\005 \001(\r\022\020\n\010re"
+    "played\030\006 \001(\010\022\026\n\016visual_buff_id\030\007 \001(\r\022\"\n\032"
+    "visual_buff_expires_at_sec\030\010 \001(\004\022\023\n\013chee"
+    "r_count\030\t \001(\r\"~\n\025CityCelebrationNotify\022)"
+    "\n\013celebration\030\001 \001(\0132\024.CityCelebrationVie"
+    "w\022\035\n\025active_count_in_scene\030\002 \001(\r\022\033\n\023late"
+    "st_cheerer_name\030\003 \001(\t\"\312\001\n\027SendCosmeticGi"
+    "ftRequest\022\031\n\021client_request_id\030\001 \001(\004\022\030\n\020"
+    "target_player_id\030\002 \001(\004\022,\n\013target_kind\030\003 "
+    "\001(\0162\027.CosmeticGiftTargetKind\022\025\n\rtarget_i"
+    "d_u32\030\004 \001(\r\022\025\n\rtarget_id_str\030\005 \001(\t\022\036\n\026ex"
+    "pected_price_diamond\030\006 \001(\004\"\311\001\n\030SendCosme"
+    "ticGiftResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\025\n\rgift_order_id\030\002 \001(\004\022\025"
+    "\n\rspent_diamond\030\003 \001(\004\022\027\n\017diamond_balance"
+    "\030\004 \001(\004\022\026\n\016sent_this_week\030\005 \001(\r\022\024\n\014weekly"
+    "_limit\030\006 \001(\r\022\020\n\010replayed\030\007 \001(\010*\366\001\n\026Cosme"
+    "ticGiftTargetKind\022$\n COSMETIC_GIFT_TARGE"
+    "T_UNSPECIFIED\020\000\022\"\n\036COSMETIC_GIFT_TARGET_"
+    "CHARACTER\020\001\022%\n!COSMETIC_GIFT_TARGET_PET_"
+    "COSMETIC\020\002\022\"\n\036COSMETIC_GIFT_TARGET_SKILL"
+    "_VFX\020\003\022$\n COSMETIC_GIFT_TARGET_TRAVEL_PA"
+    "SS\020\004\022!\n\035COSMETIC_GIFT_TARGET_SHOWCASE\020\0052"
+    "\367\010\n\033SceneAppearanceClientPlayer\022J\n\021GetAp"
+    "pearanceInfo\022\031.GetAppearanceInfoRequest\032"
+    "\032.GetAppearanceInfoResponse\022G\n\020SwitchApp"
+    "earance\022\030.SwitchAppearanceRequest\032\031.Swit"
+    "chAppearanceResponse\022S\n\024StartAppearanceT"
+    "rial\022\034.StartAppearanceTrialRequest\032\035.Sta"
+    "rtAppearanceTrialResponse\022V\n\025CancelAppea"
+    "ranceTrial\022\035.CancelAppearanceTrialReques"
+    "t\032\036.CancelAppearanceTrialResponse\022I\n\034Not"
+    "ifyActorAppearanceChanged\022\032.ActorAppeara"
+    "nceChangedS2C\032\006.Empty\"\005\210\231\310\001\002\022>\n\025NotifyAp"
+    "pearanceState\022\026.AppearanceStateNotify\032\006."
+    "Empty\"\005\210\231\310\001\002\022G\n\020EquipPetCosmetic\022\030.Equip"
+    "PetCosmeticRequest\032\031.EquipPetCosmeticRes"
+    "ponse\022>\n\rEquipSkillVfx\022\025.EquipSkillVfxRe"
+    "quest\032\026.EquipSkillVfxResponse\022b\n\031BuyAppe"
+    "aranceSeriesBundle\022!.BuyAppearanceSeries"
+    "BundleRequest\032\".BuyAppearanceSeriesBundl"
+    "eResponse\022V\n\025EquipShowcaseCosmetic\022\035.Equ"
+    "ipShowcaseCosmeticRequest\032\036.EquipShowcas"
+    "eCosmeticResponse\022P\n\023CastCityCelebration"
+    "\022\033.CastCityCelebrationRequest\032\034.CastCity"
+    "CelebrationResponse\022_\n\030ClaimCityCelebrat"
+    "ionGift\022 .ClaimCityCelebrationGiftReques"
+    "t\032!.ClaimCityCelebrationGiftResponse\022>\n\025"
+    "NotifyCityCelebration\022\026.CityCelebrationN"
+    "otify\032\006.Empty\"\005\210\231\310\001\002\022G\n\020SendCosmeticGift"
+    "\022\030.SendCosmeticGiftRequest\032\031.SendCosmeti"
+    "cGiftResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a"
+    "\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto_deps[3] = {
@@ -7489,7 +7327,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fappearance_2e
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto = {
     false,
     false,
-    8435,
+    8409,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fappearance_2eproto,
     "proto/scene/player_appearance.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fappearance_2eproto_once,
@@ -7526,8 +7364,7 @@ PROTOBUF_NDEBUG_INLINE CharacterAppearanceEntry::Impl_::Impl_(
     [[maybe_unused]] const ::CharacterAppearanceEntry& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        appearance_id_(arena, from.appearance_id_),
-        name_(arena, from.name_) {}
+        appearance_id_(arena, from.appearance_id_) {}
 
 CharacterAppearanceEntry::CharacterAppearanceEntry(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -7557,8 +7394,7 @@ PROTOBUF_NDEBUG_INLINE CharacterAppearanceEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        appearance_id_(arena),
-        name_(arena) {}
+        appearance_id_(arena) {}
 
 inline void CharacterAppearanceEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -7581,7 +7417,6 @@ inline void CharacterAppearanceEntry::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.appearance_id_.Destroy();
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -7619,15 +7454,10 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.appearance_id_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.appearance_id_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007eU)) {
     ::memset(&_impl_.config_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.series_id_) -
         reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.series_id_));
@@ -7656,7 +7486,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7674,18 +7504,8 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CharacterAppearanceEntry.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 sort_order = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7694,7 +7514,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
   }
 
   // bool trial_used = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_trial_used() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -7703,7 +7523,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
   }
 
   // bool owned = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_owned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -7712,7 +7532,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
   }
 
   // bool card_unlockable = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_card_unlockable() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -7721,7 +7541,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
   }
 
   // uint32 series_id = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_series_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7754,7 +7574,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // string appearance_id = 2;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_appearance_id().empty()) {
@@ -7762,47 +7582,40 @@ PROTOBUF_NOINLINE void CharacterAppearanceEntry::Clear() {
                                         this_._internal_appearance_id());
       }
     }
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // uint32 config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 sort_order = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
     // bool trial_used = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_trial_used() != 0) {
         total_size += 2;
       }
     }
     // bool owned = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_owned() != 0) {
         total_size += 2;
       }
     }
     // bool card_unlockable = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_card_unlockable() != 0) {
         total_size += 2;
       }
     }
     // uint32 series_id = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_series_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_series_id());
@@ -7826,7 +7639,7 @@ void CharacterAppearanceEntry::MergeImpl(::google::protobuf::MessageLite& to_msg
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!from._internal_appearance_id().empty()) {
         _this->_internal_set_appearance_id(from._internal_appearance_id());
@@ -7837,40 +7650,31 @@ void CharacterAppearanceEntry::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_trial_used() != 0) {
         _this->_impl_.trial_used_ = from._impl_.trial_used_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_owned() != 0) {
         _this->_impl_.owned_ = from._impl_.owned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_card_unlockable() != 0) {
         _this->_impl_.card_unlockable_ = from._impl_.card_unlockable_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_series_id() != 0) {
         _this->_impl_.series_id_ = from._impl_.series_id_;
       }
@@ -7896,7 +7700,6 @@ void CharacterAppearanceEntry::InternalSwap(CharacterAppearanceEntry* PROTOBUF_R
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.appearance_id_, &other->_impl_.appearance_id_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(CharacterAppearanceEntry, _impl_.series_id_)
       + sizeof(CharacterAppearanceEntry::_impl_.series_id_)
@@ -7939,10 +7742,7 @@ PROTOBUF_NDEBUG_INLINE CharacterAppearanceSeriesProgress::Impl_::Impl_(
           , from.missing_appearance_ids_
         }
         ,
-        series_key_(arena, from.series_key_),
-        name_(arena, from.name_),
-        completion_badge_name_(arena, from.completion_badge_name_),
-        epilogue_title_(arena, from.epilogue_title_) {}
+        series_key_(arena, from.series_key_) {}
 
 CharacterAppearanceSeriesProgress::CharacterAppearanceSeriesProgress(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -7982,10 +7782,7 @@ PROTOBUF_NDEBUG_INLINE CharacterAppearanceSeriesProgress::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::CharacterAppearanceSeriesProgress, _impl_.missing_appearance_ids_)>()
          }
         ,
-        series_key_(arena),
-        name_(arena),
-        completion_badge_name_(arena),
-        epilogue_title_(arena) {}
+        series_key_(arena) {}
 
 inline void CharacterAppearanceSeriesProgress::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -8008,9 +7805,6 @@ inline void CharacterAppearanceSeriesProgress::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.series_key_.Destroy();
-  this_._impl_.name_.Destroy();
-  this_._impl_.completion_badge_name_.Destroy();
-  this_._impl_.epilogue_title_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -8048,7 +7842,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.member_appearance_ids_.Clear();
     }
@@ -8058,25 +7852,16 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.series_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.completion_badge_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.epilogue_title_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
     ::memset(&_impl_.series_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_order_) -
-        reinterpret_cast<char*>(&_impl_.series_id_)) + sizeof(_impl_.sort_order_));
+        reinterpret_cast<char*>(&_impl_.completed_) -
+        reinterpret_cast<char*>(&_impl_.series_id_)) + sizeof(_impl_.completed_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    ::memset(&_impl_.owned_count_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.missing_unlockable_count_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.bundle_discount_bps_) -
-        reinterpret_cast<char*>(&_impl_.owned_count_)) + sizeof(_impl_.bundle_discount_bps_));
+        reinterpret_cast<char*>(&_impl_.missing_unlockable_count_)) + sizeof(_impl_.bundle_discount_bps_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -8102,7 +7887,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 series_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_series_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8120,18 +7905,8 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CharacterAppearanceSeriesProgress.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 sort_order = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8140,7 +7915,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint32 owned_count = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_owned_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8149,7 +7924,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint32 total_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_total_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8158,31 +7933,11 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // bool completed = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_completed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
           7, this_._internal_completed(), target);
-    }
-  }
-
-  // string completion_badge_name = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_completion_badge_name().empty()) {
-      const ::std::string& _s = this_._internal_completion_badge_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CharacterAppearanceSeriesProgress.completion_badge_name");
-      target = stream->WriteStringMaybeAliased(8, _s, target);
-    }
-  }
-
-  // string epilogue_title = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_epilogue_title().empty()) {
-      const ::std::string& _s = this_._internal_epilogue_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "CharacterAppearanceSeriesProgress.epilogue_title");
-      target = stream->WriteStringMaybeAliased(9, _s, target);
     }
   }
 
@@ -8197,7 +7952,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint32 missing_unlockable_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_missing_unlockable_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8206,7 +7961,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint64 bundle_original_diamond = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_bundle_original_diamond() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -8215,7 +7970,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint64 bundle_discount_diamond = 13;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_bundle_discount_diamond() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -8224,7 +7979,7 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
   }
 
   // uint32 bundle_discount_bps = 14;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_bundle_discount_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8293,86 +8048,65 @@ PROTOBUF_NOINLINE void CharacterAppearanceSeriesProgress::Clear() {
                                         this_._internal_series_key());
       }
     }
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string completion_badge_name = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_completion_badge_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_completion_badge_name());
-      }
-    }
-    // string epilogue_title = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_epilogue_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_epilogue_title());
-      }
-    }
     // uint32 series_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_series_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_series_id());
       }
     }
     // uint32 sort_order = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint32 owned_count = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_owned_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_owned_count());
       }
     }
     // uint32 total_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_total_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_total_count());
       }
     }
     // bool completed = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_completed() != 0) {
         total_size += 2;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint32 missing_unlockable_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_missing_unlockable_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_missing_unlockable_count());
       }
     }
     // uint64 bundle_original_diamond = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_bundle_original_diamond() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_bundle_original_diamond());
       }
     }
     // uint64 bundle_discount_diamond = 13;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_bundle_discount_diamond() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_bundle_discount_diamond());
       }
     }
     // uint32 bundle_discount_bps = 14;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_bundle_discount_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bundle_discount_bps());
@@ -8418,75 +8152,48 @@ void CharacterAppearanceSeriesProgress::MergeImpl(::google::protobuf::MessageLit
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_completion_badge_name().empty()) {
-        _this->_internal_set_completion_badge_name(from._internal_completion_badge_name());
-      } else {
-        if (_this->_impl_.completion_badge_name_.IsDefault()) {
-          _this->_internal_set_completion_badge_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_epilogue_title().empty()) {
-        _this->_internal_set_epilogue_title(from._internal_epilogue_title());
-      } else {
-        if (_this->_impl_.epilogue_title_.IsDefault()) {
-          _this->_internal_set_epilogue_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_series_id() != 0) {
         _this->_impl_.series_id_ = from._impl_.series_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_owned_count() != 0) {
         _this->_impl_.owned_count_ = from._impl_.owned_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_total_count() != 0) {
         _this->_impl_.total_count_ = from._impl_.total_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_completed() != 0) {
         _this->_impl_.completed_ = from._impl_.completed_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_missing_unlockable_count() != 0) {
         _this->_impl_.missing_unlockable_count_ = from._impl_.missing_unlockable_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_bundle_original_diamond() != 0) {
         _this->_impl_.bundle_original_diamond_ = from._impl_.bundle_original_diamond_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_bundle_discount_diamond() != 0) {
         _this->_impl_.bundle_discount_diamond_ = from._impl_.bundle_discount_diamond_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_bundle_discount_bps() != 0) {
         _this->_impl_.bundle_discount_bps_ = from._impl_.bundle_discount_bps_;
       }
@@ -8514,9 +8221,6 @@ void CharacterAppearanceSeriesProgress::InternalSwap(CharacterAppearanceSeriesPr
   _impl_.member_appearance_ids_.InternalSwap(&other->_impl_.member_appearance_ids_);
   _impl_.missing_appearance_ids_.InternalSwap(&other->_impl_.missing_appearance_ids_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.series_key_, &other->_impl_.series_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.completion_badge_name_, &other->_impl_.completion_badge_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.epilogue_title_, &other->_impl_.epilogue_title_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(CharacterAppearanceSeriesProgress, _impl_.bundle_discount_bps_)
       + sizeof(CharacterAppearanceSeriesProgress::_impl_.bundle_discount_bps_)
@@ -9895,11 +9599,8 @@ PROTOBUF_NDEBUG_INLINE ShowcaseCosmeticEntry::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         cosmetic_key_(arena, from.cosmetic_key_),
-        name_(arena, from.name_),
         asset_key_(arena, from.asset_key_),
-        secondary_asset_key_(arena, from.secondary_asset_key_),
-        acquire_hint_(arena, from.acquire_hint_),
-        desc_(arena, from.desc_) {}
+        secondary_asset_key_(arena, from.secondary_asset_key_) {}
 
 ShowcaseCosmeticEntry::ShowcaseCosmeticEntry(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -9930,11 +9631,8 @@ PROTOBUF_NDEBUG_INLINE ShowcaseCosmeticEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         cosmetic_key_(arena),
-        name_(arena),
         asset_key_(arena),
-        secondary_asset_key_(arena),
-        acquire_hint_(arena),
-        desc_(arena) {}
+        secondary_asset_key_(arena) {}
 
 inline void ShowcaseCosmeticEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -9957,11 +9655,8 @@ inline void ShowcaseCosmeticEntry::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.cosmetic_key_.Destroy();
-  this_._impl_.name_.Destroy();
   this_._impl_.asset_key_.Destroy();
   this_._impl_.secondary_asset_key_.Destroy();
-  this_._impl_.acquire_hint_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -9999,35 +9694,26 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.cosmetic_key_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.asset_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.secondary_asset_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.acquire_hint_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
     ::memset(&_impl_.config_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.slot_kind_) -
-        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.slot_kind_));
+        reinterpret_cast<char*>(&_impl_.card_item_id_) -
+        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.card_item_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
-    ::memset(&_impl_.sort_order_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    ::memset(&_impl_.card_item_count_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.spirit_shop_goods_id_) -
-        reinterpret_cast<char*>(&_impl_.sort_order_)) + sizeof(_impl_.spirit_shop_goods_id_));
+        reinterpret_cast<char*>(&_impl_.card_item_count_)) + sizeof(_impl_.spirit_shop_goods_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10053,7 +9739,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10072,7 +9758,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 slot_kind = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_slot_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10080,18 +9766,8 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
     }
   }
 
-  // string name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "ShowcaseCosmeticEntry.name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // string asset_key = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_asset_key().empty()) {
       const ::std::string& _s = this_._internal_asset_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -10101,7 +9777,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // string secondary_asset_key = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_secondary_asset_key().empty()) {
       const ::std::string& _s = this_._internal_secondary_asset_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -10111,7 +9787,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 sort_order = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10120,7 +9796,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // bool owned = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_owned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10129,7 +9805,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 card_item_id = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_card_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10138,7 +9814,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 card_item_count = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_card_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10147,7 +9823,7 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 owned_card_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_owned_card_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10156,31 +9832,11 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
   }
 
   // uint32 spirit_shop_goods_id = 12;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_spirit_shop_goods_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           12, this_._internal_spirit_shop_goods_id(), target);
-    }
-  }
-
-  // string acquire_hint = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_acquire_hint().empty()) {
-      const ::std::string& _s = this_._internal_acquire_hint();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "ShowcaseCosmeticEntry.acquire_hint");
-      target = stream->WriteStringMaybeAliased(13, _s, target);
-    }
-  }
-
-  // string desc = 14;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "ShowcaseCosmeticEntry.desc");
-      target = stream->WriteStringMaybeAliased(14, _s, target);
     }
   }
 
@@ -10217,93 +9873,72 @@ PROTOBUF_NOINLINE void ShowcaseCosmeticEntry::Clear() {
                                         this_._internal_cosmetic_key());
       }
     }
-    // string name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // string asset_key = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_asset_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_asset_key());
       }
     }
     // string secondary_asset_key = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_secondary_asset_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_secondary_asset_key());
       }
     }
-    // string acquire_hint = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_acquire_hint().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_acquire_hint());
-      }
-    }
-    // string desc = 14;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // uint32 config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 slot_kind = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_slot_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_slot_kind());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     // uint32 sort_order = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
     // bool owned = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_owned() != 0) {
         total_size += 2;
       }
     }
     // uint32 card_item_id = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_card_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 card_item_count = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_card_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_count());
       }
     }
     // uint32 owned_card_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_owned_card_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_owned_card_count());
       }
     }
     // uint32 spirit_shop_goods_id = 12;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_spirit_shop_goods_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_spirit_shop_goods_id());
@@ -10338,15 +9973,6 @@ void ShowcaseCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_asset_key().empty()) {
         _this->_internal_set_asset_key(from._internal_asset_key());
       } else {
@@ -10355,7 +9981,7 @@ void ShowcaseCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_secondary_asset_key().empty()) {
         _this->_internal_set_secondary_asset_key(from._internal_secondary_asset_key());
       } else {
@@ -10364,62 +9990,44 @@ void ShowcaseCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_acquire_hint().empty()) {
-        _this->_internal_set_acquire_hint(from._internal_acquire_hint());
-      } else {
-        if (_this->_impl_.acquire_hint_.IsDefault()) {
-          _this->_internal_set_acquire_hint("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_slot_kind() != 0) {
         _this->_impl_.slot_kind_ = from._impl_.slot_kind_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_owned() != 0) {
         _this->_impl_.owned_ = from._impl_.owned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_card_item_id() != 0) {
         _this->_impl_.card_item_id_ = from._impl_.card_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_card_item_count() != 0) {
         _this->_impl_.card_item_count_ = from._impl_.card_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_owned_card_count() != 0) {
         _this->_impl_.owned_card_count_ = from._impl_.owned_card_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_spirit_shop_goods_id() != 0) {
         _this->_impl_.spirit_shop_goods_id_ = from._impl_.spirit_shop_goods_id_;
       }
@@ -10445,11 +10053,8 @@ void ShowcaseCosmeticEntry::InternalSwap(ShowcaseCosmeticEntry* PROTOBUF_RESTRIC
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cosmetic_key_, &other->_impl_.cosmetic_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.asset_key_, &other->_impl_.asset_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.secondary_asset_key_, &other->_impl_.secondary_asset_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.acquire_hint_, &other->_impl_.acquire_hint_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(ShowcaseCosmeticEntry, _impl_.spirit_shop_goods_id_)
       + sizeof(ShowcaseCosmeticEntry::_impl_.spirit_shop_goods_id_)
@@ -10479,10 +10084,7 @@ PROTOBUF_NDEBUG_INLINE PetCosmeticEntry::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         cosmetic_key_(arena, from.cosmetic_key_),
-        name_(arena, from.name_),
-        visual_art_key_(arena, from.visual_art_key_),
-        acquire_hint_(arena, from.acquire_hint_),
-        desc_(arena, from.desc_) {}
+        visual_art_key_(arena, from.visual_art_key_) {}
 
 PetCosmeticEntry::PetCosmeticEntry(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -10513,10 +10115,7 @@ PROTOBUF_NDEBUG_INLINE PetCosmeticEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         cosmetic_key_(arena),
-        name_(arena),
-        visual_art_key_(arena),
-        acquire_hint_(arena),
-        desc_(arena) {}
+        visual_art_key_(arena) {}
 
 inline void PetCosmeticEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -10539,10 +10138,7 @@ inline void PetCosmeticEntry::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.cosmetic_key_.Destroy();
-  this_._impl_.name_.Destroy();
   this_._impl_.visual_art_key_.Destroy();
-  this_._impl_.acquire_hint_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -10580,32 +10176,23 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.cosmetic_key_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.visual_art_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.acquire_hint_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.config_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.visual_pet_table_id_) -
-        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.visual_pet_table_id_));
+        reinterpret_cast<char*>(&_impl_.owned_) -
+        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.owned_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    ::memset(&_impl_.sort_order_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.card_item_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.spirit_shop_goods_id_) -
-        reinterpret_cast<char*>(&_impl_.sort_order_)) + sizeof(_impl_.spirit_shop_goods_id_));
+        reinterpret_cast<char*>(&_impl_.card_item_id_)) + sizeof(_impl_.spirit_shop_goods_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10631,7 +10218,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10649,18 +10236,8 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetCosmeticEntry.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 target_pet_table_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_target_pet_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10669,7 +10246,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint32 visual_pet_table_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_visual_pet_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10678,7 +10255,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // string visual_art_key = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_visual_art_key().empty()) {
       const ::std::string& _s = this_._internal_visual_art_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -10688,7 +10265,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint32 sort_order = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10697,7 +10274,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // bool owned = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_owned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10706,7 +10283,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint64 mall_sku_id = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_mall_sku_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10714,28 +10291,8 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
     }
   }
 
-  // string acquire_hint = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_acquire_hint().empty()) {
-      const ::std::string& _s = this_._internal_acquire_hint();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetCosmeticEntry.acquire_hint");
-      target = stream->WriteStringMaybeAliased(10, _s, target);
-    }
-  }
-
-  // string desc = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetCosmeticEntry.desc");
-      target = stream->WriteStringMaybeAliased(11, _s, target);
-    }
-  }
-
   // uint32 card_item_id = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_card_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10744,7 +10301,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint32 card_item_count = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_card_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10753,7 +10310,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint32 owned_card_count = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_owned_card_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10762,7 +10319,7 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
   }
 
   // uint32 spirit_shop_goods_id = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_spirit_shop_goods_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10803,100 +10360,79 @@ PROTOBUF_NOINLINE void PetCosmeticEntry::Clear() {
                                         this_._internal_cosmetic_key());
       }
     }
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // string visual_art_key = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_visual_art_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_visual_art_key());
       }
     }
-    // string acquire_hint = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_acquire_hint().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_acquire_hint());
-      }
-    }
-    // string desc = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // uint32 config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 target_pet_table_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_target_pet_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_pet_table_id());
       }
     }
     // uint32 visual_pet_table_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_visual_pet_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_visual_pet_table_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint32 sort_order = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
     // uint64 mall_sku_id = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_mall_sku_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_mall_sku_id());
       }
     }
     // bool owned = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_owned() != 0) {
         total_size += 2;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint32 card_item_id = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_card_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_id());
       }
     }
     // uint32 card_item_count = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_card_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_count());
       }
     }
     // uint32 owned_card_count = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_owned_card_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_owned_card_count());
       }
     }
     // uint32 spirit_shop_goods_id = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_spirit_shop_goods_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_spirit_shop_goods_id());
@@ -10931,15 +10467,6 @@ void PetCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_visual_art_key().empty()) {
         _this->_internal_set_visual_art_key(from._internal_visual_art_key());
       } else {
@@ -10948,72 +10475,54 @@ void PetCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_acquire_hint().empty()) {
-        _this->_internal_set_acquire_hint(from._internal_acquire_hint());
-      } else {
-        if (_this->_impl_.acquire_hint_.IsDefault()) {
-          _this->_internal_set_acquire_hint("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_target_pet_table_id() != 0) {
         _this->_impl_.target_pet_table_id_ = from._impl_.target_pet_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_visual_pet_table_id() != 0) {
         _this->_impl_.visual_pet_table_id_ = from._impl_.visual_pet_table_id_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_mall_sku_id() != 0) {
         _this->_impl_.mall_sku_id_ = from._impl_.mall_sku_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_owned() != 0) {
         _this->_impl_.owned_ = from._impl_.owned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_card_item_id() != 0) {
         _this->_impl_.card_item_id_ = from._impl_.card_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_card_item_count() != 0) {
         _this->_impl_.card_item_count_ = from._impl_.card_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_owned_card_count() != 0) {
         _this->_impl_.owned_card_count_ = from._impl_.owned_card_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_spirit_shop_goods_id() != 0) {
         _this->_impl_.spirit_shop_goods_id_ = from._impl_.spirit_shop_goods_id_;
       }
@@ -11039,10 +10548,7 @@ void PetCosmeticEntry::InternalSwap(PetCosmeticEntry* PROTOBUF_RESTRICT PROTOBUF
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cosmetic_key_, &other->_impl_.cosmetic_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.visual_art_key_, &other->_impl_.visual_art_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.acquire_hint_, &other->_impl_.acquire_hint_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PetCosmeticEntry, _impl_.spirit_shop_goods_id_)
       + sizeof(PetCosmeticEntry::_impl_.spirit_shop_goods_id_)
@@ -11300,13 +10806,10 @@ PROTOBUF_NDEBUG_INLINE SkillVfxCosmeticEntry::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         vfx_key_(arena, from.vfx_key_),
-        name_(arena, from.name_),
         fx_id_(arena, from.fx_id_),
         projectile_fx_id_(arena, from.projectile_fx_id_),
         telegraph_fx_id_(arena, from.telegraph_fx_id_),
-        tint_hex_(arena, from.tint_hex_),
-        acquire_hint_(arena, from.acquire_hint_),
-        desc_(arena, from.desc_) {}
+        tint_hex_(arena, from.tint_hex_) {}
 
 SkillVfxCosmeticEntry::SkillVfxCosmeticEntry(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -11337,13 +10840,10 @@ PROTOBUF_NDEBUG_INLINE SkillVfxCosmeticEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         vfx_key_(arena),
-        name_(arena),
         fx_id_(arena),
         projectile_fx_id_(arena),
         telegraph_fx_id_(arena),
-        tint_hex_(arena),
-        acquire_hint_(arena),
-        desc_(arena) {}
+        tint_hex_(arena) {}
 
 inline void SkillVfxCosmeticEntry::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -11366,13 +10866,10 @@ inline void SkillVfxCosmeticEntry::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.vfx_key_.Destroy();
-  this_._impl_.name_.Destroy();
   this_._impl_.fx_id_.Destroy();
   this_._impl_.projectile_fx_id_.Destroy();
   this_._impl_.telegraph_fx_id_.Destroy();
   this_._impl_.tint_hex_.Destroy();
-  this_._impl_.acquire_hint_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -11410,38 +10907,33 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.vfx_key_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.fx_id_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.projectile_fx_id_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.telegraph_fx_id_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.tint_hex_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      _impl_.acquire_hint_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000e0U)) {
     ::memset(&_impl_.config_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.owned_card_count_) -
-        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.owned_card_count_));
+        reinterpret_cast<char*>(&_impl_.sort_order_) -
+        reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.sort_order_));
   }
-  _impl_.spirit_shop_goods_id_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    ::memset(&_impl_.owned_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.spirit_shop_goods_id_) -
+        reinterpret_cast<char*>(&_impl_.owned_)) + sizeof(_impl_.spirit_shop_goods_id_));
+  }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -11466,7 +10958,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11484,18 +10976,8 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillVfxCosmeticEntry.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 skill_table_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11504,7 +10986,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // string fx_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_fx_id().empty()) {
       const ::std::string& _s = this_._internal_fx_id();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11514,7 +10996,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // string projectile_fx_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_projectile_fx_id().empty()) {
       const ::std::string& _s = this_._internal_projectile_fx_id();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11524,7 +11006,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // string telegraph_fx_id = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_telegraph_fx_id().empty()) {
       const ::std::string& _s = this_._internal_telegraph_fx_id();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11534,7 +11016,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // string tint_hex = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_tint_hex().empty()) {
       const ::std::string& _s = this_._internal_tint_hex();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11544,7 +11026,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // uint32 sort_order = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11553,7 +11035,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // bool owned = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_owned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -11562,7 +11044,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // uint64 mall_sku_id = 11;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_mall_sku_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -11570,28 +11052,8 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
     }
   }
 
-  // string acquire_hint = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (!this_._internal_acquire_hint().empty()) {
-      const ::std::string& _s = this_._internal_acquire_hint();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillVfxCosmeticEntry.acquire_hint");
-      target = stream->WriteStringMaybeAliased(12, _s, target);
-    }
-  }
-
-  // string desc = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SkillVfxCosmeticEntry.desc");
-      target = stream->WriteStringMaybeAliased(13, _s, target);
-    }
-  }
-
   // uint32 card_item_id = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_card_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11600,7 +11062,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // uint32 card_item_count = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_card_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11609,7 +11071,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // uint32 owned_card_count = 16;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_owned_card_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11618,7 +11080,7 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
   }
 
   // uint32 spirit_shop_goods_id = 17;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_spirit_shop_goods_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11659,116 +11121,93 @@ PROTOBUF_NOINLINE void SkillVfxCosmeticEntry::Clear() {
                                         this_._internal_vfx_key());
       }
     }
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // string fx_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_fx_id().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_fx_id());
       }
     }
     // string projectile_fx_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_projectile_fx_id().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_projectile_fx_id());
       }
     }
     // string telegraph_fx_id = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_telegraph_fx_id().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_telegraph_fx_id());
       }
     }
     // string tint_hex = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_tint_hex().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_tint_hex());
       }
     }
-    // string acquire_hint = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (!this_._internal_acquire_hint().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_acquire_hint());
-      }
-    }
-    // string desc = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 skill_table_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 sort_order = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
     // bool owned = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_owned() != 0) {
         total_size += 2;
       }
     }
     // uint64 mall_sku_id = 11;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_mall_sku_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_mall_sku_id());
       }
     }
     // uint32 card_item_id = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_card_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_id());
       }
     }
     // uint32 card_item_count = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_card_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_card_item_count());
       }
     }
     // uint32 owned_card_count = 16;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_owned_card_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_owned_card_count());
       }
     }
-  }
-   {
     // uint32 spirit_shop_goods_id = 17;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_spirit_shop_goods_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_spirit_shop_goods_id());
@@ -11803,15 +11242,6 @@ void SkillVfxCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_fx_id().empty()) {
         _this->_internal_set_fx_id(from._internal_fx_id());
       } else {
@@ -11820,7 +11250,7 @@ void SkillVfxCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_projectile_fx_id().empty()) {
         _this->_internal_set_projectile_fx_id(from._internal_projectile_fx_id());
       } else {
@@ -11829,7 +11259,7 @@ void SkillVfxCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_telegraph_fx_id().empty()) {
         _this->_internal_set_telegraph_fx_id(from._internal_telegraph_fx_id());
       } else {
@@ -11838,7 +11268,7 @@ void SkillVfxCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_tint_hex().empty()) {
         _this->_internal_set_tint_hex(from._internal_tint_hex());
       } else {
@@ -11847,70 +11277,52 @@ void SkillVfxCosmeticEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (!from._internal_acquire_hint().empty()) {
-        _this->_internal_set_acquire_hint(from._internal_acquire_hint());
-      } else {
-        if (_this->_impl_.acquire_hint_.IsDefault()) {
-          _this->_internal_set_acquire_hint("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00003f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_owned() != 0) {
         _this->_impl_.owned_ = from._impl_.owned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_mall_sku_id() != 0) {
         _this->_impl_.mall_sku_id_ = from._impl_.mall_sku_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_card_item_id() != 0) {
         _this->_impl_.card_item_id_ = from._impl_.card_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_card_item_count() != 0) {
         _this->_impl_.card_item_count_ = from._impl_.card_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_owned_card_count() != 0) {
         _this->_impl_.owned_card_count_ = from._impl_.owned_card_count_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-    if (from._internal_spirit_shop_goods_id() != 0) {
-      _this->_impl_.spirit_shop_goods_id_ = from._impl_.spirit_shop_goods_id_;
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_spirit_shop_goods_id() != 0) {
+        _this->_impl_.spirit_shop_goods_id_ = from._impl_.spirit_shop_goods_id_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -11933,13 +11345,10 @@ void SkillVfxCosmeticEntry::InternalSwap(SkillVfxCosmeticEntry* PROTOBUF_RESTRIC
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.vfx_key_, &other->_impl_.vfx_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.fx_id_, &other->_impl_.fx_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.projectile_fx_id_, &other->_impl_.projectile_fx_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.telegraph_fx_id_, &other->_impl_.telegraph_fx_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.tint_hex_, &other->_impl_.tint_hex_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.acquire_hint_, &other->_impl_.acquire_hint_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SkillVfxCosmeticEntry, _impl_.spirit_shop_goods_id_)
       + sizeof(SkillVfxCosmeticEntry::_impl_.spirit_shop_goods_id_)

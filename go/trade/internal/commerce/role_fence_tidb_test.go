@@ -595,12 +595,20 @@ func TestTiDBOfficialContractOfFormerOwnerDoesNotBlockFreeze(t *testing.T) {
 		require.True(t, out.Clean, "blocker=%q", out.Blocker)
 	})
 	for name, mutate := range map[string]func(*tradepb.TradeCommerceRecord, *tradepb.TradeCommerceWorkflow){
-		"不是官方合同":    func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) { r.Kind = 3 },
-		"这名角色不是买家":  func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) { r.SellerPlayerId, r.BuyerPlayerId = 11, 12 },
-		"合同缺原身份":    func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity = nil },
-		"原身份没有修订号":  func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity.OwnerRevision = 0 },
-		"买家身份就是现主人": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity = &tradepb.TradeRoleIdentity{Account: "current", OwnerRevision: 2} },
-		"目录的修订号更小":  func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity.OwnerRevision = 3 },
+		"不是官方合同": func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) { r.Kind = 3 },
+		"这名角色不是买家": func(r *tradepb.TradeCommerceRecord, _ *tradepb.TradeCommerceWorkflow) {
+			r.SellerPlayerId, r.BuyerPlayerId = 11, 12
+		},
+		"合同缺原身份": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) { w.BuyerIdentity = nil },
+		"原身份没有修订号": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) {
+			w.BuyerIdentity.OwnerRevision = 0
+		},
+		"买家身份就是现主人": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) {
+			w.BuyerIdentity = &tradepb.TradeRoleIdentity{Account: "current", OwnerRevision: 2}
+		},
+		"目录的修订号更小": func(_ *tradepb.TradeCommerceRecord, w *tradepb.TradeCommerceWorkflow) {
+			w.BuyerIdentity.OwnerRevision = 3
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			e, install := tiDBEngineWithInstall(t)

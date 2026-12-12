@@ -52,8 +52,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  windows-contract-tests:
+    # 只能在 Windows 上跑的契约脚本(头五行标了 ci-linux-skip)发布前同样要过,2026-12-11 起。
+    uses: ./.github/workflows/contract-tests-windows.yml
+
   release:
     name: 发布 ${{ inputs.version }}
+    needs: windows-contract-tests
     # 运行镜像全部是 linux/amd64;托管 ubuntu runner 自带 docker(BuildKit)、git 与 pwsh
     runs-on: ubuntu-latest
     # Go 服务逐个多阶段构建(各 module 各自 go mod download)+ Java maven 打包 + 逐个 docker save
@@ -163,14 +168,21 @@ jobs:
           mapfile -t ALL < <(find "$DIR" -maxdepth 1 -type f -name '*.ps1' | sort)
           PLAIN=()
           WINDOWS_ONLY=()
+          NOT_IN_CI=()
           for f in ${ALL[@]+"${ALL[@]}"}; do
             case "$(basename "$f")" in
               _*) echo "Skipping helper script $f"; continue ;;
             esac
-            # 头五行里标了 ci-linux-skip 的脚本在 Linux runner 上跑不了(规则见 deploy-config-tests.yml 文件头):列进汇总,不执行。
+            # 头五行里的两种标记(规则见 deploy-config-tests.yml 文件头「测试脚本契约」):列进汇总,这里不执行。
+            # ci-linux-skip 的由本 workflow 的 windows-contract-tests 作业跑,它不过发布就不开始。
             if head -n 5 "$f" | grep -qF '# ci-linux-skip:'; then
-              echo "Skipping $f: marked ci-linux-skip (cannot run on a Linux runner; the reason is in the script header)"
+              echo "Skipping $f: marked ci-linux-skip (runs in the Windows job instead; the reason is in the script header)"
               WINDOWS_ONLY+=("$f")
+              continue
+            fi
+            if head -n 5 "$f" | grep -qF '# ci-skip:'; then
+              echo "Skipping $f: marked ci-skip (not run by CI; the reason and who runs it are in the script header)"
+              NOT_IN_CI+=("$f")
               continue
             fi
             PLAIN+=("$f")
@@ -198,8 +210,12 @@ jobs:
             for f in ${FAILED[@]+"${FAILED[@]}"}; do
               echo "  - \`$f\`"
             done
-            echo "- 标了 ci-linux-skip、这里不执行(发布前由 Gemini 在 Windows 开发机上跑):${#WINDOWS_ONLY[@]}"
+            echo "- 标了 ci-linux-skip、由 Windows 作业执行(它已先通过):${#WINDOWS_ONLY[@]}"
             for f in ${WINDOWS_ONLY[@]+"${WINDOWS_ONLY[@]}"}; do
+              echo "  - \`$f\`"
+            done
+            echo "- 标了 ci-skip、CI 不执行(谁来跑见脚本头):${#NOT_IN_CI[@]}"
+            for f in ${NOT_IN_CI[@]+"${NOT_IN_CI[@]}"}; do
               echo "  - \`$f\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"

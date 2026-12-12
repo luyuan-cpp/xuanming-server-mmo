@@ -272,9 +272,11 @@ try {
     }
 
     Test-Case '身份核对:还是本实例(仓库内 exe、本实例配置)才认;号被别的程序重用、查不到、服务不在目录里都不认;进程查询失败就抛错' {
-        $GoRoot = 'C:\repo\go'
-        $GoBinDir = 'C:\repo\bin\go_services'
-        $DerivedEtcDir = 'C:\repo\run\etc\go_services'
+        # 根目录取系统临时目录,不写死 C:\:Linux runner 上没有 C 盘,Join-Path 会报「找不到驱动器」。被测函数两边都把 / 换成 \ 再比,两个平台都成立。
+        $repoRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'identity-check-repo'
+        $GoRoot = Join-Path $repoRoot 'go'
+        $GoBinDir = Join-Path $repoRoot 'bin/go_services'
+        $DerivedEtcDir = Join-Path $repoRoot 'run/etc/go_services'
         $chatExe = Join-Path $GoBinDir 'chat.exe'
         $chatConfig = Join-Path $GoRoot 'chat/etc/chat.yaml'
         $script:CimProcesses = @{

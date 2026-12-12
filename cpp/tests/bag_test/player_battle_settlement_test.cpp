@@ -27,7 +27,7 @@
 #include "services/scene/player/system/player_mail_outbox.h" // 两包都放不下时掉落改投邮件(battle-overflow-mail.md)
 #include "services/scene/player/system/player_season.h"
 #include "services/scene/player/system/player_travel_pass.h"
-#include "table/proto/tip/bag_error_tip.pb.h" // kBagItemNotStacked:改投也接不住时带回的延后原因
+#include "table/proto/tip/bag_error_tip.pb.h" // kBagInsufficientBagSpace:改投也接不住时带回的延后原因
 #include "modules/bag/bag_system.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/bag/item_system.h"
@@ -1916,7 +1916,7 @@ TEST_F(PlayerBattleSettlementItemTest, InboxDropsThatFitTheBagsAreNotMailed)
     EXPECT_FALSE(Results().entries(0).items_mailed());
 }
 
-// 改投接不住(待寄队列满:邮件长期寄不出去)时回到整笔延后,零副作用;延后原因照旧带 kBagItemNotStacked ——
+// 改投接不住(待寄队列满:邮件长期寄不出去)时回到整笔延后,零副作用;延后原因照旧带 kBagInsufficientBagSpace ——
 // 玩家从临时格取回腾位之后,PlayerInboxSystem::OnBagSpaceFreed 照样提前这一类延后。
 TEST_F(PlayerBattleSettlementItemTest, InboxFullBagsDeferWhenTheOutboxCannotTakeTheDrops)
 {
@@ -1934,7 +1934,7 @@ TEST_F(PlayerBattleSettlementItemTest, InboxFullBagsDeferWhenTheOutboxCannotTake
 
     const auto deferred = PlayerBattleSystem::ApplyInboxSettlement(player, settlement.SerializeAsString());
     EXPECT_EQ(PlayerInboxExecKind::kDefer, deferred.kind);
-    EXPECT_EQ(static_cast<uint32_t>(kBagItemNotStacked), deferred.reason) << "仍按「背包放不下」分类,取回之后定向唤醒";
+    EXPECT_EQ(static_cast<uint32_t>(kBagInsufficientBagSpace), deferred.reason) << "仍按「背包放不下」分类,取回之后定向唤醒";
     EXPECT_EQ(outboxBefore, Outbox().SerializeAsString());
     EXPECT_EQ(3u, Inventory().GetTotalItemCount(kSettlementStackItem));
     EXPECT_EQ(0u, CurrencySystem::GetBalance(player, kCurrencyGold));
@@ -3116,14 +3116,14 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
     const auto* habitat = DungeonTableManager::Instance().FindByIdSilent(202).first;
     ASSERT_NE(habitat, nullptr);
     ASSERT_EQ(habitat->allow_pet_capture(), 1u);
-    ASSERT_EQ(habitat->scene_id(), 2u);
+    ASSERT_EQ(habitat->scene_id(), 6u);
 
     const SceneEntity scene = tlsEcs.sceneRegistry.create();
     auto& sceneInfo = tlsEcs.sceneRegistry.emplace<SceneInfoComp>(scene);
     sceneInfo.set_scene_config_id(1);
     tlsEcs.actorRegistry.emplace<SceneEntityComp>(player, SceneEntityComp{scene});
 
-    // 身在主城(1)请求八景岛栖息地(202)：必须被场景校验拒绝。
+    // 身在主城(1)请求沧澜港栖息地(202)：必须被场景校验拒绝。
     {
         auto req = MakePrepareRequest(playerId, 807);
         req.set_battle_config_id(202);
@@ -3142,8 +3142,8 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 切到八景岛(2)请求八景岛栖息地(202)：通过场景校验，放行至快照阶段。
-    sceneInfo.set_scene_config_id(2);
+    // 切到沧澜港(6)请求沧澜港栖息地(202)：通过场景校验，放行至快照阶段。
+    sceneInfo.set_scene_config_id(6);
     {
         auto req = MakePrepareRequest(playerId, 809);
         req.set_battle_config_id(202);
@@ -3152,18 +3152,18 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([2,3,4], 3600s 周期 / 2400s 激活)。
+    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([6,3,4], 3600s 周期 / 2400s 激活)。
     const auto* tideHabitat = DungeonTableManager::Instance().FindByIdSilent(212).first;
     ASSERT_NE(tideHabitat, nullptr);
     EXPECT_EQ(tideHabitat->allow_pet_capture(), 1u);
-    EXPECT_EQ(tideHabitat->scene_id(), 2u);
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 2u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 2u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 2u));
+    EXPECT_EQ(tideHabitat->scene_id(), 6u);
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 6u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 6u));
+    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 6u));
     EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 3u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 3u));
     EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 4u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 2u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 6u));
 
     tlsEcs.actorRegistry.remove<SceneEntityComp>(player);
     tlsEcs.sceneRegistry.destroy(scene);

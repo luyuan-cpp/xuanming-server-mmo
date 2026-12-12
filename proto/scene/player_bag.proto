@@ -10,7 +10,7 @@ option cc_generic_services = true;
 option (OptionFileDefaultNode) = NODE_SCENE;
 
 // 装备 tooltip 的一行属性(设计文档 docs/design/equipment-attributes.md §3.2)。
-// 客户端零配表:名称、上限、是否百分比全部由服务器下发。
+// 数值、上限、是否百分比由服务器下发;名称由客户端按 attr_id 查自己的配置表。
 message EquipAttrLineInfo {
   uint32 attr_id = 1;   // EquipAttribute 表 id
   // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipAttribute 表，按 attr_id）。
@@ -52,7 +52,7 @@ message EquipGemSocketInfo {
   uint32 socket_config_id = 8; // 本孔的 EquipGemSocket 行 id;客户端按它取孔位名,名字为空时显示「孔位 N」
 }
 
-// 下一次强化的预览(客户端零配表)。金币 / 材料成败都扣。
+// 下一次强化的预览。金币 / 材料成败都扣;材料名由客户端按 config_id 查自己的配置表。
 message EquipEnhancePreview {
   uint32 next_level = 1;          // 强化成功后的等级(= 当前等级 + 1)
   uint32 success_rate = 2;        // 万分比
@@ -84,8 +84,9 @@ message SealedSkillBookInfo {
   reserved "skill_name", "scroll_name";
   uint32 scroll_id = 3;
   uint32 rarity_tier = 5;
-  string crafter_name = 6;
-  uint64 crafter_player_id = 7;
+  string crafter_name = 6;         // 宗师玩家名（可能取不到而为空）
+  uint64 crafter_player_id = 7;    // 非 0 = 有署名
+  uint32 crafter_title_id = 8;     // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
 }
 
 message BagItemInfo {
@@ -116,9 +117,10 @@ message BagItemInfo {
   EquipArtifactInfo artifact = 23;
   uint32 enhance_pity_count = 24; // 装备：当前目标强化等级的失败保底累计次数
   bool bound = 25;                // true = 仅自用绑定（不可交易/上架/赠送）
-  string crafter_name = 26;       // 宗师打造/打磨极品永久署名（空 = 无署名）
-  uint64 crafter_player_id = 27;  // 宗师玩家 ID（仅追溯）
+  string crafter_name = 26;       // 宗师打造/打磨极品永久署名的玩家名（可能取不到而为空）
+  uint64 crafter_player_id = 27;  // 宗师玩家 ID；非 0 = 有署名
   SealedSkillBookInfo sealed_skill_book = 28; // 3414 封卷道籍：封存的技能书展示数据（非封卷为空）
+  uint32 crafter_title_id = 29;   // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
 }
 
 message BagSlotInfo {
@@ -412,12 +414,14 @@ message EquipmentCraftPreview {
   uint64 gold_cost = 8;
   EquipmentCraftMaterial extra_material = 9; // 定星保底符等可选附加材料展示。
   uint64 proxy_fee_gold = 10;                // 主城宗师代打手工费（银两）。
-  string proxy_master_name = 11;             // 代打宗师名。
+  string proxy_master_name = 11;             // 代打宗师的玩家名（可能取不到而为空）。
   bool will_bind_item = 12;                  // true = 本次混用绑定材料将使原可交易装备变为仅自用。
   uint32 max_polish_attempts = 13;           // V3 智能连磨预计最多手数（受保底余量与当前材料上限封顶）。
   uint32 max_polish_sand_cost = 14;          // V3 智能连磨最坏情况下消耗的重铸砂总数。
   uint64 max_polish_gold_cost = 15;          // V3 智能连磨最坏情况下消耗的总银两（基础+代打费）。
   bool team_free_proxy_applied = 16;         // V5 true = 同队情义零费原子代打生效（代打费为 0）。
+  uint64 proxy_master_player_id = 17;        // 代打宗师玩家 ID；0 = 本人打造。
+  uint32 proxy_master_title_id = 18;         // 代打宗师佩戴的雅号 ID（0 = 没戴），客户端与名字拼成署名。
 }
 message PreviewEquipmentCraftRequest { EquipmentCraftChoice choice = 1; }
 message PreviewEquipmentCraftResponse {

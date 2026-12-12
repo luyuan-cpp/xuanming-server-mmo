@@ -452,7 +452,7 @@ type Channel interface {
    - `skus()` LEFT JOIN 两种发放物,无限库存去掉 `stock>lock_stock` 过滤;
    - `poll()` LEFT JOIN 并校验,不在 mapper 里抛错,坏行用独立事务置 `QUARANTINE`;
    - `DeliveryApi.Intent` 增加 `currencyType / currencyAmount / revision / entitled`;
-   - `DeliveryApi.Sku` 与 `OfficialSkuView` 带上发放物类型和无限库存标记(§19)。
+   - `DeliveryApi.Sku` 与 `OfficialSkuView` 带上发放物编号(2026-12-11 已落码,§19)和无限库存标记(待做)。
 3. **迟到付款复活**:见 §8.0 规则 1。只对充值 SKU;物品 SKU 保持现有语义。
 4. **无原单入账**:`/unbound`(payment 角色,只对充值 SKU)。
    - `EXTRA` 必须带 `originOrderId`,核对:原单买家与 SKU 相同、原单已被另一条守卫行绑定、渠道相同。原单首笔尚未绑定时回 `STATE_CONFLICT`。
@@ -877,7 +877,9 @@ Payment:
 - `payment_error` tip 段,含 `PAY_INTENT_USED`;
 - `CommerceOrderState` 新增 `REVERSED = 12`;
 - `CommerceOrderView.version` 的语义改为"同一订单单调递增,只用于比较新旧";
-- `OfficialSkuView` 新增四个字段:`grant_kind`(枚举:物品 / 货币,字段号 6)、`unlimited`(7)、`currency_type`(8)、`currency_amount`(9)。`unlimited=true` 时 `available` 填固定上限,客户端不得据此显示库存。
+- `OfficialSkuView` 的发放物编号,2026-12-11 已落码:`grant_item_config_id`(字段号 6)、`grant_item_count`(7)、`grant_currency_type`(8)、`grant_currency_amount`(9),都是每份的数量,物品与货币二选一。同批删掉 `title`(2,已 reserved):商品名由客户端按这四个字段自己拼,见[界面文案多语言](./localization-ui-text-system.md) §八。
+  原计划的 `grant_kind` 枚举不做:是不是货币商品看 `grant_currency_amount` 是否大于 0,与交付意图 `DeliveryApi.Intent` 同一个判据,多一个枚举只会多一种对不上的可能。
+- `OfficialSkuView` 的 `unlimited` 待做,落地时用字段号 10。`unlimited=true` 时 `available` 填固定上限,客户端不得据此显示库存。
 
 这些契约按规则应与 Java 版同批落地,做不到时在 PARITY / PROGRESS 登记"待做 + 原因"并请用户确认。服务端实现放到 R4。
 

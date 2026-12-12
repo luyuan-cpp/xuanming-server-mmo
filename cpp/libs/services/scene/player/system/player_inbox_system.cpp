@@ -35,7 +35,7 @@
 #include "proto/common/base/node.pb.h"          // PlayerInboxNodeService
 #include "proto/common/component/player_inbox_ledger_comp.pb.h"
 #include "proto/player_inbox/player_inbox.pb.h"
-#include "table/proto/tip/bag_error_tip.pb.h"    // kBagItemNotStacked:执行器因背包放不下而 DEFER(OnBagSpaceFreed)
+#include "table/proto/tip/bag_error_tip.pb.h"    // kBagInsufficientBagSpace:执行器因背包放不下而 DEFER(OnBagSpaceFreed)
 #include "table/proto/tip/common_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
 #include "thread_context/node_context_manager.h"
@@ -1346,7 +1346,7 @@ void PlayerInboxSystem::OnBagSpaceFreed(entt::entity player)
 	{
 		// 只认「执行器因背包放不下而 DEFER」:其余延后(前置闸、传输、执行器的其它原因)照原有退避,不提前。
 		if (state.halted || state.deferReason != PlayerInboxDeferReason::kExecutorDefer ||
-			state.executorDeferReason != static_cast<uint32_t>(kBagItemNotStacked))
+			state.executorDeferReason != static_cast<uint32_t>(kBagInsufficientBagSpace))
 		{
 			continue;
 		}

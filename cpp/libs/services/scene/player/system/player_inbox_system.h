@@ -101,7 +101,7 @@ public:
 	static void OnPlayerLanded(entt::entity player);
 	static void OnBattleFreezeCleared(entt::entity player);
 	// 玩家的人物背包或临时格腾出了位置(BagService 的「腾位通知」,bag_service.h)。只处理执行器因背包放不下而 DEFER 的域 ——
-	// deferReason == kExecutorDefer 且执行器带回的原因是 kBagItemNotStacked(PlayerInboxDomainState::executorDeferReason):
+	// deferReason == kExecutorDefer 且执行器带回的原因是 kBagInsufficientBagSpace(PlayerInboxDomainState::executorDeferReason):
 	// 处在 kIdle / kApplying 的把 nextCheckMs 提到现在,下一个 Tick 就按原有规则重试。不改任何判定:不清 failStreak(重试仍放不下时
 	// 照常退避),不动 recheckRequested,不在调用栈里同步续做,在途的那一轮不打断;其它域一律不碰。无效实体 / 没有运行时组件时直接返回,
 	// 不创建组件。

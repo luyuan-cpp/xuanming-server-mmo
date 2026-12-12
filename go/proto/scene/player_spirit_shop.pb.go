@@ -86,7 +86,6 @@ func (x *SpiritShopItemEntry) GetBound() bool {
 type SpiritShopLimitGroupView struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GroupId       uint32                 `protobuf:"varint,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	ResetKind     uint32                 `protobuf:"varint,3,opt,name=reset_kind,json=resetKind,proto3" json:"reset_kind,omitempty"`         // 0 = 终身不重置,1 = 每周重置(UTC+8 周一 05:00)
 	MaxWeight     uint32                 `protobuf:"varint,4,opt,name=max_weight,json=maxWeight,proto3" json:"max_weight,omitempty"`         // 共享组总上限(如首套提速 = 300 份)
 	UsedWeight    uint32                 `protobuf:"varint,5,opt,name=used_weight,json=usedWeight,proto3" json:"used_weight,omitempty"`      // 请求者已用权重
@@ -132,13 +131,6 @@ func (x *SpiritShopLimitGroupView) GetGroupId() uint32 {
 	return 0
 }
 
-func (x *SpiritShopLimitGroupView) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *SpiritShopLimitGroupView) GetResetKind() uint32 {
 	if x != nil {
 		return x.ResetKind
@@ -172,10 +164,7 @@ type SpiritShopGoodsView struct {
 	GoodsId          uint32                 `protobuf:"varint,1,opt,name=goods_id,json=goodsId,proto3" json:"goods_id,omitempty"`
 	TabId            uint32                 `protobuf:"varint,2,opt,name=tab_id,json=tabId,proto3" json:"tab_id,omitempty"` // 1 = 首套提速,2 = 精进配套,3 = 外观便利
 	SortOrder        uint32                 `protobuf:"varint,3,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
-	Name             string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Description      string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey          string                 `protobuf:"bytes,6,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	BadgeText        string                 `protobuf:"bytes,7,opt,name=badge_text,json=badgeText,proto3" json:"badge_text,omitempty"`
 	CurrencyType     uint32                 `protobuf:"varint,8,opt,name=currency_type,json=currencyType,proto3" json:"currency_type,omitempty"`                  // CurrencyType(首批核心商品统一为 1 = 灵石)
 	UnitPrice        uint64                 `protobuf:"varint,9,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`                           // 单份价格
 	MaxBuyPerRequest uint32                 `protobuf:"varint,10,opt,name=max_buy_per_request,json=maxBuyPerRequest,proto3" json:"max_buy_per_request,omitempty"` // 单次请求最大份数(1..99)
@@ -247,30 +236,9 @@ func (x *SpiritShopGoodsView) GetSortOrder() uint32 {
 	return 0
 }
 
-func (x *SpiritShopGoodsView) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SpiritShopGoodsView) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *SpiritShopGoodsView) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *SpiritShopGoodsView) GetBadgeText() string {
-	if x != nil {
-		return x.BadgeText
 	}
 	return ""
 }
@@ -731,27 +699,22 @@ const file_proto_scene_player_spirit_shop_proto_rawDesc = "" +
 	"\x0eitem_config_id\x18\x01 \x01(\rR\fitemConfigId\x12\x1d\n" +
 	"\n" +
 	"item_count\x18\x02 \x01(\rR\titemCount\x12\x14\n" +
-	"\x05bound\x18\x03 \x01(\bR\x05bound\"\xcc\x01\n" +
+	"\x05bound\x18\x03 \x01(\bR\x05bound\"\xc4\x01\n" +
 	"\x18SpiritShopLimitGroupView\x12\x19\n" +
-	"\bgroup_id\x18\x01 \x01(\rR\agroupId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\bgroup_id\x18\x01 \x01(\rR\agroupId\x12\x1d\n" +
 	"\n" +
 	"reset_kind\x18\x03 \x01(\rR\tresetKind\x12\x1d\n" +
 	"\n" +
 	"max_weight\x18\x04 \x01(\rR\tmaxWeight\x12\x1f\n" +
 	"\vused_weight\x18\x05 \x01(\rR\n" +
 	"usedWeight\x12\"\n" +
-	"\rnext_reset_ms\x18\x06 \x01(\x04R\vnextResetMs\"\x9f\x06\n" +
+	"\rnext_reset_ms\x18\x06 \x01(\x04R\vnextResetMsJ\x04\b\x02\x10\x03R\x04name\"\xfb\x05\n" +
 	"\x13SpiritShopGoodsView\x12\x19\n" +
 	"\bgoods_id\x18\x01 \x01(\rR\agoodsId\x12\x15\n" +
 	"\x06tab_id\x18\x02 \x01(\rR\x05tabId\x12\x1d\n" +
 	"\n" +
-	"sort_order\x18\x03 \x01(\rR\tsortOrder\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x19\n" +
-	"\bicon_key\x18\x06 \x01(\tR\aiconKey\x12\x1d\n" +
-	"\n" +
-	"badge_text\x18\a \x01(\tR\tbadgeText\x12#\n" +
+	"sort_order\x18\x03 \x01(\rR\tsortOrder\x12\x19\n" +
+	"\bicon_key\x18\x06 \x01(\tR\aiconKey\x12#\n" +
 	"\rcurrency_type\x18\b \x01(\rR\fcurrencyType\x12\x1d\n" +
 	"\n" +
 	"unit_price\x18\t \x01(\x04R\tunitPrice\x12-\n" +
@@ -771,7 +734,8 @@ const file_proto_scene_player_spirit_shop_proto_rawDesc = "" +
 	"grant_mode\x18\x14 \x01(\rR\tgrantMode\x12%\n" +
 	"\x0eoriginal_price\x18\x15 \x01(\x04R\roriginalPrice\x12\x1b\n" +
 	"\tmin_level\x18\x16 \x01(\rR\bminLevel\x12\x1b\n" +
-	"\tmax_level\x18\x17 \x01(\rR\bmaxLevel\"\xa0\x02\n" +
+	"\tmax_level\x18\x17 \x01(\rR\bmaxLevelJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\a\x10\bR\x04nameR\vdescriptionR\n" +
+	"badge_text\"\xa0\x02\n" +
 	"\x0eSpiritShopInfo\x12$\n" +
 	"\x0eserver_time_ms\x18\x01 \x01(\x04R\fserverTimeMs\x12#\n" +
 	"\rshop_revision\x18\x02 \x01(\x04R\fshopRevision\x12'\n" +

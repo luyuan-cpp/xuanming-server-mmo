@@ -523,7 +523,25 @@ message player_inbox_audit {
   - 上线之后再改公式等于迁移全部主键。`placement.RouteRowShard` 有同样的问题，已登记给 data_service 负责人。
   - **旧公式写出的行对按玩家的读写静默不可见**：所有按玩家的 SQL 都带 `WHERE shard = RowShard(player_id)`，旧行查不出来，锁内判重读不到它，同一 request_id 会再入箱一次（IB-2 失效）；只有按分片扫描的读会撞上读出断言。所以按旧公式写过数据的库必须先清空收件箱三张表。
   - **启动核对**：启动路径与 `-migrate` 在表结构对齐之后跑 `inbox.CheckRowShards`，逐表核对 `(shard, player_id)`。有一行不一致就拒启；`-migrate` 按「需人工」退出（退出码 4），K8s Job 停下而不是反复重试。
-- **没有 CHECK 约束**：TiDB 默认不执行 CHECK。shard 的一致性靠四样东西保证：唯一的计算函数、按分片扫描时的读出断言、启动时的整库核对、单测。
+    - （2026-12-11 修订）这道整表核对已删除，启动与 `-migrate` 都不再跑。
+      - **量级前提已经不成立**：
+        - 它按「只承载 GM 域、千到十万行」估代价。现在每场战斗结算都给每个参战者往 `player_inbox_item` 插一行（`store_enqueue.go`；`etc/player_inbox.yaml` 的 `EnqueueTypes: [PLAYER_INBOX_MSG_BATTLE_SETTLEMENT]`）。终态行永久保留（§9.1），表只增不减，开服后会到上亿行。
+        - `SELECT DISTINCT shard, player_id` 是整表扫描。放进启动查表的 30 秒窗口，数据涨到一定量后启动就会拒启；不放进去，每次起 Pod、每次部署都要扫几分钟，还压 TiKV。
+        - 启动代价随数据量线性增长，违背水平扩展。
+      - **它防的情况已经不会出现**：它只为拦 2026-10-16 改公式之前、开发库按 `player_id % 64` 写出的旧行。
+        - TiDB 上：收件箱四张表 2026-12-11 之前都是非聚簇主键，之后改为聚簇。`schemamigrate` 的主键布局守卫在每次 `-migrate` 和每次启动的只读 Plan 里都比 `information_schema.TABLES.TIDB_PK_TYPE`，对不上算需人工（拒启、退出码 4）。能过这道守卫，表就是 2026-12-11 之后建的，里面不可能有 10-16 之前的行。
+        - 项目尚未上线，负责人已定玩家数据可以完全清空（2026-10-23 定，见 `dual-token-authentication.md`；12-11 在发起窗口再次确认）。
+        - MySQL 开发库没有这道守卫：用 10-16 之前的版本写过数据的，按运维手册 §2.2 清空收件箱的表。
+      - **剩下的保障**：
+        - 分片号只由 `RowShard` 一个函数算，有金样单测。
+        - 按分片逐行扫描的读（`DueNotifications`、赠礼退款扫描）都核 shard 与 `RowShard(player_id)`，旧行一旦被扫到就整片报错，不会悄悄跳过。回归用例是 `store_integration_test.go` 的 `TestIntegrationShardScanFailsOnWrongShardRows`。
+      - **没采用的做法**：
+        - 只把它挪出 30 秒窗口：启动仍是整表扫描。
+        - 只留在 `-migrate`：每次部署都整表扫描，永远如此。
+        - 按 `information_schema.TABLES.CREATE_TIME` 判表是不是新建的：ALTER 重建表和备份恢复都会改这个时间，不可靠。
+        - 一次性核对加标记表：为一个已经不会出现的情况多一张表、多一段代码。
+        - 按行数阈值跳过：是启发式，不是标准做法。
+- **没有 CHECK 约束**：TiDB 默认不执行 CHECK。shard 的一致性靠四样东西保证：唯一的计算函数、按分片扫描时的读出断言、启动时的整库核对、单测。（2026-12-11 修订：整库核对已删，剩下三样，见上面「启动核对」一条。）
 - **量级假设**：原先按「单条流在保留期内不超过数百行」设计；终态行改为永久保留之后（§9.1），单条流的行数会随对局数一直增长。Fetch 用主键范围扫描，再按 `state=PENDING` 过滤。如果指标 `player_inbox_fetch_scanned_rows` 显示超出，再加普通索引 `(shard,player_id,domain,state,seq)`。
 
 ### 4.3 条目状态机
@@ -1614,7 +1632,7 @@ v1 的类型都不允许过期，也没有过期列，这里不做任何处理�
 | 鉴权 | 口令为空时停用；口令错误返回 PermissionDenied |
 | 强制作废（评审 M1） | 只有 PROVEN 放行；回放、UNKNOWN 一类、环里出现本行 request_id、水位没到、读不到存档、账本不合法（含环超过 32 条）、从未投递一律拒绝，行不变、不写审计（`force_void_test.go`） |
 | 对账（M5 / M6 / L4 / L11） | 步长轮转连续 16 轮覆盖全部分片；截断计数；账本 8 路并发读；空洞谓词五类判定；不合法账本不判「无差异」；当选后首轮 1–5 分钟；Go 环容量常量与 C++ 头文件同值 |
-| 分片（L5） | mix64 参考值；bwmarrin ID 在新公式下打散；旧公式的行被 `CheckRowShards` 点名、启动拒绝 |
+| 分片（L5） | mix64 参考值；bwmarrin ID 在新公式下打散；旧公式的行被 `CheckRowShards` 点名、启动拒绝（2026-12-11 修订：整表核对已删，改为旧公式的行按玩家读不到、按分片扫描整片报错，见 §4.2） |
 | 提醒（L6） | 落定 / 退避两类结局；退避 30 秒起、封顶 30 分钟；`node_missing` 悬满 1 小时才落定；积压仍计入退避中的行 |
 | 审计（L9） | 内容列只取自条目行；审计行自足，摘要可由它自己的字段复算，不靠条目行也答得出「做了什么」（条目行永久保留，没有清理） |
 | 配置 | 挂欠款进白名单即拒启；对账窗口 ≥ 2 × 间隔；`Middlewares.Stat` 开着时 Fetch / Ack 必须列进 `IgnoreContentMethods`（评审 L12，不记请求体）；`ControlRedis.PoolSizePerNode` 必须为正 |
@@ -1705,7 +1723,7 @@ Gemini 跑 `pwsh -File tools/scripts/tests/*.tests.ps1` 里受影响的几个文
 **部署前置**（评审修复后的硬门禁，第 C 批落地之前不得部署这一版 Go）：
 - 部署脚本必须先于或同批于新版 Go：新版 `config.Validate` 要求 ConfigMap 带 `Middlewares.StatConf`，旧脚本渲染的 ConfigMap 会让服务和 `player-inbox-migrate` Job 都拒启（评审 L12，C1）。
 - 告警文件同批更新：旧的对账 critical 告警引用的 `reconcile_mismatch_total` 已删除，不改就永不触发（评审 L11，C2）。
-- 按旧分片公式写过数据的库（只可能是开发库）先清空收件箱三张表，否则 `CheckRowShards` 拒启（§4.2）。
+- 按旧分片公式写过数据的库（只可能是开发库）先清空收件箱三张表，否则 `CheckRowShards` 拒启（§4.2）。（2026-12-11 修订：整表核对已删，「否则拒启」不再成立。TiDB 上这种库的表是 12-11 之前按非聚簇主键建的，过不了主键布局守卫；MySQL 开发库要自己清，见运维手册 §2.2。）
 
 按顺序执行：
 1. 每个 zone 库执行 `migrate`，加入账本列；建好收件箱库和表，TiDB 上预切索引。
@@ -2164,7 +2182,7 @@ P2 的积压缺口（都在 HEAD 上核过）：
 | §2.2、§13.1 D2 | v1 先不开 `GM_ATTACH_CURRENCY_DEBT` 及原因 | M2 / M3 |
 | §3.3 | 挂欠款启动即拒；消费开关权威值改为 `bin/etc/game_config.yaml`、部署参数只核对；写前门禁；关消费时的 scene WARN | M3、H1（C1、C3） |
 | §4.1 | shard 注释改为 mix64；审计表追加 10–15 共 6 列与 `FORCE_VOID` | L5、L9、M1 |
-| §4.2 | shard 公式、改公式的时间与原因、旧行静默不可见、启动整库核对 | L5、复核 R3 |
+| §4.2 | shard 公式、改公式的时间与原因、旧行静默不可见、启动整库核对（2026-12-11 已删，见 §4.2） | L5、复核 R3 |
 | §5.1 | `AckPlayerInboxRequest.scene_node_id = 6`（只用于日志）；日志键统一 `scene_node_id=` | L10、复核 R5 |
 | §5.2 | VoidItem 的 `mode` / `force_verdict` 与两个新枚举；attach_debt 回 Disabled | M1、M3 |
 | §6.1、§6.2 | 审计内容列；第 6 步标注死锁审计 #23 待订正（本轮不改代码） | L9、交接 §2.2 末尾 |

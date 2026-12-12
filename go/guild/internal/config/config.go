@@ -42,9 +42,9 @@ const (
 	MaxDataServiceRpcTimeoutMs int64 = 3000
 )
 
-// SchemaConf 建表策略(port-decisions D-14 §4)。AutoMigrate 为 nil(没写)或 false 时常驻启动仅核对；显式迁移才跑
-// schemamigrate.Up;false:只跑只读 Plan,不干净就拒绝启动。用 *bool 的理由同 go/trade/internal/config.SchemaConf:
-// 要把"没写"与"显式写 false"区分开。
+// SchemaConf 建表策略(port-decisions D-14 §4)。AutoMigrate 不写(nil)或 false:常驻启动只跑只读 Plan,不干净就拒绝启动;
+// true:常驻启动直接拒启。建表只走 `guild -f <yaml> -migrate`(schemamigrate.Up)。仍用 *bool 的缘由同
+// go/trade/internal/config.SchemaConf(当初没写 = 启动期建表;现在没写与 false 等价,指针只用来认出显式 true)。
 type SchemaConf struct {
 	AutoMigrate *bool `json:",optional"`
 }
@@ -562,8 +562,8 @@ func hasRpcTarget(c zrpc.RpcClientConf) bool {
 	return c.Etcd.Key != "" || len(c.Endpoints) > 0 || c.Target != ""
 }
 
-// ShouldAutoMigrate 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
-func (c Config) ShouldAutoMigrate() bool {
+// AutoMigrateRequested 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
+func (c Config) AutoMigrateRequested() bool {
 	return c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate
 }
 

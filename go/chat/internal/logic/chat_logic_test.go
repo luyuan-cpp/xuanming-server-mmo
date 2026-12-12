@@ -359,9 +359,11 @@ func TestResolveAdminToken(t *testing.T) {
 	token, err = ResolveAdminToken(env(opsToken))
 	require.NoError(t, err)
 	require.Equal(t, opsToken, token)
-	_, err = ResolveAdminToken(env("short"))
+	// 报错里不许带口令本身。口令取一个不会是英文单词片段的值:原来用 "short",正好是报错里 "shorter" 的一部分。
+	const tooShortToken = "tok-7f3a"
+	_, err = ResolveAdminToken(env(tooShortToken))
 	require.Error(t, err)
-	require.NotContains(t, err.Error(), "short")
+	require.NotContains(t, err.Error(), tooShortToken)
 }
 
 func TestRetractWorldChatPublishesOnlyWhenRetracted(t *testing.T) {

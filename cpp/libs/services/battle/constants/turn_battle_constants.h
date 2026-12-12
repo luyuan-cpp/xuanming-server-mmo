@@ -107,7 +107,7 @@ inline constexpr uint32_t kBossTrialKindBreakDualGuard = 8;  // 破阵·双卫�
 inline constexpr uint32_t kBossTrialKindPracticeDummy = 9;   // 归元城演武试招木桩（强制本人养成、满血蓝隔离、零战损零资源产出）
 inline constexpr uint32_t kBossTrialKindTacticalPuzzle = 10; // 归元城演武回合残局考题（支持本人养成或免费预设、零刷取隔离）
 inline constexpr uint32_t kBossTrialKindCharacterTale = 11;  // 归元城人物奇谈短案（支持本人养成或免费预设试演、零刷取隔离）
-inline constexpr uint32_t kBossTrialKindWildWind = 12;       // 卷四·八景岛风眼引风明雷首领
+inline constexpr uint32_t kBossTrialKindWildWind = 12;       // 卷四·沧澜港风眼引风明雷首领
 inline constexpr uint32_t kBossTrialKindWildBell = 13;       // 卷四·碧渊水宫水镜钟鸣明雷首领
 inline constexpr uint32_t kBossTrialKindWildTide = 14;       // 卷四·月汐湾涨退潮明雷首领
 inline constexpr uint32_t kBossTrialKindSkillCloneGlobal = 15;    // 技能克隆·镜像百法（全场共投 4 招）
@@ -344,7 +344,9 @@ inline constexpr double kBasicAttackBaseDamage = 10.0;
 // 2026-09-14 删相性 / 仙魔后重新标定 0.2 → 0.3:0.2 是按含相性土相的伤害标的,删掉后同级通用 1v1 在
 // 7 / 10 / 30 / 60 / 85 级要 15 / 13 / 9 / 8 / 7 下;0.3 为 10 / 8 / 6 / 5 / 5 下(全暴击 5 / 5 / 3 / 3 / 3),
 // 贴近原定"30 级以上约 5 下、全暴击 3~4 下"(推算见 player-attribute-allocation.md §8)。
-// 毒 / 灼烧等周期伤害是表里的固定值,不乘。
+// 持续伤害分两种(2026-12-11 定):按攻击等属性折算的(Buff.value_basis 非 0,如蚀骨毒 = 2×等级 + 25% 法攻)
+// 与直接伤害同量级,挂上时一并乘进快照;表里写死的固定值不乘。不分开的话,满配法系一次蚀骨毒三跳就是
+// 对方气血上限的 66%~125%,而且护盾挡不住(推算见 docs/planning/skill-planning/first-test-parameters.md §2)。
 inline constexpr double kPvpDamageScale = 0.3;
 
 // 逃跑成功率:base + 速度差 * 系数,夹在 [min, max](PVE 可逃,PVP 一期不可逃)

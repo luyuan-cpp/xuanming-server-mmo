@@ -837,8 +837,9 @@ message GuildWarLiveTargetView {
   string player_name = 2;
   uint64 guild_id = 3;
   string guild_name = 4;
-  uint32 level = 5;
-  string pet_name = 6;
+  // 原 level / pet_name:帮会服没有便宜的来源,一直发的是 0 和空串,界面显示成「Lv.0 出战:」(docs/design/localization-ui-text-system.md §八),2026-12-11 删除,不复用。
+  reserved 5, 6;
+  reserved "level", "pet_name";
   uint32 party_size = 7;
   uint32 streak = 8;
   bool   in_battle = 9;

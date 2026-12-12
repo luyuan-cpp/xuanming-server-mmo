@@ -34,7 +34,9 @@ class DiamondRechargeCatalogTest {
 
             var visible = new DeliveryStore(f.jdbc, f.manager, f.props).skus().skus();
             assertEquals(7, visible.size());
-            assertTrue(visible.stream().anyMatch(s -> s.skuId() == 1002L && s.priceMinor() == 1800L && "180灵石".equals(s.title())));
+            assertTrue(visible.stream().anyMatch(s -> s.skuId() == 1002L && s.priceMinor() == 1800L && "180灵石".equals(s.title())
+                && s.itemConfigId() == 0 && s.countPerUnit() == 0
+                && s.currencyType() == DiamondRechargeCatalog.CURRENCY_TYPE_DIAMOND && s.currencyAmount() == 180L));
 
             var order = f.store.create("10001", new CommerceApi.CreateOrder("buy-diamond-180-001", 1002L, 1, "测试账号", "1"));
             assertEquals(1800L, order.amountMinor());

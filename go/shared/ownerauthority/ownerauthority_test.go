@@ -60,7 +60,9 @@ type memOwnerConn struct {
 
 func (c *memOwnerConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New("unsupported") }
 func (c *memOwnerConn) Close() error                        { return nil }
-func (c *memOwnerConn) Begin() (driver.Tx, error)           { return c.BeginTx(context.Background(), driver.TxOptions{}) }
+func (c *memOwnerConn) Begin() (driver.Tx, error) {
+	return c.BeginTx(context.Background(), driver.TxOptions{})
+}
 func (c *memOwnerConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, error) {
 	c.st.mu.Lock()
 	c.locked = true

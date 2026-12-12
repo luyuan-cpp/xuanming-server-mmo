@@ -26,7 +26,7 @@ const (
 	ownPlayerID    = uint64(31002) // 会话自己绑定的角色
 )
 
-	// 无占位符的 tip 不下发 Parameters。
+// 无占位符的 tip 不下发 Parameters。
 
 // gate 发出的未绑角色会话头:有会话号、实例号与会话代次,player_id 为 0。
 func unboundSessionCtx() context.Context {

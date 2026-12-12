@@ -75,9 +75,9 @@ type SellerCreditProfile struct {
 	LastIP               string   // 最近一次规范化的卖家登录/操作 IP（仅服务端内部使用）
 	LastDeviceID         string   // 最近一次规范化的卖家设备指纹（仅服务端内部使用）
 	KnownDevices         []string // 当前持有周期内已登记的常用设备指纹（上限 maxKnownSellerDevices，过户或异地换机重置）
-	CreditScore          uint32 // [0, 100]
-	StarRatingTenths     uint32 // [10, 50] => 1.0★ ~ 5.0★
-	PositiveRateBps      uint32 // [0, 10000] 万分比好评率
+	CreditScore          uint32   // [0, 100]
+	StarRatingTenths     uint32   // [10, 50] => 1.0★ ~ 5.0★
+	PositiveRateBps      uint32   // [0, 10000] 万分比好评率
 	RiskTier             SellerRiskTier
 }
 
@@ -313,12 +313,12 @@ func (s *SellerCreditService) OnCharacterTransferred(ctx context.Context, player
 }
 
 // RecordSellerEnvironment 记录卖家一次可信登录/挂单环境（IP 与设备指纹）：
-// - 首次采集只写入基线，不扣分不清零；
-// - 单纯换 IP（如坐高铁回家、出差、切 5G/Wi-Fi，但设备未变）绝不影响信用；
-// - 同 IP 下切换设备（如家里同 Wi-Fi 手机切电脑）或切回已登记的常用设备不影响信用；
-// - 一旦同时命中「从未见过的陌生新设备」且「IP 也发生变化」（私下卖号/外地借号/盗号换机）：
-//   直接将历史成交、好评、中评与信用分清 0（EnvCreditCleared=true, CreditScore=0, 1.0★, Restricted），
-//   并将常用设备表重置为仅当前新设备；但保留原有 NegativeReviews 与 ViolationCount，严禁借异地换机洗白黑历史！
+//   - 首次采集只写入基线，不扣分不清零；
+//   - 单纯换 IP（如坐高铁回家、出差、切 5G/Wi-Fi，但设备未变）绝不影响信用；
+//   - 同 IP 下切换设备（如家里同 Wi-Fi 手机切电脑）或切回已登记的常用设备不影响信用；
+//   - 一旦同时命中「从未见过的陌生新设备」且「IP 也发生变化」（私下卖号/外地借号/盗号换机）：
+//     直接将历史成交、好评、中评与信用分清 0（EnvCreditCleared=true, CreditScore=0, 1.0★, Restricted），
+//     并将常用设备表重置为仅当前新设备；但保留原有 NegativeReviews 与 ViolationCount，严禁借异地换机洗白黑历史！
 func (s *SellerCreditService) RecordSellerEnvironment(ctx context.Context, ev SellerEnvironmentEvent) (profile SellerCreditProfile, cleared bool, err error) {
 	if s == nil || s.Store == nil {
 		return SellerCreditProfile{}, false, errors.New("seller credit service is not wired")

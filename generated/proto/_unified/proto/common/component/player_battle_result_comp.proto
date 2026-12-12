@@ -76,8 +76,9 @@ message PlayerBattleResult {
   uint32 level_after = 41;
   uint64 total_exp_after = 42;
   uint64 next_level_total_exp = 43;
-  uint64 battle_silver_weekly_used = 44;
-  uint64 battle_silver_weekly_soft_cap = 45;
+  // 44、45 是本周战斗银两已用量与软上限:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 44, 45;
+  reserved "battle_silver_weekly_used", "battle_silver_weekly_soft_cap";
   bool battle_silver_diminished = 46;
   uint32 trial_vow_mask = 47;    // 五行试炼志 V3：本局生效的试炼誓约位掩码（0=常规）
   bool trial_new_vow_best = 48;  // 五行试炼志 V3：本局是否刷新该试炼格最高誓约纪录

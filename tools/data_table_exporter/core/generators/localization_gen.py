@@ -77,6 +77,23 @@ _BANNED_COMPLIANCE_PHRASES: tuple[str, ...] = (
     "捐赠作者",
 )
 
+# 策划备注和内部技能代码不许进玩家文案(2026-12-11,改写过 96 条技能与卷宗说明之后加)。只收玩家文案里没有正当用法的词,
+# 「流派」「克制」「数值」这类玩家也看得懂的不收。红了就改成玩家看得懂的效果描述,写法见
+# docs/planning/skill-planning/skill-player-description-rewrite.md §3;参数是否待调记在 first-test-parameters.md §6。
+_DESIGN_NOTE_PHRASES: tuple[str, ...] = (
+    "首测参数",
+    "待平衡",
+    "率土",
+    "不稀释",
+    "上位替代",
+    "白嫖",
+    "cbt params",
+    "cbt values",
+    "pending balance",
+)
+# Skill.prototype_code 的写法:A34、SP01、SS302。S 加两位数不算,那是「S10 赛季」这类赛季标签。
+_RE_INTERNAL_SKILL_CODE = re.compile(r"(?<![A-Za-z0-9])(?:[ABEGHOPT]\d{2}|SP\d{2}|SS\d{3,4})(?![A-Za-z0-9])")
+
 
 class LocalizationError(RuntimeError):
     """多语言表校验或导出失败；一律 fail-closed，产出一个字节都不落盘。"""
@@ -248,6 +265,7 @@ def validate_localization(cfg: ExporterConfig) -> LocalizationData | None:
                 known_tip_names.add(enum_name)
                 if zh_text:
                     tip_zh_by_name[enum_name] = zh_text
+                    _check_compliance_text(zh_text, location=f"{cfg.tip_file.name} {enum_name}", errors=errors)
         tip_extra_cols = _read_tip_xlsx_extra_languages(
             cfg.tip_file,
             lang_codes=[c for c in lang_codes if c != default_lang],
@@ -482,6 +500,12 @@ def _check_compliance_text(text: str, *, location: str, errors: list[str]) -> No
     for phrase in _BANNED_COMPLIANCE_PHRASES:
         if phrase in lowered:
             errors.append(f"{location}: 命中商店审核红线禁用词 '{phrase}'")
+    for phrase in _DESIGN_NOTE_PHRASES:
+        if phrase in lowered:
+            errors.append(f"{location}: player text contains the design note '{phrase}'; describe the effect instead")
+    skill_code = _RE_INTERNAL_SKILL_CODE.search(text)
+    if skill_code:
+        errors.append(f"{location}: player text contains the internal skill code '{skill_code.group()}'; use the skill name")
 
 
 # ---------------------------------------------------------------------------

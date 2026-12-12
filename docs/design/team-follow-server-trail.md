@@ -119,7 +119,7 @@ ECS 接线在 `team_follow_system.{h,cpp}`,运行时组件在 `player/comp/team_
   这一步要先读组队权威(`RefreshMembership` → match `TeamAuthority/ReadMembership`)。2026-11-10 核实:这条读只认角色登记
   (`RoleAdmissionSystem::ConfirmedIdentity`,match 侧 `ReadTeamAdmission`),不看会话在不在线;开通挂机的队员断线后,
   player_locator 在月卡有效期间给会话续租,登记一直有效,所以托管中照样读得到、接得上。没开通挂机的,25 秒保留期内登记也还在。
-  读不成(返回 retry)时只是这次不接上,已在队形里的不受影响。
+  读不成(返回 retry)时这次先不接上,按退避再读,读成了把这次的跟随补做完(2026-12-11 起,team-system.md §F.2 末);已在队形里的不受影响。
 - **仍要活会话的两条路径**:
   - 带 gate 的跨场景跟随(队长换地图 / 换线):要经 SceneManager 发 EnterScene、改 gate 路由。离线托管的队员(开通了挂机)
     改发托管落点,不要活会话(§3.7);普通断线保留中的(没开通挂机,25 秒)不发,留在原场景,队长回到这个场景时由扇出重新接上。

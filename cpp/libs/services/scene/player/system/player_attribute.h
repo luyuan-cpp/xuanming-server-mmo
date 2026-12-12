@@ -75,7 +75,7 @@ public:
 	// 停在变化之前。
 	static void Recalculate(entt::entity player, RecalcReason reason = RecalcReason::kLoad);
 
-	// 面板全量(客户端零配表,维度名/说明/上限/剩余点都在这里)。
+	// 面板全量(数值、上限、剩余点都在这里;维度名 / 说明由客户端按 ID 查表)。
 	// 一级属性的 allocated 下发存储值;value 只算生效的已分配(所属池不生效时按 0),剩余点与洗点费用按同一个
 	// 生效判定给出(不生效的池剩余 0、洗点免费)。
 	// 一级属性的 value 含装备点,bonus = bonus_values + 装备点(已含在 value 内);combat = 战斗类属性的终值

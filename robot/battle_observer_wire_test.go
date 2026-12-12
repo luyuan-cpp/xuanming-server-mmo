@@ -27,11 +27,11 @@ import (
 const ownedObserverWireTimeout = 3 * time.Second
 
 type ownedObserverWire struct {
-	t       *testing.T
-	root    *testing.T
-	ctx     context.Context
-	client  battle.BattleNodeClient
-	create  *battle.CreateBattleRequest
+	t        *testing.T
+	root     *testing.T
+	ctx      context.Context
+	client   battle.BattleNodeClient
+	create   *battle.CreateBattleRequest
 	original *battle.ObserverExitOriginal
 }
 
@@ -223,7 +223,9 @@ func TestOwnedBattleObserverRPCContract(t *testing.T) {
 		t.Fatal("owned fixture lacks complete original Create/observer identity/routing/instance")
 	}
 	for _, player := range create.GetPlayers() {
-		if player.GetPlayerId() == original.GetPlayerId() { t.Fatal("dedicated observer is a participant") }
+		if player.GetPlayerId() == original.GetPlayerId() {
+			t.Fatal("dedicated observer is a participant")
+		}
 	}
 	now := uint64(time.Now().UnixMilli())
 	if create.GetAdmitBeforeMs() <= now+5000 || create.GetDeadlineMs() <= now+120000 {
@@ -232,8 +234,14 @@ func TestOwnedBattleObserverRPCContract(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 	t.Cleanup(cancel)
 	cc, err := grpc.NewClient(endpoint, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil { t.Fatalf("connect owned Battle RPC: %v", err) }
-	t.Cleanup(func() { if err := cc.Close(); err != nil { t.Errorf("close owned RPC client: %v", err) } })
+	if err != nil {
+		t.Fatalf("connect owned Battle RPC: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := cc.Close(); err != nil {
+			t.Errorf("close owned RPC client: %v", err)
+		}
+	})
 	w := &ownedObserverWire{t: t, root: t, ctx: ctx, client: battle.NewBattleNodeClient(cc), create: create, original: original}
 	invalid := uint32(tiptable.CommonError_kInvalidParameter)
 	var current, next *battle.AddObserverRequest
@@ -262,49 +270,89 @@ func TestOwnedBattleObserverRPCContract(t *testing.T) {
 			cleanupCtx, done := context.WithTimeout(context.Background(), ownedObserverWireTimeout)
 			defer done()
 			_, err := w.client.DestroyBattle(cleanupCtx, &battle.DestroyBattleRequest{BattleId: create.GetBattleId(), PlacementOperationId: create.GetPlacementOperationId(), TargetInstanceId: create.GetTargetInstanceId(), Reason: "owned-observer-wire-cleanup"})
-			if err != nil { w.root.Errorf("destroy dedicated original room: %v", err) }
+			if err != nil {
+				w.root.Errorf("destroy dedicated original room: %v", err)
+			}
 		})
 		w.add(cancelled, invalid)
 		w.query(cancelled, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ABSENT)
-	}) { return }
+	}) {
+		return
+	}
 	if !t.Run("ExactReplayAndChangedPayload", func(t *testing.T) {
-		w.t = t; current = w.fresh(); w.add(current, 0); w.add(current, 0)
+		w.t = t
+		current = w.fresh()
+		w.add(current, 0)
+		w.add(current, 0)
 		changed := proto.Clone(current).(*battle.AddObserverRequest)
 		changed.ObserverName += "-changed"
 		w.add(changed, invalid)
 		w.query(current, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ACTIVE)
-	}) { return }
+	}) {
+		return
+	}
 	if !t.Run("DeadlineAndInstanceFailClosed", func(t *testing.T) {
 		w.t = t
 		wrong := proto.Clone(current).(*battle.AddObserverRequest)
 		wrong.TargetInstanceId = observerWireUUID(t)
-		w.add(wrong, invalid); w.remove(wrong, false); w.query(wrong, battle.ObserverAdmissionState_OBSERVER_ADMISSION_UNKNOWN)
-		wrong = proto.Clone(current).(*battle.AddObserverRequest); wrong.AdmitBeforeMs++
+		w.add(wrong, invalid)
+		w.remove(wrong, false)
+		w.query(wrong, battle.ObserverAdmissionState_OBSERVER_ADMISSION_UNKNOWN)
+		wrong = proto.Clone(current).(*battle.AddObserverRequest)
+		wrong.AdmitBeforeMs++
 		w.remove(wrong, false)
 		for _, deadline := range []uint64{uint64(time.Now().UnixMilli()) - 1, uint64(time.Now().UnixMilli()) + 60000} {
-			bad := proto.Clone(current).(*battle.AddObserverRequest); bad.SpectatorOperationId = observerWireUUID(t); bad.AdmitBeforeMs = deadline
+			bad := proto.Clone(current).(*battle.AddObserverRequest)
+			bad.SpectatorOperationId = observerWireUUID(t)
+			bad.AdmitBeforeMs = deadline
 			w.add(bad, invalid)
 		}
 		w.query(current, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ACTIVE)
-	}) { return }
+	}) {
+		return
+	}
 	if !t.Run("ActualSignedTicketAndDirectState", func(t *testing.T) {
-		w.t = t; oldTicket = w.ticket(current); firstConn = w.dial(oldTicket); w.state(firstConn)
-	}) { return }
+		w.t = t
+		oldTicket = w.ticket(current)
+		firstConn = w.dial(oldTicket)
+		w.state(firstConn)
+	}) {
+		return
+	}
 	if !t.Run("ReconnectRejectsOldConnectionGetAndStop", func(t *testing.T) {
-		w.t = t; secondConn = w.dial(w.ticket(current)); w.state(secondConn); w.stale(firstConn, current); w.state(secondConn)
-	}) { return }
+		w.t = t
+		secondConn = w.dial(w.ticket(current))
+		w.state(secondConn)
+		w.stale(firstConn, current)
+		w.state(secondConn)
+	}) {
+		return
+	}
 	if !t.Run("OldRemoveAndTicketCannotTakeNewOperation", func(t *testing.T) {
-		w.t = t; w.remove(current, true); next = w.fresh(); w.add(next, 0)
-		w.remove(current, true); w.query(next, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ACTIVE)
+		w.t = t
+		w.remove(current, true)
+		next = w.fresh()
+		w.add(next, 0)
+		w.remove(current, true)
+		w.query(next, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ACTIVE)
 		// 票据HMAC真实有效但原operation已被撤销，必须握手失败。
 		oldCtx, done := w.rpcContext()
 		staleConn, err := dialOwnedWireDirect(oldCtx, oldTicket)
 		done()
-		if staleConn != nil { staleConn.Close() }
+		if staleConn != nil {
+			staleConn.Close()
+		}
 		var rejected *ownedWireTicketRejected
-		if !errors.As(err, &rejected) { t.Fatalf("old signed ticket lacks an actual explicit rejection: %v", err) }
-		thirdConn = w.dial(w.ticket(next)); w.state(thirdConn); w.stale(secondConn, next); w.state(thirdConn)
-	}) { return }
+		if !errors.As(err, &rejected) {
+			t.Fatalf("old signed ticket lacks an actual explicit rejection: %v", err)
+		}
+		thirdConn = w.dial(w.ticket(next))
+		w.state(thirdConn)
+		w.stale(secondConn, next)
+		w.state(thirdConn)
+	}) {
+		return
+	}
 	if !t.Run("CurrentStopNeedsOriginalCancellationProof", func(t *testing.T) {
 		w.t = t
 		reply, err := thirdConn.call(game.BattleClientPlayerStopWatchBattleMessageId, &battle.StopWatchBattleRequest{BattleId: create.GetBattleId()})
@@ -316,5 +364,7 @@ func TestOwnedBattleObserverRPCContract(t *testing.T) {
 		w.remove(next, true)
 		w.add(next, invalid)
 		w.query(next, battle.ObserverAdmissionState_OBSERVER_ADMISSION_ABSENT)
-	}) { return }
+	}) {
+		return
+	}
 }

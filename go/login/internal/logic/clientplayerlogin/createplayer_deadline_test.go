@@ -181,7 +181,7 @@ func TestCreatePlayer_RequestDoneMidCreateCommitsNothing(t *testing.T) {
 			if ctx.Err() == nil {
 				t.Fatal("scenario never ended the request ctx")
 			}
-			requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+			requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 			if got := strings.Join(n.fake.events, ","); got != tc.wantEvents {
 				t.Fatalf("data_service call order = %q, want %q", got, tc.wantEvents)
 			}

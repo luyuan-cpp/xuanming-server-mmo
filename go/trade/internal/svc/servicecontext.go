@@ -218,16 +218,8 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	var mall *commerce.Mall
 	var tables *tablebundle.Manager
 	if assets != nil {
-		titles := map[uint32]string{}
-		for key, value := range c.Commerce.ItemTitles {
-			id, parseErr := strconv.ParseUint(key, 10, 32)
-			if parseErr != nil || id == 0 || strconv.FormatUint(id, 10) != key {
-				panic("invalid item id in the mall item title catalog")
-			}
-			titles[uint32(id)] = value
-		}
 		commerceEngine = &commerce.Engine{Repo: &data.CommerceRepo{DB: db, Ops: assets.Ops}, IDs: seg, OpIDs: assets.OpIDs,
-			Policy:  commerce.Policy{Items: c.Commerce.ItemConfigs, ItemTitles: titles, Pets: c.Commerce.PetConfigs, Currencies: c.Commerce.CurrencyTypes, AllowInstances: c.Commerce.AllowInstances},
+			Policy:  commerce.Policy{Items: c.Commerce.ItemConfigs, Pets: c.Commerce.PetConfigs, Currencies: c.Commerce.CurrencyTypes, AllowInstances: c.Commerce.AllowInstances},
 			Applier: assets.Caller, Ledger: persistedLedger(dsClient), Now: time.Now}
 		if assets.PlayerRedis != nil {
 			playerRedis := assets.PlayerRedis

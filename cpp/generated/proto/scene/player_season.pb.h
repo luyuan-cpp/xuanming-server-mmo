@@ -1530,10 +1530,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSkillSummary final : public :
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
-    kDescriptionFieldNumber = 3,
     kIconKeyFieldNumber = 4,
-    kCategoryFieldNumber = 5,
     kSkillTableIdFieldNumber = 1,
     kTargetTeamFieldNumber = 6,
     kManaPercentFieldNumber = 8,
@@ -1547,36 +1544,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSkillSummary final : public :
     kCasterMaskFieldNumber = 15,
     kActionTagsFieldNumber = 16,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 3;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 4;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -1590,21 +1557,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSkillSummary final : public :
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string category = 5;
-  void clear_category() ;
-  [[nodiscard]] const ::std::string& category() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_category(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_category();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_category();
-  void set_allocated_category(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_category() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_category(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_category();
 
   public:
   // uint32 skill_table_id = 1;
@@ -1731,8 +1683,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSkillSummary final : public :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 16,
-                          0, 74,
+      ::google::protobuf::internal::TcParseTable<4, 13,
+                          0, 43,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1760,10 +1712,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSkillSummary final : public :
         const SeasonSkillSummary& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr category_;
     ::uint32_t skill_table_id_;
     ::uint32_t target_team_;
     double mana_percent_;
@@ -1931,10 +1880,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealOption final : public ::g
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
-    kDescriptionFieldNumber = 3,
     kIconKeyFieldNumber = 4,
-    kResonanceDescFieldNumber = 16,
     kSealIdFieldNumber = 1,
     kEffectIdFieldNumber = 5,
     kBonusBpsFieldNumber = 6,
@@ -1948,36 +1894,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealOption final : public ::g
     kResonanceKindFieldNumber = 14,
     kResonanceParamFieldNumber = 15,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 3;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 4;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -1991,21 +1907,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealOption final : public ::g
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string resonance_desc = 16;
-  void clear_resonance_desc() ;
-  [[nodiscard]] const ::std::string& resonance_desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_resonance_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_resonance_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_resonance_desc();
-  void set_allocated_resonance_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_resonance_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_resonance_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_resonance_desc();
 
   public:
   // uint32 seal_id = 1;
@@ -2132,8 +2033,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealOption final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 16,
-                          0, 78,
+      ::google::protobuf::internal::TcParseTable<4, 13,
+                          0, 41,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2161,10 +2062,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealOption final : public ::g
         const SeasonSealOption& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr resonance_desc_;
     ::uint32_t seal_id_;
     ::uint32_t effect_id_;
     ::uint32_t bonus_bps_;
@@ -2332,8 +2230,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonHonorView final : public ::go
 
   // accessors -------------------------------------------------------
   enum : int {
-    kSeasonNameFieldNumber = 2,
-    kHonorTitleNameFieldNumber = 3,
     kHonorBadgeIconKeyFieldNumber = 4,
     kSeasonIdFieldNumber = 1,
     kProgressPointsFieldNumber = 5,
@@ -2343,36 +2239,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonHonorView final : public ::go
     kIsRetroTargetFieldNumber = 9,
     kRetroProgressPointsFieldNumber = 10,
   };
-  // string season_name = 2;
-  void clear_season_name() ;
-  [[nodiscard]] const ::std::string& season_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_season_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_season_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_season_name();
-  void set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_season_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_season_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_season_name();
-
-  public:
-  // string honor_title_name = 3;
-  void clear_honor_title_name() ;
-  [[nodiscard]] const ::std::string& honor_title_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_honor_title_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_honor_title_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_honor_title_name();
-  void set_allocated_honor_title_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_honor_title_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_honor_title_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_honor_title_name();
-
-  public:
   // string honor_badge_icon_key = 4;
   void clear_honor_badge_icon_key() ;
   [[nodiscard]] const ::std::string& honor_badge_icon_key() const;
@@ -2462,8 +2328,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonHonorView final : public ::go
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 10,
-                          0, 79,
+      ::google::protobuf::internal::TcParseTable<4, 8,
+                          0, 52,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2491,8 +2357,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonHonorView final : public ::go
         const SeasonHonorView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr season_name_;
-    ::google::protobuf::internal::ArenaStringPtr honor_title_name_;
     ::google::protobuf::internal::ArenaStringPtr honor_badge_icon_key_;
     ::uint32_t season_id_;
     ::uint32_t progress_points_;
@@ -5851,8 +5715,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
     kSealsFieldNumber = 29,
     kSeasonSkillsFieldNumber = 30,
     kUnavailableReasonFieldNumber = 2,
-    kSeasonNameFieldNumber = 4,
-    kSeasonDescFieldNumber = 5,
     kActionUnavailableReasonFieldNumber = 27,
     kStartsAtMsFieldNumber = 6,
     kSeasonIdFieldNumber = 3,
@@ -5946,36 +5808,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
   const ::std::string& _internal_unavailable_reason() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_unavailable_reason(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_unavailable_reason();
-
-  public:
-  // string season_name = 4;
-  void clear_season_name() ;
-  [[nodiscard]] const ::std::string& season_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_season_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_season_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_season_name();
-  void set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_season_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_season_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_season_name();
-
-  public:
-  // string season_desc = 5;
-  void clear_season_desc() ;
-  [[nodiscard]] const ::std::string& season_desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_season_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_season_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_season_desc();
-  void set_allocated_season_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_season_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_season_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_season_desc();
 
   public:
   // string action_unavailable_reason = 27;
@@ -6385,8 +6217,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 42,
-                          5, 133,
+      ::google::protobuf::internal::TcParseTable<5, 40,
+                          5, 111,
                           7>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -6417,8 +6249,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonStateSnapshot final : public 
     ::google::protobuf::RepeatedPtrField< ::SeasonSealOption > seals_;
     ::google::protobuf::RepeatedPtrField< ::SeasonSkillSummary > season_skills_;
     ::google::protobuf::internal::ArenaStringPtr unavailable_reason_;
-    ::google::protobuf::internal::ArenaStringPtr season_name_;
-    ::google::protobuf::internal::ArenaStringPtr season_desc_;
     ::google::protobuf::internal::ArenaStringPtr action_unavailable_reason_;
     ::uint64_t starts_at_ms_;
     ::uint32_t season_id_;
@@ -10154,7 +9984,7 @@ class SceneSeasonClientPlayer_Stub final : public SceneSeasonClientPlayer {
 inline void SeasonSealOption::clear_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SeasonSealOption::seal_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.seal_id)
@@ -10162,7 +9992,7 @@ inline ::uint32_t SeasonSealOption::seal_id() const {
 }
 inline void SeasonSealOption::set_seal_id(::uint32_t value) {
   _internal_set_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.seal_id)
 }
 inline ::uint32_t SeasonSealOption::_internal_seal_id() const {
@@ -10174,139 +10004,11 @@ inline void SeasonSealOption::_internal_set_seal_id(::uint32_t value) {
   _impl_.seal_id_ = value;
 }
 
-// string name = 2;
-inline void SeasonSealOption::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SeasonSealOption::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSealOption.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSealOption::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSealOption.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SeasonSealOption.name)
-  return _s;
-}
-inline const ::std::string& SeasonSealOption::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SeasonSealOption::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSealOption::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSealOption.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSealOption::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSealOption.name)
-}
-
-// string description = 3;
-inline void SeasonSealOption::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SeasonSealOption::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSealOption.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSealOption::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSealOption.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SeasonSealOption.description)
-  return _s;
-}
-inline const ::std::string& SeasonSealOption::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SeasonSealOption::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSealOption::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSealOption.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSealOption::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSealOption.description)
-}
-
 // string icon_key = 4;
 inline void SeasonSealOption::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& SeasonSealOption::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -10316,13 +10018,13 @@ inline const ::std::string& SeasonSealOption::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SeasonSealOption::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SeasonSealOption.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:SeasonSealOption.icon_key)
   return _s;
@@ -10342,10 +10044,10 @@ inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::_internal_mutable_icon_
 inline ::std::string* PROTOBUF_NULLABLE SeasonSealOption::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SeasonSealOption.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -10355,9 +10057,9 @@ inline ::std::string* PROTOBUF_NULLABLE SeasonSealOption::release_icon_key() {
 inline void SeasonSealOption::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -10370,7 +10072,7 @@ inline void SeasonSealOption::set_allocated_icon_key(::std::string* PROTOBUF_NUL
 inline void SeasonSealOption::clear_effect_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SeasonSealOption::effect_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.effect_id)
@@ -10378,7 +10080,7 @@ inline ::uint32_t SeasonSealOption::effect_id() const {
 }
 inline void SeasonSealOption::set_effect_id(::uint32_t value) {
   _internal_set_effect_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.effect_id)
 }
 inline ::uint32_t SeasonSealOption::_internal_effect_id() const {
@@ -10394,7 +10096,7 @@ inline void SeasonSealOption::_internal_set_effect_id(::uint32_t value) {
 inline void SeasonSealOption::clear_bonus_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SeasonSealOption::bonus_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.bonus_bps)
@@ -10402,7 +10104,7 @@ inline ::uint32_t SeasonSealOption::bonus_bps() const {
 }
 inline void SeasonSealOption::set_bonus_bps(::uint32_t value) {
   _internal_set_bonus_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.bonus_bps)
 }
 inline ::uint32_t SeasonSealOption::_internal_bonus_bps() const {
@@ -10418,7 +10120,7 @@ inline void SeasonSealOption::_internal_set_bonus_bps(::uint32_t value) {
 inline void SeasonSealOption::clear_cap_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SeasonSealOption::cap_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.cap_bps)
@@ -10426,7 +10128,7 @@ inline ::uint32_t SeasonSealOption::cap_bps() const {
 }
 inline void SeasonSealOption::set_cap_bps(::uint32_t value) {
   _internal_set_cap_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.cap_bps)
 }
 inline ::uint32_t SeasonSealOption::_internal_cap_bps() const {
@@ -10442,7 +10144,7 @@ inline void SeasonSealOption::_internal_set_cap_bps(::uint32_t value) {
 inline void SeasonSealOption::clear_per_round_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.per_round_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SeasonSealOption::per_round_limit() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.per_round_limit)
@@ -10450,7 +10152,7 @@ inline ::uint32_t SeasonSealOption::per_round_limit() const {
 }
 inline void SeasonSealOption::set_per_round_limit(::uint32_t value) {
   _internal_set_per_round_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.per_round_limit)
 }
 inline ::uint32_t SeasonSealOption::_internal_per_round_limit() const {
@@ -10466,7 +10168,7 @@ inline void SeasonSealOption::_internal_set_per_round_limit(::uint32_t value) {
 inline void SeasonSealOption::clear_battle_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SeasonSealOption::battle_limit() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.battle_limit)
@@ -10474,7 +10176,7 @@ inline ::uint32_t SeasonSealOption::battle_limit() const {
 }
 inline void SeasonSealOption::set_battle_limit(::uint32_t value) {
   _internal_set_battle_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.battle_limit)
 }
 inline ::uint32_t SeasonSealOption::_internal_battle_limit() const {
@@ -10490,7 +10192,7 @@ inline void SeasonSealOption::_internal_set_battle_limit(::uint32_t value) {
 inline void SeasonSealOption::clear_active_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SeasonSealOption::active_rounds() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.active_rounds)
@@ -10498,7 +10200,7 @@ inline ::uint32_t SeasonSealOption::active_rounds() const {
 }
 inline void SeasonSealOption::set_active_rounds(::uint32_t value) {
   _internal_set_active_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.active_rounds)
 }
 inline ::uint32_t SeasonSealOption::_internal_active_rounds() const {
@@ -10514,7 +10216,7 @@ inline void SeasonSealOption::_internal_set_active_rounds(::uint32_t value) {
 inline void SeasonSealOption::clear_health_threshold_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.health_threshold_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SeasonSealOption::health_threshold_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.health_threshold_bps)
@@ -10522,7 +10224,7 @@ inline ::uint32_t SeasonSealOption::health_threshold_bps() const {
 }
 inline void SeasonSealOption::set_health_threshold_bps(::uint32_t value) {
   _internal_set_health_threshold_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.health_threshold_bps)
 }
 inline ::uint32_t SeasonSealOption::_internal_health_threshold_bps() const {
@@ -10538,7 +10240,7 @@ inline void SeasonSealOption::_internal_set_health_threshold_bps(::uint32_t valu
 inline void SeasonSealOption::clear_equipped() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool SeasonSealOption::equipped() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.equipped)
@@ -10546,7 +10248,7 @@ inline bool SeasonSealOption::equipped() const {
 }
 inline void SeasonSealOption::set_equipped(bool value) {
   _internal_set_equipped(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.equipped)
 }
 inline bool SeasonSealOption::_internal_equipped() const {
@@ -10562,7 +10264,7 @@ inline void SeasonSealOption::_internal_set_equipped(bool value) {
 inline void SeasonSealOption::clear_resonance_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SeasonSealOption::resonance_skill_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.resonance_skill_id)
@@ -10570,7 +10272,7 @@ inline ::uint32_t SeasonSealOption::resonance_skill_id() const {
 }
 inline void SeasonSealOption::set_resonance_skill_id(::uint32_t value) {
   _internal_set_resonance_skill_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.resonance_skill_id)
 }
 inline ::uint32_t SeasonSealOption::_internal_resonance_skill_id() const {
@@ -10586,7 +10288,7 @@ inline void SeasonSealOption::_internal_set_resonance_skill_id(::uint32_t value)
 inline void SeasonSealOption::clear_resonance_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SeasonSealOption::resonance_kind() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.resonance_kind)
@@ -10594,7 +10296,7 @@ inline ::uint32_t SeasonSealOption::resonance_kind() const {
 }
 inline void SeasonSealOption::set_resonance_kind(::uint32_t value) {
   _internal_set_resonance_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.resonance_kind)
 }
 inline ::uint32_t SeasonSealOption::_internal_resonance_kind() const {
@@ -10610,7 +10312,7 @@ inline void SeasonSealOption::_internal_set_resonance_kind(::uint32_t value) {
 inline void SeasonSealOption::clear_resonance_param() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_param_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SeasonSealOption::resonance_param() const {
   // @@protoc_insertion_point(field_get:SeasonSealOption.resonance_param)
@@ -10618,7 +10320,7 @@ inline ::uint32_t SeasonSealOption::resonance_param() const {
 }
 inline void SeasonSealOption::set_resonance_param(::uint32_t value) {
   _internal_set_resonance_param(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SeasonSealOption.resonance_param)
 }
 inline ::uint32_t SeasonSealOption::_internal_resonance_param() const {
@@ -10630,70 +10332,6 @@ inline void SeasonSealOption::_internal_set_resonance_param(::uint32_t value) {
   _impl_.resonance_param_ = value;
 }
 
-// string resonance_desc = 16;
-inline void SeasonSealOption::clear_resonance_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.resonance_desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& SeasonSealOption::resonance_desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSealOption.resonance_desc)
-  return _internal_resonance_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSealOption::set_resonance_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.resonance_desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSealOption.resonance_desc)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::mutable_resonance_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_resonance_desc();
-  // @@protoc_insertion_point(field_mutable:SeasonSealOption.resonance_desc)
-  return _s;
-}
-inline const ::std::string& SeasonSealOption::_internal_resonance_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.resonance_desc_.Get();
-}
-inline void SeasonSealOption::_internal_set_resonance_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.resonance_desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealOption::_internal_mutable_resonance_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.resonance_desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSealOption::release_resonance_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSealOption.resonance_desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.resonance_desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.resonance_desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSealOption::set_allocated_resonance_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.resonance_desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.resonance_desc_.IsDefault()) {
-    _impl_.resonance_desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSealOption.resonance_desc)
-}
-
 // -------------------------------------------------------------------
 
 // SeasonSkillSummary
@@ -10702,7 +10340,7 @@ inline void SeasonSealOption::set_allocated_resonance_desc(::std::string* PROTOB
 inline void SeasonSkillSummary::clear_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SeasonSkillSummary::skill_table_id() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.skill_table_id)
@@ -10710,7 +10348,7 @@ inline ::uint32_t SeasonSkillSummary::skill_table_id() const {
 }
 inline void SeasonSkillSummary::set_skill_table_id(::uint32_t value) {
   _internal_set_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.skill_table_id)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_skill_table_id() const {
@@ -10722,139 +10360,11 @@ inline void SeasonSkillSummary::_internal_set_skill_table_id(::uint32_t value) {
   _impl_.skill_table_id_ = value;
 }
 
-// string name = 2;
-inline void SeasonSkillSummary::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SeasonSkillSummary::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSkillSummary.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSkillSummary::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSkillSummary.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SeasonSkillSummary.name)
-  return _s;
-}
-inline const ::std::string& SeasonSkillSummary::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SeasonSkillSummary::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSkillSummary::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSkillSummary.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSkillSummary::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSkillSummary.name)
-}
-
-// string description = 3;
-inline void SeasonSkillSummary::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SeasonSkillSummary::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSkillSummary.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSkillSummary::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSkillSummary.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SeasonSkillSummary.description)
-  return _s;
-}
-inline const ::std::string& SeasonSkillSummary::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SeasonSkillSummary::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSkillSummary::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSkillSummary.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSkillSummary::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSkillSummary.description)
-}
-
 // string icon_key = 4;
 inline void SeasonSkillSummary::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& SeasonSkillSummary::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -10864,13 +10374,13 @@ inline const ::std::string& SeasonSkillSummary::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SeasonSkillSummary::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:SeasonSkillSummary.icon_key)
   return _s;
@@ -10890,10 +10400,10 @@ inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::_internal_mutable_ico
 inline ::std::string* PROTOBUF_NULLABLE SeasonSkillSummary::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SeasonSkillSummary.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -10903,9 +10413,9 @@ inline ::std::string* PROTOBUF_NULLABLE SeasonSkillSummary::release_icon_key() {
 inline void SeasonSkillSummary::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -10914,75 +10424,11 @@ inline void SeasonSkillSummary::set_allocated_icon_key(::std::string* PROTOBUF_N
   // @@protoc_insertion_point(field_set_allocated:SeasonSkillSummary.icon_key)
 }
 
-// string category = 5;
-inline void SeasonSkillSummary::clear_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& SeasonSkillSummary::category() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSkillSummary.category)
-  return _internal_category();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSkillSummary::set_category(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.category_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSkillSummary.category)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::mutable_category()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_category();
-  // @@protoc_insertion_point(field_mutable:SeasonSkillSummary.category)
-  return _s;
-}
-inline const ::std::string& SeasonSkillSummary::_internal_category() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.category_.Get();
-}
-inline void SeasonSkillSummary::_internal_set_category(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSkillSummary::_internal_mutable_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.category_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSkillSummary::release_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSkillSummary.category)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.category_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSkillSummary::set_allocated_category(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.category_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.category_.IsDefault()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSkillSummary.category)
-}
-
 // uint32 target_team = 6;
 inline void SeasonSkillSummary::clear_target_team() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_team_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SeasonSkillSummary::target_team() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.target_team)
@@ -10990,7 +10436,7 @@ inline ::uint32_t SeasonSkillSummary::target_team() const {
 }
 inline void SeasonSkillSummary::set_target_team(::uint32_t value) {
   _internal_set_target_team(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.target_team)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_target_team() const {
@@ -11006,7 +10452,7 @@ inline void SeasonSkillSummary::_internal_set_target_team(::uint32_t value) {
 inline void SeasonSkillSummary::clear_max_targets() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_targets_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SeasonSkillSummary::max_targets() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.max_targets)
@@ -11014,7 +10460,7 @@ inline ::uint32_t SeasonSkillSummary::max_targets() const {
 }
 inline void SeasonSkillSummary::set_max_targets(::uint32_t value) {
   _internal_set_max_targets(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.max_targets)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_max_targets() const {
@@ -11030,7 +10476,7 @@ inline void SeasonSkillSummary::_internal_set_max_targets(::uint32_t value) {
 inline void SeasonSkillSummary::clear_mana_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mana_percent_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline double SeasonSkillSummary::mana_percent() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.mana_percent)
@@ -11038,7 +10484,7 @@ inline double SeasonSkillSummary::mana_percent() const {
 }
 inline void SeasonSkillSummary::set_mana_percent(double value) {
   _internal_set_mana_percent(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.mana_percent)
 }
 inline double SeasonSkillSummary::_internal_mana_percent() const {
@@ -11054,7 +10500,7 @@ inline void SeasonSkillSummary::_internal_set_mana_percent(double value) {
 inline void SeasonSkillSummary::clear_cooldown_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cooldown_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SeasonSkillSummary::cooldown_rounds() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.cooldown_rounds)
@@ -11062,7 +10508,7 @@ inline ::uint32_t SeasonSkillSummary::cooldown_rounds() const {
 }
 inline void SeasonSkillSummary::set_cooldown_rounds(::uint32_t value) {
   _internal_set_cooldown_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.cooldown_rounds)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_cooldown_rounds() const {
@@ -11078,7 +10524,7 @@ inline void SeasonSkillSummary::_internal_set_cooldown_rounds(::uint32_t value) 
 inline void SeasonSkillSummary::clear_unlock_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlock_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SeasonSkillSummary::unlock_level() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.unlock_level)
@@ -11086,7 +10532,7 @@ inline ::uint32_t SeasonSkillSummary::unlock_level() const {
 }
 inline void SeasonSkillSummary::set_unlock_level(::uint32_t value) {
   _internal_set_unlock_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.unlock_level)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_unlock_level() const {
@@ -11102,7 +10548,7 @@ inline void SeasonSkillSummary::_internal_set_unlock_level(::uint32_t value) {
 inline void SeasonSkillSummary::clear_max_rank() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_rank_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SeasonSkillSummary::max_rank() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.max_rank)
@@ -11110,7 +10556,7 @@ inline ::uint32_t SeasonSkillSummary::max_rank() const {
 }
 inline void SeasonSkillSummary::set_max_rank(::uint32_t value) {
   _internal_set_max_rank(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.max_rank)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_max_rank() const {
@@ -11126,7 +10572,7 @@ inline void SeasonSkillSummary::_internal_set_max_rank(::uint32_t value) {
 inline void SeasonSkillSummary::clear_effective_rank() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effective_rank_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SeasonSkillSummary::effective_rank() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.effective_rank)
@@ -11134,7 +10580,7 @@ inline ::uint32_t SeasonSkillSummary::effective_rank() const {
 }
 inline void SeasonSkillSummary::set_effective_rank(::uint32_t value) {
   _internal_set_effective_rank(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.effective_rank)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_effective_rank() const {
@@ -11150,7 +10596,7 @@ inline void SeasonSkillSummary::_internal_set_effective_rank(::uint32_t value) {
 inline void SeasonSkillSummary::clear_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline bool SeasonSkillSummary::unlocked() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.unlocked)
@@ -11158,7 +10604,7 @@ inline bool SeasonSkillSummary::unlocked() const {
 }
 inline void SeasonSkillSummary::set_unlocked(bool value) {
   _internal_set_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.unlocked)
 }
 inline bool SeasonSkillSummary::_internal_unlocked() const {
@@ -11174,7 +10620,7 @@ inline void SeasonSkillSummary::_internal_set_unlocked(bool value) {
 inline void SeasonSkillSummary::clear_ability_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ability_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SeasonSkillSummary::ability_kind() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.ability_kind)
@@ -11182,7 +10628,7 @@ inline ::uint32_t SeasonSkillSummary::ability_kind() const {
 }
 inline void SeasonSkillSummary::set_ability_kind(::uint32_t value) {
   _internal_set_ability_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.ability_kind)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_ability_kind() const {
@@ -11198,7 +10644,7 @@ inline void SeasonSkillSummary::_internal_set_ability_kind(::uint32_t value) {
 inline void SeasonSkillSummary::clear_caster_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.caster_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SeasonSkillSummary::caster_mask() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.caster_mask)
@@ -11206,7 +10652,7 @@ inline ::uint32_t SeasonSkillSummary::caster_mask() const {
 }
 inline void SeasonSkillSummary::set_caster_mask(::uint32_t value) {
   _internal_set_caster_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.caster_mask)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_caster_mask() const {
@@ -11222,7 +10668,7 @@ inline void SeasonSkillSummary::_internal_set_caster_mask(::uint32_t value) {
 inline void SeasonSkillSummary::clear_action_tags() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.action_tags_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SeasonSkillSummary::action_tags() const {
   // @@protoc_insertion_point(field_get:SeasonSkillSummary.action_tags)
@@ -11230,7 +10676,7 @@ inline ::uint32_t SeasonSkillSummary::action_tags() const {
 }
 inline void SeasonSkillSummary::set_action_tags(::uint32_t value) {
   _internal_set_action_tags(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SeasonSkillSummary.action_tags)
 }
 inline ::uint32_t SeasonSkillSummary::_internal_action_tags() const {
@@ -11250,7 +10696,7 @@ inline void SeasonSkillSummary::_internal_set_action_tags(::uint32_t value) {
 inline void SeasonHonorView::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SeasonHonorView::season_id() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.season_id)
@@ -11258,7 +10704,7 @@ inline ::uint32_t SeasonHonorView::season_id() const {
 }
 inline void SeasonHonorView::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.season_id)
 }
 inline ::uint32_t SeasonHonorView::_internal_season_id() const {
@@ -11270,139 +10716,11 @@ inline void SeasonHonorView::_internal_set_season_id(::uint32_t value) {
   _impl_.season_id_ = value;
 }
 
-// string season_name = 2;
-inline void SeasonHonorView::clear_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SeasonHonorView::season_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonHonorView.season_name)
-  return _internal_season_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonHonorView::set_season_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.season_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonHonorView.season_name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::mutable_season_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_season_name();
-  // @@protoc_insertion_point(field_mutable:SeasonHonorView.season_name)
-  return _s;
-}
-inline const ::std::string& SeasonHonorView::_internal_season_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.season_name_.Get();
-}
-inline void SeasonHonorView::_internal_set_season_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::_internal_mutable_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.season_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonHonorView::release_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonHonorView.season_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.season_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonHonorView::set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.season_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.season_name_.IsDefault()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonHonorView.season_name)
-}
-
-// string honor_title_name = 3;
-inline void SeasonHonorView::clear_honor_title_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.honor_title_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SeasonHonorView::honor_title_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonHonorView.honor_title_name)
-  return _internal_honor_title_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonHonorView::set_honor_title_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.honor_title_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonHonorView.honor_title_name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::mutable_honor_title_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_honor_title_name();
-  // @@protoc_insertion_point(field_mutable:SeasonHonorView.honor_title_name)
-  return _s;
-}
-inline const ::std::string& SeasonHonorView::_internal_honor_title_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.honor_title_name_.Get();
-}
-inline void SeasonHonorView::_internal_set_honor_title_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.honor_title_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::_internal_mutable_honor_title_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.honor_title_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonHonorView::release_honor_title_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonHonorView.honor_title_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.honor_title_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.honor_title_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonHonorView::set_allocated_honor_title_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.honor_title_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.honor_title_name_.IsDefault()) {
-    _impl_.honor_title_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonHonorView.honor_title_name)
-}
-
 // string honor_badge_icon_key = 4;
 inline void SeasonHonorView::clear_honor_badge_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.honor_badge_icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& SeasonHonorView::honor_badge_icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -11412,13 +10730,13 @@ inline const ::std::string& SeasonHonorView::honor_badge_icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SeasonHonorView::set_honor_badge_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.honor_badge_icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SeasonHonorView.honor_badge_icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::mutable_honor_badge_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_honor_badge_icon_key();
   // @@protoc_insertion_point(field_mutable:SeasonHonorView.honor_badge_icon_key)
   return _s;
@@ -11438,10 +10756,10 @@ inline ::std::string* PROTOBUF_NONNULL SeasonHonorView::_internal_mutable_honor_
 inline ::std::string* PROTOBUF_NULLABLE SeasonHonorView::release_honor_badge_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SeasonHonorView.honor_badge_icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.honor_badge_icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.honor_badge_icon_key_.Set("", GetArena());
@@ -11451,9 +10769,9 @@ inline ::std::string* PROTOBUF_NULLABLE SeasonHonorView::release_honor_badge_ico
 inline void SeasonHonorView::set_allocated_honor_badge_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.honor_badge_icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.honor_badge_icon_key_.IsDefault()) {
@@ -11466,7 +10784,7 @@ inline void SeasonHonorView::set_allocated_honor_badge_icon_key(::std::string* P
 inline void SeasonHonorView::clear_progress_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.progress_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SeasonHonorView::progress_points() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.progress_points)
@@ -11474,7 +10792,7 @@ inline ::uint32_t SeasonHonorView::progress_points() const {
 }
 inline void SeasonHonorView::set_progress_points(::uint32_t value) {
   _internal_set_progress_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.progress_points)
 }
 inline ::uint32_t SeasonHonorView::_internal_progress_points() const {
@@ -11490,7 +10808,7 @@ inline void SeasonHonorView::_internal_set_progress_points(::uint32_t value) {
 inline void SeasonHonorView::clear_max_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SeasonHonorView::max_points() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.max_points)
@@ -11498,7 +10816,7 @@ inline ::uint32_t SeasonHonorView::max_points() const {
 }
 inline void SeasonHonorView::set_max_points(::uint32_t value) {
   _internal_set_max_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.max_points)
 }
 inline ::uint32_t SeasonHonorView::_internal_max_points() const {
@@ -11514,7 +10832,7 @@ inline void SeasonHonorView::_internal_set_max_points(::uint32_t value) {
 inline void SeasonHonorView::clear_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool SeasonHonorView::unlocked() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.unlocked)
@@ -11522,7 +10840,7 @@ inline bool SeasonHonorView::unlocked() const {
 }
 inline void SeasonHonorView::set_unlocked(bool value) {
   _internal_set_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.unlocked)
 }
 inline bool SeasonHonorView::_internal_unlocked() const {
@@ -11538,7 +10856,7 @@ inline void SeasonHonorView::_internal_set_unlocked(bool value) {
 inline void SeasonHonorView::clear_is_current_season() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_current_season_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline bool SeasonHonorView::is_current_season() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.is_current_season)
@@ -11546,7 +10864,7 @@ inline bool SeasonHonorView::is_current_season() const {
 }
 inline void SeasonHonorView::set_is_current_season(bool value) {
   _internal_set_is_current_season(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.is_current_season)
 }
 inline bool SeasonHonorView::_internal_is_current_season() const {
@@ -11562,7 +10880,7 @@ inline void SeasonHonorView::_internal_set_is_current_season(bool value) {
 inline void SeasonHonorView::clear_is_retro_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_retro_target_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline bool SeasonHonorView::is_retro_target() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.is_retro_target)
@@ -11570,7 +10888,7 @@ inline bool SeasonHonorView::is_retro_target() const {
 }
 inline void SeasonHonorView::set_is_retro_target(bool value) {
   _internal_set_is_retro_target(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.is_retro_target)
 }
 inline bool SeasonHonorView::_internal_is_retro_target() const {
@@ -11586,7 +10904,7 @@ inline void SeasonHonorView::_internal_set_is_retro_target(bool value) {
 inline void SeasonHonorView::clear_retro_progress_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_progress_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SeasonHonorView::retro_progress_points() const {
   // @@protoc_insertion_point(field_get:SeasonHonorView.retro_progress_points)
@@ -11594,7 +10912,7 @@ inline ::uint32_t SeasonHonorView::retro_progress_points() const {
 }
 inline void SeasonHonorView::set_retro_progress_points(::uint32_t value) {
   _internal_set_retro_progress_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonHonorView.retro_progress_points)
 }
 inline ::uint32_t SeasonHonorView::_internal_retro_progress_points() const {
@@ -11909,7 +11227,7 @@ SeasonWeeklyAffixView::_internal_mutable_recommended_seal_ids() {
 inline void SeasonStateSnapshot::clear_available() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.available_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool SeasonStateSnapshot::available() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.available)
@@ -11917,7 +11235,7 @@ inline bool SeasonStateSnapshot::available() const {
 }
 inline void SeasonStateSnapshot::set_available(bool value) {
   _internal_set_available(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.available)
 }
 inline bool SeasonStateSnapshot::_internal_available() const {
@@ -11997,7 +11315,7 @@ inline void SeasonStateSnapshot::set_allocated_unavailable_reason(::std::string*
 inline void SeasonStateSnapshot::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SeasonStateSnapshot::season_id() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.season_id)
@@ -12005,7 +11323,7 @@ inline ::uint32_t SeasonStateSnapshot::season_id() const {
 }
 inline void SeasonStateSnapshot::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.season_id)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_season_id() const {
@@ -12017,139 +11335,11 @@ inline void SeasonStateSnapshot::_internal_set_season_id(::uint32_t value) {
   _impl_.season_id_ = value;
 }
 
-// string season_name = 4;
-inline void SeasonStateSnapshot::clear_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& SeasonStateSnapshot::season_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.season_name)
-  return _internal_season_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonStateSnapshot::set_season_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.season_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.season_name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::mutable_season_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_season_name();
-  // @@protoc_insertion_point(field_mutable:SeasonStateSnapshot.season_name)
-  return _s;
-}
-inline const ::std::string& SeasonStateSnapshot::_internal_season_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.season_name_.Get();
-}
-inline void SeasonStateSnapshot::_internal_set_season_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::_internal_mutable_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.season_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonStateSnapshot::release_season_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonStateSnapshot.season_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.season_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonStateSnapshot::set_allocated_season_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.season_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.season_name_.IsDefault()) {
-    _impl_.season_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonStateSnapshot.season_name)
-}
-
-// string season_desc = 5;
-inline void SeasonStateSnapshot::clear_season_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& SeasonStateSnapshot::season_desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonStateSnapshot.season_desc)
-  return _internal_season_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonStateSnapshot::set_season_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.season_desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonStateSnapshot.season_desc)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::mutable_season_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_season_desc();
-  // @@protoc_insertion_point(field_mutable:SeasonStateSnapshot.season_desc)
-  return _s;
-}
-inline const ::std::string& SeasonStateSnapshot::_internal_season_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.season_desc_.Get();
-}
-inline void SeasonStateSnapshot::_internal_set_season_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.season_desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::_internal_mutable_season_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.season_desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonStateSnapshot::release_season_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonStateSnapshot.season_desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.season_desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.season_desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonStateSnapshot::set_allocated_season_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.season_desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.season_desc_.IsDefault()) {
-    _impl_.season_desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonStateSnapshot.season_desc)
-}
-
 // uint64 starts_at_ms = 6;
 inline void SeasonStateSnapshot::clear_starts_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.starts_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint64_t SeasonStateSnapshot::starts_at_ms() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.starts_at_ms)
@@ -12157,7 +11347,7 @@ inline ::uint64_t SeasonStateSnapshot::starts_at_ms() const {
 }
 inline void SeasonStateSnapshot::set_starts_at_ms(::uint64_t value) {
   _internal_set_starts_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.starts_at_ms)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_starts_at_ms() const {
@@ -12173,7 +11363,7 @@ inline void SeasonStateSnapshot::_internal_set_starts_at_ms(::uint64_t value) {
 inline void SeasonStateSnapshot::clear_ends_at_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ends_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint64_t SeasonStateSnapshot::ends_at_ms() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.ends_at_ms)
@@ -12181,7 +11371,7 @@ inline ::uint64_t SeasonStateSnapshot::ends_at_ms() const {
 }
 inline void SeasonStateSnapshot::set_ends_at_ms(::uint64_t value) {
   _internal_set_ends_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.ends_at_ms)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_ends_at_ms() const {
@@ -12197,7 +11387,7 @@ inline void SeasonStateSnapshot::_internal_set_ends_at_ms(::uint64_t value) {
 inline void SeasonStateSnapshot::clear_server_now_ms() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.server_now_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t SeasonStateSnapshot::server_now_ms() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.server_now_ms)
@@ -12205,7 +11395,7 @@ inline ::uint64_t SeasonStateSnapshot::server_now_ms() const {
 }
 inline void SeasonStateSnapshot::set_server_now_ms(::uint64_t value) {
   _internal_set_server_now_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.server_now_ms)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_server_now_ms() const {
@@ -12221,7 +11411,7 @@ inline void SeasonStateSnapshot::_internal_set_server_now_ms(::uint64_t value) {
 inline void SeasonStateSnapshot::clear_equipped_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SeasonStateSnapshot::equipped_seal_id() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.equipped_seal_id)
@@ -12229,7 +11419,7 @@ inline ::uint32_t SeasonStateSnapshot::equipped_seal_id() const {
 }
 inline void SeasonStateSnapshot::set_equipped_seal_id(::uint32_t value) {
   _internal_set_equipped_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.equipped_seal_id)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_equipped_seal_id() const {
@@ -12245,7 +11435,7 @@ inline void SeasonStateSnapshot::_internal_set_equipped_seal_id(::uint32_t value
 inline void SeasonStateSnapshot::clear_progress_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.progress_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t SeasonStateSnapshot::progress_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.progress_points)
@@ -12253,7 +11443,7 @@ inline ::uint32_t SeasonStateSnapshot::progress_points() const {
 }
 inline void SeasonStateSnapshot::set_progress_points(::uint32_t value) {
   _internal_set_progress_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.progress_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_progress_points() const {
@@ -12269,7 +11459,7 @@ inline void SeasonStateSnapshot::_internal_set_progress_points(::uint32_t value)
 inline void SeasonStateSnapshot::clear_max_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SeasonStateSnapshot::max_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.max_points)
@@ -12277,7 +11467,7 @@ inline ::uint32_t SeasonStateSnapshot::max_points() const {
 }
 inline void SeasonStateSnapshot::set_max_points(::uint32_t value) {
   _internal_set_max_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.max_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_max_points() const {
@@ -12293,7 +11483,7 @@ inline void SeasonStateSnapshot::_internal_set_max_points(::uint32_t value) {
 inline void SeasonStateSnapshot::clear_battle_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SeasonStateSnapshot::battle_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.battle_points)
@@ -12301,7 +11491,7 @@ inline ::uint32_t SeasonStateSnapshot::battle_points() const {
 }
 inline void SeasonStateSnapshot::set_battle_points(::uint32_t value) {
   _internal_set_battle_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.battle_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_battle_points() const {
@@ -12317,7 +11507,7 @@ inline void SeasonStateSnapshot::_internal_set_battle_points(::uint32_t value) {
 inline void SeasonStateSnapshot::clear_catchup_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.catchup_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SeasonStateSnapshot::catchup_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.catchup_points)
@@ -12325,7 +11515,7 @@ inline ::uint32_t SeasonStateSnapshot::catchup_points() const {
 }
 inline void SeasonStateSnapshot::set_catchup_points(::uint32_t value) {
   _internal_set_catchup_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.catchup_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_catchup_points() const {
@@ -12341,7 +11531,7 @@ inline void SeasonStateSnapshot::_internal_set_catchup_points(::uint32_t value) 
 inline void SeasonStateSnapshot::clear_current_max_health_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_max_health_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t SeasonStateSnapshot::current_max_health_bps() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.current_max_health_bps)
@@ -12349,7 +11539,7 @@ inline ::uint32_t SeasonStateSnapshot::current_max_health_bps() const {
 }
 inline void SeasonStateSnapshot::set_current_max_health_bps(::uint32_t value) {
   _internal_set_current_max_health_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.current_max_health_bps)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_current_max_health_bps() const {
@@ -12365,7 +11555,7 @@ inline void SeasonStateSnapshot::_internal_set_current_max_health_bps(::uint32_t
 inline void SeasonStateSnapshot::clear_cap_max_health_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_max_health_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t SeasonStateSnapshot::cap_max_health_bps() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.cap_max_health_bps)
@@ -12373,7 +11563,7 @@ inline ::uint32_t SeasonStateSnapshot::cap_max_health_bps() const {
 }
 inline void SeasonStateSnapshot::set_cap_max_health_bps(::uint32_t value) {
   _internal_set_cap_max_health_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.cap_max_health_bps)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_cap_max_health_bps() const {
@@ -12389,7 +11579,7 @@ inline void SeasonStateSnapshot::_internal_set_cap_max_health_bps(::uint32_t val
 inline void SeasonStateSnapshot::clear_current_defense_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_defense_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t SeasonStateSnapshot::current_defense_bps() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.current_defense_bps)
@@ -12397,7 +11587,7 @@ inline ::uint32_t SeasonStateSnapshot::current_defense_bps() const {
 }
 inline void SeasonStateSnapshot::set_current_defense_bps(::uint32_t value) {
   _internal_set_current_defense_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.current_defense_bps)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_current_defense_bps() const {
@@ -12413,7 +11603,7 @@ inline void SeasonStateSnapshot::_internal_set_current_defense_bps(::uint32_t va
 inline void SeasonStateSnapshot::clear_cap_defense_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_defense_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint32_t SeasonStateSnapshot::cap_defense_bps() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.cap_defense_bps)
@@ -12421,7 +11611,7 @@ inline ::uint32_t SeasonStateSnapshot::cap_defense_bps() const {
 }
 inline void SeasonStateSnapshot::set_cap_defense_bps(::uint32_t value) {
   _internal_set_cap_defense_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.cap_defense_bps)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_cap_defense_bps() const {
@@ -12437,7 +11627,7 @@ inline void SeasonStateSnapshot::_internal_set_cap_defense_bps(::uint32_t value)
 inline void SeasonStateSnapshot::clear_pve_win_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pve_win_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t SeasonStateSnapshot::pve_win_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.pve_win_points)
@@ -12445,7 +11635,7 @@ inline ::uint32_t SeasonStateSnapshot::pve_win_points() const {
 }
 inline void SeasonStateSnapshot::set_pve_win_points(::uint32_t value) {
   _internal_set_pve_win_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.pve_win_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_pve_win_points() const {
@@ -12461,7 +11651,7 @@ inline void SeasonStateSnapshot::_internal_set_pve_win_points(::uint32_t value) 
 inline void SeasonStateSnapshot::clear_pvp_win_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pvp_win_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t SeasonStateSnapshot::pvp_win_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.pvp_win_points)
@@ -12469,7 +11659,7 @@ inline ::uint32_t SeasonStateSnapshot::pvp_win_points() const {
 }
 inline void SeasonStateSnapshot::set_pvp_win_points(::uint32_t value) {
   _internal_set_pvp_win_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.pvp_win_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_pvp_win_points() const {
@@ -12485,7 +11675,7 @@ inline void SeasonStateSnapshot::_internal_set_pvp_win_points(::uint32_t value) 
 inline void SeasonStateSnapshot::clear_pvp_other_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pvp_other_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint32_t SeasonStateSnapshot::pvp_other_points() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.pvp_other_points)
@@ -12493,7 +11683,7 @@ inline ::uint32_t SeasonStateSnapshot::pvp_other_points() const {
 }
 inline void SeasonStateSnapshot::set_pvp_other_points(::uint32_t value) {
   _internal_set_pvp_other_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.pvp_other_points)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_pvp_other_points() const {
@@ -12509,7 +11699,7 @@ inline void SeasonStateSnapshot::_internal_set_pvp_other_points(::uint32_t value
 inline void SeasonStateSnapshot::clear_catchup_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.catchup_currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t SeasonStateSnapshot::catchup_currency_type() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.catchup_currency_type)
@@ -12517,7 +11707,7 @@ inline ::uint32_t SeasonStateSnapshot::catchup_currency_type() const {
 }
 inline void SeasonStateSnapshot::set_catchup_currency_type(::uint32_t value) {
   _internal_set_catchup_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.catchup_currency_type)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_catchup_currency_type() const {
@@ -12533,7 +11723,7 @@ inline void SeasonStateSnapshot::_internal_set_catchup_currency_type(::uint32_t 
 inline void SeasonStateSnapshot::clear_catchup_price_per_point() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.catchup_price_per_point_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint64_t SeasonStateSnapshot::catchup_price_per_point() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.catchup_price_per_point)
@@ -12541,7 +11731,7 @@ inline ::uint64_t SeasonStateSnapshot::catchup_price_per_point() const {
 }
 inline void SeasonStateSnapshot::set_catchup_price_per_point(::uint64_t value) {
   _internal_set_catchup_price_per_point(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.catchup_price_per_point)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_catchup_price_per_point() const {
@@ -12557,7 +11747,7 @@ inline void SeasonStateSnapshot::_internal_set_catchup_price_per_point(::uint64_
 inline void SeasonStateSnapshot::clear_catchup_remaining_total_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.catchup_remaining_total_price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint64_t SeasonStateSnapshot::catchup_remaining_total_price() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.catchup_remaining_total_price)
@@ -12565,7 +11755,7 @@ inline ::uint64_t SeasonStateSnapshot::catchup_remaining_total_price() const {
 }
 inline void SeasonStateSnapshot::set_catchup_remaining_total_price(::uint64_t value) {
   _internal_set_catchup_remaining_total_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.catchup_remaining_total_price)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_catchup_remaining_total_price() const {
@@ -12581,7 +11771,7 @@ inline void SeasonStateSnapshot::_internal_set_catchup_remaining_total_price(::u
 inline void SeasonStateSnapshot::clear_currency_balance() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.currency_balance_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint64_t SeasonStateSnapshot::currency_balance() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.currency_balance)
@@ -12589,7 +11779,7 @@ inline ::uint64_t SeasonStateSnapshot::currency_balance() const {
 }
 inline void SeasonStateSnapshot::set_currency_balance(::uint64_t value) {
   _internal_set_currency_balance(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.currency_balance)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_currency_balance() const {
@@ -12605,7 +11795,7 @@ inline void SeasonStateSnapshot::_internal_set_currency_balance(::uint64_t value
 inline void SeasonStateSnapshot::clear_can_switch_seal() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_switch_seal_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline bool SeasonStateSnapshot::can_switch_seal() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.can_switch_seal)
@@ -12613,7 +11803,7 @@ inline bool SeasonStateSnapshot::can_switch_seal() const {
 }
 inline void SeasonStateSnapshot::set_can_switch_seal(bool value) {
   _internal_set_can_switch_seal(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.can_switch_seal)
 }
 inline bool SeasonStateSnapshot::_internal_can_switch_seal() const {
@@ -12629,7 +11819,7 @@ inline void SeasonStateSnapshot::_internal_set_can_switch_seal(bool value) {
 inline void SeasonStateSnapshot::clear_can_catchup() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_catchup_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline bool SeasonStateSnapshot::can_catchup() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.can_catchup)
@@ -12637,7 +11827,7 @@ inline bool SeasonStateSnapshot::can_catchup() const {
 }
 inline void SeasonStateSnapshot::set_can_catchup(bool value) {
   _internal_set_can_catchup(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.can_catchup)
 }
 inline bool SeasonStateSnapshot::_internal_can_catchup() const {
@@ -12653,7 +11843,7 @@ inline void SeasonStateSnapshot::_internal_set_can_catchup(bool value) {
 inline void SeasonStateSnapshot::clear_action_unavailable_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.action_unavailable_reason_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& SeasonStateSnapshot::action_unavailable_reason() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12663,13 +11853,13 @@ inline const ::std::string& SeasonStateSnapshot::action_unavailable_reason() con
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SeasonStateSnapshot::set_action_unavailable_reason(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.action_unavailable_reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.action_unavailable_reason)
 }
 inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::mutable_action_unavailable_reason()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_action_unavailable_reason();
   // @@protoc_insertion_point(field_mutable:SeasonStateSnapshot.action_unavailable_reason)
   return _s;
@@ -12689,10 +11879,10 @@ inline ::std::string* PROTOBUF_NONNULL SeasonStateSnapshot::_internal_mutable_ac
 inline ::std::string* PROTOBUF_NULLABLE SeasonStateSnapshot::release_action_unavailable_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SeasonStateSnapshot.action_unavailable_reason)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.action_unavailable_reason_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.action_unavailable_reason_.Set("", GetArena());
@@ -12702,9 +11892,9 @@ inline ::std::string* PROTOBUF_NULLABLE SeasonStateSnapshot::release_action_unav
 inline void SeasonStateSnapshot::set_allocated_action_unavailable_reason(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.action_unavailable_reason_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.action_unavailable_reason_.IsDefault()) {
@@ -12717,7 +11907,7 @@ inline void SeasonStateSnapshot::set_allocated_action_unavailable_reason(::std::
 inline void SeasonStateSnapshot::clear_revision() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.revision_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
 }
 inline ::uint64_t SeasonStateSnapshot::revision() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.revision)
@@ -12725,7 +11915,7 @@ inline ::uint64_t SeasonStateSnapshot::revision() const {
 }
 inline void SeasonStateSnapshot::set_revision(::uint64_t value) {
   _internal_set_revision(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.revision)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_revision() const {
@@ -12851,7 +12041,7 @@ SeasonStateSnapshot::_internal_mutable_season_skills() {
 inline void SeasonStateSnapshot::clear_equipped_formation_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_formation_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline ::uint32_t SeasonStateSnapshot::equipped_formation_id() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.equipped_formation_id)
@@ -12859,7 +12049,7 @@ inline ::uint32_t SeasonStateSnapshot::equipped_formation_id() const {
 }
 inline void SeasonStateSnapshot::set_equipped_formation_id(::uint32_t value) {
   _internal_set_equipped_formation_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.equipped_formation_id)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_equipped_formation_id() const {
@@ -12881,7 +12071,7 @@ inline int SeasonStateSnapshot::saved_builds_size() const {
 inline void SeasonStateSnapshot::clear_saved_builds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.saved_builds_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
 }
 inline const ::SavedBattleBuildBookmarkView& SeasonStateSnapshot::saved_builds(int index) const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12899,7 +12089,7 @@ inline ::SavedBattleBuildBookmarkView* PROTOBUF_NONNULL SeasonStateSnapshot::add
   ::SavedBattleBuildBookmarkView* _add =
       _internal_mutable_saved_builds()->InternalAddWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), GetArena());
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_add:SeasonStateSnapshot.saved_builds)
   return _add;
 }
@@ -12910,7 +12100,7 @@ inline const ::google::protobuf::RepeatedPtrField<::SavedBattleBuildBookmarkView
 }
 inline ::google::protobuf::RepeatedPtrField<::SavedBattleBuildBookmarkView>* PROTOBUF_NONNULL
 SeasonStateSnapshot::mutable_saved_builds() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
   // @@protoc_insertion_point(field_mutable_list:SeasonStateSnapshot.saved_builds)
   ::google::protobuf::internal::TSanWrite(&_impl_);
   return _internal_mutable_saved_builds();
@@ -12936,7 +12126,7 @@ inline int SeasonStateSnapshot::honors_size() const {
 inline void SeasonStateSnapshot::clear_honors() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.honors_.Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
 }
 inline const ::SeasonHonorView& SeasonStateSnapshot::honors(int index) const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12954,7 +12144,7 @@ inline ::SeasonHonorView* PROTOBUF_NONNULL SeasonStateSnapshot::add_honors()
   ::SeasonHonorView* _add =
       _internal_mutable_honors()->InternalAddWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), GetArena());
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_add:SeasonStateSnapshot.honors)
   return _add;
 }
@@ -12965,7 +12155,7 @@ inline const ::google::protobuf::RepeatedPtrField<::SeasonHonorView>& SeasonStat
 }
 inline ::google::protobuf::RepeatedPtrField<::SeasonHonorView>* PROTOBUF_NONNULL
 SeasonStateSnapshot::mutable_honors() ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
   // @@protoc_insertion_point(field_mutable_list:SeasonStateSnapshot.honors)
   ::google::protobuf::internal::TSanWrite(&_impl_);
   return _internal_mutable_honors();
@@ -12983,14 +12173,14 @@ SeasonStateSnapshot::_internal_mutable_honors() {
 
 // .SeasonWeeklyAffixView weekly_affix = 34;
 inline bool SeasonStateSnapshot::has_weekly_affix() const {
-  bool value = CheckHasBit(_impl_._has_bits_[1], 0x00000002U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x80000000U);
   PROTOBUF_ASSUME(!value || _impl_.weekly_affix_ != nullptr);
   return value;
 }
 inline void SeasonStateSnapshot::clear_weekly_affix() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.weekly_affix_ != nullptr) _impl_.weekly_affix_->Clear();
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
 }
 inline const ::SeasonWeeklyAffixView& SeasonStateSnapshot::_internal_weekly_affix() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -13009,16 +12199,16 @@ inline void SeasonStateSnapshot::unsafe_arena_set_allocated_weekly_affix(
   }
   _impl_.weekly_affix_ = reinterpret_cast<::SeasonWeeklyAffixView*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:SeasonStateSnapshot.weekly_affix)
 }
 inline ::SeasonWeeklyAffixView* PROTOBUF_NULLABLE SeasonStateSnapshot::release_weekly_affix() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
   ::SeasonWeeklyAffixView* released = _impl_.weekly_affix_;
   _impl_.weekly_affix_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -13038,7 +12228,7 @@ inline ::SeasonWeeklyAffixView* PROTOBUF_NULLABLE SeasonStateSnapshot::unsafe_ar
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SeasonStateSnapshot.weekly_affix)
 
-  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
   ::SeasonWeeklyAffixView* temp = _impl_.weekly_affix_;
   _impl_.weekly_affix_ = nullptr;
   return temp;
@@ -13053,7 +12243,7 @@ inline ::SeasonWeeklyAffixView* PROTOBUF_NONNULL SeasonStateSnapshot::_internal_
 }
 inline ::SeasonWeeklyAffixView* PROTOBUF_NONNULL SeasonStateSnapshot::mutable_weekly_affix()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   ::SeasonWeeklyAffixView* _msg = _internal_mutable_weekly_affix();
   // @@protoc_insertion_point(field_mutable:SeasonStateSnapshot.weekly_affix)
   return _msg;
@@ -13070,9 +12260,9 @@ inline void SeasonStateSnapshot::set_allocated_weekly_affix(::SeasonWeeklyAffixV
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[1], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x80000000U);
   } else {
-    ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x80000000U);
   }
 
   _impl_.weekly_affix_ = reinterpret_cast<::SeasonWeeklyAffixView*>(value);
@@ -13083,7 +12273,7 @@ inline void SeasonStateSnapshot::set_allocated_weekly_affix(::SeasonWeeklyAffixV
 inline void SeasonStateSnapshot::clear_season_term() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_term_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000001U);
 }
 inline ::uint32_t SeasonStateSnapshot::season_term() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.season_term)
@@ -13091,7 +12281,7 @@ inline ::uint32_t SeasonStateSnapshot::season_term() const {
 }
 inline void SeasonStateSnapshot::set_season_term(::uint32_t value) {
   _internal_set_season_term(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000001U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.season_term)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_season_term() const {
@@ -13107,7 +12297,7 @@ inline void SeasonStateSnapshot::_internal_set_season_term(::uint32_t value) {
 inline void SeasonStateSnapshot::clear_cycle_index() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cycle_index_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000002U);
 }
 inline ::uint32_t SeasonStateSnapshot::cycle_index() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.cycle_index)
@@ -13115,7 +12305,7 @@ inline ::uint32_t SeasonStateSnapshot::cycle_index() const {
 }
 inline void SeasonStateSnapshot::set_cycle_index(::uint32_t value) {
   _internal_set_cycle_index(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.cycle_index)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_cycle_index() const {
@@ -13131,7 +12321,7 @@ inline void SeasonStateSnapshot::_internal_set_cycle_index(::uint32_t value) {
 inline void SeasonStateSnapshot::clear_cycle_pool_size() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cycle_pool_size_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000004U);
 }
 inline ::uint32_t SeasonStateSnapshot::cycle_pool_size() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.cycle_pool_size)
@@ -13139,7 +12329,7 @@ inline ::uint32_t SeasonStateSnapshot::cycle_pool_size() const {
 }
 inline void SeasonStateSnapshot::set_cycle_pool_size(::uint32_t value) {
   _internal_set_cycle_pool_size(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000004U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.cycle_pool_size)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_cycle_pool_size() const {
@@ -13155,7 +12345,7 @@ inline void SeasonStateSnapshot::_internal_set_cycle_pool_size(::uint32_t value)
 inline void SeasonStateSnapshot::clear_retro_honor_target_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_target_season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000008U);
 }
 inline ::uint32_t SeasonStateSnapshot::retro_honor_target_season_id() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.retro_honor_target_season_id)
@@ -13163,7 +12353,7 @@ inline ::uint32_t SeasonStateSnapshot::retro_honor_target_season_id() const {
 }
 inline void SeasonStateSnapshot::set_retro_honor_target_season_id(::uint32_t value) {
   _internal_set_retro_honor_target_season_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000008U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.retro_honor_target_season_id)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_retro_honor_target_season_id() const {
@@ -13179,7 +12369,7 @@ inline void SeasonStateSnapshot::_internal_set_retro_honor_target_season_id(::ui
 inline void SeasonStateSnapshot::clear_retro_honor_target_explicit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_target_explicit_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000010U);
 }
 inline bool SeasonStateSnapshot::retro_honor_target_explicit() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.retro_honor_target_explicit)
@@ -13187,7 +12377,7 @@ inline bool SeasonStateSnapshot::retro_honor_target_explicit() const {
 }
 inline void SeasonStateSnapshot::set_retro_honor_target_explicit(bool value) {
   _internal_set_retro_honor_target_explicit(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.retro_honor_target_explicit)
 }
 inline bool SeasonStateSnapshot::_internal_retro_honor_target_explicit() const {
@@ -13203,7 +12393,7 @@ inline void SeasonStateSnapshot::_internal_set_retro_honor_target_explicit(bool 
 inline void SeasonStateSnapshot::clear_saved_build_capacity() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.saved_build_capacity_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000020U);
 }
 inline ::uint32_t SeasonStateSnapshot::saved_build_capacity() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.saved_build_capacity)
@@ -13211,7 +12401,7 @@ inline ::uint32_t SeasonStateSnapshot::saved_build_capacity() const {
 }
 inline void SeasonStateSnapshot::set_saved_build_capacity(::uint32_t value) {
   _internal_set_saved_build_capacity(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.saved_build_capacity)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_saved_build_capacity() const {
@@ -13227,7 +12417,7 @@ inline void SeasonStateSnapshot::_internal_set_saved_build_capacity(::uint32_t v
 inline void SeasonStateSnapshot::clear_max_saved_build_capacity() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_saved_build_capacity_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000080U);
 }
 inline ::uint32_t SeasonStateSnapshot::max_saved_build_capacity() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.max_saved_build_capacity)
@@ -13235,7 +12425,7 @@ inline ::uint32_t SeasonStateSnapshot::max_saved_build_capacity() const {
 }
 inline void SeasonStateSnapshot::set_max_saved_build_capacity(::uint32_t value) {
   _internal_set_max_saved_build_capacity(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.max_saved_build_capacity)
 }
 inline ::uint32_t SeasonStateSnapshot::_internal_max_saved_build_capacity() const {
@@ -13251,7 +12441,7 @@ inline void SeasonStateSnapshot::_internal_set_max_saved_build_capacity(::uint32
 inline void SeasonStateSnapshot::clear_next_saved_build_expand_price_diamond() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_saved_build_expand_price_diamond_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00000040U);
 }
 inline ::uint64_t SeasonStateSnapshot::next_saved_build_expand_price_diamond() const {
   // @@protoc_insertion_point(field_get:SeasonStateSnapshot.next_saved_build_expand_price_diamond)
@@ -13259,7 +12449,7 @@ inline ::uint64_t SeasonStateSnapshot::next_saved_build_expand_price_diamond() c
 }
 inline void SeasonStateSnapshot::set_next_saved_build_expand_price_diamond(::uint64_t value) {
   _internal_set_next_saved_build_expand_price_diamond(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[1], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonStateSnapshot.next_saved_build_expand_price_diamond)
 }
 inline ::uint64_t SeasonStateSnapshot::_internal_next_saved_build_expand_price_diamond() const {

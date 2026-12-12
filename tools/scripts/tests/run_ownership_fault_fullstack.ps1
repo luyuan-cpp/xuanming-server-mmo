@@ -1,4 +1,4 @@
-# ci-linux-skip: 不是测试,是带四个必填参数的本机演练脚本
+# ci-skip: 不是测试,是带四个必填参数的本机双区演练脚本;做法与谁来跑见 docs/ops/mysql-backup-pitr-runbook.md
 param(
     [Parameter(Mandatory=$true)][string]$RunDir,
     [Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{32}$')][string]$RunId,

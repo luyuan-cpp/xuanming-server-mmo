@@ -9318,6 +9318,113 @@ func (x *GetTournamentHighlightsResponse) GetServerTimeMs() uint64 {
 	return 0
 }
 
+// ---- 《群仙问道赛》开发期 GM:推进赛季阶段(dev / test 运行模式专用) ----
+// 一次只走一步:REGISTRATION → QUALIFIER → KNOCKOUT → SETTLED → 下一赛季 REGISTRATION。
+// 做法是把赛季时钟拨到当前阶段的结束时刻,走的是定时推进同一段代码(权威层 AdvanceTournamentSeason)。
+type GmAdvanceTournamentStageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SeasonId      uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`                                           // 调用方看到的当前赛季
+	ExpectedStage TournamentStage        `protobuf:"varint,2,opt,name=expected_stage,json=expectedStage,proto3,enum=match.TournamentStage" json:"expected_stage,omitempty"` // 调用方看到的当前阶段。与服务端现状不一致就不推进,回 kMatchTournamentStageClosed
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GmAdvanceTournamentStageRequest) Reset() {
+	*x = GmAdvanceTournamentStageRequest{}
+	mi := &file_proto_match_match_service_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GmAdvanceTournamentStageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GmAdvanceTournamentStageRequest) ProtoMessage() {}
+
+func (x *GmAdvanceTournamentStageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GmAdvanceTournamentStageRequest.ProtoReflect.Descriptor instead.
+func (*GmAdvanceTournamentStageRequest) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *GmAdvanceTournamentStageRequest) GetSeasonId() uint32 {
+	if x != nil {
+		return x.SeasonId
+	}
+	return 0
+}
+
+func (x *GmAdvanceTournamentStageRequest) GetExpectedStage() TournamentStage {
+	if x != nil {
+		return x.ExpectedStage
+	}
+	return TournamentStage_TOURNAMENT_STAGE_UNSPECIFIED
+}
+
+type GmAdvanceTournamentStageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Season        *TournamentSeasonView  `protobuf:"bytes,2,opt,name=season,proto3" json:"season,omitempty"` // 处理之后的当前赛季:推进成功是新阶段(或新赛季),被拒是没动过的现状
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GmAdvanceTournamentStageResponse) Reset() {
+	*x = GmAdvanceTournamentStageResponse{}
+	mi := &file_proto_match_match_service_proto_msgTypes[102]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GmAdvanceTournamentStageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GmAdvanceTournamentStageResponse) ProtoMessage() {}
+
+func (x *GmAdvanceTournamentStageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_service_proto_msgTypes[102]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GmAdvanceTournamentStageResponse.ProtoReflect.Descriptor instead.
+func (*GmAdvanceTournamentStageResponse) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{102}
+}
+
+func (x *GmAdvanceTournamentStageResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *GmAdvanceTournamentStageResponse) GetSeason() *TournamentSeasonView {
+	if x != nil {
+		return x.Season
+	}
+	return nil
+}
+
 type JianghuDuelMemberView struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -9329,7 +9436,7 @@ type JianghuDuelMemberView struct {
 
 func (x *JianghuDuelMemberView) Reset() {
 	*x = JianghuDuelMemberView{}
-	mi := &file_proto_match_match_service_proto_msgTypes[101]
+	mi := &file_proto_match_match_service_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9341,7 +9448,7 @@ func (x *JianghuDuelMemberView) String() string {
 func (*JianghuDuelMemberView) ProtoMessage() {}
 
 func (x *JianghuDuelMemberView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[101]
+	mi := &file_proto_match_match_service_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9354,7 +9461,7 @@ func (x *JianghuDuelMemberView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuDuelMemberView.ProtoReflect.Descriptor instead.
 func (*JianghuDuelMemberView) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{101}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *JianghuDuelMemberView) GetPlayerId() uint64 {
@@ -9405,7 +9512,7 @@ type JianghuDuelInviteView struct {
 
 func (x *JianghuDuelInviteView) Reset() {
 	*x = JianghuDuelInviteView{}
-	mi := &file_proto_match_match_service_proto_msgTypes[102]
+	mi := &file_proto_match_match_service_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9417,7 +9524,7 @@ func (x *JianghuDuelInviteView) String() string {
 func (*JianghuDuelInviteView) ProtoMessage() {}
 
 func (x *JianghuDuelInviteView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[102]
+	mi := &file_proto_match_match_service_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9430,7 +9537,7 @@ func (x *JianghuDuelInviteView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuDuelInviteView.ProtoReflect.Descriptor instead.
 func (*JianghuDuelInviteView) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{102}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *JianghuDuelInviteView) GetDuelInviteId() uint64 {
@@ -9578,7 +9685,7 @@ type CreateJianghuDuelInviteRequest struct {
 
 func (x *CreateJianghuDuelInviteRequest) Reset() {
 	*x = CreateJianghuDuelInviteRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[103]
+	mi := &file_proto_match_match_service_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9590,7 +9697,7 @@ func (x *CreateJianghuDuelInviteRequest) String() string {
 func (*CreateJianghuDuelInviteRequest) ProtoMessage() {}
 
 func (x *CreateJianghuDuelInviteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[103]
+	mi := &file_proto_match_match_service_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9603,7 +9710,7 @@ func (x *CreateJianghuDuelInviteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateJianghuDuelInviteRequest.ProtoReflect.Descriptor instead.
 func (*CreateJianghuDuelInviteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{103}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *CreateJianghuDuelInviteRequest) GetTargetPlayerId() uint64 {
@@ -9644,7 +9751,7 @@ type CreateJianghuDuelInviteResponse struct {
 
 func (x *CreateJianghuDuelInviteResponse) Reset() {
 	*x = CreateJianghuDuelInviteResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[104]
+	mi := &file_proto_match_match_service_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9656,7 +9763,7 @@ func (x *CreateJianghuDuelInviteResponse) String() string {
 func (*CreateJianghuDuelInviteResponse) ProtoMessage() {}
 
 func (x *CreateJianghuDuelInviteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[104]
+	mi := &file_proto_match_match_service_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9669,7 +9776,7 @@ func (x *CreateJianghuDuelInviteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateJianghuDuelInviteResponse.ProtoReflect.Descriptor instead.
 func (*CreateJianghuDuelInviteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{104}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *CreateJianghuDuelInviteResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -9696,7 +9803,7 @@ type ConfirmJianghuDuelMemberRequest struct {
 
 func (x *ConfirmJianghuDuelMemberRequest) Reset() {
 	*x = ConfirmJianghuDuelMemberRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[105]
+	mi := &file_proto_match_match_service_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9708,7 +9815,7 @@ func (x *ConfirmJianghuDuelMemberRequest) String() string {
 func (*ConfirmJianghuDuelMemberRequest) ProtoMessage() {}
 
 func (x *ConfirmJianghuDuelMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[105]
+	mi := &file_proto_match_match_service_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9721,7 +9828,7 @@ func (x *ConfirmJianghuDuelMemberRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmJianghuDuelMemberRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmJianghuDuelMemberRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{105}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *ConfirmJianghuDuelMemberRequest) GetDuelInviteId() uint64 {
@@ -9748,7 +9855,7 @@ type ConfirmJianghuDuelMemberResponse struct {
 
 func (x *ConfirmJianghuDuelMemberResponse) Reset() {
 	*x = ConfirmJianghuDuelMemberResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[106]
+	mi := &file_proto_match_match_service_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9760,7 +9867,7 @@ func (x *ConfirmJianghuDuelMemberResponse) String() string {
 func (*ConfirmJianghuDuelMemberResponse) ProtoMessage() {}
 
 func (x *ConfirmJianghuDuelMemberResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[106]
+	mi := &file_proto_match_match_service_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9773,7 +9880,7 @@ func (x *ConfirmJianghuDuelMemberResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmJianghuDuelMemberResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmJianghuDuelMemberResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{106}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ConfirmJianghuDuelMemberResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -9800,7 +9907,7 @@ type RespondJianghuDuelInviteRequest struct {
 
 func (x *RespondJianghuDuelInviteRequest) Reset() {
 	*x = RespondJianghuDuelInviteRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[107]
+	mi := &file_proto_match_match_service_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9812,7 +9919,7 @@ func (x *RespondJianghuDuelInviteRequest) String() string {
 func (*RespondJianghuDuelInviteRequest) ProtoMessage() {}
 
 func (x *RespondJianghuDuelInviteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[107]
+	mi := &file_proto_match_match_service_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9825,7 +9932,7 @@ func (x *RespondJianghuDuelInviteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RespondJianghuDuelInviteRequest.ProtoReflect.Descriptor instead.
 func (*RespondJianghuDuelInviteRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{107}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *RespondJianghuDuelInviteRequest) GetDuelInviteId() uint64 {
@@ -9852,7 +9959,7 @@ type RespondJianghuDuelInviteResponse struct {
 
 func (x *RespondJianghuDuelInviteResponse) Reset() {
 	*x = RespondJianghuDuelInviteResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[108]
+	mi := &file_proto_match_match_service_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9864,7 +9971,7 @@ func (x *RespondJianghuDuelInviteResponse) String() string {
 func (*RespondJianghuDuelInviteResponse) ProtoMessage() {}
 
 func (x *RespondJianghuDuelInviteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[108]
+	mi := &file_proto_match_match_service_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9877,7 +9984,7 @@ func (x *RespondJianghuDuelInviteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RespondJianghuDuelInviteResponse.ProtoReflect.Descriptor instead.
 func (*RespondJianghuDuelInviteResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{108}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *RespondJianghuDuelInviteResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -9908,7 +10015,7 @@ type JianghuGrudgeBattleLogEntry struct {
 
 func (x *JianghuGrudgeBattleLogEntry) Reset() {
 	*x = JianghuGrudgeBattleLogEntry{}
-	mi := &file_proto_match_match_service_proto_msgTypes[109]
+	mi := &file_proto_match_match_service_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9920,7 +10027,7 @@ func (x *JianghuGrudgeBattleLogEntry) String() string {
 func (*JianghuGrudgeBattleLogEntry) ProtoMessage() {}
 
 func (x *JianghuGrudgeBattleLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[109]
+	mi := &file_proto_match_match_service_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9933,7 +10040,7 @@ func (x *JianghuGrudgeBattleLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuGrudgeBattleLogEntry.ProtoReflect.Descriptor instead.
 func (*JianghuGrudgeBattleLogEntry) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{109}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *JianghuGrudgeBattleLogEntry) GetBattleId() uint64 {
@@ -9996,7 +10103,7 @@ type JianghuGrudgeEntry struct {
 
 func (x *JianghuGrudgeEntry) Reset() {
 	*x = JianghuGrudgeEntry{}
-	mi := &file_proto_match_match_service_proto_msgTypes[110]
+	mi := &file_proto_match_match_service_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10008,7 +10115,7 @@ func (x *JianghuGrudgeEntry) String() string {
 func (*JianghuGrudgeEntry) ProtoMessage() {}
 
 func (x *JianghuGrudgeEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[110]
+	mi := &file_proto_match_match_service_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10021,7 +10128,7 @@ func (x *JianghuGrudgeEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuGrudgeEntry.ProtoReflect.Descriptor instead.
 func (*JianghuGrudgeEntry) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{110}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *JianghuGrudgeEntry) GetPeerPlayerId() uint64 {
@@ -10102,7 +10209,7 @@ type ListJianghuGrudgesRequest struct {
 
 func (x *ListJianghuGrudgesRequest) Reset() {
 	*x = ListJianghuGrudgesRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[111]
+	mi := &file_proto_match_match_service_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10114,7 +10221,7 @@ func (x *ListJianghuGrudgesRequest) String() string {
 func (*ListJianghuGrudgesRequest) ProtoMessage() {}
 
 func (x *ListJianghuGrudgesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[111]
+	mi := &file_proto_match_match_service_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10127,7 +10234,7 @@ func (x *ListJianghuGrudgesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJianghuGrudgesRequest.ProtoReflect.Descriptor instead.
 func (*ListJianghuGrudgesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{111}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{113}
 }
 
 type ListJianghuGrudgesResponse struct {
@@ -10142,7 +10249,7 @@ type ListJianghuGrudgesResponse struct {
 
 func (x *ListJianghuGrudgesResponse) Reset() {
 	*x = ListJianghuGrudgesResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[112]
+	mi := &file_proto_match_match_service_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10154,7 +10261,7 @@ func (x *ListJianghuGrudgesResponse) String() string {
 func (*ListJianghuGrudgesResponse) ProtoMessage() {}
 
 func (x *ListJianghuGrudgesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[112]
+	mi := &file_proto_match_match_service_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10167,7 +10274,7 @@ func (x *ListJianghuGrudgesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJianghuGrudgesResponse.ProtoReflect.Descriptor instead.
 func (*ListJianghuGrudgesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{112}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ListJianghuGrudgesResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -10207,7 +10314,7 @@ type DismissJianghuGrudgeRequest struct {
 
 func (x *DismissJianghuGrudgeRequest) Reset() {
 	*x = DismissJianghuGrudgeRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[113]
+	mi := &file_proto_match_match_service_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10219,7 +10326,7 @@ func (x *DismissJianghuGrudgeRequest) String() string {
 func (*DismissJianghuGrudgeRequest) ProtoMessage() {}
 
 func (x *DismissJianghuGrudgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[113]
+	mi := &file_proto_match_match_service_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10232,7 +10339,7 @@ func (x *DismissJianghuGrudgeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissJianghuGrudgeRequest.ProtoReflect.Descriptor instead.
 func (*DismissJianghuGrudgeRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{113}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *DismissJianghuGrudgeRequest) GetPeerPlayerId() uint64 {
@@ -10251,7 +10358,7 @@ type DismissJianghuGrudgeResponse struct {
 
 func (x *DismissJianghuGrudgeResponse) Reset() {
 	*x = DismissJianghuGrudgeResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[114]
+	mi := &file_proto_match_match_service_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10263,7 +10370,7 @@ func (x *DismissJianghuGrudgeResponse) String() string {
 func (*DismissJianghuGrudgeResponse) ProtoMessage() {}
 
 func (x *DismissJianghuGrudgeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[114]
+	mi := &file_proto_match_match_service_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10276,7 +10383,7 @@ func (x *DismissJianghuGrudgeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissJianghuGrudgeResponse.ProtoReflect.Descriptor instead.
 func (*DismissJianghuGrudgeResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{114}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *DismissJianghuGrudgeResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -10295,7 +10402,7 @@ type JianghuDuelInviteS2C struct {
 
 func (x *JianghuDuelInviteS2C) Reset() {
 	*x = JianghuDuelInviteS2C{}
-	mi := &file_proto_match_match_service_proto_msgTypes[115]
+	mi := &file_proto_match_match_service_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10307,7 +10414,7 @@ func (x *JianghuDuelInviteS2C) String() string {
 func (*JianghuDuelInviteS2C) ProtoMessage() {}
 
 func (x *JianghuDuelInviteS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[115]
+	mi := &file_proto_match_match_service_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10320,7 +10427,7 @@ func (x *JianghuDuelInviteS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuDuelInviteS2C.ProtoReflect.Descriptor instead.
 func (*JianghuDuelInviteS2C) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{115}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *JianghuDuelInviteS2C) GetInvite() *JianghuDuelInviteView {
@@ -10340,7 +10447,7 @@ type JianghuDuelStatusS2C struct {
 
 func (x *JianghuDuelStatusS2C) Reset() {
 	*x = JianghuDuelStatusS2C{}
-	mi := &file_proto_match_match_service_proto_msgTypes[116]
+	mi := &file_proto_match_match_service_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10352,7 +10459,7 @@ func (x *JianghuDuelStatusS2C) String() string {
 func (*JianghuDuelStatusS2C) ProtoMessage() {}
 
 func (x *JianghuDuelStatusS2C) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[116]
+	mi := &file_proto_match_match_service_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10365,7 +10472,7 @@ func (x *JianghuDuelStatusS2C) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JianghuDuelStatusS2C.ProtoReflect.Descriptor instead.
 func (*JianghuDuelStatusS2C) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{116}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *JianghuDuelStatusS2C) GetInvite() *JianghuDuelInviteView {
@@ -10405,7 +10512,7 @@ type TrialChallengeCardView struct {
 
 func (x *TrialChallengeCardView) Reset() {
 	*x = TrialChallengeCardView{}
-	mi := &file_proto_match_match_service_proto_msgTypes[117]
+	mi := &file_proto_match_match_service_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10417,7 +10524,7 @@ func (x *TrialChallengeCardView) String() string {
 func (*TrialChallengeCardView) ProtoMessage() {}
 
 func (x *TrialChallengeCardView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[117]
+	mi := &file_proto_match_match_service_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10430,7 +10537,7 @@ func (x *TrialChallengeCardView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrialChallengeCardView.ProtoReflect.Descriptor instead.
 func (*TrialChallengeCardView) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{117}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *TrialChallengeCardView) GetCardId() uint64 {
@@ -10547,7 +10654,7 @@ type CreateTrialChallengeCardRequest struct {
 
 func (x *CreateTrialChallengeCardRequest) Reset() {
 	*x = CreateTrialChallengeCardRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[118]
+	mi := &file_proto_match_match_service_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10559,7 +10666,7 @@ func (x *CreateTrialChallengeCardRequest) String() string {
 func (*CreateTrialChallengeCardRequest) ProtoMessage() {}
 
 func (x *CreateTrialChallengeCardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[118]
+	mi := &file_proto_match_match_service_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10572,7 +10679,7 @@ func (x *CreateTrialChallengeCardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTrialChallengeCardRequest.ProtoReflect.Descriptor instead.
 func (*CreateTrialChallengeCardRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{118}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *CreateTrialChallengeCardRequest) GetBattleId() uint64 {
@@ -10592,7 +10699,7 @@ type CreateTrialChallengeCardResponse struct {
 
 func (x *CreateTrialChallengeCardResponse) Reset() {
 	*x = CreateTrialChallengeCardResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[119]
+	mi := &file_proto_match_match_service_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10604,7 +10711,7 @@ func (x *CreateTrialChallengeCardResponse) String() string {
 func (*CreateTrialChallengeCardResponse) ProtoMessage() {}
 
 func (x *CreateTrialChallengeCardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[119]
+	mi := &file_proto_match_match_service_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10617,7 +10724,7 @@ func (x *CreateTrialChallengeCardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTrialChallengeCardResponse.ProtoReflect.Descriptor instead.
 func (*CreateTrialChallengeCardResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{119}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *CreateTrialChallengeCardResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -10643,7 +10750,7 @@ type GetTrialChallengeCardRequest struct {
 
 func (x *GetTrialChallengeCardRequest) Reset() {
 	*x = GetTrialChallengeCardRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[120]
+	mi := &file_proto_match_match_service_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10655,7 +10762,7 @@ func (x *GetTrialChallengeCardRequest) String() string {
 func (*GetTrialChallengeCardRequest) ProtoMessage() {}
 
 func (x *GetTrialChallengeCardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[120]
+	mi := &file_proto_match_match_service_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10668,7 +10775,7 @@ func (x *GetTrialChallengeCardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTrialChallengeCardRequest.ProtoReflect.Descriptor instead.
 func (*GetTrialChallengeCardRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{120}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *GetTrialChallengeCardRequest) GetCardId() uint64 {
@@ -10688,7 +10795,7 @@ type GetTrialChallengeCardResponse struct {
 
 func (x *GetTrialChallengeCardResponse) Reset() {
 	*x = GetTrialChallengeCardResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[121]
+	mi := &file_proto_match_match_service_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10700,7 +10807,7 @@ func (x *GetTrialChallengeCardResponse) String() string {
 func (*GetTrialChallengeCardResponse) ProtoMessage() {}
 
 func (x *GetTrialChallengeCardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[121]
+	mi := &file_proto_match_match_service_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10713,7 +10820,7 @@ func (x *GetTrialChallengeCardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTrialChallengeCardResponse.ProtoReflect.Descriptor instead.
 func (*GetTrialChallengeCardResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{121}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *GetTrialChallengeCardResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -10739,7 +10846,7 @@ type GetSharedTrialReplayRequest struct {
 
 func (x *GetSharedTrialReplayRequest) Reset() {
 	*x = GetSharedTrialReplayRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[122]
+	mi := &file_proto_match_match_service_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10751,7 +10858,7 @@ func (x *GetSharedTrialReplayRequest) String() string {
 func (*GetSharedTrialReplayRequest) ProtoMessage() {}
 
 func (x *GetSharedTrialReplayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[122]
+	mi := &file_proto_match_match_service_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10764,7 +10871,7 @@ func (x *GetSharedTrialReplayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSharedTrialReplayRequest.ProtoReflect.Descriptor instead.
 func (*GetSharedTrialReplayRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{122}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *GetSharedTrialReplayRequest) GetCardId() uint64 {
@@ -10784,7 +10891,7 @@ type GetSharedTrialReplayResponse struct {
 
 func (x *GetSharedTrialReplayResponse) Reset() {
 	*x = GetSharedTrialReplayResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[123]
+	mi := &file_proto_match_match_service_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10796,7 +10903,7 @@ func (x *GetSharedTrialReplayResponse) String() string {
 func (*GetSharedTrialReplayResponse) ProtoMessage() {}
 
 func (x *GetSharedTrialReplayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[123]
+	mi := &file_proto_match_match_service_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10809,7 +10916,7 @@ func (x *GetSharedTrialReplayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSharedTrialReplayResponse.ProtoReflect.Descriptor instead.
 func (*GetSharedTrialReplayResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{123}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *GetSharedTrialReplayResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -10854,7 +10961,7 @@ type TacticalPuzzleSummaryView struct {
 
 func (x *TacticalPuzzleSummaryView) Reset() {
 	*x = TacticalPuzzleSummaryView{}
-	mi := &file_proto_match_match_service_proto_msgTypes[124]
+	mi := &file_proto_match_match_service_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10866,7 +10973,7 @@ func (x *TacticalPuzzleSummaryView) String() string {
 func (*TacticalPuzzleSummaryView) ProtoMessage() {}
 
 func (x *TacticalPuzzleSummaryView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[124]
+	mi := &file_proto_match_match_service_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10879,7 +10986,7 @@ func (x *TacticalPuzzleSummaryView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TacticalPuzzleSummaryView.ProtoReflect.Descriptor instead.
 func (*TacticalPuzzleSummaryView) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{124}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *TacticalPuzzleSummaryView) GetPuzzleId() uint64 {
@@ -11035,7 +11142,7 @@ type TacticalPuzzleProfileView struct {
 
 func (x *TacticalPuzzleProfileView) Reset() {
 	*x = TacticalPuzzleProfileView{}
-	mi := &file_proto_match_match_service_proto_msgTypes[125]
+	mi := &file_proto_match_match_service_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11047,7 +11154,7 @@ func (x *TacticalPuzzleProfileView) String() string {
 func (*TacticalPuzzleProfileView) ProtoMessage() {}
 
 func (x *TacticalPuzzleProfileView) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[125]
+	mi := &file_proto_match_match_service_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11060,7 +11167,7 @@ func (x *TacticalPuzzleProfileView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TacticalPuzzleProfileView.ProtoReflect.Descriptor instead.
 func (*TacticalPuzzleProfileView) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{125}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *TacticalPuzzleProfileView) GetPublishedCount() uint32 {
@@ -11110,7 +11217,7 @@ type ListTacticalPuzzlesRequest struct {
 
 func (x *ListTacticalPuzzlesRequest) Reset() {
 	*x = ListTacticalPuzzlesRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[126]
+	mi := &file_proto_match_match_service_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11122,7 +11229,7 @@ func (x *ListTacticalPuzzlesRequest) String() string {
 func (*ListTacticalPuzzlesRequest) ProtoMessage() {}
 
 func (x *ListTacticalPuzzlesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[126]
+	mi := &file_proto_match_match_service_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11135,7 +11242,7 @@ func (x *ListTacticalPuzzlesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTacticalPuzzlesRequest.ProtoReflect.Descriptor instead.
 func (*ListTacticalPuzzlesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{126}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *ListTacticalPuzzlesRequest) GetTab() TacticalPuzzleListTab {
@@ -11178,7 +11285,7 @@ type ListTacticalPuzzlesResponse struct {
 
 func (x *ListTacticalPuzzlesResponse) Reset() {
 	*x = ListTacticalPuzzlesResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[127]
+	mi := &file_proto_match_match_service_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11190,7 +11297,7 @@ func (x *ListTacticalPuzzlesResponse) String() string {
 func (*ListTacticalPuzzlesResponse) ProtoMessage() {}
 
 func (x *ListTacticalPuzzlesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[127]
+	mi := &file_proto_match_match_service_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11203,7 +11310,7 @@ func (x *ListTacticalPuzzlesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTacticalPuzzlesResponse.ProtoReflect.Descriptor instead.
 func (*ListTacticalPuzzlesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{127}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *ListTacticalPuzzlesResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11243,7 +11350,7 @@ type GetTacticalPuzzleRequest struct {
 
 func (x *GetTacticalPuzzleRequest) Reset() {
 	*x = GetTacticalPuzzleRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[128]
+	mi := &file_proto_match_match_service_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11255,7 +11362,7 @@ func (x *GetTacticalPuzzleRequest) String() string {
 func (*GetTacticalPuzzleRequest) ProtoMessage() {}
 
 func (x *GetTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[128]
+	mi := &file_proto_match_match_service_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11268,7 +11375,7 @@ func (x *GetTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTacticalPuzzleRequest.ProtoReflect.Descriptor instead.
 func (*GetTacticalPuzzleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{128}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *GetTacticalPuzzleRequest) GetPuzzleId() uint64 {
@@ -11288,7 +11395,7 @@ type GetTacticalPuzzleResponse struct {
 
 func (x *GetTacticalPuzzleResponse) Reset() {
 	*x = GetTacticalPuzzleResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[129]
+	mi := &file_proto_match_match_service_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11300,7 +11407,7 @@ func (x *GetTacticalPuzzleResponse) String() string {
 func (*GetTacticalPuzzleResponse) ProtoMessage() {}
 
 func (x *GetTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[129]
+	mi := &file_proto_match_match_service_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11313,7 +11420,7 @@ func (x *GetTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTacticalPuzzleResponse.ProtoReflect.Descriptor instead.
 func (*GetTacticalPuzzleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{129}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *GetTacticalPuzzleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11343,7 +11450,7 @@ type SaveTacticalPuzzleDraftRequest struct {
 
 func (x *SaveTacticalPuzzleDraftRequest) Reset() {
 	*x = SaveTacticalPuzzleDraftRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[130]
+	mi := &file_proto_match_match_service_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11355,7 +11462,7 @@ func (x *SaveTacticalPuzzleDraftRequest) String() string {
 func (*SaveTacticalPuzzleDraftRequest) ProtoMessage() {}
 
 func (x *SaveTacticalPuzzleDraftRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[130]
+	mi := &file_proto_match_match_service_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11368,7 +11475,7 @@ func (x *SaveTacticalPuzzleDraftRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTacticalPuzzleDraftRequest.ProtoReflect.Descriptor instead.
 func (*SaveTacticalPuzzleDraftRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{130}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *SaveTacticalPuzzleDraftRequest) GetPuzzleId() uint64 {
@@ -11416,7 +11523,7 @@ type SaveTacticalPuzzleDraftResponse struct {
 
 func (x *SaveTacticalPuzzleDraftResponse) Reset() {
 	*x = SaveTacticalPuzzleDraftResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[131]
+	mi := &file_proto_match_match_service_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11428,7 +11535,7 @@ func (x *SaveTacticalPuzzleDraftResponse) String() string {
 func (*SaveTacticalPuzzleDraftResponse) ProtoMessage() {}
 
 func (x *SaveTacticalPuzzleDraftResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[131]
+	mi := &file_proto_match_match_service_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11441,7 +11548,7 @@ func (x *SaveTacticalPuzzleDraftResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveTacticalPuzzleDraftResponse.ProtoReflect.Descriptor instead.
 func (*SaveTacticalPuzzleDraftResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{131}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *SaveTacticalPuzzleDraftResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11467,7 +11574,7 @@ type DeleteTacticalPuzzleRequest struct {
 
 func (x *DeleteTacticalPuzzleRequest) Reset() {
 	*x = DeleteTacticalPuzzleRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[132]
+	mi := &file_proto_match_match_service_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11479,7 +11586,7 @@ func (x *DeleteTacticalPuzzleRequest) String() string {
 func (*DeleteTacticalPuzzleRequest) ProtoMessage() {}
 
 func (x *DeleteTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[132]
+	mi := &file_proto_match_match_service_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11492,7 +11599,7 @@ func (x *DeleteTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTacticalPuzzleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTacticalPuzzleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{132}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *DeleteTacticalPuzzleRequest) GetPuzzleId() uint64 {
@@ -11511,7 +11618,7 @@ type DeleteTacticalPuzzleResponse struct {
 
 func (x *DeleteTacticalPuzzleResponse) Reset() {
 	*x = DeleteTacticalPuzzleResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[133]
+	mi := &file_proto_match_match_service_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11523,7 +11630,7 @@ func (x *DeleteTacticalPuzzleResponse) String() string {
 func (*DeleteTacticalPuzzleResponse) ProtoMessage() {}
 
 func (x *DeleteTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[133]
+	mi := &file_proto_match_match_service_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11536,7 +11643,7 @@ func (x *DeleteTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTacticalPuzzleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTacticalPuzzleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{133}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *DeleteTacticalPuzzleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11557,7 +11664,7 @@ type StartTacticalPuzzleBattleRequest struct {
 
 func (x *StartTacticalPuzzleBattleRequest) Reset() {
 	*x = StartTacticalPuzzleBattleRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[134]
+	mi := &file_proto_match_match_service_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11569,7 +11676,7 @@ func (x *StartTacticalPuzzleBattleRequest) String() string {
 func (*StartTacticalPuzzleBattleRequest) ProtoMessage() {}
 
 func (x *StartTacticalPuzzleBattleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[134]
+	mi := &file_proto_match_match_service_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11582,7 +11689,7 @@ func (x *StartTacticalPuzzleBattleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartTacticalPuzzleBattleRequest.ProtoReflect.Descriptor instead.
 func (*StartTacticalPuzzleBattleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{134}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *StartTacticalPuzzleBattleRequest) GetPuzzleId() uint64 {
@@ -11617,7 +11724,7 @@ type StartTacticalPuzzleBattleResponse struct {
 
 func (x *StartTacticalPuzzleBattleResponse) Reset() {
 	*x = StartTacticalPuzzleBattleResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[135]
+	mi := &file_proto_match_match_service_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11629,7 +11736,7 @@ func (x *StartTacticalPuzzleBattleResponse) String() string {
 func (*StartTacticalPuzzleBattleResponse) ProtoMessage() {}
 
 func (x *StartTacticalPuzzleBattleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[135]
+	mi := &file_proto_match_match_service_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11642,7 +11749,7 @@ func (x *StartTacticalPuzzleBattleResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use StartTacticalPuzzleBattleResponse.ProtoReflect.Descriptor instead.
 func (*StartTacticalPuzzleBattleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{135}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *StartTacticalPuzzleBattleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11675,7 +11782,7 @@ type LikeTacticalPuzzleRequest struct {
 
 func (x *LikeTacticalPuzzleRequest) Reset() {
 	*x = LikeTacticalPuzzleRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[136]
+	mi := &file_proto_match_match_service_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11687,7 +11794,7 @@ func (x *LikeTacticalPuzzleRequest) String() string {
 func (*LikeTacticalPuzzleRequest) ProtoMessage() {}
 
 func (x *LikeTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[136]
+	mi := &file_proto_match_match_service_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11700,7 +11807,7 @@ func (x *LikeTacticalPuzzleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LikeTacticalPuzzleRequest.ProtoReflect.Descriptor instead.
 func (*LikeTacticalPuzzleRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{136}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *LikeTacticalPuzzleRequest) GetPuzzleId() uint64 {
@@ -11721,7 +11828,7 @@ type LikeTacticalPuzzleResponse struct {
 
 func (x *LikeTacticalPuzzleResponse) Reset() {
 	*x = LikeTacticalPuzzleResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[137]
+	mi := &file_proto_match_match_service_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11733,7 +11840,7 @@ func (x *LikeTacticalPuzzleResponse) String() string {
 func (*LikeTacticalPuzzleResponse) ProtoMessage() {}
 
 func (x *LikeTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[137]
+	mi := &file_proto_match_match_service_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11746,7 +11853,7 @@ func (x *LikeTacticalPuzzleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LikeTacticalPuzzleResponse.ProtoReflect.Descriptor instead.
 func (*LikeTacticalPuzzleResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{137}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *LikeTacticalPuzzleResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11779,7 +11886,7 @@ type GetTacticalPuzzleSolutionReplayRequest struct {
 
 func (x *GetTacticalPuzzleSolutionReplayRequest) Reset() {
 	*x = GetTacticalPuzzleSolutionReplayRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[138]
+	mi := &file_proto_match_match_service_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11791,7 +11898,7 @@ func (x *GetTacticalPuzzleSolutionReplayRequest) String() string {
 func (*GetTacticalPuzzleSolutionReplayRequest) ProtoMessage() {}
 
 func (x *GetTacticalPuzzleSolutionReplayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[138]
+	mi := &file_proto_match_match_service_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11804,7 +11911,7 @@ func (x *GetTacticalPuzzleSolutionReplayRequest) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use GetTacticalPuzzleSolutionReplayRequest.ProtoReflect.Descriptor instead.
 func (*GetTacticalPuzzleSolutionReplayRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{138}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *GetTacticalPuzzleSolutionReplayRequest) GetPuzzleId() uint64 {
@@ -11824,7 +11931,7 @@ type GetTacticalPuzzleSolutionReplayResponse struct {
 
 func (x *GetTacticalPuzzleSolutionReplayResponse) Reset() {
 	*x = GetTacticalPuzzleSolutionReplayResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[139]
+	mi := &file_proto_match_match_service_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11836,7 +11943,7 @@ func (x *GetTacticalPuzzleSolutionReplayResponse) String() string {
 func (*GetTacticalPuzzleSolutionReplayResponse) ProtoMessage() {}
 
 func (x *GetTacticalPuzzleSolutionReplayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[139]
+	mi := &file_proto_match_match_service_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11849,7 +11956,7 @@ func (x *GetTacticalPuzzleSolutionReplayResponse) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use GetTacticalPuzzleSolutionReplayResponse.ProtoReflect.Descriptor instead.
 func (*GetTacticalPuzzleSolutionReplayResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{139}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *GetTacticalPuzzleSolutionReplayResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -11880,7 +11987,7 @@ type BattleSpectateChatMessage struct {
 
 func (x *BattleSpectateChatMessage) Reset() {
 	*x = BattleSpectateChatMessage{}
-	mi := &file_proto_match_match_service_proto_msgTypes[140]
+	mi := &file_proto_match_match_service_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11892,7 +11999,7 @@ func (x *BattleSpectateChatMessage) String() string {
 func (*BattleSpectateChatMessage) ProtoMessage() {}
 
 func (x *BattleSpectateChatMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[140]
+	mi := &file_proto_match_match_service_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11905,7 +12012,7 @@ func (x *BattleSpectateChatMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BattleSpectateChatMessage.ProtoReflect.Descriptor instead.
 func (*BattleSpectateChatMessage) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{140}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *BattleSpectateChatMessage) GetSeq() uint64 {
@@ -11960,7 +12067,7 @@ type SendBattleSpectateChatRequest struct {
 
 func (x *SendBattleSpectateChatRequest) Reset() {
 	*x = SendBattleSpectateChatRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[141]
+	mi := &file_proto_match_match_service_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11972,7 +12079,7 @@ func (x *SendBattleSpectateChatRequest) String() string {
 func (*SendBattleSpectateChatRequest) ProtoMessage() {}
 
 func (x *SendBattleSpectateChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[141]
+	mi := &file_proto_match_match_service_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11985,7 +12092,7 @@ func (x *SendBattleSpectateChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendBattleSpectateChatRequest.ProtoReflect.Descriptor instead.
 func (*SendBattleSpectateChatRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{141}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *SendBattleSpectateChatRequest) GetBattleId() uint64 {
@@ -12017,7 +12124,7 @@ type SendBattleSpectateChatResponse struct {
 
 func (x *SendBattleSpectateChatResponse) Reset() {
 	*x = SendBattleSpectateChatResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[142]
+	mi := &file_proto_match_match_service_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12029,7 +12136,7 @@ func (x *SendBattleSpectateChatResponse) String() string {
 func (*SendBattleSpectateChatResponse) ProtoMessage() {}
 
 func (x *SendBattleSpectateChatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[142]
+	mi := &file_proto_match_match_service_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12042,7 +12149,7 @@ func (x *SendBattleSpectateChatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendBattleSpectateChatResponse.ProtoReflect.Descriptor instead.
 func (*SendBattleSpectateChatResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{142}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *SendBattleSpectateChatResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -12105,7 +12212,7 @@ type PullBattleSpectateChatRequest struct {
 
 func (x *PullBattleSpectateChatRequest) Reset() {
 	*x = PullBattleSpectateChatRequest{}
-	mi := &file_proto_match_match_service_proto_msgTypes[143]
+	mi := &file_proto_match_match_service_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12117,7 +12224,7 @@ func (x *PullBattleSpectateChatRequest) String() string {
 func (*PullBattleSpectateChatRequest) ProtoMessage() {}
 
 func (x *PullBattleSpectateChatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[143]
+	mi := &file_proto_match_match_service_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12130,7 +12237,7 @@ func (x *PullBattleSpectateChatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullBattleSpectateChatRequest.ProtoReflect.Descriptor instead.
 func (*PullBattleSpectateChatRequest) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{143}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *PullBattleSpectateChatRequest) GetBattleId() uint64 {
@@ -12170,7 +12277,7 @@ type PullBattleSpectateChatResponse struct {
 
 func (x *PullBattleSpectateChatResponse) Reset() {
 	*x = PullBattleSpectateChatResponse{}
-	mi := &file_proto_match_match_service_proto_msgTypes[144]
+	mi := &file_proto_match_match_service_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12182,7 +12289,7 @@ func (x *PullBattleSpectateChatResponse) String() string {
 func (*PullBattleSpectateChatResponse) ProtoMessage() {}
 
 func (x *PullBattleSpectateChatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_match_match_service_proto_msgTypes[144]
+	mi := &file_proto_match_match_service_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12195,7 +12302,7 @@ func (x *PullBattleSpectateChatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullBattleSpectateChatResponse.ProtoReflect.Descriptor instead.
 func (*PullBattleSpectateChatResponse) Descriptor() ([]byte, []int) {
-	return file_proto_match_match_service_proto_rawDescGZIP(), []int{144}
+	return file_proto_match_match_service_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *PullBattleSpectateChatResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -12987,7 +13094,13 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\n" +
 	"highlights\x18\x03 \x03(\v2\x1f.match.TournamentHighlightEntryR\n" +
 	"highlights\x12$\n" +
-	"\x0eserver_time_ms\x18\x04 \x01(\x04R\fserverTimeMs\"f\n" +
+	"\x0eserver_time_ms\x18\x04 \x01(\x04R\fserverTimeMs\"}\n" +
+	"\x1fGmAdvanceTournamentStageRequest\x12\x1b\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12=\n" +
+	"\x0eexpected_stage\x18\x02 \x01(\x0e2\x16.match.TournamentStageR\rexpectedStage\"\x8d\x01\n" +
+	" GmAdvanceTournamentStageResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x123\n" +
+	"\x06season\x18\x02 \x01(\v2\x1b.match.TournamentSeasonViewR\x06season\"f\n" +
 	"\x15JianghuDuelMemberView\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1c\n" +
@@ -13381,7 +13494,7 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x16BattleSpectateChatRole\x12)\n" +
 	"%BATTLE_SPECTATE_CHAT_ROLE_UNSPECIFIED\x10\x00\x12)\n" +
 	"%BATTLE_SPECTATE_CHAT_ROLE_PARTICIPANT\x10\x01\x12'\n" +
-	"#BATTLE_SPECTATE_CHAT_ROLE_SPECTATOR\x10\x022\xd9-\n" +
+	"#BATTLE_SPECTATE_CHAT_ROLE_SPECTATOR\x10\x022\xc8.\n" +
 	"\fMatchService\x12^\n" +
 	"\x13GetNetworkProbePlan\x12!.match.GetNetworkProbePlanRequest\x1a\".match.GetNetworkProbePlanResponse\"\x00\x12[\n" +
 	"\x12CommitNetworkProbe\x12 .match.CommitNetworkProbeRequest\x1a!.match.CommitNetworkProbeResponse\"\x00\x12@\n" +
@@ -13423,7 +13536,8 @@ const file_proto_match_match_service_proto_rawDesc = "" +
 	"\x16PredictTournamentMatch\x12$.match.PredictTournamentMatchRequest\x1a%.match.PredictTournamentMatchResponse\"\x00\x12y\n" +
 	"\x1cGetTournamentPredictionBoard\x12*.match.GetTournamentPredictionBoardRequest\x1a+.match.GetTournamentPredictionBoardResponse\"\x00\x12a\n" +
 	"\x14BanTournamentLeyline\x12\".match.BanTournamentLeylineRequest\x1a#.match.BanTournamentLeylineResponse\"\x00\x12j\n" +
-	"\x17GetTournamentHighlights\x12%.match.GetTournamentHighlightsRequest\x1a&.match.GetTournamentHighlightsResponse\"\x00\x12j\n" +
+	"\x17GetTournamentHighlights\x12%.match.GetTournamentHighlightsRequest\x1a&.match.GetTournamentHighlightsResponse\"\x00\x12m\n" +
+	"\x18GmAdvanceTournamentStage\x12&.match.GmAdvanceTournamentStageRequest\x1a'.match.GmAdvanceTournamentStageResponse\"\x00\x12j\n" +
 	"\x17CreateJianghuDuelInvite\x12%.match.CreateJianghuDuelInviteRequest\x1a&.match.CreateJianghuDuelInviteResponse\"\x00\x12m\n" +
 	"\x18ConfirmJianghuDuelMember\x12&.match.ConfirmJianghuDuelMemberRequest\x1a'.match.ConfirmJianghuDuelMemberResponse\"\x00\x12m\n" +
 	"\x18RespondJianghuDuelInvite\x12&.match.RespondJianghuDuelInviteRequest\x1a'.match.RespondJianghuDuelInviteResponse\"\x00\x12[\n" +
@@ -13457,7 +13571,7 @@ func file_proto_match_match_service_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_service_proto_enumTypes = make([]protoimpl.EnumInfo, 22)
-var file_proto_match_match_service_proto_msgTypes = make([]protoimpl.MessageInfo, 145)
+var file_proto_match_match_service_proto_msgTypes = make([]protoimpl.MessageInfo, 147)
 var file_proto_match_match_service_proto_goTypes = []any{
 	(MatchMode)(0),                                  // 0: match.MatchMode
 	(QueueState)(0),                                 // 1: match.QueueState
@@ -13582,120 +13696,122 @@ var file_proto_match_match_service_proto_goTypes = []any{
 	(*TournamentHighlightEntry)(nil),                // 120: match.TournamentHighlightEntry
 	(*GetTournamentHighlightsRequest)(nil),          // 121: match.GetTournamentHighlightsRequest
 	(*GetTournamentHighlightsResponse)(nil),         // 122: match.GetTournamentHighlightsResponse
-	(*JianghuDuelMemberView)(nil),                   // 123: match.JianghuDuelMemberView
-	(*JianghuDuelInviteView)(nil),                   // 124: match.JianghuDuelInviteView
-	(*CreateJianghuDuelInviteRequest)(nil),          // 125: match.CreateJianghuDuelInviteRequest
-	(*CreateJianghuDuelInviteResponse)(nil),         // 126: match.CreateJianghuDuelInviteResponse
-	(*ConfirmJianghuDuelMemberRequest)(nil),         // 127: match.ConfirmJianghuDuelMemberRequest
-	(*ConfirmJianghuDuelMemberResponse)(nil),        // 128: match.ConfirmJianghuDuelMemberResponse
-	(*RespondJianghuDuelInviteRequest)(nil),         // 129: match.RespondJianghuDuelInviteRequest
-	(*RespondJianghuDuelInviteResponse)(nil),        // 130: match.RespondJianghuDuelInviteResponse
-	(*JianghuGrudgeBattleLogEntry)(nil),             // 131: match.JianghuGrudgeBattleLogEntry
-	(*JianghuGrudgeEntry)(nil),                      // 132: match.JianghuGrudgeEntry
-	(*ListJianghuGrudgesRequest)(nil),               // 133: match.ListJianghuGrudgesRequest
-	(*ListJianghuGrudgesResponse)(nil),              // 134: match.ListJianghuGrudgesResponse
-	(*DismissJianghuGrudgeRequest)(nil),             // 135: match.DismissJianghuGrudgeRequest
-	(*DismissJianghuGrudgeResponse)(nil),            // 136: match.DismissJianghuGrudgeResponse
-	(*JianghuDuelInviteS2C)(nil),                    // 137: match.JianghuDuelInviteS2C
-	(*JianghuDuelStatusS2C)(nil),                    // 138: match.JianghuDuelStatusS2C
-	(*TrialChallengeCardView)(nil),                  // 139: match.TrialChallengeCardView
-	(*CreateTrialChallengeCardRequest)(nil),         // 140: match.CreateTrialChallengeCardRequest
-	(*CreateTrialChallengeCardResponse)(nil),        // 141: match.CreateTrialChallengeCardResponse
-	(*GetTrialChallengeCardRequest)(nil),            // 142: match.GetTrialChallengeCardRequest
-	(*GetTrialChallengeCardResponse)(nil),           // 143: match.GetTrialChallengeCardResponse
-	(*GetSharedTrialReplayRequest)(nil),             // 144: match.GetSharedTrialReplayRequest
-	(*GetSharedTrialReplayResponse)(nil),            // 145: match.GetSharedTrialReplayResponse
-	(*TacticalPuzzleSummaryView)(nil),               // 146: match.TacticalPuzzleSummaryView
-	(*TacticalPuzzleProfileView)(nil),               // 147: match.TacticalPuzzleProfileView
-	(*ListTacticalPuzzlesRequest)(nil),              // 148: match.ListTacticalPuzzlesRequest
-	(*ListTacticalPuzzlesResponse)(nil),             // 149: match.ListTacticalPuzzlesResponse
-	(*GetTacticalPuzzleRequest)(nil),                // 150: match.GetTacticalPuzzleRequest
-	(*GetTacticalPuzzleResponse)(nil),               // 151: match.GetTacticalPuzzleResponse
-	(*SaveTacticalPuzzleDraftRequest)(nil),          // 152: match.SaveTacticalPuzzleDraftRequest
-	(*SaveTacticalPuzzleDraftResponse)(nil),         // 153: match.SaveTacticalPuzzleDraftResponse
-	(*DeleteTacticalPuzzleRequest)(nil),             // 154: match.DeleteTacticalPuzzleRequest
-	(*DeleteTacticalPuzzleResponse)(nil),            // 155: match.DeleteTacticalPuzzleResponse
-	(*StartTacticalPuzzleBattleRequest)(nil),        // 156: match.StartTacticalPuzzleBattleRequest
-	(*StartTacticalPuzzleBattleResponse)(nil),       // 157: match.StartTacticalPuzzleBattleResponse
-	(*LikeTacticalPuzzleRequest)(nil),               // 158: match.LikeTacticalPuzzleRequest
-	(*LikeTacticalPuzzleResponse)(nil),              // 159: match.LikeTacticalPuzzleResponse
-	(*GetTacticalPuzzleSolutionReplayRequest)(nil),  // 160: match.GetTacticalPuzzleSolutionReplayRequest
-	(*GetTacticalPuzzleSolutionReplayResponse)(nil), // 161: match.GetTacticalPuzzleSolutionReplayResponse
-	(*BattleSpectateChatMessage)(nil),               // 162: match.BattleSpectateChatMessage
-	(*SendBattleSpectateChatRequest)(nil),           // 163: match.SendBattleSpectateChatRequest
-	(*SendBattleSpectateChatResponse)(nil),          // 164: match.SendBattleSpectateChatResponse
-	(*PullBattleSpectateChatRequest)(nil),           // 165: match.PullBattleSpectateChatRequest
-	(*PullBattleSpectateChatResponse)(nil),          // 166: match.PullBattleSpectateChatResponse
-	(*base.TipInfoMessage)(nil),                     // 167: TipInfoMessage
-	(*battle.CustomDuelRules)(nil),                  // 168: CustomDuelRules
-	(battle.ESpectateVisibility)(0),                 // 169: eSpectateVisibility
-	(battle.ESpectateTier)(0),                       // 170: eSpectateTier
-	(battle.EBattleOutcome)(0),                      // 171: eBattleOutcome
-	(*battle.BattleReplayEnvelope)(nil),             // 172: BattleReplayEnvelope
-	(*battle.BattleScript)(nil),                     // 173: BattleScript
-	(battle.EBattleScriptOrigin)(0),                 // 174: eBattleScriptOrigin
-	(*battle.RankedPresetSelection)(nil),            // 175: RankedPresetSelection
-	(battle.TournamentLeylineElement)(0),            // 176: TournamentLeylineElement
-	(*battle.TacticalPuzzleSpec)(nil),               // 177: TacticalPuzzleSpec
-	(*GetNetworkProbePlanRequest)(nil),              // 178: match.GetNetworkProbePlanRequest
-	(*CommitNetworkProbeRequest)(nil),               // 179: match.CommitNetworkProbeRequest
-	(*battle.RequestBattleTicketRequest)(nil),       // 180: RequestBattleTicketRequest
-	(*GetNetworkProbePlanResponse)(nil),             // 181: match.GetNetworkProbePlanResponse
-	(*CommitNetworkProbeResponse)(nil),              // 182: match.CommitNetworkProbeResponse
-	(*base.Empty)(nil),                              // 183: Empty
-	(*battle.RequestBattleTicketResponse)(nil),      // 184: RequestBattleTicketResponse
+	(*GmAdvanceTournamentStageRequest)(nil),         // 123: match.GmAdvanceTournamentStageRequest
+	(*GmAdvanceTournamentStageResponse)(nil),        // 124: match.GmAdvanceTournamentStageResponse
+	(*JianghuDuelMemberView)(nil),                   // 125: match.JianghuDuelMemberView
+	(*JianghuDuelInviteView)(nil),                   // 126: match.JianghuDuelInviteView
+	(*CreateJianghuDuelInviteRequest)(nil),          // 127: match.CreateJianghuDuelInviteRequest
+	(*CreateJianghuDuelInviteResponse)(nil),         // 128: match.CreateJianghuDuelInviteResponse
+	(*ConfirmJianghuDuelMemberRequest)(nil),         // 129: match.ConfirmJianghuDuelMemberRequest
+	(*ConfirmJianghuDuelMemberResponse)(nil),        // 130: match.ConfirmJianghuDuelMemberResponse
+	(*RespondJianghuDuelInviteRequest)(nil),         // 131: match.RespondJianghuDuelInviteRequest
+	(*RespondJianghuDuelInviteResponse)(nil),        // 132: match.RespondJianghuDuelInviteResponse
+	(*JianghuGrudgeBattleLogEntry)(nil),             // 133: match.JianghuGrudgeBattleLogEntry
+	(*JianghuGrudgeEntry)(nil),                      // 134: match.JianghuGrudgeEntry
+	(*ListJianghuGrudgesRequest)(nil),               // 135: match.ListJianghuGrudgesRequest
+	(*ListJianghuGrudgesResponse)(nil),              // 136: match.ListJianghuGrudgesResponse
+	(*DismissJianghuGrudgeRequest)(nil),             // 137: match.DismissJianghuGrudgeRequest
+	(*DismissJianghuGrudgeResponse)(nil),            // 138: match.DismissJianghuGrudgeResponse
+	(*JianghuDuelInviteS2C)(nil),                    // 139: match.JianghuDuelInviteS2C
+	(*JianghuDuelStatusS2C)(nil),                    // 140: match.JianghuDuelStatusS2C
+	(*TrialChallengeCardView)(nil),                  // 141: match.TrialChallengeCardView
+	(*CreateTrialChallengeCardRequest)(nil),         // 142: match.CreateTrialChallengeCardRequest
+	(*CreateTrialChallengeCardResponse)(nil),        // 143: match.CreateTrialChallengeCardResponse
+	(*GetTrialChallengeCardRequest)(nil),            // 144: match.GetTrialChallengeCardRequest
+	(*GetTrialChallengeCardResponse)(nil),           // 145: match.GetTrialChallengeCardResponse
+	(*GetSharedTrialReplayRequest)(nil),             // 146: match.GetSharedTrialReplayRequest
+	(*GetSharedTrialReplayResponse)(nil),            // 147: match.GetSharedTrialReplayResponse
+	(*TacticalPuzzleSummaryView)(nil),               // 148: match.TacticalPuzzleSummaryView
+	(*TacticalPuzzleProfileView)(nil),               // 149: match.TacticalPuzzleProfileView
+	(*ListTacticalPuzzlesRequest)(nil),              // 150: match.ListTacticalPuzzlesRequest
+	(*ListTacticalPuzzlesResponse)(nil),             // 151: match.ListTacticalPuzzlesResponse
+	(*GetTacticalPuzzleRequest)(nil),                // 152: match.GetTacticalPuzzleRequest
+	(*GetTacticalPuzzleResponse)(nil),               // 153: match.GetTacticalPuzzleResponse
+	(*SaveTacticalPuzzleDraftRequest)(nil),          // 154: match.SaveTacticalPuzzleDraftRequest
+	(*SaveTacticalPuzzleDraftResponse)(nil),         // 155: match.SaveTacticalPuzzleDraftResponse
+	(*DeleteTacticalPuzzleRequest)(nil),             // 156: match.DeleteTacticalPuzzleRequest
+	(*DeleteTacticalPuzzleResponse)(nil),            // 157: match.DeleteTacticalPuzzleResponse
+	(*StartTacticalPuzzleBattleRequest)(nil),        // 158: match.StartTacticalPuzzleBattleRequest
+	(*StartTacticalPuzzleBattleResponse)(nil),       // 159: match.StartTacticalPuzzleBattleResponse
+	(*LikeTacticalPuzzleRequest)(nil),               // 160: match.LikeTacticalPuzzleRequest
+	(*LikeTacticalPuzzleResponse)(nil),              // 161: match.LikeTacticalPuzzleResponse
+	(*GetTacticalPuzzleSolutionReplayRequest)(nil),  // 162: match.GetTacticalPuzzleSolutionReplayRequest
+	(*GetTacticalPuzzleSolutionReplayResponse)(nil), // 163: match.GetTacticalPuzzleSolutionReplayResponse
+	(*BattleSpectateChatMessage)(nil),               // 164: match.BattleSpectateChatMessage
+	(*SendBattleSpectateChatRequest)(nil),           // 165: match.SendBattleSpectateChatRequest
+	(*SendBattleSpectateChatResponse)(nil),          // 166: match.SendBattleSpectateChatResponse
+	(*PullBattleSpectateChatRequest)(nil),           // 167: match.PullBattleSpectateChatRequest
+	(*PullBattleSpectateChatResponse)(nil),          // 168: match.PullBattleSpectateChatResponse
+	(*base.TipInfoMessage)(nil),                     // 169: TipInfoMessage
+	(*battle.CustomDuelRules)(nil),                  // 170: CustomDuelRules
+	(battle.ESpectateVisibility)(0),                 // 171: eSpectateVisibility
+	(battle.ESpectateTier)(0),                       // 172: eSpectateTier
+	(battle.EBattleOutcome)(0),                      // 173: eBattleOutcome
+	(*battle.BattleReplayEnvelope)(nil),             // 174: BattleReplayEnvelope
+	(*battle.BattleScript)(nil),                     // 175: BattleScript
+	(battle.EBattleScriptOrigin)(0),                 // 176: eBattleScriptOrigin
+	(*battle.RankedPresetSelection)(nil),            // 177: RankedPresetSelection
+	(battle.TournamentLeylineElement)(0),            // 178: TournamentLeylineElement
+	(*battle.TacticalPuzzleSpec)(nil),               // 179: TacticalPuzzleSpec
+	(*GetNetworkProbePlanRequest)(nil),              // 180: match.GetNetworkProbePlanRequest
+	(*CommitNetworkProbeRequest)(nil),               // 181: match.CommitNetworkProbeRequest
+	(*battle.RequestBattleTicketRequest)(nil),       // 182: RequestBattleTicketRequest
+	(*GetNetworkProbePlanResponse)(nil),             // 183: match.GetNetworkProbePlanResponse
+	(*CommitNetworkProbeResponse)(nil),              // 184: match.CommitNetworkProbeResponse
+	(*base.Empty)(nil),                              // 185: Empty
+	(*battle.RequestBattleTicketResponse)(nil),      // 186: RequestBattleTicketResponse
 }
 var file_proto_match_match_service_proto_depIdxs = []int32{
 	0,   // 0: match.JoinQueueRequest.mode:type_name -> match.MatchMode
-	167, // 1: match.JoinQueueResponse.error_message:type_name -> TipInfoMessage
+	169, // 1: match.JoinQueueResponse.error_message:type_name -> TipInfoMessage
 	1,   // 2: match.GetQueueStatusResponse.state:type_name -> match.QueueState
-	168, // 3: match.ChallengePlayerRequest.custom_rules:type_name -> CustomDuelRules
-	167, // 4: match.ChallengePlayerResponse.error_message:type_name -> TipInfoMessage
-	167, // 5: match.RespondChallengeResponse.error_message:type_name -> TipInfoMessage
-	168, // 6: match.ChallengeInviteS2C.custom_rules:type_name -> CustomDuelRules
-	167, // 7: match.WatchBattleResponse.error_message:type_name -> TipInfoMessage
+	170, // 3: match.ChallengePlayerRequest.custom_rules:type_name -> CustomDuelRules
+	169, // 4: match.ChallengePlayerResponse.error_message:type_name -> TipInfoMessage
+	169, // 5: match.RespondChallengeResponse.error_message:type_name -> TipInfoMessage
+	170, // 6: match.ChallengeInviteS2C.custom_rules:type_name -> CustomDuelRules
+	169, // 7: match.WatchBattleResponse.error_message:type_name -> TipInfoMessage
 	2,   // 8: match.WatchBattleResponse.delivery:type_name -> match.eSpectateDelivery
 	37,  // 9: match.ListWatchableBattlesResponse.battles:type_name -> match.BattleWatchSummary
 	0,   // 10: match.BattleWatchSummary.mode:type_name -> match.MatchMode
 	37,  // 11: match.SpectateBattleRecord.summary:type_name -> match.BattleWatchSummary
-	169, // 12: match.SpectateBattleRecord.visibility:type_name -> eSpectateVisibility
-	170, // 13: match.SpectateBattleRecord.tier:type_name -> eSpectateTier
+	171, // 12: match.SpectateBattleRecord.visibility:type_name -> eSpectateVisibility
+	172, // 13: match.SpectateBattleRecord.tier:type_name -> eSpectateTier
 	0,   // 14: match.MatchResult.mode:type_name -> match.MatchMode
 	40,  // 15: match.MatchResult.teams:type_name -> match.MatchTeam
 	0,   // 16: match.BattleReportSummary.mode:type_name -> match.MatchMode
-	171, // 17: match.BattleReportSummary.outcome:type_name -> eBattleOutcome
+	173, // 17: match.BattleReportSummary.outcome:type_name -> eBattleOutcome
 	41,  // 18: match.BattleReportSummary.members:type_name -> match.BattleReportMember
-	167, // 19: match.ListBattleReportsResponse.error_message:type_name -> TipInfoMessage
+	169, // 19: match.ListBattleReportsResponse.error_message:type_name -> TipInfoMessage
 	42,  // 20: match.ListBattleReportsResponse.reports:type_name -> match.BattleReportSummary
-	167, // 21: match.GetBattleReportResponse.error_message:type_name -> TipInfoMessage
-	172, // 22: match.GetBattleReportResponse.replay:type_name -> BattleReplayEnvelope
-	173, // 23: match.PlayerBattleScriptView.content:type_name -> BattleScript
+	169, // 21: match.GetBattleReportResponse.error_message:type_name -> TipInfoMessage
+	174, // 22: match.GetBattleReportResponse.replay:type_name -> BattleReplayEnvelope
+	175, // 23: match.PlayerBattleScriptView.content:type_name -> BattleScript
 	3,   // 24: match.PlayerBattleScriptView.review_state:type_name -> match.BattleScriptReviewState
-	174, // 25: match.BattleScriptLoadoutEntry.origin:type_name -> eBattleScriptOrigin
-	167, // 26: match.ListBattleScriptsResponse.error_message:type_name -> TipInfoMessage
-	173, // 27: match.ListBattleScriptsResponse.official_scripts:type_name -> BattleScript
+	176, // 25: match.BattleScriptLoadoutEntry.origin:type_name -> eBattleScriptOrigin
+	169, // 26: match.ListBattleScriptsResponse.error_message:type_name -> TipInfoMessage
+	175, // 27: match.ListBattleScriptsResponse.official_scripts:type_name -> BattleScript
 	47,  // 28: match.ListBattleScriptsResponse.my_scripts:type_name -> match.PlayerBattleScriptView
 	48,  // 29: match.ListBattleScriptsResponse.loadout:type_name -> match.BattleScriptLoadoutEntry
-	173, // 30: match.SubmitBattleScriptRequest.script:type_name -> BattleScript
-	167, // 31: match.SubmitBattleScriptResponse.error_message:type_name -> TipInfoMessage
+	175, // 30: match.SubmitBattleScriptRequest.script:type_name -> BattleScript
+	169, // 31: match.SubmitBattleScriptResponse.error_message:type_name -> TipInfoMessage
 	47,  // 32: match.SubmitBattleScriptResponse.script:type_name -> match.PlayerBattleScriptView
-	167, // 33: match.DeleteBattleScriptResponse.error_message:type_name -> TipInfoMessage
+	169, // 33: match.DeleteBattleScriptResponse.error_message:type_name -> TipInfoMessage
 	48,  // 34: match.SetBattleScriptLoadoutRequest.entry:type_name -> match.BattleScriptLoadoutEntry
-	167, // 35: match.SetBattleScriptLoadoutResponse.error_message:type_name -> TipInfoMessage
+	169, // 35: match.SetBattleScriptLoadoutResponse.error_message:type_name -> TipInfoMessage
 	48,  // 36: match.SetBattleScriptLoadoutResponse.loadout:type_name -> match.BattleScriptLoadoutEntry
 	6,   // 37: match.RankedRewardEntitlement.kind:type_name -> match.RankedRewardKind
 	5,   // 38: match.RankedSeasonInfo.state:type_name -> match.RankedSeasonState
 	4,   // 39: match.RankedPlayerSeasonSummary.current_tier:type_name -> match.RankedTier
 	4,   // 40: match.RankedPlayerSeasonSummary.peak_tier:type_name -> match.RankedTier
 	7,   // 41: match.RankedBattleSettlementView.status:type_name -> match.RankedMatchRatingStatus
-	171, // 42: match.RankedBattleSettlementView.outcome:type_name -> eBattleOutcome
+	173, // 42: match.RankedBattleSettlementView.outcome:type_name -> eBattleOutcome
 	4,   // 43: match.RankedBattleSettlementView.tier_before:type_name -> match.RankedTier
 	4,   // 44: match.RankedBattleSettlementView.tier_after:type_name -> match.RankedTier
 	58,  // 45: match.RankedBattleSettlementView.newly_unlocked_rewards:type_name -> match.RankedRewardEntitlement
-	167, // 46: match.GetRankedProfileResponse.error_message:type_name -> TipInfoMessage
+	169, // 46: match.GetRankedProfileResponse.error_message:type_name -> TipInfoMessage
 	60,  // 47: match.GetRankedProfileResponse.current_season:type_name -> match.RankedSeasonInfo
 	61,  // 48: match.GetRankedProfileResponse.current_progress:type_name -> match.RankedPlayerSeasonSummary
-	175, // 49: match.GetRankedProfileResponse.selected_presets:type_name -> RankedPresetSelection
+	177, // 49: match.GetRankedProfileResponse.selected_presets:type_name -> RankedPresetSelection
 	59,  // 50: match.GetRankedProfileResponse.cosmetic_loadout:type_name -> match.RankedCosmeticLoadout
 	57,  // 51: match.GetRankedProfileResponse.presets:type_name -> match.RankedPresetView
 	58,  // 52: match.GetRankedProfileResponse.entitlements:type_name -> match.RankedRewardEntitlement
@@ -13703,12 +13819,12 @@ var file_proto_match_match_service_proto_depIdxs = []int32{
 	60,  // 54: match.GetRankedProfileResponse.past_seasons:type_name -> match.RankedSeasonInfo
 	64,  // 55: match.GetRankedProfileResponse.featured_builds:type_name -> match.RankedFeaturedBuildView
 	63,  // 56: match.GetRankedProfileResponse.top_rivals:type_name -> match.RankedRivalrySummary
-	167, // 57: match.SaveRankedPresetResponse.error_message:type_name -> TipInfoMessage
-	175, // 58: match.SaveRankedPresetResponse.selected_presets:type_name -> RankedPresetSelection
+	169, // 57: match.SaveRankedPresetResponse.error_message:type_name -> TipInfoMessage
+	177, // 58: match.SaveRankedPresetResponse.selected_presets:type_name -> RankedPresetSelection
 	59,  // 59: match.UpdateRankedCosmeticRequest.loadout:type_name -> match.RankedCosmeticLoadout
-	167, // 60: match.UpdateRankedCosmeticResponse.error_message:type_name -> TipInfoMessage
+	169, // 60: match.UpdateRankedCosmeticResponse.error_message:type_name -> TipInfoMessage
 	59,  // 61: match.UpdateRankedCosmeticResponse.loadout:type_name -> match.RankedCosmeticLoadout
-	167, // 62: match.GetRankedBattleResultResponse.error_message:type_name -> TipInfoMessage
+	169, // 62: match.GetRankedBattleResultResponse.error_message:type_name -> TipInfoMessage
 	62,  // 63: match.GetRankedBattleResultResponse.result:type_name -> match.RankedBattleSettlementView
 	8,   // 64: match.TournamentSeasonView.stage:type_name -> match.TournamentStage
 	74,  // 65: match.TournamentSeasonView.champion_members:type_name -> match.TournamentMemberView
@@ -13717,17 +13833,17 @@ var file_proto_match_match_service_proto_depIdxs = []int32{
 	74,  // 68: match.TournamentSquadView.members:type_name -> match.TournamentMemberView
 	11,  // 69: match.TournamentMatchView.phase:type_name -> match.TournamentMatchPhase
 	13,  // 70: match.TournamentMatchView.state:type_name -> match.TournamentMatchState
-	171, // 71: match.TournamentMatchView.outcome:type_name -> eBattleOutcome
-	176, // 72: match.TournamentMatchView.current_leyline_element:type_name -> TournamentLeylineElement
-	176, // 73: match.TournamentMatchView.leyline_sequence:type_name -> TournamentLeylineElement
-	176, // 74: match.TournamentMatchView.banned_leyline_a:type_name -> TournamentLeylineElement
-	176, // 75: match.TournamentMatchView.banned_leyline_b:type_name -> TournamentLeylineElement
+	173, // 71: match.TournamentMatchView.outcome:type_name -> eBattleOutcome
+	178, // 72: match.TournamentMatchView.current_leyline_element:type_name -> TournamentLeylineElement
+	178, // 73: match.TournamentMatchView.leyline_sequence:type_name -> TournamentLeylineElement
+	178, // 74: match.TournamentMatchView.banned_leyline_a:type_name -> TournamentLeylineElement
+	178, // 75: match.TournamentMatchView.banned_leyline_b:type_name -> TournamentLeylineElement
 	14,  // 76: match.TournamentRewardTierView.tier_kind:type_name -> match.TournamentRewardTierKind
 	78,  // 77: match.TournamentRewardTierView.items:type_name -> match.TournamentRewardItem
 	14,  // 78: match.TournamentPlayerRewardView.tier_kind:type_name -> match.TournamentRewardTierKind
 	78,  // 79: match.TournamentPlayerRewardView.items:type_name -> match.TournamentRewardItem
 	15,  // 80: match.TournamentPlayerRewardView.delivery_state:type_name -> match.TournamentRewardDeliveryState
-	167, // 81: match.GetTournamentOverviewResponse.error_message:type_name -> TipInfoMessage
+	169, // 81: match.GetTournamentOverviewResponse.error_message:type_name -> TipInfoMessage
 	73,  // 82: match.GetTournamentOverviewResponse.current_season:type_name -> match.TournamentSeasonView
 	75,  // 83: match.GetTournamentOverviewResponse.my_squad:type_name -> match.TournamentSquadView
 	76,  // 84: match.GetTournamentOverviewResponse.pending_invites:type_name -> match.TournamentInviteView
@@ -13736,219 +13852,224 @@ var file_proto_match_match_service_proto_depIdxs = []int32{
 	79,  // 87: match.GetTournamentOverviewResponse.reward_tiers:type_name -> match.TournamentRewardTierView
 	80,  // 88: match.GetTournamentOverviewResponse.my_rewards:type_name -> match.TournamentPlayerRewardView
 	73,  // 89: match.GetTournamentOverviewResponse.hall_of_fame:type_name -> match.TournamentSeasonView
-	167, // 90: match.CreateTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	169, // 90: match.CreateTournamentSquadResponse.error_message:type_name -> TipInfoMessage
 	75,  // 91: match.CreateTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	167, // 92: match.InviteTournamentMemberResponse.error_message:type_name -> TipInfoMessage
+	169, // 92: match.InviteTournamentMemberResponse.error_message:type_name -> TipInfoMessage
 	76,  // 93: match.InviteTournamentMemberResponse.invite:type_name -> match.TournamentInviteView
-	167, // 94: match.RespondTournamentInviteResponse.error_message:type_name -> TipInfoMessage
+	169, // 94: match.RespondTournamentInviteResponse.error_message:type_name -> TipInfoMessage
 	75,  // 95: match.RespondTournamentInviteResponse.squad:type_name -> match.TournamentSquadView
-	167, // 96: match.LeaveTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	169, // 96: match.LeaveTournamentSquadResponse.error_message:type_name -> TipInfoMessage
 	75,  // 97: match.LeaveTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	167, // 98: match.UpdateTournamentLineupResponse.error_message:type_name -> TipInfoMessage
+	169, // 98: match.UpdateTournamentLineupResponse.error_message:type_name -> TipInfoMessage
 	75,  // 99: match.UpdateTournamentLineupResponse.squad:type_name -> match.TournamentSquadView
-	167, // 100: match.RegisterTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	169, // 100: match.RegisterTournamentSquadResponse.error_message:type_name -> TipInfoMessage
 	75,  // 101: match.RegisterTournamentSquadResponse.squad:type_name -> match.TournamentSquadView
-	167, // 102: match.ListTournamentStandingsResponse.error_message:type_name -> TipInfoMessage
+	169, // 102: match.ListTournamentStandingsResponse.error_message:type_name -> TipInfoMessage
 	73,  // 103: match.ListTournamentStandingsResponse.season:type_name -> match.TournamentSeasonView
 	75,  // 104: match.ListTournamentStandingsResponse.standings:type_name -> match.TournamentSquadView
 	75,  // 105: match.ListTournamentStandingsResponse.my_squad:type_name -> match.TournamentSquadView
 	77,  // 106: match.ListTournamentStandingsResponse.knockout_bracket:type_name -> match.TournamentMatchView
-	167, // 107: match.StartTournamentMatchResponse.error_message:type_name -> TipInfoMessage
+	169, // 107: match.StartTournamentMatchResponse.error_message:type_name -> TipInfoMessage
 	77,  // 108: match.StartTournamentMatchResponse.match:type_name -> match.TournamentMatchView
-	167, // 109: match.CheerTournamentSquadResponse.error_message:type_name -> TipInfoMessage
-	167, // 110: match.ClaimTournamentRewardResponse.error_message:type_name -> TipInfoMessage
+	169, // 109: match.CheerTournamentSquadResponse.error_message:type_name -> TipInfoMessage
+	169, // 110: match.ClaimTournamentRewardResponse.error_message:type_name -> TipInfoMessage
 	80,  // 111: match.ClaimTournamentRewardResponse.claimed_rewards:type_name -> match.TournamentPlayerRewardView
-	167, // 112: match.SendTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
+	169, // 112: match.SendTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
 	103, // 113: match.SendTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
-	167, // 114: match.GetTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
+	169, // 114: match.GetTournamentSpectateCheerResponse.error_message:type_name -> TipInfoMessage
 	103, // 115: match.GetTournamentSpectateCheerResponse.recent_cheers:type_name -> match.TournamentSpectateCheerItem
-	167, // 116: match.UpdateTournamentSquadEmblemResponse.error_message:type_name -> TipInfoMessage
+	169, // 116: match.UpdateTournamentSquadEmblemResponse.error_message:type_name -> TipInfoMessage
 	75,  // 117: match.UpdateTournamentSquadEmblemResponse.squad:type_name -> match.TournamentSquadView
-	176, // 118: match.StartTournamentWarmupRequest.leyline_element:type_name -> TournamentLeylineElement
-	167, // 119: match.StartTournamentWarmupResponse.error_message:type_name -> TipInfoMessage
+	178, // 118: match.StartTournamentWarmupRequest.leyline_element:type_name -> TournamentLeylineElement
+	169, // 119: match.StartTournamentWarmupResponse.error_message:type_name -> TipInfoMessage
 	77,  // 120: match.StartTournamentWarmupResponse.match:type_name -> match.TournamentMatchView
-	167, // 121: match.PredictTournamentMatchResponse.error_message:type_name -> TipInfoMessage
-	167, // 122: match.GetTournamentPredictionBoardResponse.error_message:type_name -> TipInfoMessage
+	169, // 121: match.PredictTournamentMatchResponse.error_message:type_name -> TipInfoMessage
+	169, // 122: match.GetTournamentPredictionBoardResponse.error_message:type_name -> TipInfoMessage
 	114, // 123: match.GetTournamentPredictionBoardResponse.my_predictions:type_name -> match.TournamentPredictionEntryView
 	115, // 124: match.GetTournamentPredictionBoardResponse.top_predictors:type_name -> match.TournamentPredictionRankEntry
-	176, // 125: match.BanTournamentLeylineRequest.leyline_element:type_name -> TournamentLeylineElement
-	167, // 126: match.BanTournamentLeylineResponse.error_message:type_name -> TipInfoMessage
+	178, // 125: match.BanTournamentLeylineRequest.leyline_element:type_name -> TournamentLeylineElement
+	169, // 126: match.BanTournamentLeylineResponse.error_message:type_name -> TipInfoMessage
 	77,  // 127: match.BanTournamentLeylineResponse.match:type_name -> match.TournamentMatchView
 	16,  // 128: match.TournamentHighlightEntry.tag:type_name -> match.TournamentHighlightTag
 	77,  // 129: match.TournamentHighlightEntry.match:type_name -> match.TournamentMatchView
-	167, // 130: match.GetTournamentHighlightsResponse.error_message:type_name -> TipInfoMessage
+	169, // 130: match.GetTournamentHighlightsResponse.error_message:type_name -> TipInfoMessage
 	120, // 131: match.GetTournamentHighlightsResponse.highlights:type_name -> match.TournamentHighlightEntry
-	17,  // 132: match.JianghuDuelInviteView.writ_tier:type_name -> match.JianghuWritTier
-	18,  // 133: match.JianghuDuelInviteView.state:type_name -> match.JianghuDuelInviteState
-	123, // 134: match.JianghuDuelInviteView.challenger_members:type_name -> match.JianghuDuelMemberView
-	123, // 135: match.JianghuDuelInviteView.target_members:type_name -> match.JianghuDuelMemberView
-	17,  // 136: match.CreateJianghuDuelInviteRequest.writ_tier:type_name -> match.JianghuWritTier
-	167, // 137: match.CreateJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
-	124, // 138: match.CreateJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
-	167, // 139: match.ConfirmJianghuDuelMemberResponse.error_message:type_name -> TipInfoMessage
-	124, // 140: match.ConfirmJianghuDuelMemberResponse.invite:type_name -> match.JianghuDuelInviteView
-	167, // 141: match.RespondJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
-	124, // 142: match.RespondJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
-	17,  // 143: match.JianghuGrudgeBattleLogEntry.writ_tier:type_name -> match.JianghuWritTier
-	131, // 144: match.JianghuGrudgeEntry.recent_logs:type_name -> match.JianghuGrudgeBattleLogEntry
-	167, // 145: match.ListJianghuGrudgesResponse.error_message:type_name -> TipInfoMessage
-	132, // 146: match.ListJianghuGrudgesResponse.grudges:type_name -> match.JianghuGrudgeEntry
-	124, // 147: match.ListJianghuGrudgesResponse.active_invites:type_name -> match.JianghuDuelInviteView
-	167, // 148: match.DismissJianghuGrudgeResponse.error_message:type_name -> TipInfoMessage
-	124, // 149: match.JianghuDuelInviteS2C.invite:type_name -> match.JianghuDuelInviteView
-	124, // 150: match.JianghuDuelStatusS2C.invite:type_name -> match.JianghuDuelInviteView
-	167, // 151: match.CreateTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
-	139, // 152: match.CreateTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
-	167, // 153: match.GetTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
-	139, // 154: match.GetTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
-	167, // 155: match.GetSharedTrialReplayResponse.error_message:type_name -> TipInfoMessage
-	172, // 156: match.GetSharedTrialReplayResponse.replay:type_name -> BattleReplayEnvelope
-	19,  // 157: match.TacticalPuzzleSummaryView.state:type_name -> match.TacticalPuzzleState
-	177, // 158: match.TacticalPuzzleSummaryView.spec:type_name -> TacticalPuzzleSpec
-	20,  // 159: match.ListTacticalPuzzlesRequest.tab:type_name -> match.TacticalPuzzleListTab
-	167, // 160: match.ListTacticalPuzzlesResponse.error_message:type_name -> TipInfoMessage
-	146, // 161: match.ListTacticalPuzzlesResponse.puzzles:type_name -> match.TacticalPuzzleSummaryView
-	147, // 162: match.ListTacticalPuzzlesResponse.profile:type_name -> match.TacticalPuzzleProfileView
-	167, // 163: match.GetTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	146, // 164: match.GetTacticalPuzzleResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
-	177, // 165: match.SaveTacticalPuzzleDraftRequest.spec:type_name -> TacticalPuzzleSpec
-	167, // 166: match.SaveTacticalPuzzleDraftResponse.error_message:type_name -> TipInfoMessage
-	146, // 167: match.SaveTacticalPuzzleDraftResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
-	167, // 168: match.DeleteTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	167, // 169: match.StartTacticalPuzzleBattleResponse.error_message:type_name -> TipInfoMessage
-	167, // 170: match.LikeTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
-	167, // 171: match.GetTacticalPuzzleSolutionReplayResponse.error_message:type_name -> TipInfoMessage
-	172, // 172: match.GetTacticalPuzzleSolutionReplayResponse.replay:type_name -> BattleReplayEnvelope
-	21,  // 173: match.BattleSpectateChatMessage.role:type_name -> match.BattleSpectateChatRole
-	167, // 174: match.SendBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
-	162, // 175: match.SendBattleSpectateChatResponse.message:type_name -> match.BattleSpectateChatMessage
-	167, // 176: match.PullBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
-	162, // 177: match.PullBattleSpectateChatResponse.messages:type_name -> match.BattleSpectateChatMessage
-	178, // 178: match.MatchService.GetNetworkProbePlan:input_type -> match.GetNetworkProbePlanRequest
-	179, // 179: match.MatchService.CommitNetworkProbe:input_type -> match.CommitNetworkProbeRequest
-	22,  // 180: match.MatchService.JoinQueue:input_type -> match.JoinQueueRequest
-	24,  // 181: match.MatchService.CancelQueue:input_type -> match.CancelQueueRequest
-	25,  // 182: match.MatchService.GetQueueStatus:input_type -> match.GetQueueStatusRequest
-	27,  // 183: match.MatchService.ChallengePlayer:input_type -> match.ChallengePlayerRequest
-	29,  // 184: match.MatchService.RespondChallenge:input_type -> match.RespondChallengeRequest
-	31,  // 185: match.MatchService.NotifyChallengeInvite:input_type -> match.ChallengeInviteS2C
-	32,  // 186: match.MatchService.NotifyChallengeResult:input_type -> match.ChallengeResultS2C
-	33,  // 187: match.MatchService.WatchBattle:input_type -> match.WatchBattleRequest
-	180, // 188: match.MatchService.RequestBattleTicket:input_type -> RequestBattleTicketRequest
-	35,  // 189: match.MatchService.ListWatchableBattles:input_type -> match.ListWatchableBattlesRequest
-	43,  // 190: match.MatchService.ListBattleReports:input_type -> match.ListBattleReportsRequest
-	45,  // 191: match.MatchService.GetBattleReport:input_type -> match.GetBattleReportRequest
-	49,  // 192: match.MatchService.ListBattleScripts:input_type -> match.ListBattleScriptsRequest
-	51,  // 193: match.MatchService.SubmitBattleScript:input_type -> match.SubmitBattleScriptRequest
-	53,  // 194: match.MatchService.DeleteBattleScript:input_type -> match.DeleteBattleScriptRequest
-	55,  // 195: match.MatchService.SetBattleScriptLoadout:input_type -> match.SetBattleScriptLoadoutRequest
-	65,  // 196: match.MatchService.GetRankedProfile:input_type -> match.GetRankedProfileRequest
-	67,  // 197: match.MatchService.SaveRankedPreset:input_type -> match.SaveRankedPresetRequest
-	69,  // 198: match.MatchService.UpdateRankedCosmetic:input_type -> match.UpdateRankedCosmeticRequest
-	71,  // 199: match.MatchService.GetRankedBattleResult:input_type -> match.GetRankedBattleResultRequest
-	81,  // 200: match.MatchService.GetTournamentOverview:input_type -> match.GetTournamentOverviewRequest
-	83,  // 201: match.MatchService.CreateTournamentSquad:input_type -> match.CreateTournamentSquadRequest
-	85,  // 202: match.MatchService.InviteTournamentMember:input_type -> match.InviteTournamentMemberRequest
-	87,  // 203: match.MatchService.RespondTournamentInvite:input_type -> match.RespondTournamentInviteRequest
-	89,  // 204: match.MatchService.LeaveTournamentSquad:input_type -> match.LeaveTournamentSquadRequest
-	91,  // 205: match.MatchService.UpdateTournamentLineup:input_type -> match.UpdateTournamentLineupRequest
-	93,  // 206: match.MatchService.RegisterTournamentSquad:input_type -> match.RegisterTournamentSquadRequest
-	95,  // 207: match.MatchService.ListTournamentStandings:input_type -> match.ListTournamentStandingsRequest
-	97,  // 208: match.MatchService.StartTournamentMatch:input_type -> match.StartTournamentMatchRequest
-	99,  // 209: match.MatchService.CheerTournamentSquad:input_type -> match.CheerTournamentSquadRequest
-	101, // 210: match.MatchService.ClaimTournamentReward:input_type -> match.ClaimTournamentRewardRequest
-	104, // 211: match.MatchService.SendTournamentSpectateCheer:input_type -> match.SendTournamentSpectateCheerRequest
-	106, // 212: match.MatchService.GetTournamentSpectateCheer:input_type -> match.GetTournamentSpectateCheerRequest
-	108, // 213: match.MatchService.UpdateTournamentSquadEmblem:input_type -> match.UpdateTournamentSquadEmblemRequest
-	110, // 214: match.MatchService.StartTournamentWarmup:input_type -> match.StartTournamentWarmupRequest
-	112, // 215: match.MatchService.PredictTournamentMatch:input_type -> match.PredictTournamentMatchRequest
-	116, // 216: match.MatchService.GetTournamentPredictionBoard:input_type -> match.GetTournamentPredictionBoardRequest
-	118, // 217: match.MatchService.BanTournamentLeyline:input_type -> match.BanTournamentLeylineRequest
-	121, // 218: match.MatchService.GetTournamentHighlights:input_type -> match.GetTournamentHighlightsRequest
-	125, // 219: match.MatchService.CreateJianghuDuelInvite:input_type -> match.CreateJianghuDuelInviteRequest
-	127, // 220: match.MatchService.ConfirmJianghuDuelMember:input_type -> match.ConfirmJianghuDuelMemberRequest
-	129, // 221: match.MatchService.RespondJianghuDuelInvite:input_type -> match.RespondJianghuDuelInviteRequest
-	133, // 222: match.MatchService.ListJianghuGrudges:input_type -> match.ListJianghuGrudgesRequest
-	135, // 223: match.MatchService.DismissJianghuGrudge:input_type -> match.DismissJianghuGrudgeRequest
-	137, // 224: match.MatchService.NotifyJianghuDuelInvite:input_type -> match.JianghuDuelInviteS2C
-	138, // 225: match.MatchService.NotifyJianghuDuelStatus:input_type -> match.JianghuDuelStatusS2C
-	140, // 226: match.MatchService.CreateTrialChallengeCard:input_type -> match.CreateTrialChallengeCardRequest
-	142, // 227: match.MatchService.GetTrialChallengeCard:input_type -> match.GetTrialChallengeCardRequest
-	144, // 228: match.MatchService.GetSharedTrialReplay:input_type -> match.GetSharedTrialReplayRequest
-	148, // 229: match.MatchService.ListTacticalPuzzles:input_type -> match.ListTacticalPuzzlesRequest
-	150, // 230: match.MatchService.GetTacticalPuzzle:input_type -> match.GetTacticalPuzzleRequest
-	152, // 231: match.MatchService.SaveTacticalPuzzleDraft:input_type -> match.SaveTacticalPuzzleDraftRequest
-	154, // 232: match.MatchService.DeleteTacticalPuzzle:input_type -> match.DeleteTacticalPuzzleRequest
-	156, // 233: match.MatchService.StartTacticalPuzzleBattle:input_type -> match.StartTacticalPuzzleBattleRequest
-	158, // 234: match.MatchService.LikeTacticalPuzzle:input_type -> match.LikeTacticalPuzzleRequest
-	160, // 235: match.MatchService.GetTacticalPuzzleSolutionReplay:input_type -> match.GetTacticalPuzzleSolutionReplayRequest
-	163, // 236: match.MatchService.SendBattleSpectateChat:input_type -> match.SendBattleSpectateChatRequest
-	165, // 237: match.MatchService.PullBattleSpectateChat:input_type -> match.PullBattleSpectateChatRequest
-	181, // 238: match.MatchService.GetNetworkProbePlan:output_type -> match.GetNetworkProbePlanResponse
-	182, // 239: match.MatchService.CommitNetworkProbe:output_type -> match.CommitNetworkProbeResponse
-	23,  // 240: match.MatchService.JoinQueue:output_type -> match.JoinQueueResponse
-	183, // 241: match.MatchService.CancelQueue:output_type -> Empty
-	26,  // 242: match.MatchService.GetQueueStatus:output_type -> match.GetQueueStatusResponse
-	28,  // 243: match.MatchService.ChallengePlayer:output_type -> match.ChallengePlayerResponse
-	30,  // 244: match.MatchService.RespondChallenge:output_type -> match.RespondChallengeResponse
-	183, // 245: match.MatchService.NotifyChallengeInvite:output_type -> Empty
-	183, // 246: match.MatchService.NotifyChallengeResult:output_type -> Empty
-	34,  // 247: match.MatchService.WatchBattle:output_type -> match.WatchBattleResponse
-	184, // 248: match.MatchService.RequestBattleTicket:output_type -> RequestBattleTicketResponse
-	36,  // 249: match.MatchService.ListWatchableBattles:output_type -> match.ListWatchableBattlesResponse
-	44,  // 250: match.MatchService.ListBattleReports:output_type -> match.ListBattleReportsResponse
-	46,  // 251: match.MatchService.GetBattleReport:output_type -> match.GetBattleReportResponse
-	50,  // 252: match.MatchService.ListBattleScripts:output_type -> match.ListBattleScriptsResponse
-	52,  // 253: match.MatchService.SubmitBattleScript:output_type -> match.SubmitBattleScriptResponse
-	54,  // 254: match.MatchService.DeleteBattleScript:output_type -> match.DeleteBattleScriptResponse
-	56,  // 255: match.MatchService.SetBattleScriptLoadout:output_type -> match.SetBattleScriptLoadoutResponse
-	66,  // 256: match.MatchService.GetRankedProfile:output_type -> match.GetRankedProfileResponse
-	68,  // 257: match.MatchService.SaveRankedPreset:output_type -> match.SaveRankedPresetResponse
-	70,  // 258: match.MatchService.UpdateRankedCosmetic:output_type -> match.UpdateRankedCosmeticResponse
-	72,  // 259: match.MatchService.GetRankedBattleResult:output_type -> match.GetRankedBattleResultResponse
-	82,  // 260: match.MatchService.GetTournamentOverview:output_type -> match.GetTournamentOverviewResponse
-	84,  // 261: match.MatchService.CreateTournamentSquad:output_type -> match.CreateTournamentSquadResponse
-	86,  // 262: match.MatchService.InviteTournamentMember:output_type -> match.InviteTournamentMemberResponse
-	88,  // 263: match.MatchService.RespondTournamentInvite:output_type -> match.RespondTournamentInviteResponse
-	90,  // 264: match.MatchService.LeaveTournamentSquad:output_type -> match.LeaveTournamentSquadResponse
-	92,  // 265: match.MatchService.UpdateTournamentLineup:output_type -> match.UpdateTournamentLineupResponse
-	94,  // 266: match.MatchService.RegisterTournamentSquad:output_type -> match.RegisterTournamentSquadResponse
-	96,  // 267: match.MatchService.ListTournamentStandings:output_type -> match.ListTournamentStandingsResponse
-	98,  // 268: match.MatchService.StartTournamentMatch:output_type -> match.StartTournamentMatchResponse
-	100, // 269: match.MatchService.CheerTournamentSquad:output_type -> match.CheerTournamentSquadResponse
-	102, // 270: match.MatchService.ClaimTournamentReward:output_type -> match.ClaimTournamentRewardResponse
-	105, // 271: match.MatchService.SendTournamentSpectateCheer:output_type -> match.SendTournamentSpectateCheerResponse
-	107, // 272: match.MatchService.GetTournamentSpectateCheer:output_type -> match.GetTournamentSpectateCheerResponse
-	109, // 273: match.MatchService.UpdateTournamentSquadEmblem:output_type -> match.UpdateTournamentSquadEmblemResponse
-	111, // 274: match.MatchService.StartTournamentWarmup:output_type -> match.StartTournamentWarmupResponse
-	113, // 275: match.MatchService.PredictTournamentMatch:output_type -> match.PredictTournamentMatchResponse
-	117, // 276: match.MatchService.GetTournamentPredictionBoard:output_type -> match.GetTournamentPredictionBoardResponse
-	119, // 277: match.MatchService.BanTournamentLeyline:output_type -> match.BanTournamentLeylineResponse
-	122, // 278: match.MatchService.GetTournamentHighlights:output_type -> match.GetTournamentHighlightsResponse
-	126, // 279: match.MatchService.CreateJianghuDuelInvite:output_type -> match.CreateJianghuDuelInviteResponse
-	128, // 280: match.MatchService.ConfirmJianghuDuelMember:output_type -> match.ConfirmJianghuDuelMemberResponse
-	130, // 281: match.MatchService.RespondJianghuDuelInvite:output_type -> match.RespondJianghuDuelInviteResponse
-	134, // 282: match.MatchService.ListJianghuGrudges:output_type -> match.ListJianghuGrudgesResponse
-	136, // 283: match.MatchService.DismissJianghuGrudge:output_type -> match.DismissJianghuGrudgeResponse
-	183, // 284: match.MatchService.NotifyJianghuDuelInvite:output_type -> Empty
-	183, // 285: match.MatchService.NotifyJianghuDuelStatus:output_type -> Empty
-	141, // 286: match.MatchService.CreateTrialChallengeCard:output_type -> match.CreateTrialChallengeCardResponse
-	143, // 287: match.MatchService.GetTrialChallengeCard:output_type -> match.GetTrialChallengeCardResponse
-	145, // 288: match.MatchService.GetSharedTrialReplay:output_type -> match.GetSharedTrialReplayResponse
-	149, // 289: match.MatchService.ListTacticalPuzzles:output_type -> match.ListTacticalPuzzlesResponse
-	151, // 290: match.MatchService.GetTacticalPuzzle:output_type -> match.GetTacticalPuzzleResponse
-	153, // 291: match.MatchService.SaveTacticalPuzzleDraft:output_type -> match.SaveTacticalPuzzleDraftResponse
-	155, // 292: match.MatchService.DeleteTacticalPuzzle:output_type -> match.DeleteTacticalPuzzleResponse
-	157, // 293: match.MatchService.StartTacticalPuzzleBattle:output_type -> match.StartTacticalPuzzleBattleResponse
-	159, // 294: match.MatchService.LikeTacticalPuzzle:output_type -> match.LikeTacticalPuzzleResponse
-	161, // 295: match.MatchService.GetTacticalPuzzleSolutionReplay:output_type -> match.GetTacticalPuzzleSolutionReplayResponse
-	164, // 296: match.MatchService.SendBattleSpectateChat:output_type -> match.SendBattleSpectateChatResponse
-	166, // 297: match.MatchService.PullBattleSpectateChat:output_type -> match.PullBattleSpectateChatResponse
-	238, // [238:298] is the sub-list for method output_type
-	178, // [178:238] is the sub-list for method input_type
-	178, // [178:178] is the sub-list for extension type_name
-	178, // [178:178] is the sub-list for extension extendee
-	0,   // [0:178] is the sub-list for field type_name
+	8,   // 132: match.GmAdvanceTournamentStageRequest.expected_stage:type_name -> match.TournamentStage
+	169, // 133: match.GmAdvanceTournamentStageResponse.error_message:type_name -> TipInfoMessage
+	73,  // 134: match.GmAdvanceTournamentStageResponse.season:type_name -> match.TournamentSeasonView
+	17,  // 135: match.JianghuDuelInviteView.writ_tier:type_name -> match.JianghuWritTier
+	18,  // 136: match.JianghuDuelInviteView.state:type_name -> match.JianghuDuelInviteState
+	125, // 137: match.JianghuDuelInviteView.challenger_members:type_name -> match.JianghuDuelMemberView
+	125, // 138: match.JianghuDuelInviteView.target_members:type_name -> match.JianghuDuelMemberView
+	17,  // 139: match.CreateJianghuDuelInviteRequest.writ_tier:type_name -> match.JianghuWritTier
+	169, // 140: match.CreateJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
+	126, // 141: match.CreateJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
+	169, // 142: match.ConfirmJianghuDuelMemberResponse.error_message:type_name -> TipInfoMessage
+	126, // 143: match.ConfirmJianghuDuelMemberResponse.invite:type_name -> match.JianghuDuelInviteView
+	169, // 144: match.RespondJianghuDuelInviteResponse.error_message:type_name -> TipInfoMessage
+	126, // 145: match.RespondJianghuDuelInviteResponse.invite:type_name -> match.JianghuDuelInviteView
+	17,  // 146: match.JianghuGrudgeBattleLogEntry.writ_tier:type_name -> match.JianghuWritTier
+	133, // 147: match.JianghuGrudgeEntry.recent_logs:type_name -> match.JianghuGrudgeBattleLogEntry
+	169, // 148: match.ListJianghuGrudgesResponse.error_message:type_name -> TipInfoMessage
+	134, // 149: match.ListJianghuGrudgesResponse.grudges:type_name -> match.JianghuGrudgeEntry
+	126, // 150: match.ListJianghuGrudgesResponse.active_invites:type_name -> match.JianghuDuelInviteView
+	169, // 151: match.DismissJianghuGrudgeResponse.error_message:type_name -> TipInfoMessage
+	126, // 152: match.JianghuDuelInviteS2C.invite:type_name -> match.JianghuDuelInviteView
+	126, // 153: match.JianghuDuelStatusS2C.invite:type_name -> match.JianghuDuelInviteView
+	169, // 154: match.CreateTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
+	141, // 155: match.CreateTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
+	169, // 156: match.GetTrialChallengeCardResponse.error_message:type_name -> TipInfoMessage
+	141, // 157: match.GetTrialChallengeCardResponse.card:type_name -> match.TrialChallengeCardView
+	169, // 158: match.GetSharedTrialReplayResponse.error_message:type_name -> TipInfoMessage
+	174, // 159: match.GetSharedTrialReplayResponse.replay:type_name -> BattleReplayEnvelope
+	19,  // 160: match.TacticalPuzzleSummaryView.state:type_name -> match.TacticalPuzzleState
+	179, // 161: match.TacticalPuzzleSummaryView.spec:type_name -> TacticalPuzzleSpec
+	20,  // 162: match.ListTacticalPuzzlesRequest.tab:type_name -> match.TacticalPuzzleListTab
+	169, // 163: match.ListTacticalPuzzlesResponse.error_message:type_name -> TipInfoMessage
+	148, // 164: match.ListTacticalPuzzlesResponse.puzzles:type_name -> match.TacticalPuzzleSummaryView
+	149, // 165: match.ListTacticalPuzzlesResponse.profile:type_name -> match.TacticalPuzzleProfileView
+	169, // 166: match.GetTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	148, // 167: match.GetTacticalPuzzleResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
+	179, // 168: match.SaveTacticalPuzzleDraftRequest.spec:type_name -> TacticalPuzzleSpec
+	169, // 169: match.SaveTacticalPuzzleDraftResponse.error_message:type_name -> TipInfoMessage
+	148, // 170: match.SaveTacticalPuzzleDraftResponse.puzzle:type_name -> match.TacticalPuzzleSummaryView
+	169, // 171: match.DeleteTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	169, // 172: match.StartTacticalPuzzleBattleResponse.error_message:type_name -> TipInfoMessage
+	169, // 173: match.LikeTacticalPuzzleResponse.error_message:type_name -> TipInfoMessage
+	169, // 174: match.GetTacticalPuzzleSolutionReplayResponse.error_message:type_name -> TipInfoMessage
+	174, // 175: match.GetTacticalPuzzleSolutionReplayResponse.replay:type_name -> BattleReplayEnvelope
+	21,  // 176: match.BattleSpectateChatMessage.role:type_name -> match.BattleSpectateChatRole
+	169, // 177: match.SendBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
+	164, // 178: match.SendBattleSpectateChatResponse.message:type_name -> match.BattleSpectateChatMessage
+	169, // 179: match.PullBattleSpectateChatResponse.error_message:type_name -> TipInfoMessage
+	164, // 180: match.PullBattleSpectateChatResponse.messages:type_name -> match.BattleSpectateChatMessage
+	180, // 181: match.MatchService.GetNetworkProbePlan:input_type -> match.GetNetworkProbePlanRequest
+	181, // 182: match.MatchService.CommitNetworkProbe:input_type -> match.CommitNetworkProbeRequest
+	22,  // 183: match.MatchService.JoinQueue:input_type -> match.JoinQueueRequest
+	24,  // 184: match.MatchService.CancelQueue:input_type -> match.CancelQueueRequest
+	25,  // 185: match.MatchService.GetQueueStatus:input_type -> match.GetQueueStatusRequest
+	27,  // 186: match.MatchService.ChallengePlayer:input_type -> match.ChallengePlayerRequest
+	29,  // 187: match.MatchService.RespondChallenge:input_type -> match.RespondChallengeRequest
+	31,  // 188: match.MatchService.NotifyChallengeInvite:input_type -> match.ChallengeInviteS2C
+	32,  // 189: match.MatchService.NotifyChallengeResult:input_type -> match.ChallengeResultS2C
+	33,  // 190: match.MatchService.WatchBattle:input_type -> match.WatchBattleRequest
+	182, // 191: match.MatchService.RequestBattleTicket:input_type -> RequestBattleTicketRequest
+	35,  // 192: match.MatchService.ListWatchableBattles:input_type -> match.ListWatchableBattlesRequest
+	43,  // 193: match.MatchService.ListBattleReports:input_type -> match.ListBattleReportsRequest
+	45,  // 194: match.MatchService.GetBattleReport:input_type -> match.GetBattleReportRequest
+	49,  // 195: match.MatchService.ListBattleScripts:input_type -> match.ListBattleScriptsRequest
+	51,  // 196: match.MatchService.SubmitBattleScript:input_type -> match.SubmitBattleScriptRequest
+	53,  // 197: match.MatchService.DeleteBattleScript:input_type -> match.DeleteBattleScriptRequest
+	55,  // 198: match.MatchService.SetBattleScriptLoadout:input_type -> match.SetBattleScriptLoadoutRequest
+	65,  // 199: match.MatchService.GetRankedProfile:input_type -> match.GetRankedProfileRequest
+	67,  // 200: match.MatchService.SaveRankedPreset:input_type -> match.SaveRankedPresetRequest
+	69,  // 201: match.MatchService.UpdateRankedCosmetic:input_type -> match.UpdateRankedCosmeticRequest
+	71,  // 202: match.MatchService.GetRankedBattleResult:input_type -> match.GetRankedBattleResultRequest
+	81,  // 203: match.MatchService.GetTournamentOverview:input_type -> match.GetTournamentOverviewRequest
+	83,  // 204: match.MatchService.CreateTournamentSquad:input_type -> match.CreateTournamentSquadRequest
+	85,  // 205: match.MatchService.InviteTournamentMember:input_type -> match.InviteTournamentMemberRequest
+	87,  // 206: match.MatchService.RespondTournamentInvite:input_type -> match.RespondTournamentInviteRequest
+	89,  // 207: match.MatchService.LeaveTournamentSquad:input_type -> match.LeaveTournamentSquadRequest
+	91,  // 208: match.MatchService.UpdateTournamentLineup:input_type -> match.UpdateTournamentLineupRequest
+	93,  // 209: match.MatchService.RegisterTournamentSquad:input_type -> match.RegisterTournamentSquadRequest
+	95,  // 210: match.MatchService.ListTournamentStandings:input_type -> match.ListTournamentStandingsRequest
+	97,  // 211: match.MatchService.StartTournamentMatch:input_type -> match.StartTournamentMatchRequest
+	99,  // 212: match.MatchService.CheerTournamentSquad:input_type -> match.CheerTournamentSquadRequest
+	101, // 213: match.MatchService.ClaimTournamentReward:input_type -> match.ClaimTournamentRewardRequest
+	104, // 214: match.MatchService.SendTournamentSpectateCheer:input_type -> match.SendTournamentSpectateCheerRequest
+	106, // 215: match.MatchService.GetTournamentSpectateCheer:input_type -> match.GetTournamentSpectateCheerRequest
+	108, // 216: match.MatchService.UpdateTournamentSquadEmblem:input_type -> match.UpdateTournamentSquadEmblemRequest
+	110, // 217: match.MatchService.StartTournamentWarmup:input_type -> match.StartTournamentWarmupRequest
+	112, // 218: match.MatchService.PredictTournamentMatch:input_type -> match.PredictTournamentMatchRequest
+	116, // 219: match.MatchService.GetTournamentPredictionBoard:input_type -> match.GetTournamentPredictionBoardRequest
+	118, // 220: match.MatchService.BanTournamentLeyline:input_type -> match.BanTournamentLeylineRequest
+	121, // 221: match.MatchService.GetTournamentHighlights:input_type -> match.GetTournamentHighlightsRequest
+	123, // 222: match.MatchService.GmAdvanceTournamentStage:input_type -> match.GmAdvanceTournamentStageRequest
+	127, // 223: match.MatchService.CreateJianghuDuelInvite:input_type -> match.CreateJianghuDuelInviteRequest
+	129, // 224: match.MatchService.ConfirmJianghuDuelMember:input_type -> match.ConfirmJianghuDuelMemberRequest
+	131, // 225: match.MatchService.RespondJianghuDuelInvite:input_type -> match.RespondJianghuDuelInviteRequest
+	135, // 226: match.MatchService.ListJianghuGrudges:input_type -> match.ListJianghuGrudgesRequest
+	137, // 227: match.MatchService.DismissJianghuGrudge:input_type -> match.DismissJianghuGrudgeRequest
+	139, // 228: match.MatchService.NotifyJianghuDuelInvite:input_type -> match.JianghuDuelInviteS2C
+	140, // 229: match.MatchService.NotifyJianghuDuelStatus:input_type -> match.JianghuDuelStatusS2C
+	142, // 230: match.MatchService.CreateTrialChallengeCard:input_type -> match.CreateTrialChallengeCardRequest
+	144, // 231: match.MatchService.GetTrialChallengeCard:input_type -> match.GetTrialChallengeCardRequest
+	146, // 232: match.MatchService.GetSharedTrialReplay:input_type -> match.GetSharedTrialReplayRequest
+	150, // 233: match.MatchService.ListTacticalPuzzles:input_type -> match.ListTacticalPuzzlesRequest
+	152, // 234: match.MatchService.GetTacticalPuzzle:input_type -> match.GetTacticalPuzzleRequest
+	154, // 235: match.MatchService.SaveTacticalPuzzleDraft:input_type -> match.SaveTacticalPuzzleDraftRequest
+	156, // 236: match.MatchService.DeleteTacticalPuzzle:input_type -> match.DeleteTacticalPuzzleRequest
+	158, // 237: match.MatchService.StartTacticalPuzzleBattle:input_type -> match.StartTacticalPuzzleBattleRequest
+	160, // 238: match.MatchService.LikeTacticalPuzzle:input_type -> match.LikeTacticalPuzzleRequest
+	162, // 239: match.MatchService.GetTacticalPuzzleSolutionReplay:input_type -> match.GetTacticalPuzzleSolutionReplayRequest
+	165, // 240: match.MatchService.SendBattleSpectateChat:input_type -> match.SendBattleSpectateChatRequest
+	167, // 241: match.MatchService.PullBattleSpectateChat:input_type -> match.PullBattleSpectateChatRequest
+	183, // 242: match.MatchService.GetNetworkProbePlan:output_type -> match.GetNetworkProbePlanResponse
+	184, // 243: match.MatchService.CommitNetworkProbe:output_type -> match.CommitNetworkProbeResponse
+	23,  // 244: match.MatchService.JoinQueue:output_type -> match.JoinQueueResponse
+	185, // 245: match.MatchService.CancelQueue:output_type -> Empty
+	26,  // 246: match.MatchService.GetQueueStatus:output_type -> match.GetQueueStatusResponse
+	28,  // 247: match.MatchService.ChallengePlayer:output_type -> match.ChallengePlayerResponse
+	30,  // 248: match.MatchService.RespondChallenge:output_type -> match.RespondChallengeResponse
+	185, // 249: match.MatchService.NotifyChallengeInvite:output_type -> Empty
+	185, // 250: match.MatchService.NotifyChallengeResult:output_type -> Empty
+	34,  // 251: match.MatchService.WatchBattle:output_type -> match.WatchBattleResponse
+	186, // 252: match.MatchService.RequestBattleTicket:output_type -> RequestBattleTicketResponse
+	36,  // 253: match.MatchService.ListWatchableBattles:output_type -> match.ListWatchableBattlesResponse
+	44,  // 254: match.MatchService.ListBattleReports:output_type -> match.ListBattleReportsResponse
+	46,  // 255: match.MatchService.GetBattleReport:output_type -> match.GetBattleReportResponse
+	50,  // 256: match.MatchService.ListBattleScripts:output_type -> match.ListBattleScriptsResponse
+	52,  // 257: match.MatchService.SubmitBattleScript:output_type -> match.SubmitBattleScriptResponse
+	54,  // 258: match.MatchService.DeleteBattleScript:output_type -> match.DeleteBattleScriptResponse
+	56,  // 259: match.MatchService.SetBattleScriptLoadout:output_type -> match.SetBattleScriptLoadoutResponse
+	66,  // 260: match.MatchService.GetRankedProfile:output_type -> match.GetRankedProfileResponse
+	68,  // 261: match.MatchService.SaveRankedPreset:output_type -> match.SaveRankedPresetResponse
+	70,  // 262: match.MatchService.UpdateRankedCosmetic:output_type -> match.UpdateRankedCosmeticResponse
+	72,  // 263: match.MatchService.GetRankedBattleResult:output_type -> match.GetRankedBattleResultResponse
+	82,  // 264: match.MatchService.GetTournamentOverview:output_type -> match.GetTournamentOverviewResponse
+	84,  // 265: match.MatchService.CreateTournamentSquad:output_type -> match.CreateTournamentSquadResponse
+	86,  // 266: match.MatchService.InviteTournamentMember:output_type -> match.InviteTournamentMemberResponse
+	88,  // 267: match.MatchService.RespondTournamentInvite:output_type -> match.RespondTournamentInviteResponse
+	90,  // 268: match.MatchService.LeaveTournamentSquad:output_type -> match.LeaveTournamentSquadResponse
+	92,  // 269: match.MatchService.UpdateTournamentLineup:output_type -> match.UpdateTournamentLineupResponse
+	94,  // 270: match.MatchService.RegisterTournamentSquad:output_type -> match.RegisterTournamentSquadResponse
+	96,  // 271: match.MatchService.ListTournamentStandings:output_type -> match.ListTournamentStandingsResponse
+	98,  // 272: match.MatchService.StartTournamentMatch:output_type -> match.StartTournamentMatchResponse
+	100, // 273: match.MatchService.CheerTournamentSquad:output_type -> match.CheerTournamentSquadResponse
+	102, // 274: match.MatchService.ClaimTournamentReward:output_type -> match.ClaimTournamentRewardResponse
+	105, // 275: match.MatchService.SendTournamentSpectateCheer:output_type -> match.SendTournamentSpectateCheerResponse
+	107, // 276: match.MatchService.GetTournamentSpectateCheer:output_type -> match.GetTournamentSpectateCheerResponse
+	109, // 277: match.MatchService.UpdateTournamentSquadEmblem:output_type -> match.UpdateTournamentSquadEmblemResponse
+	111, // 278: match.MatchService.StartTournamentWarmup:output_type -> match.StartTournamentWarmupResponse
+	113, // 279: match.MatchService.PredictTournamentMatch:output_type -> match.PredictTournamentMatchResponse
+	117, // 280: match.MatchService.GetTournamentPredictionBoard:output_type -> match.GetTournamentPredictionBoardResponse
+	119, // 281: match.MatchService.BanTournamentLeyline:output_type -> match.BanTournamentLeylineResponse
+	122, // 282: match.MatchService.GetTournamentHighlights:output_type -> match.GetTournamentHighlightsResponse
+	124, // 283: match.MatchService.GmAdvanceTournamentStage:output_type -> match.GmAdvanceTournamentStageResponse
+	128, // 284: match.MatchService.CreateJianghuDuelInvite:output_type -> match.CreateJianghuDuelInviteResponse
+	130, // 285: match.MatchService.ConfirmJianghuDuelMember:output_type -> match.ConfirmJianghuDuelMemberResponse
+	132, // 286: match.MatchService.RespondJianghuDuelInvite:output_type -> match.RespondJianghuDuelInviteResponse
+	136, // 287: match.MatchService.ListJianghuGrudges:output_type -> match.ListJianghuGrudgesResponse
+	138, // 288: match.MatchService.DismissJianghuGrudge:output_type -> match.DismissJianghuGrudgeResponse
+	185, // 289: match.MatchService.NotifyJianghuDuelInvite:output_type -> Empty
+	185, // 290: match.MatchService.NotifyJianghuDuelStatus:output_type -> Empty
+	143, // 291: match.MatchService.CreateTrialChallengeCard:output_type -> match.CreateTrialChallengeCardResponse
+	145, // 292: match.MatchService.GetTrialChallengeCard:output_type -> match.GetTrialChallengeCardResponse
+	147, // 293: match.MatchService.GetSharedTrialReplay:output_type -> match.GetSharedTrialReplayResponse
+	151, // 294: match.MatchService.ListTacticalPuzzles:output_type -> match.ListTacticalPuzzlesResponse
+	153, // 295: match.MatchService.GetTacticalPuzzle:output_type -> match.GetTacticalPuzzleResponse
+	155, // 296: match.MatchService.SaveTacticalPuzzleDraft:output_type -> match.SaveTacticalPuzzleDraftResponse
+	157, // 297: match.MatchService.DeleteTacticalPuzzle:output_type -> match.DeleteTacticalPuzzleResponse
+	159, // 298: match.MatchService.StartTacticalPuzzleBattle:output_type -> match.StartTacticalPuzzleBattleResponse
+	161, // 299: match.MatchService.LikeTacticalPuzzle:output_type -> match.LikeTacticalPuzzleResponse
+	163, // 300: match.MatchService.GetTacticalPuzzleSolutionReplay:output_type -> match.GetTacticalPuzzleSolutionReplayResponse
+	166, // 301: match.MatchService.SendBattleSpectateChat:output_type -> match.SendBattleSpectateChatResponse
+	168, // 302: match.MatchService.PullBattleSpectateChat:output_type -> match.PullBattleSpectateChatResponse
+	242, // [242:303] is the sub-list for method output_type
+	181, // [181:242] is the sub-list for method input_type
+	181, // [181:181] is the sub-list for extension type_name
+	181, // [181:181] is the sub-list for extension extendee
+	0,   // [0:181] is the sub-list for field type_name
 }
 
 func init() { file_proto_match_match_service_proto_init() }
@@ -13963,7 +14084,7 @@ func file_proto_match_match_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_service_proto_rawDesc), len(file_proto_match_match_service_proto_rawDesc)),
 			NumEnums:      22,
-			NumMessages:   145,
+			NumMessages:   147,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

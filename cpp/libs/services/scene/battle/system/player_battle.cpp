@@ -67,7 +67,7 @@
 #include "player/system/player_mail_outbox.h" // 两包都放不下时掉落改投邮件(docs/design/battle-overflow-mail.md)
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/scene/comp/scene_comp.h"
-#include "table/proto/tip/bag_error_tip.pb.h" // kBagItemNotStacked:两包都放不下的 DEFER 原因(收件箱定向唤醒)
+#include "table/proto/tip/bag_error_tip.pb.h" // kBagInsufficientBagSpace:两包都放不下的 DEFER 原因(收件箱定向唤醒)
 #include "modules/currency/comp/player_currency_comp.h"
 #include "modules/currency/constants/currency.h"
 #include "modules/gain_block/gain_block_service.h"
@@ -1516,8 +1516,8 @@ namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
 {
-	// shortcut: uses default tide schedule [2,3,4]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
-	constexpr std::array<uint32_t, 3> kTideCandidates = {2u, 3u, 4u};
+	// shortcut: uses default tide schedule [6,3,4]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
+	constexpr std::array<uint32_t, 3> kTideCandidates = {6u, 3u, 4u};
 	constexpr uint64_t kTideIntervalSec = 3600ull;
 	constexpr uint64_t kTideDurationSec = 2400ull;
 	if (sceneConfigId == 0u || (nowUnixSec % kTideIntervalSec) >= kTideDurationSec)
@@ -2923,7 +2923,7 @@ PlayerInboxExecResult PlayerBattleSystem::ApplyInboxSettlement(entt::entity play
     for (const auto& [type, amount] : currencyGains)
         if (amount > 0 && CurrencySystem::DebtCarriesUnknownFields(player, type))
             return {PlayerInboxExecKind::kVersionSkew, 0};
-    // 两包都放不下而延后时把 kBagItemNotStacked 当作 DEFER 的原因带回(2026-11-06,bag-rule-policy-layering.md §6.6):
+    // 两包都放不下而延后时把 kBagInsufficientBagSpace 当作 DEFER 的原因带回(2026-11-06,bag-rule-policy-layering.md §6.6):
     // 收件箱记在本域上;人物背包或临时格腾出位置之后(BagService 的「腾位通知」:出包、扣消耗、整理合堆、取回临时格、
     // 穿到空槽,2026-11-12 起不只取回),PlayerInboxSystem::OnBagSpaceFreed 只提前这一类延后。判据是这一次调用里
     // 「连续放不下」的计数涨了 —— 只有 ConsumeInventoryAndGrant 两包都放不下、改投邮件也接不住(待寄队列满、请求号暂缺;
@@ -2931,7 +2931,7 @@ PlayerInboxExecResult PlayerBattleSystem::ApplyInboxSettlement(entt::entity play
     const uint32_t overflowBefore = BagService::ConsecutiveGrantOverflowRejections(player);
     if (!ApplySettlementToEntity(player, settlement)) {
         const bool bagsFull = BagService::ConsecutiveGrantOverflowRejections(player) > overflowBefore;
-        return {PlayerInboxExecKind::kDefer, bagsFull ? static_cast<uint32_t>(kBagItemNotStacked) : 0u};
+        return {PlayerInboxExecKind::kDefer, bagsFull ? static_cast<uint32_t>(kBagInsufficientBagSpace) : 0u};
     }
     return {PlayerInboxExecKind::kApplied, 0};
 }

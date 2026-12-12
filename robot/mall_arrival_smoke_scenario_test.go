@@ -34,7 +34,7 @@ func TestMallArrivalPaymentRequestIDIsStablePerOrderAndMatchesMallPattern(t *tes
 }
 
 func mallArrivalTestSku() *tradepb.OfficialSkuView {
-	return &tradepb.OfficialSkuView{SkuId: 990001, Title: "回血药 ×2", PriceMinor: 600, Currency: "CNY", Available: 100}
+	return &tradepb.OfficialSkuView{SkuId: 990001, GrantItemConfigId: 10, GrantItemCount: 2, PriceMinor: 600, Currency: "CNY", Available: 100}
 }
 
 func mallArrivalTestOrder() *tradepb.CommerceOrderView {

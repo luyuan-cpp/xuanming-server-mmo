@@ -23,11 +23,9 @@ message transaction_log
   // 同一条指令重投再应用时,多出来的那条流水可能落在时间窗外,要按 (收到方, 指令号) 不限时间地查;以前只能按玩家扫完保留期内的全部流水。
   // 只能追加在末尾:proto2mysql 按位置给索引起名(idx_transaction_log_<序号>),插在中间会让已有库的索引名对不上。
   option(OptionIndex) = "from_player,timestamp_sec;to_player,timestamp_sec;item_config_id,shard,timestamp_sec;tx_type,shard,timestamp_sec;shard,timestamp_sec;item_uuid;to_player,correlation_id";
-  // 主键 tx_id 是 C++ 从发号器 txlog 号段领的号、经 MixGuid 打散,不单调。行数据按 _tidb_rowid 存,又是全服最高频的追加写,
-  // 所以 §D3 的 NONCLUSTERED + 打散照旧保留(global-data-layer-tidb-decision.md)。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 主键 tx_id 是 C++ 从发号器 txlog 号段领的号、经 MixGuid 打散,不单调,所以用默认的聚簇主键。它是全服最高频的写入:
+  // 聚簇之后行数据散在全表,不再只落在 16 条 _tidb_rowid 尾巴上(2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,
+  // docs/design/horizontal-scale-logical-db.md §8.6)。
 
   uint64 tx_id = 1;
   // 列名与手写 DDL 统一为 timestamp_sec(Unix 秒)。proto2mysql 按 pb:N 字段号识别列,
@@ -84,10 +82,7 @@ message player_snapshot
   // 整个键空间(2026-11-11 核对 snapshot_system.cpp,缺口清单第 15 条;设计 §2.C)。
   option(OptionIndex) = "player_id;snapshot_guid;zone_id,shard,created_at;shard,created_at";
   // 主键是应用向发号器申请的打散行号(player-data-tidb-scaling-plan.md §6.4),不依赖库的自增。
-  // 行数据按 _tidb_rowid 存,所以 §D3 的 NONCLUSTERED + 打散照旧保留。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 行号已经打散,所以用默认的聚簇主键(2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
 
   uint64 id = 1;             // 行号,biz_tag = snapshot_row。打散、不连续、不代表先后,排序看 created_at
   uint64 player_id = 2;      // Player this snapshot belongs to
@@ -118,10 +113,7 @@ message rollback_audit_log
   option(OptionTableName) = "rollback_audit_log";
   option(OptionPrimaryKey) = "id";
   // 主键是应用向发号器申请的打散行号(player-data-tidb-scaling-plan.md §6.4),不依赖库的自增。
-  // 行数据按 _tidb_rowid 存,所以 §D3 的 NONCLUSTERED + 打散照旧保留。
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
+  // 行号已经打散,所以用默认的聚簇主键(2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
 
   uint64 id = 1;                 // 行号,biz_tag = rollback_audit。不代表先后,排序看 created_at
   uint64 player_id = 2;          // 0 for zone/server rollback
@@ -169,9 +161,6 @@ message gm_recall_batch
   option(OptionTableName) = "gm_recall_batch";
   option(OptionPrimaryKey) = "request_id";
   option(OptionIndex) = "state,created_ms";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 request_id = 1;       // 运维工具按工单生成一次,重试原样带回。幂等键
   bytes request_digest = 2;    // 过滤条件的 sha256,同 request_id 不同条件回冲突
@@ -209,12 +198,10 @@ message gm_recall_op
   // PLANNED 行没有 seq,stream_epoch = 0、seq = op_id 占唯一键:真实纪元恒非 0,不会和已派发的行撞。
   option(OptionUniqueKey) = "player_id,stream,stream_epoch,seq";
   // idx_gm_recall_op_0 = 重投到期扫描 (status, next_attempt_ms, op_id, player_id)(2026-11-11,缺口清单第 25 条):
-  // op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(TiDB 上主键非聚簇,不带它就要整段读完再排序);
+  // op_id 让 ORDER BY next_attempt_ms, op_id 直接走索引顺序(加这一列时 TiDB 上主键还是非聚簇,不带它就要整段读完再排序;
+  // 2026-12-11 主键改成聚簇,这一列照留,不动索引定义);
   // player_id 让按玩家分片的条件在索引上判,别的副本的行不回表。
   option(OptionIndex) = "status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,status;request_id,op_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 op_id = 1;            // 同时是 correlation_id,进 scene 的 transaction_log
   uint64 request_id = 2;
@@ -255,9 +242,6 @@ message gm_recall_seq
 {
   option(OptionTableName) = "gm_recall_seq";
   option(OptionPrimaryKey) = "player_id,stream";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint32 stream = 2;
@@ -273,9 +257,6 @@ message gm_recall_source
   option(OptionTableName) = "gm_recall_source";
   option(OptionPrimaryKey) = "tx_id";
   option(OptionIndex) = "request_id;op_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 tx_id = 1;
   uint64 request_id = 2;
@@ -353,16 +334,13 @@ message rollback_audit
 //
 // 主键是 name_norm,按名字分片(docs/design/horizontal-scale-logical-db.md §5.5);
 // 一个角色只有一个名字由玩家分片的 player_name_owner 保证,这张表上没有 player_id 的索引。
-// 按 §D3 声明 NONCLUSTERED + 打散。
+// 主键聚簇(2026-12-11 起;此前按 §D3 声明 NONCLUSTERED + 打散),理由见 docs/design/horizontal-scale-logical-db.md §8.6。
 // 设计见 docs/design/guild-phase2/03-names.md §3.2 / §3.3。
 // ============================================================================
 message player_name
 {
   option(OptionTableName) = "player_name";
   option(OptionPrimaryKey) = "name_norm";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id  = 1;
   // NFKC 归一 + 去首尾空白后的展示名(保留大小写),下发客户端的就是这一份。
@@ -392,9 +370,6 @@ message player_name_owner
 {
   option(OptionTableName) = "player_name_owner";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   string name_norm = 2;
@@ -420,7 +395,7 @@ message directory_shard
 // 表由 go/data_service/internal/store/schema.go 的 bootstrap DDL 预建(要 VARCHAR、可空列、CHECK、
 // 带片前缀的二级索引,proto2mysql 都生成不了),**不交给 proto2mysql 建表或同步**。迁移期按这里的字段名
 // 查线上表的列齐不齐、按 OptionPrimaryKey 查主键列序(schema.go 的 assertRouteTableShapes)。
-// 所以:改了这里必须同步改 bootstrap DDL,反之亦然,否则启动期迁移直接拒绝。
+// 所以:改了这里必须同步改 bootstrap DDL,反之亦然,否则 -migrate 与常驻进程打开路由库时的同一道形状核对都会直接拒绝。
 //
 // 字段号:player_route 沿用 DDL 列注释里预留的 pb:1..10(route_shard 是 10,player_id 仍是 1);
 // 另外三张的字段号按 DDL 列序新定,并同步写进 DDL 的列注释 pb:N(route_store_test 钉住两边一致)。
@@ -539,9 +514,6 @@ message account_deletion_receipt {
 message account_role_ref {
   option(OptionTableName) = "account_role_ref";
   option(OptionPrimaryKey) = "account,player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   string account = 1;
   uint64 player_id = 2;
   uint32 state = 3;       // 1 = PENDING,提交点之前写;2 = ACTIVE
@@ -560,9 +532,6 @@ message account_role_ref {
 message account_role {
   option(OptionTableName) = "account_role";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 player_id = 1;
   string account = 2;
   bytes role_proto = 3; // AccountSimplePlayer 原件，保留未知字段。
@@ -582,9 +551,6 @@ message account_role {
 message account_role_removal {
   option(OptionTableName) = "account_role_removal";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 player_id = 1;
   string account = 2;
   uint64 owner_revision = 3;
@@ -598,9 +564,6 @@ message account_role_removal {
 message account_role_rename {
   option(OptionTableName) = "account_role_rename";
   option(OptionPrimaryKey) = "player_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 player_id = 1;
   uint64 seq = 2;
   // 1 进行中;2 已提交、未收尾;3 已收尾;4 已拒绝、预留的新名还没清;5 已拒绝。
@@ -633,9 +596,6 @@ message account_channel_identity {
 message account_role_trade {
   option(OptionTableName) = "account_role_trade";
   option(OptionPrimaryKey) = "listing_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 listing_id = 1;
   uint64 player_id = 2;
   string seller_account = 3;
@@ -653,9 +613,6 @@ message account_role_trade {
 message account_role_transfer_receipt {
   option(OptionTableName) = "account_role_transfer_receipt";
   option(OptionPrimaryKey) = "tx_id";
-  option(OptionTiDBNonclusteredPK) = true;
-  option(OptionTiDBShardRowIDBits) = 4;
-  option(OptionTiDBPreSplitRegions) = 4;
   uint64 tx_id = 1;
   bytes request_digest = 2;
   uint64 listing_id = 3;

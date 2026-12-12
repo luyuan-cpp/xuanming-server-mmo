@@ -6,8 +6,10 @@ import (
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"proto/scene_manager"
 	"scene_manager/internal/svc"
@@ -135,10 +137,48 @@ func markerReleasesEpoch(markerRaw string, epoch uint64) bool {
 // 消息前缀是固定串,便于日志检索;玩家号等只进日志不进 code。
 const holderReleasePendingMessage = "holder_release_pending"
 
+// 「等持有者释放」时建议调用方多久之后再来,随错误以 gRPC 富错误模型的 google.rpc.RetryInfo 带回(AIP-193)。
+// 由本服务给、不由调用方猜:只有这里知道这份 location 已经等了多久(等待计时用 Redis 服务端时钟,各副本同一个钟)。
+//   - 刚开始等(刚请持有节点释放,释放通常几十毫秒落地):holderReleaseRetryMin 之后再来;
+//   - 之后已等 t 就再等 t:以第一次为起点的指数退避(2、4、8、16 秒……),持有节点卡住时调用方不会每 2 秒问一轮;
+//   - 封顶 holderReleaseRetryMax,与 player_locator 认领清理任务的超时同长:更长没有意义,认领超时之后任务本来也会被重新领走;
+//   - 例外:持有进程已经不在册、只差再入屏障没走完时,屏障还剩多久就多久之后再来。屏障何时结束是确定的,翻倍退避会错过它:
+//     从第一次算起在第 0、2、4、8、16 秒各试一次,下一次在第 32 秒,而缺省的屏障第 20 秒就过了,多出来的这段时间里玩家重登
+//     一直撞在「上一条会话还没清理完」上(docs/design/location-release-binding.md §19.9)。
+//
+// 不加随机抖动:每名玩家的等待各自从自己的第一次算起,彼此本来就错开。等同一道屏障的会在同一刻到点,但每个 player_locator
+// 副本逐条处理到期的清理,这里收到的仍是一条接一条。
+const (
+	holderReleaseRetryMin = 2 * time.Second
+	holderReleaseRetryMax = 30 * time.Second
+)
+
+// clampHolderReleaseRetry 把建议的重试间隔钳在 [holderReleaseRetryMin, holderReleaseRetryMax]。
+func clampHolderReleaseRetry(delay time.Duration) time.Duration {
+	return min(max(delay, holderReleaseRetryMin), holderReleaseRetryMax)
+}
+
+// withRetryDelay 给状态附上 RetryInfo。附不上(序列化失败,按构造不会发生)就回不带详情的原状态:
+// 调用方拿不到提示时按自己的默认节拍重试,只是慢一些,不影响正确性。
+func withRetryDelay(st *status.Status, delay time.Duration) error {
+	detailed, err := st.WithDetails(&errdetails.RetryInfo{RetryDelay: durationpb.New(delay)})
+	if err != nil {
+		return st.Err()
+	}
+	return detailed.Err()
+}
+
+// newHolderReleasePendingError 带着重试提示:屏障还剩 barrierLeft(不是在等屏障时为 0)就 barrierLeft 之后再来,
+// 否则已等 waited 再等 waited;都钳在上下限之间。
 func newHolderReleasePendingError(playerID, sceneID uint64, nodeID string, epoch uint64, verdict leaveReleaseVerdict,
-	waited time.Duration) error {
-	return status.Error(codes.FailedPrecondition, fmt.Sprintf("%s: player=%d scene=%d node=%s owner_epoch=%d verdict=%s waited=%s",
-		holderReleasePendingMessage, playerID, sceneID, nodeID, epoch, verdict, waited.Truncate(time.Second)))
+	waited, barrierLeft time.Duration) error {
+	retryAfter := waited
+	if barrierLeft > 0 {
+		retryAfter = barrierLeft
+	}
+	return withRetryDelay(status.New(codes.FailedPrecondition, fmt.Sprintf("%s: player=%d scene=%d node=%s owner_epoch=%d verdict=%s waited=%s",
+		holderReleasePendingMessage, playerID, sceneID, nodeID, epoch, verdict, waited.Truncate(time.Second))),
+		clampHolderReleaseRetry(retryAfter))
 }
 
 // ── 等待计时 ─────────────────────────────────────────────────────────────────

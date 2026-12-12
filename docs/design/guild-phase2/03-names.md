@@ -310,7 +310,7 @@ PlayerName:
 
 `svc/servicecontext.go`:新接口 `PlayerNameStore interface{ Close() error; Reserve(...); Release(...); BatchGet(...) }` 与字段;在 `if schemaReady {`(:115,与 `NewIdSegmentStore` 同块)里复制 `mysqlCfg`,覆盖 `MaxOpenConn/MaxIdleConn` 后 `store.NewPlayerNameStore(cfg)`,失败保持 nil 并 ERROR "player name store init failed (CreatePlayer disabled)";`Close()`(:154)补一行。
 
-**上线顺序**(config.go:116-140:staging/prod `Schema.AutoMigrate=false`):先 `data_service -f <yaml> -migrate` 建出 `player_name` → 滚新 data_service → 再滚 login。dev 默认 AutoMigrate=true。
+**上线顺序**(config.go:116-140:staging/prod `Schema.AutoMigrate=false`):先 `data_service -f <yaml> -migrate` 建出 `player_name` → 滚新 data_service → 再滚 login。dev 默认 AutoMigrate=true。〔2026-12-11 更正:「dev 默认 AutoMigrate=true」已不成立:常驻 data_service 一律不建表,显式 `Schema.AutoMigrate=true` 在 `NewServiceContext` 里直接拒启,本机启动器与 K8s 各档都固定写 false;`player_name` 在任何环境都只由 `data_service -f <yaml> -migrate` 建。〕
 
 ## 3.7 崩溃窗口与恢复
 

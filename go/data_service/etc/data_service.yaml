@@ -161,14 +161,13 @@ RouteStore:
 # TiDB 上建表之后另跑 `route_tool -f <yaml> tidb-prepare -zones=<全部 zone> -dry-run=false` 预切路由表(MySQL 自动跳过)。
 # route_tool 不用本文件 SnapshotMySQL 的账号:tidb-prepare 连 MMORPG_SQL_SCHEMA_DSN(真执行另设 MMORPG_SQL_SCHEMA_PRINCIPAL),
 # 库名、后端与映射仍取本文件(go/data_service/internal/routetoolcli 包注释)。
-# AutoMigrate=true:启动时按 proto(rollback_database_table.proto)用 proto2mysql 建表/补列。
-# 生产必须**显式**设 false(多副本并发 ALTER 会互相 MDL 阻塞),改在部署阶段跑一次:
+# 常驻 data_service 不建表:AutoMigrate 写 true 时启动直接 panic 拒启(internal/svc/servicecontext.go 的 NewServiceContext),
+# 不写或 false 时只读核对表结构。建表只走部署阶段单进程跑的
 #   data_service -f etc/data_service.yaml -migrate
-# 整段 `Schema:` 缺失(或写成 `Schema: {}`)时按 true 处理 —— 安全默认是"表一定在"。
-# 注意这不是 go-zero 的 default 标签给的:go-zero 不下钻一个未出现的 optional 结构,
-# 所以 AutoMigrate 在代码里是 *bool,nil = 没配 = 建表(见 internal/config/config.go)。
+# 本机启动器(tools/scripts/lib/sql_boot_catalog_local.ps1)和 K8s 各档 ConfigMap 都固定写 false,不读这里的值;
+# 这里同样写 false,拿本文件也能直接起常驻进程(表须先由上面的 -migrate 建好)。
 Schema:
-  AutoMigrate: true
+  AutoMigrate: false
 
 # 发号器(AllocateIdSegment),设计见 docs/design/player-data-tidb-scaling-plan.md §6,运维见 docs/ops/id-issuer-runbook.md。
 # 发号器从内存切号段,只在预留新块时写三份记录(本地两套 etcd 各一份、全局号源登记处一份);

@@ -5904,7 +5904,7 @@ $SnowflakeCacheDir = "/tmp/snowflake"
 
 # data_service 全局库(SnapshotMySQL.DBName)。transaction_log / player_snapshot / rollback_audit_log /
 # 等全局表(清单以 go/data_service/internal/store/schema.go 为准)由 data_service
-# 启动期(或 -migrate)建在这里,所以库必须预先存在且账号有 CREATE 权限:infra-up 的 mysql-init-sql ConfigMap 会生成 02_k8s_global_db.sql 预建它并 GRANT 给
+# 的 -migrate 建在这里(常驻进程不建表),所以库必须预先存在且账号有 CREATE 权限:infra-up 的 mysql-init-sql ConfigMap 会生成 02_k8s_global_db.sql 预建它并 GRANT 给
 # appuser(New-MysqlInitConfigMapYaml)。它是**全集群一份**,不按 zone 拆;与
 # go/data_service/etc/data_service.yaml 本地用的 testdb 刻意不同名 —— 生产库不叫 testdb。
 $GlobalDbName = "mmorpg_global"
@@ -12898,10 +12898,10 @@ function New-GoSvcConfigMapYaml {
 			}
 		}
 		$tradeIdSegmentOptionalLines = $tradeIdSegmentOptional -join "`n"
-		# Mode 决定 TradeAdmin.SeedListing 是否可用(方法内只放行 dev/test,聚宝斋 P1-5);Schema.AutoMigrate 决定启动路径是否执行 DDL。
-		# 与 data-service 的 Schema.AutoMigrate、login 的 Mode 同一条纪律:dev 档镜像服务 yaml 的值;staging/prod 固定
-		# Mode: pro(种子造数入口关死,不能带着 dev 造数能力上线)与 AutoMigrate: false(表只由 trade-migrate Job 建,
-		# 启动路径只跑一次只读 plan,有待执行语句或需人工项就拒绝启动)。
+		# Mode 决定 TradeAdmin.SeedListing 是否可用(方法内只放行 dev/test,聚宝斋 P1-5)。Schema.AutoMigrate 不会让启动路径执行 DDL:
+		# 常驻 trade 见到 true 直接拒启,没写或 false 只跑一次只读 plan,有待执行语句、需人工项或缺索引就拒绝启动。
+		# 与 login 的 Mode 同一条纪律:dev 档镜像服务 yaml 的值(仓库里 AutoMigrate 是 false);staging/prod 固定
+		# Mode: pro(种子造数入口关死,不能带着 dev 造数能力上线)与 AutoMigrate: false。各档的表都只由 trade-migrate Job 建。
 		if ($ReleaseProfile -eq 'dev') {
 			$tradeMode        = Get-AuthoritativeScalar -RelativePath $tradeYaml -KeyPath 'Mode'
 			$tradeAutoMigrate = Get-AuthoritativeScalar -RelativePath $tradeYaml -KeyPath 'Schema.AutoMigrate'
@@ -12984,9 +12984,9 @@ function New-GoSvcConfigMapYaml {
 		$friendSweepInterval         = Get-AuthoritativeScalar -RelativePath $friendYaml -KeyPath 'Friend.Sweep.Interval'
 		$friendSweepRetentionDays    = Get-AuthoritativeScalar -RelativePath $friendYaml -KeyPath 'Friend.Sweep.RetentionDays'
 		$friendSweepBatchLimit       = Get-AuthoritativeScalar -RelativePath $friendYaml -KeyPath 'Friend.Sweep.BatchLimit'
-		# 与 trade / data-service / login 同一条纪律:dev 档镜像服务 yaml 的值;staging/prod 固定
-		# Mode: pro(dev/test 才放行的调试入口关死,不能带着造数能力上线)与 AutoMigrate: false
-		# (表只由 friend-migrate Job 建,启动路径只跑一次只读 plan,不净即拒启并打印补救命令)。
+		# 与 trade / login 同一条纪律:dev 档镜像服务 yaml 的值(仓库里 AutoMigrate 是 false,写 true 常驻 friend 直接拒启);
+		# staging/prod 固定 Mode: pro(dev/test 才放行的调试入口关死,不能带着造数能力上线)与 AutoMigrate: false。
+		# 各档的表都只由 friend-migrate Job 建,启动路径只跑一次只读 plan,不净即拒启并打印补救命令。
 		if ($ReleaseProfile -eq 'dev') {
 			$friendMode        = Get-AuthoritativeScalar -RelativePath $friendYaml -KeyPath 'Mode'
 			$friendAutoMigrate = Get-AuthoritativeScalar -RelativePath $friendYaml -KeyPath 'Schema.AutoMigrate'
@@ -13136,7 +13136,7 @@ function New-GoSvcConfigMapYaml {
 		}
 	}
 
-	# 启动期 DDL 开关。常驻 go/db 见到任何一个为 true 就拒启(proto_sql.InitDBWithWriters):
+	# 两个旧的启动期 DDL 开关:常驻 go/db 不发 DDL,见到任何一个为 true 就拒启(proto_sql.InitDBWithWriters):
 	# 库由 infra-up 的 mysql-init-sql ConfigMap(或外部 SQL 入口上的运维)预建,
 	# 表由部署阶段的 db-migrate Job(go/db cmd/migrate,逐个存档库)建(go/db/README.md)。
 	# dev 档镜像 go/db/etc/db.yaml 的值(那里两个都是 false;改成 true 会让 go/db 拒启,而不是在这里被悄悄改掉);
@@ -13148,13 +13148,13 @@ function New-GoSvcConfigMapYaml {
 		$dbAutoMigrateSchema = Get-AuthoritativeScalar -RelativePath 'go/db/etc/db.yaml' -KeyPath 'ServerConfig.Database.AutoMigrateSchema'
 	}
 
-	# data_service 目录和流水库的建表策略(go/data_service/internal/config/config.go SchemaConfig):所有档位固定 false,不镜像服务 yaml。
-	# 服务 yaml 写的 true 是本机口径,常驻 data_service 见到 true 直接 panic(internal/svc/servicecontext.go),
+	# data_service 目录和流水库的建表策略(go/data_service/internal/config/config.go SchemaConfig):所有档位固定 false,不镜像服务 yaml
+	# (服务 yaml 也写 false,这里写死是不让样例里的值影响部署)。常驻 data_service 见到 true 直接 panic(internal/svc/servicecontext.go),
 	# 表只由 data-service-migrate Job 建(`data_service -f /app/etc/data_service.yaml -migrate`)。本机的写者启动目录同样固定写 false(lib/sql_boot_catalog_local.ps1)。
 	$dataServiceAutoMigrate = 'false'
 
 	# 发号器预留记录缺失(登记处没有这个码,或本地记录缺失)时第一次预留是否自动补齐(config.go IdSegmentConfig.AllowAutoSeed),
-	# 与 Schema.AutoMigrate 同一条纪律:dev 档镜像服务 yaml 的值(true:空环境起了就能建角);staging/prod 固定 false ——
+	# 与 trade / friend 的 Schema.AutoMigrate 同一条纪律:dev 档镜像服务 yaml 的值(true:空环境起了就能建角);staging/prod 固定 false ——
 	# 记录缺失可能是 etcd 丢了数据,自动从头发号会静默串档,必须由人判断后跑 -id-issuer-init 或 -id-issuer-recover
 	# (docs/ops/id-issuer-runbook.md)。false 时 = ErrCodeIdSegmentUnknownTag,不写任何记录。
 	$dataServiceAllowAutoSeed = 'false'
@@ -13390,7 +13390,7 @@ ServerConfig:
     Net: ""
     # 后端档位:启动时核对真实引擎,和档位不符拒启。
     Backend: $($authoritySql.Backend)
-    # 启动期 DDL(见生成器注释):dev = go/db/etc/db.yaml 的值;staging/prod = false。
+    # 旧的启动期 DDL 开关(见生成器注释,写 true 常驻 go/db 拒启):dev = go/db/etc/db.yaml 的值;staging/prod = false。
     AutoCreateDatabase: ${dbAutoCreateDatabase}
     AutoMigrateSchema: ${dbAutoMigrateSchema}
     # 库名白名单(启动期硬断言)。刻意不写 AllowlistEnforcement:留空即 strict,
@@ -14081,8 +14081,8 @@ MySQL:
   MaxOpenConn: ${tradeMysqlMaxOpenConn}
   MaxIdleConn: ${tradeMysqlMaxIdleConn}
 ${dbPlacementNested}
-# 建表策略(D-14 第 4 条,见生成器注释):dev = 服务 yaml 的值(启动期 schemamigrate.Up,GET_LOCK 保护多副本);
-# staging/prod = false:表只由 trade-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
+# 建表策略(D-14 第 4 条,见生成器注释):dev = 服务 yaml 的值(仓库里是 false;true 会让常驻进程拒启);staging/prod = false。
+# 各档的表都只由 trade-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
 Schema:
   AutoMigrate: ${tradeAutoMigrate}
 # 卖家 / 买家 home_zone 查询(BatchGetPlayerHomeZone,未映射 / 故障一律 fail-closed)与 listing_id 号段(AllocateIdSegment)。
@@ -14181,8 +14181,8 @@ MySQL:
   MaxOpenConn: ${friendMysqlMaxOpenConn}
   MaxIdleConn: ${friendMysqlMaxIdleConn}
 ${dbPlacementNested}
-# 建表策略(D-14 第 4 条,见生成器注释):dev = 服务 yaml 的值(启动期 schemamigrate.Up,GET_LOCK 保护多副本);
-# staging/prod = false:表只由 friend-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
+# 建表策略(D-14 第 4 条,见生成器注释):dev = 服务 yaml 的值(仓库里是 false;true 会让常驻进程拒启);staging/prod = false。
+# 各档的表都只由 friend-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
 Schema:
   AutoMigrate: ${friendAutoMigrate}
 # S2C 推送(kafkautil.PushToPlayer → gate-cmd_g<N>)的 broker 地址。推送是 at-most-once(契约 §5),
@@ -14261,8 +14261,8 @@ MySQL:
   MaxOpenConn: ${playerInboxMysqlMaxOpenConn}
   MaxIdleConn: ${playerInboxMysqlMaxIdleConn}
 ${dbPlacementNested}
-# 建表策略(D-14 第 4 条):dev = 服务 yaml 的值(启动期 schemamigrate.Up,GET_LOCK 保护多副本);
-# staging/prod = false:表只由 player-inbox-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
+# 建表策略(D-14 第 4 条):dev = 服务 yaml 的值(仓库里是 false;true 会让常驻进程拒启);staging/prod = false。
+# 各档的表都只由 player-inbox-migrate Job 建,启动路径只跑只读 plan,不净即拒启并打印补救命令。
 # TiDB 上的预切与禁止合并由 player-inbox-migrate Job 的 -migrate 自己做(2026-12-11 起),见 docs/ops/player-inbox-runbook.md「TiDB 索引预切」。
 Schema:
   AutoMigrate: ${playerInboxAutoMigrate}
@@ -14358,7 +14358,7 @@ function Get-GoSvcMigrateJobWaitSeconds {
 	建表服务的一次性迁移 Job(<svc>-migrate):确认上一次不在途 → delete → apply → 门禁下等它结束。
 
 .DESCRIPTION
-	port-decisions D-14 第 4 条:staging/prod 的服务 ConfigMap 固定 Schema.AutoMigrate=false,表只由这个 Job 建。
+	port-decisions D-14 第 4 条:常驻进程不发 DDL(建表开关写 true 直接拒启),各档的表都只由这个 Job 建;staging/prod 的服务 ConfigMap 固定建表开关为 false。
 	Job 与服务 Deployment 同一镜像、同一 ConfigMap,args 为 -f /app/etc/<yaml> -migrate(服务二进制自带的迁移入口,
 	go/schemamigrate 的退出码:0 成功 / 1 失败 / 3 锁忙 / 4 需人工)。形状照 Apply-KafkaTopicInitJob:
 	Job 名固定、template 不可变,每次先删再 apply;重跑幂等(schemamigrate 自带台账 + GET_LOCK)。
@@ -17940,6 +17940,12 @@ function Apply-JavaSvcManifests {
 		# 写者缩容时当场收尾(Complete-SqlWriterScaleDown):apply 之前先读线上副本数。
 		$liveReplicas = Get-SqlWriterLiveReplicas -Namespace $Namespace -StatefulSet $svcName
 		Invoke-KubectlWithInputFile -Args @("apply", "-n", $Namespace) -InputContent $manifestContent
+		if ($isGateway -and [string]::IsNullOrEmpty($script:GatewayPassportWebhookSecret)) {
+			# 官方通行证回调密钥不粘滞(official-passport-registration.md §3.7 第 5 条):本次没设 MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET,
+			# 新的 gateway 不再引用它,删掉以前开着时留下的 Secret。工作负载密钥目录只建不删,所以在这里显式删;放在工作负载 apply 之后,
+			# 不让新 Pod 因引用缺失的 Secret 卡在 CreateContainerConfigError(同 Go 服务那几把可选第三方凭据)。Secret 名就是目录表里的键。
+			Invoke-Kubectl -Args @("delete", "secret", "gateway-passport-webhook", "-n", $Namespace, "--ignore-not-found")
+		}
 
 		Write-Host "  [applied] $svcName -> $svcImage (http=$($info.HttpPort) grpc=$($info.GrpcPort) pullPolicy=$svcPullPolicy)"
 		Apply-SqlWriterSlotRetirer -Namespace $Namespace -StatefulSet $svcName -Manifest $slotRetirerYaml

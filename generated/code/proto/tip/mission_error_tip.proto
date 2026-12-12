@@ -15,12 +15,6 @@ enum mission_error {
 
   kMissionIdNotInRewardList = 5002;
 
-  kPlayerMissionComponentNotFound = 5003;
-
   kMissionIdRepeated = 5004;
-
-  kConditionIdOutOfRange = 5005;
-
-  kMissionNotInProgress = 5006;
 
 };

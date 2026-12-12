@@ -32,7 +32,7 @@
 2. 镶嵌 / 取下:宝石是一种可叠加物品;嵌入时消耗 1 颗,记在装备实例上;取下时退回 1 颗。
 3. 强化等级与已镶宝石随装备实例走:存档、跨区、穿脱都不丢。
 4. 强化与宝石的加成进角色面板与回合制战斗(走一期同一条链:`CollectBonus → Recalculate → 战斗快照`)。
-5. 规则全部数据化(3 张新表);客户端零配表,显示所需的一切由服务器下发。
+5. 规则全部数据化(3 张新表);数值、上限、可用状态由服务器下发,名称由客户端按 ID 查自己的配置表（2026-12-11 修订，见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节）。
 6. 客户端数据层(请求 / 回包 / 快照 / 纯逻辑模型)与用例;robot 冒烟;C++ 单测。
 
 ### 1.3 本次不做
@@ -250,19 +250,19 @@ message EquipGemSocketInfo {
   uint32 socket = 1;           // 孔位号
   uint32 gem_type = 2;         // 该孔接纳的宝石类型,0 = 任意
   uint32 gem_config_id = 3;    // 占着这个孔的宝石 config;0 = 空孔。**「是否占用」只看它**
-  string gem_name = 4;         // 宝石名(空孔为空;宝石的 Item 行查不到时也为空)
+  reserved 4, 7;               // 原 gem_name / name:2026-12-10 删除,名称由客户端查表
   string gem_icon_key = 5;
   EquipAttrLineInfo attr = 6;  // 宝石**当前生效**的属性。gem_config_id != 0 却不带 attr = 已镶但当前不生效(仍可取下)。tier 恒 0、cap 恒 0、seq 恒 0
-  string name = 7;             // 孔位显示名(可为空)
+  uint32 socket_config_id = 8; // 本孔的 EquipGemSocket 行 id,客户端按它取孔位名
 }
 
-// 下一次强化的预览(客户端零配表)。
+// 下一次强化的预览。
 message EquipEnhancePreview {
   uint32 next_level = 1;
   uint32 success_rate = 2;        // 万分比
   uint64 cost_gold = 3;
   uint32 material_config_id = 4;  // 0 = 不要材料
-  string material_name = 5;
+  reserved 5;                   // 原 material_name:2026-12-10 删除,客户端按 material_config_id 查 Item 表
   uint32 material_count = 6;
   uint32 bonus_permyriad = 7;     // 升到 next_level 后基础属性的总加成(万分比)
   uint32 fail_level_loss = 8;

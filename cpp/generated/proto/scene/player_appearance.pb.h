@@ -1002,13 +1002,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
   // accessors -------------------------------------------------------
   enum : int {
     kVfxKeyFieldNumber = 2,
-    kNameFieldNumber = 3,
     kFxIdFieldNumber = 5,
     kProjectileFxIdFieldNumber = 6,
     kTelegraphFxIdFieldNumber = 7,
     kTintHexFieldNumber = 8,
-    kAcquireHintFieldNumber = 12,
-    kDescFieldNumber = 13,
     kConfigIdFieldNumber = 1,
     kSkillTableIdFieldNumber = 4,
     kSortOrderFieldNumber = 9,
@@ -1032,21 +1029,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
   const ::std::string& _internal_vfx_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_vfx_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_vfx_key();
-
-  public:
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
 
   public:
   // string fx_id = 5;
@@ -1107,36 +1089,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
   const ::std::string& _internal_tint_hex() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_tint_hex(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_tint_hex();
-
-  public:
-  // string acquire_hint = 12;
-  void clear_acquire_hint() ;
-  [[nodiscard]] const ::std::string& acquire_hint() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_acquire_hint(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_acquire_hint();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_acquire_hint();
-  void set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_acquire_hint() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_acquire_hint(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_acquire_hint();
-
-  public:
-  // string desc = 13;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
 
   public:
   // uint32 config_id = 1;
@@ -1233,8 +1185,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 17,
-                          0, 117,
+      ::google::protobuf::internal::TcParseTable<4, 14,
+                          0, 89,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1263,13 +1215,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillVfxCosmeticEntry final : publi
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr vfx_key_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr fx_id_;
     ::google::protobuf::internal::ArenaStringPtr projectile_fx_id_;
     ::google::protobuf::internal::ArenaStringPtr telegraph_fx_id_;
     ::google::protobuf::internal::ArenaStringPtr tint_hex_;
-    ::google::protobuf::internal::ArenaStringPtr acquire_hint_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t config_id_;
     ::uint32_t skill_table_id_;
     ::uint32_t sort_order_;
@@ -1435,11 +1384,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
   // accessors -------------------------------------------------------
   enum : int {
     kCosmeticKeyFieldNumber = 2,
-    kNameFieldNumber = 4,
     kAssetKeyFieldNumber = 5,
     kSecondaryAssetKeyFieldNumber = 6,
-    kAcquireHintFieldNumber = 13,
-    kDescFieldNumber = 14,
     kConfigIdFieldNumber = 1,
     kSlotKindFieldNumber = 3,
     kSortOrderFieldNumber = 7,
@@ -1462,21 +1408,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
   const ::std::string& _internal_cosmetic_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_cosmetic_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_cosmetic_key();
-
-  public:
-  // string name = 4;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
 
   public:
   // string asset_key = 5;
@@ -1507,36 +1438,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
   const ::std::string& _internal_secondary_asset_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_secondary_asset_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_secondary_asset_key();
-
-  public:
-  // string acquire_hint = 13;
-  void clear_acquire_hint() ;
-  [[nodiscard]] const ::std::string& acquire_hint() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_acquire_hint(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_acquire_hint();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_acquire_hint();
-  void set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_acquire_hint() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_acquire_hint(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_acquire_hint();
-
-  public:
-  // string desc = 14;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
 
   public:
   // uint32 config_id = 1;
@@ -1623,8 +1524,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 14,
-                          0, 98,
+      ::google::protobuf::internal::TcParseTable<4, 11,
+                          0, 78,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1653,11 +1554,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ShowcaseCosmeticEntry final : publi
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr cosmetic_key_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr asset_key_;
     ::google::protobuf::internal::ArenaStringPtr secondary_asset_key_;
-    ::google::protobuf::internal::ArenaStringPtr acquire_hint_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t config_id_;
     ::uint32_t slot_kind_;
     ::uint32_t sort_order_;
@@ -2399,10 +2297,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
   // accessors -------------------------------------------------------
   enum : int {
     kCosmeticKeyFieldNumber = 2,
-    kNameFieldNumber = 3,
     kVisualArtKeyFieldNumber = 6,
-    kAcquireHintFieldNumber = 10,
-    kDescFieldNumber = 11,
     kConfigIdFieldNumber = 1,
     kTargetPetTableIdFieldNumber = 4,
     kVisualPetTableIdFieldNumber = 5,
@@ -2429,21 +2324,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
   ::std::string* PROTOBUF_NONNULL _internal_mutable_cosmetic_key();
 
   public:
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // string visual_art_key = 6;
   void clear_visual_art_key() ;
   [[nodiscard]] const ::std::string& visual_art_key() const;
@@ -2457,36 +2337,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
   const ::std::string& _internal_visual_art_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_visual_art_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_visual_art_key();
-
-  public:
-  // string acquire_hint = 10;
-  void clear_acquire_hint() ;
-  [[nodiscard]] const ::std::string& acquire_hint() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_acquire_hint(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_acquire_hint();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_acquire_hint();
-  void set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_acquire_hint() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_acquire_hint(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_acquire_hint();
-
-  public:
-  // string desc = 11;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
 
   public:
   // uint32 config_id = 1;
@@ -2593,8 +2443,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 15,
-                          0, 79,
+      ::google::protobuf::internal::TcParseTable<4, 12,
+                          0, 59,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2623,10 +2473,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetCosmeticEntry final : public ::g
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr cosmetic_key_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::google::protobuf::internal::ArenaStringPtr visual_art_key_;
-    ::google::protobuf::internal::ArenaStringPtr acquire_hint_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t config_id_;
     ::uint32_t target_pet_table_id_;
     ::uint32_t visual_pet_table_id_;
@@ -4207,9 +4054,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceSeriesProgress f
     kMemberAppearanceIdsFieldNumber = 10,
     kMissingAppearanceIdsFieldNumber = 15,
     kSeriesKeyFieldNumber = 2,
-    kNameFieldNumber = 3,
-    kCompletionBadgeNameFieldNumber = 8,
-    kEpilogueTitleFieldNumber = 9,
     kSeriesIdFieldNumber = 1,
     kSortOrderFieldNumber = 4,
     kOwnedCountFieldNumber = 5,
@@ -4287,51 +4131,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceSeriesProgress f
   const ::std::string& _internal_series_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_series_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_series_key();
-
-  public:
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string completion_badge_name = 8;
-  void clear_completion_badge_name() ;
-  [[nodiscard]] const ::std::string& completion_badge_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_completion_badge_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_completion_badge_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_completion_badge_name();
-  void set_allocated_completion_badge_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_completion_badge_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_completion_badge_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_completion_badge_name();
-
-  public:
-  // string epilogue_title = 9;
-  void clear_epilogue_title() ;
-  [[nodiscard]] const ::std::string& epilogue_title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_epilogue_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_epilogue_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_epilogue_title();
-  void set_allocated_epilogue_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_epilogue_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_epilogue_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_epilogue_title();
 
   public:
   // uint32 series_id = 1;
@@ -4428,8 +4227,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceSeriesProgress f
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 15,
-                          0, 142,
+      ::google::protobuf::internal::TcParseTable<4, 12,
+                          0, 103,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -4460,9 +4259,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceSeriesProgress f
     ::google::protobuf::RepeatedPtrField<::std::string> member_appearance_ids_;
     ::google::protobuf::RepeatedPtrField<::std::string> missing_appearance_ids_;
     ::google::protobuf::internal::ArenaStringPtr series_key_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr completion_badge_name_;
-    ::google::protobuf::internal::ArenaStringPtr epilogue_title_;
     ::uint32_t series_id_;
     ::uint32_t sort_order_;
     ::uint32_t owned_count_;
@@ -4628,7 +4424,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceEntry final : pu
   // accessors -------------------------------------------------------
   enum : int {
     kAppearanceIdFieldNumber = 2,
-    kNameFieldNumber = 3,
     kConfigIdFieldNumber = 1,
     kSortOrderFieldNumber = 4,
     kTrialUsedFieldNumber = 5,
@@ -4649,21 +4444,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceEntry final : pu
   const ::std::string& _internal_appearance_id() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_appearance_id(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_appearance_id();
-
-  public:
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
 
   public:
   // uint32 config_id = 1;
@@ -4730,8 +4510,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceEntry final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
-                          0, 58,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          0, 46,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -4760,7 +4540,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CharacterAppearanceEntry final : pu
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::internal::ArenaStringPtr appearance_id_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t config_id_;
     ::uint32_t sort_order_;
     bool trial_used_;
@@ -9846,7 +9625,7 @@ class SceneAppearanceClientPlayer_Stub final : public SceneAppearanceClientPlaye
 inline void CharacterAppearanceEntry::clear_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t CharacterAppearanceEntry::config_id() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.config_id)
@@ -9854,7 +9633,7 @@ inline ::uint32_t CharacterAppearanceEntry::config_id() const {
 }
 inline void CharacterAppearanceEntry::set_config_id(::uint32_t value) {
   _internal_set_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.config_id)
 }
 inline ::uint32_t CharacterAppearanceEntry::_internal_config_id() const {
@@ -9930,75 +9709,11 @@ inline void CharacterAppearanceEntry::set_allocated_appearance_id(::std::string*
   // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceEntry.appearance_id)
 }
 
-// string name = 3;
-inline void CharacterAppearanceEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& CharacterAppearanceEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void CharacterAppearanceEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:CharacterAppearanceEntry.name)
-  return _s;
-}
-inline const ::std::string& CharacterAppearanceEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void CharacterAppearanceEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE CharacterAppearanceEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:CharacterAppearanceEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void CharacterAppearanceEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceEntry.name)
-}
-
 // uint32 sort_order = 4;
 inline void CharacterAppearanceEntry::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t CharacterAppearanceEntry::sort_order() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.sort_order)
@@ -10006,7 +9721,7 @@ inline ::uint32_t CharacterAppearanceEntry::sort_order() const {
 }
 inline void CharacterAppearanceEntry::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.sort_order)
 }
 inline ::uint32_t CharacterAppearanceEntry::_internal_sort_order() const {
@@ -10022,7 +9737,7 @@ inline void CharacterAppearanceEntry::_internal_set_sort_order(::uint32_t value)
 inline void CharacterAppearanceEntry::clear_trial_used() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_used_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline bool CharacterAppearanceEntry::trial_used() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.trial_used)
@@ -10030,7 +9745,7 @@ inline bool CharacterAppearanceEntry::trial_used() const {
 }
 inline void CharacterAppearanceEntry::set_trial_used(bool value) {
   _internal_set_trial_used(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.trial_used)
 }
 inline bool CharacterAppearanceEntry::_internal_trial_used() const {
@@ -10046,7 +9761,7 @@ inline void CharacterAppearanceEntry::_internal_set_trial_used(bool value) {
 inline void CharacterAppearanceEntry::clear_owned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool CharacterAppearanceEntry::owned() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.owned)
@@ -10054,7 +9769,7 @@ inline bool CharacterAppearanceEntry::owned() const {
 }
 inline void CharacterAppearanceEntry::set_owned(bool value) {
   _internal_set_owned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.owned)
 }
 inline bool CharacterAppearanceEntry::_internal_owned() const {
@@ -10070,7 +9785,7 @@ inline void CharacterAppearanceEntry::_internal_set_owned(bool value) {
 inline void CharacterAppearanceEntry::clear_card_unlockable() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_unlockable_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline bool CharacterAppearanceEntry::card_unlockable() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.card_unlockable)
@@ -10078,7 +9793,7 @@ inline bool CharacterAppearanceEntry::card_unlockable() const {
 }
 inline void CharacterAppearanceEntry::set_card_unlockable(bool value) {
   _internal_set_card_unlockable(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.card_unlockable)
 }
 inline bool CharacterAppearanceEntry::_internal_card_unlockable() const {
@@ -10094,7 +9809,7 @@ inline void CharacterAppearanceEntry::_internal_set_card_unlockable(bool value) 
 inline void CharacterAppearanceEntry::clear_series_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.series_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t CharacterAppearanceEntry::series_id() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceEntry.series_id)
@@ -10102,7 +9817,7 @@ inline ::uint32_t CharacterAppearanceEntry::series_id() const {
 }
 inline void CharacterAppearanceEntry::set_series_id(::uint32_t value) {
   _internal_set_series_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceEntry.series_id)
 }
 inline ::uint32_t CharacterAppearanceEntry::_internal_series_id() const {
@@ -10122,7 +9837,7 @@ inline void CharacterAppearanceEntry::_internal_set_series_id(::uint32_t value) 
 inline void CharacterAppearanceSeriesProgress::clear_series_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.series_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::series_id() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.series_id)
@@ -10130,7 +9845,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::series_id() const {
 }
 inline void CharacterAppearanceSeriesProgress::set_series_id(::uint32_t value) {
   _internal_set_series_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.series_id)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_series_id() const {
@@ -10206,75 +9921,11 @@ inline void CharacterAppearanceSeriesProgress::set_allocated_series_key(::std::s
   // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceSeriesProgress.series_key)
 }
 
-// string name = 3;
-inline void CharacterAppearanceSeriesProgress::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void CharacterAppearanceSeriesProgress::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.name)
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:CharacterAppearanceSeriesProgress.name)
-  return _s;
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void CharacterAppearanceSeriesProgress::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE CharacterAppearanceSeriesProgress::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:CharacterAppearanceSeriesProgress.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void CharacterAppearanceSeriesProgress::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceSeriesProgress.name)
-}
-
 // uint32 sort_order = 4;
 inline void CharacterAppearanceSeriesProgress::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::sort_order() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.sort_order)
@@ -10282,7 +9933,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::sort_order() const {
 }
 inline void CharacterAppearanceSeriesProgress::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.sort_order)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_sort_order() const {
@@ -10298,7 +9949,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_sort_order(::uint32
 inline void CharacterAppearanceSeriesProgress::clear_owned_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::owned_count() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.owned_count)
@@ -10306,7 +9957,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::owned_count() const {
 }
 inline void CharacterAppearanceSeriesProgress::set_owned_count(::uint32_t value) {
   _internal_set_owned_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.owned_count)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_owned_count() const {
@@ -10322,7 +9973,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_owned_count(::uint3
 inline void CharacterAppearanceSeriesProgress::clear_total_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.total_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::total_count() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.total_count)
@@ -10330,7 +9981,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::total_count() const {
 }
 inline void CharacterAppearanceSeriesProgress::set_total_count(::uint32_t value) {
   _internal_set_total_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.total_count)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_total_count() const {
@@ -10346,7 +9997,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_total_count(::uint3
 inline void CharacterAppearanceSeriesProgress::clear_completed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.completed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline bool CharacterAppearanceSeriesProgress::completed() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.completed)
@@ -10354,7 +10005,7 @@ inline bool CharacterAppearanceSeriesProgress::completed() const {
 }
 inline void CharacterAppearanceSeriesProgress::set_completed(bool value) {
   _internal_set_completed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.completed)
 }
 inline bool CharacterAppearanceSeriesProgress::_internal_completed() const {
@@ -10364,134 +10015,6 @@ inline bool CharacterAppearanceSeriesProgress::_internal_completed() const {
 inline void CharacterAppearanceSeriesProgress::_internal_set_completed(bool value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.completed_ = value;
-}
-
-// string completion_badge_name = 8;
-inline void CharacterAppearanceSeriesProgress::clear_completion_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.completion_badge_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::completion_badge_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.completion_badge_name)
-  return _internal_completion_badge_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void CharacterAppearanceSeriesProgress::set_completion_badge_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.completion_badge_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.completion_badge_name)
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::mutable_completion_badge_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_completion_badge_name();
-  // @@protoc_insertion_point(field_mutable:CharacterAppearanceSeriesProgress.completion_badge_name)
-  return _s;
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::_internal_completion_badge_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.completion_badge_name_.Get();
-}
-inline void CharacterAppearanceSeriesProgress::_internal_set_completion_badge_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.completion_badge_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::_internal_mutable_completion_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.completion_badge_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE CharacterAppearanceSeriesProgress::release_completion_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:CharacterAppearanceSeriesProgress.completion_badge_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.completion_badge_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.completion_badge_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void CharacterAppearanceSeriesProgress::set_allocated_completion_badge_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.completion_badge_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.completion_badge_name_.IsDefault()) {
-    _impl_.completion_badge_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceSeriesProgress.completion_badge_name)
-}
-
-// string epilogue_title = 9;
-inline void CharacterAppearanceSeriesProgress::clear_epilogue_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epilogue_title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::epilogue_title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.epilogue_title)
-  return _internal_epilogue_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void CharacterAppearanceSeriesProgress::set_epilogue_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  _impl_.epilogue_title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.epilogue_title)
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::mutable_epilogue_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  ::std::string* _s = _internal_mutable_epilogue_title();
-  // @@protoc_insertion_point(field_mutable:CharacterAppearanceSeriesProgress.epilogue_title)
-  return _s;
-}
-inline const ::std::string& CharacterAppearanceSeriesProgress::_internal_epilogue_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.epilogue_title_.Get();
-}
-inline void CharacterAppearanceSeriesProgress::_internal_set_epilogue_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.epilogue_title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL CharacterAppearanceSeriesProgress::_internal_mutable_epilogue_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.epilogue_title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE CharacterAppearanceSeriesProgress::release_epilogue_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:CharacterAppearanceSeriesProgress.epilogue_title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  auto* released = _impl_.epilogue_title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.epilogue_title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void CharacterAppearanceSeriesProgress::set_allocated_epilogue_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  }
-  _impl_.epilogue_title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.epilogue_title_.IsDefault()) {
-    _impl_.epilogue_title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:CharacterAppearanceSeriesProgress.epilogue_title)
 }
 
 // repeated string member_appearance_ids = 10;
@@ -10570,7 +10093,7 @@ CharacterAppearanceSeriesProgress::_internal_mutable_member_appearance_ids() {
 inline void CharacterAppearanceSeriesProgress::clear_missing_unlockable_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.missing_unlockable_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::missing_unlockable_count() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.missing_unlockable_count)
@@ -10578,7 +10101,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::missing_unlockable_count() 
 }
 inline void CharacterAppearanceSeriesProgress::set_missing_unlockable_count(::uint32_t value) {
   _internal_set_missing_unlockable_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.missing_unlockable_count)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_missing_unlockable_count() const {
@@ -10594,7 +10117,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_missing_unlockable_
 inline void CharacterAppearanceSeriesProgress::clear_bundle_original_diamond() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bundle_original_diamond_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t CharacterAppearanceSeriesProgress::bundle_original_diamond() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.bundle_original_diamond)
@@ -10602,7 +10125,7 @@ inline ::uint64_t CharacterAppearanceSeriesProgress::bundle_original_diamond() c
 }
 inline void CharacterAppearanceSeriesProgress::set_bundle_original_diamond(::uint64_t value) {
   _internal_set_bundle_original_diamond(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.bundle_original_diamond)
 }
 inline ::uint64_t CharacterAppearanceSeriesProgress::_internal_bundle_original_diamond() const {
@@ -10618,7 +10141,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_bundle_original_dia
 inline void CharacterAppearanceSeriesProgress::clear_bundle_discount_diamond() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bundle_discount_diamond_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint64_t CharacterAppearanceSeriesProgress::bundle_discount_diamond() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.bundle_discount_diamond)
@@ -10626,7 +10149,7 @@ inline ::uint64_t CharacterAppearanceSeriesProgress::bundle_discount_diamond() c
 }
 inline void CharacterAppearanceSeriesProgress::set_bundle_discount_diamond(::uint64_t value) {
   _internal_set_bundle_discount_diamond(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.bundle_discount_diamond)
 }
 inline ::uint64_t CharacterAppearanceSeriesProgress::_internal_bundle_discount_diamond() const {
@@ -10642,7 +10165,7 @@ inline void CharacterAppearanceSeriesProgress::_internal_set_bundle_discount_dia
 inline void CharacterAppearanceSeriesProgress::clear_bundle_discount_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bundle_discount_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::bundle_discount_bps() const {
   // @@protoc_insertion_point(field_get:CharacterAppearanceSeriesProgress.bundle_discount_bps)
@@ -10650,7 +10173,7 @@ inline ::uint32_t CharacterAppearanceSeriesProgress::bundle_discount_bps() const
 }
 inline void CharacterAppearanceSeriesProgress::set_bundle_discount_bps(::uint32_t value) {
   _internal_set_bundle_discount_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:CharacterAppearanceSeriesProgress.bundle_discount_bps)
 }
 inline ::uint32_t CharacterAppearanceSeriesProgress::_internal_bundle_discount_bps() const {
@@ -12141,7 +11664,7 @@ PlayerAppearanceInfo::_internal_mutable_active_city_celebrations() {
 inline void ShowcaseCosmeticEntry::clear_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::config_id() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.config_id)
@@ -12149,7 +11672,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::config_id() const {
 }
 inline void ShowcaseCosmeticEntry::set_config_id(::uint32_t value) {
   _internal_set_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.config_id)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_config_id() const {
@@ -12229,7 +11752,7 @@ inline void ShowcaseCosmeticEntry::set_allocated_cosmetic_key(::std::string* PRO
 inline void ShowcaseCosmeticEntry::clear_slot_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.slot_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::slot_kind() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.slot_kind)
@@ -12237,7 +11760,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::slot_kind() const {
 }
 inline void ShowcaseCosmeticEntry::set_slot_kind(::uint32_t value) {
   _internal_set_slot_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.slot_kind)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_slot_kind() const {
@@ -12249,75 +11772,11 @@ inline void ShowcaseCosmeticEntry::_internal_set_slot_kind(::uint32_t value) {
   _impl_.slot_kind_ = value;
 }
 
-// string name = 4;
-inline void ShowcaseCosmeticEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& ShowcaseCosmeticEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void ShowcaseCosmeticEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:ShowcaseCosmeticEntry.name)
-  return _s;
-}
-inline const ::std::string& ShowcaseCosmeticEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void ShowcaseCosmeticEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:ShowcaseCosmeticEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void ShowcaseCosmeticEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:ShowcaseCosmeticEntry.name)
-}
-
 // string asset_key = 5;
 inline void ShowcaseCosmeticEntry::clear_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.asset_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& ShowcaseCosmeticEntry::asset_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12327,13 +11786,13 @@ inline const ::std::string& ShowcaseCosmeticEntry::asset_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void ShowcaseCosmeticEntry::set_asset_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.asset_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.asset_key)
 }
 inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::mutable_asset_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_asset_key();
   // @@protoc_insertion_point(field_mutable:ShowcaseCosmeticEntry.asset_key)
   return _s;
@@ -12353,10 +11812,10 @@ inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:ShowcaseCosmeticEntry.asset_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.asset_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.asset_key_.Set("", GetArena());
@@ -12366,9 +11825,9 @@ inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_asset_key
 inline void ShowcaseCosmeticEntry::set_allocated_asset_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.asset_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.asset_key_.IsDefault()) {
@@ -12381,7 +11840,7 @@ inline void ShowcaseCosmeticEntry::set_allocated_asset_key(::std::string* PROTOB
 inline void ShowcaseCosmeticEntry::clear_secondary_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.secondary_asset_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& ShowcaseCosmeticEntry::secondary_asset_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12391,13 +11850,13 @@ inline const ::std::string& ShowcaseCosmeticEntry::secondary_asset_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void ShowcaseCosmeticEntry::set_secondary_asset_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.secondary_asset_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.secondary_asset_key)
 }
 inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::mutable_secondary_asset_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_secondary_asset_key();
   // @@protoc_insertion_point(field_mutable:ShowcaseCosmeticEntry.secondary_asset_key)
   return _s;
@@ -12417,10 +11876,10 @@ inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_secondary_asset_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:ShowcaseCosmeticEntry.secondary_asset_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.secondary_asset_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.secondary_asset_key_.Set("", GetArena());
@@ -12430,9 +11889,9 @@ inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_secondary
 inline void ShowcaseCosmeticEntry::set_allocated_secondary_asset_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.secondary_asset_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.secondary_asset_key_.IsDefault()) {
@@ -12445,7 +11904,7 @@ inline void ShowcaseCosmeticEntry::set_allocated_secondary_asset_key(::std::stri
 inline void ShowcaseCosmeticEntry::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::sort_order() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.sort_order)
@@ -12453,7 +11912,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::sort_order() const {
 }
 inline void ShowcaseCosmeticEntry::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.sort_order)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_sort_order() const {
@@ -12469,7 +11928,7 @@ inline void ShowcaseCosmeticEntry::_internal_set_sort_order(::uint32_t value) {
 inline void ShowcaseCosmeticEntry::clear_owned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline bool ShowcaseCosmeticEntry::owned() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.owned)
@@ -12477,7 +11936,7 @@ inline bool ShowcaseCosmeticEntry::owned() const {
 }
 inline void ShowcaseCosmeticEntry::set_owned(bool value) {
   _internal_set_owned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.owned)
 }
 inline bool ShowcaseCosmeticEntry::_internal_owned() const {
@@ -12493,7 +11952,7 @@ inline void ShowcaseCosmeticEntry::_internal_set_owned(bool value) {
 inline void ShowcaseCosmeticEntry::clear_card_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::card_item_id() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.card_item_id)
@@ -12501,7 +11960,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::card_item_id() const {
 }
 inline void ShowcaseCosmeticEntry::set_card_item_id(::uint32_t value) {
   _internal_set_card_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.card_item_id)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_card_item_id() const {
@@ -12517,7 +11976,7 @@ inline void ShowcaseCosmeticEntry::_internal_set_card_item_id(::uint32_t value) 
 inline void ShowcaseCosmeticEntry::clear_card_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::card_item_count() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.card_item_count)
@@ -12525,7 +11984,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::card_item_count() const {
 }
 inline void ShowcaseCosmeticEntry::set_card_item_count(::uint32_t value) {
   _internal_set_card_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.card_item_count)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_card_item_count() const {
@@ -12541,7 +12000,7 @@ inline void ShowcaseCosmeticEntry::_internal_set_card_item_count(::uint32_t valu
 inline void ShowcaseCosmeticEntry::clear_owned_card_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_card_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::owned_card_count() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.owned_card_count)
@@ -12549,7 +12008,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::owned_card_count() const {
 }
 inline void ShowcaseCosmeticEntry::set_owned_card_count(::uint32_t value) {
   _internal_set_owned_card_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.owned_card_count)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_owned_card_count() const {
@@ -12565,7 +12024,7 @@ inline void ShowcaseCosmeticEntry::_internal_set_owned_card_count(::uint32_t val
 inline void ShowcaseCosmeticEntry::clear_spirit_shop_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t ShowcaseCosmeticEntry::spirit_shop_goods_id() const {
   // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.spirit_shop_goods_id)
@@ -12573,7 +12032,7 @@ inline ::uint32_t ShowcaseCosmeticEntry::spirit_shop_goods_id() const {
 }
 inline void ShowcaseCosmeticEntry::set_spirit_shop_goods_id(::uint32_t value) {
   _internal_set_spirit_shop_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.spirit_shop_goods_id)
 }
 inline ::uint32_t ShowcaseCosmeticEntry::_internal_spirit_shop_goods_id() const {
@@ -12585,134 +12044,6 @@ inline void ShowcaseCosmeticEntry::_internal_set_spirit_shop_goods_id(::uint32_t
   _impl_.spirit_shop_goods_id_ = value;
 }
 
-// string acquire_hint = 13;
-inline void ShowcaseCosmeticEntry::clear_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& ShowcaseCosmeticEntry::acquire_hint() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.acquire_hint)
-  return _internal_acquire_hint();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void ShowcaseCosmeticEntry::set_acquire_hint(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.acquire_hint_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.acquire_hint)
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::mutable_acquire_hint()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_acquire_hint();
-  // @@protoc_insertion_point(field_mutable:ShowcaseCosmeticEntry.acquire_hint)
-  return _s;
-}
-inline const ::std::string& ShowcaseCosmeticEntry::_internal_acquire_hint() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.acquire_hint_.Get();
-}
-inline void ShowcaseCosmeticEntry::_internal_set_acquire_hint(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::_internal_mutable_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.acquire_hint_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:ShowcaseCosmeticEntry.acquire_hint)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.acquire_hint_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  return released;
-}
-inline void ShowcaseCosmeticEntry::set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.acquire_hint_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.acquire_hint_.IsDefault()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:ShowcaseCosmeticEntry.acquire_hint)
-}
-
-// string desc = 14;
-inline void ShowcaseCosmeticEntry::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline const ::std::string& ShowcaseCosmeticEntry::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:ShowcaseCosmeticEntry.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void ShowcaseCosmeticEntry::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:ShowcaseCosmeticEntry.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:ShowcaseCosmeticEntry.desc)
-  return _s;
-}
-inline const ::std::string& ShowcaseCosmeticEntry::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void ShowcaseCosmeticEntry::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL ShowcaseCosmeticEntry::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE ShowcaseCosmeticEntry::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:ShowcaseCosmeticEntry.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void ShowcaseCosmeticEntry::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:ShowcaseCosmeticEntry.desc)
-}
-
 // -------------------------------------------------------------------
 
 // PetCosmeticEntry
@@ -12721,7 +12052,7 @@ inline void ShowcaseCosmeticEntry::set_allocated_desc(::std::string* PROTOBUF_NU
 inline void PetCosmeticEntry::clear_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t PetCosmeticEntry::config_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.config_id)
@@ -12729,7 +12060,7 @@ inline ::uint32_t PetCosmeticEntry::config_id() const {
 }
 inline void PetCosmeticEntry::set_config_id(::uint32_t value) {
   _internal_set_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.config_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_config_id() const {
@@ -12805,75 +12136,11 @@ inline void PetCosmeticEntry::set_allocated_cosmetic_key(::std::string* PROTOBUF
   // @@protoc_insertion_point(field_set_allocated:PetCosmeticEntry.cosmetic_key)
 }
 
-// string name = 3;
-inline void PetCosmeticEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& PetCosmeticEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetCosmeticEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetCosmeticEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetCosmeticEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PetCosmeticEntry.name)
-  return _s;
-}
-inline const ::std::string& PetCosmeticEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PetCosmeticEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetCosmeticEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetCosmeticEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetCosmeticEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetCosmeticEntry.name)
-}
-
 // uint32 target_pet_table_id = 4;
 inline void PetCosmeticEntry::clear_target_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PetCosmeticEntry::target_pet_table_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.target_pet_table_id)
@@ -12881,7 +12148,7 @@ inline ::uint32_t PetCosmeticEntry::target_pet_table_id() const {
 }
 inline void PetCosmeticEntry::set_target_pet_table_id(::uint32_t value) {
   _internal_set_target_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.target_pet_table_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_target_pet_table_id() const {
@@ -12897,7 +12164,7 @@ inline void PetCosmeticEntry::_internal_set_target_pet_table_id(::uint32_t value
 inline void PetCosmeticEntry::clear_visual_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.visual_pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t PetCosmeticEntry::visual_pet_table_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.visual_pet_table_id)
@@ -12905,7 +12172,7 @@ inline ::uint32_t PetCosmeticEntry::visual_pet_table_id() const {
 }
 inline void PetCosmeticEntry::set_visual_pet_table_id(::uint32_t value) {
   _internal_set_visual_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.visual_pet_table_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_visual_pet_table_id() const {
@@ -12921,7 +12188,7 @@ inline void PetCosmeticEntry::_internal_set_visual_pet_table_id(::uint32_t value
 inline void PetCosmeticEntry::clear_visual_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.visual_art_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& PetCosmeticEntry::visual_art_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12931,13 +12198,13 @@ inline const ::std::string& PetCosmeticEntry::visual_art_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PetCosmeticEntry::set_visual_art_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.visual_art_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.visual_art_key)
 }
 inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::mutable_visual_art_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_visual_art_key();
   // @@protoc_insertion_point(field_mutable:PetCosmeticEntry.visual_art_key)
   return _s;
@@ -12957,10 +12224,10 @@ inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::_internal_mutable_visua
 inline ::std::string* PROTOBUF_NULLABLE PetCosmeticEntry::release_visual_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetCosmeticEntry.visual_art_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.visual_art_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.visual_art_key_.Set("", GetArena());
@@ -12970,9 +12237,9 @@ inline ::std::string* PROTOBUF_NULLABLE PetCosmeticEntry::release_visual_art_key
 inline void PetCosmeticEntry::set_allocated_visual_art_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.visual_art_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.visual_art_key_.IsDefault()) {
@@ -12985,7 +12252,7 @@ inline void PetCosmeticEntry::set_allocated_visual_art_key(::std::string* PROTOB
 inline void PetCosmeticEntry::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t PetCosmeticEntry::sort_order() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.sort_order)
@@ -12993,7 +12260,7 @@ inline ::uint32_t PetCosmeticEntry::sort_order() const {
 }
 inline void PetCosmeticEntry::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.sort_order)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_sort_order() const {
@@ -13009,7 +12276,7 @@ inline void PetCosmeticEntry::_internal_set_sort_order(::uint32_t value) {
 inline void PetCosmeticEntry::clear_owned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline bool PetCosmeticEntry::owned() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.owned)
@@ -13017,7 +12284,7 @@ inline bool PetCosmeticEntry::owned() const {
 }
 inline void PetCosmeticEntry::set_owned(bool value) {
   _internal_set_owned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.owned)
 }
 inline bool PetCosmeticEntry::_internal_owned() const {
@@ -13033,7 +12300,7 @@ inline void PetCosmeticEntry::_internal_set_owned(bool value) {
 inline void PetCosmeticEntry::clear_mall_sku_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mall_sku_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t PetCosmeticEntry::mall_sku_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.mall_sku_id)
@@ -13041,7 +12308,7 @@ inline ::uint64_t PetCosmeticEntry::mall_sku_id() const {
 }
 inline void PetCosmeticEntry::set_mall_sku_id(::uint64_t value) {
   _internal_set_mall_sku_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.mall_sku_id)
 }
 inline ::uint64_t PetCosmeticEntry::_internal_mall_sku_id() const {
@@ -13053,139 +12320,11 @@ inline void PetCosmeticEntry::_internal_set_mall_sku_id(::uint64_t value) {
   _impl_.mall_sku_id_ = value;
 }
 
-// string acquire_hint = 10;
-inline void PetCosmeticEntry::clear_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& PetCosmeticEntry::acquire_hint() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetCosmeticEntry.acquire_hint)
-  return _internal_acquire_hint();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetCosmeticEntry::set_acquire_hint(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.acquire_hint_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetCosmeticEntry.acquire_hint)
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::mutable_acquire_hint()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_acquire_hint();
-  // @@protoc_insertion_point(field_mutable:PetCosmeticEntry.acquire_hint)
-  return _s;
-}
-inline const ::std::string& PetCosmeticEntry::_internal_acquire_hint() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.acquire_hint_.Get();
-}
-inline void PetCosmeticEntry::_internal_set_acquire_hint(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::_internal_mutable_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.acquire_hint_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetCosmeticEntry::release_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetCosmeticEntry.acquire_hint)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.acquire_hint_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetCosmeticEntry::set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.acquire_hint_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.acquire_hint_.IsDefault()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetCosmeticEntry.acquire_hint)
-}
-
-// string desc = 11;
-inline void PetCosmeticEntry::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& PetCosmeticEntry::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetCosmeticEntry.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetCosmeticEntry::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetCosmeticEntry.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:PetCosmeticEntry.desc)
-  return _s;
-}
-inline const ::std::string& PetCosmeticEntry::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void PetCosmeticEntry::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetCosmeticEntry::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetCosmeticEntry::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetCosmeticEntry.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetCosmeticEntry::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetCosmeticEntry.desc)
-}
-
 // uint32 card_item_id = 12;
 inline void PetCosmeticEntry::clear_card_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t PetCosmeticEntry::card_item_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.card_item_id)
@@ -13193,7 +12332,7 @@ inline ::uint32_t PetCosmeticEntry::card_item_id() const {
 }
 inline void PetCosmeticEntry::set_card_item_id(::uint32_t value) {
   _internal_set_card_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.card_item_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_card_item_id() const {
@@ -13209,7 +12348,7 @@ inline void PetCosmeticEntry::_internal_set_card_item_id(::uint32_t value) {
 inline void PetCosmeticEntry::clear_card_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t PetCosmeticEntry::card_item_count() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.card_item_count)
@@ -13217,7 +12356,7 @@ inline ::uint32_t PetCosmeticEntry::card_item_count() const {
 }
 inline void PetCosmeticEntry::set_card_item_count(::uint32_t value) {
   _internal_set_card_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.card_item_count)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_card_item_count() const {
@@ -13233,7 +12372,7 @@ inline void PetCosmeticEntry::_internal_set_card_item_count(::uint32_t value) {
 inline void PetCosmeticEntry::clear_owned_card_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_card_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t PetCosmeticEntry::owned_card_count() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.owned_card_count)
@@ -13241,7 +12380,7 @@ inline ::uint32_t PetCosmeticEntry::owned_card_count() const {
 }
 inline void PetCosmeticEntry::set_owned_card_count(::uint32_t value) {
   _internal_set_owned_card_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.owned_card_count)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_owned_card_count() const {
@@ -13257,7 +12396,7 @@ inline void PetCosmeticEntry::_internal_set_owned_card_count(::uint32_t value) {
 inline void PetCosmeticEntry::clear_spirit_shop_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t PetCosmeticEntry::spirit_shop_goods_id() const {
   // @@protoc_insertion_point(field_get:PetCosmeticEntry.spirit_shop_goods_id)
@@ -13265,7 +12404,7 @@ inline ::uint32_t PetCosmeticEntry::spirit_shop_goods_id() const {
 }
 inline void PetCosmeticEntry::set_spirit_shop_goods_id(::uint32_t value) {
   _internal_set_spirit_shop_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:PetCosmeticEntry.spirit_shop_goods_id)
 }
 inline ::uint32_t PetCosmeticEntry::_internal_spirit_shop_goods_id() const {
@@ -13337,7 +12476,7 @@ inline void PetEquippedCosmetic::_internal_set_cosmetic_id(::uint32_t value) {
 inline void SkillVfxCosmeticEntry::clear_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::config_id() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.config_id)
@@ -13345,7 +12484,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::config_id() const {
 }
 inline void SkillVfxCosmeticEntry::set_config_id(::uint32_t value) {
   _internal_set_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.config_id)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_config_id() const {
@@ -13421,75 +12560,11 @@ inline void SkillVfxCosmeticEntry::set_allocated_vfx_key(::std::string* PROTOBUF
   // @@protoc_insertion_point(field_set_allocated:SkillVfxCosmeticEntry.vfx_key)
 }
 
-// string name = 3;
-inline void SkillVfxCosmeticEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SkillVfxCosmeticEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.name)
-  return _s;
-}
-inline const ::std::string& SkillVfxCosmeticEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SkillVfxCosmeticEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillVfxCosmeticEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillVfxCosmeticEntry.name)
-}
-
 // uint32 skill_table_id = 4;
 inline void SkillVfxCosmeticEntry::clear_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::skill_table_id() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.skill_table_id)
@@ -13497,7 +12572,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::skill_table_id() const {
 }
 inline void SkillVfxCosmeticEntry::set_skill_table_id(::uint32_t value) {
   _internal_set_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.skill_table_id)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_skill_table_id() const {
@@ -13513,7 +12588,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_skill_table_id(::uint32_t value
 inline void SkillVfxCosmeticEntry::clear_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fx_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& SkillVfxCosmeticEntry::fx_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13523,13 +12598,13 @@ inline const ::std::string& SkillVfxCosmeticEntry::fx_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_fx_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.fx_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.fx_id)
 }
 inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_fx_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_fx_id();
   // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.fx_id)
   return _s;
@@ -13549,10 +12624,10 @@ inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.fx_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.fx_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.fx_id_.Set("", GetArena());
@@ -13562,9 +12637,9 @@ inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_fx_id() {
 inline void SkillVfxCosmeticEntry::set_allocated_fx_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.fx_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.fx_id_.IsDefault()) {
@@ -13577,7 +12652,7 @@ inline void SkillVfxCosmeticEntry::set_allocated_fx_id(::std::string* PROTOBUF_N
 inline void SkillVfxCosmeticEntry::clear_projectile_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.projectile_fx_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& SkillVfxCosmeticEntry::projectile_fx_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13587,13 +12662,13 @@ inline const ::std::string& SkillVfxCosmeticEntry::projectile_fx_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_projectile_fx_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.projectile_fx_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.projectile_fx_id)
 }
 inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_projectile_fx_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_projectile_fx_id();
   // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.projectile_fx_id)
   return _s;
@@ -13613,10 +12688,10 @@ inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_projectile_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.projectile_fx_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.projectile_fx_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.projectile_fx_id_.Set("", GetArena());
@@ -13626,9 +12701,9 @@ inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_projectil
 inline void SkillVfxCosmeticEntry::set_allocated_projectile_fx_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.projectile_fx_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.projectile_fx_id_.IsDefault()) {
@@ -13641,7 +12716,7 @@ inline void SkillVfxCosmeticEntry::set_allocated_projectile_fx_id(::std::string*
 inline void SkillVfxCosmeticEntry::clear_telegraph_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.telegraph_fx_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& SkillVfxCosmeticEntry::telegraph_fx_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13651,13 +12726,13 @@ inline const ::std::string& SkillVfxCosmeticEntry::telegraph_fx_id() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_telegraph_fx_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.telegraph_fx_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.telegraph_fx_id)
 }
 inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_telegraph_fx_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_telegraph_fx_id();
   // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.telegraph_fx_id)
   return _s;
@@ -13677,10 +12752,10 @@ inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_telegraph_fx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.telegraph_fx_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.telegraph_fx_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.telegraph_fx_id_.Set("", GetArena());
@@ -13690,9 +12765,9 @@ inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_telegraph
 inline void SkillVfxCosmeticEntry::set_allocated_telegraph_fx_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.telegraph_fx_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.telegraph_fx_id_.IsDefault()) {
@@ -13705,7 +12780,7 @@ inline void SkillVfxCosmeticEntry::set_allocated_telegraph_fx_id(::std::string* 
 inline void SkillVfxCosmeticEntry::clear_tint_hex() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.tint_hex_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& SkillVfxCosmeticEntry::tint_hex() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13715,13 +12790,13 @@ inline const ::std::string& SkillVfxCosmeticEntry::tint_hex() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_tint_hex(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.tint_hex_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.tint_hex)
 }
 inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_tint_hex()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_tint_hex();
   // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.tint_hex)
   return _s;
@@ -13741,10 +12816,10 @@ inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_tint_hex() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.tint_hex)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.tint_hex_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.tint_hex_.Set("", GetArena());
@@ -13754,9 +12829,9 @@ inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_tint_hex(
 inline void SkillVfxCosmeticEntry::set_allocated_tint_hex(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.tint_hex_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.tint_hex_.IsDefault()) {
@@ -13769,7 +12844,7 @@ inline void SkillVfxCosmeticEntry::set_allocated_tint_hex(::std::string* PROTOBU
 inline void SkillVfxCosmeticEntry::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::sort_order() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.sort_order)
@@ -13777,7 +12852,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::sort_order() const {
 }
 inline void SkillVfxCosmeticEntry::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.sort_order)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_sort_order() const {
@@ -13793,7 +12868,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_sort_order(::uint32_t value) {
 inline void SkillVfxCosmeticEntry::clear_owned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool SkillVfxCosmeticEntry::owned() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.owned)
@@ -13801,7 +12876,7 @@ inline bool SkillVfxCosmeticEntry::owned() const {
 }
 inline void SkillVfxCosmeticEntry::set_owned(bool value) {
   _internal_set_owned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.owned)
 }
 inline bool SkillVfxCosmeticEntry::_internal_owned() const {
@@ -13817,7 +12892,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_owned(bool value) {
 inline void SkillVfxCosmeticEntry::clear_mall_sku_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mall_sku_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t SkillVfxCosmeticEntry::mall_sku_id() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.mall_sku_id)
@@ -13825,7 +12900,7 @@ inline ::uint64_t SkillVfxCosmeticEntry::mall_sku_id() const {
 }
 inline void SkillVfxCosmeticEntry::set_mall_sku_id(::uint64_t value) {
   _internal_set_mall_sku_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.mall_sku_id)
 }
 inline ::uint64_t SkillVfxCosmeticEntry::_internal_mall_sku_id() const {
@@ -13837,139 +12912,11 @@ inline void SkillVfxCosmeticEntry::_internal_set_mall_sku_id(::uint64_t value) {
   _impl_.mall_sku_id_ = value;
 }
 
-// string acquire_hint = 12;
-inline void SkillVfxCosmeticEntry::clear_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-}
-inline const ::std::string& SkillVfxCosmeticEntry::acquire_hint() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.acquire_hint)
-  return _internal_acquire_hint();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_acquire_hint(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  _impl_.acquire_hint_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.acquire_hint)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_acquire_hint()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  ::std::string* _s = _internal_mutable_acquire_hint();
-  // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.acquire_hint)
-  return _s;
-}
-inline const ::std::string& SkillVfxCosmeticEntry::_internal_acquire_hint() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.acquire_hint_.Get();
-}
-inline void SkillVfxCosmeticEntry::_internal_set_acquire_hint(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.acquire_hint_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.acquire_hint_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_acquire_hint() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.acquire_hint)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-  auto* released = _impl_.acquire_hint_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillVfxCosmeticEntry::set_allocated_acquire_hint(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-  }
-  _impl_.acquire_hint_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.acquire_hint_.IsDefault()) {
-    _impl_.acquire_hint_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillVfxCosmeticEntry.acquire_hint)
-}
-
-// string desc = 13;
-inline void SkillVfxCosmeticEntry::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-}
-inline const ::std::string& SkillVfxCosmeticEntry::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillVfxCosmeticEntry::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:SkillVfxCosmeticEntry.desc)
-  return _s;
-}
-inline const ::std::string& SkillVfxCosmeticEntry::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void SkillVfxCosmeticEntry::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillVfxCosmeticEntry::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillVfxCosmeticEntry::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillVfxCosmeticEntry.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillVfxCosmeticEntry::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillVfxCosmeticEntry.desc)
-}
-
 // uint32 card_item_id = 14;
 inline void SkillVfxCosmeticEntry::clear_card_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::card_item_id() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.card_item_id)
@@ -13977,7 +12924,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::card_item_id() const {
 }
 inline void SkillVfxCosmeticEntry::set_card_item_id(::uint32_t value) {
   _internal_set_card_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.card_item_id)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_card_item_id() const {
@@ -13993,7 +12940,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_card_item_id(::uint32_t value) 
 inline void SkillVfxCosmeticEntry::clear_card_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.card_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::card_item_count() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.card_item_count)
@@ -14001,7 +12948,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::card_item_count() const {
 }
 inline void SkillVfxCosmeticEntry::set_card_item_count(::uint32_t value) {
   _internal_set_card_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.card_item_count)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_card_item_count() const {
@@ -14017,7 +12964,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_card_item_count(::uint32_t valu
 inline void SkillVfxCosmeticEntry::clear_owned_card_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_card_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::owned_card_count() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.owned_card_count)
@@ -14025,7 +12972,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::owned_card_count() const {
 }
 inline void SkillVfxCosmeticEntry::set_owned_card_count(::uint32_t value) {
   _internal_set_owned_card_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.owned_card_count)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_owned_card_count() const {
@@ -14041,7 +12988,7 @@ inline void SkillVfxCosmeticEntry::_internal_set_owned_card_count(::uint32_t val
 inline void SkillVfxCosmeticEntry::clear_spirit_shop_goods_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.spirit_shop_goods_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t SkillVfxCosmeticEntry::spirit_shop_goods_id() const {
   // @@protoc_insertion_point(field_get:SkillVfxCosmeticEntry.spirit_shop_goods_id)
@@ -14049,7 +12996,7 @@ inline ::uint32_t SkillVfxCosmeticEntry::spirit_shop_goods_id() const {
 }
 inline void SkillVfxCosmeticEntry::set_spirit_shop_goods_id(::uint32_t value) {
   _internal_set_spirit_shop_goods_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SkillVfxCosmeticEntry.spirit_shop_goods_id)
 }
 inline ::uint32_t SkillVfxCosmeticEntry::_internal_spirit_shop_goods_id() const {

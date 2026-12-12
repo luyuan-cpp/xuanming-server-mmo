@@ -128,6 +128,11 @@ type ServiceContext struct {
 	// EnterChainPool 是 EnterGame 异步入场链的并发准入:链跑在池的 worker 上,不为每次登录起一个无界的 goroutine。
 	// 非阻塞,池满时 Submit 立即返回失败,不让调用方卡住。
 	EnterChainPool *ants.Pool
+	// 入场链中途停下来等待(enter_chain_pause.go)。pausedEnterChains 是此刻停着、把池的名额让了出来的链数,
+	// pausedEnterChainsMu 让它与池的容量一起改;enterChainStop 在停机时关闭,停着的链立刻醒来收尾。
+	pausedEnterChainsMu sync.Mutex
+	pausedEnterChains   int
+	enterChainStop      chan struct{}
 
 	// bootInstance 是本次启动的身份,维护排空按它绑定同 boot 的控制输入。
 	bootInstance uuid.UUID
@@ -261,20 +266,12 @@ func NewServiceContext() *ServiceContext {
 	// Register access_token auth provider (requires TokenManager)
 	RegisterAccessTokenProvider(tokenMgr)
 
-	// Bounded background-task pool. Size is configurable; non-blocking + pre-alloc
-	// keep Submit cost O(1) and fail fast under overload.
+	// Bounded background-task pool; Size is configurable.
 	poolSize := config.AppConfig.EnterChainPool.Size
 	if poolSize <= 0 {
 		poolSize = 512 // 与 config.EnterChainPoolConf 的缺省一致:整块不配时 go-zero 不填内层缺省
 	}
-	enterChainPool, err := ants.NewPool(
-		poolSize,
-		ants.WithNonblocking(true),
-		ants.WithPreAlloc(true),
-		ants.WithPanicHandler(func(p any) {
-			logx.Errorf("enter chain pool task panic: %v", p)
-		}),
-	)
+	enterChainPool, err := newEnterChainPool(poolSize)
 	if err != nil {
 		panic(fmt.Errorf("failed to create enter chain goroutine pool: %w", err))
 	}
@@ -934,6 +931,8 @@ func (s *ServiceContext) CloseSource(ctx context.Context) error {
 		return err
 	}
 	s.stopOnce.Do(func() {
+		// 最先叫醒停着等待的入场链:下面等它们收尾的时间有限(EnterGameShutdownDrain)。
+		close(s.enterChainStopSignal())
 		if s.backgroundCancel != nil {
 			s.backgroundCancel()
 		}
@@ -1137,8 +1136,9 @@ func (s *ServiceContext) startEnterChainPoolStatsLogger() {
 				dSubmitted := submitted - lastSubmitted
 				dDropped := dropped - lastDropped
 				lastSubmitted, lastDropped = submitted, dropped
-				logx.Infof("[enter-chain-pool] running=%d free=%d cap=%d submitted_total=%d dropped_total=%d submitted_delta=%d dropped_delta=%d",
-					s.EnterChainPool.Running(), s.EnterChainPool.Free(), s.EnterChainPool.Cap(),
+				// cap = EnterChainPool.Size + paused:停着等待的链把名额让了出来(PauseEnterChain)。
+				logx.Infof("[enter-chain-pool] running=%d free=%d cap=%d paused=%d submitted_total=%d dropped_total=%d submitted_delta=%d dropped_delta=%d",
+					s.EnterChainPool.Running(), s.EnterChainPool.Free(), s.EnterChainPool.Cap(), s.pausedEnterChainCount(),
 					submitted, dropped, dSubmitted, dDropped)
 			}
 		}

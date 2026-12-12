@@ -22,20 +22,20 @@ const (
 )
 
 // 单期游历手记持久进度（docs/design/activity-travel-pass-and-showcase-v1.md）：
-// 按期次独立隔离，每期内部使用 64 位掩码记录免费轨与典藏轨领取位，不膨胀永久全局位图。
+// 按期次独立隔离，每期内部用两个 64 位掩码的低 32 位记录免费轨与典藏轨领取位（档位序号 1..32），不膨胀永久全局位图。
 type TravelPassSeasonProgress struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	PassId              uint32                 `protobuf:"varint,1,opt,name=pass_id,json=passId,proto3" json:"pass_id,omitempty"`
 	ProgressPoints      uint32                 `protobuf:"varint,2,opt,name=progress_points,json=progressPoints,proto3" json:"progress_points,omitempty"`
 	PremiumUnlocked     bool                   `protobuf:"varint,3,opt,name=premium_unlocked,json=premiumUnlocked,proto3" json:"premium_unlocked,omitempty"`
 	PremiumUnlockedAtMs uint64                 `protobuf:"varint,4,opt,name=premium_unlocked_at_ms,json=premiumUnlockedAtMs,proto3" json:"premium_unlocked_at_ms,omitempty"`
-	// bit (tier_index - 1) = 1 表示该档免费轨已领取（tier_index in 1..64）。
+	// bit (tier_index - 1) = 1 表示该档免费轨已领取（tier_index in 1..32）。
 	FreeClaimedMask uint64 `protobuf:"varint,5,opt,name=free_claimed_mask,json=freeClaimedMask,proto3" json:"free_claimed_mask,omitempty"`
-	// bit (tier_index - 1) = 1 表示该档典藏轨已领取（tier_index in 1..64）。
+	// bit (tier_index - 1) = 1 表示该档典藏轨已领取（tier_index in 1..32）。
 	PremiumClaimedMask uint64 `protobuf:"varint,6,opt,name=premium_claimed_mask,json=premiumClaimedMask,proto3" json:"premium_claimed_mask,omitempty"`
 	// 本期已解锁的零战力纪念头像框/称谓键（如 frame_travel_qingyun_s1 / title_travel_qingyun_s1）。
+	// 只随领取位的首次置位而记、一位最多一个，所以最多 2 × 32 = 64 个。
 	UnlockedCosmeticKeys []string `protobuf:"bytes,7,rep,name=unlocked_cosmetic_keys,json=unlockedCosmeticKeys,proto3" json:"unlocked_cosmetic_keys,omitempty"`
-	LastUpdatedAtMs      uint64   `protobuf:"varint,8,opt,name=last_updated_at_ms,json=lastUpdatedAtMs,proto3" json:"last_updated_at_ms,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -119,13 +119,6 @@ func (x *TravelPassSeasonProgress) GetUnlockedCosmeticKeys() []string {
 	return nil
 }
 
-func (x *TravelPassSeasonProgress) GetLastUpdatedAtMs() uint64 {
-	if x != nil {
-		return x.LastUpdatedAtMs
-	}
-	return 0
-}
-
 // 玩家游历手记持久组件（挂载于 player_database.travel_pass = 35, OptionPersistGroup = 7 WALLET）。
 type PlayerTravelPassComp struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -139,10 +132,14 @@ type PlayerTravelPassComp struct {
 	EquippedTitleKey string `protobuf:"bytes,4,opt,name=equipped_title_key,json=equippedTitleKey,proto3" json:"equipped_title_key,omitempty"`
 	// 当前选定的在研手记期次 ID（0 = 自动选最新未满开启期次）。
 	ActivePassId uint32 `protobuf:"varint,5,opt,name=active_pass_id,json=activePassId,proto3" json:"active_pass_id,omitempty"`
-	// 外部礼遇（如仙途轻享卡/季享卡一次性直赠）解锁的零战力纪念头像框/称谓键，与各期次合并展示和佩戴校验。
+	// 外部礼遇（仙途轻享卡/季享卡开卡直赠）解锁的零战力纪念头像框键，与各期次合并展示和佩戴校验。
+	// 每个套餐对一个玩家只送一次，个数不超过 bonus_frame_granted_plan_mask 的置位数（最多 64）。
 	BonusCosmeticKeys []string `protobuf:"bytes,6,rep,name=bonus_cosmetic_keys,json=bonusCosmeticKeys,proto3" json:"bonus_cosmetic_keys,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// bit (AfkPassRule.id - 1) = 1 表示这个挂机卡套餐的附赠纪念框已对该玩家结算过（送了，或玩家本来就有这个键），
+	// 再开这个套餐不再送，策划给它换了框也一样。套餐 id 限 1..64（docs/planning/activity-travel-pass-and-showcase-v1.md §4）。
+	BonusFrameGrantedPlanMask uint64 `protobuf:"varint,7,opt,name=bonus_frame_granted_plan_mask,json=bonusFrameGrantedPlanMask,proto3" json:"bonus_frame_granted_plan_mask,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *PlayerTravelPassComp) Reset() {
@@ -217,11 +214,18 @@ func (x *PlayerTravelPassComp) GetBonusCosmeticKeys() []string {
 	return nil
 }
 
+func (x *PlayerTravelPassComp) GetBonusFrameGrantedPlanMask() uint64 {
+	if x != nil {
+		return x.BonusFrameGrantedPlanMask
+	}
+	return 0
+}
+
 var File_proto_common_component_player_travel_pass_comp_proto protoreflect.FileDescriptor
 
 const file_proto_common_component_player_travel_pass_comp_proto_rawDesc = "" +
 	"\n" +
-	"4proto/common/component/player_travel_pass_comp.proto\"\xfd\x02\n" +
+	"4proto/common/component/player_travel_pass_comp.proto\"\xea\x02\n" +
 	"\x18TravelPassSeasonProgress\x12\x17\n" +
 	"\apass_id\x18\x01 \x01(\rR\x06passId\x12'\n" +
 	"\x0fprogress_points\x18\x02 \x01(\rR\x0eprogressPoints\x12)\n" +
@@ -229,15 +233,15 @@ const file_proto_common_component_player_travel_pass_comp_proto_rawDesc = "" +
 	"\x16premium_unlocked_at_ms\x18\x04 \x01(\x04R\x13premiumUnlockedAtMs\x12*\n" +
 	"\x11free_claimed_mask\x18\x05 \x01(\x04R\x0ffreeClaimedMask\x120\n" +
 	"\x14premium_claimed_mask\x18\x06 \x01(\x04R\x12premiumClaimedMask\x124\n" +
-	"\x16unlocked_cosmetic_keys\x18\a \x03(\tR\x14unlockedCosmeticKeys\x12+\n" +
-	"\x12last_updated_at_ms\x18\b \x01(\x04R\x0flastUpdatedAtMs\"\xa2\x02\n" +
+	"\x16unlocked_cosmetic_keys\x18\a \x03(\tR\x14unlockedCosmeticKeysJ\x04\b\b\x10\tR\x12last_updated_at_ms\"\xe4\x02\n" +
 	"\x14PlayerTravelPassComp\x123\n" +
 	"\aseasons\x18\x01 \x03(\v2\x19.TravelPassSeasonProgressR\aseasons\x12#\n" +
 	"\rpass_revision\x18\x02 \x01(\x04R\fpassRevision\x12,\n" +
 	"\x12equipped_frame_key\x18\x03 \x01(\tR\x10equippedFrameKey\x12,\n" +
 	"\x12equipped_title_key\x18\x04 \x01(\tR\x10equippedTitleKey\x12$\n" +
 	"\x0eactive_pass_id\x18\x05 \x01(\rR\factivePassId\x12.\n" +
-	"\x13bonus_cosmetic_keys\x18\x06 \x03(\tR\x11bonusCosmeticKeysB\x18Z\x16proto/common/componentb\x06proto3"
+	"\x13bonus_cosmetic_keys\x18\x06 \x03(\tR\x11bonusCosmeticKeys\x12@\n" +
+	"\x1dbonus_frame_granted_plan_mask\x18\a \x01(\x04R\x19bonusFrameGrantedPlanMaskB\x18Z\x16proto/common/componentb\x06proto3"
 
 var (
 	file_proto_common_component_player_travel_pass_comp_proto_rawDescOnce sync.Once

@@ -30,8 +30,9 @@ type CraftedSkillBookEntry struct {
 	ScrollId        uint32                 `protobuf:"varint,3,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`                        // 产出所属卷宗 SkillScrollCraft.id。
 	RarityTier      uint32                 `protobuf:"varint,4,opt,name=rarity_tier,json=rarityTier,proto3" json:"rarity_tier,omitempty"`                  // 0 常规 / 1 稀世绝学。
 	Bound           bool                   `protobuf:"varint,5,opt,name=bound,proto3" json:"bound,omitempty"`                                              // true = 仅自用绑定（消耗绑定残页或绑定天工秘墨产物强制绑定，防洗白）。
-	CrafterName     string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                // 宗师署名（非空时展示「宗师 XXX 亲手撰」或佩戴雅号印款）。
-	CrafterPlayerId uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"` // 宗师玩家 ID（仅追溯，0 = 非宗师出品）。
+	CrafterName     string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                // 宗师署名，只存玩家名。
+	CrafterPlayerId uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"` // 宗师玩家 ID；0 = 非宗师出品。
+	CrafterTitleId  uint32                 `protobuf:"varint,8,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`    // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -111,6 +112,13 @@ func (x *CraftedSkillBookEntry) GetCrafterName() string {
 func (x *CraftedSkillBookEntry) GetCrafterPlayerId() uint64 {
 	if x != nil {
 		return x.CrafterPlayerId
+	}
+	return 0
+}
+
+func (x *CraftedSkillBookEntry) GetCrafterTitleId() uint32 {
+	if x != nil {
+		return x.CrafterTitleId
 	}
 	return 0
 }
@@ -337,7 +345,7 @@ var File_proto_common_component_player_craft_comp_proto protoreflect.FileDescrip
 
 const file_proto_common_component_player_craft_comp_proto_rawDesc = "" +
 	"\n" +
-	".proto/common/component/player_craft_comp.proto\"\xf9\x01\n" +
+	".proto/common/component/player_craft_comp.proto\"\xa3\x02\n" +
 	"\x15CraftedSkillBookEntry\x12\x17\n" +
 	"\abook_id\x18\x01 \x01(\x04R\x06bookId\x12$\n" +
 	"\x0eskill_table_id\x18\x02 \x01(\rR\fskillTableId\x12\x1b\n" +
@@ -346,7 +354,8 @@ const file_proto_common_component_player_craft_comp_proto_rawDesc = "" +
 	"rarityTier\x12\x14\n" +
 	"\x05bound\x18\x05 \x01(\bR\x05bound\x12!\n" +
 	"\fcrafter_name\x18\x06 \x01(\tR\vcrafterName\x12*\n" +
-	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\"\xc6\t\n" +
+	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
+	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleId\"\xc6\t\n" +
 	"\x0fPlayerCraftComp\x12*\n" +
 	"\x11forge_mastery_exp\x18\x01 \x01(\rR\x0fforgeMasteryExp\x12,\n" +
 	"\x12scroll_mastery_exp\x18\x02 \x01(\rR\x10scrollMasteryExp\x122\n" +

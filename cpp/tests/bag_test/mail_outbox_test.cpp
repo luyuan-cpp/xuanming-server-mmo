@@ -433,7 +433,7 @@ TEST_F(MailOutboxPlayerTest, PrepareRefusesWhenTheOutboxIsFullIdsRunOutOrTheComp
 		QueueEntry({{kPotion, 1}});
 	}
 	EXPECT_EQ(kSuccess, PlayerMailOutboxSystem::PrepareBattleOverflow(player, kBattle, {{kPotion, 1}}, prepared)) << "还剩一个位置";
-	EXPECT_EQ(kBagItemNotStacked, PlayerMailOutboxSystem::PrepareBattleOverflow(player, kBattle, {{kPotion, 5000}}, prepared))
+	EXPECT_EQ(kBagInsufficientBagSpace, PlayerMailOutboxSystem::PrepareBattleOverflow(player, kBattle, {{kPotion, 5000}}, prepared))
 		<< "两封放不进只剩一个位置的队列";
 	EXPECT_TRUE(prepared.empty());
 

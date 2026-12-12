@@ -276,9 +276,9 @@ constexpr TravelPassTierView::ParseTableT_ TravelPassTierView::InternalGenerateP
       0, // no _extensions_
       22, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4290772992,  // skipmap
+      4291331136,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      22,  // num_field_entries
+      18,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -290,92 +290,80 @@ constexpr TravelPassTierView::ParseTableT_ TravelPassTierView::InternalGenerateP
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 tier_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.tier_id_), 8>(),
-       {8, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.tier_id_), 4>(),
+       {8, 4, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_id_)}},
       // uint32 tier_index = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.tier_index_), 9>(),
-       {16, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.tier_index_), 5>(),
+       {16, 5, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_index_)}},
       // uint32 required_points = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.required_points_), 10>(),
-       {24, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.required_points_), 6>(),
+       {24, 6, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.required_points_)}},
       // bool reached = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.reached_), 14>(),
-       {32, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.reached_), 10>(),
+       {32, 10, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.reached_)}},
       // uint32 free_item_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.free_item_id_), 11>(),
-       {40, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.free_item_id_), 7>(),
+       {40, 7, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_id_)}},
       // uint32 free_item_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.free_item_count_), 13>(),
-       {48, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.free_item_count_), 9>(),
+       {48, 9, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_count_)}},
-      // string free_item_name = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string free_item_icon_key = 8;
       {::_pbi::TcParser::FastUS1,
-       {66, 1, 0,
+       {66, 0, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_icon_key_)}},
       // uint64 free_gold = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassTierView, _impl_.free_gold_), 12>(),
-       {72, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassTierView, _impl_.free_gold_), 8>(),
+       {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_gold_)}},
       // string free_cosmetic_key = 10;
       {::_pbi::TcParser::FastUS1,
-       {82, 2, 0,
+       {82, 1, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_cosmetic_key_)}},
-      // string free_cosmetic_name = 11;
-      {::_pbi::TcParser::FastUS1,
-       {90, 3, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_cosmetic_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bool free_claimed = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.free_claimed_), 15>(),
-       {96, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.free_claimed_), 11>(),
+       {96, 11, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_claimed_)}},
       // bool free_can_claim = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.free_can_claim_), 16>(),
-       {104, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassTierView, _impl_.free_can_claim_), 12>(),
+       {104, 12, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_can_claim_)}},
       // uint32 premium_item_id = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.premium_item_id_), 18>(),
-       {112, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.premium_item_id_), 14>(),
+       {112, 14, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_id_)}},
       // uint32 premium_item_count = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.premium_item_count_), 19>(),
-       {120, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassTierView, _impl_.premium_item_count_), 15>(),
+       {120, 15, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_count_)}},
-      // string premium_item_name = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 4, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string premium_item_icon_key = 17;
       {::_pbi::TcParser::FastUS2,
-       {394, 5, 0,
+       {394, 2, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_icon_key_)}},
       // uint64 premium_gold = 18;
       {::_pbi::TcParser::FastV64S2,
-       {400, 20, 0,
+       {400, 16, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_gold_)}},
       // string premium_cosmetic_key = 19;
       {::_pbi::TcParser::FastUS2,
-       {410, 6, 0,
+       {410, 3, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_cosmetic_key_)}},
-      // string premium_cosmetic_name = 20;
-      {::_pbi::TcParser::FastUS2,
-       {418, 7, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_cosmetic_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bool premium_claimed = 21;
       {::_pbi::TcParser::FastV8S2,
-       {424, 17, 0,
+       {424, 13, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_claimed_)}},
       // bool premium_can_claim = 22;
       {::_pbi::TcParser::FastV8S2,
-       {432, 21, 0,
+       {432, 17, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_can_claim_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -390,62 +378,50 @@ constexpr TravelPassTierView::ParseTableT_ TravelPassTierView::InternalGenerateP
       65535, 65535
     }}, {{
       // uint32 tier_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 tier_index = 2;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_index_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.tier_index_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 required_points = 3;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.required_points_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.required_points_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool reached = 4;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.reached_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.reached_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 free_item_id = 5;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 free_item_count = 6;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_count_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string free_item_name = 7;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string free_item_icon_key = 8;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_item_icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 free_gold = 9;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_gold_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_gold_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string free_cosmetic_key = 10;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_cosmetic_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string free_cosmetic_name = 11;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_cosmetic_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_cosmetic_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool free_claimed = 12;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_claimed_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_claimed_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool free_can_claim = 13;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_can_claim_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.free_can_claim_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 premium_item_id = 14;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 premium_item_count = 15;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_count_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string premium_item_name = 16;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_name_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string premium_item_icon_key = 17;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_icon_key_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_item_icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 premium_gold = 18;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_gold_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_gold_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string premium_cosmetic_key = 19;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_cosmetic_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string premium_cosmetic_name = 20;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_cosmetic_name_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_cosmetic_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool premium_claimed = 21;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_claimed_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_claimed_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool premium_can_claim = 22;
-      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_can_claim_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_can_claim_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
-      "\22\0\0\0\0\0\0\16\22\0\21\22\0\0\0\0\21\25\0\24\25\0\0\0"
+      "\22\0\0\0\0\0\0\22\0\21\0\0\0\0\25\0\24\0\0\0\0\0\0\0"
       "TravelPassTierView"
-      "free_item_name"
       "free_item_icon_key"
       "free_cosmetic_key"
-      "free_cosmetic_name"
-      "premium_item_name"
       "premium_item_icon_key"
       "premium_cosmetic_key"
-      "premium_cosmetic_name"
     }},
   };
 }
@@ -455,28 +431,16 @@ inline constexpr TravelPassTierView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        free_item_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         free_item_icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         free_cosmetic_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        free_cosmetic_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        premium_item_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         premium_item_icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         premium_cosmetic_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        premium_cosmetic_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         tier_id_{0u},
@@ -600,9 +564,9 @@ constexpr TravelPassCatalogEntry::ParseTableT_ TravelPassCatalogEntry::InternalG
       0, // no _extensions_
       13, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294959104,  // skipmap
+      4294959106,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      13,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -614,56 +578,53 @@ constexpr TravelPassCatalogEntry::ParseTableT_ TravelPassCatalogEntry::InternalG
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 pass_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.pass_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.pass_id_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.pass_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 3;
       {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
+       {26, 0, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.icon_key_)}},
       // string banner_asset_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
+       {34, 1, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.banner_asset_key_)}},
       // uint32 sort_order = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.sort_order_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.sort_order_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.sort_order_)}},
       // bool is_archived = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.is_archived_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.is_archived_), 5>(),
+       {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_archived_)}},
       // bool is_active = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.is_active_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.is_active_), 6>(),
+       {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_active_)}},
       // uint32 progress_points = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.progress_points_), 5>(),
-       {64, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.progress_points_), 4>(),
+       {64, 4, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.progress_points_)}},
       // uint32 max_points = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.max_points_), 10>(),
-       {72, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.max_points_), 9>(),
+       {72, 9, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.max_points_)}},
       // bool premium_unlocked = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.premium_unlocked_), 8>(),
-       {80, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.premium_unlocked_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.premium_unlocked_)}},
       // uint32 claimable_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.claimable_count_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassCatalogEntry, _impl_.claimable_count_), 10>(),
+       {88, 10, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.claimable_count_)}},
       // bool open_for_progress = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.open_for_progress_), 9>(),
-       {96, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.open_for_progress_), 8>(),
+       {96, 8, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_progress_)}},
       // bool open_for_unlock = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.open_for_unlock_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassCatalogEntry, _impl_.open_for_unlock_), 11>(),
+       {104, 11, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_unlock_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -671,37 +632,34 @@ constexpr TravelPassCatalogEntry::ParseTableT_ TravelPassCatalogEntry::InternalG
       65535, 65535
     }}, {{
       // uint32 pass_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.pass_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.pass_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 3;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string banner_asset_key = 4;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.banner_asset_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.banner_asset_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 sort_order = 5;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.sort_order_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool is_archived = 6;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_archived_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_archived_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool is_active = 7;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_active_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.is_active_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 progress_points = 8;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.progress_points_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.progress_points_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_points = 9;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.max_points_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.max_points_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool premium_unlocked = 10;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 claimable_count = 11;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.claimable_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.claimable_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool open_for_progress = 12;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_progress_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_progress_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool open_for_unlock = 13;
-      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_unlock_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassCatalogEntry, _impl_.open_for_unlock_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
-      "\26\0\4\10\20\0\0\0\0\0\0\0\0\0\0\0"
+      "\26\0\10\20\0\0\0\0\0\0\0\0\0\0\0\0"
       "TravelPassCatalogEntry"
-      "name"
       "icon_key"
       "banner_asset_key"
     }},
@@ -713,9 +671,6 @@ inline constexpr TravelPassCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -1141,9 +1096,9 @@ constexpr PlayerActivityRewardItem::ParseTableT_ PlayerActivityRewardItem::Inter
       0, // no _extensions_
       5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294967268,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
+      4,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1155,24 +1110,21 @@ constexpr PlayerActivityRewardItem::ParseTableT_ PlayerActivityRewardItem::Inter
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 item_config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerActivityRewardItem, _impl_.item_config_id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerActivityRewardItem, _impl_.item_config_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.item_config_id_)}},
       // uint64 count = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerActivityRewardItem, _impl_.count_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerActivityRewardItem, _impl_.count_), 2>(),
+       {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.count_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.icon_key_)}},
       // string binding_description = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
+       {42, 1, 0,
         PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.binding_description_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -1180,21 +1132,18 @@ constexpr PlayerActivityRewardItem::ParseTableT_ PlayerActivityRewardItem::Inter
       65535, 65535
     }}, {{
       // uint32 item_config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.item_config_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.item_config_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 count = 2;
-      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.count_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string icon_key = 4;
-      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string binding_description = 5;
-      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.binding_description_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PlayerActivityRewardItem, _impl_.binding_description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\30\0\0\4\10\23\0\0"
+      "\30\0\0\10\23\0\0\0"
       "PlayerActivityRewardItem"
-      "name"
       "icon_key"
       "binding_description"
     }},
@@ -1206,9 +1155,6 @@ inline constexpr PlayerActivityRewardItem::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -2848,9 +2794,9 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
       0, // no _extensions_
       34, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      0,  // skipmap
+      192,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      34,  // num_field_entries
+      32,  // num_field_entries
       2,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -2862,116 +2808,110 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // bool available = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.available_), 14>(),
-       {8, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.available_), 13>(),
+       {8, 13, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.available_)}},
       // string unavailable_reason = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 2, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.unavailable_reason_)}},
       // uint64 server_now_ms = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.server_now_ms_), 8>(),
-       {24, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.server_now_ms_), 7>(),
+       {24, 7, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.server_now_ms_)}},
       // uint64 pass_revision = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.pass_revision_), 9>(),
-       {32, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.pass_revision_), 8>(),
+       {32, 8, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_revision_)}},
       // uint32 pass_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.pass_id_), 10>(),
-       {40, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.pass_id_), 9>(),
+       {40, 9, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_id_)}},
       // uint32 config_revision = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.config_revision_), 11>(),
-       {48, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.config_revision_), 10>(),
+       {48, 10, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.config_revision_)}},
-      // string name = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 3, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.name_)}},
-      // string description = 8;
-      {::_pbi::TcParser::FastUS1,
-       {66, 4, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 9;
       {::_pbi::TcParser::FastUS1,
-       {74, 5, 0,
+       {74, 3, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.icon_key_)}},
       // string banner_asset_key = 10;
       {::_pbi::TcParser::FastUS1,
-       {82, 6, 0,
+       {82, 4, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.banner_asset_key_)}},
       // uint64 starts_at_ms = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.starts_at_ms_), 12>(),
-       {88, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.starts_at_ms_), 11>(),
+       {88, 11, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.starts_at_ms_)}},
       // uint64 ends_at_ms = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.ends_at_ms_), 13>(),
-       {96, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSnapshot, _impl_.ends_at_ms_), 12>(),
+       {96, 12, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.ends_at_ms_)}},
       // bool open_for_progress = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.open_for_progress_), 15>(),
-       {104, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.open_for_progress_), 14>(),
+       {104, 14, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_progress_)}},
       // bool open_for_unlock = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.open_for_unlock_), 16>(),
-       {112, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSnapshot, _impl_.open_for_unlock_), 15>(),
+       {112, 15, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_unlock_)}},
       // uint32 progress_points = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.progress_points_), 18>(),
-       {120, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSnapshot, _impl_.progress_points_), 17>(),
+       {120, 17, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.progress_points_)}},
       // uint32 max_points = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 19, 0,
+       {384, 18, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.max_points_)}},
       // uint32 pve_win_points = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 20, 0,
+       {392, 19, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pve_win_points_)}},
       // uint32 hard_or_pvp_win_points = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 21, 0,
+       {400, 20, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.hard_or_pvp_win_points_)}},
       // uint32 pvp_qualified_other_points = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 22, 0,
+       {408, 21, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pvp_qualified_other_points_)}},
       // bool premium_unlocked = 20;
       {::_pbi::TcParser::FastV8S2,
-       {416, 17, 0,
+       {416, 16, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_)}},
       // uint64 premium_unlocked_at_ms = 21;
       {::_pbi::TcParser::FastV64S2,
-       {424, 23, 0,
+       {424, 22, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_at_ms_)}},
       // uint32 premium_currency_type = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 26, 0,
+       {432, 25, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_currency_type_)}},
       // uint64 premium_price = 23;
       {::_pbi::TcParser::FastV64S2,
-       {440, 24, 0,
+       {440, 23, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_price_)}},
       // uint64 diamond_balance = 24;
       {::_pbi::TcParser::FastV64S2,
-       {448, 25, 0,
+       {448, 24, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.diamond_balance_)}},
       // uint64 bind_diamond_balance = 25;
       {::_pbi::TcParser::FastV64S2,
-       {456, 28, 0,
+       {456, 27, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bind_diamond_balance_)}},
       // uint32 claimable_free_count = 26;
       {::_pbi::TcParser::FastV32S2,
-       {464, 27, 0,
+       {464, 26, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_free_count_)}},
       // uint32 claimable_premium_count = 27;
       {::_pbi::TcParser::FastV32S2,
-       {472, 29, 0,
+       {472, 28, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_premium_count_)}},
       // uint32 retroactive_premium_count = 28;
       {::_pbi::TcParser::FastV32S2,
-       {480, 30, 0,
+       {480, 29, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.retroactive_premium_count_)}},
       // repeated .TravelPassTierView tiers = 29;
       {::_pbi::TcParser::FastMtR2,
@@ -2983,79 +2923,75 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.unlocked_cosmetic_keys_)}},
       // string equipped_frame_key = 31;
       {::_pbi::TcParser::FastUS2,
-       {506, 7, 0,
+       {506, 5, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_frame_key_)}},
     }}, {{
       33, 0, 1,
-      65532, 32,
+      65532, 30,
       65535, 65535
     }}, {{
       // bool available = 1;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.available_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.available_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string unavailable_reason = 2;
       {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.unavailable_reason_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 server_now_ms = 3;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.server_now_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.server_now_ms_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 pass_revision = 4;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_revision_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_revision_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 pass_id = 5;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pass_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 config_revision = 6;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.config_revision_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 7;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 8;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.description_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.config_revision_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 9;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.icon_key_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.icon_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string banner_asset_key = 10;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.banner_asset_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.banner_asset_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 starts_at_ms = 11;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.starts_at_ms_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.starts_at_ms_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 ends_at_ms = 12;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.ends_at_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.ends_at_ms_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool open_for_progress = 13;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_progress_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_progress_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool open_for_unlock = 14;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_unlock_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.open_for_unlock_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 progress_points = 15;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.progress_points_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.progress_points_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_points = 16;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.max_points_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.max_points_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pve_win_points = 17;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pve_win_points_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pve_win_points_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 hard_or_pvp_win_points = 18;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.hard_or_pvp_win_points_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.hard_or_pvp_win_points_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pvp_qualified_other_points = 19;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pvp_qualified_other_points_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.pvp_qualified_other_points_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool premium_unlocked = 20;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 premium_unlocked_at_ms = 21;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_at_ms_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_unlocked_at_ms_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 premium_currency_type = 22;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_currency_type_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_currency_type_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 premium_price = 23;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_price_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.premium_price_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 diamond_balance = 24;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.diamond_balance_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.diamond_balance_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 bind_diamond_balance = 25;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bind_diamond_balance_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bind_diamond_balance_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 claimable_free_count = 26;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_free_count_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_free_count_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 claimable_premium_count = 27;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_premium_count_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.claimable_premium_count_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 retroactive_premium_count = 28;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.retroactive_premium_count_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.retroactive_premium_count_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .TravelPassTierView tiers = 29;
       {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.tiers_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated string unlocked_cosmetic_keys = 30;
       {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.unlocked_cosmetic_keys_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
       // string equipped_frame_key = 31;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_frame_key_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_frame_key_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string equipped_title_key = 32;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_title_key_), _Internal::kHasBitsOffset + 32, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.equipped_title_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 active_pass_id = 33;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 33, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .TravelPassCatalogEntry bookshelf = 34;
       {PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.bookshelf_), _Internal::kHasBitsOffset + 31, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
@@ -3072,11 +3008,9 @@ constexpr TravelPassSnapshot::ParseTableT_ TravelPassSnapshot::InternalGenerateP
         #endif
     }},
     {{
-      "\22\0\22\0\0\0\0\4\13\10\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\26\22\22\0\0\0\0\0\0\0"
+      "\22\0\22\0\0\0\0\10\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\26\22\22\0\0\0\0\0\0\0\0\0"
       "TravelPassSnapshot"
       "unavailable_reason"
-      "name"
-      "description"
       "icon_key"
       "banner_asset_key"
       "unlocked_cosmetic_keys"
@@ -3104,12 +3038,6 @@ inline constexpr TravelPassSnapshot::Impl_::Impl_(
         unavailable_reason_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -3117,6 +3045,9 @@ inline constexpr TravelPassSnapshot::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         equipped_frame_key_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        equipped_title_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         server_now_ms_{::uint64_t{0u}},
@@ -3142,15 +3073,12 @@ inline constexpr TravelPassSnapshot::Impl_::Impl_(
         bind_diamond_balance_{::uint64_t{0u}},
         claimable_premium_count_{0u},
         retroactive_premium_count_{0u},
+        active_pass_id_{0u},
         bookshelf_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::TravelPassSnapshot,
             PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.bookshelf_)>()
          }
-        ,
-        equipped_title_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        active_pass_id_{0u} {}
+     {}
 
 template <typename>
 constexpr TravelPassSnapshot::TravelPassSnapshot(::_pbi::ConstantInitialized,
@@ -6101,17 +6029,15 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_._has_bits_),
-        8, // hasbit index offset
+        7, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_.item_config_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_.count_),
-        PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::PlayerActivityRewardItem, _impl_.binding_description_),
-        4,
         3,
+        2,
         0,
         1,
-        2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerActivityInfo, _impl_._has_bits_),
         27, // hasbit index offset
@@ -6453,56 +6379,47 @@ const ::uint32_t
         9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_._has_bits_),
-        25, // hasbit index offset
+        21, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.tier_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.tier_index_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.required_points_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.reached_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_item_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_item_count_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_item_name_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_item_icon_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_gold_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_cosmetic_key_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_cosmetic_name_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_claimed_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.free_can_claim_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_item_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_item_count_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_item_name_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_item_icon_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_gold_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_cosmetic_key_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_cosmetic_name_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_claimed_),
         PROTOBUF_FIELD_OFFSET(::TravelPassTierView, _impl_.premium_can_claim_),
-        8,
-        9,
-        10,
-        14,
-        11,
-        13,
-        0,
-        1,
-        12,
-        2,
-        3,
-        15,
-        16,
-        18,
-        19,
         4,
         5,
-        20,
         6,
+        10,
         7,
+        9,
+        0,
+        8,
+        1,
+        11,
+        12,
+        14,
+        15,
+        2,
+        16,
+        3,
+        13,
         17,
-        21,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_._has_bits_),
-        16, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.pass_id_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.banner_asset_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.sort_order_),
@@ -6514,30 +6431,27 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.claimable_count_),
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.open_for_progress_),
         PROTOBUF_FIELD_OFFSET(::TravelPassCatalogEntry, _impl_.open_for_unlock_),
-        3,
+        2,
         0,
         1,
-        2,
-        4,
-        6,
-        7,
+        3,
         5,
+        6,
+        4,
+        9,
+        7,
         10,
         8,
         11,
-        9,
-        12,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_._has_bits_),
-        37, // hasbit index offset
+        35, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.available_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.unavailable_reason_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.server_now_ms_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.pass_revision_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.pass_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.config_revision_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.banner_asset_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.starts_at_ms_),
@@ -6564,39 +6478,37 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.equipped_title_key_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.active_pass_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.bookshelf_),
-        14,
+        13,
         2,
+        7,
         8,
         9,
         10,
-        11,
         3,
         4,
-        5,
-        6,
+        11,
         12,
-        13,
+        14,
         15,
-        16,
+        17,
         18,
         19,
         20,
         21,
+        16,
         22,
-        17,
-        23,
-        26,
-        24,
         25,
-        28,
+        23,
+        24,
         27,
+        26,
+        28,
         29,
-        30,
         0,
         1,
-        7,
-        32,
-        33,
+        5,
+        6,
+        30,
         31,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GetTravelPassStateRequest, _impl_._has_bits_),
@@ -6687,34 +6599,34 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::PlayerActivityRewardItem)},
-        {13, sizeof(::PlayerActivityInfo)},
-        {64, sizeof(::PlayerActivityVitalityReward)},
-        {83, sizeof(::PlayerActivityVitalitySnapshot)},
-        {106, sizeof(::GetActivityListRequest)},
-        {107, sizeof(::GetActivityListResponse)},
-        {118, sizeof(::ClaimActivityVitalityRewardRequest)},
-        {131, sizeof(::ClaimActivityVitalityRewardResponse)},
-        {146, sizeof(::FestivalBeastPendingLaunchInfo)},
-        {171, sizeof(::FestivalBeastMaterialSummary)},
-        {206, sizeof(::GetFestivalBeastDetailRequest)},
-        {211, sizeof(::GetFestivalBeastDetailResponse)},
-        {292, sizeof(::StartFestivalBeastChallengeRequest)},
-        {301, sizeof(::StartFestivalBeastChallengeResponse)},
-        {322, sizeof(::ClaimFestivalBeastRewardRequest)},
-        {329, sizeof(::ClaimFestivalBeastRewardResponse)},
-        {352, sizeof(::TravelPassTierView)},
-        {399, sizeof(::TravelPassCatalogEntry)},
-        {428, sizeof(::TravelPassSnapshot)},
-        {499, sizeof(::GetTravelPassStateRequest)},
-        {504, sizeof(::GetTravelPassStateResponse)},
-        {511, sizeof(::UnlockTravelPassPremiumRequest)},
-        {524, sizeof(::UnlockTravelPassPremiumResponse)},
-        {533, sizeof(::ClaimTravelPassRewardRequest)},
-        {544, sizeof(::ClaimTravelPassRewardResponse)},
-        {557, sizeof(::EquipTravelPassCosmeticRequest)},
-        {564, sizeof(::EquipTravelPassCosmeticResponse)},
-        {571, sizeof(::SelectActiveTravelPassRequest)},
-        {576, sizeof(::SelectActiveTravelPassResponse)},
+        {11, sizeof(::PlayerActivityInfo)},
+        {62, sizeof(::PlayerActivityVitalityReward)},
+        {81, sizeof(::PlayerActivityVitalitySnapshot)},
+        {104, sizeof(::GetActivityListRequest)},
+        {105, sizeof(::GetActivityListResponse)},
+        {116, sizeof(::ClaimActivityVitalityRewardRequest)},
+        {129, sizeof(::ClaimActivityVitalityRewardResponse)},
+        {144, sizeof(::FestivalBeastPendingLaunchInfo)},
+        {169, sizeof(::FestivalBeastMaterialSummary)},
+        {204, sizeof(::GetFestivalBeastDetailRequest)},
+        {209, sizeof(::GetFestivalBeastDetailResponse)},
+        {290, sizeof(::StartFestivalBeastChallengeRequest)},
+        {299, sizeof(::StartFestivalBeastChallengeResponse)},
+        {320, sizeof(::ClaimFestivalBeastRewardRequest)},
+        {327, sizeof(::ClaimFestivalBeastRewardResponse)},
+        {350, sizeof(::TravelPassTierView)},
+        {389, sizeof(::TravelPassCatalogEntry)},
+        {416, sizeof(::TravelPassSnapshot)},
+        {483, sizeof(::GetTravelPassStateRequest)},
+        {488, sizeof(::GetTravelPassStateResponse)},
+        {495, sizeof(::UnlockTravelPassPremiumRequest)},
+        {508, sizeof(::UnlockTravelPassPremiumResponse)},
+        {517, sizeof(::ClaimTravelPassRewardRequest)},
+        {528, sizeof(::ClaimTravelPassRewardResponse)},
+        {541, sizeof(::EquipTravelPassCosmeticRequest)},
+        {548, sizeof(::EquipTravelPassCosmeticResponse)},
+        {555, sizeof(::SelectActiveTravelPassRequest)},
+        {560, sizeof(::SelectActiveTravelPassResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -6753,282 +6665,281 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5factivity_2eproto[]
     "\n!proto/scene/player_activity.proto\032\033pro"
     "to/db/proto_option.proto\032\033proto/common/b"
     "ase/tip.proto\032\034proto/scene/player_bag.pr"
-    "oto\"~\n\030PlayerActivityRewardItem\022\026\n\016item_"
-    "config_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004\022\014\n\004name\030\003"
-    " \001(\t\022\020\n\010icon_key\030\004 \001(\t\022\033\n\023binding_descri"
-    "ption\030\005 \001(\t\"\265\005\n\022PlayerActivityInfo\022\023\n\013ac"
-    "tivity_id\030\001 \001(\r\022\022\n\nmission_id\030\002 \001(\r\022\014\n\004n"
-    "ame\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\020\n\010icon_k"
-    "ey\030\005 \001(\t\022%\n\006status\030\006 \001(\0162\025.PlayerActivit"
-    "yStatus\022\024\n\014starts_at_ms\030\007 \001(\004\022\022\n\nends_at"
-    "_ms\030\010 \001(\004\022\027\n\017can_participate\030\t \001(\010\022\032\n\022un"
-    "available_reason\030\n \001(\t\022\021\n\treward_id\030\013 \001("
-    "\r\022\026\n\016definition_key\030\014 \001(\t\022\036\n\026configurati"
-    "on_revision\030\r \001(\004\022)\n\010category\030\016 \001(\0162\027.Pl"
-    "ayerActivityCategory\022/\n\014reward_types\030\017 \003"
-    "(\0162\031.PlayerActivityRewardType\022,\n\nentry_k"
-    "ind\030\020 \001(\0162\030.PlayerActivityEntryKind\022\025\n\rm"
-    "ission_scope\030\021 \001(\r\022\036\n\026completion_count_k"
-    "nown\030\022 \001(\010\022\027\n\017completed_count\030\023 \001(\r\022\030\n\020c"
-    "ompletion_limit\030\024 \001(\r\022\031\n\021completion_peri"
-    "od\030\025 \001(\t\022\027\n\017vitality_points\030\026 \001(\r\022*\n\007rew"
-    "ards\030\027 \003(\0132\031.PlayerActivityRewardItem\022\034\n"
-    "\024has_claimable_reward\030\030 \001(\010\"\333\001\n\034PlayerAc"
-    "tivityVitalityReward\022\024\n\014threshold_id\030\001 \001"
-    "(\r\022\027\n\017required_points\030\002 \001(\r\022\021\n\treward_id"
-    "\030\003 \001(\r\022\021\n\tcan_claim\030\004 \001(\010\022\017\n\007claimed\030\005 \001"
-    "(\010\022\017\n\007durable\030\006 \001(\010\022\032\n\022unavailable_reaso"
-    "n\030\007 \001(\t\022(\n\005items\030\010 \003(\0132\031.PlayerActivityR"
-    "ewardItem\"\241\002\n\036PlayerActivityVitalitySnap"
-    "shot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022unavailable_r"
-    "eason\030\002 \001(\t\022\017\n\007rule_id\030\003 \001(\r\022\036\n\026configur"
-    "ation_revision\030\004 \001(\004\022\021\n\tperiod_id\030\005 \001(\004\022"
-    "\033\n\023period_starts_at_ms\030\006 \001(\004\022\031\n\021period_e"
-    "nds_at_ms\030\007 \001(\004\022\016\n\006points\030\010 \001(\r\022\024\n\014point"
-    "s_limit\030\t \001(\r\022.\n\007rewards\030\n \003(\0132\035.PlayerA"
-    "ctivityVitalityReward\"\030\n\026GetActivityList"
-    "Request\"\265\001\n\027GetActivityListResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\na"
-    "ctivities\030\002 \003(\0132\023.PlayerActivityInfo\022\026\n\016"
-    "server_time_ms\030\003 \001(\004\0221\n\010vitality\030\004 \001(\0132\037"
-    ".PlayerActivityVitalitySnapshot\"\222\001\n\"Clai"
-    "mActivityVitalityRewardRequest\022\017\n\007rule_i"
-    "d\030\001 \001(\r\022\036\n\026configuration_revision\030\002 \001(\004\022"
-    "\021\n\tperiod_id\030\003 \001(\004\022\024\n\014threshold_id\030\004 \001(\r"
-    "\022\022\n\nrequest_id\030\005 \001(\t\"\310\001\n#ClaimActivityVi"
-    "talityRewardResponse\022&\n\rerror_message\030\001 "
-    "\001(\0132\017.TipInfoMessage\0221\n\010snapshot\030\002 \001(\0132\037"
-    ".PlayerActivityVitalitySnapshot\022\022\n\nreque"
-    "st_id\030\003 \001(\t\022\017\n\007claimed\030\004 \001(\010\022\017\n\007durable\030"
-    "\005 \001(\010\022\020\n\010replayed\030\006 \001(\010\"\305\002\n\036FestivalBeas"
-    "tPendingLaunchInfo\022\031\n\021client_request_id\030"
-    "\001 \001(\t\022\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017c"
-    "onfig_revision\030\003 \001(\r\022\025\n\rlocked_pet_id\030\004 "
-    "\001(\004\022\027\n\017matched_tier_id\030\005 \001(\r\022/\n\014launch_s"
-    "tate\030\006 \001(\0162\031.FestivalBeastLaunchState\022\021\n"
-    "\tbattle_id\030\007 \001(\004\022\027\n\017requested_at_ms\030\010 \001("
-    "\004\022\026\n\016admitted_at_ms\030\t \001(\004\022\025\n\rreject_tip_"
-    "id\030\n \001(\r\022\025\n\rreject_reason\030\013 \001(\t\"\347\003\n\034Fest"
-    "ivalBeastMaterialSummary\0223\n\nquota_mode\030\001"
-    " \001(\0162\037.FestivalBeastMaterialQuotaMode\022\032\n"
-    "\022expected_win_units\030\002 \001(\r\022 \n\030earnable_re"
-    "maining_units\030\003 \001(\r\022\027\n\017available_units\030\004"
-    " \001(\004\022 \n\030available_tradable_units\030\005 \001(\004\022\024"
-    "\n\014earned_today\030\006 \001(\r\022\023\n\013daily_limit\030\007 \001("
-    "\r\022\030\n\020day_starts_at_ms\030\010 \001(\004\022\034\n\024next_day_"
-    "reset_at_ms\030\t \001(\004\022\033\n\023weekly_phase_active"
-    "\030\n \001(\010\022\027\n\017lifetime_earned\030\013 \001(\r\022\026\n\016lifet"
-    "ime_limit\030\014 \001(\r\022\030\n\020earned_this_week\030\r \001("
-    "\r\022\024\n\014weekly_limit\030\016 \001(\r\022\031\n\021week_starts_a"
-    "t_ms\030\017 \001(\004\022\035\n\025next_week_reset_at_ms\030\020 \001("
-    "\004\"=\n\035GetFestivalBeastDetailRequest\022\034\n\024ac"
-    "tivity_instance_id\030\001 \001(\r\"\315\t\n\036GetFestival"
-    "BeastDetailResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022\025\n\rserver_now_ms\030\002 \001"
-    "(\004\022\"\n\005phase\030\003 \001(\0162\023.FestivalBeastPhase\022\034"
-    "\n\024activity_instance_id\030\004 \001(\r\022\027\n\017config_r"
-    "evision\030\005 \001(\r\022\025\n\ractivity_name\030\006 \001(\t\022\021\n\t"
-    "boss_name\030\007 \001(\t\022\030\n\020banner_asset_key\030\010 \001("
-    "\t\022\020\n\010icon_key\030\t \001(\t\022\035\n\025effective_start_a"
-    "t_ms\030\n \001(\004\022\033\n\023effective_end_at_ms\030\013 \001(\004\022"
-    " \n\030claim_showcase_end_at_ms\030\014 \001(\004\022\024\n\014cur"
-    "rent_wins\030\r \001(\r\022\025\n\rrequired_wins\030\016 \001(\r\022\027"
-    "\n\017reward_identity\030\017 \001(\t\022!\n\031reward_defini"
-    "tion_version\030\020 \001(\r\022\033\n\023reward_pet_table_i"
-    "d\030\021 \001(\r\022\033\n\023reward_pet_model_id\030\022 \001(\r\022\027\n\017"
-    "reward_pet_name\030\023 \001(\t\022!\n\031has_permanent_e"
-    "ligibility\030\024 \001(\010\022&\n\036eligibility_source_i"
-    "nstance_id\030\025 \001(\r\022 \n\030eligibility_earned_a"
-    "t_ms\030\026 \001(\004\022\026\n\016reward_claimed\030\027 \001(\010\022\034\n\024re"
-    "ward_claim_durable\030\030 \001(\010\022\026\n\016claimed_pet_"
-    "id\030\031 \001(\004\022\025\n\rclaimed_at_ms\030\032 \001(\004\022\030\n\020claim"
-    "_request_id\030\033 \001(\t\022\033\n\023can_start_challenge"
-    "\030\034 \001(\010\0227\n\020start_block_code\030\035 \001(\0162\035.Festi"
-    "valBeastActionBlockCode\022\032\n\022start_block_r"
-    "eason\030\036 \001(\t\022\030\n\020can_claim_reward\030\037 \001(\010\0227\n"
-    "\020claim_block_code\030  \001(\0162\035.FestivalBeastA"
-    "ctionBlockCode\022\032\n\022claim_block_reason\030! \001"
-    "(\t\0227\n\016pending_launch\030\" \001(\0132\037.FestivalBea"
-    "stPendingLaunchInfo\0227\n\020material_summary\030"
-    "# \001(\0132\035.FestivalBeastMaterialSummary\022\027\n\017"
-    "matched_tier_id\030$ \001(\r\022\023\n\013round_limit\030% \001"
-    "(\r\022\034\n\024heavy_damage_percent\030& \001(\r\022\026\n\016stat"
-    "e_revision\030\' \001(\004\"v\n\"StartFestivalBeastCh"
-    "allengeRequest\022\031\n\021client_request_id\030\001 \001("
-    "\t\022\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017confi"
-    "g_revision\030\003 \001(\r\"\235\002\n#StartFestivalBeastC"
-    "hallengeResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022/\n\014launch_state\030\002 \001(\0162\031"
-    ".FestivalBeastLaunchState\022\020\n\010replayed\030\003 "
-    "\001(\010\022\031\n\021client_request_id\030\004 \001(\t\022\025\n\rlocked"
-    "_pet_id\030\005 \001(\004\022\021\n\tbattle_id\030\006 \001(\004\022\027\n\017matc"
-    "hed_tier_id\030\007 \001(\r\022\026\n\016admitted_at_ms\030\010 \001("
-    "\004\022\025\n\rreject_reason\030\t \001(\t\"U\n\037ClaimFestiva"
-    "lBeastRewardRequest\022\031\n\021client_request_id"
-    "\030\001 \001(\t\022\027\n\017reward_identity\030\002 \001(\t\"\265\002\n Clai"
-    "mFestivalBeastRewardResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\022+\n\007outcome\030"
-    "\002 \001(\0162\032.FestivalBeastClaimOutcome\022\020\n\010rep"
-    "layed\030\003 \001(\010\022\017\n\007durable\030\004 \001(\010\022\031\n\021client_r"
-    "equest_id\030\005 \001(\t\022\027\n\017reward_identity\030\006 \001(\t"
-    "\022!\n\031reward_definition_version\030\007 \001(\r\022\033\n\023r"
-    "eward_pet_table_id\030\010 \001(\r\022\016\n\006pet_id\030\t \001(\004"
-    "\022\025\n\rclaimed_at_ms\030\n \001(\004\"\264\004\n\022TravelPassTi"
-    "erView\022\017\n\007tier_id\030\001 \001(\r\022\022\n\ntier_index\030\002 "
-    "\001(\r\022\027\n\017required_points\030\003 \001(\r\022\017\n\007reached\030"
-    "\004 \001(\010\022\024\n\014free_item_id\030\005 \001(\r\022\027\n\017free_item"
-    "_count\030\006 \001(\r\022\026\n\016free_item_name\030\007 \001(\t\022\032\n\022"
-    "free_item_icon_key\030\010 \001(\t\022\021\n\tfree_gold\030\t "
-    "\001(\004\022\031\n\021free_cosmetic_key\030\n \001(\t\022\032\n\022free_c"
-    "osmetic_name\030\013 \001(\t\022\024\n\014free_claimed\030\014 \001(\010"
-    "\022\026\n\016free_can_claim\030\r \001(\010\022\027\n\017premium_item"
-    "_id\030\016 \001(\r\022\032\n\022premium_item_count\030\017 \001(\r\022\031\n"
-    "\021premium_item_name\030\020 \001(\t\022\035\n\025premium_item"
-    "_icon_key\030\021 \001(\t\022\024\n\014premium_gold\030\022 \001(\004\022\034\n"
-    "\024premium_cosmetic_key\030\023 \001(\t\022\035\n\025premium_c"
-    "osmetic_name\030\024 \001(\t\022\027\n\017premium_claimed\030\025 "
-    "\001(\010\022\031\n\021premium_can_claim\030\026 \001(\010\"\263\002\n\026Trave"
-    "lPassCatalogEntry\022\017\n\007pass_id\030\001 \001(\r\022\014\n\004na"
-    "me\030\002 \001(\t\022\020\n\010icon_key\030\003 \001(\t\022\030\n\020banner_ass"
-    "et_key\030\004 \001(\t\022\022\n\nsort_order\030\005 \001(\r\022\023\n\013is_a"
-    "rchived\030\006 \001(\010\022\021\n\tis_active\030\007 \001(\010\022\027\n\017prog"
-    "ress_points\030\010 \001(\r\022\022\n\nmax_points\030\t \001(\r\022\030\n"
-    "\020premium_unlocked\030\n \001(\010\022\027\n\017claimable_cou"
-    "nt\030\013 \001(\r\022\031\n\021open_for_progress\030\014 \001(\010\022\027\n\017o"
-    "pen_for_unlock\030\r \001(\010\"\232\007\n\022TravelPassSnaps"
-    "hot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022unavailable_re"
-    "ason\030\002 \001(\t\022\025\n\rserver_now_ms\030\003 \001(\004\022\025\n\rpas"
-    "s_revision\030\004 \001(\004\022\017\n\007pass_id\030\005 \001(\r\022\027\n\017con"
-    "fig_revision\030\006 \001(\r\022\014\n\004name\030\007 \001(\t\022\023\n\013desc"
-    "ription\030\010 \001(\t\022\020\n\010icon_key\030\t \001(\t\022\030\n\020banne"
-    "r_asset_key\030\n \001(\t\022\024\n\014starts_at_ms\030\013 \001(\004\022"
-    "\022\n\nends_at_ms\030\014 \001(\004\022\031\n\021open_for_progress"
-    "\030\r \001(\010\022\027\n\017open_for_unlock\030\016 \001(\010\022\027\n\017progr"
-    "ess_points\030\017 \001(\r\022\022\n\nmax_points\030\020 \001(\r\022\026\n\016"
-    "pve_win_points\030\021 \001(\r\022\036\n\026hard_or_pvp_win_"
-    "points\030\022 \001(\r\022\"\n\032pvp_qualified_other_poin"
-    "ts\030\023 \001(\r\022\030\n\020premium_unlocked\030\024 \001(\010\022\036\n\026pr"
-    "emium_unlocked_at_ms\030\025 \001(\004\022\035\n\025premium_cu"
-    "rrency_type\030\026 \001(\r\022\025\n\rpremium_price\030\027 \001(\004"
-    "\022\027\n\017diamond_balance\030\030 \001(\004\022\034\n\024bind_diamon"
-    "d_balance\030\031 \001(\004\022\034\n\024claimable_free_count\030"
-    "\032 \001(\r\022\037\n\027claimable_premium_count\030\033 \001(\r\022!"
-    "\n\031retroactive_premium_count\030\034 \001(\r\022\"\n\005tie"
-    "rs\030\035 \003(\0132\023.TravelPassTierView\022\036\n\026unlocke"
-    "d_cosmetic_keys\030\036 \003(\t\022\032\n\022equipped_frame_"
-    "key\030\037 \001(\t\022\032\n\022equipped_title_key\030  \001(\t\022\026\n"
-    "\016active_pass_id\030! \001(\r\022*\n\tbookshelf\030\" \003(\013"
-    "2\027.TravelPassCatalogEntry\",\n\031GetTravelPa"
-    "ssStateRequest\022\017\n\007pass_id\030\001 \001(\r\"k\n\032GetTr"
-    "avelPassStateResponse\022&\n\rerror_message\030\001"
-    " \001(\0132\017.TipInfoMessage\022%\n\010snapshot\030\002 \001(\0132"
-    "\023.TravelPassSnapshot\"\246\001\n\036UnlockTravelPas"
-    "sPremiumRequest\022\031\n\021client_request_id\030\001 \001"
-    "(\004\022\017\n\007pass_id\030\002 \001(\r\022\036\n\026expected_currency"
-    "_type\030\003 \001(\r\022\026\n\016expected_price\030\004 \001(\004\022 \n\030e"
-    "xpected_config_revision\030\005 \001(\r\"\202\001\n\037Unlock"
-    "TravelPassPremiumResponse\022&\n\rerror_messa"
-    "ge\030\001 \001(\0132\017.TipInfoMessage\022%\n\010snapshot\030\002 "
-    "\001(\0132\023.TravelPassSnapshot\022\020\n\010replayed\030\003 \001"
-    "(\010\"u\n\034ClaimTravelPassRewardRequest\022\031\n\021cl"
-    "ient_request_id\030\001 \001(\004\022\017\n\007pass_id\030\002 \001(\r\022\022"
-    "\n\ntier_index\030\003 \001(\r\022\025\n\rpremium_track\030\004 \001("
-    "\010\"\256\001\n\035ClaimTravelPassRewardResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\010s"
-    "napshot\030\002 \001(\0132\023.TravelPassSnapshot\022\025\n\003ba"
-    "g\030\003 \001(\0132\010.BagInfo\022\020\n\010replayed\030\004 \001(\010\022\025\n\rc"
-    "laimed_count\030\005 \001(\r\"M\n\036EquipTravelPassCos"
-    "meticRequest\022\025\n\rcosmetic_slot\030\001 \001(\r\022\024\n\014c"
-    "osmetic_key\030\002 \001(\t\"p\n\037EquipTravelPassCosm"
-    "eticResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022%\n\010snapshot\030\002 \001(\0132\023.TravelP"
-    "assSnapshot\"0\n\035SelectActiveTravelPassReq"
-    "uest\022\017\n\007pass_id\030\001 \001(\r\"o\n\036SelectActiveTra"
-    "velPassResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022%\n\010snapshot\030\002 \001(\0132\023.Trav"
-    "elPassSnapshot*\212\001\n\024PlayerActivityStatus\022"
-    "\037\n\033PLAYER_ACTIVITY_UNSCHEDULED\020\000\022\034\n\030PLAY"
-    "ER_ACTIVITY_UPCOMING\020\001\022\030\n\024PLAYER_ACTIVIT"
-    "Y_OPEN\020\002\022\031\n\025PLAYER_ACTIVITY_ENDED\020\003*\326\001\n\026"
-    "PlayerActivityCategory\022(\n$PLAYER_ACTIVIT"
-    "Y_CATEGORY_UNSPECIFIED\020\000\022\"\n\036PLAYER_ACTIV"
-    "ITY_CATEGORY_DAILY\020\001\022$\n PLAYER_ACTIVITY_"
-    "CATEGORY_LIMITED\020\002\022$\n PLAYER_ACTIVITY_CA"
-    "TEGORY_BENEFIT\020\003\022\"\n\036PLAYER_ACTIVITY_CATE"
-    "GORY_OTHER\020\004*\360\001\n\030PlayerActivityRewardTyp"
-    "e\022&\n\"PLAYER_ACTIVITY_REWARD_UNSPECIFIED\020"
-    "\000\022%\n!PLAYER_ACTIVITY_REWARD_EXPERIENCE\020\001"
-    "\022\036\n\032PLAYER_ACTIVITY_REWARD_TAO\020\002\022\037\n\033PLAY"
-    "ER_ACTIVITY_REWARD_ITEM\020\003\022$\n PLAYER_ACTI"
-    "VITY_REWARD_EQUIPMENT\020\004\022\036\n\032PLAYER_ACTIVI"
-    "TY_REWARD_PET\020\005*\223\002\n\027PlayerActivityEntryK"
-    "ind\022%\n!PLAYER_ACTIVITY_ENTRY_UNSPECIFIED"
-    "\020\000\022!\n\035PLAYER_ACTIVITY_ENTRY_MISSION\020\001\022(\n"
-    "$PLAYER_ACTIVITY_ENTRY_FESTIVAL_BEAST\020\002\022"
-    "%\n!PLAYER_ACTIVITY_ENTRY_TRAVEL_PASS\020\003\022-"
-    "\n)PLAYER_ACTIVITY_ENTRY_APPEARANCE_SHOWC"
-    "ASE\020\004\022.\n*PLAYER_ACTIVITY_ENTRY_SPIRIT_SH"
-    "OP_SHOWCASE\020\005*\355\001\n\022FestivalBeastPhase\022$\n "
-    "FESTIVAL_BEAST_PHASE_UNSPECIFIED\020\000\022$\n FE"
-    "STIVAL_BEAST_PHASE_UNSCHEDULED\020\001\022!\n\035FEST"
-    "IVAL_BEAST_PHASE_UPCOMING\020\002\022\035\n\031FESTIVAL_"
-    "BEAST_PHASE_OPEN\020\003\022\'\n#FESTIVAL_BEAST_PHA"
-    "SE_CLAIM_SHOWCASE\020\004\022 \n\034FESTIVAL_BEAST_PH"
-    "ASE_HISTORY\020\005*\237\004\n\034FestivalBeastActionBlo"
-    "ckCode\022\035\n\031FESTIVAL_BEAST_BLOCK_NONE\020\000\022!\n"
-    "\035FESTIVAL_BEAST_BLOCK_NOT_OPEN\020\001\022\'\n#FEST"
-    "IVAL_BEAST_BLOCK_CONFIG_INVALID\020\002\022\037\n\033FES"
-    "TIVAL_BEAST_BLOCK_FROZEN\020\003\022\"\n\036FESTIVAL_B"
-    "EAST_BLOCK_IN_BATTLE\020\004\022%\n!FESTIVAL_BEAST"
-    "_BLOCK_PET_REQUIRED\020\005\022!\n\035FESTIVAL_BEAST_"
-    "BLOCK_PET_DEAD\020\006\022)\n%FESTIVAL_BEAST_BLOCK"
-    "_LAUNCH_IN_FLIGHT\020\007\022%\n!FESTIVAL_BEAST_BL"
-    "OCK_NOT_ELIGIBLE\020\010\022(\n$FESTIVAL_BEAST_BLO"
-    "CK_ALREADY_CLAIMED\020\t\022)\n%FESTIVAL_BEAST_B"
-    "LOCK_CLAIM_CONFIRMING\020\n\0220\n,FESTIVAL_BEAS"
-    "T_BLOCK_EXCLUSIVE_SLOT_OCCUPIED\020\013\022,\n(FES"
-    "TIVAL_BEAST_BLOCK_SERVICE_UNAVAILABLE\020\014*"
-    "\321\001\n\030FestivalBeastLaunchState\022%\n!FESTIVAL"
-    "_BEAST_LAUNCH_UNSPECIFIED\020\000\022#\n\037FESTIVAL_"
-    "BEAST_LAUNCH_LAUNCHING\020\001\022\"\n\036FESTIVAL_BEA"
-    "ST_LAUNCH_ADMITTED\020\002\022\"\n\036FESTIVAL_BEAST_L"
-    "AUNCH_REJECTED\020\003\022!\n\035FESTIVAL_BEAST_LAUNC"
-    "H_UNKNOWN\020\004*\322\001\n\031FestivalBeastClaimOutcom"
-    "e\022$\n FESTIVAL_BEAST_CLAIM_UNSPECIFIED\020\000\022"
-    " \n\034FESTIVAL_BEAST_CLAIM_APPLIED\020\001\022(\n$FES"
-    "TIVAL_BEAST_CLAIM_ALREADY_CLAIMED\020\002\022!\n\035F"
-    "ESTIVAL_BEAST_CLAIM_REJECTED\020\003\022 \n\034FESTIV"
-    "AL_BEAST_CLAIM_UNKNOWN\020\004*\313\001\n\036FestivalBea"
-    "stMaterialQuotaMode\022\'\n#FESTIVAL_MATERIAL"
-    "_QUOTA_UNSPECIFIED\020\000\022+\n\'FESTIVAL_MATERIA"
-    "L_QUOTA_STAGE1_LIFETIME\020\001\022)\n%FESTIVAL_MA"
-    "TERIAL_QUOTA_STAGE2_WEEKLY\020\002\022(\n$FESTIVAL"
-    "_MATERIAL_QUOTA_DAILY_LEGACY\020\0032\273\007\n\031Scene"
-    "ActivityClientPlayer\022D\n\017GetActivityList\022"
-    "\027.GetActivityListRequest\032\030.GetActivityLi"
-    "stResponse\022h\n\033ClaimActivityVitalityRewar"
-    "d\022#.ClaimActivityVitalityRewardRequest\032$"
-    ".ClaimActivityVitalityRewardResponse\022Y\n\026"
-    "GetFestivalBeastDetail\022\036.GetFestivalBeas"
-    "tDetailRequest\032\037.GetFestivalBeastDetailR"
-    "esponse\022h\n\033StartFestivalBeastChallenge\022#"
-    ".StartFestivalBeastChallengeRequest\032$.St"
-    "artFestivalBeastChallengeResponse\022_\n\030Cla"
-    "imFestivalBeastReward\022 .ClaimFestivalBea"
-    "stRewardRequest\032!.ClaimFestivalBeastRewa"
-    "rdResponse\022M\n\022GetTravelPassState\022\032.GetTr"
-    "avelPassStateRequest\032\033.GetTravelPassStat"
-    "eResponse\022\\\n\027UnlockTravelPassPremium\022\037.U"
-    "nlockTravelPassPremiumRequest\032 .UnlockTr"
-    "avelPassPremiumResponse\022V\n\025ClaimTravelPa"
-    "ssReward\022\035.ClaimTravelPassRewardRequest\032"
-    "\036.ClaimTravelPassRewardResponse\022\\\n\027Equip"
-    "TravelPassCosmetic\022\037.EquipTravelPassCosm"
-    "eticRequest\032 .EquipTravelPassCosmeticRes"
-    "ponse\022Y\n\026SelectActiveTravelPass\022\036.Select"
-    "ActiveTravelPassRequest\032\037.SelectActiveTr"
-    "avelPassResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001"
-    "\230\324a\003b\006proto3"
+    "oto\"|\n\030PlayerActivityRewardItem\022\026\n\016item_"
+    "config_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004\022\020\n\010icon_k"
+    "ey\030\004 \001(\t\022\033\n\023binding_description\030\005 \001(\tJ\004\010"
+    "\003\020\004R\004name\"\265\005\n\022PlayerActivityInfo\022\023\n\013acti"
+    "vity_id\030\001 \001(\r\022\022\n\nmission_id\030\002 \001(\r\022\014\n\004nam"
+    "e\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\020\n\010icon_key"
+    "\030\005 \001(\t\022%\n\006status\030\006 \001(\0162\025.PlayerActivityS"
+    "tatus\022\024\n\014starts_at_ms\030\007 \001(\004\022\022\n\nends_at_m"
+    "s\030\010 \001(\004\022\027\n\017can_participate\030\t \001(\010\022\032\n\022unav"
+    "ailable_reason\030\n \001(\t\022\021\n\treward_id\030\013 \001(\r\022"
+    "\026\n\016definition_key\030\014 \001(\t\022\036\n\026configuration"
+    "_revision\030\r \001(\004\022)\n\010category\030\016 \001(\0162\027.Play"
+    "erActivityCategory\022/\n\014reward_types\030\017 \003(\016"
+    "2\031.PlayerActivityRewardType\022,\n\nentry_kin"
+    "d\030\020 \001(\0162\030.PlayerActivityEntryKind\022\025\n\rmis"
+    "sion_scope\030\021 \001(\r\022\036\n\026completion_count_kno"
+    "wn\030\022 \001(\010\022\027\n\017completed_count\030\023 \001(\r\022\030\n\020com"
+    "pletion_limit\030\024 \001(\r\022\031\n\021completion_period"
+    "\030\025 \001(\t\022\027\n\017vitality_points\030\026 \001(\r\022*\n\007rewar"
+    "ds\030\027 \003(\0132\031.PlayerActivityRewardItem\022\034\n\024h"
+    "as_claimable_reward\030\030 \001(\010\"\333\001\n\034PlayerActi"
+    "vityVitalityReward\022\024\n\014threshold_id\030\001 \001(\r"
+    "\022\027\n\017required_points\030\002 \001(\r\022\021\n\treward_id\030\003"
+    " \001(\r\022\021\n\tcan_claim\030\004 \001(\010\022\017\n\007claimed\030\005 \001(\010"
+    "\022\017\n\007durable\030\006 \001(\010\022\032\n\022unavailable_reason\030"
+    "\007 \001(\t\022(\n\005items\030\010 \003(\0132\031.PlayerActivityRew"
+    "ardItem\"\241\002\n\036PlayerActivityVitalitySnapsh"
+    "ot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022unavailable_rea"
+    "son\030\002 \001(\t\022\017\n\007rule_id\030\003 \001(\r\022\036\n\026configurat"
+    "ion_revision\030\004 \001(\004\022\021\n\tperiod_id\030\005 \001(\004\022\033\n"
+    "\023period_starts_at_ms\030\006 \001(\004\022\031\n\021period_end"
+    "s_at_ms\030\007 \001(\004\022\016\n\006points\030\010 \001(\r\022\024\n\014points_"
+    "limit\030\t \001(\r\022.\n\007rewards\030\n \003(\0132\035.PlayerAct"
+    "ivityVitalityReward\"\030\n\026GetActivityListRe"
+    "quest\"\265\001\n\027GetActivityListResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\nact"
+    "ivities\030\002 \003(\0132\023.PlayerActivityInfo\022\026\n\016se"
+    "rver_time_ms\030\003 \001(\004\0221\n\010vitality\030\004 \001(\0132\037.P"
+    "layerActivityVitalitySnapshot\"\222\001\n\"ClaimA"
+    "ctivityVitalityRewardRequest\022\017\n\007rule_id\030"
+    "\001 \001(\r\022\036\n\026configuration_revision\030\002 \001(\004\022\021\n"
+    "\tperiod_id\030\003 \001(\004\022\024\n\014threshold_id\030\004 \001(\r\022\022"
+    "\n\nrequest_id\030\005 \001(\t\"\310\001\n#ClaimActivityVita"
+    "lityRewardResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\0221\n\010snapshot\030\002 \001(\0132\037.P"
+    "layerActivityVitalitySnapshot\022\022\n\nrequest"
+    "_id\030\003 \001(\t\022\017\n\007claimed\030\004 \001(\010\022\017\n\007durable\030\005 "
+    "\001(\010\022\020\n\010replayed\030\006 \001(\010\"\305\002\n\036FestivalBeastP"
+    "endingLaunchInfo\022\031\n\021client_request_id\030\001 "
+    "\001(\t\022\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017con"
+    "fig_revision\030\003 \001(\r\022\025\n\rlocked_pet_id\030\004 \001("
+    "\004\022\027\n\017matched_tier_id\030\005 \001(\r\022/\n\014launch_sta"
+    "te\030\006 \001(\0162\031.FestivalBeastLaunchState\022\021\n\tb"
+    "attle_id\030\007 \001(\004\022\027\n\017requested_at_ms\030\010 \001(\004\022"
+    "\026\n\016admitted_at_ms\030\t \001(\004\022\025\n\rreject_tip_id"
+    "\030\n \001(\r\022\025\n\rreject_reason\030\013 \001(\t\"\347\003\n\034Festiv"
+    "alBeastMaterialSummary\0223\n\nquota_mode\030\001 \001"
+    "(\0162\037.FestivalBeastMaterialQuotaMode\022\032\n\022e"
+    "xpected_win_units\030\002 \001(\r\022 \n\030earnable_rema"
+    "ining_units\030\003 \001(\r\022\027\n\017available_units\030\004 \001"
+    "(\004\022 \n\030available_tradable_units\030\005 \001(\004\022\024\n\014"
+    "earned_today\030\006 \001(\r\022\023\n\013daily_limit\030\007 \001(\r\022"
+    "\030\n\020day_starts_at_ms\030\010 \001(\004\022\034\n\024next_day_re"
+    "set_at_ms\030\t \001(\004\022\033\n\023weekly_phase_active\030\n"
+    " \001(\010\022\027\n\017lifetime_earned\030\013 \001(\r\022\026\n\016lifetim"
+    "e_limit\030\014 \001(\r\022\030\n\020earned_this_week\030\r \001(\r\022"
+    "\024\n\014weekly_limit\030\016 \001(\r\022\031\n\021week_starts_at_"
+    "ms\030\017 \001(\004\022\035\n\025next_week_reset_at_ms\030\020 \001(\004\""
+    "=\n\035GetFestivalBeastDetailRequest\022\034\n\024acti"
+    "vity_instance_id\030\001 \001(\r\"\315\t\n\036GetFestivalBe"
+    "astDetailResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022\025\n\rserver_now_ms\030\002 \001(\004"
+    "\022\"\n\005phase\030\003 \001(\0162\023.FestivalBeastPhase\022\034\n\024"
+    "activity_instance_id\030\004 \001(\r\022\027\n\017config_rev"
+    "ision\030\005 \001(\r\022\025\n\ractivity_name\030\006 \001(\t\022\021\n\tbo"
+    "ss_name\030\007 \001(\t\022\030\n\020banner_asset_key\030\010 \001(\t\022"
+    "\020\n\010icon_key\030\t \001(\t\022\035\n\025effective_start_at_"
+    "ms\030\n \001(\004\022\033\n\023effective_end_at_ms\030\013 \001(\004\022 \n"
+    "\030claim_showcase_end_at_ms\030\014 \001(\004\022\024\n\014curre"
+    "nt_wins\030\r \001(\r\022\025\n\rrequired_wins\030\016 \001(\r\022\027\n\017"
+    "reward_identity\030\017 \001(\t\022!\n\031reward_definiti"
+    "on_version\030\020 \001(\r\022\033\n\023reward_pet_table_id\030"
+    "\021 \001(\r\022\033\n\023reward_pet_model_id\030\022 \001(\r\022\027\n\017re"
+    "ward_pet_name\030\023 \001(\t\022!\n\031has_permanent_eli"
+    "gibility\030\024 \001(\010\022&\n\036eligibility_source_ins"
+    "tance_id\030\025 \001(\r\022 \n\030eligibility_earned_at_"
+    "ms\030\026 \001(\004\022\026\n\016reward_claimed\030\027 \001(\010\022\034\n\024rewa"
+    "rd_claim_durable\030\030 \001(\010\022\026\n\016claimed_pet_id"
+    "\030\031 \001(\004\022\025\n\rclaimed_at_ms\030\032 \001(\004\022\030\n\020claim_r"
+    "equest_id\030\033 \001(\t\022\033\n\023can_start_challenge\030\034"
+    " \001(\010\0227\n\020start_block_code\030\035 \001(\0162\035.Festiva"
+    "lBeastActionBlockCode\022\032\n\022start_block_rea"
+    "son\030\036 \001(\t\022\030\n\020can_claim_reward\030\037 \001(\010\0227\n\020c"
+    "laim_block_code\030  \001(\0162\035.FestivalBeastAct"
+    "ionBlockCode\022\032\n\022claim_block_reason\030! \001(\t"
+    "\0227\n\016pending_launch\030\" \001(\0132\037.FestivalBeast"
+    "PendingLaunchInfo\0227\n\020material_summary\030# "
+    "\001(\0132\035.FestivalBeastMaterialSummary\022\027\n\017ma"
+    "tched_tier_id\030$ \001(\r\022\023\n\013round_limit\030% \001(\r"
+    "\022\034\n\024heavy_damage_percent\030& \001(\r\022\026\n\016state_"
+    "revision\030\' \001(\004\"v\n\"StartFestivalBeastChal"
+    "lengeRequest\022\031\n\021client_request_id\030\001 \001(\t\022"
+    "\034\n\024activity_instance_id\030\002 \001(\r\022\027\n\017config_"
+    "revision\030\003 \001(\r\"\235\002\n#StartFestivalBeastCha"
+    "llengeResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022/\n\014launch_state\030\002 \001(\0162\031.F"
+    "estivalBeastLaunchState\022\020\n\010replayed\030\003 \001("
+    "\010\022\031\n\021client_request_id\030\004 \001(\t\022\025\n\rlocked_p"
+    "et_id\030\005 \001(\004\022\021\n\tbattle_id\030\006 \001(\004\022\027\n\017matche"
+    "d_tier_id\030\007 \001(\r\022\026\n\016admitted_at_ms\030\010 \001(\004\022"
+    "\025\n\rreject_reason\030\t \001(\t\"U\n\037ClaimFestivalB"
+    "eastRewardRequest\022\031\n\021client_request_id\030\001"
+    " \001(\t\022\027\n\017reward_identity\030\002 \001(\t\"\265\002\n ClaimF"
+    "estivalBeastRewardResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022+\n\007outcome\030\002 "
+    "\001(\0162\032.FestivalBeastClaimOutcome\022\020\n\010repla"
+    "yed\030\003 \001(\010\022\017\n\007durable\030\004 \001(\010\022\031\n\021client_req"
+    "uest_id\030\005 \001(\t\022\027\n\017reward_identity\030\006 \001(\t\022!"
+    "\n\031reward_definition_version\030\007 \001(\r\022\033\n\023rew"
+    "ard_pet_table_id\030\010 \001(\r\022\016\n\006pet_id\030\t \001(\004\022\025"
+    "\n\rclaimed_at_ms\030\n \001(\004\"\254\004\n\022TravelPassTier"
+    "View\022\017\n\007tier_id\030\001 \001(\r\022\022\n\ntier_index\030\002 \001("
+    "\r\022\027\n\017required_points\030\003 \001(\r\022\017\n\007reached\030\004 "
+    "\001(\010\022\024\n\014free_item_id\030\005 \001(\r\022\027\n\017free_item_c"
+    "ount\030\006 \001(\r\022\032\n\022free_item_icon_key\030\010 \001(\t\022\021"
+    "\n\tfree_gold\030\t \001(\004\022\031\n\021free_cosmetic_key\030\n"
+    " \001(\t\022\024\n\014free_claimed\030\014 \001(\010\022\026\n\016free_can_c"
+    "laim\030\r \001(\010\022\027\n\017premium_item_id\030\016 \001(\r\022\032\n\022p"
+    "remium_item_count\030\017 \001(\r\022\035\n\025premium_item_"
+    "icon_key\030\021 \001(\t\022\024\n\014premium_gold\030\022 \001(\004\022\034\n\024"
+    "premium_cosmetic_key\030\023 \001(\t\022\027\n\017premium_cl"
+    "aimed\030\025 \001(\010\022\031\n\021premium_can_claim\030\026 \001(\010J\004"
+    "\010\007\020\010J\004\010\013\020\014J\004\010\020\020\021J\004\010\024\020\025R\016free_item_nameR\022"
+    "free_cosmetic_nameR\021premium_item_nameR\025p"
+    "remium_cosmetic_name\"\261\002\n\026TravelPassCatal"
+    "ogEntry\022\017\n\007pass_id\030\001 \001(\r\022\020\n\010icon_key\030\003 \001"
+    "(\t\022\030\n\020banner_asset_key\030\004 \001(\t\022\022\n\nsort_ord"
+    "er\030\005 \001(\r\022\023\n\013is_archived\030\006 \001(\010\022\021\n\tis_acti"
+    "ve\030\007 \001(\010\022\027\n\017progress_points\030\010 \001(\r\022\022\n\nmax"
+    "_points\030\t \001(\r\022\030\n\020premium_unlocked\030\n \001(\010\022"
+    "\027\n\017claimable_count\030\013 \001(\r\022\031\n\021open_for_pro"
+    "gress\030\014 \001(\010\022\027\n\017open_for_unlock\030\r \001(\010J\004\010\002"
+    "\020\003R\004name\"\226\007\n\022TravelPassSnapshot\022\021\n\tavail"
+    "able\030\001 \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\025"
+    "\n\rserver_now_ms\030\003 \001(\004\022\025\n\rpass_revision\030\004"
+    " \001(\004\022\017\n\007pass_id\030\005 \001(\r\022\027\n\017config_revision"
+    "\030\006 \001(\r\022\020\n\010icon_key\030\t \001(\t\022\030\n\020banner_asset"
+    "_key\030\n \001(\t\022\024\n\014starts_at_ms\030\013 \001(\004\022\022\n\nends"
+    "_at_ms\030\014 \001(\004\022\031\n\021open_for_progress\030\r \001(\010\022"
+    "\027\n\017open_for_unlock\030\016 \001(\010\022\027\n\017progress_poi"
+    "nts\030\017 \001(\r\022\022\n\nmax_points\030\020 \001(\r\022\026\n\016pve_win"
+    "_points\030\021 \001(\r\022\036\n\026hard_or_pvp_win_points\030"
+    "\022 \001(\r\022\"\n\032pvp_qualified_other_points\030\023 \001("
+    "\r\022\030\n\020premium_unlocked\030\024 \001(\010\022\036\n\026premium_u"
+    "nlocked_at_ms\030\025 \001(\004\022\035\n\025premium_currency_"
+    "type\030\026 \001(\r\022\025\n\rpremium_price\030\027 \001(\004\022\027\n\017dia"
+    "mond_balance\030\030 \001(\004\022\034\n\024bind_diamond_balan"
+    "ce\030\031 \001(\004\022\034\n\024claimable_free_count\030\032 \001(\r\022\037"
+    "\n\027claimable_premium_count\030\033 \001(\r\022!\n\031retro"
+    "active_premium_count\030\034 \001(\r\022\"\n\005tiers\030\035 \003("
+    "\0132\023.TravelPassTierView\022\036\n\026unlocked_cosme"
+    "tic_keys\030\036 \003(\t\022\032\n\022equipped_frame_key\030\037 \001"
+    "(\t\022\032\n\022equipped_title_key\030  \001(\t\022\026\n\016active"
+    "_pass_id\030! \001(\r\022*\n\tbookshelf\030\" \003(\0132\027.Trav"
+    "elPassCatalogEntryJ\004\010\007\020\010J\004\010\010\020\tR\004nameR\013de"
+    "scription\",\n\031GetTravelPassStateRequest\022\017"
+    "\n\007pass_id\030\001 \001(\r\"k\n\032GetTravelPassStateRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022%\n\010snapshot\030\002 \001(\0132\023.TravelPassSnap"
+    "shot\"\246\001\n\036UnlockTravelPassPremiumRequest\022"
+    "\031\n\021client_request_id\030\001 \001(\004\022\017\n\007pass_id\030\002 "
+    "\001(\r\022\036\n\026expected_currency_type\030\003 \001(\r\022\026\n\016e"
+    "xpected_price\030\004 \001(\004\022 \n\030expected_config_r"
+    "evision\030\005 \001(\r\"\202\001\n\037UnlockTravelPassPremiu"
+    "mResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022%\n\010snapshot\030\002 \001(\0132\023.TravelPass"
+    "Snapshot\022\020\n\010replayed\030\003 \001(\010\"u\n\034ClaimTrave"
+    "lPassRewardRequest\022\031\n\021client_request_id\030"
+    "\001 \001(\004\022\017\n\007pass_id\030\002 \001(\r\022\022\n\ntier_index\030\003 \001"
+    "(\r\022\025\n\rpremium_track\030\004 \001(\010\"\256\001\n\035ClaimTrave"
+    "lPassRewardResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022%\n\010snapshot\030\002 \001(\0132\023."
+    "TravelPassSnapshot\022\025\n\003bag\030\003 \001(\0132\010.BagInf"
+    "o\022\020\n\010replayed\030\004 \001(\010\022\025\n\rclaimed_count\030\005 \001"
+    "(\r\"M\n\036EquipTravelPassCosmeticRequest\022\025\n\r"
+    "cosmetic_slot\030\001 \001(\r\022\024\n\014cosmetic_key\030\002 \001("
+    "\t\"p\n\037EquipTravelPassCosmeticResponse\022&\n\r"
+    "error_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\010"
+    "snapshot\030\002 \001(\0132\023.TravelPassSnapshot\"0\n\035S"
+    "electActiveTravelPassRequest\022\017\n\007pass_id\030"
+    "\001 \001(\r\"o\n\036SelectActiveTravelPassResponse\022"
+    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
+    "%\n\010snapshot\030\002 \001(\0132\023.TravelPassSnapshot*\212"
+    "\001\n\024PlayerActivityStatus\022\037\n\033PLAYER_ACTIVI"
+    "TY_UNSCHEDULED\020\000\022\034\n\030PLAYER_ACTIVITY_UPCO"
+    "MING\020\001\022\030\n\024PLAYER_ACTIVITY_OPEN\020\002\022\031\n\025PLAY"
+    "ER_ACTIVITY_ENDED\020\003*\326\001\n\026PlayerActivityCa"
+    "tegory\022(\n$PLAYER_ACTIVITY_CATEGORY_UNSPE"
+    "CIFIED\020\000\022\"\n\036PLAYER_ACTIVITY_CATEGORY_DAI"
+    "LY\020\001\022$\n PLAYER_ACTIVITY_CATEGORY_LIMITED"
+    "\020\002\022$\n PLAYER_ACTIVITY_CATEGORY_BENEFIT\020\003"
+    "\022\"\n\036PLAYER_ACTIVITY_CATEGORY_OTHER\020\004*\360\001\n"
+    "\030PlayerActivityRewardType\022&\n\"PLAYER_ACTI"
+    "VITY_REWARD_UNSPECIFIED\020\000\022%\n!PLAYER_ACTI"
+    "VITY_REWARD_EXPERIENCE\020\001\022\036\n\032PLAYER_ACTIV"
+    "ITY_REWARD_TAO\020\002\022\037\n\033PLAYER_ACTIVITY_REWA"
+    "RD_ITEM\020\003\022$\n PLAYER_ACTIVITY_REWARD_EQUI"
+    "PMENT\020\004\022\036\n\032PLAYER_ACTIVITY_REWARD_PET\020\005*"
+    "\223\002\n\027PlayerActivityEntryKind\022%\n!PLAYER_AC"
+    "TIVITY_ENTRY_UNSPECIFIED\020\000\022!\n\035PLAYER_ACT"
+    "IVITY_ENTRY_MISSION\020\001\022(\n$PLAYER_ACTIVITY"
+    "_ENTRY_FESTIVAL_BEAST\020\002\022%\n!PLAYER_ACTIVI"
+    "TY_ENTRY_TRAVEL_PASS\020\003\022-\n)PLAYER_ACTIVIT"
+    "Y_ENTRY_APPEARANCE_SHOWCASE\020\004\022.\n*PLAYER_"
+    "ACTIVITY_ENTRY_SPIRIT_SHOP_SHOWCASE\020\005*\355\001"
+    "\n\022FestivalBeastPhase\022$\n FESTIVAL_BEAST_P"
+    "HASE_UNSPECIFIED\020\000\022$\n FESTIVAL_BEAST_PHA"
+    "SE_UNSCHEDULED\020\001\022!\n\035FESTIVAL_BEAST_PHASE"
+    "_UPCOMING\020\002\022\035\n\031FESTIVAL_BEAST_PHASE_OPEN"
+    "\020\003\022\'\n#FESTIVAL_BEAST_PHASE_CLAIM_SHOWCAS"
+    "E\020\004\022 \n\034FESTIVAL_BEAST_PHASE_HISTORY\020\005*\237\004"
+    "\n\034FestivalBeastActionBlockCode\022\035\n\031FESTIV"
+    "AL_BEAST_BLOCK_NONE\020\000\022!\n\035FESTIVAL_BEAST_"
+    "BLOCK_NOT_OPEN\020\001\022\'\n#FESTIVAL_BEAST_BLOCK"
+    "_CONFIG_INVALID\020\002\022\037\n\033FESTIVAL_BEAST_BLOC"
+    "K_FROZEN\020\003\022\"\n\036FESTIVAL_BEAST_BLOCK_IN_BA"
+    "TTLE\020\004\022%\n!FESTIVAL_BEAST_BLOCK_PET_REQUI"
+    "RED\020\005\022!\n\035FESTIVAL_BEAST_BLOCK_PET_DEAD\020\006"
+    "\022)\n%FESTIVAL_BEAST_BLOCK_LAUNCH_IN_FLIGH"
+    "T\020\007\022%\n!FESTIVAL_BEAST_BLOCK_NOT_ELIGIBLE"
+    "\020\010\022(\n$FESTIVAL_BEAST_BLOCK_ALREADY_CLAIM"
+    "ED\020\t\022)\n%FESTIVAL_BEAST_BLOCK_CLAIM_CONFI"
+    "RMING\020\n\0220\n,FESTIVAL_BEAST_BLOCK_EXCLUSIV"
+    "E_SLOT_OCCUPIED\020\013\022,\n(FESTIVAL_BEAST_BLOC"
+    "K_SERVICE_UNAVAILABLE\020\014*\321\001\n\030FestivalBeas"
+    "tLaunchState\022%\n!FESTIVAL_BEAST_LAUNCH_UN"
+    "SPECIFIED\020\000\022#\n\037FESTIVAL_BEAST_LAUNCH_LAU"
+    "NCHING\020\001\022\"\n\036FESTIVAL_BEAST_LAUNCH_ADMITT"
+    "ED\020\002\022\"\n\036FESTIVAL_BEAST_LAUNCH_REJECTED\020\003"
+    "\022!\n\035FESTIVAL_BEAST_LAUNCH_UNKNOWN\020\004*\322\001\n\031"
+    "FestivalBeastClaimOutcome\022$\n FESTIVAL_BE"
+    "AST_CLAIM_UNSPECIFIED\020\000\022 \n\034FESTIVAL_BEAS"
+    "T_CLAIM_APPLIED\020\001\022(\n$FESTIVAL_BEAST_CLAI"
+    "M_ALREADY_CLAIMED\020\002\022!\n\035FESTIVAL_BEAST_CL"
+    "AIM_REJECTED\020\003\022 \n\034FESTIVAL_BEAST_CLAIM_U"
+    "NKNOWN\020\004*\313\001\n\036FestivalBeastMaterialQuotaM"
+    "ode\022\'\n#FESTIVAL_MATERIAL_QUOTA_UNSPECIFI"
+    "ED\020\000\022+\n\'FESTIVAL_MATERIAL_QUOTA_STAGE1_L"
+    "IFETIME\020\001\022)\n%FESTIVAL_MATERIAL_QUOTA_STA"
+    "GE2_WEEKLY\020\002\022(\n$FESTIVAL_MATERIAL_QUOTA_"
+    "DAILY_LEGACY\020\0032\273\007\n\031SceneActivityClientPl"
+    "ayer\022D\n\017GetActivityList\022\027.GetActivityLis"
+    "tRequest\032\030.GetActivityListResponse\022h\n\033Cl"
+    "aimActivityVitalityReward\022#.ClaimActivit"
+    "yVitalityRewardRequest\032$.ClaimActivityVi"
+    "talityRewardResponse\022Y\n\026GetFestivalBeast"
+    "Detail\022\036.GetFestivalBeastDetailRequest\032\037"
+    ".GetFestivalBeastDetailResponse\022h\n\033Start"
+    "FestivalBeastChallenge\022#.StartFestivalBe"
+    "astChallengeRequest\032$.StartFestivalBeast"
+    "ChallengeResponse\022_\n\030ClaimFestivalBeastR"
+    "eward\022 .ClaimFestivalBeastRewardRequest\032"
+    "!.ClaimFestivalBeastRewardResponse\022M\n\022Ge"
+    "tTravelPassState\022\032.GetTravelPassStateReq"
+    "uest\032\033.GetTravelPassStateResponse\022\\\n\027Unl"
+    "ockTravelPassPremium\022\037.UnlockTravelPassP"
+    "remiumRequest\032 .UnlockTravelPassPremiumR"
+    "esponse\022V\n\025ClaimTravelPassReward\022\035.Claim"
+    "TravelPassRewardRequest\032\036.ClaimTravelPas"
+    "sRewardResponse\022\\\n\027EquipTravelPassCosmet"
+    "ic\022\037.EquipTravelPassCosmeticRequest\032 .Eq"
+    "uipTravelPassCosmeticResponse\022Y\n\026SelectA"
+    "ctiveTravelPass\022\036.SelectActiveTravelPass"
+    "Request\032\037.SelectActiveTravelPassResponse"
+    "\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto_deps[3] = {
@@ -7040,7 +6951,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5factivity_2epr
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto = {
     false,
     false,
-    11132,
+    11116,
     descriptor_table_protodef_proto_2fscene_2fplayer_5factivity_2eproto,
     "proto/scene/player_activity.proto",
     &descriptor_table_proto_2fscene_2fplayer_5factivity_2eproto_once,
@@ -7133,7 +7044,6 @@ PROTOBUF_NDEBUG_INLINE PlayerActivityRewardItem::Impl_::Impl_(
     [[maybe_unused]] const ::PlayerActivityRewardItem& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
         icon_key_(arena, from.icon_key_),
         binding_description_(arena, from.binding_description_) {}
 
@@ -7165,7 +7075,6 @@ PROTOBUF_NDEBUG_INLINE PlayerActivityRewardItem::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
         icon_key_(arena),
         binding_description_(arena) {}
 
@@ -7189,7 +7098,6 @@ inline void PlayerActivityRewardItem::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.binding_description_.Destroy();
   this_._impl_.~Impl_();
@@ -7229,18 +7137,15 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.binding_description_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000018U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000cU)) {
     ::memset(&_impl_.count_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.item_config_id_) -
         reinterpret_cast<char*>(&_impl_.count_)) + sizeof(_impl_.item_config_id_));
@@ -7269,7 +7174,7 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 item_config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_item_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7278,7 +7183,7 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
   }
 
   // uint64 count = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -7286,18 +7191,8 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PlayerActivityRewardItem.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // string icon_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -7307,7 +7202,7 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
   }
 
   // string binding_description = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_binding_description().empty()) {
       const ::std::string& _s = this_._internal_binding_description();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -7341,37 +7236,30 @@ PROTOBUF_NOINLINE void PlayerActivityRewardItem::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     // string icon_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // string binding_description = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_binding_description().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_binding_description());
       }
     }
     // uint64 count = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_count());
       }
     }
     // uint32 item_config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_item_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_config_id());
@@ -7395,17 +7283,8 @@ void PlayerActivityRewardItem::MergeImpl(::google::protobuf::MessageLite& to_msg
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -7414,7 +7293,7 @@ void PlayerActivityRewardItem::MergeImpl(::google::protobuf::MessageLite& to_msg
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_binding_description().empty()) {
         _this->_internal_set_binding_description(from._internal_binding_description());
       } else {
@@ -7423,12 +7302,12 @@ void PlayerActivityRewardItem::MergeImpl(::google::protobuf::MessageLite& to_msg
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_count() != 0) {
         _this->_impl_.count_ = from._impl_.count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_item_config_id() != 0) {
         _this->_impl_.item_config_id_ = from._impl_.item_config_id_;
       }
@@ -7453,7 +7332,6 @@ void PlayerActivityRewardItem::InternalSwap(PlayerActivityRewardItem* PROTOBUF_R
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.binding_description_, &other->_impl_.binding_description_, arena);
   ::google::protobuf::internal::memswap<
@@ -14113,14 +13991,10 @@ PROTOBUF_NDEBUG_INLINE TravelPassTierView::Impl_::Impl_(
     [[maybe_unused]] const ::TravelPassTierView& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        free_item_name_(arena, from.free_item_name_),
         free_item_icon_key_(arena, from.free_item_icon_key_),
         free_cosmetic_key_(arena, from.free_cosmetic_key_),
-        free_cosmetic_name_(arena, from.free_cosmetic_name_),
-        premium_item_name_(arena, from.premium_item_name_),
         premium_item_icon_key_(arena, from.premium_item_icon_key_),
-        premium_cosmetic_key_(arena, from.premium_cosmetic_key_),
-        premium_cosmetic_name_(arena, from.premium_cosmetic_name_) {}
+        premium_cosmetic_key_(arena, from.premium_cosmetic_key_) {}
 
 TravelPassTierView::TravelPassTierView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -14150,14 +14024,10 @@ PROTOBUF_NDEBUG_INLINE TravelPassTierView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        free_item_name_(arena),
         free_item_icon_key_(arena),
         free_cosmetic_key_(arena),
-        free_cosmetic_name_(arena),
-        premium_item_name_(arena),
         premium_item_icon_key_(arena),
-        premium_cosmetic_key_(arena),
-        premium_cosmetic_name_(arena) {}
+        premium_cosmetic_key_(arena) {}
 
 inline void TravelPassTierView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -14179,14 +14049,10 @@ inline void TravelPassTierView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.free_item_name_.Destroy();
   this_._impl_.free_item_icon_key_.Destroy();
   this_._impl_.free_cosmetic_key_.Destroy();
-  this_._impl_.free_cosmetic_name_.Destroy();
-  this_._impl_.premium_item_name_.Destroy();
   this_._impl_.premium_item_icon_key_.Destroy();
   this_._impl_.premium_cosmetic_key_.Destroy();
-  this_._impl_.premium_cosmetic_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -14224,41 +14090,34 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.free_item_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.free_item_icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.free_cosmetic_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.free_cosmetic_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.premium_item_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.premium_item_icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.premium_cosmetic_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      _impl_.premium_cosmetic_name_.ClearNonDefaultToEmpty();
-    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+    ::memset(&_impl_.tier_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.free_item_id_) -
+        reinterpret_cast<char*>(&_impl_.tier_id_)) + sizeof(_impl_.free_item_id_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.tier_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.free_claimed_) -
-        reinterpret_cast<char*>(&_impl_.tier_id_)) + sizeof(_impl_.free_claimed_));
+    ::memset(&_impl_.free_gold_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.premium_item_count_) -
+        reinterpret_cast<char*>(&_impl_.free_gold_)) + sizeof(_impl_.premium_item_count_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
-    ::memset(&_impl_.free_can_claim_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    ::memset(&_impl_.premium_gold_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.premium_can_claim_) -
-        reinterpret_cast<char*>(&_impl_.free_can_claim_)) + sizeof(_impl_.premium_can_claim_));
+        reinterpret_cast<char*>(&_impl_.premium_gold_)) + sizeof(_impl_.premium_can_claim_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -14284,7 +14143,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 tier_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_tier_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14293,7 +14152,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 tier_index = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_tier_index() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14302,7 +14161,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 required_points = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_required_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14311,7 +14170,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // bool reached = 4;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_reached() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14320,7 +14179,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 free_item_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_free_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14329,7 +14188,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 free_item_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_free_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14337,18 +14196,8 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
     }
   }
 
-  // string free_item_name = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_free_item_name().empty()) {
-      const ::std::string& _s = this_._internal_free_item_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassTierView.free_item_name");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
   // string free_item_icon_key = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_free_item_icon_key().empty()) {
       const ::std::string& _s = this_._internal_free_item_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14358,7 +14207,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint64 free_gold = 9;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_free_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14367,7 +14216,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // string free_cosmetic_key = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_free_cosmetic_key().empty()) {
       const ::std::string& _s = this_._internal_free_cosmetic_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14376,18 +14225,8 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
     }
   }
 
-  // string free_cosmetic_name = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_free_cosmetic_name().empty()) {
-      const ::std::string& _s = this_._internal_free_cosmetic_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassTierView.free_cosmetic_name");
-      target = stream->WriteStringMaybeAliased(11, _s, target);
-    }
-  }
-
   // bool free_claimed = 12;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_free_claimed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14396,7 +14235,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // bool free_can_claim = 13;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_free_can_claim() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14405,7 +14244,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 premium_item_id = 14;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_premium_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14414,7 +14253,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint32 premium_item_count = 15;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_premium_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14422,18 +14261,8 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
     }
   }
 
-  // string premium_item_name = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_premium_item_name().empty()) {
-      const ::std::string& _s = this_._internal_premium_item_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassTierView.premium_item_name");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
-    }
-  }
-
   // string premium_item_icon_key = 17;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_premium_item_icon_key().empty()) {
       const ::std::string& _s = this_._internal_premium_item_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14443,7 +14272,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // uint64 premium_gold = 18;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_premium_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14452,7 +14281,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // string premium_cosmetic_key = 19;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_premium_cosmetic_key().empty()) {
       const ::std::string& _s = this_._internal_premium_cosmetic_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14461,18 +14290,8 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
     }
   }
 
-  // string premium_cosmetic_name = 20;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-    if (!this_._internal_premium_cosmetic_name().empty()) {
-      const ::std::string& _s = this_._internal_premium_cosmetic_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassTierView.premium_cosmetic_name");
-      target = stream->WriteStringMaybeAliased(20, _s, target);
-    }
-  }
-
   // bool premium_claimed = 21;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_premium_claimed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14481,7 +14300,7 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   }
 
   // bool premium_can_claim = 22;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_premium_can_claim() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14515,155 +14334,127 @@ PROTOBUF_NOINLINE void TravelPassTierView::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string free_item_name = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_free_item_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_free_item_name());
-      }
-    }
     // string free_item_icon_key = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_free_item_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_free_item_icon_key());
       }
     }
     // string free_cosmetic_key = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_free_cosmetic_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_free_cosmetic_key());
       }
     }
-    // string free_cosmetic_name = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_free_cosmetic_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_free_cosmetic_name());
-      }
-    }
-    // string premium_item_name = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_premium_item_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_premium_item_name());
-      }
-    }
     // string premium_item_icon_key = 17;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_premium_item_icon_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_premium_item_icon_key());
       }
     }
     // string premium_cosmetic_key = 19;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_premium_cosmetic_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_premium_cosmetic_key());
       }
     }
-    // string premium_cosmetic_name = 20;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!this_._internal_premium_cosmetic_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_premium_cosmetic_name());
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 tier_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_tier_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_tier_id());
       }
     }
     // uint32 tier_index = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_tier_index() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_tier_index());
       }
     }
     // uint32 required_points = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_required_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_required_points());
       }
     }
     // uint32 free_item_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_free_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_free_item_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 free_gold = 9;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_free_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_free_gold());
       }
     }
     // uint32 free_item_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_free_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_free_item_count());
       }
     }
     // bool reached = 4;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_reached() != 0) {
         total_size += 2;
       }
     }
     // bool free_claimed = 12;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_free_claimed() != 0) {
         total_size += 2;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
     // bool free_can_claim = 13;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_free_can_claim() != 0) {
         total_size += 2;
       }
     }
     // bool premium_claimed = 21;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_premium_claimed() != 0) {
         total_size += 3;
       }
     }
     // uint32 premium_item_id = 14;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_premium_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_premium_item_id());
       }
     }
     // uint32 premium_item_count = 15;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_premium_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_premium_item_count());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
     // uint64 premium_gold = 18;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_premium_gold() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_premium_gold());
       }
     }
     // bool premium_can_claim = 22;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_premium_can_claim() != 0) {
         total_size += 3;
       }
@@ -14688,15 +14479,6 @@ void TravelPassTierView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_free_item_name().empty()) {
-        _this->_internal_set_free_item_name(from._internal_free_item_name());
-      } else {
-        if (_this->_impl_.free_item_name_.IsDefault()) {
-          _this->_internal_set_free_item_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_free_item_icon_key().empty()) {
         _this->_internal_set_free_item_icon_key(from._internal_free_item_icon_key());
       } else {
@@ -14705,7 +14487,7 @@ void TravelPassTierView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_free_cosmetic_key().empty()) {
         _this->_internal_set_free_cosmetic_key(from._internal_free_cosmetic_key());
       } else {
@@ -14714,25 +14496,7 @@ void TravelPassTierView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_free_cosmetic_name().empty()) {
-        _this->_internal_set_free_cosmetic_name(from._internal_free_cosmetic_name());
-      } else {
-        if (_this->_impl_.free_cosmetic_name_.IsDefault()) {
-          _this->_internal_set_free_cosmetic_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_premium_item_name().empty()) {
-        _this->_internal_set_premium_item_name(from._internal_premium_item_name());
-      } else {
-        if (_this->_impl_.premium_item_name_.IsDefault()) {
-          _this->_internal_set_premium_item_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_premium_item_icon_key().empty()) {
         _this->_internal_set_premium_item_icon_key(from._internal_premium_item_icon_key());
       } else {
@@ -14741,7 +14505,7 @@ void TravelPassTierView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_premium_cosmetic_key().empty()) {
         _this->_internal_set_premium_cosmetic_key(from._internal_premium_cosmetic_key());
       } else {
@@ -14750,85 +14514,76 @@ void TravelPassTierView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_tier_id() != 0) {
+        _this->_impl_.tier_id_ = from._impl_.tier_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_tier_index() != 0) {
+        _this->_impl_.tier_index_ = from._impl_.tier_index_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_required_points() != 0) {
+        _this->_impl_.required_points_ = from._impl_.required_points_;
+      }
+    }
     if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!from._internal_premium_cosmetic_name().empty()) {
-        _this->_internal_set_premium_cosmetic_name(from._internal_premium_cosmetic_name());
-      } else {
-        if (_this->_impl_.premium_cosmetic_name_.IsDefault()) {
-          _this->_internal_set_premium_cosmetic_name("");
-        }
+      if (from._internal_free_item_id() != 0) {
+        _this->_impl_.free_item_id_ = from._impl_.free_item_id_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_tier_id() != 0) {
-        _this->_impl_.tier_id_ = from._impl_.tier_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_tier_index() != 0) {
-        _this->_impl_.tier_index_ = from._impl_.tier_index_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_required_points() != 0) {
-        _this->_impl_.required_points_ = from._impl_.required_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
-      if (from._internal_free_item_id() != 0) {
-        _this->_impl_.free_item_id_ = from._impl_.free_item_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_free_gold() != 0) {
         _this->_impl_.free_gold_ = from._impl_.free_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_free_item_count() != 0) {
         _this->_impl_.free_item_count_ = from._impl_.free_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_reached() != 0) {
         _this->_impl_.reached_ = from._impl_.reached_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_free_claimed() != 0) {
         _this->_impl_.free_claimed_ = from._impl_.free_claimed_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x003f0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_free_can_claim() != 0) {
         _this->_impl_.free_can_claim_ = from._impl_.free_can_claim_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_premium_claimed() != 0) {
         _this->_impl_.premium_claimed_ = from._impl_.premium_claimed_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_premium_item_id() != 0) {
         _this->_impl_.premium_item_id_ = from._impl_.premium_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_premium_item_count() != 0) {
         _this->_impl_.premium_item_count_ = from._impl_.premium_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_premium_gold() != 0) {
         _this->_impl_.premium_gold_ = from._impl_.premium_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_premium_can_claim() != 0) {
         _this->_impl_.premium_can_claim_ = from._impl_.premium_can_claim_;
       }
@@ -14853,14 +14608,10 @@ void TravelPassTierView::InternalSwap(TravelPassTierView* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.free_item_name_, &other->_impl_.free_item_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.free_item_icon_key_, &other->_impl_.free_item_icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.free_cosmetic_key_, &other->_impl_.free_cosmetic_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.free_cosmetic_name_, &other->_impl_.free_cosmetic_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.premium_item_name_, &other->_impl_.premium_item_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.premium_item_icon_key_, &other->_impl_.premium_item_icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.premium_cosmetic_key_, &other->_impl_.premium_cosmetic_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.premium_cosmetic_name_, &other->_impl_.premium_cosmetic_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TravelPassTierView, _impl_.premium_can_claim_)
       + sizeof(TravelPassTierView::_impl_.premium_can_claim_)
@@ -14889,7 +14640,6 @@ PROTOBUF_NDEBUG_INLINE TravelPassCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] const ::TravelPassCatalogEntry& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
         icon_key_(arena, from.icon_key_),
         banner_asset_key_(arena, from.banner_asset_key_) {}
 
@@ -14921,7 +14671,6 @@ PROTOBUF_NDEBUG_INLINE TravelPassCatalogEntry::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
         icon_key_(arena),
         banner_asset_key_(arena) {}
 
@@ -14945,7 +14694,6 @@ inline void TravelPassCatalogEntry::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.banner_asset_key_.Destroy();
   this_._impl_.~Impl_();
@@ -14985,26 +14733,23 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.banner_asset_key_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.pass_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.is_active_) -
-        reinterpret_cast<char*>(&_impl_.pass_id_)) + sizeof(_impl_.is_active_));
+        reinterpret_cast<char*>(&_impl_.premium_unlocked_) -
+        reinterpret_cast<char*>(&_impl_.pass_id_)) + sizeof(_impl_.premium_unlocked_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
-    ::memset(&_impl_.premium_unlocked_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.open_for_progress_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.open_for_unlock_) -
-        reinterpret_cast<char*>(&_impl_.premium_unlocked_)) + sizeof(_impl_.open_for_unlock_));
+        reinterpret_cast<char*>(&_impl_.open_for_progress_)) + sizeof(_impl_.open_for_unlock_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -15030,7 +14775,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 pass_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_pass_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15038,18 +14783,8 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassCatalogEntry.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // string icon_key = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15059,7 +14794,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // string banner_asset_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_banner_asset_key().empty()) {
       const ::std::string& _s = this_._internal_banner_asset_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15069,7 +14804,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // uint32 sort_order = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15078,7 +14813,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // bool is_archived = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_is_archived() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15087,7 +14822,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // bool is_active = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_is_active() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15096,7 +14831,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // uint32 progress_points = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_progress_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15105,7 +14840,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // uint32 max_points = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_max_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15114,7 +14849,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // bool premium_unlocked = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_premium_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15123,7 +14858,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // uint32 claimable_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_claimable_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15132,7 +14867,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // bool open_for_progress = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_open_for_progress() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15141,7 +14876,7 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   }
 
   // bool open_for_unlock = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_open_for_unlock() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15175,90 +14910,83 @@ PROTOBUF_NOINLINE void TravelPassCatalogEntry::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // string icon_key = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // string banner_asset_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_banner_asset_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_banner_asset_key());
       }
     }
     // uint32 pass_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_pass_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pass_id());
       }
     }
     // uint32 sort_order = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
     // uint32 progress_points = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_progress_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_progress_points());
       }
     }
     // bool is_archived = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_is_archived() != 0) {
         total_size += 2;
       }
     }
     // bool is_active = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_is_active() != 0) {
         total_size += 2;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // bool premium_unlocked = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_premium_unlocked() != 0) {
         total_size += 2;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // bool open_for_progress = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_open_for_progress() != 0) {
         total_size += 2;
       }
     }
     // uint32 max_points = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_max_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_points());
       }
     }
     // uint32 claimable_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_claimable_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_claimable_count());
       }
     }
     // bool open_for_unlock = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_open_for_unlock() != 0) {
         total_size += 2;
       }
@@ -15283,15 +15011,6 @@ void TravelPassCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -15300,7 +15019,7 @@ void TravelPassCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_banner_asset_key().empty()) {
         _this->_internal_set_banner_asset_key(from._internal_banner_asset_key());
       } else {
@@ -15309,54 +15028,54 @@ void TravelPassCatalogEntry::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_pass_id() != 0) {
         _this->_impl_.pass_id_ = from._impl_.pass_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_sort_order() != 0) {
         _this->_impl_.sort_order_ = from._impl_.sort_order_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_progress_points() != 0) {
         _this->_impl_.progress_points_ = from._impl_.progress_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_is_archived() != 0) {
         _this->_impl_.is_archived_ = from._impl_.is_archived_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_is_active() != 0) {
         _this->_impl_.is_active_ = from._impl_.is_active_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_premium_unlocked() != 0) {
         _this->_impl_.premium_unlocked_ = from._impl_.premium_unlocked_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_open_for_progress() != 0) {
         _this->_impl_.open_for_progress_ = from._impl_.open_for_progress_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_max_points() != 0) {
         _this->_impl_.max_points_ = from._impl_.max_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_claimable_count() != 0) {
         _this->_impl_.claimable_count_ = from._impl_.claimable_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_open_for_unlock() != 0) {
         _this->_impl_.open_for_unlock_ = from._impl_.open_for_unlock_;
       }
@@ -15381,7 +15100,6 @@ void TravelPassCatalogEntry::InternalSwap(TravelPassCatalogEntry* PROTOBUF_RESTR
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.banner_asset_key_, &other->_impl_.banner_asset_key_, arena);
   ::google::protobuf::internal::memswap<
@@ -15427,19 +15145,17 @@ PROTOBUF_NDEBUG_INLINE TravelPassSnapshot::Impl_::Impl_(
         }
         ,
         unavailable_reason_(arena, from.unavailable_reason_),
-        name_(arena, from.name_),
-        description_(arena, from.description_),
         icon_key_(arena, from.icon_key_),
         banner_asset_key_(arena, from.banner_asset_key_),
         equipped_frame_key_(arena, from.equipped_frame_key_),
+        equipped_title_key_(arena, from.equipped_title_key_),
         bookshelf_ {
           visibility, ::_pbi::InternalMetadataOffset::Build<
               ::TravelPassSnapshot,
               PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.bookshelf_)>()
           , from.bookshelf_
         }
-        ,
-        equipped_title_key_(arena, from.equipped_title_key_) {}
+     {}
 
 TravelPassSnapshot::TravelPassSnapshot(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -15459,10 +15175,9 @@ TravelPassSnapshot::TravelPassSnapshot(
                offsetof(Impl_, server_now_ms_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, server_now_ms_),
-           offsetof(Impl_, retroactive_premium_count_) -
+           offsetof(Impl_, active_pass_id_) -
                offsetof(Impl_, server_now_ms_) +
-               sizeof(Impl_::retroactive_premium_count_));
-  _impl_.active_pass_id_ = from._impl_.active_pass_id_;
+               sizeof(Impl_::active_pass_id_));
 
   // @@protoc_insertion_point(copy_constructor:TravelPassSnapshot)
 }
@@ -15481,27 +15196,24 @@ PROTOBUF_NDEBUG_INLINE TravelPassSnapshot::Impl_::Impl_(
          }
         ,
         unavailable_reason_(arena),
-        name_(arena),
-        description_(arena),
         icon_key_(arena),
         banner_asset_key_(arena),
         equipped_frame_key_(arena),
+        equipped_title_key_(arena),
         bookshelf_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::TravelPassSnapshot,
             PROTOBUF_FIELD_OFFSET(::TravelPassSnapshot, _impl_.bookshelf_)>()
          }
-        ,
-        equipped_title_key_(arena) {}
+     {}
 
 inline void TravelPassSnapshot::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, server_now_ms_),
            0,
-           offsetof(Impl_, retroactive_premium_count_) -
+           offsetof(Impl_, active_pass_id_) -
                offsetof(Impl_, server_now_ms_) +
-               sizeof(Impl_::retroactive_premium_count_));
-  _impl_.active_pass_id_ = {};
+               sizeof(Impl_::active_pass_id_));
 }
 TravelPassSnapshot::~TravelPassSnapshot() {
   // @@protoc_insertion_point(destructor:TravelPassSnapshot)
@@ -15515,8 +15227,6 @@ inline void TravelPassSnapshot::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.unavailable_reason_.Destroy();
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.banner_asset_key_.Destroy();
   this_._impl_.equipped_frame_key_.Destroy();
@@ -15558,7 +15268,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.tiers_.Clear();
     }
@@ -15569,44 +15279,37 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
       _impl_.unavailable_reason_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.banner_asset_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       _impl_.equipped_frame_key_.ClearNonDefaultToEmpty();
     }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      _impl_.equipped_title_key_.ClearNonDefaultToEmpty();
+    }
   }
+  _impl_.server_now_ms_ = ::uint64_t{0u};
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.server_now_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.open_for_progress_) -
-        reinterpret_cast<char*>(&_impl_.server_now_ms_)) + sizeof(_impl_.open_for_progress_));
+    ::memset(&_impl_.pass_revision_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.open_for_unlock_) -
+        reinterpret_cast<char*>(&_impl_.pass_revision_)) + sizeof(_impl_.open_for_unlock_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.open_for_unlock_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.premium_unlocked_at_ms_) -
-        reinterpret_cast<char*>(&_impl_.open_for_unlock_)) + sizeof(_impl_.premium_unlocked_at_ms_));
+    ::memset(&_impl_.premium_unlocked_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.premium_price_) -
+        reinterpret_cast<char*>(&_impl_.premium_unlocked_)) + sizeof(_impl_.premium_price_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    ::memset(&_impl_.premium_price_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.retroactive_premium_count_) -
-        reinterpret_cast<char*>(&_impl_.premium_price_)) + sizeof(_impl_.retroactive_premium_count_));
+    ::memset(&_impl_.diamond_balance_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.active_pass_id_) -
+        reinterpret_cast<char*>(&_impl_.diamond_balance_)) + sizeof(_impl_.active_pass_id_));
     if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       _impl_.bookshelf_.Clear();
     }
   }
-  cached_has_bits = _impl_._has_bits_[1];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.equipped_title_key_.ClearNonDefaultToEmpty();
-  }
-  _impl_.active_pass_id_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -15631,7 +15334,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // bool available = 1;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15650,7 +15353,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 server_now_ms = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_server_now_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15659,7 +15362,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 pass_revision = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_pass_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15668,7 +15371,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 pass_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_pass_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15677,7 +15380,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 config_revision = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_config_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15685,28 +15388,8 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
     }
   }
 
-  // string name = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassSnapshot.name");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
-  // string description = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TravelPassSnapshot.description");
-      target = stream->WriteStringMaybeAliased(8, _s, target);
-    }
-  }
-
   // string icon_key = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15716,7 +15399,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // string banner_asset_key = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_banner_asset_key().empty()) {
       const ::std::string& _s = this_._internal_banner_asset_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15726,7 +15409,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 starts_at_ms = 11;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_starts_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15735,7 +15418,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 ends_at_ms = 12;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_ends_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15744,7 +15427,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // bool open_for_progress = 13;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_open_for_progress() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15753,7 +15436,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // bool open_for_unlock = 14;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_open_for_unlock() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15762,7 +15445,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 progress_points = 15;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_progress_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15771,7 +15454,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 max_points = 16;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_max_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15780,7 +15463,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 pve_win_points = 17;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_pve_win_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15789,7 +15472,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 hard_or_pvp_win_points = 18;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_hard_or_pvp_win_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15798,7 +15481,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 pvp_qualified_other_points = 19;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_pvp_qualified_other_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15807,7 +15490,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // bool premium_unlocked = 20;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_premium_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15816,7 +15499,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 premium_unlocked_at_ms = 21;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_premium_unlocked_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15825,7 +15508,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 premium_currency_type = 22;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_premium_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15834,7 +15517,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 premium_price = 23;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_premium_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15843,7 +15526,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 diamond_balance = 24;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_diamond_balance() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15852,7 +15535,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint64 bind_diamond_balance = 25;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (this_._internal_bind_diamond_balance() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15861,7 +15544,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 claimable_free_count = 26;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_claimable_free_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15870,7 +15553,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 claimable_premium_count = 27;
-  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
     if (this_._internal_claimable_premium_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15879,7 +15562,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 retroactive_premium_count = 28;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
     if (this_._internal_retroactive_premium_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15911,7 +15594,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // string equipped_frame_key = 31;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (!this_._internal_equipped_frame_key().empty()) {
       const ::std::string& _s = this_._internal_equipped_frame_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15920,9 +15603,8 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
     }
   }
 
-  cached_has_bits = this_._impl_._has_bits_[1];
   // string equipped_title_key = 32;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (!this_._internal_equipped_title_key().empty()) {
       const ::std::string& _s = this_._internal_equipped_title_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15932,7 +15614,7 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
   }
 
   // uint32 active_pass_id = 33;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
     if (this_._internal_active_pass_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15940,7 +15622,6 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
     }
   }
 
-  cached_has_bits = this_._impl_._has_bits_[0];
   // repeated .TravelPassCatalogEntry bookshelf = 34;
   if (CheckHasBit(cached_has_bits, 0x80000000U)) {
     for (unsigned i = 0, n = static_cast<unsigned>(
@@ -16003,202 +15684,202 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
                                         this_._internal_unavailable_reason());
       }
     }
-    // string name = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // string banner_asset_key = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_banner_asset_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_banner_asset_key());
       }
     }
     // string equipped_frame_key = 31;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!this_._internal_equipped_frame_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_equipped_frame_key());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    // string equipped_title_key = 32;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (!this_._internal_equipped_title_key().empty()) {
+        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_equipped_title_key());
+      }
+    }
     // uint64 server_now_ms = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_server_now_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_server_now_ms());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 pass_revision = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_pass_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_pass_revision());
       }
     }
     // uint32 pass_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_pass_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pass_id());
       }
     }
     // uint32 config_revision = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_config_revision() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_revision());
       }
     }
     // uint64 starts_at_ms = 11;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_starts_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_starts_at_ms());
       }
     }
     // uint64 ends_at_ms = 12;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_ends_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_ends_at_ms());
       }
     }
     // bool available = 1;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_available() != 0) {
         total_size += 2;
       }
     }
     // bool open_for_progress = 13;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_open_for_progress() != 0) {
+        total_size += 2;
+      }
+    }
+    // bool open_for_unlock = 14;
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (this_._internal_open_for_unlock() != 0) {
         total_size += 2;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    // bool open_for_unlock = 14;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (this_._internal_open_for_unlock() != 0) {
-        total_size += 2;
-      }
-    }
     // bool premium_unlocked = 20;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_premium_unlocked() != 0) {
         total_size += 3;
       }
     }
     // uint32 progress_points = 15;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_progress_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_progress_points());
       }
     }
     // uint32 max_points = 16;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_max_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_max_points());
       }
     }
     // uint32 pve_win_points = 17;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_pve_win_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pve_win_points());
       }
     }
     // uint32 hard_or_pvp_win_points = 18;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_hard_or_pvp_win_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_hard_or_pvp_win_points());
       }
     }
     // uint32 pvp_qualified_other_points = 19;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_pvp_qualified_other_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pvp_qualified_other_points());
       }
     }
     // uint64 premium_unlocked_at_ms = 21;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_premium_unlocked_at_ms() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_premium_unlocked_at_ms());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint64 premium_price = 23;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_premium_price() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_premium_price());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint64 diamond_balance = 24;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_diamond_balance() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_diamond_balance());
       }
     }
     // uint32 premium_currency_type = 22;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_premium_currency_type() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_premium_currency_type());
       }
     }
     // uint32 claimable_free_count = 26;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_claimable_free_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_claimable_free_count());
       }
     }
     // uint64 bind_diamond_balance = 25;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (this_._internal_bind_diamond_balance() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_bind_diamond_balance());
       }
     }
     // uint32 claimable_premium_count = 27;
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (this_._internal_claimable_premium_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_claimable_premium_count());
       }
     }
     // uint32 retroactive_premium_count = 28;
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       if (this_._internal_retroactive_premium_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_retroactive_premium_count());
+      }
+    }
+    // uint32 active_pass_id = 33;
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+      if (this_._internal_active_pass_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_active_pass_id());
       }
     }
     // repeated .TravelPassCatalogEntry bookshelf = 34;
@@ -16206,23 +15887,6 @@ PROTOBUF_NOINLINE void TravelPassSnapshot::Clear() {
       total_size += 2UL * this_._internal_bookshelf_size();
       for (const auto& msg : this_._internal_bookshelf()) {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
-      }
-    }
-  }
-  cached_has_bits = this_._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    // string equipped_title_key = 32;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_equipped_title_key().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_equipped_title_key());
-      }
-    }
-    // uint32 active_pass_id = 33;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (this_._internal_active_pass_id() != 0) {
-        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
-                                        this_._internal_active_pass_id());
       }
     }
   }
@@ -16265,24 +15929,6 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -16291,7 +15937,7 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_banner_asset_key().empty()) {
         _this->_internal_set_banner_asset_key(from._internal_banner_asset_key());
       } else {
@@ -16300,7 +15946,7 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!from._internal_equipped_frame_key().empty()) {
         _this->_internal_set_equipped_frame_key(from._internal_equipped_frame_key());
       } else {
@@ -16309,136 +15955,7 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_server_now_ms() != 0) {
-        _this->_impl_.server_now_ms_ = from._impl_.server_now_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_pass_revision() != 0) {
-        _this->_impl_.pass_revision_ = from._impl_.pass_revision_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_pass_id() != 0) {
-        _this->_impl_.pass_id_ = from._impl_.pass_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
-      if (from._internal_config_revision() != 0) {
-        _this->_impl_.config_revision_ = from._impl_.config_revision_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
-      if (from._internal_starts_at_ms() != 0) {
-        _this->_impl_.starts_at_ms_ = from._impl_.starts_at_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
-      if (from._internal_ends_at_ms() != 0) {
-        _this->_impl_.ends_at_ms_ = from._impl_.ends_at_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
-      if (from._internal_available() != 0) {
-        _this->_impl_.available_ = from._impl_.available_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
-      if (from._internal_open_for_progress() != 0) {
-        _this->_impl_.open_for_progress_ = from._impl_.open_for_progress_;
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_open_for_unlock() != 0) {
-        _this->_impl_.open_for_unlock_ = from._impl_.open_for_unlock_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_premium_unlocked() != 0) {
-        _this->_impl_.premium_unlocked_ = from._impl_.premium_unlocked_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_progress_points() != 0) {
-        _this->_impl_.progress_points_ = from._impl_.progress_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
-      if (from._internal_max_points() != 0) {
-        _this->_impl_.max_points_ = from._impl_.max_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
-      if (from._internal_pve_win_points() != 0) {
-        _this->_impl_.pve_win_points_ = from._impl_.pve_win_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
-      if (from._internal_hard_or_pvp_win_points() != 0) {
-        _this->_impl_.hard_or_pvp_win_points_ = from._impl_.hard_or_pvp_win_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
-      if (from._internal_pvp_qualified_other_points() != 0) {
-        _this->_impl_.pvp_qualified_other_points_ = from._impl_.pvp_qualified_other_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
-      if (from._internal_premium_unlocked_at_ms() != 0) {
-        _this->_impl_.premium_unlocked_at_ms_ = from._impl_.premium_unlocked_at_ms_;
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
-      if (from._internal_premium_price() != 0) {
-        _this->_impl_.premium_price_ = from._impl_.premium_price_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
-      if (from._internal_diamond_balance() != 0) {
-        _this->_impl_.diamond_balance_ = from._impl_.diamond_balance_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
-      if (from._internal_premium_currency_type() != 0) {
-        _this->_impl_.premium_currency_type_ = from._impl_.premium_currency_type_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
-      if (from._internal_claimable_free_count() != 0) {
-        _this->_impl_.claimable_free_count_ = from._impl_.claimable_free_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
-      if (from._internal_bind_diamond_balance() != 0) {
-        _this->_impl_.bind_diamond_balance_ = from._impl_.bind_diamond_balance_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
-      if (from._internal_claimable_premium_count() != 0) {
-        _this->_impl_.claimable_premium_count_ = from._impl_.claimable_premium_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
-      if (from._internal_retroactive_premium_count() != 0) {
-        _this->_impl_.retroactive_premium_count_ = from._impl_.retroactive_premium_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
-      _this->_internal_mutable_bookshelf()->InternalMergeFromWithArena(
-          ::google::protobuf::MessageLite::internal_visibility(), arena,
-          from._internal_bookshelf());
-    }
-  }
-  cached_has_bits = from._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (!from._internal_equipped_title_key().empty()) {
         _this->_internal_set_equipped_title_key(from._internal_equipped_title_key());
       } else {
@@ -16447,13 +15964,139 @@ void TravelPassSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_server_now_ms() != 0) {
+        _this->_impl_.server_now_ms_ = from._impl_.server_now_ms_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+      if (from._internal_pass_revision() != 0) {
+        _this->_impl_.pass_revision_ = from._impl_.pass_revision_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+      if (from._internal_pass_id() != 0) {
+        _this->_impl_.pass_id_ = from._impl_.pass_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_config_revision() != 0) {
+        _this->_impl_.config_revision_ = from._impl_.config_revision_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+      if (from._internal_starts_at_ms() != 0) {
+        _this->_impl_.starts_at_ms_ = from._impl_.starts_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+      if (from._internal_ends_at_ms() != 0) {
+        _this->_impl_.ends_at_ms_ = from._impl_.ends_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_available() != 0) {
+        _this->_impl_.available_ = from._impl_.available_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_open_for_progress() != 0) {
+        _this->_impl_.open_for_progress_ = from._impl_.open_for_progress_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_open_for_unlock() != 0) {
+        _this->_impl_.open_for_unlock_ = from._impl_.open_for_unlock_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_premium_unlocked() != 0) {
+        _this->_impl_.premium_unlocked_ = from._impl_.premium_unlocked_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_progress_points() != 0) {
+        _this->_impl_.progress_points_ = from._impl_.progress_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+      if (from._internal_max_points() != 0) {
+        _this->_impl_.max_points_ = from._impl_.max_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+      if (from._internal_pve_win_points() != 0) {
+        _this->_impl_.pve_win_points_ = from._impl_.pve_win_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+      if (from._internal_hard_or_pvp_win_points() != 0) {
+        _this->_impl_.hard_or_pvp_win_points_ = from._impl_.hard_or_pvp_win_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+      if (from._internal_pvp_qualified_other_points() != 0) {
+        _this->_impl_.pvp_qualified_other_points_ = from._impl_.pvp_qualified_other_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_premium_unlocked_at_ms() != 0) {
+        _this->_impl_.premium_unlocked_at_ms_ = from._impl_.premium_unlocked_at_ms_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_premium_price() != 0) {
+        _this->_impl_.premium_price_ = from._impl_.premium_price_;
+      }
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+      if (from._internal_diamond_balance() != 0) {
+        _this->_impl_.diamond_balance_ = from._impl_.diamond_balance_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (from._internal_premium_currency_type() != 0) {
+        _this->_impl_.premium_currency_type_ = from._impl_.premium_currency_type_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+      if (from._internal_claimable_free_count() != 0) {
+        _this->_impl_.claimable_free_count_ = from._impl_.claimable_free_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+      if (from._internal_bind_diamond_balance() != 0) {
+        _this->_impl_.bind_diamond_balance_ = from._impl_.bind_diamond_balance_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+      if (from._internal_claimable_premium_count() != 0) {
+        _this->_impl_.claimable_premium_count_ = from._impl_.claimable_premium_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+      if (from._internal_retroactive_premium_count() != 0) {
+        _this->_impl_.retroactive_premium_count_ = from._impl_.retroactive_premium_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       if (from._internal_active_pass_id() != 0) {
         _this->_impl_.active_pass_id_ = from._impl_.active_pass_id_;
       }
     }
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+      _this->_internal_mutable_bookshelf()->InternalMergeFromWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), arena,
+          from._internal_bookshelf());
+    }
   }
-  _this->_impl_._has_bits_.Or(from._impl_._has_bits_);
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
 }
@@ -16472,24 +16115,20 @@ void TravelPassSnapshot::InternalSwap(TravelPassSnapshot* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  swap(_impl_._has_bits_[1], other->_impl_._has_bits_[1]);
   _impl_.tiers_.InternalSwap(&other->_impl_.tiers_);
   _impl_.unlocked_cosmetic_keys_.InternalSwap(&other->_impl_.unlocked_cosmetic_keys_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.unavailable_reason_, &other->_impl_.unavailable_reason_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.banner_asset_key_, &other->_impl_.banner_asset_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.equipped_frame_key_, &other->_impl_.equipped_frame_key_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.equipped_title_key_, &other->_impl_.equipped_title_key_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.retroactive_premium_count_)
-      + sizeof(TravelPassSnapshot::_impl_.retroactive_premium_count_)
+      PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.active_pass_id_)
+      + sizeof(TravelPassSnapshot::_impl_.active_pass_id_)
       - PROTOBUF_FIELD_OFFSET(TravelPassSnapshot, _impl_.server_now_ms_)>(
           reinterpret_cast<char*>(&_impl_.server_now_ms_),
           reinterpret_cast<char*>(&other->_impl_.server_now_ms_));
   _impl_.bookshelf_.InternalSwap(&other->_impl_.bookshelf_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.equipped_title_key_, &other->_impl_.equipped_title_key_, arena);
-  swap(_impl_.active_pass_id_, other->_impl_.active_pass_id_);
 }
 
 ::google::protobuf::Metadata TravelPassSnapshot::GetMetadata() const {

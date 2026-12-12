@@ -2,7 +2,7 @@
 
 > 状态：2026-11-11 起草并定案，11-12 服务端与客户端代码写完，**未编译、未测试，待 Gemini 验证**（第 12 节）。Java 版待做。
 > 2026-12-10 补「建房结果未知」的触发与启动顺序（事故 A2，见 4.1、第 7 节、第 9 节末尾与第 12 节第 9 条）：**未编译、未测试，待 Gemini 验证**。
-> 2026-12-11 补：故障演练查出「战斗服崩溃后立刻重启，死实例的注册过期之前开不出新局」，建房前的能力查询失败也熔断该实例（第 9 节末尾）；第 7 节末尾补按新实例就绪起算的作废时长口径；演练做成脚本（第 12 节第 10 条）。**未编译、未运行，待 Gemini 验证。**
+> 2026-12-11 补：故障演练查出「战斗服崩溃后立刻重启，死实例的注册过期之前开不出新局」，建房前的能力查询失败也熔断该实例，同日第二轮改为递增熔断、认定换了实例的不再选（第 9 节末尾）；第 7 节末尾补按新实例就绪起算的作废时长口径；演练做成脚本（第 12 节第 10 条）。**未编译、未运行，待 Gemini 验证。**
 > 关联：场景服冻结到期与续冻见 [turn-battle-gap-closure.md](./turn-battle-gap-closure.md) §11；截止作废先取证（B5）见 [cross-zone-matchmaking.md](./cross-zone-matchmaking.md) §13.3；缺口 e2e-3 见 [turn-based-battle-server.md](./turn-based-battle-server.md) §22.6；作废时释放道具见 [battle-item-reservation.md](./battle-item-reservation.md)；近期战斗结果见 [battle-result-recovery.md](./battle-result-recovery.md)。
 
 ## 1. 改之前的问题
@@ -211,8 +211,13 @@
   - 测试：新增 `logic/instance_loss_suspect_wiring_test.go`（两处记可疑的接线），`deadline_evidence_wiring_test.go` 补启动顺序。
 - **2026-12-11 补（故障演练查出，只动 go/match）**：
   - 问题：战斗服崩溃后立刻重启，死实例的注册要等租约过期才消失（本机最长 180 秒）。这期间选点在同机房负载相同时取节点号小的，重启出来的新进程拿到的是更大的号，死实例会一再被选中；建房前的能力查询（`queryOutcomeCapability`）打到原地址，拒连或者应答的是新实例，本局干净失败回队，但不熔断，下一拍又选中它，一局都开不出来，作废的局放出来的人也排不进新局。
-  - `logic/gather.go`：能力查询失败时也 `Placement.MarkUnavailable` 这个实例，与「节点不接新房」同一处理。已知代价：熔断 30 秒到期后死实例会再被选中、再失败一次，直到注册过期。
+  - `logic/gather.go`：能力查询失败时也 `Placement.MarkUnavailable` 这个实例，与「节点不接新房」同一处理。当时留下的代价：熔断 30 秒到期后死实例会再被选中、再失败一次，直到注册过期（同日第二轮已处理，见下）。
   - 测试：新增 `logic/capability_failure_cooldown_wiring_test.go`（按源码结构核对这处接线；行为要连库、场景服和战斗服才跑得起来，靠演练脚本 `tools/scripts/fault_drill_battle_crash.ps1` 的「作废后 60 秒内开出新局」）。
+- **2026-12-11 第二轮（按 Envoy 离群摘除的做法定，只动 go/match）**：
+  - `internal/battleplace/battleplace.go`：熔断改为递增，时长 = 30 秒 × 连续失败次数，封顶 300 秒（`MaxCooldown`）。熔断期内再报的失败算同一次；建房成功清零；上次熔断结束满 300 秒再出事从 1 计。新增 `MarkGone`：认定登记地址上已是另一个实例时，本副本不再选它；状态 `gone` 进选点指标。
+  - `logic/gather.go`：能力查询带了建房操作号却回空包，就是登记地址上应答的已经是另一个实例（`errBattleInstanceReplaced`），这时调 `MarkGone`，别的失败照旧 `MarkUnavailable`。一次观察即作数，与本文 4.3「作废要两次观察复核」不同：认错的代价只是本副本少一台可选的节点。
+  - 测试：`battleplace_test.go` 新增递增、同一熔断期只算一次、清零与重来、不再选四条；`capability_failure_cooldown_wiring_test.go` 改为 `TestCapabilityQueryFailureTakesTheInstanceOutOfPlacement`（接线）与 `TestQueryOutcomeCapabilityTellsAReplacedInstanceApart`（桩战斗服四种回包）。
+  - 理由与考虑过没做的（取证循环确认实例已不在时也通知选点）见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C「问题 A」。
 
 ## 10. 定案（负责人 2026-11-11）
 
@@ -250,5 +255,5 @@
    - `go test ./internal/logic/ . -count=1 -v -run "TestCreateOutcomeUnknownSuspectsBattleInstanceLoss|TestMainStartsBattleInstanceLossWatcherOnEveryTrack|TestMainBindsDeadlineAbortEvidenceBeforeLoopsAndRPC|TestInstanceLoss"`，再 `go test ./... -count=1`。
    - 演练：建房途中（客户端停在「连接战斗中」时）杀掉战斗服并重启，匹配服不重启，约 30~40 秒内作废；再做一次同时重启匹配服，结论相同。匹配服日志有 `confirmed gone` 与 `aborted early`，不得再出现冻到权威截止（事故那一局 32 分钟）。（12-11 修订：时长按新实例就绪起算的上界约 70 秒，见第 7 节末尾；演练已做成脚本，见第 10 条。）
 10. **2026-12-11 补的部分**（工作目录 `go/match`，同上低核）：
-   - `go vet ./...`；`go test ./internal/logic/ -count=1 -v -run "TestCapabilityQueryFailureCoolsDownTheInstance|TestCreateOutcomeUnknownSuspectsBattleInstanceLoss|TestInstanceLoss"`，再 `go test ./... -count=1`。
-   - 演练（仓库根，服已用 `start_game.ps1` 起好）：`pwsh -NoProfile -File tools/scripts/fault_drill_battle_crash.ps1`。覆盖第 8 条第一项与第 9 条的演练：建房前、中、后各杀一次战斗服，再各做一次同时重启匹配服，共六格，约 20~35 分钟，期望最后一行 `FAULT_DRILL_PASS scenario=battle-crash cells=6 … passed=6`。做法、建房中的卡点与判定见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C。
+   - `go vet ./...`；`go test ./internal/battleplace/ -count=1 -v`；`go test ./internal/logic/ -count=1 -v -run "TestCapabilityQueryFailureTakesTheInstanceOutOfPlacement|TestQueryOutcomeCapabilityTellsAReplacedInstanceApart|TestCreateOutcomeUnknownSuspectsBattleInstanceLoss|TestInstanceLoss"`，再 `go test ./... -count=1`。
+   - 演练（仓库根，服已用 `start_game.ps1` 起好，`battle.exe` 已编进第二轮的故障点）：`pwsh -NoProfile -File tools/scripts/fault_drill_battle_crash.ps1`。覆盖第 8 条第一项与第 9 条的演练：建房前、中、后各让战斗服崩溃一次（建房中由战斗服故障点确定地卡住），再各做一次同时重启匹配服，共六格，约 26~43 分钟，期望最后一行 `FAULT_DRILL_PASS scenario=battle-crash cells=6 … passed=6`。做法、故障点与判定见 [smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C。

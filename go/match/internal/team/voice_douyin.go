@@ -23,12 +23,12 @@ import (
 //   显式不授予视频推流与数据流推流,防止客户端滥发视频消耗带宽。
 
 const (
-	volcRtcTokenVersion         = "001"
-	volcRtcPrivPublishStream    = uint16(0)
-	volcRtcPrivPublishAudio     = uint16(1)
-	volcRtcPrivPublishVideo     = uint16(2)
-	volcRtcPrivPublishData      = uint16(3)
-	volcRtcPrivSubscribeStream  = uint16(4)
+	volcRtcTokenVersion        = "001"
+	volcRtcPrivPublishStream   = uint16(0)
+	volcRtcPrivPublishAudio    = uint16(1)
+	volcRtcPrivPublishVideo    = uint16(2)
+	volcRtcPrivPublishData     = uint16(3)
+	volcRtcPrivSubscribeStream = uint16(4)
 )
 
 type douyinVoiceProvider struct {

@@ -6425,25 +6425,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepSealOption final : public
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 3,
     kSealIdFieldNumber = 1,
     kEffectIdFieldNumber = 2,
   };
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint32 seal_id = 1;
   void clear_seal_id() ;
   [[nodiscard]] ::uint32_t seal_id() const;
@@ -6468,8 +6452,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepSealOption final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<2, 3,
-                          0, 33,
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -6497,7 +6481,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattlePrepSealOption final : public
         const BattlePrepSealOption& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t seal_id_;
     ::uint32_t effect_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
@@ -22357,7 +22340,7 @@ inline void BattleSurrenderVoteState::_internal_set_passed(bool value) {
 inline void BattlePrepSealOption::clear_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t BattlePrepSealOption::seal_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepSealOption.seal_id)
@@ -22365,7 +22348,7 @@ inline ::uint32_t BattlePrepSealOption::seal_id() const {
 }
 inline void BattlePrepSealOption::set_seal_id(::uint32_t value) {
   _internal_set_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:BattlePrepSealOption.seal_id)
 }
 inline ::uint32_t BattlePrepSealOption::_internal_seal_id() const {
@@ -22381,7 +22364,7 @@ inline void BattlePrepSealOption::_internal_set_seal_id(::uint32_t value) {
 inline void BattlePrepSealOption::clear_effect_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t BattlePrepSealOption::effect_id() const {
   // @@protoc_insertion_point(field_get:BattlePrepSealOption.effect_id)
@@ -22389,7 +22372,7 @@ inline ::uint32_t BattlePrepSealOption::effect_id() const {
 }
 inline void BattlePrepSealOption::set_effect_id(::uint32_t value) {
   _internal_set_effect_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:BattlePrepSealOption.effect_id)
 }
 inline ::uint32_t BattlePrepSealOption::_internal_effect_id() const {
@@ -22399,70 +22382,6 @@ inline ::uint32_t BattlePrepSealOption::_internal_effect_id() const {
 inline void BattlePrepSealOption::_internal_set_effect_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_id_ = value;
-}
-
-// string name = 3;
-inline void BattlePrepSealOption::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& BattlePrepSealOption::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:BattlePrepSealOption.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void BattlePrepSealOption::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:BattlePrepSealOption.name)
-}
-inline ::std::string* PROTOBUF_NONNULL BattlePrepSealOption::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:BattlePrepSealOption.name)
-  return _s;
-}
-inline const ::std::string& BattlePrepSealOption::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void BattlePrepSealOption::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL BattlePrepSealOption::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE BattlePrepSealOption::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:BattlePrepSealOption.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void BattlePrepSealOption::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:BattlePrepSealOption.name)
 }
 
 // -------------------------------------------------------------------

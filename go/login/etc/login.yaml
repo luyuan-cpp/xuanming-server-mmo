@@ -13,7 +13,7 @@ ListenOn: 127.0.0.1:53000
 # CreatePlayer 持锁后串行四跳跨进程调用,按 handler 截止分摊(2026-11-10,internal/logic/pkg/createbudget;
 # client-request-ordering.md §5.3),不再是各跳固定超时相加(原先 发号 3s + 名字 3s + player_route 3s,名义之和远超 4s):
 #   第 i 跳的截止 = min(开始时刻 + 本跳上限, handler 截止 − Σ后面每一跳(下限 + 50ms 跳间间隙));
-#   剩下的不够本跳下限就不发这一跳(写一个都不发出去),建角以 kLoginDataSerializeFailed 失败、已登记的名字释放,客户端重试。
+#   剩下的不够本跳下限就不发这一跳(写一个都不发出去),建角以 kLoginCreatePlayerBusy 失败、已登记的名字释放,客户端重试。
 #   各跳 上限 / 下限(毫秒):发号 300 / 0;名字登记 1700 / 800(一次 + 结果未知时同名重试一次 = 2 × 800 + 100 调度余量,
 #   下限 = 单次登记预算,同名重试仍要求剩余 ≥ 800);player_route 登记 800 / 800(下方 HomeZone.RegisterTimeout);
 #   SQL 账号目录提交 800 / 800(提交点一定拿满上限,结果未知时的强读回另走独立 1s)。
@@ -224,7 +224,7 @@ ContentGuard:
 # Step:**初始**领段长度;之后按 Leaf 口径动态调整 —— 一段不到 15 分钟用完则下次翻倍,
 #   超过 30 分钟则减半,夹在 [MinStep, MaxStep] 内(缺省 [10, 1000])。每天重启一次时浪费
 #   最多两段(当前段 + 预取段),动态 step 把它压到最小;双 buffer 意味着库倒下后还能发完两段。
-# 号段失败即建角失败(tip kLoginDataSerializeFailed),没有回退:发号打散之后与 snowflake 的值域不再不相交。
+# 号段失败即建角失败(tip kLoginCreatePlayerBusy),没有回退:发号打散之后与 snowflake 的值域不再不相交。
 IdSegment:
   Enabled: true
   Step: 100
@@ -369,7 +369,8 @@ Prometheus:
   Port: 9101
   Path: /metrics
 
-# EnterChainPool:EnterGame 异步入场链的并发准入(goroutine 池,每条在跑的链占一个 worker)。
+# EnterChainPool:EnterGame 异步入场链的并发准入(goroutine 池,每条在跑的链占一个 worker)。中途停下来等待的链
+#       (等上一条会话清理完、等 scene_manager 放行)不占名额:日志里 cap = Size + paused。
 # Size: 同时在跑的入场链上限。Submit 非阻塞,池满时不启动这条链,EnterGame 回 kLoginEnterGameBusy(确定没受理,
 #       玩家稍后再进)。看 entergame_total{result="pool_saturated"},[enter-chain-pool] 日志的 dropped_delta 是次要信号。
 #       512 按 Little 定律定(2026-12-07):开新区时单个 login 峰值 2,500 个新号/s × 整段 apply 100 ms = 250 条链

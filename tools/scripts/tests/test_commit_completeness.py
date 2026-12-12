@@ -6,6 +6,9 @@
 
 import importlib.util
 from pathlib import Path
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 
@@ -71,7 +74,7 @@ class MissingGoPackagesTest(unittest.TestCase):
 
 class StaleVendorCopiesTest(unittest.TestCase):
     def check(self, files):
-        return CHECKER.stale_vendor_copies(list(files), lambda p: files[p].encode("utf-8"))
+        return CHECKER.stale_vendor_copies(list(files), files.__getitem__, lambda p: files[p].replace("\r\n", "\n"))
 
     def test_identical_copy_passes_and_line_endings_do_not_matter(self):
         files = tree()
@@ -101,6 +104,40 @@ class CaseMismatchesTest(unittest.TestCase):
         self.assertEqual(
             ["Generated: the index says 'Generated' but the name on disk is 'generated'"],
             CHECKER.case_mismatches(["Generated/tables/item.json", "Generated/tables/attributepool.json"], self.DISK.get))
+
+
+class StagedModeTest(unittest.TestCase):
+    """--staged 查的是暂存区:提交前钩子要拦的正是「文件在磁盘上、却没 git add」。在临时目录里建一个真 git 仓库。"""
+
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp(prefix="commit-completeness-"))
+        self.addCleanup(shutil.rmtree, self.repo, ignore_errors=True)
+        self.git("init", "-q")
+        for path, text in tree().items():
+            target = self.repo / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(text.encode("utf-8"))
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+
+    def findings(self, staged):
+        return {title[0]: problems for title, problems in CHECKER.collect_findings(self.repo, staged)[1].items()}
+
+    def test_unstaged_package_passes_the_worktree_mode_but_fails_the_staged_mode(self):
+        self.git("add", "--", ".", ":!go/chat/generated")
+        self.assertEqual({"A": [], "B": [], "C": []}, self.findings(staged=False))
+        self.assertEqual(
+            ['go/chat/chat.go: imports "chat/generated/pb/game" but go/chat/generated/pb/game/ has no committed non-test .go file'],
+            self.findings(staged=True)["A"])
+
+    def test_staged_vendor_copy_is_compared_with_the_staged_source(self):
+        self.git("add", "-A")
+        (self.repo / "go/proto/common/common.pb.go").write_bytes(b"package common\n\ntype OrderState int32\n")
+        self.assertEqual([], self.findings(staged=True)["B"], "源目录改了但还没暂存:这次提交里两边仍一致")
+        self.git("add", "go/proto/common/common.pb.go")
+        self.assertEqual(["robot/vendor/proto/common/common.pb.go: differs from go/proto/common/common.pb.go"],
+                         self.findings(staged=True)["B"])
 
 
 if __name__ == "__main__":

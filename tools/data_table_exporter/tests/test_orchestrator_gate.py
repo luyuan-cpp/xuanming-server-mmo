@@ -13,7 +13,6 @@ from types import SimpleNamespace
 import pytest
 
 from conftest import Field, TableSpec, build_tables, write_xlsx
-from core.excel_reader import TableReadError, read_all_tables
 from core.generators.binary_gen import generate_binary
 from core.generators.json_gen import generate_json
 from core.generators.proto_gen import (
@@ -30,6 +29,7 @@ from core.orchestrator import (
     _validate_java_code_outputs,
     run,
 )
+from core.table_source import TableSourceError, read_all_tables
 
 
 def _seed_bad_data(cfg) -> None:
@@ -232,7 +232,7 @@ def test_unreadable_xlsx_aborts_table_scan(cfg):
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     (cfg.data_dir / "Broken.xlsx").write_bytes(b"not an xlsx")
 
-    with pytest.raises(TableReadError, match="Broken.xlsx"):
+    with pytest.raises(TableSourceError, match="Broken.xlsx"):
         read_all_tables(cfg)
 
 

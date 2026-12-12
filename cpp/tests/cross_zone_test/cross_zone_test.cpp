@@ -2146,6 +2146,7 @@ struct PlayerStoreDirectFixture
     std::deque<Sent> sent;
     std::deque<SentClaim> sentClaims;
     std::vector<std::function<void()>> timers;
+    PlayerStoreClient::Clock::duration clockOffset{}; // 存盘状态机的时钟往前拨多少
 
     std::optional<muduo::net::EventLoop> ownedLoop;
     std::optional<SceneTaskScope> ownedTasks;
@@ -2167,6 +2168,7 @@ struct PlayerStoreDirectFixture
             sentClaims.push_back({request, std::move(done)});
             return true;
         };
+        transport.now = [this] { return PlayerStoreClient::Clock::now() + clockOffset; };
         PlayerStoreDirectTestAccess::InstallTransport(transport);
     }
 
@@ -5382,6 +5384,28 @@ TEST(RelocateConfirmHosted, OnlyTransientRejectionsBeforeAnyWriteAreRetryable)
                                 Lifecycle::kSmErrPlacementSessionSuperseded})
     {
         EXPECT_FALSE(Lifecycle::SmRejectionRetryableForHostedRelocate(code, true)) << "code=" << code;
+    }
+}
+
+// 主动选线被拒时玩家要看得到真实原因(world-channel-switch.md §3.3):三个业务拒绝各有自己的 tip,其余一律是通用的换图失败。
+// 换图 / 交接失败的其它码(18 走交接、不会到这里)也不许冒充选线原因,否则客户端会显示错的原因。
+TEST(SceneChangeRejectionTip, ChannelPickReasonsAreDistinctAndEverythingElseIsGeneric)
+{
+    using Lifecycle = PlayerLifecycleSystem;
+    // 数值手抄自 go/scene_manager/internal/constants/errors.go;Go 那一侧由 channel_pick_test.go 的 TestChannelErrorCodes 钉住。
+    EXPECT_EQ(Lifecycle::kSmErrChannelUnavailable, 22u);
+    EXPECT_EQ(Lifecycle::kSmErrChannelFull, 23u);
+    EXPECT_EQ(Lifecycle::kSmErrChannelSwitchCooldown, 24u);
+
+    EXPECT_EQ(Lifecycle::SceneChangeRejectionTip(Lifecycle::kSmErrChannelUnavailable),
+              static_cast<uint32_t>(kSceneChannelUnavailable));
+    EXPECT_EQ(Lifecycle::SceneChangeRejectionTip(Lifecycle::kSmErrChannelFull), static_cast<uint32_t>(kEnterSceneSceneFull));
+    EXPECT_EQ(Lifecycle::SceneChangeRejectionTip(Lifecycle::kSmErrChannelSwitchCooldown),
+              static_cast<uint32_t>(kSceneChannelSwitchCooldown));
+    for (const uint32_t code : {1u, 2u, 7u, 19u, Lifecycle::kSmErrRedis, Lifecycle::kSmErrSceneReentryBarrier,
+                                Lifecycle::kSmErrHomeZoneUnavailable, Lifecycle::kSmErrPlacementSessionSuperseded, 999u})
+    {
+        EXPECT_EQ(Lifecycle::SceneChangeRejectionTip(code), static_cast<uint32_t>(kEnterSceneFailed)) << "code=" << code;
     }
 }
 
@@ -8765,6 +8789,13 @@ playerstore::LoadAndClaimResponse ClaimResponse(playerstore::LoadAndClaimResult 
     response.set_schema_gen(persist_schema::kPersistSchemaGen);
     return response;
 }
+
+// 入场登记铸的交接资格原文(handoff_sql_barrier::ParseFence 的格式,持有中);nonce 不同就是不同的一份。
+std::string HeldFence(uint64_t ownerEpoch, char nonce)
+{
+    return std::to_string(ownerEpoch) + "|explicit-test-scene|" + std::to_string(kFixtureAdmissionGeneration) + "|" +
+        std::string(32, 'a') + "|H|" + std::string(32, nonce);
+}
 } // namespace
 
 TEST(ReuseClaimEcs, NewClientReusesTheEntityOnlyAfterTheClaim)
@@ -8923,6 +8954,146 @@ TEST(ReuseClaimEcs, SaveRejectedDuringTheClaimLeavesTheEntityToTheClaim)
     ASSERT_TRUE(PlayerLifecycleSystem::SavePlayer(player));
     ASSERT_FALSE(f.sent.empty());
     EXPECT_EQ(kReuseEpoch, f.sent.back().request.owner_epoch());
+}
+
+// 同上,拒的原因换成内容(超预算):退出中的实体平时当场不存盘丢弃,等认领期间也留给认领。
+TEST(ReuseClaimEcs, ExitSaveRefusedForItsContentDuringTheClaimLeavesTheEntityToTheClaim)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    PlayerLifecycleSystem::HandleExitGameNode(player, ExitCause::kClientDisconnect);
+    ASSERT_EQ(1u, f.sent.size());
+
+    ASSERT_EQ(EnterGameNode(ReuseEnter()), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    f.Reply(playerstore::SAVE_PLAYER_TOO_LARGE);
+    ASSERT_TRUE(tlsEcs.actorRegistry.valid(player)) << "不当场丢弃";
+
+    ASSERT_EQ(1u, f.sentClaims.size());
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kReuseEpoch));
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kGenB));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player)) << "复用取消了退出,之后照常再存";
+}
+
+// 旧登录的跨节点传送还没有结果(冻结着,标记已发出)时新客户端来复用:入场登记已经作废了旧的交接资格,旧传送在发起认领时就结束。
+// 实体拿着旧资格等认领的话,这次传送注定没有结果,冻满上限就把实体不存盘销毁,认领成功也没有实体可复用。
+TEST(ReuseClaimEcs, PendingTravelOfTheOldLoginEndsWhenTheClaimStarts)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    auto &registry = tlsEcs.actorRegistry;
+    registry.get<PlayerOwnerEpochComp>(player).handoffFence = HeldFence(kDirectEpoch, 'b');
+    AttachHandoff(player, /*correlationId=*/0);
+    const auto frozenAt = tfc::Clock::now();
+    registry.get<PlayerTravelHandoffComp>(player).holderFence = HeldFence(kDirectEpoch, 'b');
+    registry.get<PlayerTravelHandoffComp>(player).frozenAtSteady = frozenAt;
+
+    PlayerEnterContext ctx = ReuseEnter();
+    ctx.ownerEpoch = kDirectEpoch; // 同落点重连不铸造,代次不变;更大的代次会在第 3 步把交接中的实体销毁重载
+    ctx.handoffFence = HeldFence(kDirectEpoch, 'c');
+    ASSERT_EQ(EnterGameNode(ctx), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    EXPECT_FALSE((registry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
+    EXPECT_EQ(registry.get<PlayerOwnerEpochComp>(player).handoffFence, ctx.handoffFence);
+
+    PlayerLifecycleSystem::EnforceTravelFreezeCaps(frozenAt + tfc::kFreezeCap);
+    ASSERT_TRUE(registry.valid(player)) << "认领等多久,旧传送的冻结上限都不再碰它";
+
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kDirectEpoch));
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kGenB));
+}
+
+// 入场在等认领期间被取消(客户端又断了),认领成功:实体留下,登记是这一次的,代次是认领的。登记要是还停在上一次登录,补存提交了
+// 也记不上提交证据,资产、结算、收件箱的确认就一直等不到。
+TEST(ReuseClaimEcs, CancelledEntryKeepsTheNewRegistrationAndRecordsCommitEvidence)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    auto &registry = tlsEcs.actorRegistry;
+    registry.emplace<PlayerRoleAdmissionComp>(player, kFixtureAdmissionGeneration, kFixtureOwnerRevision - 1);
+
+    PlayerEnterContext ctx = ReuseEnter();
+    ctx.handoffFence = HeldFence(kReuseEpoch, 'c');
+    ASSERT_EQ(EnterGameNode(ctx), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    SessionMap().erase(kFenceSessionB); // ExitGame 在载入期间到达时只擦预登记
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kReuseEpoch));
+
+    ASSERT_TRUE(registry.valid(player));
+    EXPECT_EQ(PendingEnter(), nullptr) << "这次入场作废";
+    EXPECT_EQ(registry.get<PlayerOwnerEpochComp>(player).epoch, kReuseEpoch);
+    EXPECT_EQ(registry.get<PlayerOwnerEpochComp>(player).handoffFence, ctx.handoffFence);
+
+    ASSERT_EQ(1u, f.sent.size()) << "补存一笔核对写权";
+    f.Reply(playerstore::SAVE_PLAYER_COMMITTED, kReuseEpoch, f.sent.front().request.save_seq());
+    const auto *snapshot = registry.try_get<PlayerLastPersistedSnapshotComp>(player);
+    ASSERT_NE(snapshot, nullptr);
+    EXPECT_TRUE(snapshot->IsCommittedForOwner(kReuseEpoch));
+}
+
+// 等认领期间不换图。服务器替离线托管的角色换图时不看有没有活会话:他刚登录回来,登录之前替他发的组队跟随请求得到「目标在别的节点」
+// 的应答,就会在这里起交接。实体手里已经是新登录的资格,入场不会把它当旧传送作废,玩家进来就一直冻着。
+TEST(ReuseClaimEcs, SceneChangesAreRefusedUntilTheEntry)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    ScopedFakeSceneManagerNode sceneManager; // 自带 EventLoop,要先于存盘夹具构造
+    PlayerStoreDirectFixture f;
+    TestLocalNodeInfo().set_zone_id(kReplyTestZone);
+    const auto player = MakeReusablePlayer();
+    PlayerLifecycleSystem::HandleClientConnectionLost(player);
+    ASSERT_TRUE(tlsEcs.actorRegistry.any_of<PlayerConnectionLostComp>(player));
+    const auto lostAt = tlsEcs.actorRegistry.get<PlayerConnectionLostComp>(player).lostAt;
+    const uint64_t now = TimeSystem::NowSecondsUTC();
+    AfkHostingSystem::ApplyProbeResult(kExitPlayerId, lostAt, false, true, std::to_string(now + 3600), now);
+
+    PlayerEnterContext ctx = ReuseEnter();
+    ctx.ownerEpoch = kDirectEpoch;
+    ctx.handoffFence = HeldFence(kDirectEpoch, 'c');
+    ASSERT_EQ(EnterGameNode(ctx), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    ASSERT_TRUE(PlayerLifecycleSystem::OfflineHostedIdentity(player)) << "前提:入场之前仍是离线托管";
+
+    EXPECT_TRUE(PlayerLifecycleSystem::IsSceneChangeBusy(player));
+    EXPECT_NE(PlayerLifecycleSystem::StartTravelHandoff(player, kReplyTestZone, /*sceneId=*/4321, /*sceneConfigId=*/0,
+                                                        PlayerLifecycleSystem::TravelInitiator::kServer),
+              PlayerLifecycleSystem::kTravelAccepted);
+    EXPECT_FALSE((tlsEcs.actorRegistry.any_of<PlayerTravelHandoffComp, PlayerFrozenComp>(player)));
+
+    sceneManager.Disconnect(); // 入场之后的组队检查不得发出真实请求
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kDirectEpoch));
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kGenB));
+    EXPECT_FALSE(PlayerLifecycleSystem::IsSceneChangeBusy(player));
+}
+
+// 存盘服务停着,认领一直没有结论:过了载入的 30 秒预算也不放弃(生产接线的 claimOutcomeRequired),服务恢复后照常入场。
+TEST(ReuseClaimEcs, UnknownOutcomePastTheLoadBudgetKeepsTheEntryWaiting)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    const auto player = MakeReusablePlayer();
+    ASSERT_EQ(EnterGameNode(ReuseEnter()), PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    ASSERT_EQ(1u, f.sentClaims.size());
+
+    f.clockOffset = std::chrono::minutes(5);
+    auto lost = std::move(f.sentClaims.front());
+    f.sentClaims.pop_front();
+    lost.done(false, nullptr); // 回包丢了
+    ASSERT_NE(PendingEnter(), nullptr) << "入场还在等";
+    EXPECT_TRUE(f.sent.empty()) << "没有按放弃处置";
+
+    ASSERT_EQ(1u, f.timers.size());
+    const auto retry = std::move(f.timers.front());
+    f.timers.clear();
+    retry();
+    ASSERT_EQ(1u, f.sentClaims.size());
+    EXPECT_EQ(kReuseEpoch, f.sentClaims.front().request.owner_epoch()) << "同一个代次";
+
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kReuseEpoch));
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kGenB));
 }
 
 // ============================================================================
@@ -11368,6 +11539,31 @@ TEST_F(HostedPlacementReentry, LiveSessionEntityIsNotTurnedIntoAnOfflineHold)
     EXPECT_EQ(CurrentScene(), source);
 }
 
+// 托管收获简报在客户端登录进来时封存,不看有没有保留可接:保留可能已被排空的退出摘掉,或者节点停过、玩家是从库里载入的。
+// 托管落点换场景、断开那次登录迟到的路由都不封 —— 托管还没结束。
+TEST_F(HostedPlacementReentry, RecapIsSealedWhenAClientLogsInEvenWithoutAHold)
+{
+    PlayerLifecycleSystem::HandleClientConnectionLost(player);
+    AfkPassSystem::OnHostingStarted(player, TimeSystem::NowSecondsUTC());
+    const auto recap = [this] { return tlsEcs.actorRegistry.get<PlayerUint64Comp>(player); };
+    ASSERT_NE(recap().hosted_recap_started_at(), 0u);
+
+    ASSERT_EQ(PlayerLifecycleSystem::EnterGameNodeOutcome::kEnteredExisting,
+              EnterTargetHosted(kSessionAtExit, kReentryLoginGeneration));
+    EXPECT_FALSE(recap().hosted_recap_pending_ack()) << "托管落点";
+    ASSERT_EQ(PlayerLifecycleSystem::EnterGameNodeOutcome::kEnteredExisting,
+              EnterSourceRoute(kSessionAtExit, kReentryLoginGeneration));
+    ASSERT_TRUE(tlsEcs.actorRegistry.any_of<PlayerConnectionLostComp>(player));
+    EXPECT_FALSE(recap().hosted_recap_pending_ack()) << "断开那次登录迟到的路由,保留还在";
+
+    tlsEcs.actorRegistry.remove<PlayerConnectionLostComp>(player);
+    ASSERT_EQ(PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired,
+              EnterSourceRoute(kNewerSession, kReentryLoginGeneration + 1));
+    ASSERT_NO_FATAL_FAILURE(CompleteReuseClaim());
+    EXPECT_TRUE(recap().hosted_recap_pending_ack());
+    EXPECT_NE(recap().hosted_recap_ended_at(), 0u);
+}
+
 TEST_F(HostedPlacementReentry, HostedPlacementRecordsTheGateInstanceSoALateEnterFromAnotherProcessIsRejected)
 {
     // scene-enter-chain-residuals.md §14.6「托管落点不带实例」的端到端口径:托管落点不经 gate 连接,旧代码的上下文不带实例,托管实体的
@@ -11777,6 +11973,33 @@ TEST(RelocateConfirmEcs, HostedPlacementDuringTheDrainExitKeepsTheHostedTicket)
         ExpectRelocateStats(RelocateStats(), expected);
     }
     DrainRelocateConfirms();
+}
+
+// 离线托管的角色被他的玩家登录接回、复用还在等认领时,场景开始排空:排空按离线托管给他签票据、发起退出。认领成功后的入场取消了那次
+// 退出,票据也要作废 —— 留着的话计划排空当他已经有票,不再给他排队(QueuePlannedEvacuation),他就留在要关掉的节点上。
+TEST(ReuseClaimEcs, HostedTicketIssuedDuringTheClaimIsCancelledByTheEntry)
+{
+    ASSERT_NO_FATAL_FAILURE(ResetFenceHost());
+    PlayerStoreDirectFixture f;
+    entt::entity player{entt::null};
+    SceneEntity scene{entt::null};
+    ASSERT_NO_FATAL_FAILURE(MakeHostedResident(player, scene));
+    ASSERT_TRUE(MarkPersisted(player));
+    ASSERT_TRUE(SeedCurrentPlayerStore(player));
+    constexpr uint64_t kNewLoginGeneration = kHostedLostGeneration + 1;
+
+    ASSERT_EQ(EnterGameNode(FenceEnter(kFenceSessionB, kNewLoginGeneration)),
+              PlayerLifecycleSystem::EnterGameNodeOutcome::kLoadRequired);
+    PlayerLifecycleSystem::RequestPlayerLoad(kExitPlayerId);
+    ASSERT_EQ(1u, f.sentClaims.size());
+    const auto cancelledBefore = RelocateStats().cancelledOnReentry;
+    ASSERT_EQ(PlayerLifecycleSystem::BeginSceneDrain(scene), 1u) << "前提:按离线托管签了票据";
+    ASSERT_TRUE(tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player));
+
+    f.ReplyClaim(ClaimResponse(playerstore::LOAD_AND_CLAIM_CLAIMED, kFenceOwnerEpoch));
+    ASSERT_NO_FATAL_FAILURE(ExpectBoundTo(player, kFenceSessionB, kNewLoginGeneration));
+    EXPECT_FALSE(tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player));
+    EXPECT_EQ(RelocateStats().cancelledOnReentry, cancelledBefore + 1);
 }
 
 TEST(RelocateConfirmEcs, HostedPlacementBackOnThisNodeLandsTheHostedEntry)

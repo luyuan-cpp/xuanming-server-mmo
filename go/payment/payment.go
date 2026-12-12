@@ -70,6 +70,10 @@ func main() {
 
 var errManualSchema = errors.New("payment schema needs manual action")
 
+// startupSchemaCheckTimeout 是常驻启动只读查表(schemamigrate.Plan)的整体上限,与 match 启动查表同值,
+// 各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。-migrate 的 Up 不限时。
+const startupSchemaCheckTimeout = 30 * time.Second
+
 // exitCode 把 run 的错误映射成进程退出码(D-14,迁移 Job 的 podFailurePolicy 按它判):需人工 4,迁移锁忙 3(可重试),其余 1。
 func exitCode(err error) int {
 	if errors.Is(err, errManualSchema) {
@@ -154,7 +158,10 @@ func run(c config.Config, migrate bool) (runErr error) {
 			err = authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName) // 闸门跟着逻辑库走:本库自带一份
 		}
 	} else {
-		report, err = schemamigrate.Plan(ctx, db, options)
+		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
+		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
+		report, err = schemamigrate.Plan(schemaCtx, db, options)
+		schemaCancel()
 	}
 	if err != nil {
 		return err

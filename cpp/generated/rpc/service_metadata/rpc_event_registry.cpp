@@ -359,6 +359,7 @@ namespace match{void SendMatchServicePredictTournamentMatchErased(entt::registry
 namespace match{void SendMatchServiceGetTournamentPredictionBoardErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceBanTournamentLeylineErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceGetTournamentHighlightsErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
+namespace match{void SendMatchServiceGmAdvanceTournamentStageErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceCreateJianghuDuelInviteErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceConfirmJianghuDuelMemberErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
 namespace match{void SendMatchServiceRespondJianghuDuelInviteErased(entt::registry& , entt::entity , const google::protobuf::Message& , GrpcMessageDone , const GrpcCallOptions& );}
@@ -496,7 +497,7 @@ namespace trade{void SendTradeAdminRecordSellerViolationErased(entt::registry& ,
 // 容量以 rpc_event_registry.h 的 kMaxRpcMethodCount 为准;static_assert 把
 // "半途 regen 导致头文件容量落后于本轮 message id 数"的事故(2026-09-01,
 // InitMessageInfo 越界写导致节点启动断言)变成编译错误而不是运行期崩溃。
-static_assert(kMaxRpcMethodCount == 605,
+static_assert(kMaxRpcMethodCount == 606,
     "kMaxRpcMethodCount out of sync with this generation run - rerun the full proto generator");
 std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;
 
@@ -1778,6 +1779,11 @@ void InitMessageInfo()
         std::make_unique<::match::GetTournamentHighlightsRequest>(),
         std::make_unique<::match::GetTournamentHighlightsResponse>(),
         1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceGetTournamentHighlightsErased, "/match.MatchService/GetTournamentHighlights"};
+    gRpcMethodRegistry[MatchServiceGmAdvanceTournamentStageMessageId] = RpcMethodMeta{
+        "MatchService", "GmAdvanceTournamentStage",
+        std::make_unique<::match::GmAdvanceTournamentStageRequest>(),
+        std::make_unique<::match::GmAdvanceTournamentStageResponse>(),
+        1, common::base::eNodeType::MatchNodeService, match::SendMatchServiceGmAdvanceTournamentStageErased, "/match.MatchService/GmAdvanceTournamentStage"};
     gRpcMethodRegistry[MatchServiceCreateJianghuDuelInviteMessageId] = RpcMethodMeta{
         "MatchService", "CreateJianghuDuelInvite",
         std::make_unique<::match::CreateJianghuDuelInviteRequest>(),
@@ -3555,6 +3561,7 @@ bool IsClientMessageId(uint32_t messageId)
 	case MatchServiceGetTournamentPredictionBoardMessageId:
 	case MatchServiceBanTournamentLeylineMessageId:
 	case MatchServiceGetTournamentHighlightsMessageId:
+	case MatchServiceGmAdvanceTournamentStageMessageId:
 	case MatchServiceCreateJianghuDuelInviteMessageId:
 	case MatchServiceConfirmJianghuDuelMemberMessageId:
 	case MatchServiceRespondJianghuDuelInviteMessageId:

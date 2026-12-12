@@ -277,7 +277,7 @@ function Get-LocalKafkaTopicConfigMap {
     if ($configs.Code -ne 0) { throw '无法读取 Kafka 主题配置，已停止预建。' }
     return (ConvertFrom-KafkaTopicConfigsDescribe -Text $configs.Out)
 }
-function Get-LocalComposeRequiredImages([string[]]$ComposeArguments, [string[]]$Services, [switch]$SkipExistingContainers) {
+function Get-LocalComposeRequiredImages([string[]]$ComposeArguments, [string[]]$Services) {
     $reply = Invoke-Docker ($ComposeArguments + @('config','--format','json')) 30
     if ($reply.Code -ne 0) { throw "Failed to resolve Docker Compose image list: $($reply.Err)" }
     $parsed = $reply.Out | ConvertFrom-Json -AsHashtable
@@ -287,24 +287,15 @@ function Get-LocalComposeRequiredImages([string[]]$ComposeArguments, [string[]]$
     foreach ($service in $Services) {
         if (-not $serviceMap.ContainsKey($service)) { continue }
         $svc = $serviceMap[$service]
-        if ($SkipExistingContainers) {
-            $containerName = if ($svc.ContainsKey('container_name') -and -not [string]::IsNullOrWhiteSpace([string]$svc['container_name'])) { [string]$svc['container_name'] } else { '' }
-            if ($containerName -and (Invoke-Docker @('container','inspect',$containerName) 15).Code -eq 0) { continue }
-        }
         $image = [string]$svc['image']
         if (-not [string]::IsNullOrWhiteSpace($image) -and $seen.Add($image)) { $images.Add($image) }
     }
     return $images.ToArray()
 }
-# 只检查本次实际需要创建容器的目标镜像是否已在本地缓存：
-# - 已存在且 --no-recreate 会直接复用的容器不强制拉新镜像（保证离线/保留旧容器也能秒启）；
-# - 需要新建或一次性运行的容器先查本地镜像缓存，已有直接跳过（0 联网），仅本地缺失时按需拉取一次。
-function Ensure-LocalComposeImages([string[]]$ComposeArguments, [string[]]$Services, [switch]$SkipExistingContainers) {
-    $images = @(Get-LocalComposeRequiredImages -ComposeArguments $ComposeArguments -Services $Services -SkipExistingContainers:$SkipExistingContainers)
-    if ($images.Count -eq 0) {
-        Write-Host '  Docker containers already exist locally (0 pulled).' -ForegroundColor Green
-        return
-    }
+# 本次要起的服务用到的镜像都要在本机：本地已有的直接跳过（0 联网），只有缺的才拉一次，拉不到就停（fail-closed）。
+# 已存在的容器也查：它与 compose 定义不一致时 compose up 要按定义重建它，用的就是这里的镜像（--pull never 不会替我们拉）。
+function Ensure-LocalComposeImages([string[]]$ComposeArguments, [string[]]$Services) {
+    $images = @(Get-LocalComposeRequiredImages -ComposeArguments $ComposeArguments -Services $Services)
     $cached = 0
     $pulled = 0
     foreach ($image in $images) {
@@ -323,6 +314,43 @@ function Ensure-LocalComposeImages([string[]]$ComposeArguments, [string[]]$Servi
     } else {
         Write-Host "  Docker images ready ($pulled pulled, $cached cached locally)." -ForegroundColor Green
     }
+}
+# 已存在的基础设施容器与 deploy/docker-compose.yml 当前定义不一致时（镜像、环境变量、命令、挂载任何一处改过），compose up
+# 要不要按定义重建它。重建保留命名卷，数据不丢；哪些算不一致由 compose 自己判（含共用网络命名空间的连带重建）。
+# 游戏进程都没在跑：重建。有在跑的：照旧原样复用（--no-recreate），改动等下次停服后启动时生效，因为在跑的 C++ 节点
+# 经不起 etcd 单独重启（compose 里 etcd 段的说明）。以前一律 --no-recreate，本机 kafka 就这样停在仓库外覆盖文件建的
+# 4.0.0 上八天（docs/design/kafka-bound-consumer-group.md §16.7）。
+function Get-LocalInfraRecreateArguments([string[]]$RunningGameProcesses) {
+    if ($RunningGameProcesses.Count -eq 0) { return @() }
+    Write-Warning "Game processes are running ($($RunningGameProcesses -join ', ')); existing Docker containers are reused as they are. Changes to deploy/docker-compose.yml reach them on the next start with all of these stopped (go_services.ps1 and cpp_nodes.ps1 -Command stop; stop the gateway by the PID listed)."
+    return @('--no-recreate')
+}
+# 本仓在跑的 Go 服务、C++ 节点与网关,每个一行「名字 (PID n)」,交给 Get-LocalInfraRecreateArguments。网关的认法与第 5 步复用它时
+# 相同:java.exe 的命令行里有本仓的网关 jar。
+# 以管理员身份起的进程,非管理员的 PowerShell 从 WMI 读到的路径是空的,认不出是不是本仓的。名字是本仓的 Go 服务或 C++ 节点、又在
+# 本登录会话里的,直接拒绝启动(fail-closed):后面修 PID 记录(Repair-PidRecords)同样认不出它们,会把记录当失效删掉、再起第二份
+# 实例;基础设施也会在它们跑着的时候被重建。会话 0 的系统服务与别的登录用户不在本会话,不会被误认。读不到命令行的 java.exe 不算:
+# 本机常有别的 JVM;网关第 5 步另按 8081 的归属核对(Save-GatewayPid),认不出时告警、不写 PID。
+function Get-RunningGameProcessLabels($Processes, [string]$ServerRoot, [string[]]$GameProcessNames, [string]$GatewayJarPath, [int]$SessionId) {
+    $labels = @()
+    $unidentified = @()
+    foreach ($process in $Processes) {
+        if ($process.Name -eq 'java.exe') {
+            if ($process.CommandLine -and $process.CommandLine.Contains($GatewayJarPath)) { $labels += "gateway (PID $($process.ProcessId))" }
+            continue
+        }
+        $name = [IO.Path]::GetFileNameWithoutExtension($process.Name)
+        if ($name -notin $GameProcessNames) { continue }
+        if ($process.ExecutablePath) {
+            if ($process.ExecutablePath.StartsWith($ServerRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { $labels += "$name (PID $($process.ProcessId))" }
+        } elseif ($process.SessionId -eq $SessionId) {
+            $unidentified += "$name (PID $($process.ProcessId))"
+        }
+    }
+    if ($unidentified.Count -gt 0) {
+        throw "Cannot tell whether these processes belong to this repository: $($unidentified -join ', '). This shell cannot read their executable path, so they were probably started as administrator. Stop them from an elevated PowerShell (go_services.ps1 and cpp_nodes.ps1 -Command stop), or run this script from an elevated PowerShell."
+    }
+    return $labels
 }
 function Initialize-LocalKafkaTopics($Contract, [string[]]$ComposeArguments) {
     $metadataByTopic = Get-LocalKafkaTopicMetadataMap
@@ -694,8 +722,12 @@ try {
         }
         $compose = @('compose','-f',(Join-Path $serverRoot 'deploy/docker-compose.yml'),'--profile','redis-cluster')
         $infraServices = @('etcd','redis','mysql','kafka','redis-cluster-0','redis-cluster-1','redis-cluster-2','redis-cluster-3','redis-cluster-4','redis-cluster-5','redis-cluster-init')
-        Ensure-LocalComposeImages -ComposeArguments $compose -Services $infraServices -SkipExistingContainers
-        $infra = Invoke-Docker ($compose + @('up','-d','--no-recreate','--pull','never') + $infraServices) 180
+        Ensure-LocalComposeImages -ComposeArguments $compose -Services $infraServices
+        # 本仓的 Go 服务、C++ 节点或网关有在跑的，就不重建与 compose 定义不一致的基础设施容器（Get-LocalInfraRecreateArguments）。
+        # 怎么认、认不出（以管理员身份起的进程）时为什么拒绝启动，见 Get-RunningGameProcessLabels。
+        $runningGameProcesses = @(Get-RunningGameProcessLabels -Processes (Get-CimInstance Win32_Process) -ServerRoot $serverRoot -GameProcessNames ($services + @('gate','scene','battle')) -GatewayJarPath $jar.FullName -SessionId ([Diagnostics.Process]::GetCurrentProcess().SessionId))
+        $recreateArguments = @(Get-LocalInfraRecreateArguments -RunningGameProcesses $runningGameProcesses)
+        $infra = Invoke-Docker ($compose + @('up','-d') + $recreateArguments + @('--pull','never') + $infraServices) 180
         ($infra.Out + $infra.Err) | Set-Content -LiteralPath (Join-Path $logDir 'docker.log')
         if ($infra.Code -ne 0) { throw "Docker 依赖启动失败，查看 $logDir/docker.log。" }
         Wait-Ready 'MySQL' { (Invoke-Docker @('inspect','--format','{{.State.Health.Status}}','mysql')).Out.Trim() -eq 'healthy' }

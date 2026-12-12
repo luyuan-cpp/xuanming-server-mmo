@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetGuildShopItemIdRow resolves GuildShop.item_id -> Item row.
 func GetGuildShopItemIdRow(row *pb.GuildShopTable) (*pb.ItemTable, bool) {
-    return ItemTableManagerInstance.FindById(row.ItemId)
+	return ItemTableManagerInstance.FindById(row.ItemId)
 }
 
 // GetGuildShopItemIdRowById resolves GuildShop.item_id -> Item row (by GuildShop id).
 func GetGuildShopItemIdRowById(tableId uint32) (*pb.ItemTable, bool) {
-    row, ok := GuildShopTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetGuildShopItemIdRow(row)
+	row, ok := GuildShopTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetGuildShopItemIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetGuildShopItemIdRowById(tableId uint32) (*pb.ItemTable, bool) {
 
 // FindGuildShopRowsByItemId returns all GuildShop rows whose item_id == key.
 func FindGuildShopRowsByItemId(key uint32) []*pb.GuildShopTable {
-    return GuildShopTableManagerInstance.GetByItemId(key)
+	return GuildShopTableManagerInstance.GetByItemId(key)
 }

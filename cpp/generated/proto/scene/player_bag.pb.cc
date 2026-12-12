@@ -777,11 +777,11 @@ constexpr SealedSkillBookInfo::ParseTableT_ SealedSkillBookInfo::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967050,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      6,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -791,30 +791,27 @@ constexpr SealedSkillBookInfo::ParseTableT_ SealedSkillBookInfo::InternalGenerat
       ::_pbi::TcParser::GetTable<::SealedSkillBookInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 crafter_title_id = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.crafter_title_id_), 4>(),
+       {64, 4, 0,
+        PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_title_id_)}},
       // uint32 skill_table_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.skill_table_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.skill_table_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_table_id_)}},
-      // string skill_name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 scroll_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.scroll_id_), 4>(),
-       {24, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.scroll_id_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.scroll_id_)}},
-      // string scroll_name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.scroll_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 rarity_tier = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.rarity_tier_), 6>(),
-       {40, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SealedSkillBookInfo, _impl_.rarity_tier_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.rarity_tier_)}},
       // string crafter_name = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 2, 0,
+       {50, 0, 0,
         PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_name_)}},
       // uint64 crafter_player_id = 7;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SealedSkillBookInfo, _impl_.crafter_player_id_), 5>(),
@@ -824,26 +821,22 @@ constexpr SealedSkillBookInfo::ParseTableT_ SealedSkillBookInfo::InternalGenerat
       65535, 65535
     }}, {{
       // uint32 skill_table_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string skill_name = 2;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scroll_id = 3;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.scroll_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string scroll_name = 4;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.scroll_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.scroll_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 rarity_tier = 5;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.rarity_tier_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string crafter_name = 6;
-      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 crafter_player_id = 7;
       {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_player_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 crafter_title_id = 8;
+      {PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_title_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\23\0\12\0\13\0\14\0"
+      "\23\0\0\0\14\0\0\0"
       "SealedSkillBookInfo"
-      "skill_name"
-      "scroll_name"
       "crafter_name"
     }},
   };
@@ -854,19 +847,14 @@ inline constexpr SealedSkillBookInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        skill_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        scroll_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         crafter_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         skill_table_id_{0u},
         scroll_id_{0u},
-        crafter_player_id_{::uint64_t{0u}},
-        rarity_tier_{0u} {}
+        rarity_tier_{0u},
+        crafter_title_id_{0u},
+        crafter_player_id_{::uint64_t{0u}} {}
 
 template <typename>
 constexpr SealedSkillBookInfo::SealedSkillBookInfo(::_pbi::ConstantInitialized,
@@ -2421,9 +2409,9 @@ constexpr EquipmentCraftMaterial::ParseTableT_ EquipmentCraftMaterial::InternalG
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967234,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2435,51 +2423,45 @@ constexpr EquipmentCraftMaterial::ParseTableT_ EquipmentCraftMaterial::InternalG
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentCraftMaterial, _impl_.config_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentCraftMaterial, _impl_.config_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.config_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 3;
       {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
+       {26, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.icon_key_)}},
       // uint32 count = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentCraftMaterial, _impl_.count_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentCraftMaterial, _impl_.count_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.count_)}},
       // uint64 owned = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentCraftMaterial, _impl_.owned_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentCraftMaterial, _impl_.owned_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.owned_)}},
       // uint64 available = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentCraftMaterial, _impl_.available_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentCraftMaterial, _impl_.available_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.available_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 count = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.count_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 owned = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.owned_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.owned_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 available = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.available_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.available_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\26\0\4\10\0\0\0\0"
+      "\26\0\10\0\0\0\0\0"
       "EquipmentCraftMaterial"
-      "name"
       "icon_key"
     }},
   };
@@ -2490,9 +2472,6 @@ inline constexpr EquipmentCraftMaterial::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -2827,11 +2806,11 @@ constexpr EquipSlotInfo::ParseTableT_ EquipSlotInfo::InternalGenerateParseTable_
     {
       PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_._has_bits_),
       0, // no _extensions_
-      3, 24,  // max_field_number, fast_idx_mask
+      2, 8,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967288,  // skipmap
+      4294967292,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      3,  // num_field_entries
+      2,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2841,34 +2820,24 @@ constexpr EquipSlotInfo::ParseTableT_ EquipSlotInfo::InternalGenerateParseTable_
       ::_pbi::TcParser::GetTable<::EquipSlotInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
-      // uint32 slot = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipSlotInfo, _impl_.slot_), 1>(),
-       {8, 1, 0,
-        PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.slot_)}},
       // uint32 equip_kind = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipSlotInfo, _impl_.equip_kind_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipSlotInfo, _impl_.equip_kind_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.equip_kind_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.name_)}},
+      // uint32 slot = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipSlotInfo, _impl_.slot_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.slot_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 slot = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.slot_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.slot_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 equip_kind = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.equip_kind_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.equip_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\15\0\0\4\0\0\0\0"
-      "EquipSlotInfo"
-      "name"
     }},
   };
 }
@@ -2878,9 +2847,6 @@ inline constexpr EquipSlotInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         slot_{0u},
         equip_kind_{0u} {}
 
@@ -2900,7 +2866,7 @@ inline void* PROTOBUF_NONNULL EquipSlotInfo::PlacementNew_(
   return ::new (mem) EquipSlotInfo(arena);
 }
 constexpr auto EquipSlotInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipSlotInfo), alignof(EquipSlotInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipSlotInfo), alignof(EquipSlotInfo));
 }
 constexpr auto EquipSlotInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -3466,9 +3432,9 @@ constexpr EquipFixedAffixInfo::ParseTableT_ EquipFixedAffixInfo::InternalGenerat
       0, // no _extensions_
       24, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4278190080,  // skipmap
+      4278194188,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      24,  // num_field_entries
+      21,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -3480,100 +3446,91 @@ constexpr EquipFixedAffixInfo::ParseTableT_ EquipFixedAffixInfo::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 affix_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.affix_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.affix_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.affix_id_)}},
       // uint32 pool = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.pool_), 4>(),
-       {16, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.pool_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.pool_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.name_)}},
-      // string description = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 value_bps = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.value_bps_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.value_bps_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.value_bps_)}},
       // uint32 source_cap_bps = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.source_cap_bps_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.source_cap_bps_), 3>(),
+       {48, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.source_cap_bps_)}},
       // uint32 effect = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.effect_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.effect_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_)}},
       // uint32 effect_param = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.effect_param_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.effect_param_), 5>(),
+       {64, 5, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_param_)}},
       // uint32 unit = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.unit_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.unit_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.unit_)}},
       // uint32 material_config_id = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.material_config_id_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.material_config_id_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_config_id_)}},
       // uint32 material_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.material_count_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.material_count_), 8>(),
+       {88, 8, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_count_)}},
       // uint32 quality_tier = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.quality_tier_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.quality_tier_), 9>(),
+       {96, 9, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_tier_)}},
-      // string quality_name = 13;
-      {::_pbi::TcParser::FastUS1,
-       {106, 2, 0,
-        PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 quality_ratio_pct = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.quality_ratio_pct_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.quality_ratio_pct_), 10>(),
+       {112, 10, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_ratio_pct_)}},
       // uint32 max_value_bps = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.max_value_bps_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipFixedAffixInfo, _impl_.max_value_bps_), 11>(),
+       {120, 11, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.max_value_bps_)}},
       // uint32 polish_pity_count = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 15, 0,
+       {384, 12, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_count_)}},
       // uint32 polish_pity_limit = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 16, 0,
+       {392, 13, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_limit_)}},
       // bool polish_exempt = 18;
       {::_pbi::TcParser::FastV8S2,
-       {400, 17, 0,
+       {400, 14, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_exempt_)}},
       // uint32 polish_material_config_id = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 18, 0,
+       {408, 15, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_config_id_)}},
       // uint32 polish_material_count = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 20, 0,
+       {416, 17, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_count_)}},
       // uint64 polish_gold_cost = 21;
       {::_pbi::TcParser::FastV64S2,
-       {424, 19, 0,
+       {424, 16, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_gold_cost_)}},
       // uint32 reforge_material_config_id = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 21, 0,
+       {432, 18, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_config_id_)}},
       // uint32 reforge_material_count = 23;
       {::_pbi::TcParser::FastV32S2,
-       {440, 23, 0,
+       {440, 20, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_count_)}},
       // uint64 reforge_gold_cost = 24;
       {::_pbi::TcParser::FastV64S2,
-       {448, 22, 0,
+       {448, 19, 0,
         PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_gold_cost_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -3586,61 +3543,50 @@ constexpr EquipFixedAffixInfo::ParseTableT_ EquipFixedAffixInfo::InternalGenerat
       65535, 65535
     }}, {{
       // uint32 affix_id = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.affix_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.affix_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pool = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.pool_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.pool_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 value_bps = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.value_bps_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.value_bps_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 source_cap_bps = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.source_cap_bps_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.source_cap_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effect = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effect_param = 8;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_param_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.effect_param_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 unit = 9;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.unit_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.unit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 material_config_id = 10;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_config_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_config_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 material_count = 11;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.material_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 quality_tier = 12;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_tier_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string quality_name = 13;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_tier_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 quality_ratio_pct = 14;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_ratio_pct_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.quality_ratio_pct_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_value_bps = 15;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.max_value_bps_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.max_value_bps_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 polish_pity_count = 16;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 polish_pity_limit = 17;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_limit_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_pity_limit_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool polish_exempt = 18;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_exempt_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_exempt_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 polish_material_config_id = 19;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_config_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_config_id_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 polish_material_count = 20;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_count_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_material_count_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 polish_gold_cost = 21;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_gold_cost_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.polish_gold_cost_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 reforge_material_config_id = 22;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_config_id_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_config_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 reforge_material_count = 23;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_count_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_count_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 reforge_gold_cost = 24;
-      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_gold_cost_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_gold_cost_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\23\0\0\4\13\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
-      "EquipFixedAffixInfo"
-      "name"
-      "description"
-      "quality_name"
     }},
   };
 }
@@ -3650,15 +3596,6 @@ inline constexpr EquipFixedAffixInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        quality_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         affix_id_{0u},
         pool_{0u},
         value_bps_{0u},
@@ -3697,7 +3634,7 @@ inline void* PROTOBUF_NONNULL EquipFixedAffixInfo::PlacementNew_(
   return ::new (mem) EquipFixedAffixInfo(arena);
 }
 constexpr auto EquipFixedAffixInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipFixedAffixInfo), alignof(EquipFixedAffixInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipFixedAffixInfo), alignof(EquipFixedAffixInfo));
 }
 constexpr auto EquipFixedAffixInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -3787,9 +3724,9 @@ constexpr EquipEnhancePreview::ParseTableT_ EquipEnhancePreview::InternalGenerat
       0, // no _extensions_
       19, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294443008,  // skipmap
+      4294475792,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      19,  // num_field_entries
+      17,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -3801,80 +3738,74 @@ constexpr EquipEnhancePreview::ParseTableT_ EquipEnhancePreview::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 next_level = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.next_level_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.next_level_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.next_level_)}},
       // uint32 success_rate = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.success_rate_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.success_rate_), 3>(),
+       {16, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.success_rate_)}},
       // uint64 cost_gold = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipEnhancePreview, _impl_.cost_gold_), 6>(),
-       {24, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipEnhancePreview, _impl_.cost_gold_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.cost_gold_)}},
       // uint32 material_config_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.material_config_id_), 7>(),
-       {32, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.material_config_id_), 5>(),
+       {32, 5, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_config_id_)}},
-      // string material_name = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 material_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.material_count_), 8>(),
-       {48, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.material_count_), 6>(),
+       {48, 6, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_count_)}},
       // uint32 bonus_permyriad = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.bonus_permyriad_), 9>(),
-       {56, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.bonus_permyriad_), 7>(),
+       {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.bonus_permyriad_)}},
       // uint32 fail_level_loss = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.fail_level_loss_), 10>(),
-       {64, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.fail_level_loss_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.fail_level_loss_)}},
       // string material_icon_key = 9;
       {::_pbi::TcParser::FastUS1,
-       {74, 1, 0,
+       {74, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_icon_key_)}},
       // uint32 pity_limit = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.pity_limit_), 11>(),
-       {80, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.pity_limit_), 9>(),
+       {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_limit_)}},
       // uint32 current_pity_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.current_pity_count_), 12>(),
-       {88, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.current_pity_count_), 10>(),
+       {88, 10, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.current_pity_count_)}},
       // bool pity_guaranteed_next = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipEnhancePreview, _impl_.pity_guaranteed_next_), 13>(),
-       {96, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipEnhancePreview, _impl_.pity_guaranteed_next_), 11>(),
+       {96, 11, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_guaranteed_next_)}},
       // bool will_bind_on_enhance = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipEnhancePreview, _impl_.will_bind_on_enhance_), 14>(),
-       {104, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipEnhancePreview, _impl_.will_bind_on_enhance_), 12>(),
+       {104, 12, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.will_bind_on_enhance_)}},
       // uint64 tradable_material_available = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipEnhancePreview, _impl_.tradable_material_available_), 16>(),
-       {112, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipEnhancePreview, _impl_.tradable_material_available_), 14>(),
+       {112, 14, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_material_available_)}},
       // uint32 extra_material_config_id = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.extra_material_config_id_), 15>(),
-       {120, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipEnhancePreview, _impl_.extra_material_config_id_), 13>(),
+       {120, 13, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_config_id_)}},
-      // string extra_material_name = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 2, 0,
-        PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 extra_material_count = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 18, 0,
+       {392, 16, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_count_)}},
       // string extra_material_icon_key = 18;
       {::_pbi::TcParser::FastUS2,
-       {402, 3, 0,
+       {402, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_icon_key_)}},
       // uint64 tradable_extra_material_available = 19;
       {::_pbi::TcParser::FastV64S2,
-       {408, 17, 0,
+       {408, 15, 0,
         PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_extra_material_available_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -3892,51 +3823,45 @@ constexpr EquipEnhancePreview::ParseTableT_ EquipEnhancePreview::InternalGenerat
       65535, 65535
     }}, {{
       // uint32 next_level = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.next_level_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.next_level_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 success_rate = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.success_rate_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.success_rate_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 cost_gold = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.cost_gold_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.cost_gold_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 material_config_id = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_config_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string material_name = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_config_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 material_count = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_count_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_permyriad = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.bonus_permyriad_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.bonus_permyriad_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 fail_level_loss = 8;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.fail_level_loss_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.fail_level_loss_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string material_icon_key = 9;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.material_icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 pity_limit = 10;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_limit_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_limit_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 current_pity_count = 11;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.current_pity_count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.current_pity_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool pity_guaranteed_next = 12;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_guaranteed_next_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.pity_guaranteed_next_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool will_bind_on_enhance = 13;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.will_bind_on_enhance_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.will_bind_on_enhance_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 tradable_material_available = 14;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_material_available_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_material_available_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 extra_material_config_id = 15;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_config_id_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string extra_material_name = 16;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_config_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 extra_material_count = 17;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_count_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_count_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string extra_material_icon_key = 18;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_icon_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 tradable_extra_material_available = 19;
-      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_extra_material_available_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.tradable_extra_material_available_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\23\0\0\0\0\15\0\0\0\21\0\0\0\0\0\0\23\0\27\0\0\0\0\0"
+      "\23\0\0\0\0\0\0\0\21\0\0\0\0\0\0\0\27\0\0\0\0\0\0\0"
       "EquipEnhancePreview"
-      "material_name"
       "material_icon_key"
-      "extra_material_name"
       "extra_material_icon_key"
     }},
   };
@@ -3947,13 +3872,7 @@ inline constexpr EquipEnhancePreview::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        material_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         material_icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        extra_material_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         extra_material_icon_key_(
@@ -4081,9 +4000,9 @@ constexpr EquipAttrLineInfo::ParseTableT_ EquipAttrLineInfo::InternalGeneratePar
       0, // no _extensions_
       9, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294966786,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4095,40 +4014,37 @@ constexpr EquipAttrLineInfo::ParseTableT_ EquipAttrLineInfo::InternalGeneratePar
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 attr_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.attr_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.attr_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.attr_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 tier = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.tier_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.tier_), 1>(),
+       {24, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.tier_)}},
       // uint64 value = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.value_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.value_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.value_)}},
       // uint64 cap = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.cap_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.cap_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.cap_)}},
       // bool percent = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipAttrLineInfo, _impl_.percent_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(EquipAttrLineInfo, _impl_.percent_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.percent_)}},
       // uint32 seq = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.seq_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAttrLineInfo, _impl_.seq_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.seq_)}},
       // uint64 enhance_bonus = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.enhance_bonus_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.enhance_bonus_), 6>(),
+       {64, 6, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_bonus_)}},
       // uint64 enhance_next_value = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.enhance_next_value_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipAttrLineInfo, _impl_.enhance_next_value_), 7>(),
+       {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_next_value_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -4140,29 +4056,24 @@ constexpr EquipAttrLineInfo::ParseTableT_ EquipAttrLineInfo::InternalGeneratePar
       65535, 65535
     }}, {{
       // uint32 attr_id = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.attr_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.attr_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 tier = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.tier_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.tier_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 value = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.value_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.value_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 cap = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.cap_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.cap_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool percent = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.percent_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.percent_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 seq = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.seq_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.seq_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 enhance_bonus = 8;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_bonus_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_bonus_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 enhance_next_value = 9;
-      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_next_value_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_next_value_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\21\0\4\0\0\0\0\0\0\0\0\0\0\0\0\0"
-      "EquipAttrLineInfo"
-      "name"
     }},
   };
 }
@@ -4172,9 +4083,6 @@ inline constexpr EquipAttrLineInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         attr_id_{0u},
         tier_{0u},
         value_{::uint64_t{0u}},
@@ -4200,7 +4108,7 @@ inline void* PROTOBUF_NONNULL EquipAttrLineInfo::PlacementNew_(
   return ::new (mem) EquipAttrLineInfo(arena);
 }
 constexpr auto EquipAttrLineInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipAttrLineInfo), alignof(EquipAttrLineInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipAttrLineInfo), alignof(EquipAttrLineInfo));
 }
 constexpr auto EquipAttrLineInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -4288,11 +4196,11 @@ constexpr EquipArtifactInfo::ParseTableT_ EquipArtifactInfo::InternalGeneratePar
     {
       PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      9, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294966790,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4302,77 +4210,52 @@ constexpr EquipArtifactInfo::ParseTableT_ EquipArtifactInfo::InternalGeneratePar
       ::_pbi::TcParser::GetTable<::EquipArtifactInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 active_rounds = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.active_rounds_), 5>(),
+       {64, 5, 0,
+        PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.active_rounds_)}},
       // uint32 effect_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.effect_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.effect_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.effect_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.name_)}},
-      // string description = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 bonus_bps = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.bonus_bps_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.bonus_bps_), 1>(),
+       {32, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.bonus_bps_)}},
       // uint32 cap_bps = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.cap_bps_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.cap_bps_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.cap_bps_)}},
       // uint32 per_round_limit = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.per_round_limit_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.per_round_limit_), 3>(),
+       {48, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.per_round_limit_)}},
       // uint32 battle_limit = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.battle_limit_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.battle_limit_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.battle_limit_)}},
-      // uint32 active_rounds = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.active_rounds_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.active_rounds_)}},
-      // uint32 health_threshold_bps = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipArtifactInfo, _impl_.health_threshold_bps_), 8>(),
-       {72, 8, 0,
-        PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.health_threshold_bps_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 effect_id = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.effect_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.effect_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_bps = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_bps = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.cap_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.cap_bps_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 per_round_limit = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 battle_limit = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.battle_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.battle_limit_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 active_rounds = 8;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.active_rounds_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.active_rounds_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 health_threshold_bps = 9;
-      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\21\0\4\13\0\0\0\0\0\0\0\0\0\0\0\0"
-      "EquipArtifactInfo"
-      "name"
-      "description"
     }},
   };
 }
@@ -4382,12 +4265,6 @@ inline constexpr EquipArtifactInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         effect_id_{0u},
         bonus_bps_{0u},
         cap_bps_{0u},
@@ -4412,7 +4289,7 @@ inline void* PROTOBUF_NONNULL EquipArtifactInfo::PlacementNew_(
   return ::new (mem) EquipArtifactInfo(arena);
 }
 constexpr auto EquipArtifactInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipArtifactInfo), alignof(EquipArtifactInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipArtifactInfo), alignof(EquipArtifactInfo));
 }
 constexpr auto EquipArtifactInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -4502,9 +4379,9 @@ constexpr EquipAffixQualityInfo::ParseTableT_ EquipAffixQualityInfo::InternalGen
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967234,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -4516,51 +4393,43 @@ constexpr EquipAffixQualityInfo::ParseTableT_ EquipAffixQualityInfo::InternalGen
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 quality_tier = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.quality_tier_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.quality_tier_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.quality_tier_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 ratio_pct = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.ratio_pct_), 2>(),
-       {24, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.ratio_pct_), 1>(),
+       {24, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.ratio_pct_)}},
       // uint32 apprentice_rate_bps = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.apprentice_rate_bps_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.apprentice_rate_bps_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.apprentice_rate_bps_)}},
       // uint32 artisan_rate_bps = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.artisan_rate_bps_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.artisan_rate_bps_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.artisan_rate_bps_)}},
       // uint32 master_rate_bps = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.master_rate_bps_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipAffixQualityInfo, _impl_.master_rate_bps_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.master_rate_bps_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 quality_tier = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.quality_tier_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.quality_tier_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 ratio_pct = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.ratio_pct_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.ratio_pct_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 apprentice_rate_bps = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.apprentice_rate_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.apprentice_rate_bps_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 artisan_rate_bps = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.artisan_rate_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.artisan_rate_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 master_rate_bps = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.master_rate_bps_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.master_rate_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\4\0\0\0\0\0"
-      "EquipAffixQualityInfo"
-      "name"
     }},
   };
 }
@@ -4570,9 +4439,6 @@ inline constexpr EquipAffixQualityInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         quality_tier_{0u},
         ratio_pct_{0u},
         apprentice_rate_bps_{0u},
@@ -4595,7 +4461,7 @@ inline void* PROTOBUF_NONNULL EquipAffixQualityInfo::PlacementNew_(
   return ::new (mem) EquipAffixQualityInfo(arena);
 }
 constexpr auto EquipAffixQualityInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipAffixQualityInfo), alignof(EquipAffixQualityInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipAffixQualityInfo), alignof(EquipAffixQualityInfo));
 }
 constexpr auto EquipAffixQualityInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -6226,11 +6092,11 @@ constexpr EquipGemSocketInfo::ParseTableT_ EquipGemSocketInfo::InternalGenerateP
     {
       PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_._has_bits_),
       0, // no _extensions_
-      7, 56,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967112,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      6,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -6240,52 +6106,47 @@ constexpr EquipGemSocketInfo::ParseTableT_ EquipGemSocketInfo::InternalGenerateP
       ::_pbi::TcParser::GetTable<::EquipGemSocketInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 socket_config_id = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.socket_config_id_), 5>(),
+       {64, 5, 0,
+        PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_config_id_)}},
       // uint32 socket = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.socket_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.socket_), 2>(),
+       {8, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_)}},
       // uint32 gem_type = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.gem_type_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.gem_type_), 3>(),
+       {16, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_type_)}},
       // uint32 gem_config_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.gem_config_id_), 6>(),
-       {24, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipGemSocketInfo, _impl_.gem_config_id_), 4>(),
+       {24, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_config_id_)}},
-      // string gem_name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string gem_icon_key = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 1, 0,
+       {42, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_icon_key_)}},
       // .EquipAttrLineInfo attr = 6;
       {::_pbi::TcParser::FastMtS1,
-       {50, 3, 0,
+       {50, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.attr_)}},
-      // string name = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 2, 0,
-        PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 socket = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 gem_type = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_type_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_type_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 gem_config_id = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_config_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string gem_name = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_config_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string gem_icon_key = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_icon_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // .EquipAttrLineInfo attr = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.attr_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
-      // string name = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.attr_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint32 socket_config_id = 8;
+      {PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_config_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -6295,11 +6156,9 @@ constexpr EquipGemSocketInfo::ParseTableT_ EquipGemSocketInfo::InternalGenerateP
         #endif
     }},
     {{
-      "\22\0\0\0\10\14\0\4"
+      "\22\0\0\0\14\0\0\0"
       "EquipGemSocketInfo"
-      "gem_name"
       "gem_icon_key"
-      "name"
     }},
   };
 }
@@ -6309,19 +6168,14 @@ inline constexpr EquipGemSocketInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        gem_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         gem_icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         attr_{nullptr},
         socket_{0u},
         gem_type_{0u},
-        gem_config_id_{0u} {}
+        gem_config_id_{0u},
+        socket_config_id_{0u} {}
 
 template <typename>
 constexpr EquipGemSocketInfo::EquipGemSocketInfo(::_pbi::ConstantInitialized,
@@ -7109,11 +6963,11 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
     {
       PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_._has_bits_),
       0, // no _extensions_
-      28, 248,  // max_field_number, fast_idx_mask
+      29, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4026531840,  // skipmap
+      3758097504,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      28,  // num_field_entries
+      26,  // num_field_entries
       8,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -7125,49 +6979,40 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint64 item_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(BagItemInfo, _impl_.item_id_), 13>(),
-       {8, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(BagItemInfo, _impl_.item_id_), 10>(),
+       {8, 10, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.item_id_)}},
       // uint32 config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.config_id_), 14>(),
-       {16, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.config_id_), 11>(),
+       {16, 11, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.config_id_)}},
       // uint32 count = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.count_), 15>(),
-       {24, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.count_), 12>(),
+       {24, 12, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.count_)}},
       // uint32 max_stack = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.max_stack_), 16>(),
-       {32, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.max_stack_), 13>(),
+       {32, 13, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.max_stack_)}},
       // uint32 equip_kind = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_kind_), 17>(),
-       {40, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_kind_), 14>(),
+       {40, 14, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_kind_)}},
-      // string name = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 4, 0,
-        PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.name_)}},
-      // string description = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 5, 0,
-        PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 8;
       {::_pbi::TcParser::FastUS1,
-       {66, 6, 0,
+       {66, 4, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.icon_key_)}},
       // uint32 equip_level = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_level_), 18>(),
-       {72, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_level_), 15>(),
+       {72, 15, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_level_)}},
       // uint32 equip_class = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_class_), 19>(),
-       {80, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.equip_class_), 16>(),
+       {80, 16, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_class_)}},
-      // string equip_class_name = 11;
-      {::_pbi::TcParser::FastUS1,
-       {90, 7, 0,
-        PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_class_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // repeated .EquipAttrLineInfo base_attrs = 12;
       {::_pbi::TcParser::FastMtR1,
        {98, 0, 0,
@@ -7177,16 +7022,16 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
        {106, 1, 1,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.affixes_)}},
       // uint32 enhance_level = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.enhance_level_), 20>(),
-       {112, 20, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.enhance_level_), 17>(),
+       {112, 17, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_level_)}},
       // uint32 enhance_max_level = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.enhance_max_level_), 21>(),
-       {120, 21, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(BagItemInfo, _impl_.enhance_max_level_), 18>(),
+       {120, 18, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_max_level_)}},
       // .EquipEnhancePreview enhance_next = 16;
       {::_pbi::TcParser::FastMtS2,
-       {386, 9, 2,
+       {386, 6, 2,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_next_)}},
       // repeated .EquipGemSocketInfo gem_sockets = 17;
       {::_pbi::TcParser::FastMtR2,
@@ -7194,19 +7039,19 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_sockets_)}},
       // uint32 gem_type = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 22, 0,
+       {400, 19, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_type_)}},
       // .EquipAttrLineInfo gem_attr = 19;
       {::_pbi::TcParser::FastMtS2,
-       {410, 10, 4,
+       {410, 7, 4,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_attr_)}},
       // uint32 enhance_bonus_permyriad = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 23, 0,
+       {416, 20, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_bonus_permyriad_)}},
       // uint32 equip_profile = 21;
       {::_pbi::TcParser::FastV32S2,
-       {424, 24, 0,
+       {424, 21, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_profile_)}},
       // repeated .EquipFixedAffixSlotInfo fixed_affix_slots = 22;
       {::_pbi::TcParser::FastMtR2,
@@ -7214,90 +7059,89 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.fixed_affix_slots_)}},
       // .EquipArtifactInfo artifact = 23;
       {::_pbi::TcParser::FastMtS2,
-       {442, 11, 6,
+       {442, 8, 6,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.artifact_)}},
       // uint32 enhance_pity_count = 24;
       {::_pbi::TcParser::FastV32S2,
-       {448, 25, 0,
+       {448, 22, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_pity_count_)}},
       // bool bound = 25;
       {::_pbi::TcParser::FastV8S2,
-       {456, 27, 0,
+       {456, 24, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.bound_)}},
       // string crafter_name = 26;
       {::_pbi::TcParser::FastUS2,
-       {466, 8, 0,
+       {466, 5, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_name_)}},
       // uint64 crafter_player_id = 27;
       {::_pbi::TcParser::FastV64S2,
-       {472, 26, 0,
+       {472, 23, 0,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_player_id_)}},
       // .SealedSkillBookInfo sealed_skill_book = 28;
       {::_pbi::TcParser::FastMtS2,
-       {482, 12, 7,
+       {482, 9, 7,
         PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.sealed_skill_book_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 crafter_title_id = 29;
+      {::_pbi::TcParser::FastV32S2,
+       {488, 25, 0,
+        PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_title_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint64 item_id = 1;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.item_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.item_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 config_id = 2;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.config_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.config_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 count = 3;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.count_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_stack = 4;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.max_stack_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.max_stack_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 equip_kind = 5;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_kind_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 6;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.name_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 7;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.description_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_kind_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 8;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.icon_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.icon_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 equip_level = 9;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_level_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_level_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 equip_class = 10;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_class_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string equip_class_name = 11;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_class_name_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_class_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .EquipAttrLineInfo base_attrs = 12;
       {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.base_attrs_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated .EquipAttrLineInfo affixes = 13;
       {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.affixes_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 enhance_level = 14;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_level_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_level_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 enhance_max_level = 15;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_max_level_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_max_level_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .EquipEnhancePreview enhance_next = 16;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_next_), _Internal::kHasBitsOffset + 9, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_next_), _Internal::kHasBitsOffset + 6, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated .EquipGemSocketInfo gem_sockets = 17;
       {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_sockets_), _Internal::kHasBitsOffset + 2, 3, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 gem_type = 18;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_type_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_type_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // .EquipAttrLineInfo gem_attr = 19;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_attr_), _Internal::kHasBitsOffset + 10, 4, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.gem_attr_), _Internal::kHasBitsOffset + 7, 4, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 enhance_bonus_permyriad = 20;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_bonus_permyriad_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_bonus_permyriad_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 equip_profile = 21;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_profile_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.equip_profile_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .EquipFixedAffixSlotInfo fixed_affix_slots = 22;
       {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.fixed_affix_slots_), _Internal::kHasBitsOffset + 3, 5, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // .EquipArtifactInfo artifact = 23;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.artifact_), _Internal::kHasBitsOffset + 11, 6, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.artifact_), _Internal::kHasBitsOffset + 8, 6, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 enhance_pity_count = 24;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_pity_count_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_pity_count_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool bound = 25;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.bound_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.bound_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string crafter_name = 26;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_name_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_name_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 crafter_player_id = 27;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_player_id_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_player_id_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .SealedSkillBookInfo sealed_skill_book = 28;
-      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.sealed_skill_book_), _Internal::kHasBitsOffset + 12, 7, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.sealed_skill_book_), _Internal::kHasBitsOffset + 9, 7, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      // uint32 crafter_title_id = 29;
+      {PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_title_id_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -7342,12 +7186,9 @@ constexpr BagItemInfo::ParseTableT_ BagItemInfo::InternalGenerateParseTable_(con
         #endif
     }},
     {{
-      "\13\0\0\0\0\0\4\13\10\0\0\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0"
+      "\13\0\0\0\0\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\14\0\0\0\0\0\0\0\0"
       "BagItemInfo"
-      "name"
-      "description"
       "icon_key"
-      "equip_class_name"
       "crafter_name"
     }},
   };
@@ -7378,16 +7219,7 @@ inline constexpr BagItemInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.fixed_affix_slots_)>()
          }
         ,
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        equip_class_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         crafter_name_(
@@ -7411,7 +7243,8 @@ inline constexpr BagItemInfo::Impl_::Impl_(
         equip_profile_{0u},
         enhance_pity_count_{0u},
         crafter_player_id_{::uint64_t{0u}},
-        bound_{false} {}
+        bound_{false},
+        crafter_title_id_{0u} {}
 
 template <typename>
 constexpr BagItemInfo::BagItemInfo(::_pbi::ConstantInitialized,
@@ -7679,11 +7512,11 @@ constexpr EquipmentCraftPreview::ParseTableT_ EquipmentCraftPreview::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_._has_bits_),
       0, // no _extensions_
-      16, 120,  // max_field_number, fast_idx_mask
+      18, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294901760,  // skipmap
+      4294705152,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      16,  // num_field_entries
+      18,  // num_field_entries
       4,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -7693,10 +7526,7 @@ constexpr EquipmentCraftPreview::ParseTableT_ EquipmentCraftPreview::InternalGen
       ::_pbi::TcParser::GetTable<::EquipmentCraftPreview>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // bool team_free_proxy_applied = 16;
-      {::_pbi::TcParser::FastV8S2,
-       {384, 12, 0,
-        PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.team_free_proxy_applied_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // .EquipmentCraftChoice choice = 1;
       {::_pbi::TcParser::FastMtS1,
        {10, 2, 0,
@@ -7757,6 +7587,31 @@ constexpr EquipmentCraftPreview::ParseTableT_ EquipmentCraftPreview::InternalGen
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentCraftPreview, _impl_.max_polish_gold_cost_), 15>(),
        {120, 15, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.max_polish_gold_cost_)}},
+      // bool team_free_proxy_applied = 16;
+      {::_pbi::TcParser::FastV8S2,
+       {384, 12, 0,
+        PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.team_free_proxy_applied_)}},
+      // uint64 proxy_master_player_id = 17;
+      {::_pbi::TcParser::FastV64S2,
+       {392, 16, 0,
+        PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.proxy_master_player_id_)}},
+      // uint32 proxy_master_title_id = 18;
+      {::_pbi::TcParser::FastV32S2,
+       {400, 17, 0,
+        PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.proxy_master_title_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
@@ -7792,6 +7647,10 @@ constexpr EquipmentCraftPreview::ParseTableT_ EquipmentCraftPreview::InternalGen
       {PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.max_polish_gold_cost_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool team_free_proxy_applied = 16;
       {PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.team_free_proxy_applied_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // uint64 proxy_master_player_id = 17;
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.proxy_master_player_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 proxy_master_title_id = 18;
+      {PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.proxy_master_title_id_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -7847,7 +7706,9 @@ inline constexpr EquipmentCraftPreview::Impl_::Impl_(
         team_free_proxy_applied_{false},
         max_polish_attempts_{0u},
         max_polish_sand_cost_{0u},
-        max_polish_gold_cost_{::uint64_t{0u}} {}
+        max_polish_gold_cost_{::uint64_t{0u}},
+        proxy_master_player_id_{::uint64_t{0u}},
+        proxy_master_title_id_{0u} {}
 
 template <typename>
 constexpr EquipmentCraftPreview::EquipmentCraftPreview(::_pbi::ConstantInitialized,
@@ -7955,9 +7816,9 @@ constexpr EquipLoadoutSlotView::ParseTableT_ EquipLoadoutSlotView::InternalGener
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967234,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -7969,45 +7830,40 @@ constexpr EquipLoadoutSlotView::ParseTableT_ EquipLoadoutSlotView::InternalGener
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 slot = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.slot_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.slot_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.slot_)}},
-      // string slot_name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.slot_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 equip_kind = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.equip_kind_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.equip_kind_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.equip_kind_)}},
       // uint64 item_guid = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipLoadoutSlotView, _impl_.item_guid_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipLoadoutSlotView, _impl_.item_guid_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_guid_)}},
       // .EquipLoadoutSlotStatus status = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.status_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipLoadoutSlotView, _impl_.status_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.status_)}},
       // .BagItemInfo item = 6;
       {::_pbi::TcParser::FastMtS1,
-       {50, 1, 0,
+       {50, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 slot = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.slot_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string slot_name = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.slot_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.slot_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 equip_kind = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.equip_kind_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.equip_kind_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 item_guid = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_guid_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_guid_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .EquipLoadoutSlotStatus status = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.status_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.status_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
       // .BagItemInfo item = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.item_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -8017,9 +7873,6 @@ constexpr EquipLoadoutSlotView::ParseTableT_ EquipLoadoutSlotView::InternalGener
         #endif
     }},
     {{
-      "\24\0\11\0\0\0\0\0"
-      "EquipLoadoutSlotView"
-      "slot_name"
     }},
   };
 }
@@ -8029,9 +7882,6 @@ inline constexpr EquipLoadoutSlotView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        slot_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         item_{nullptr},
         slot_{0u},
         equip_kind_{0u},
@@ -8054,7 +7904,7 @@ inline void* PROTOBUF_NONNULL EquipLoadoutSlotView::PlacementNew_(
   return ::new (mem) EquipLoadoutSlotView(arena);
 }
 constexpr auto EquipLoadoutSlotView::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipLoadoutSlotView), alignof(EquipLoadoutSlotView));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipLoadoutSlotView), alignof(EquipLoadoutSlotView));
 }
 constexpr auto EquipLoadoutSlotView::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -12353,9 +12203,8 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_._has_bits_),
-        12, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.attr_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.tier_),
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.value_),
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.cap_),
@@ -12363,49 +12212,43 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.seq_),
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.enhance_bonus_),
         PROTOBUF_FIELD_OFFSET(::EquipAttrLineInfo, _impl_.enhance_next_value_),
-        1,
         0,
+        1,
         2,
         3,
         4,
         5,
         6,
         7,
-        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipSlotInfo, _impl_._has_bits_),
-        6, // hasbit index offset
+        5, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipSlotInfo, _impl_.slot_),
         PROTOBUF_FIELD_OFFSET(::EquipSlotInfo, _impl_.equip_kind_),
-        PROTOBUF_FIELD_OFFSET(::EquipSlotInfo, _impl_.name_),
-        1,
-        2,
         0,
+        1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_._has_bits_),
-        10, // hasbit index offset
+        9, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.socket_),
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.gem_type_),
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.gem_config_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.gem_name_),
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.gem_icon_key_),
         PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.attr_),
-        PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::EquipGemSocketInfo, _impl_.socket_config_id_),
+        2,
+        3,
         4,
-        5,
-        6,
         0,
         1,
-        3,
-        2,
+        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_._has_bits_),
-        22, // hasbit index offset
+        20, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.next_level_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.success_rate_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.cost_gold_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.material_config_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.material_name_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.material_count_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.bonus_permyriad_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.fail_level_loss_),
@@ -12416,60 +12259,52 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.will_bind_on_enhance_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.tradable_material_available_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.extra_material_config_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.extra_material_name_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.extra_material_count_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.extra_material_icon_key_),
         PROTOBUF_FIELD_OFFSET(::EquipEnhancePreview, _impl_.tradable_extra_material_available_),
+        2,
+        3,
         4,
         5,
         6,
         7,
-        0,
         8,
+        0,
         9,
         10,
-        1,
         11,
         12,
-        13,
         14,
+        13,
         16,
+        1,
         15,
-        2,
-        18,
-        3,
-        17,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_._has_bits_),
-        10, // hasbit index offset
+        9, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.skill_table_id_),
-        PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.skill_name_),
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.scroll_id_),
-        PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.scroll_name_),
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.rarity_tier_),
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.crafter_name_),
         PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.crafter_player_id_),
+        PROTOBUF_FIELD_OFFSET(::SealedSkillBookInfo, _impl_.crafter_title_id_),
+        1,
+        2,
         3,
         0,
-        4,
-        1,
-        6,
-        2,
         5,
+        4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_._has_bits_),
-        31, // hasbit index offset
+        29, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.item_id_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.count_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.max_stack_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.equip_kind_),
-        PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.equip_level_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.equip_class_),
-        PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.equip_class_name_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.base_attrs_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.affixes_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.enhance_level_),
@@ -12487,34 +12322,33 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.crafter_name_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.crafter_player_id_),
         PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.sealed_skill_book_),
+        PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.crafter_title_id_),
+        10,
+        11,
+        12,
         13,
         14,
+        4,
         15,
         16,
-        17,
-        4,
-        5,
-        6,
-        18,
-        19,
-        7,
         0,
         1,
+        17,
+        18,
+        6,
+        2,
+        19,
+        7,
         20,
         21,
-        9,
-        2,
-        22,
-        10,
-        23,
-        24,
         3,
-        11,
-        25,
-        27,
         8,
-        26,
-        12,
+        22,
+        24,
+        5,
+        23,
+        9,
+        25,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::BagSlotInfo, _impl_._has_bits_),
         7, // hasbit index offset
@@ -12711,11 +12545,9 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_._has_bits_),
-        27, // hasbit index offset
+        24, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.affix_id_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.pool_),
-        PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.value_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.source_cap_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.effect_),
@@ -12724,7 +12556,6 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.material_config_id_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.material_count_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.quality_tier_),
-        PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.quality_name_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.quality_ratio_pct_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.max_value_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.polish_pity_count_),
@@ -12736,10 +12567,11 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.reforge_material_config_id_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.reforge_material_count_),
         PROTOBUF_FIELD_OFFSET(::EquipFixedAffixInfo, _impl_.reforge_gold_cost_),
-        3,
-        4,
         0,
         1,
+        2,
+        3,
+        4,
         5,
         6,
         7,
@@ -12748,33 +12580,27 @@ const ::uint32_t
         10,
         11,
         12,
-        2,
         13,
         14,
         15,
-        16,
         17,
+        16,
         18,
         20,
         19,
-        21,
-        23,
-        22,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.quality_tier_),
-        PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.ratio_pct_),
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.apprentice_rate_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.artisan_rate_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipAffixQualityInfo, _impl_.master_rate_bps_),
-        1,
         0,
+        1,
         2,
         3,
         4,
-        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::CraftMasteryInfo, _impl_._has_bits_),
         8, // hasbit index offset
@@ -12799,25 +12625,21 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_._has_bits_),
-        12, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.effect_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.bonus_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.cap_bps_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.per_round_limit_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.battle_limit_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.active_rounds_),
         PROTOBUF_FIELD_OFFSET(::EquipArtifactInfo, _impl_.health_threshold_bps_),
-        2,
         0,
         1,
+        2,
         3,
         4,
         5,
         6,
-        7,
-        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftChoice, _impl_._has_bits_),
         15, // hasbit index offset
@@ -12860,19 +12682,17 @@ const ::uint32_t
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.config_id_),
-        PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.count_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.owned_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftMaterial, _impl_.available_),
-        2,
-        0,
         1,
+        0,
+        2,
         3,
         4,
-        5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftRecipe, _impl_._has_bits_),
         6, // hasbit index offset
@@ -12902,7 +12722,7 @@ const ::uint32_t
         5,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_._has_bits_),
-        19, // hasbit index offset
+        21, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.choice_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.rules_fingerprint_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.expected_forge_revision_),
@@ -12919,6 +12739,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.max_polish_sand_cost_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.max_polish_gold_cost_),
         PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.team_free_proxy_applied_),
+        PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.proxy_master_player_id_),
+        PROTOBUF_FIELD_OFFSET(::EquipmentCraftPreview, _impl_.proxy_master_title_id_),
         2,
         0,
         6,
@@ -12935,6 +12757,8 @@ const ::uint32_t
         14,
         15,
         12,
+        16,
+        17,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PreviewEquipmentCraftRequest, _impl_._has_bits_),
         4, // hasbit index offset
@@ -13090,19 +12914,17 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.slot_),
-        PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.slot_name_),
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.equip_kind_),
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.item_guid_),
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.status_),
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSlotView, _impl_.item_),
+        1,
         2,
-        0,
         3,
         4,
-        5,
-        1,
+        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipLoadoutSchemeInfo, _impl_._has_bits_),
         13, // hasbit index offset
@@ -13338,69 +13160,69 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::EquipAttrLineInfo)},
-        {21, sizeof(::EquipSlotInfo)},
-        {30, sizeof(::EquipGemSocketInfo)},
-        {47, sizeof(::EquipEnhancePreview)},
-        {88, sizeof(::SealedSkillBookInfo)},
-        {105, sizeof(::BagItemInfo)},
-        {164, sizeof(::BagSlotInfo)},
-        {175, sizeof(::BagLayoutInfo)},
-        {188, sizeof(::BagHeldItemInfo)},
-        {195, sizeof(::BagInfo)},
-        {206, sizeof(::GetBagRequest)},
-        {211, sizeof(::GetBagResponse)},
-        {218, sizeof(::SortBagRequest)},
-        {223, sizeof(::SortBagResponse)},
-        {232, sizeof(::EquipItemRequest)},
-        {239, sizeof(::EquipItemResponse)},
-        {248, sizeof(::UnequipItemRequest)},
-        {253, sizeof(::UnequipItemResponse)},
-        {262, sizeof(::GmGrantItemRequest)},
-        {269, sizeof(::GmGrantItemResponse)},
-        {276, sizeof(::EnhanceEquipRequest)},
-        {289, sizeof(::EnhanceEquipResponse)},
-        {308, sizeof(::InlayGemRequest)},
-        {317, sizeof(::InlayGemResponse)},
-        {326, sizeof(::RemoveGemRequest)},
-        {333, sizeof(::RemoveGemResponse)},
-        {342, sizeof(::RetrieveTemporaryItemsRequest)},
-        {349, sizeof(::RetrieveTemporaryItemsResponse)},
-        {358, sizeof(::EquipFixedAffixInfo)},
-        {409, sizeof(::EquipAffixQualityInfo)},
-        {424, sizeof(::CraftMasteryInfo)},
-        {437, sizeof(::EquipFixedAffixSlotInfo)},
-        {446, sizeof(::EquipArtifactInfo)},
-        {467, sizeof(::EquipmentCraftChoice)},
-        {494, sizeof(::PolishStepTrace)},
-        {507, sizeof(::EquipmentCraftMaterial)},
-        {522, sizeof(::EquipmentCraftRecipe)},
-        {531, sizeof(::GetEquipmentCraftRulesRequest)},
-        {532, sizeof(::GetEquipmentCraftRulesResponse)},
-        {549, sizeof(::EquipmentCraftPreview)},
-        {584, sizeof(::PreviewEquipmentCraftRequest)},
-        {589, sizeof(::PreviewEquipmentCraftResponse)},
-        {596, sizeof(::CommitEquipmentCraftRequest)},
-        {607, sizeof(::CommitEquipmentCraftResponse)},
-        {644, sizeof(::EquipmentMaterialRewardSnapshot)},
-        {695, sizeof(::GetEquipmentMaterialRewardRequest)},
-        {696, sizeof(::GetEquipmentMaterialRewardResponse)},
-        {703, sizeof(::ClaimEquipmentMaterialRewardRequest)},
-        {716, sizeof(::ClaimEquipmentMaterialRewardResponse)},
-        {737, sizeof(::EquipLoadoutSlotView)},
-        {752, sizeof(::EquipLoadoutSchemeInfo)},
-        {775, sizeof(::EquipLoadoutLinkedOption)},
-        {784, sizeof(::EquipLoadoutLinkedPetOption)},
-        {795, sizeof(::EquipLoadoutSnapshot)},
-        {844, sizeof(::GetEquipLoadoutsRequest)},
-        {845, sizeof(::GetEquipLoadoutsResponse)},
-        {852, sizeof(::SaveEquipLoadoutRequest)},
-        {877, sizeof(::SaveEquipLoadoutResponse)},
-        {888, sizeof(::SwitchEquipLoadoutRequest)},
-        {899, sizeof(::SwitchEquipLoadoutResponse)},
-        {918, sizeof(::UnlockEquipLoadoutRequest)},
-        {927, sizeof(::UnlockEquipLoadoutResponse)},
-        {954, sizeof(::ExpandBagCapacityRequest)},
-        {965, sizeof(::ExpandBagCapacityResponse)},
+        {19, sizeof(::EquipSlotInfo)},
+        {26, sizeof(::EquipGemSocketInfo)},
+        {41, sizeof(::EquipEnhancePreview)},
+        {78, sizeof(::SealedSkillBookInfo)},
+        {93, sizeof(::BagItemInfo)},
+        {148, sizeof(::BagSlotInfo)},
+        {159, sizeof(::BagLayoutInfo)},
+        {172, sizeof(::BagHeldItemInfo)},
+        {179, sizeof(::BagInfo)},
+        {190, sizeof(::GetBagRequest)},
+        {195, sizeof(::GetBagResponse)},
+        {202, sizeof(::SortBagRequest)},
+        {207, sizeof(::SortBagResponse)},
+        {216, sizeof(::EquipItemRequest)},
+        {223, sizeof(::EquipItemResponse)},
+        {232, sizeof(::UnequipItemRequest)},
+        {237, sizeof(::UnequipItemResponse)},
+        {246, sizeof(::GmGrantItemRequest)},
+        {253, sizeof(::GmGrantItemResponse)},
+        {260, sizeof(::EnhanceEquipRequest)},
+        {273, sizeof(::EnhanceEquipResponse)},
+        {292, sizeof(::InlayGemRequest)},
+        {301, sizeof(::InlayGemResponse)},
+        {310, sizeof(::RemoveGemRequest)},
+        {317, sizeof(::RemoveGemResponse)},
+        {326, sizeof(::RetrieveTemporaryItemsRequest)},
+        {333, sizeof(::RetrieveTemporaryItemsResponse)},
+        {342, sizeof(::EquipFixedAffixInfo)},
+        {387, sizeof(::EquipAffixQualityInfo)},
+        {400, sizeof(::CraftMasteryInfo)},
+        {413, sizeof(::EquipFixedAffixSlotInfo)},
+        {422, sizeof(::EquipArtifactInfo)},
+        {439, sizeof(::EquipmentCraftChoice)},
+        {466, sizeof(::PolishStepTrace)},
+        {479, sizeof(::EquipmentCraftMaterial)},
+        {492, sizeof(::EquipmentCraftRecipe)},
+        {501, sizeof(::GetEquipmentCraftRulesRequest)},
+        {502, sizeof(::GetEquipmentCraftRulesResponse)},
+        {519, sizeof(::EquipmentCraftPreview)},
+        {558, sizeof(::PreviewEquipmentCraftRequest)},
+        {563, sizeof(::PreviewEquipmentCraftResponse)},
+        {570, sizeof(::CommitEquipmentCraftRequest)},
+        {581, sizeof(::CommitEquipmentCraftResponse)},
+        {618, sizeof(::EquipmentMaterialRewardSnapshot)},
+        {669, sizeof(::GetEquipmentMaterialRewardRequest)},
+        {670, sizeof(::GetEquipmentMaterialRewardResponse)},
+        {677, sizeof(::ClaimEquipmentMaterialRewardRequest)},
+        {690, sizeof(::ClaimEquipmentMaterialRewardResponse)},
+        {711, sizeof(::EquipLoadoutSlotView)},
+        {724, sizeof(::EquipLoadoutSchemeInfo)},
+        {747, sizeof(::EquipLoadoutLinkedOption)},
+        {756, sizeof(::EquipLoadoutLinkedPetOption)},
+        {767, sizeof(::EquipLoadoutSnapshot)},
+        {816, sizeof(::GetEquipLoadoutsRequest)},
+        {817, sizeof(::GetEquipLoadoutsResponse)},
+        {824, sizeof(::SaveEquipLoadoutRequest)},
+        {849, sizeof(::SaveEquipLoadoutResponse)},
+        {860, sizeof(::SwitchEquipLoadoutRequest)},
+        {871, sizeof(::SwitchEquipLoadoutResponse)},
+        {890, sizeof(::UnlockEquipLoadoutRequest)},
+        {899, sizeof(::UnlockEquipLoadoutResponse)},
+        {926, sizeof(::ExpandBagCapacityRequest)},
+        {937, sizeof(::ExpandBagCapacityResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -13475,364 +13297,366 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fbag_2eproto[] ABSL
     "/proto_option.proto\032\033proto/common/base/t"
     "ip.proto\032*proto/common/component/currenc"
     "y_comp.proto\0326proto/common/component/pla"
-    "yer_equip_loadout_comp.proto\"\255\001\n\021EquipAt"
-    "trLineInfo\022\017\n\007attr_id\030\001 \001(\r\022\014\n\004name\030\002 \001("
-    "\t\022\014\n\004tier\030\003 \001(\r\022\r\n\005value\030\004 \001(\004\022\013\n\003cap\030\005 "
-    "\001(\004\022\017\n\007percent\030\006 \001(\010\022\013\n\003seq\030\007 \001(\r\022\025\n\renh"
-    "ance_bonus\030\010 \001(\004\022\032\n\022enhance_next_value\030\t"
-    " \001(\004\"\?\n\rEquipSlotInfo\022\014\n\004slot\030\001 \001(\r\022\022\n\ne"
-    "quip_kind\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\"\245\001\n\022EquipG"
-    "emSocketInfo\022\016\n\006socket\030\001 \001(\r\022\020\n\010gem_type"
-    "\030\002 \001(\r\022\025\n\rgem_config_id\030\003 \001(\r\022\020\n\010gem_nam"
-    "e\030\004 \001(\t\022\024\n\014gem_icon_key\030\005 \001(\t\022 \n\004attr\030\006 "
-    "\001(\0132\022.EquipAttrLineInfo\022\014\n\004name\030\007 \001(\t\"\244\004"
-    "\n\023EquipEnhancePreview\022\022\n\nnext_level\030\001 \001("
-    "\r\022\024\n\014success_rate\030\002 \001(\r\022\021\n\tcost_gold\030\003 \001"
-    "(\004\022\032\n\022material_config_id\030\004 \001(\r\022\025\n\rmateri"
-    "al_name\030\005 \001(\t\022\026\n\016material_count\030\006 \001(\r\022\027\n"
-    "\017bonus_permyriad\030\007 \001(\r\022\027\n\017fail_level_los"
-    "s\030\010 \001(\r\022\031\n\021material_icon_key\030\t \001(\t\022\022\n\npi"
-    "ty_limit\030\n \001(\r\022\032\n\022current_pity_count\030\013 \001"
-    "(\r\022\034\n\024pity_guaranteed_next\030\014 \001(\010\022\034\n\024will"
-    "_bind_on_enhance\030\r \001(\010\022#\n\033tradable_mater"
-    "ial_available\030\016 \001(\004\022 \n\030extra_material_co"
-    "nfig_id\030\017 \001(\r\022\033\n\023extra_material_name\030\020 \001"
-    "(\t\022\034\n\024extra_material_count\030\021 \001(\r\022\037\n\027extr"
-    "a_material_icon_key\030\022 \001(\t\022)\n!tradable_ex"
-    "tra_material_available\030\023 \001(\004\"\257\001\n\023SealedS"
-    "killBookInfo\022\026\n\016skill_table_id\030\001 \001(\r\022\022\n\n"
-    "skill_name\030\002 \001(\t\022\021\n\tscroll_id\030\003 \001(\r\022\023\n\013s"
-    "croll_name\030\004 \001(\t\022\023\n\013rarity_tier\030\005 \001(\r\022\024\n"
-    "\014crafter_name\030\006 \001(\t\022\031\n\021crafter_player_id"
-    "\030\007 \001(\004\"\215\006\n\013BagItemInfo\022\017\n\007item_id\030\001 \001(\004\022"
-    "\021\n\tconfig_id\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\021\n\tmax"
-    "_stack\030\004 \001(\r\022\022\n\nequip_kind\030\005 \001(\r\022\014\n\004name"
-    "\030\006 \001(\t\022\023\n\013description\030\007 \001(\t\022\020\n\010icon_key\030"
-    "\010 \001(\t\022\023\n\013equip_level\030\t \001(\r\022\023\n\013equip_clas"
-    "s\030\n \001(\r\022\030\n\020equip_class_name\030\013 \001(\t\022&\n\nbas"
-    "e_attrs\030\014 \003(\0132\022.EquipAttrLineInfo\022#\n\007aff"
-    "ixes\030\r \003(\0132\022.EquipAttrLineInfo\022\025\n\renhanc"
-    "e_level\030\016 \001(\r\022\031\n\021enhance_max_level\030\017 \001(\r"
-    "\022*\n\014enhance_next\030\020 \001(\0132\024.EquipEnhancePre"
-    "view\022(\n\013gem_sockets\030\021 \003(\0132\023.EquipGemSock"
-    "etInfo\022\020\n\010gem_type\030\022 \001(\r\022$\n\010gem_attr\030\023 \001"
-    "(\0132\022.EquipAttrLineInfo\022\037\n\027enhance_bonus_"
-    "permyriad\030\024 \001(\r\022\025\n\requip_profile\030\025 \001(\r\0223"
-    "\n\021fixed_affix_slots\030\026 \003(\0132\030.EquipFixedAf"
-    "fixSlotInfo\022$\n\010artifact\030\027 \001(\0132\022.EquipArt"
-    "ifactInfo\022\032\n\022enhance_pity_count\030\030 \001(\r\022\r\n"
-    "\005bound\030\031 \001(\010\022\024\n\014crafter_name\030\032 \001(\t\022\031\n\021cr"
-    "after_player_id\030\033 \001(\004\022/\n\021sealed_skill_bo"
-    "ok\030\034 \001(\0132\024.SealedSkillBookInfo\"K\n\013BagSlo"
-    "tInfo\022\014\n\004slot\030\001 \001(\r\022\017\n\007item_id\030\002 \001(\004\022\r\n\005"
-    "width\030\003 \001(\r\022\016\n\006height\030\004 \001(\r\"\207\001\n\rBagLayou"
-    "tInfo\022\020\n\010bag_type\030\001 \001(\r\022\020\n\010capacity\030\002 \001("
-    "\r\022\033\n\005slots\030\003 \003(\0132\014.BagSlotInfo\022\020\n\010can_so"
-    "rt\030\004 \001(\010\022#\n\013equip_slots\030\005 \003(\0132\016.EquipSlo"
-    "tInfo\"3\n\017BagHeldItemInfo\022\021\n\tconfig_id\030\001 "
-    "\001(\r\022\r\n\005count\030\002 \001(\004\"\215\001\n\007BagInfo\022\033\n\005items\030"
-    "\001 \003(\0132\014.BagItemInfo\022\036\n\006layout\030\002 \001(\0132\016.Ba"
-    "gLayoutInfo\022\037\n\010currency\030\003 \001(\0132\r.Currency"
-    "Comp\022$\n\nheld_items\030\004 \003(\0132\020.BagHeldItemIn"
-    "fo\"!\n\rGetBagRequest\022\020\n\010bag_type\030\001 \001(\r\"O\n"
-    "\016GetBagResponse\022&\n\rerror_message\030\001 \001(\0132\017"
-    ".TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\"\""
-    "\n\016SortBagRequest\022\020\n\010bag_type\030\001 \001(\r\"a\n\017So"
-    "rtBagResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\017\n\007"
-    "changed\030\003 \001(\010\"M\n\020EquipItemRequest\022\017\n\007ite"
-    "m_id\030\001 \001(\004\022\030\n\013target_slot\030\002 \001(\rH\000\210\001\001B\016\n\014"
-    "_target_slot\"o\n\021EquipItemResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag"
-    "\030\002 \001(\0132\010.BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.Ba"
-    "gInfo\"%\n\022UnequipItemRequest\022\017\n\007item_id\030\001"
-    " \001(\004\"q\n\023UnequipItemResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001(\013"
-    "2\010.BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.BagInfo\""
-    "6\n\022GmGrantItemRequest\022\021\n\tconfig_id\030\001 \001(\r"
-    "\022\r\n\005count\030\002 \001(\r\"T\n\023GmGrantItemResponse\022&"
-    "\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\025"
-    "\n\003bag\030\002 \001(\0132\010.BagInfo\"\262\001\n\023EnhanceEquipRe"
-    "quest\022\017\n\007item_id\030\001 \001(\004\022\026\n\016expected_level"
-    "\030\002 \001(\r\022\031\n\021client_request_id\030\003 \001(\004\022 \n\023exp"
-    "ected_pity_count\030\004 \001(\rH\000\210\001\001\022\035\n\025allow_bou"
-    "nd_materials\030\005 \001(\010B\026\n\024_expected_pity_cou"
-    "nt\"\344\001\n\024EnhanceEquipResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001(\013"
-    "2\010.BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.BagInfo\022"
-    "\017\n\007success\030\004 \001(\010\022\025\n\renhance_level\030\005 \001(\r\022"
-    "\020\n\010replayed\030\006 \001(\010\022\032\n\022enhance_pity_count\030"
-    "\007 \001(\r\022\032\n\022enhance_pity_limit\030\010 \001(\r\"I\n\017Inl"
-    "ayGemRequest\022\017\n\007item_id\030\001 \001(\004\022\016\n\006socket\030"
-    "\002 \001(\r\022\025\n\rgem_config_id\030\003 \001(\r\"n\n\020InlayGem"
+    "yer_equip_loadout_comp.proto\"\253\001\n\021EquipAt"
+    "trLineInfo\022\017\n\007attr_id\030\001 \001(\r\022\014\n\004tier\030\003 \001("
+    "\r\022\r\n\005value\030\004 \001(\004\022\013\n\003cap\030\005 \001(\004\022\017\n\007percent"
+    "\030\006 \001(\010\022\013\n\003seq\030\007 \001(\r\022\025\n\renhance_bonus\030\010 \001"
+    "(\004\022\032\n\022enhance_next_value\030\t \001(\004J\004\010\002\020\003R\004na"
+    "me\"=\n\rEquipSlotInfo\022\014\n\004slot\030\001 \001(\r\022\022\n\nequ"
+    "ip_kind\030\002 \001(\rJ\004\010\003\020\004R\004name\"\273\001\n\022EquipGemSo"
+    "cketInfo\022\016\n\006socket\030\001 \001(\r\022\020\n\010gem_type\030\002 \001"
+    "(\r\022\025\n\rgem_config_id\030\003 \001(\r\022\024\n\014gem_icon_ke"
+    "y\030\005 \001(\t\022 \n\004attr\030\006 \001(\0132\022.EquipAttrLineInf"
+    "o\022\030\n\020socket_config_id\030\010 \001(\rJ\004\010\004\020\005J\004\010\007\020\010R"
+    "\010gem_nameR\004name\"\240\004\n\023EquipEnhancePreview\022"
+    "\022\n\nnext_level\030\001 \001(\r\022\024\n\014success_rate\030\002 \001("
+    "\r\022\021\n\tcost_gold\030\003 \001(\004\022\032\n\022material_config_"
+    "id\030\004 \001(\r\022\026\n\016material_count\030\006 \001(\r\022\027\n\017bonu"
+    "s_permyriad\030\007 \001(\r\022\027\n\017fail_level_loss\030\010 \001"
+    "(\r\022\031\n\021material_icon_key\030\t \001(\t\022\022\n\npity_li"
+    "mit\030\n \001(\r\022\032\n\022current_pity_count\030\013 \001(\r\022\034\n"
+    "\024pity_guaranteed_next\030\014 \001(\010\022\034\n\024will_bind"
+    "_on_enhance\030\r \001(\010\022#\n\033tradable_material_a"
+    "vailable\030\016 \001(\004\022 \n\030extra_material_config_"
+    "id\030\017 \001(\r\022\034\n\024extra_material_count\030\021 \001(\r\022\037"
+    "\n\027extra_material_icon_key\030\022 \001(\t\022)\n!trada"
+    "ble_extra_material_available\030\023 \001(\004J\004\010\005\020\006"
+    "J\004\010\020\020\021R\rmaterial_nameR\023extra_material_na"
+    "me\"\305\001\n\023SealedSkillBookInfo\022\026\n\016skill_tabl"
+    "e_id\030\001 \001(\r\022\021\n\tscroll_id\030\003 \001(\r\022\023\n\013rarity_"
+    "tier\030\005 \001(\r\022\024\n\014crafter_name\030\006 \001(\t\022\031\n\021craf"
+    "ter_player_id\030\007 \001(\004\022\030\n\020crafter_title_id\030"
+    "\010 \001(\rJ\004\010\002\020\003J\004\010\004\020\005R\nskill_nameR\013scroll_na"
+    "me\"\241\006\n\013BagItemInfo\022\017\n\007item_id\030\001 \001(\004\022\021\n\tc"
+    "onfig_id\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\021\n\tmax_sta"
+    "ck\030\004 \001(\r\022\022\n\nequip_kind\030\005 \001(\r\022\020\n\010icon_key"
+    "\030\010 \001(\t\022\023\n\013equip_level\030\t \001(\r\022\023\n\013equip_cla"
+    "ss\030\n \001(\r\022&\n\nbase_attrs\030\014 \003(\0132\022.EquipAttr"
+    "LineInfo\022#\n\007affixes\030\r \003(\0132\022.EquipAttrLin"
+    "eInfo\022\025\n\renhance_level\030\016 \001(\r\022\031\n\021enhance_"
+    "max_level\030\017 \001(\r\022*\n\014enhance_next\030\020 \001(\0132\024."
+    "EquipEnhancePreview\022(\n\013gem_sockets\030\021 \003(\013"
+    "2\023.EquipGemSocketInfo\022\020\n\010gem_type\030\022 \001(\r\022"
+    "$\n\010gem_attr\030\023 \001(\0132\022.EquipAttrLineInfo\022\037\n"
+    "\027enhance_bonus_permyriad\030\024 \001(\r\022\025\n\requip_"
+    "profile\030\025 \001(\r\0223\n\021fixed_affix_slots\030\026 \003(\013"
+    "2\030.EquipFixedAffixSlotInfo\022$\n\010artifact\030\027"
+    " \001(\0132\022.EquipArtifactInfo\022\032\n\022enhance_pity"
+    "_count\030\030 \001(\r\022\r\n\005bound\030\031 \001(\010\022\024\n\014crafter_n"
+    "ame\030\032 \001(\t\022\031\n\021crafter_player_id\030\033 \001(\004\022/\n\021"
+    "sealed_skill_book\030\034 \001(\0132\024.SealedSkillBoo"
+    "kInfo\022\030\n\020crafter_title_id\030\035 \001(\rJ\004\010\006\020\007J\004\010"
+    "\007\020\010J\004\010\013\020\014R\004nameR\013descriptionR\020equip_clas"
+    "s_name\"K\n\013BagSlotInfo\022\014\n\004slot\030\001 \001(\r\022\017\n\007i"
+    "tem_id\030\002 \001(\004\022\r\n\005width\030\003 \001(\r\022\016\n\006height\030\004 "
+    "\001(\r\"\207\001\n\rBagLayoutInfo\022\020\n\010bag_type\030\001 \001(\r\022"
+    "\020\n\010capacity\030\002 \001(\r\022\033\n\005slots\030\003 \003(\0132\014.BagSl"
+    "otInfo\022\020\n\010can_sort\030\004 \001(\010\022#\n\013equip_slots\030"
+    "\005 \003(\0132\016.EquipSlotInfo\"3\n\017BagHeldItemInfo"
+    "\022\021\n\tconfig_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\004\"\215\001\n\007B"
+    "agInfo\022\033\n\005items\030\001 \003(\0132\014.BagItemInfo\022\036\n\006l"
+    "ayout\030\002 \001(\0132\016.BagLayoutInfo\022\037\n\010currency\030"
+    "\003 \001(\0132\r.CurrencyComp\022$\n\nheld_items\030\004 \003(\013"
+    "2\020.BagHeldItemInfo\"!\n\rGetBagRequest\022\020\n\010b"
+    "ag_type\030\001 \001(\r\"O\n\016GetBagResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002"
+    " \001(\0132\010.BagInfo\"\"\n\016SortBagRequest\022\020\n\010bag_"
+    "type\030\001 \001(\r\"a\n\017SortBagResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001"
+    "(\0132\010.BagInfo\022\017\n\007changed\030\003 \001(\010\"M\n\020EquipIt"
+    "emRequest\022\017\n\007item_id\030\001 \001(\004\022\030\n\013target_slo"
+    "t\030\002 \001(\rH\000\210\001\001B\016\n\014_target_slot\"o\n\021EquipIte"
+    "mResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequi"
+    "pment\030\003 \001(\0132\010.BagInfo\"%\n\022UnequipItemRequ"
+    "est\022\017\n\007item_id\030\001 \001(\004\"q\n\023UnequipItemRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequipment\030"
+    "\003 \001(\0132\010.BagInfo\"6\n\022GmGrantItemRequest\022\021\n"
+    "\tconfig_id\030\001 \001(\r\022\r\n\005count\030\002 \001(\r\"T\n\023GmGra"
+    "ntItemResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\"\262\001"
+    "\n\023EnhanceEquipRequest\022\017\n\007item_id\030\001 \001(\004\022\026"
+    "\n\016expected_level\030\002 \001(\r\022\031\n\021client_request"
+    "_id\030\003 \001(\004\022 \n\023expected_pity_count\030\004 \001(\rH\000"
+    "\210\001\001\022\035\n\025allow_bound_materials\030\005 \001(\010B\026\n\024_e"
+    "xpected_pity_count\"\344\001\n\024EnhanceEquipRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequipment\030"
+    "\003 \001(\0132\010.BagInfo\022\017\n\007success\030\004 \001(\010\022\025\n\renha"
+    "nce_level\030\005 \001(\r\022\020\n\010replayed\030\006 \001(\010\022\032\n\022enh"
+    "ance_pity_count\030\007 \001(\r\022\032\n\022enhance_pity_li"
+    "mit\030\010 \001(\r\"I\n\017InlayGemRequest\022\017\n\007item_id\030"
+    "\001 \001(\004\022\016\n\006socket\030\002 \001(\r\022\025\n\rgem_config_id\030\003"
+    " \001(\r\"n\n\020InlayGemResponse\022&\n\rerror_messag"
+    "e\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010."
+    "BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.BagInfo\"3\n\020"
+    "RemoveGemRequest\022\017\n\007item_id\030\001 \001(\004\022\016\n\006soc"
+    "ket\030\002 \001(\r\"o\n\021RemoveGemResponse\022&\n\rerror_"
+    "message\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 "
+    "\001(\0132\010.BagInfo\022\033\n\tequipment\030\003 \001(\0132\010.BagIn"
+    "fo\"B\n\035RetrieveTemporaryItemsRequest\022\017\n\007i"
+    "tem_id\030\001 \001(\004\022\020\n\010take_all\030\002 \001(\010\"|\n\036Retrie"
+    "veTemporaryItemsResponse\022&\n\rerror_messag"
+    "e\030\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010."
+    "BagInfo\022\033\n\ttemporary\030\003 \001(\0132\010.BagInfo\"\313\004\n"
+    "\023EquipFixedAffixInfo\022\020\n\010affix_id\030\001 \001(\r\022\014"
+    "\n\004pool\030\002 \001(\r\022\021\n\tvalue_bps\030\005 \001(\r\022\026\n\016sourc"
+    "e_cap_bps\030\006 \001(\r\022\016\n\006effect\030\007 \001(\r\022\024\n\014effec"
+    "t_param\030\010 \001(\r\022\014\n\004unit\030\t \001(\r\022\032\n\022material_"
+    "config_id\030\n \001(\r\022\026\n\016material_count\030\013 \001(\r\022"
+    "\024\n\014quality_tier\030\014 \001(\r\022\031\n\021quality_ratio_p"
+    "ct\030\016 \001(\r\022\025\n\rmax_value_bps\030\017 \001(\r\022\031\n\021polis"
+    "h_pity_count\030\020 \001(\r\022\031\n\021polish_pity_limit\030"
+    "\021 \001(\r\022\025\n\rpolish_exempt\030\022 \001(\010\022!\n\031polish_m"
+    "aterial_config_id\030\023 \001(\r\022\035\n\025polish_materi"
+    "al_count\030\024 \001(\r\022\030\n\020polish_gold_cost\030\025 \001(\004"
+    "\022\"\n\032reforge_material_config_id\030\026 \001(\r\022\036\n\026"
+    "reforge_material_count\030\027 \001(\r\022\031\n\021reforge_"
+    "gold_cost\030\030 \001(\004J\004\010\003\020\004J\004\010\004\020\005J\004\010\r\020\016R\004nameR"
+    "\013descriptionR\014quality_name\"\234\001\n\025EquipAffi"
+    "xQualityInfo\022\024\n\014quality_tier\030\001 \001(\r\022\021\n\tra"
+    "tio_pct\030\003 \001(\r\022\033\n\023apprentice_rate_bps\030\004 \001"
+    "(\r\022\030\n\020artisan_rate_bps\030\005 \001(\r\022\027\n\017master_r"
+    "ate_bps\030\006 \001(\rJ\004\010\002\020\003R\004name\"u\n\020CraftMaster"
+    "yInfo\022\014\n\004tier\030\001 \001(\r\022\021\n\ttier_name\030\002 \001(\t\022\013"
+    "\n\003exp\030\003 \001(\r\022\025\n\rnext_tier_exp\030\004 \001(\r\022\034\n\024to"
+    "p_quality_rate_bps\030\005 \001(\r\"]\n\027EquipFixedAf"
+    "fixSlotInfo\022\014\n\004slot\030\001 \001(\r\022\014\n\004pool\030\002 \001(\r\022"
+    "&\n\010selected\030\003 \001(\0132\024.EquipFixedAffixInfo\""
+    "\315\001\n\021EquipArtifactInfo\022\021\n\teffect_id\030\001 \001(\r"
+    "\022\021\n\tbonus_bps\030\004 \001(\r\022\017\n\007cap_bps\030\005 \001(\r\022\027\n\017"
+    "per_round_limit\030\006 \001(\r\022\024\n\014battle_limit\030\007 "
+    "\001(\r\022\025\n\ractive_rounds\030\010 \001(\r\022\034\n\024health_thr"
+    "eshold_bps\030\t \001(\rJ\004\010\002\020\003J\004\010\003\020\004R\004nameR\013desc"
+    "ription\"\261\004\n\024EquipmentCraftChoice\0222\n\toper"
+    "ation\030\001 \001(\0162\037.EquipmentCraftChoice.Opera"
+    "tion\022\021\n\tconfig_id\030\002 \001(\r\022\017\n\007item_id\030\003 \001(\004"
+    "\022\022\n\naffix_slot\030\004 \001(\r\022\020\n\010affix_id\030\005 \001(\r\022\033"
+    "\n\023use_guarantee_charm\030\006 \001(\010\022\035\n\025allow_bou"
+    "nd_materials\030\007 \001(\010\022\036\n\026proxy_master_playe"
+    "r_id\030\010 \001(\004\022\'\n\032expected_polish_pity_count"
+    "\030\t \001(\rH\000\210\001\001\022\026\n\016source_item_id\030\n \001(\004\022\033\n\023t"
+    "arget_quality_tier\030\013 \001(\r\022\033\n\023max_polish_a"
+    "ttempts\030\014 \001(\r\"\244\001\n\tOperation\022\017\n\013UNSPECIFI"
+    "ED\020\000\022\017\n\013CREATE_ITEM\020\001\022\021\n\rINSTALL_AFFIX\020\002"
+    "\022\021\n\rREFORGE_AFFIX\020\003\022\020\n\014POLISH_AFFIX\020\004\022\026\n"
+    "\022UNSEAL_TO_TRADABLE\020\005\022\023\n\017INHERIT_ENHANCE"
+    "\020\006\022\020\n\014UPGRADE_TIER\020\007B\035\n\033_expected_polish"
+    "_pity_count\"\202\001\n\017PolishStepTrace\022\025\n\rattem"
+    "pt_index\030\001 \001(\r\022\023\n\013rolled_tier\030\002 \001(\r\022\023\n\013t"
+    "ier_before\030\003 \001(\r\022\022\n\ntier_after\030\004 \001(\r\022\032\n\022"
+    "guaranteed_by_pity\030\005 \001(\010\"z\n\026EquipmentCra"
+    "ftMaterial\022\021\n\tconfig_id\030\001 \001(\r\022\020\n\010icon_ke"
+    "y\030\003 \001(\t\022\r\n\005count\030\004 \001(\r\022\r\n\005owned\030\005 \001(\004\022\021\n"
+    "\tavailable\030\006 \001(\004J\004\010\002\020\003R\004name\"i\n\024Equipmen"
+    "tCraftRecipe\022\035\n\007product\030\001 \001(\0132\014.BagItemI"
+    "nfo\022\032\n\022material_config_id\030\002 \001(\r\022\026\n\016mater"
+    "ial_count\030\003 \001(\r\"\037\n\035GetEquipmentCraftRule"
+    "sRequest\"\243\002\n\036GetEquipmentCraftRulesRespo"
+    "nse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMess"
+    "age\022\031\n\021rules_fingerprint\030\002 \001(\014\022\026\n\016forge_"
+    "revision\030\003 \001(\004\022&\n\007recipes\030\004 \003(\0132\025.Equipm"
+    "entCraftRecipe\022%\n\007affixes\030\005 \003(\0132\024.EquipF"
+    "ixedAffixInfo\022-\n\rquality_tiers\030\006 \003(\0132\026.E"
+    "quipAffixQualityInfo\022(\n\rforge_mastery\030\007 "
+    "\001(\0132\021.CraftMasteryInfo\"\267\004\n\025EquipmentCraf"
+    "tPreview\022%\n\006choice\030\001 \001(\0132\025.EquipmentCraf"
+    "tChoice\022\031\n\021rules_fingerprint\030\002 \001(\014\022\037\n\027ex"
+    "pected_forge_revision\030\003 \001(\004\022\034\n\006result\030\004 "
+    "\001(\0132\014.BagItemInfo\022)\n\010material\030\005 \001(\0132\027.Eq"
+    "uipmentCraftMaterial\022\021\n\tavailable\030\006 \001(\010\022"
+    "\027\n\017unavailable_tip\030\007 \001(\r\022\021\n\tgold_cost\030\010 "
+    "\001(\004\022/\n\016extra_material\030\t \001(\0132\027.EquipmentC"
+    "raftMaterial\022\026\n\016proxy_fee_gold\030\n \001(\004\022\031\n\021"
+    "proxy_master_name\030\013 \001(\t\022\026\n\016will_bind_ite"
+    "m\030\014 \001(\010\022\033\n\023max_polish_attempts\030\r \001(\r\022\034\n\024"
+    "max_polish_sand_cost\030\016 \001(\r\022\034\n\024max_polish"
+    "_gold_cost\030\017 \001(\004\022\037\n\027team_free_proxy_appl"
+    "ied\030\020 \001(\010\022\036\n\026proxy_master_player_id\030\021 \001("
+    "\004\022\035\n\025proxy_master_title_id\030\022 \001(\r\"E\n\034Prev"
+    "iewEquipmentCraftRequest\022%\n\006choice\030\001 \001(\013"
+    "2\025.EquipmentCraftChoice\"p\n\035PreviewEquipm"
+    "entCraftResponse\022&\n\rerror_message\030\001 \001(\0132"
+    "\017.TipInfoMessage\022\'\n\007preview\030\002 \001(\0132\026.Equi"
+    "pmentCraftPreview\"\233\001\n\033CommitEquipmentCra"
+    "ftRequest\022%\n\006choice\030\001 \001(\0132\025.EquipmentCra"
+    "ftChoice\022\031\n\021rules_fingerprint\030\002 \001(\014\022\037\n\027e"
+    "xpected_forge_revision\030\003 \001(\004\022\031\n\021client_r"
+    "equest_id\030\004 \001(\004\"\331\004\n\034CommitEquipmentCraft"
     "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
-    "oMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequip"
-    "ment\030\003 \001(\0132\010.BagInfo\"3\n\020RemoveGemRequest"
-    "\022\017\n\007item_id\030\001 \001(\004\022\016\n\006socket\030\002 \001(\r\"o\n\021Rem"
-    "oveGemResponse\022&\n\rerror_message\030\001 \001(\0132\017."
-    "TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n"
-    "\tequipment\030\003 \001(\0132\010.BagInfo\"B\n\035RetrieveTe"
-    "mporaryItemsRequest\022\017\n\007item_id\030\001 \001(\004\022\020\n\010"
-    "take_all\030\002 \001(\010\"|\n\036RetrieveTemporaryItems"
-    "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
-    "oMessage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\ttempo"
-    "rary\030\003 \001(\0132\010.BagInfo\"\321\004\n\023EquipFixedAffix"
-    "Info\022\020\n\010affix_id\030\001 \001(\r\022\014\n\004pool\030\002 \001(\r\022\014\n\004"
-    "name\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\021\n\tvalue"
-    "_bps\030\005 \001(\r\022\026\n\016source_cap_bps\030\006 \001(\r\022\016\n\006ef"
-    "fect\030\007 \001(\r\022\024\n\014effect_param\030\010 \001(\r\022\014\n\004unit"
-    "\030\t \001(\r\022\032\n\022material_config_id\030\n \001(\r\022\026\n\016ma"
-    "terial_count\030\013 \001(\r\022\024\n\014quality_tier\030\014 \001(\r"
-    "\022\024\n\014quality_name\030\r \001(\t\022\031\n\021quality_ratio_"
-    "pct\030\016 \001(\r\022\025\n\rmax_value_bps\030\017 \001(\r\022\031\n\021poli"
-    "sh_pity_count\030\020 \001(\r\022\031\n\021polish_pity_limit"
-    "\030\021 \001(\r\022\025\n\rpolish_exempt\030\022 \001(\010\022!\n\031polish_"
-    "material_config_id\030\023 \001(\r\022\035\n\025polish_mater"
-    "ial_count\030\024 \001(\r\022\030\n\020polish_gold_cost\030\025 \001("
-    "\004\022\"\n\032reforge_material_config_id\030\026 \001(\r\022\036\n"
-    "\026reforge_material_count\030\027 \001(\r\022\031\n\021reforge"
-    "_gold_cost\030\030 \001(\004\"\236\001\n\025EquipAffixQualityIn"
-    "fo\022\024\n\014quality_tier\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\021"
-    "\n\tratio_pct\030\003 \001(\r\022\033\n\023apprentice_rate_bps"
-    "\030\004 \001(\r\022\030\n\020artisan_rate_bps\030\005 \001(\r\022\027\n\017mast"
-    "er_rate_bps\030\006 \001(\r\"u\n\020CraftMasteryInfo\022\014\n"
-    "\004tier\030\001 \001(\r\022\021\n\ttier_name\030\002 \001(\t\022\013\n\003exp\030\003 "
-    "\001(\r\022\025\n\rnext_tier_exp\030\004 \001(\r\022\034\n\024top_qualit"
-    "y_rate_bps\030\005 \001(\r\"]\n\027EquipFixedAffixSlotI"
-    "nfo\022\014\n\004slot\030\001 \001(\r\022\014\n\004pool\030\002 \001(\r\022&\n\010selec"
-    "ted\030\003 \001(\0132\024.EquipFixedAffixInfo\"\321\001\n\021Equi"
-    "pArtifactInfo\022\021\n\teffect_id\030\001 \001(\r\022\014\n\004name"
-    "\030\002 \001(\t\022\023\n\013description\030\003 \001(\t\022\021\n\tbonus_bps"
-    "\030\004 \001(\r\022\017\n\007cap_bps\030\005 \001(\r\022\027\n\017per_round_lim"
-    "it\030\006 \001(\r\022\024\n\014battle_limit\030\007 \001(\r\022\025\n\ractive"
-    "_rounds\030\010 \001(\r\022\034\n\024health_threshold_bps\030\t "
-    "\001(\r\"\261\004\n\024EquipmentCraftChoice\0222\n\toperatio"
-    "n\030\001 \001(\0162\037.EquipmentCraftChoice.Operation"
-    "\022\021\n\tconfig_id\030\002 \001(\r\022\017\n\007item_id\030\003 \001(\004\022\022\n\n"
-    "affix_slot\030\004 \001(\r\022\020\n\010affix_id\030\005 \001(\r\022\033\n\023us"
-    "e_guarantee_charm\030\006 \001(\010\022\035\n\025allow_bound_m"
-    "aterials\030\007 \001(\010\022\036\n\026proxy_master_player_id"
-    "\030\010 \001(\004\022\'\n\032expected_polish_pity_count\030\t \001"
-    "(\rH\000\210\001\001\022\026\n\016source_item_id\030\n \001(\004\022\033\n\023targe"
-    "t_quality_tier\030\013 \001(\r\022\033\n\023max_polish_attem"
-    "pts\030\014 \001(\r\"\244\001\n\tOperation\022\017\n\013UNSPECIFIED\020\000"
-    "\022\017\n\013CREATE_ITEM\020\001\022\021\n\rINSTALL_AFFIX\020\002\022\021\n\r"
-    "REFORGE_AFFIX\020\003\022\020\n\014POLISH_AFFIX\020\004\022\026\n\022UNS"
-    "EAL_TO_TRADABLE\020\005\022\023\n\017INHERIT_ENHANCE\020\006\022\020"
-    "\n\014UPGRADE_TIER\020\007B\035\n\033_expected_polish_pit"
-    "y_count\"\202\001\n\017PolishStepTrace\022\025\n\rattempt_i"
-    "ndex\030\001 \001(\r\022\023\n\013rolled_tier\030\002 \001(\r\022\023\n\013tier_"
-    "before\030\003 \001(\r\022\022\n\ntier_after\030\004 \001(\r\022\032\n\022guar"
-    "anteed_by_pity\030\005 \001(\010\"|\n\026EquipmentCraftMa"
-    "terial\022\021\n\tconfig_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022"
-    "\020\n\010icon_key\030\003 \001(\t\022\r\n\005count\030\004 \001(\r\022\r\n\005owne"
-    "d\030\005 \001(\004\022\021\n\tavailable\030\006 \001(\004\"i\n\024EquipmentC"
-    "raftRecipe\022\035\n\007product\030\001 \001(\0132\014.BagItemInf"
-    "o\022\032\n\022material_config_id\030\002 \001(\r\022\026\n\016materia"
-    "l_count\030\003 \001(\r\"\037\n\035GetEquipmentCraftRulesR"
-    "equest\"\243\002\n\036GetEquipmentCraftRulesRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\031\n\021rules_fingerprint\030\002 \001(\014\022\026\n\016forge_re"
-    "vision\030\003 \001(\004\022&\n\007recipes\030\004 \003(\0132\025.Equipmen"
-    "tCraftRecipe\022%\n\007affixes\030\005 \003(\0132\024.EquipFix"
-    "edAffixInfo\022-\n\rquality_tiers\030\006 \003(\0132\026.Equ"
-    "ipAffixQualityInfo\022(\n\rforge_mastery\030\007 \001("
-    "\0132\021.CraftMasteryInfo\"\370\003\n\025EquipmentCraftP"
-    "review\022%\n\006choice\030\001 \001(\0132\025.EquipmentCraftC"
-    "hoice\022\031\n\021rules_fingerprint\030\002 \001(\014\022\037\n\027expe"
-    "cted_forge_revision\030\003 \001(\004\022\034\n\006result\030\004 \001("
-    "\0132\014.BagItemInfo\022)\n\010material\030\005 \001(\0132\027.Equi"
-    "pmentCraftMaterial\022\021\n\tavailable\030\006 \001(\010\022\027\n"
-    "\017unavailable_tip\030\007 \001(\r\022\021\n\tgold_cost\030\010 \001("
-    "\004\022/\n\016extra_material\030\t \001(\0132\027.EquipmentCra"
-    "ftMaterial\022\026\n\016proxy_fee_gold\030\n \001(\004\022\031\n\021pr"
-    "oxy_master_name\030\013 \001(\t\022\026\n\016will_bind_item\030"
-    "\014 \001(\010\022\033\n\023max_polish_attempts\030\r \001(\r\022\034\n\024ma"
-    "x_polish_sand_cost\030\016 \001(\r\022\034\n\024max_polish_g"
-    "old_cost\030\017 \001(\004\022\037\n\027team_free_proxy_applie"
-    "d\030\020 \001(\010\"E\n\034PreviewEquipmentCraftRequest\022"
-    "%\n\006choice\030\001 \001(\0132\025.EquipmentCraftChoice\"p"
-    "\n\035PreviewEquipmentCraftResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\007previ"
-    "ew\030\002 \001(\0132\026.EquipmentCraftPreview\"\233\001\n\033Com"
-    "mitEquipmentCraftRequest\022%\n\006choice\030\001 \001(\013"
-    "2\025.EquipmentCraftChoice\022\031\n\021rules_fingerp"
-    "rint\030\002 \001(\014\022\037\n\027expected_forge_revision\030\003 "
-    "\001(\004\022\031\n\021client_request_id\030\004 \001(\004\"\331\004\n\034Commi"
-    "tEquipmentCraftResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_reques"
-    "t_id\030\002 \001(\004\0226\n\007outcome\030\003 \001(\0162%.CommitEqui"
-    "pmentCraftResponse.Outcome\022\017\n\007durable\030\004 "
-    "\001(\010\022\020\n\010replayed\030\005 \001(\010\022\017\n\007item_id\030\006 \001(\004\022\035"
-    "\n\025result_forge_revision\030\007 \001(\004\022\036\n\026current"
-    "_forge_revision\030\010 \001(\004\022\025\n\003bag\030\t \001(\0132\010.Bag"
-    "Info\022\033\n\tequipment\030\n \001(\0132\010.BagInfo\022\033\n\023res"
-    "ult_quality_tier\030\013 \001(\r\022 \n\030result_polish_"
-    "pity_count\030\014 \001(\r\022\032\n\022guaranteed_by_pity\030\r"
-    " \001(\010\022(\n\rforge_mastery\030\016 \001(\0132\021.CraftMaste"
-    "ryInfo\022\034\n\024polish_attempts_used\030\017 \001(\r\022&\n\014"
-    "polish_steps\030\020 \003(\0132\020.PolishStepTrace\022\031\n\021"
-    "actual_gold_spent\030\021 \001(\004\"1\n\007Outcome\022\013\n\007UN"
-    "KNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007APPLIED\020\002\"\324\005\n\037E"
-    "quipmentMaterialRewardSnapshot\022\021\n\tavaila"
-    "ble\030\001 \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\030\n"
-    "\020day_starts_at_ms\030\003 \001(\004\022\030\n\020next_reset_at"
-    "_ms\030\004 \001(\004\022\024\n\014earned_today\030\005 \001(\r\022\023\n\013daily"
-    "_limit\030\006 \001(\r\022\027\n\017available_units\030\007 \001(\004\022\023\n"
-    "\013batch_units\030\010 \001(\r\022\020\n\010revision\030\t \001(\004\0222\n\021"
-    "crafting_material\030\n \001(\0132\027.EquipmentCraft"
-    "Material\0222\n\021enhancement_stone\030\013 \001(\0132\027.Eq"
-    "uipmentCraftMaterial\022\021\n\tcan_claim\030\014 \001(\010\022"
-    "\027\n\017lifetime_earned\030\r \001(\r\022\026\n\016lifetime_lim"
-    "it\030\016 \001(\r\022\035\n\025tradable_earned_total\030\017 \001(\r\022"
-    "\037\n\027tradable_lifetime_limit\030\020 \001(\r\022 \n\030avai"
-    "lable_tradable_units\030\021 \001(\004\022\034\n\024batch_trad"
-    "able_units\030\022 \001(\r\022\033\n\023weekly_phase_active\030"
-    "\023 \001(\010\022\031\n\021week_starts_at_ms\030\024 \001(\004\022\035\n\025next"
-    "_week_reset_at_ms\030\025 \001(\004\022\030\n\020earned_this_w"
-    "eek\030\026 \001(\r\022\024\n\014weekly_limit\030\027 \001(\r\0220\n\017refin"
-    "e_talisman\030\030 \001(\0132\027.EquipmentCraftMateria"
-    "l\"#\n!GetEquipmentMaterialRewardRequest\"\200"
-    "\001\n\"GetEquipmentMaterialRewardResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\0222\n"
-    "\010snapshot\030\002 \001(\0132 .EquipmentMaterialRewar"
-    "dSnapshot\"\274\001\n#ClaimEquipmentMaterialRewa"
-    "rdRequest\022\031\n\021client_request_id\030\001 \001(\004\022\031\n\021"
-    "expected_revision\030\002 \001(\004\022\037\n\027crafting_mate"
-    "rial_count\030\003 \001(\r\022\037\n\027enhancement_stone_co"
-    "unt\030\004 \001(\r\022\035\n\025refine_talisman_count\030\005 \001(\r"
-    "\"\375\002\n$ClaimEquipmentMaterialRewardRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\031\n\021client_request_id\030\002 \001(\004\022>\n\007outcome\030"
-    "\003 \001(\0162-.ClaimEquipmentMaterialRewardResp"
-    "onse.Outcome\022\017\n\007durable\030\004 \001(\010\022\020\n\010replaye"
-    "d\030\005 \001(\010\022\027\n\017result_revision\030\006 \001(\004\022\030\n\020curr"
-    "ent_revision\030\007 \001(\004\022\025\n\003bag\030\010 \001(\0132\010.BagInf"
-    "o\0222\n\010snapshot\030\t \001(\0132 .EquipmentMaterialR"
-    "ewardSnapshot\"1\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n"
-    "\010REJECTED\020\001\022\013\n\007APPLIED\020\002\"\243\001\n\024EquipLoadou"
-    "tSlotView\022\014\n\004slot\030\001 \001(\r\022\021\n\tslot_name\030\002 \001"
-    "(\t\022\022\n\nequip_kind\030\003 \001(\r\022\021\n\titem_guid\030\004 \001("
-    "\004\022\'\n\006status\030\005 \001(\0162\027.EquipLoadoutSlotStat"
-    "us\022\032\n\004item\030\006 \001(\0132\014.BagItemInfo\"\222\002\n\026Equip"
-    "LoadoutSchemeInfo\022\021\n\tscheme_id\030\001 \001(\r\022\020\n\010"
-    "unlocked\030\002 \001(\010\022\014\n\004name\030\003 \001(\t\022\020\n\010role_tag"
-    "\030\004 \001(\r\022$\n\005slots\030\005 \003(\0132\025.EquipLoadoutSlot"
-    "View\022\036\n\026linked_skill_scheme_id\030\006 \001(\r\022\"\n\032"
-    "linked_attribute_scheme_id\030\007 \001(\r\022\025\n\rmiss"
-    "ing_count\030\010 \001(\r\022\025\n\rlinked_pet_id\030\t \001(\004\022\033"
-    "\n\023linked_formation_id\030\n \001(\r\"M\n\030EquipLoad"
-    "outLinkedOption\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004na"
-    "me\030\002 \001(\t\022\020\n\010role_tag\030\003 \001(\r\"a\n\033EquipLoado"
-    "utLinkedPetOption\022\016\n\006pet_id\030\001 \001(\004\022\024\n\014pet"
-    "_table_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\016\n\006active\030"
-    "\004 \001(\010\"\215\006\n\024EquipLoadoutSnapshot\022\035\n\025unlock"
-    "ed_scheme_count\030\001 \001(\r\022\030\n\020max_scheme_coun"
-    "t\030\002 \001(\r\022\030\n\020active_scheme_id\030\003 \001(\r\022\025\n\rsta"
-    "te_version\030\004 \001(\004\022(\n\007schemes\030\005 \003(\0132\027.Equi"
-    "pLoadoutSchemeInfo\022 \n\030next_unlock_cost_d"
-    "iamond\030\006 \001(\004\022&\n\036next_unlock_allow_bind_d"
-    "iamond\030\007 \001(\010\022\035\n\025unlock_item_config_id\030\010 "
-    "\001(\r\022\031\n\021unlock_item_owned\030\t \001(\004\022\027\n\017diamon"
-    "d_balance\030\n \001(\004\022\034\n\024bind_diamond_balance\030"
-    "\013 \001(\004\0220\n\rskill_schemes\030\014 \003(\0132\031.EquipLoad"
-    "outLinkedOption\0224\n\021attribute_schemes\030\r \003"
-    "(\0132\031.EquipLoadoutLinkedOption\022\024\n\014free_sc"
-    "hemes\030\016 \001(\r\022 \n\030light_card_bonus_schemes\030"
-    "\017 \001(\r\022\032\n\022rented_extra_slots\030\020 \001(\r\022\033\n\023ren"
-    "t_expires_at_sec\030\021 \001(\004\022\026\n\016server_now_sec"
-    "\030\022 \001(\004\022\037\n\027rent_unit_price_diamond\030\023 \001(\004\022"
-    "\030\n\020rent_period_days\030\024 \001(\r\022\037\n\027rent_max_re"
-    "maining_days\030\025 \001(\r\022*\n\004pets\030\026 \003(\0132\034.Equip"
-    "LoadoutLinkedPetOption\022-\n\nformations\030\027 \003"
-    "(\0132\031.EquipLoadoutLinkedOption\"\031\n\027GetEqui"
-    "pLoadoutsRequest\"k\n\030GetEquipLoadoutsResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022\'\n\010snapshot\030\002 \001(\0132\025.EquipLoadoutSna"
-    "pshot\"\272\002\n\027SaveEquipLoadoutRequest\022\021\n\tsch"
-    "eme_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\020\n\010role_tag\030\003"
-    " \001(\r\022\'\n\005slots\030\004 \003(\0132\030.EquipLoadoutSlotBi"
-    "nding\022 \n\030capture_current_equipped\030\005 \001(\010\022"
-    "\036\n\026linked_skill_scheme_id\030\006 \001(\r\022\"\n\032linke"
-    "d_attribute_scheme_id\030\007 \001(\r\022\025\n\rstate_ver"
-    "sion\030\010 \001(\004\022\022\n\nrequest_id\030\t \001(\t\022\025\n\rlinked"
-    "_pet_id\030\n \001(\004\022\033\n\023linked_formation_id\030\013 \001"
-    "(\r\"\221\001\n\030SaveEquipLoadoutResponse\022&\n\rerror"
-    "_message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\010snaps"
-    "hot\030\002 \001(\0132\025.EquipLoadoutSnapshot\022\022\n\nrequ"
-    "est_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001(\010\"w\n\031Switch"
-    "EquipLoadoutRequest\022\021\n\tscheme_id\030\001 \001(\r\022\034"
-    "\n\024apply_linked_schemes\030\002 \001(\010\022\025\n\rstate_ve"
-    "rsion\030\003 \001(\004\022\022\n\nrequest_id\030\004 \001(\t\"\366\001\n\032Swit"
-    "chEquipLoadoutResponse\022&\n\rerror_message\030"
-    "\001 \001(\0132\017.TipInfoMessage\022\025\n\003bag\030\002 \001(\0132\010.Ba"
-    "gInfo\022\033\n\tequipment\030\003 \001(\0132\010.BagInfo\022\'\n\010sn"
-    "apshot\030\004 \001(\0132\025.EquipLoadoutSnapshot\022\025\n\rm"
-    "issing_slots\030\005 \003(\r\022\026\n\016linked_notices\030\006 \003"
-    "(\t\022\022\n\nrequest_id\030\007 \001(\t\022\020\n\010replayed\030\010 \001(\010"
-    "\"w\n\031UnlockEquipLoadoutRequest\022\031\n\021client_"
-    "request_id\030\001 \001(\004\022\037\n\027expected_unlocked_co"
-    "unt\030\002 \001(\r\022\036\n\026use_bind_diamond_first\030\003 \001("
-    "\010\"\272\003\n\032UnlockEquipLoadoutResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021clie"
-    "nt_request_id\030\002 \001(\004\0224\n\007outcome\030\003 \001(\0162#.U"
-    "nlockEquipLoadoutResponse.Outcome\022\017\n\007dur"
-    "able\030\004 \001(\010\022\020\n\010replayed\030\005 \001(\010\022\035\n\025result_u"
-    "nlocked_count\030\006 \001(\r\022\036\n\026current_unlocked_"
-    "count\030\007 \001(\r\022\033\n\023used_item_config_id\030\010 \001(\r"
-    "\022\032\n\022spent_bind_diamond\030\t \001(\004\022\025\n\rspent_di"
-    "amond\030\n \001(\004\022\025\n\003bag\030\013 \001(\0132\010.BagInfo\022\'\n\010sn"
-    "apshot\030\014 \001(\0132\025.EquipLoadoutSnapshot\"1\n\007O"
-    "utcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007APP"
-    "LIED\020\002\"\202\001\n\030ExpandBagCapacityRequest\022\031\n\021c"
-    "lient_request_id\030\001 \001(\004\022\020\n\010bag_type\030\002 \001(\r"
-    "\022\031\n\021expected_capacity\030\003 \001(\r\022\036\n\026expected_"
-    "price_diamond\030\004 \001(\004\"\310\001\n\031ExpandBagCapacit"
-    "yResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014new_capac"
-    "ity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025\n\rspent"
-    "_diamond\030\005 \001(\004\022\027\n\017diamond_balance\030\006 \001(\004\022"
-    "\025\n\003bag\030\007 \001(\0132\010.BagInfo*\240\001\n\026EquipLoadoutS"
-    "lotStatus\022\034\n\030EQUIP_LOADOUT_SLOT_EMPTY\020\000\022"
-    "\037\n\033EQUIP_LOADOUT_SLOT_EQUIPPED\020\001\022\035\n\031EQUI"
-    "P_LOADOUT_SLOT_IN_BAG\020\002\022(\n$EQUIP_LOADOUT"
-    "_SLOT_MISSING_OR_STORED\020\0032\370\n\n\024SceneBagCl"
-    "ientPlayer\022)\n\006GetBag\022\016.GetBagRequest\032\017.G"
-    "etBagResponse\022,\n\007SortBag\022\017.SortBagReques"
-    "t\032\020.SortBagResponse\0222\n\tEquipItem\022\021.Equip"
-    "ItemRequest\032\022.EquipItemResponse\0228\n\013Unequ"
-    "ipItem\022\023.UnequipItemRequest\032\024.UnequipIte"
-    "mResponse\0228\n\013GmGrantItem\022\023.GmGrantItemRe"
-    "quest\032\024.GmGrantItemResponse\022;\n\014EnhanceEq"
-    "uip\022\024.EnhanceEquipRequest\032\025.EnhanceEquip"
-    "Response\022/\n\010InlayGem\022\020.InlayGemRequest\032\021"
-    ".InlayGemResponse\0222\n\tRemoveGem\022\021.RemoveG"
-    "emRequest\032\022.RemoveGemResponse\022Y\n\026Retriev"
-    "eTemporaryItems\022\036.RetrieveTemporaryItems"
-    "Request\032\037.RetrieveTemporaryItemsResponse"
-    "\022Y\n\026GetEquipmentCraftRules\022\036.GetEquipmen"
-    "tCraftRulesRequest\032\037.GetEquipmentCraftRu"
-    "lesResponse\022V\n\025PreviewEquipmentCraft\022\035.P"
-    "reviewEquipmentCraftRequest\032\036.PreviewEqu"
-    "ipmentCraftResponse\022S\n\024CommitEquipmentCr"
-    "aft\022\034.CommitEquipmentCraftRequest\032\035.Comm"
-    "itEquipmentCraftResponse\022e\n\032GetEquipment"
-    "MaterialReward\022\".GetEquipmentMaterialRew"
-    "ardRequest\032#.GetEquipmentMaterialRewardR"
-    "esponse\022k\n\034ClaimEquipmentMaterialReward\022"
-    "$.ClaimEquipmentMaterialRewardRequest\032%."
-    "ClaimEquipmentMaterialRewardResponse\022G\n\020"
-    "GetEquipLoadouts\022\030.GetEquipLoadoutsReque"
-    "st\032\031.GetEquipLoadoutsResponse\022G\n\020SaveEqu"
-    "ipLoadout\022\030.SaveEquipLoadoutRequest\032\031.Sa"
-    "veEquipLoadoutResponse\022M\n\022SwitchEquipLoa"
-    "dout\022\032.SwitchEquipLoadoutRequest\032\033.Switc"
-    "hEquipLoadoutResponse\022M\n\022UnlockEquipLoad"
-    "out\022\032.UnlockEquipLoadoutRequest\032\033.Unlock"
-    "EquipLoadoutResponse\022J\n\021ExpandBagCapacit"
-    "y\022\031.ExpandBagCapacityRequest\032\032.ExpandBag"
-    "CapacityResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001"
-    "\230\324a\003b\006proto3"
+    "oMessage\022\031\n\021client_request_id\030\002 \001(\004\0226\n\007o"
+    "utcome\030\003 \001(\0162%.CommitEquipmentCraftRespo"
+    "nse.Outcome\022\017\n\007durable\030\004 \001(\010\022\020\n\010replayed"
+    "\030\005 \001(\010\022\017\n\007item_id\030\006 \001(\004\022\035\n\025result_forge_"
+    "revision\030\007 \001(\004\022\036\n\026current_forge_revision"
+    "\030\010 \001(\004\022\025\n\003bag\030\t \001(\0132\010.BagInfo\022\033\n\tequipme"
+    "nt\030\n \001(\0132\010.BagInfo\022\033\n\023result_quality_tie"
+    "r\030\013 \001(\r\022 \n\030result_polish_pity_count\030\014 \001("
+    "\r\022\032\n\022guaranteed_by_pity\030\r \001(\010\022(\n\rforge_m"
+    "astery\030\016 \001(\0132\021.CraftMasteryInfo\022\034\n\024polis"
+    "h_attempts_used\030\017 \001(\r\022&\n\014polish_steps\030\020 "
+    "\003(\0132\020.PolishStepTrace\022\031\n\021actual_gold_spe"
+    "nt\030\021 \001(\004\"1\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJE"
+    "CTED\020\001\022\013\n\007APPLIED\020\002\"\324\005\n\037EquipmentMateria"
+    "lRewardSnapshot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022un"
+    "available_reason\030\002 \001(\t\022\030\n\020day_starts_at_"
+    "ms\030\003 \001(\004\022\030\n\020next_reset_at_ms\030\004 \001(\004\022\024\n\014ea"
+    "rned_today\030\005 \001(\r\022\023\n\013daily_limit\030\006 \001(\r\022\027\n"
+    "\017available_units\030\007 \001(\004\022\023\n\013batch_units\030\010 "
+    "\001(\r\022\020\n\010revision\030\t \001(\004\0222\n\021crafting_materi"
+    "al\030\n \001(\0132\027.EquipmentCraftMaterial\0222\n\021enh"
+    "ancement_stone\030\013 \001(\0132\027.EquipmentCraftMat"
+    "erial\022\021\n\tcan_claim\030\014 \001(\010\022\027\n\017lifetime_ear"
+    "ned\030\r \001(\r\022\026\n\016lifetime_limit\030\016 \001(\r\022\035\n\025tra"
+    "dable_earned_total\030\017 \001(\r\022\037\n\027tradable_lif"
+    "etime_limit\030\020 \001(\r\022 \n\030available_tradable_"
+    "units\030\021 \001(\004\022\034\n\024batch_tradable_units\030\022 \001("
+    "\r\022\033\n\023weekly_phase_active\030\023 \001(\010\022\031\n\021week_s"
+    "tarts_at_ms\030\024 \001(\004\022\035\n\025next_week_reset_at_"
+    "ms\030\025 \001(\004\022\030\n\020earned_this_week\030\026 \001(\r\022\024\n\014we"
+    "ekly_limit\030\027 \001(\r\0220\n\017refine_talisman\030\030 \001("
+    "\0132\027.EquipmentCraftMaterial\"#\n!GetEquipme"
+    "ntMaterialRewardRequest\"\200\001\n\"GetEquipment"
+    "MaterialRewardResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\0222\n\010snapshot\030\002 \001(\013"
+    "2 .EquipmentMaterialRewardSnapshot\"\274\001\n#C"
+    "laimEquipmentMaterialRewardRequest\022\031\n\021cl"
+    "ient_request_id\030\001 \001(\004\022\031\n\021expected_revisi"
+    "on\030\002 \001(\004\022\037\n\027crafting_material_count\030\003 \001("
+    "\r\022\037\n\027enhancement_stone_count\030\004 \001(\r\022\035\n\025re"
+    "fine_talisman_count\030\005 \001(\r\"\375\002\n$ClaimEquip"
+    "mentMaterialRewardResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022\031\n\021client_req"
+    "uest_id\030\002 \001(\004\022>\n\007outcome\030\003 \001(\0162-.ClaimEq"
+    "uipmentMaterialRewardResponse.Outcome\022\017\n"
+    "\007durable\030\004 \001(\010\022\020\n\010replayed\030\005 \001(\010\022\027\n\017resu"
+    "lt_revision\030\006 \001(\004\022\030\n\020current_revision\030\007 "
+    "\001(\004\022\025\n\003bag\030\010 \001(\0132\010.BagInfo\0222\n\010snapshot\030\t"
+    " \001(\0132 .EquipmentMaterialRewardSnapshot\"1"
+    "\n\007Outcome\022\013\n\007UNKNOWN\020\000\022\014\n\010REJECTED\020\001\022\013\n\007"
+    "APPLIED\020\002\"\241\001\n\024EquipLoadoutSlotView\022\014\n\004sl"
+    "ot\030\001 \001(\r\022\022\n\nequip_kind\030\003 \001(\r\022\021\n\titem_gui"
+    "d\030\004 \001(\004\022\'\n\006status\030\005 \001(\0162\027.EquipLoadoutSl"
+    "otStatus\022\032\n\004item\030\006 \001(\0132\014.BagItemInfoJ\004\010\002"
+    "\020\003R\tslot_name\"\222\002\n\026EquipLoadoutSchemeInfo"
+    "\022\021\n\tscheme_id\030\001 \001(\r\022\020\n\010unlocked\030\002 \001(\010\022\014\n"
+    "\004name\030\003 \001(\t\022\020\n\010role_tag\030\004 \001(\r\022$\n\005slots\030\005"
+    " \003(\0132\025.EquipLoadoutSlotView\022\036\n\026linked_sk"
+    "ill_scheme_id\030\006 \001(\r\022\"\n\032linked_attribute_"
+    "scheme_id\030\007 \001(\r\022\025\n\rmissing_count\030\010 \001(\r\022\025"
+    "\n\rlinked_pet_id\030\t \001(\004\022\033\n\023linked_formatio"
+    "n_id\030\n \001(\r\"M\n\030EquipLoadoutLinkedOption\022\021"
+    "\n\tscheme_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\020\n\010role_"
+    "tag\030\003 \001(\r\"a\n\033EquipLoadoutLinkedPetOption"
+    "\022\016\n\006pet_id\030\001 \001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\014"
+    "\n\004name\030\003 \001(\t\022\016\n\006active\030\004 \001(\010\"\215\006\n\024EquipLo"
+    "adoutSnapshot\022\035\n\025unlocked_scheme_count\030\001"
+    " \001(\r\022\030\n\020max_scheme_count\030\002 \001(\r\022\030\n\020active"
+    "_scheme_id\030\003 \001(\r\022\025\n\rstate_version\030\004 \001(\004\022"
+    "(\n\007schemes\030\005 \003(\0132\027.EquipLoadoutSchemeInf"
+    "o\022 \n\030next_unlock_cost_diamond\030\006 \001(\004\022&\n\036n"
+    "ext_unlock_allow_bind_diamond\030\007 \001(\010\022\035\n\025u"
+    "nlock_item_config_id\030\010 \001(\r\022\031\n\021unlock_ite"
+    "m_owned\030\t \001(\004\022\027\n\017diamond_balance\030\n \001(\004\022\034"
+    "\n\024bind_diamond_balance\030\013 \001(\004\0220\n\rskill_sc"
+    "hemes\030\014 \003(\0132\031.EquipLoadoutLinkedOption\0224"
+    "\n\021attribute_schemes\030\r \003(\0132\031.EquipLoadout"
+    "LinkedOption\022\024\n\014free_schemes\030\016 \001(\r\022 \n\030li"
+    "ght_card_bonus_schemes\030\017 \001(\r\022\032\n\022rented_e"
+    "xtra_slots\030\020 \001(\r\022\033\n\023rent_expires_at_sec\030"
+    "\021 \001(\004\022\026\n\016server_now_sec\030\022 \001(\004\022\037\n\027rent_un"
+    "it_price_diamond\030\023 \001(\004\022\030\n\020rent_period_da"
+    "ys\030\024 \001(\r\022\037\n\027rent_max_remaining_days\030\025 \001("
+    "\r\022*\n\004pets\030\026 \003(\0132\034.EquipLoadoutLinkedPetO"
+    "ption\022-\n\nformations\030\027 \003(\0132\031.EquipLoadout"
+    "LinkedOption\"\031\n\027GetEquipLoadoutsRequest\""
+    "k\n\030GetEquipLoadoutsResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\'\n\010snapshot\030"
+    "\002 \001(\0132\025.EquipLoadoutSnapshot\"\272\002\n\027SaveEqu"
+    "ipLoadoutRequest\022\021\n\tscheme_id\030\001 \001(\r\022\014\n\004n"
+    "ame\030\002 \001(\t\022\020\n\010role_tag\030\003 \001(\r\022\'\n\005slots\030\004 \003"
+    "(\0132\030.EquipLoadoutSlotBinding\022 \n\030capture_"
+    "current_equipped\030\005 \001(\010\022\036\n\026linked_skill_s"
+    "cheme_id\030\006 \001(\r\022\"\n\032linked_attribute_schem"
+    "e_id\030\007 \001(\r\022\025\n\rstate_version\030\010 \001(\004\022\022\n\nreq"
+    "uest_id\030\t \001(\t\022\025\n\rlinked_pet_id\030\n \001(\004\022\033\n\023"
+    "linked_formation_id\030\013 \001(\r\"\221\001\n\030SaveEquipL"
+    "oadoutResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132\025.Equip"
+    "LoadoutSnapshot\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010r"
+    "eplayed\030\004 \001(\010\"w\n\031SwitchEquipLoadoutReque"
+    "st\022\021\n\tscheme_id\030\001 \001(\r\022\034\n\024apply_linked_sc"
+    "hemes\030\002 \001(\010\022\025\n\rstate_version\030\003 \001(\004\022\022\n\nre"
+    "quest_id\030\004 \001(\t\"\366\001\n\032SwitchEquipLoadoutRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022\025\n\003bag\030\002 \001(\0132\010.BagInfo\022\033\n\tequipmen"
+    "t\030\003 \001(\0132\010.BagInfo\022\'\n\010snapshot\030\004 \001(\0132\025.Eq"
+    "uipLoadoutSnapshot\022\025\n\rmissing_slots\030\005 \003("
+    "\r\022\026\n\016linked_notices\030\006 \003(\t\022\022\n\nrequest_id\030"
+    "\007 \001(\t\022\020\n\010replayed\030\010 \001(\010\"w\n\031UnlockEquipLo"
+    "adoutRequest\022\031\n\021client_request_id\030\001 \001(\004\022"
+    "\037\n\027expected_unlocked_count\030\002 \001(\r\022\036\n\026use_"
+    "bind_diamond_first\030\003 \001(\010\"\272\003\n\032UnlockEquip"
+    "LoadoutResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\031\n\021client_request_id\030\002 \001"
+    "(\004\0224\n\007outcome\030\003 \001(\0162#.UnlockEquipLoadout"
+    "Response.Outcome\022\017\n\007durable\030\004 \001(\010\022\020\n\010rep"
+    "layed\030\005 \001(\010\022\035\n\025result_unlocked_count\030\006 \001"
+    "(\r\022\036\n\026current_unlocked_count\030\007 \001(\r\022\033\n\023us"
+    "ed_item_config_id\030\010 \001(\r\022\032\n\022spent_bind_di"
+    "amond\030\t \001(\004\022\025\n\rspent_diamond\030\n \001(\004\022\025\n\003ba"
+    "g\030\013 \001(\0132\010.BagInfo\022\'\n\010snapshot\030\014 \001(\0132\025.Eq"
+    "uipLoadoutSnapshot\"1\n\007Outcome\022\013\n\007UNKNOWN"
+    "\020\000\022\014\n\010REJECTED\020\001\022\013\n\007APPLIED\020\002\"\202\001\n\030Expand"
+    "BagCapacityRequest\022\031\n\021client_request_id\030"
+    "\001 \001(\004\022\020\n\010bag_type\030\002 \001(\r\022\031\n\021expected_capa"
+    "city\030\003 \001(\r\022\036\n\026expected_price_diamond\030\004 \001"
+    "(\004\"\310\001\n\031ExpandBagCapacityResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010repl"
+    "ayed\030\002 \001(\010\022\024\n\014new_capacity\030\003 \001(\r\022\024\n\014max_"
+    "capacity\030\004 \001(\r\022\025\n\rspent_diamond\030\005 \001(\004\022\027\n"
+    "\017diamond_balance\030\006 \001(\004\022\025\n\003bag\030\007 \001(\0132\010.Ba"
+    "gInfo*\240\001\n\026EquipLoadoutSlotStatus\022\034\n\030EQUI"
+    "P_LOADOUT_SLOT_EMPTY\020\000\022\037\n\033EQUIP_LOADOUT_"
+    "SLOT_EQUIPPED\020\001\022\035\n\031EQUIP_LOADOUT_SLOT_IN"
+    "_BAG\020\002\022(\n$EQUIP_LOADOUT_SLOT_MISSING_OR_"
+    "STORED\020\0032\370\n\n\024SceneBagClientPlayer\022)\n\006Get"
+    "Bag\022\016.GetBagRequest\032\017.GetBagResponse\022,\n\007"
+    "SortBag\022\017.SortBagRequest\032\020.SortBagRespon"
+    "se\0222\n\tEquipItem\022\021.EquipItemRequest\032\022.Equ"
+    "ipItemResponse\0228\n\013UnequipItem\022\023.UnequipI"
+    "temRequest\032\024.UnequipItemResponse\0228\n\013GmGr"
+    "antItem\022\023.GmGrantItemRequest\032\024.GmGrantIt"
+    "emResponse\022;\n\014EnhanceEquip\022\024.EnhanceEqui"
+    "pRequest\032\025.EnhanceEquipResponse\022/\n\010Inlay"
+    "Gem\022\020.InlayGemRequest\032\021.InlayGemResponse"
+    "\0222\n\tRemoveGem\022\021.RemoveGemRequest\032\022.Remov"
+    "eGemResponse\022Y\n\026RetrieveTemporaryItems\022\036"
+    ".RetrieveTemporaryItemsRequest\032\037.Retriev"
+    "eTemporaryItemsResponse\022Y\n\026GetEquipmentC"
+    "raftRules\022\036.GetEquipmentCraftRulesReques"
+    "t\032\037.GetEquipmentCraftRulesResponse\022V\n\025Pr"
+    "eviewEquipmentCraft\022\035.PreviewEquipmentCr"
+    "aftRequest\032\036.PreviewEquipmentCraftRespon"
+    "se\022S\n\024CommitEquipmentCraft\022\034.CommitEquip"
+    "mentCraftRequest\032\035.CommitEquipmentCraftR"
+    "esponse\022e\n\032GetEquipmentMaterialReward\022\"."
+    "GetEquipmentMaterialRewardRequest\032#.GetE"
+    "quipmentMaterialRewardResponse\022k\n\034ClaimE"
+    "quipmentMaterialReward\022$.ClaimEquipmentM"
+    "aterialRewardRequest\032%.ClaimEquipmentMat"
+    "erialRewardResponse\022G\n\020GetEquipLoadouts\022"
+    "\030.GetEquipLoadoutsRequest\032\031.GetEquipLoad"
+    "outsResponse\022G\n\020SaveEquipLoadout\022\030.SaveE"
+    "quipLoadoutRequest\032\031.SaveEquipLoadoutRes"
+    "ponse\022M\n\022SwitchEquipLoadout\022\032.SwitchEqui"
+    "pLoadoutRequest\032\033.SwitchEquipLoadoutResp"
+    "onse\022M\n\022UnlockEquipLoadout\022\032.UnlockEquip"
+    "LoadoutRequest\032\033.UnlockEquipLoadoutRespo"
+    "nse\022J\n\021ExpandBagCapacity\022\031.ExpandBagCapa"
+    "cityRequest\032\032.ExpandBagCapacityResponse\032"
+    "\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_deps[4] = {
@@ -13845,7 +13669,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_o
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto = {
     false,
     false,
-    14452,
+    14555,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fbag_2eproto,
     "proto/scene/player_bag.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fbag_2eproto_once,
@@ -13904,43 +13728,21 @@ EquipAttrLineInfo::EquipAttrLineInfo(::google::protobuf::Arena* PROTOBUF_NULLABL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipAttrLineInfo)
 }
-PROTOBUF_NDEBUG_INLINE EquipAttrLineInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipAttrLineInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 EquipAttrLineInfo::EquipAttrLineInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipAttrLineInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipAttrLineInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipAttrLineInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipAttrLineInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipAttrLineInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, attr_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, attr_id_),
-           offsetof(Impl_, enhance_next_value_) -
-               offsetof(Impl_, attr_id_) +
-               sizeof(Impl_::enhance_next_value_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipAttrLineInfo)
 }
 PROTOBUF_NDEBUG_INLINE EquipAttrLineInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipAttrLineInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -13962,7 +13764,6 @@ inline void EquipAttrLineInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -14000,15 +13801,11 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.attr_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.enhance_bonus_) -
-        reinterpret_cast<char*>(&_impl_.attr_id_)) + sizeof(_impl_.enhance_bonus_));
+        reinterpret_cast<char*>(&_impl_.enhance_next_value_) -
+        reinterpret_cast<char*>(&_impl_.attr_id_)) + sizeof(_impl_.enhance_next_value_));
   }
-  _impl_.enhance_next_value_ = ::uint64_t{0u};
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -14033,7 +13830,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 attr_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_attr_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14041,18 +13838,8 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipAttrLineInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 tier = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14061,7 +13848,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // uint64 value = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14070,7 +13857,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // uint64 cap = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_cap() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14079,7 +13866,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // bool percent = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_percent() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -14088,7 +13875,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // uint32 seq = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_seq() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14097,7 +13884,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // uint64 enhance_bonus = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_enhance_bonus() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14106,7 +13893,7 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   }
 
   // uint64 enhance_next_value = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_enhance_next_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -14140,65 +13927,56 @@ PROTOBUF_NOINLINE void EquipAttrLineInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // uint32 attr_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_attr_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_attr_id());
       }
     }
     // uint32 tier = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_tier() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_tier());
       }
     }
     // uint64 value = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_value());
       }
     }
     // uint64 cap = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_cap() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_cap());
       }
     }
     // bool percent = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_percent() != 0) {
         total_size += 2;
       }
     }
     // uint32 seq = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_seq() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_seq());
       }
     }
     // uint64 enhance_bonus = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_enhance_bonus() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_enhance_bonus());
       }
     }
-  }
-   {
     // uint64 enhance_next_value = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_enhance_next_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_enhance_next_value());
@@ -14224,53 +14002,44 @@ void EquipAttrLineInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_attr_id() != 0) {
         _this->_impl_.attr_id_ = from._impl_.attr_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_tier() != 0) {
         _this->_impl_.tier_ = from._impl_.tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_value() != 0) {
         _this->_impl_.value_ = from._impl_.value_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_cap() != 0) {
         _this->_impl_.cap_ = from._impl_.cap_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_percent() != 0) {
         _this->_impl_.percent_ = from._impl_.percent_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_seq() != 0) {
         _this->_impl_.seq_ = from._impl_.seq_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_enhance_bonus() != 0) {
         _this->_impl_.enhance_bonus_ = from._impl_.enhance_bonus_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_enhance_next_value() != 0) {
-      _this->_impl_.enhance_next_value_ = from._impl_.enhance_next_value_;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_enhance_next_value() != 0) {
+        _this->_impl_.enhance_next_value_ = from._impl_.enhance_next_value_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -14288,11 +14057,8 @@ void EquipAttrLineInfo::CopyFrom(const EquipAttrLineInfo& from) {
 
 void EquipAttrLineInfo::InternalSwap(EquipAttrLineInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipAttrLineInfo, _impl_.enhance_next_value_)
       + sizeof(EquipAttrLineInfo::_impl_.enhance_next_value_)
@@ -14315,43 +14081,21 @@ EquipSlotInfo::EquipSlotInfo(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipSlotInfo)
 }
-PROTOBUF_NDEBUG_INLINE EquipSlotInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipSlotInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 EquipSlotInfo::EquipSlotInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipSlotInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipSlotInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipSlotInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipSlotInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipSlotInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, slot_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, slot_),
-           offsetof(Impl_, equip_kind_) -
-               offsetof(Impl_, slot_) +
-               sizeof(Impl_::equip_kind_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipSlotInfo)
 }
 PROTOBUF_NDEBUG_INLINE EquipSlotInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipSlotInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -14373,7 +14117,6 @@ inline void EquipSlotInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -14411,10 +14154,7 @@ PROTOBUF_NOINLINE void EquipSlotInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000006U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     ::memset(&_impl_.slot_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.equip_kind_) -
         reinterpret_cast<char*>(&_impl_.slot_)) + sizeof(_impl_.equip_kind_));
@@ -14443,7 +14183,7 @@ PROTOBUF_NOINLINE void EquipSlotInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 slot = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_slot() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14452,21 +14192,11 @@ PROTOBUF_NOINLINE void EquipSlotInfo::Clear() {
   }
 
   // uint32 equip_kind = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_equip_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           2, this_._internal_equip_kind(), target);
-    }
-  }
-
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipSlotInfo.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
     }
   }
 
@@ -14495,23 +14225,16 @@ PROTOBUF_NOINLINE void EquipSlotInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     // uint32 slot = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_slot() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_slot());
       }
     }
     // uint32 equip_kind = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_equip_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equip_kind());
@@ -14535,22 +14258,13 @@ void EquipSlotInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_slot() != 0) {
         _this->_impl_.slot_ = from._impl_.slot_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_equip_kind() != 0) {
         _this->_impl_.equip_kind_ = from._impl_.equip_kind_;
       }
@@ -14571,11 +14285,8 @@ void EquipSlotInfo::CopyFrom(const EquipSlotInfo& from) {
 
 void EquipSlotInfo::InternalSwap(EquipSlotInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipSlotInfo, _impl_.equip_kind_)
       + sizeof(EquipSlotInfo::_impl_.equip_kind_)
@@ -14604,9 +14315,7 @@ PROTOBUF_NDEBUG_INLINE EquipGemSocketInfo::Impl_::Impl_(
     [[maybe_unused]] const ::EquipGemSocketInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        gem_name_(arena, from.gem_name_),
-        gem_icon_key_(arena, from.gem_icon_key_),
-        name_(arena, from.name_) {}
+        gem_icon_key_(arena, from.gem_icon_key_) {}
 
 EquipGemSocketInfo::EquipGemSocketInfo(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -14623,16 +14332,16 @@ EquipGemSocketInfo::EquipGemSocketInfo(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.attr_ = (CheckHasBit(cached_has_bits, 0x00000008U))
+  _impl_.attr_ = (CheckHasBit(cached_has_bits, 0x00000002U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.attr_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, socket_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, socket_),
-           offsetof(Impl_, gem_config_id_) -
+           offsetof(Impl_, socket_config_id_) -
                offsetof(Impl_, socket_) +
-               sizeof(Impl_::gem_config_id_));
+               sizeof(Impl_::socket_config_id_));
 
   // @@protoc_insertion_point(copy_constructor:EquipGemSocketInfo)
 }
@@ -14640,18 +14349,16 @@ PROTOBUF_NDEBUG_INLINE EquipGemSocketInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        gem_name_(arena),
-        gem_icon_key_(arena),
-        name_(arena) {}
+        gem_icon_key_(arena) {}
 
 inline void EquipGemSocketInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, attr_),
            0,
-           offsetof(Impl_, gem_config_id_) -
+           offsetof(Impl_, socket_config_id_) -
                offsetof(Impl_, attr_) +
-               sizeof(Impl_::gem_config_id_));
+               sizeof(Impl_::socket_config_id_));
 }
 EquipGemSocketInfo::~EquipGemSocketInfo() {
   // @@protoc_insertion_point(destructor:EquipGemSocketInfo)
@@ -14664,9 +14371,7 @@ inline void EquipGemSocketInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.gem_name_.Destroy();
   this_._impl_.gem_icon_key_.Destroy();
-  this_._impl_.name_.Destroy();
   delete this_._impl_.attr_;
   this_._impl_.~Impl_();
 }
@@ -14705,25 +14410,19 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.gem_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.gem_icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(_impl_.attr_ != nullptr);
       _impl_.attr_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000070U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
     ::memset(&_impl_.socket_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.gem_config_id_) -
-        reinterpret_cast<char*>(&_impl_.socket_)) + sizeof(_impl_.gem_config_id_));
+        reinterpret_cast<char*>(&_impl_.socket_config_id_) -
+        reinterpret_cast<char*>(&_impl_.socket_)) + sizeof(_impl_.socket_config_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -14749,7 +14448,7 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 socket = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_socket() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14758,7 +14457,7 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
   }
 
   // uint32 gem_type = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_gem_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14767,7 +14466,7 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
   }
 
   // uint32 gem_config_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_gem_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -14775,18 +14474,8 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
     }
   }
 
-  // string gem_name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_gem_name().empty()) {
-      const ::std::string& _s = this_._internal_gem_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipGemSocketInfo.gem_name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // string gem_icon_key = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_gem_icon_key().empty()) {
       const ::std::string& _s = this_._internal_gem_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -14796,19 +14485,18 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
   }
 
   // .EquipAttrLineInfo attr = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         6, *this_._impl_.attr_, this_._impl_.attr_->GetCachedSize(), target,
         stream);
   }
 
-  // string name = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipGemSocketInfo.name");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
+  // uint32 socket_config_id = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_socket_config_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_socket_config_id(), target);
     }
   }
 
@@ -14837,52 +14525,45 @@ PROTOBUF_NOINLINE void EquipGemSocketInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
-    // string gem_name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_gem_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_gem_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     // string gem_icon_key = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_gem_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_gem_icon_key());
       }
     }
-    // string name = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // .EquipAttrLineInfo attr = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.attr_);
     }
     // uint32 socket = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_socket() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_socket());
       }
     }
     // uint32 gem_type = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_gem_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_gem_type());
       }
     }
     // uint32 gem_config_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_gem_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_gem_config_id());
+      }
+    }
+    // uint32 socket_config_id = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_socket_config_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_socket_config_id());
       }
     }
   }
@@ -14904,17 +14585,8 @@ void EquipGemSocketInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_gem_name().empty()) {
-        _this->_internal_set_gem_name(from._internal_gem_name());
-      } else {
-        if (_this->_impl_.gem_name_.IsDefault()) {
-          _this->_internal_set_gem_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_gem_icon_key().empty()) {
         _this->_internal_set_gem_icon_key(from._internal_gem_icon_key());
       } else {
@@ -14923,16 +14595,7 @@ void EquipGemSocketInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.attr_ != nullptr);
       if (_this->_impl_.attr_ == nullptr) {
         _this->_impl_.attr_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.attr_);
@@ -14940,19 +14603,24 @@ void EquipGemSocketInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.attr_->MergeFrom(*from._impl_.attr_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_socket() != 0) {
         _this->_impl_.socket_ = from._impl_.socket_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_gem_type() != 0) {
         _this->_impl_.gem_type_ = from._impl_.gem_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_gem_config_id() != 0) {
         _this->_impl_.gem_config_id_ = from._impl_.gem_config_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_socket_config_id() != 0) {
+        _this->_impl_.socket_config_id_ = from._impl_.socket_config_id_;
       }
     }
   }
@@ -14975,12 +14643,10 @@ void EquipGemSocketInfo::InternalSwap(EquipGemSocketInfo* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.gem_name_, &other->_impl_.gem_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.gem_icon_key_, &other->_impl_.gem_icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.gem_config_id_)
-      + sizeof(EquipGemSocketInfo::_impl_.gem_config_id_)
+      PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.socket_config_id_)
+      + sizeof(EquipGemSocketInfo::_impl_.socket_config_id_)
       - PROTOBUF_FIELD_OFFSET(EquipGemSocketInfo, _impl_.attr_)>(
           reinterpret_cast<char*>(&_impl_.attr_),
           reinterpret_cast<char*>(&other->_impl_.attr_));
@@ -15006,9 +14672,7 @@ PROTOBUF_NDEBUG_INLINE EquipEnhancePreview::Impl_::Impl_(
     [[maybe_unused]] const ::EquipEnhancePreview& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        material_name_(arena, from.material_name_),
         material_icon_key_(arena, from.material_icon_key_),
-        extra_material_name_(arena, from.extra_material_name_),
         extra_material_icon_key_(arena, from.extra_material_icon_key_) {}
 
 EquipEnhancePreview::EquipEnhancePreview(
@@ -15039,9 +14703,7 @@ PROTOBUF_NDEBUG_INLINE EquipEnhancePreview::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        material_name_(arena),
         material_icon_key_(arena),
-        extra_material_name_(arena),
         extra_material_icon_key_(arena) {}
 
 inline void EquipEnhancePreview::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -15064,9 +14726,7 @@ inline void EquipEnhancePreview::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.material_name_.Destroy();
   this_._impl_.material_icon_key_.Destroy();
-  this_._impl_.extra_material_name_.Destroy();
   this_._impl_.extra_material_icon_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -15105,35 +14765,25 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.material_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.material_icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.extra_material_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.extra_material_icon_key_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.next_level_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.material_config_id_) -
-        reinterpret_cast<char*>(&_impl_.next_level_)) + sizeof(_impl_.material_config_id_));
+        reinterpret_cast<char*>(&_impl_.bonus_permyriad_) -
+        reinterpret_cast<char*>(&_impl_.next_level_)) + sizeof(_impl_.bonus_permyriad_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.material_count_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.extra_material_config_id_) -
-        reinterpret_cast<char*>(&_impl_.material_count_)) + sizeof(_impl_.extra_material_config_id_));
+    ::memset(&_impl_.fail_level_loss_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.tradable_extra_material_available_) -
+        reinterpret_cast<char*>(&_impl_.fail_level_loss_)) + sizeof(_impl_.tradable_extra_material_available_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
-    ::memset(&_impl_.tradable_material_available_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.extra_material_count_) -
-        reinterpret_cast<char*>(&_impl_.tradable_material_available_)) + sizeof(_impl_.extra_material_count_));
-  }
+  _impl_.extra_material_count_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -15158,7 +14808,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 next_level = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_next_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15167,7 +14817,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 success_rate = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_success_rate() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15176,7 +14826,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint64 cost_gold = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cost_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15185,7 +14835,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 material_config_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_material_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15193,18 +14843,8 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
     }
   }
 
-  // string material_name = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_material_name().empty()) {
-      const ::std::string& _s = this_._internal_material_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipEnhancePreview.material_name");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // uint32 material_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_material_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15213,7 +14853,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 bonus_permyriad = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_bonus_permyriad() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15222,7 +14862,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 fail_level_loss = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_fail_level_loss() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15231,7 +14871,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // string material_icon_key = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_material_icon_key().empty()) {
       const ::std::string& _s = this_._internal_material_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15241,7 +14881,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 pity_limit = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_pity_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15250,7 +14890,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 current_pity_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_current_pity_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15259,7 +14899,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // bool pity_guaranteed_next = 12;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_pity_guaranteed_next() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15268,7 +14908,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // bool will_bind_on_enhance = 13;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_will_bind_on_enhance() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -15277,7 +14917,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint64 tradable_material_available = 14;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_tradable_material_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15286,7 +14926,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint32 extra_material_config_id = 15;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_extra_material_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15294,18 +14934,8 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
     }
   }
 
-  // string extra_material_name = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_extra_material_name().empty()) {
-      const ::std::string& _s = this_._internal_extra_material_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipEnhancePreview.extra_material_name");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
-    }
-  }
-
   // uint32 extra_material_count = 17;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_extra_material_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15314,7 +14944,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // string extra_material_icon_key = 18;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_extra_material_icon_key().empty()) {
       const ::std::string& _s = this_._internal_extra_material_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15324,7 +14954,7 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   }
 
   // uint64 tradable_extra_material_available = 19;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_tradable_extra_material_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -15358,136 +14988,122 @@ PROTOBUF_NOINLINE void EquipEnhancePreview::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string material_name = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_material_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_material_name());
-      }
-    }
     // string material_icon_key = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_material_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_material_icon_key());
       }
     }
-    // string extra_material_name = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_extra_material_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_extra_material_name());
-      }
-    }
     // string extra_material_icon_key = 18;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_extra_material_icon_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_extra_material_icon_key());
       }
     }
     // uint32 next_level = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_next_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_next_level());
       }
     }
     // uint32 success_rate = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_success_rate() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_success_rate());
       }
     }
     // uint64 cost_gold = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cost_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_cost_gold());
       }
     }
     // uint32 material_config_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_material_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_material_config_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 material_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_material_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_material_count());
       }
     }
     // uint32 bonus_permyriad = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_bonus_permyriad() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_permyriad());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 fail_level_loss = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_fail_level_loss() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_fail_level_loss());
       }
     }
     // uint32 pity_limit = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_pity_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pity_limit());
       }
     }
     // uint32 current_pity_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_current_pity_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_current_pity_count());
       }
     }
     // bool pity_guaranteed_next = 12;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_pity_guaranteed_next() != 0) {
         total_size += 2;
       }
     }
     // bool will_bind_on_enhance = 13;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_will_bind_on_enhance() != 0) {
         total_size += 2;
       }
     }
     // uint32 extra_material_config_id = 15;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_extra_material_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_extra_material_config_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
     // uint64 tradable_material_available = 14;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_tradable_material_available() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_tradable_material_available());
       }
     }
     // uint64 tradable_extra_material_available = 19;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_tradable_extra_material_available() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_tradable_extra_material_available());
       }
     }
+  }
+   {
     // uint32 extra_material_count = 17;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_extra_material_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_extra_material_count());
@@ -15513,15 +15129,6 @@ void EquipEnhancePreview::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_material_name().empty()) {
-        _this->_internal_set_material_name(from._internal_material_name());
-      } else {
-        if (_this->_impl_.material_name_.IsDefault()) {
-          _this->_internal_set_material_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_material_icon_key().empty()) {
         _this->_internal_set_material_icon_key(from._internal_material_icon_key());
       } else {
@@ -15530,16 +15137,7 @@ void EquipEnhancePreview::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_extra_material_name().empty()) {
-        _this->_internal_set_extra_material_name(from._internal_extra_material_name());
-      } else {
-        if (_this->_impl_.extra_material_name_.IsDefault()) {
-          _this->_internal_set_extra_material_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_extra_material_icon_key().empty()) {
         _this->_internal_set_extra_material_icon_key(from._internal_extra_material_icon_key());
       } else {
@@ -15548,84 +15146,82 @@ void EquipEnhancePreview::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_next_level() != 0) {
         _this->_impl_.next_level_ = from._impl_.next_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_success_rate() != 0) {
         _this->_impl_.success_rate_ = from._impl_.success_rate_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cost_gold() != 0) {
         _this->_impl_.cost_gold_ = from._impl_.cost_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_material_config_id() != 0) {
         _this->_impl_.material_config_id_ = from._impl_.material_config_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_material_count() != 0) {
+        _this->_impl_.material_count_ = from._impl_.material_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_bonus_permyriad() != 0) {
+        _this->_impl_.bonus_permyriad_ = from._impl_.bonus_permyriad_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_material_count() != 0) {
-        _this->_impl_.material_count_ = from._impl_.material_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_bonus_permyriad() != 0) {
-        _this->_impl_.bonus_permyriad_ = from._impl_.bonus_permyriad_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_fail_level_loss() != 0) {
         _this->_impl_.fail_level_loss_ = from._impl_.fail_level_loss_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_pity_limit() != 0) {
         _this->_impl_.pity_limit_ = from._impl_.pity_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_current_pity_count() != 0) {
         _this->_impl_.current_pity_count_ = from._impl_.current_pity_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_pity_guaranteed_next() != 0) {
         _this->_impl_.pity_guaranteed_next_ = from._impl_.pity_guaranteed_next_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_will_bind_on_enhance() != 0) {
         _this->_impl_.will_bind_on_enhance_ = from._impl_.will_bind_on_enhance_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_extra_material_config_id() != 0) {
         _this->_impl_.extra_material_config_id_ = from._impl_.extra_material_config_id_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00070000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_tradable_material_available() != 0) {
         _this->_impl_.tradable_material_available_ = from._impl_.tradable_material_available_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_tradable_extra_material_available() != 0) {
         _this->_impl_.tradable_extra_material_available_ = from._impl_.tradable_extra_material_available_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_extra_material_count() != 0) {
-        _this->_impl_.extra_material_count_ = from._impl_.extra_material_count_;
-      }
+  }
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (from._internal_extra_material_count() != 0) {
+      _this->_impl_.extra_material_count_ = from._impl_.extra_material_count_;
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -15647,9 +15243,7 @@ void EquipEnhancePreview::InternalSwap(EquipEnhancePreview* PROTOBUF_RESTRICT PR
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.material_name_, &other->_impl_.material_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.material_icon_key_, &other->_impl_.material_icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.extra_material_name_, &other->_impl_.extra_material_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.extra_material_icon_key_, &other->_impl_.extra_material_icon_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipEnhancePreview, _impl_.extra_material_count_)
@@ -15679,8 +15273,6 @@ PROTOBUF_NDEBUG_INLINE SealedSkillBookInfo::Impl_::Impl_(
     [[maybe_unused]] const ::SealedSkillBookInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        skill_name_(arena, from.skill_name_),
-        scroll_name_(arena, from.scroll_name_),
         crafter_name_(arena, from.crafter_name_) {}
 
 SealedSkillBookInfo::SealedSkillBookInfo(
@@ -15701,9 +15293,9 @@ SealedSkillBookInfo::SealedSkillBookInfo(
                offsetof(Impl_, skill_table_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, skill_table_id_),
-           offsetof(Impl_, rarity_tier_) -
+           offsetof(Impl_, crafter_player_id_) -
                offsetof(Impl_, skill_table_id_) +
-               sizeof(Impl_::rarity_tier_));
+               sizeof(Impl_::crafter_player_id_));
 
   // @@protoc_insertion_point(copy_constructor:SealedSkillBookInfo)
 }
@@ -15711,8 +15303,6 @@ PROTOBUF_NDEBUG_INLINE SealedSkillBookInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        skill_name_(arena),
-        scroll_name_(arena),
         crafter_name_(arena) {}
 
 inline void SealedSkillBookInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -15720,9 +15310,9 @@ inline void SealedSkillBookInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE aren
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, skill_table_id_),
            0,
-           offsetof(Impl_, rarity_tier_) -
+           offsetof(Impl_, crafter_player_id_) -
                offsetof(Impl_, skill_table_id_) +
-               sizeof(Impl_::rarity_tier_));
+               sizeof(Impl_::crafter_player_id_));
 }
 SealedSkillBookInfo::~SealedSkillBookInfo() {
   // @@protoc_insertion_point(destructor:SealedSkillBookInfo)
@@ -15735,8 +15325,6 @@ inline void SealedSkillBookInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.skill_name_.Destroy();
-  this_._impl_.scroll_name_.Destroy();
   this_._impl_.crafter_name_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -15775,21 +15363,13 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.skill_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.scroll_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.crafter_name_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.crafter_name_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000078U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
     ::memset(&_impl_.skill_table_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.rarity_tier_) -
-        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.rarity_tier_));
+        reinterpret_cast<char*>(&_impl_.crafter_player_id_) -
+        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.crafter_player_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -15815,7 +15395,7 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 skill_table_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15823,18 +15403,8 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
     }
   }
 
-  // string skill_name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_skill_name().empty()) {
-      const ::std::string& _s = this_._internal_skill_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SealedSkillBookInfo.skill_name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 scroll_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_scroll_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15842,18 +15412,8 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
     }
   }
 
-  // string scroll_name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_scroll_name().empty()) {
-      const ::std::string& _s = this_._internal_scroll_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SealedSkillBookInfo.scroll_name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // uint32 rarity_tier = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_rarity_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -15862,7 +15422,7 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
   }
 
   // string crafter_name = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_crafter_name().empty()) {
       const ::std::string& _s = this_._internal_crafter_name();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -15877,6 +15437,15 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           7, this_._internal_crafter_player_id(), target);
+    }
+  }
+
+  // uint32 crafter_title_id = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_crafter_title_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_crafter_title_id(), target);
     }
   }
 
@@ -15905,40 +15474,40 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
-    // string skill_name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_skill_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_skill_name());
-      }
-    }
-    // string scroll_name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_scroll_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_scroll_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     // string crafter_name = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_crafter_name().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_crafter_name());
       }
     }
     // uint32 skill_table_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 scroll_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_scroll_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scroll_id());
+      }
+    }
+    // uint32 rarity_tier = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (this_._internal_rarity_tier() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_rarity_tier());
+      }
+    }
+    // uint32 crafter_title_id = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_crafter_title_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_crafter_title_id());
       }
     }
     // uint64 crafter_player_id = 7;
@@ -15946,13 +15515,6 @@ PROTOBUF_NOINLINE void SealedSkillBookInfo::Clear() {
       if (this_._internal_crafter_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_crafter_player_id());
-      }
-    }
-    // uint32 rarity_tier = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (this_._internal_rarity_tier() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
-            this_._internal_rarity_tier());
       }
     }
   }
@@ -15973,26 +15535,8 @@ void SealedSkillBookInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_skill_name().empty()) {
-        _this->_internal_set_skill_name(from._internal_skill_name());
-      } else {
-        if (_this->_impl_.skill_name_.IsDefault()) {
-          _this->_internal_set_skill_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_scroll_name().empty()) {
-        _this->_internal_set_scroll_name(from._internal_scroll_name());
-      } else {
-        if (_this->_impl_.scroll_name_.IsDefault()) {
-          _this->_internal_set_scroll_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_crafter_name().empty()) {
         _this->_internal_set_crafter_name(from._internal_crafter_name());
       } else {
@@ -16001,24 +15545,29 @@ void SealedSkillBookInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_scroll_id() != 0) {
         _this->_impl_.scroll_id_ = from._impl_.scroll_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (from._internal_rarity_tier() != 0) {
+        _this->_impl_.rarity_tier_ = from._impl_.rarity_tier_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_crafter_title_id() != 0) {
+        _this->_impl_.crafter_title_id_ = from._impl_.crafter_title_id_;
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_crafter_player_id() != 0) {
         _this->_impl_.crafter_player_id_ = from._impl_.crafter_player_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (from._internal_rarity_tier() != 0) {
-        _this->_impl_.rarity_tier_ = from._impl_.rarity_tier_;
       }
     }
   }
@@ -16041,12 +15590,10 @@ void SealedSkillBookInfo::InternalSwap(SealedSkillBookInfo* PROTOBUF_RESTRICT PR
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.skill_name_, &other->_impl_.skill_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.scroll_name_, &other->_impl_.scroll_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.crafter_name_, &other->_impl_.crafter_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.rarity_tier_)
-      + sizeof(SealedSkillBookInfo::_impl_.rarity_tier_)
+      PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.crafter_player_id_)
+      + sizeof(SealedSkillBookInfo::_impl_.crafter_player_id_)
       - PROTOBUF_FIELD_OFFSET(SealedSkillBookInfo, _impl_.skill_table_id_)>(
           reinterpret_cast<char*>(&_impl_.skill_table_id_),
           reinterpret_cast<char*>(&other->_impl_.skill_table_id_));
@@ -16100,10 +15647,7 @@ PROTOBUF_NDEBUG_INLINE BagItemInfo::Impl_::Impl_(
           , from.fixed_affix_slots_
         }
         ,
-        name_(arena, from.name_),
-        description_(arena, from.description_),
         icon_key_(arena, from.icon_key_),
-        equip_class_name_(arena, from.equip_class_name_),
         crafter_name_(arena, from.crafter_name_) {}
 
 BagItemInfo::BagItemInfo(
@@ -16121,25 +15665,25 @@ BagItemInfo::BagItemInfo(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.enhance_next_ = (CheckHasBit(cached_has_bits, 0x00000200U))
+  _impl_.enhance_next_ = (CheckHasBit(cached_has_bits, 0x00000040U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.enhance_next_)
                 : nullptr;
-  _impl_.gem_attr_ = (CheckHasBit(cached_has_bits, 0x00000400U))
+  _impl_.gem_attr_ = (CheckHasBit(cached_has_bits, 0x00000080U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.gem_attr_)
                 : nullptr;
-  _impl_.artifact_ = (CheckHasBit(cached_has_bits, 0x00000800U))
+  _impl_.artifact_ = (CheckHasBit(cached_has_bits, 0x00000100U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.artifact_)
                 : nullptr;
-  _impl_.sealed_skill_book_ = (CheckHasBit(cached_has_bits, 0x00001000U))
+  _impl_.sealed_skill_book_ = (CheckHasBit(cached_has_bits, 0x00000200U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.sealed_skill_book_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, item_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, item_id_),
-           offsetof(Impl_, bound_) -
+           offsetof(Impl_, crafter_title_id_) -
                offsetof(Impl_, item_id_) +
-               sizeof(Impl_::bound_));
+               sizeof(Impl_::crafter_title_id_));
 
   // @@protoc_insertion_point(copy_constructor:BagItemInfo)
 }
@@ -16167,10 +15711,7 @@ PROTOBUF_NDEBUG_INLINE BagItemInfo::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::BagItemInfo, _impl_.fixed_affix_slots_)>()
          }
         ,
-        name_(arena),
-        description_(arena),
         icon_key_(arena),
-        equip_class_name_(arena),
         crafter_name_(arena) {}
 
 inline void BagItemInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -16178,9 +15719,9 @@ inline void BagItemInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, enhance_next_),
            0,
-           offsetof(Impl_, bound_) -
+           offsetof(Impl_, crafter_title_id_) -
                offsetof(Impl_, enhance_next_) +
-               sizeof(Impl_::bound_));
+               sizeof(Impl_::crafter_title_id_));
 }
 BagItemInfo::~BagItemInfo() {
   // @@protoc_insertion_point(destructor:BagItemInfo)
@@ -16193,10 +15734,7 @@ inline void BagItemInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.equip_class_name_.Destroy();
   this_._impl_.crafter_name_.Destroy();
   delete this_._impl_.enhance_next_;
   delete this_._impl_.gem_attr_;
@@ -16253,53 +15791,44 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
       _impl_.fixed_affix_slots_.Clear();
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      _impl_.equip_class_name_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       _impl_.crafter_name_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(_impl_.enhance_next_ != nullptr);
       _impl_.enhance_next_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       ABSL_DCHECK(_impl_.gem_attr_ != nullptr);
       _impl_.gem_attr_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       ABSL_DCHECK(_impl_.artifact_ != nullptr);
       _impl_.artifact_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       ABSL_DCHECK(_impl_.sealed_skill_book_ != nullptr);
       _impl_.sealed_skill_book_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000e000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000fc00U)) {
     ::memset(&_impl_.item_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.count_) -
-        reinterpret_cast<char*>(&_impl_.item_id_)) + sizeof(_impl_.count_));
+        reinterpret_cast<char*>(&_impl_.equip_level_) -
+        reinterpret_cast<char*>(&_impl_.item_id_)) + sizeof(_impl_.equip_level_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.max_stack_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.enhance_bonus_permyriad_) -
-        reinterpret_cast<char*>(&_impl_.max_stack_)) + sizeof(_impl_.enhance_bonus_permyriad_));
+    ::memset(&_impl_.equip_class_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.crafter_player_id_) -
+        reinterpret_cast<char*>(&_impl_.equip_class_)) + sizeof(_impl_.crafter_player_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
-    ::memset(&_impl_.equip_profile_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.bound_) -
-        reinterpret_cast<char*>(&_impl_.equip_profile_)) + sizeof(_impl_.bound_));
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    ::memset(&_impl_.bound_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.crafter_title_id_) -
+        reinterpret_cast<char*>(&_impl_.bound_)) + sizeof(_impl_.crafter_title_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -16325,7 +15854,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 item_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -16334,7 +15863,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 config_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16343,7 +15872,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 count = 3;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16352,7 +15881,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 max_stack = 4;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_max_stack() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16361,7 +15890,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 equip_kind = 5;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_equip_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16369,28 +15898,8 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
     }
   }
 
-  // string name = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "BagItemInfo.name");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
-    }
-  }
-
-  // string description = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "BagItemInfo.description");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
   // string icon_key = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -16400,7 +15909,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 equip_level = 9;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_equip_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16409,21 +15918,11 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 equip_class = 10;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_equip_class() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           10, this_._internal_equip_class(), target);
-    }
-  }
-
-  // string equip_class_name = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-    if (!this_._internal_equip_class_name().empty()) {
-      const ::std::string& _s = this_._internal_equip_class_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "BagItemInfo.equip_class_name");
-      target = stream->WriteStringMaybeAliased(11, _s, target);
     }
   }
 
@@ -16454,7 +15953,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 enhance_level = 14;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_enhance_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16463,7 +15962,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 enhance_max_level = 15;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_enhance_max_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16472,7 +15971,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // .EquipEnhancePreview enhance_next = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         16, *this_._impl_.enhance_next_, this_._impl_.enhance_next_->GetCachedSize(), target,
         stream);
@@ -16492,7 +15991,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 gem_type = 18;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_gem_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16501,14 +16000,14 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // .EquipAttrLineInfo gem_attr = 19;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         19, *this_._impl_.gem_attr_, this_._impl_.gem_attr_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 enhance_bonus_permyriad = 20;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_enhance_bonus_permyriad() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16517,7 +16016,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint32 equip_profile = 21;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_equip_profile() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16539,14 +16038,14 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // .EquipArtifactInfo artifact = 23;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         23, *this_._impl_.artifact_, this_._impl_.artifact_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 enhance_pity_count = 24;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_enhance_pity_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16555,7 +16054,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // bool bound = 25;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_bound() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -16564,7 +16063,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // string crafter_name = 26;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (!this_._internal_crafter_name().empty()) {
       const ::std::string& _s = this_._internal_crafter_name();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -16574,7 +16073,7 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // uint64 crafter_player_id = 27;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_crafter_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -16583,10 +16082,19 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
   }
 
   // .SealedSkillBookInfo sealed_skill_book = 28;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         28, *this_._impl_.sealed_skill_book_, this_._impl_.sealed_skill_book_->GetCachedSize(), target,
         stream);
+  }
+
+  // uint32 crafter_title_id = 29;
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (this_._internal_crafter_title_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          29, this_._internal_crafter_title_id(), target);
+    }
   }
 
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
@@ -16643,169 +16151,155 @@ PROTOBUF_NOINLINE void BagItemInfo::Clear() {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-    // string name = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string equip_class_name = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!this_._internal_equip_class_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_equip_class_name());
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // string crafter_name = 26;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!this_._internal_crafter_name().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_crafter_name());
       }
     }
     // .EquipEnhancePreview enhance_next = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.enhance_next_);
     }
     // .EquipAttrLineInfo gem_attr = 19;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.gem_attr_);
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // .EquipArtifactInfo artifact = 23;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.artifact_);
     }
     // .SealedSkillBookInfo sealed_skill_book = 28;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.sealed_skill_book_);
     }
     // uint64 item_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_item_id());
       }
     }
     // uint32 config_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 count = 3;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_count());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 max_stack = 4;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_max_stack() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_stack());
       }
     }
     // uint32 equip_kind = 5;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_equip_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equip_kind());
       }
     }
     // uint32 equip_level = 9;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_equip_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equip_level());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 equip_class = 10;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_equip_class() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equip_class());
       }
     }
     // uint32 enhance_level = 14;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_enhance_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_enhance_level());
       }
     }
     // uint32 enhance_max_level = 15;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_enhance_max_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_enhance_max_level());
       }
     }
     // uint32 gem_type = 18;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_gem_type() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_gem_type());
       }
     }
     // uint32 enhance_bonus_permyriad = 20;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_enhance_bonus_permyriad() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_enhance_bonus_permyriad());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
     // uint32 equip_profile = 21;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_equip_profile() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_equip_profile());
       }
     }
     // uint32 enhance_pity_count = 24;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_enhance_pity_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_enhance_pity_count());
       }
     }
     // uint64 crafter_player_id = 27;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_crafter_player_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_crafter_player_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
     // bool bound = 25;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_bound() != 0) {
         total_size += 3;
+      }
+    }
+    // uint32 crafter_title_id = 29;
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (this_._internal_crafter_title_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_crafter_title_id());
       }
     }
   }
@@ -16849,24 +16343,6 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
           from._internal_fixed_affix_slots());
     }
     if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -16875,18 +16351,7 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
-      if (!from._internal_equip_class_name().empty()) {
-        _this->_internal_set_equip_class_name(from._internal_equip_class_name());
-      } else {
-        if (_this->_impl_.equip_class_name_.IsDefault()) {
-          _this->_internal_set_equip_class_name("");
-        }
-      }
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!from._internal_crafter_name().empty()) {
         _this->_internal_set_crafter_name(from._internal_crafter_name());
       } else {
@@ -16895,7 +16360,7 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(from._impl_.enhance_next_ != nullptr);
       if (_this->_impl_.enhance_next_ == nullptr) {
         _this->_impl_.enhance_next_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.enhance_next_);
@@ -16903,7 +16368,7 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.enhance_next_->MergeFrom(*from._impl_.enhance_next_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       ABSL_DCHECK(from._impl_.gem_attr_ != nullptr);
       if (_this->_impl_.gem_attr_ == nullptr) {
         _this->_impl_.gem_attr_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.gem_attr_);
@@ -16911,7 +16376,9 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.gem_attr_->MergeFrom(*from._impl_.gem_attr_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       ABSL_DCHECK(from._impl_.artifact_ != nullptr);
       if (_this->_impl_.artifact_ == nullptr) {
         _this->_impl_.artifact_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.artifact_);
@@ -16919,7 +16386,7 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.artifact_->MergeFrom(*from._impl_.artifact_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       ABSL_DCHECK(from._impl_.sealed_skill_book_ != nullptr);
       if (_this->_impl_.sealed_skill_book_ == nullptr) {
         _this->_impl_.sealed_skill_book_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.sealed_skill_book_);
@@ -16927,83 +16394,88 @@ void BagItemInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.sealed_skill_book_->MergeFrom(*from._impl_.sealed_skill_book_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_item_id() != 0) {
         _this->_impl_.item_id_ = from._impl_.item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_count() != 0) {
         _this->_impl_.count_ = from._impl_.count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_max_stack() != 0) {
+        _this->_impl_.max_stack_ = from._impl_.max_stack_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_equip_kind() != 0) {
+        _this->_impl_.equip_kind_ = from._impl_.equip_kind_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_equip_level() != 0) {
+        _this->_impl_.equip_level_ = from._impl_.equip_level_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_max_stack() != 0) {
-        _this->_impl_.max_stack_ = from._impl_.max_stack_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_equip_kind() != 0) {
-        _this->_impl_.equip_kind_ = from._impl_.equip_kind_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_equip_level() != 0) {
-        _this->_impl_.equip_level_ = from._impl_.equip_level_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_equip_class() != 0) {
         _this->_impl_.equip_class_ = from._impl_.equip_class_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_enhance_level() != 0) {
         _this->_impl_.enhance_level_ = from._impl_.enhance_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_enhance_max_level() != 0) {
         _this->_impl_.enhance_max_level_ = from._impl_.enhance_max_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_gem_type() != 0) {
         _this->_impl_.gem_type_ = from._impl_.gem_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_enhance_bonus_permyriad() != 0) {
         _this->_impl_.enhance_bonus_permyriad_ = from._impl_.enhance_bonus_permyriad_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_equip_profile() != 0) {
         _this->_impl_.equip_profile_ = from._impl_.equip_profile_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_enhance_pity_count() != 0) {
         _this->_impl_.enhance_pity_count_ = from._impl_.enhance_pity_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (from._internal_crafter_player_id() != 0) {
         _this->_impl_.crafter_player_id_ = from._impl_.crafter_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x03000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (from._internal_bound() != 0) {
         _this->_impl_.bound_ = from._impl_.bound_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+      if (from._internal_crafter_title_id() != 0) {
+        _this->_impl_.crafter_title_id_ = from._impl_.crafter_title_id_;
       }
     }
   }
@@ -17030,14 +16502,11 @@ void BagItemInfo::InternalSwap(BagItemInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL o
   _impl_.affixes_.InternalSwap(&other->_impl_.affixes_);
   _impl_.gem_sockets_.InternalSwap(&other->_impl_.gem_sockets_);
   _impl_.fixed_affix_slots_.InternalSwap(&other->_impl_.fixed_affix_slots_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.equip_class_name_, &other->_impl_.equip_class_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.crafter_name_, &other->_impl_.crafter_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.bound_)
-      + sizeof(BagItemInfo::_impl_.bound_)
+      PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.crafter_title_id_)
+      + sizeof(BagItemInfo::_impl_.crafter_title_id_)
       - PROTOBUF_FIELD_OFFSET(BagItemInfo, _impl_.enhance_next_)>(
           reinterpret_cast<char*>(&_impl_.enhance_next_),
           reinterpret_cast<char*>(&other->_impl_.enhance_next_));
@@ -22890,47 +22359,21 @@ EquipFixedAffixInfo::EquipFixedAffixInfo(::google::protobuf::Arena* PROTOBUF_NUL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipFixedAffixInfo)
 }
-PROTOBUF_NDEBUG_INLINE EquipFixedAffixInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipFixedAffixInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        quality_name_(arena, from.quality_name_) {}
-
 EquipFixedAffixInfo::EquipFixedAffixInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipFixedAffixInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipFixedAffixInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipFixedAffixInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipFixedAffixInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipFixedAffixInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, affix_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, affix_id_),
-           offsetof(Impl_, reforge_material_count_) -
-               offsetof(Impl_, affix_id_) +
-               sizeof(Impl_::reforge_material_count_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipFixedAffixInfo)
 }
 PROTOBUF_NDEBUG_INLINE EquipFixedAffixInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena),
-        description_(arena),
-        quality_name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipFixedAffixInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -22952,9 +22395,6 @@ inline void EquipFixedAffixInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
-  this_._impl_.quality_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -22992,31 +22432,20 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.quality_name_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.affix_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.effect_) -
-        reinterpret_cast<char*>(&_impl_.affix_id_)) + sizeof(_impl_.effect_));
+        reinterpret_cast<char*>(&_impl_.material_config_id_) -
+        reinterpret_cast<char*>(&_impl_.affix_id_)) + sizeof(_impl_.material_config_id_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.effect_param_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.polish_pity_count_) -
-        reinterpret_cast<char*>(&_impl_.effect_param_)) + sizeof(_impl_.polish_pity_count_));
+    ::memset(&_impl_.material_count_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.polish_material_config_id_) -
+        reinterpret_cast<char*>(&_impl_.material_count_)) + sizeof(_impl_.polish_material_config_id_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.polish_pity_limit_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
+    ::memset(&_impl_.polish_gold_cost_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.reforge_material_count_) -
-        reinterpret_cast<char*>(&_impl_.polish_pity_limit_)) + sizeof(_impl_.reforge_material_count_));
+        reinterpret_cast<char*>(&_impl_.polish_gold_cost_)) + sizeof(_impl_.reforge_material_count_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -23042,7 +22471,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 affix_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_affix_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23051,7 +22480,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 pool = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_pool() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23059,28 +22488,8 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipFixedAffixInfo.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  // string description = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipFixedAffixInfo.description");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // uint32 value_bps = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_value_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23089,7 +22498,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 source_cap_bps = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_source_cap_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23098,7 +22507,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 effect = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_effect() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23107,7 +22516,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 effect_param = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_effect_param() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23116,7 +22525,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 unit = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_unit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23125,7 +22534,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 material_config_id = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_material_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23134,7 +22543,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 material_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_material_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23143,7 +22552,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 quality_tier = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_quality_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23151,18 +22560,8 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
     }
   }
 
-  // string quality_name = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_quality_name().empty()) {
-      const ::std::string& _s = this_._internal_quality_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipFixedAffixInfo.quality_name");
-      target = stream->WriteStringMaybeAliased(13, _s, target);
-    }
-  }
-
   // uint32 quality_ratio_pct = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_quality_ratio_pct() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23171,7 +22570,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 max_value_bps = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_max_value_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23180,7 +22579,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 polish_pity_count = 16;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_polish_pity_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23189,7 +22588,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 polish_pity_limit = 17;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_polish_pity_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23198,7 +22597,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // bool polish_exempt = 18;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_polish_exempt() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -23207,7 +22606,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 polish_material_config_id = 19;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_polish_material_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23216,7 +22615,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 polish_material_count = 20;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_polish_material_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23225,7 +22624,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint64 polish_gold_cost = 21;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_polish_gold_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23234,7 +22633,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 reforge_material_config_id = 22;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_reforge_material_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23243,7 +22642,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint32 reforge_material_count = 23;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_reforge_material_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23252,7 +22651,7 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   }
 
   // uint64 reforge_gold_cost = 24;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_reforge_gold_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -23286,172 +22685,151 @@ PROTOBUF_NOINLINE void EquipFixedAffixInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
-    // string quality_name = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_quality_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_quality_name());
-      }
-    }
     // uint32 affix_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_affix_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_affix_id());
       }
     }
     // uint32 pool = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_pool() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pool());
       }
     }
     // uint32 value_bps = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_value_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_value_bps());
       }
     }
     // uint32 source_cap_bps = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_source_cap_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_source_cap_bps());
       }
     }
     // uint32 effect = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_effect() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 effect_param = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_effect_param() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_param());
       }
     }
     // uint32 unit = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_unit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_unit());
       }
     }
     // uint32 material_config_id = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_material_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_material_config_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 material_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_material_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_material_count());
       }
     }
     // uint32 quality_tier = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_quality_tier() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_quality_tier());
       }
     }
     // uint32 quality_ratio_pct = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_quality_ratio_pct() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_quality_ratio_pct());
       }
     }
     // uint32 max_value_bps = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_max_value_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_value_bps());
       }
     }
     // uint32 polish_pity_count = 16;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_polish_pity_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_polish_pity_count());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 polish_pity_limit = 17;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_polish_pity_limit() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_polish_pity_limit());
       }
     }
     // bool polish_exempt = 18;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_polish_exempt() != 0) {
         total_size += 3;
       }
     }
     // uint32 polish_material_config_id = 19;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_polish_material_config_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_polish_material_config_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
     // uint64 polish_gold_cost = 21;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_polish_gold_cost() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_polish_gold_cost());
       }
     }
     // uint32 polish_material_count = 20;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_polish_material_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_polish_material_count());
       }
     }
     // uint32 reforge_material_config_id = 22;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_reforge_material_config_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_reforge_material_config_id());
       }
     }
     // uint64 reforge_gold_cost = 24;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_reforge_gold_cost() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_reforge_gold_cost());
       }
     }
     // uint32 reforge_material_count = 23;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_reforge_material_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_reforge_material_count());
@@ -23477,137 +22855,110 @@ void EquipFixedAffixInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_quality_name().empty()) {
-        _this->_internal_set_quality_name(from._internal_quality_name());
-      } else {
-        if (_this->_impl_.quality_name_.IsDefault()) {
-          _this->_internal_set_quality_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_affix_id() != 0) {
         _this->_impl_.affix_id_ = from._impl_.affix_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_pool() != 0) {
         _this->_impl_.pool_ = from._impl_.pool_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_value_bps() != 0) {
         _this->_impl_.value_bps_ = from._impl_.value_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_source_cap_bps() != 0) {
         _this->_impl_.source_cap_bps_ = from._impl_.source_cap_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_effect() != 0) {
         _this->_impl_.effect_ = from._impl_.effect_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_effect_param() != 0) {
+        _this->_impl_.effect_param_ = from._impl_.effect_param_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_unit() != 0) {
+        _this->_impl_.unit_ = from._impl_.unit_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_material_config_id() != 0) {
+        _this->_impl_.material_config_id_ = from._impl_.material_config_id_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_effect_param() != 0) {
-        _this->_impl_.effect_param_ = from._impl_.effect_param_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_unit() != 0) {
-        _this->_impl_.unit_ = from._impl_.unit_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (from._internal_material_config_id() != 0) {
-        _this->_impl_.material_config_id_ = from._impl_.material_config_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_material_count() != 0) {
         _this->_impl_.material_count_ = from._impl_.material_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_quality_tier() != 0) {
         _this->_impl_.quality_tier_ = from._impl_.quality_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_quality_ratio_pct() != 0) {
         _this->_impl_.quality_ratio_pct_ = from._impl_.quality_ratio_pct_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_max_value_bps() != 0) {
         _this->_impl_.max_value_bps_ = from._impl_.max_value_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_polish_pity_count() != 0) {
         _this->_impl_.polish_pity_count_ = from._impl_.polish_pity_count_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_polish_pity_limit() != 0) {
         _this->_impl_.polish_pity_limit_ = from._impl_.polish_pity_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_polish_exempt() != 0) {
         _this->_impl_.polish_exempt_ = from._impl_.polish_exempt_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_polish_material_config_id() != 0) {
         _this->_impl_.polish_material_config_id_ = from._impl_.polish_material_config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_polish_gold_cost() != 0) {
         _this->_impl_.polish_gold_cost_ = from._impl_.polish_gold_cost_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_polish_material_count() != 0) {
         _this->_impl_.polish_material_count_ = from._impl_.polish_material_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_reforge_material_config_id() != 0) {
         _this->_impl_.reforge_material_config_id_ = from._impl_.reforge_material_config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_reforge_gold_cost() != 0) {
         _this->_impl_.reforge_gold_cost_ = from._impl_.reforge_gold_cost_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_reforge_material_count() != 0) {
         _this->_impl_.reforge_material_count_ = from._impl_.reforge_material_count_;
       }
@@ -23628,13 +22979,8 @@ void EquipFixedAffixInfo::CopyFrom(const EquipFixedAffixInfo& from) {
 
 void EquipFixedAffixInfo::InternalSwap(EquipFixedAffixInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.quality_name_, &other->_impl_.quality_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipFixedAffixInfo, _impl_.reforge_material_count_)
       + sizeof(EquipFixedAffixInfo::_impl_.reforge_material_count_)
@@ -23657,43 +23003,21 @@ EquipAffixQualityInfo::EquipAffixQualityInfo(::google::protobuf::Arena* PROTOBUF
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipAffixQualityInfo)
 }
-PROTOBUF_NDEBUG_INLINE EquipAffixQualityInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipAffixQualityInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 EquipAffixQualityInfo::EquipAffixQualityInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipAffixQualityInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipAffixQualityInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipAffixQualityInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipAffixQualityInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipAffixQualityInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, quality_tier_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, quality_tier_),
-           offsetof(Impl_, master_rate_bps_) -
-               offsetof(Impl_, quality_tier_) +
-               sizeof(Impl_::master_rate_bps_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipAffixQualityInfo)
 }
 PROTOBUF_NDEBUG_INLINE EquipAffixQualityInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipAffixQualityInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -23715,7 +23039,6 @@ inline void EquipAffixQualityInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -23753,10 +23076,7 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     ::memset(&_impl_.quality_tier_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.master_rate_bps_) -
         reinterpret_cast<char*>(&_impl_.quality_tier_)) + sizeof(_impl_.master_rate_bps_));
@@ -23785,7 +23105,7 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 quality_tier = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_quality_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23793,18 +23113,8 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipAffixQualityInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 ratio_pct = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_ratio_pct() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23813,7 +23123,7 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
   }
 
   // uint32 apprentice_rate_bps = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_apprentice_rate_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23822,7 +23132,7 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
   }
 
   // uint32 artisan_rate_bps = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_artisan_rate_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23831,7 +23141,7 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
   }
 
   // uint32 master_rate_bps = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_master_rate_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -23864,44 +23174,37 @@ PROTOBUF_NOINLINE void EquipAffixQualityInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // uint32 quality_tier = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_quality_tier() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_quality_tier());
       }
     }
     // uint32 ratio_pct = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_ratio_pct() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_ratio_pct());
       }
     }
     // uint32 apprentice_rate_bps = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_apprentice_rate_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_apprentice_rate_bps());
       }
     }
     // uint32 artisan_rate_bps = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_artisan_rate_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_artisan_rate_bps());
       }
     }
     // uint32 master_rate_bps = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_master_rate_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_master_rate_bps());
@@ -23925,37 +23228,28 @@ void EquipAffixQualityInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_quality_tier() != 0) {
         _this->_impl_.quality_tier_ = from._impl_.quality_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_ratio_pct() != 0) {
         _this->_impl_.ratio_pct_ = from._impl_.ratio_pct_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_apprentice_rate_bps() != 0) {
         _this->_impl_.apprentice_rate_bps_ = from._impl_.apprentice_rate_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_artisan_rate_bps() != 0) {
         _this->_impl_.artisan_rate_bps_ = from._impl_.artisan_rate_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_master_rate_bps() != 0) {
         _this->_impl_.master_rate_bps_ = from._impl_.master_rate_bps_;
       }
@@ -23976,11 +23270,8 @@ void EquipAffixQualityInfo::CopyFrom(const EquipAffixQualityInfo& from) {
 
 void EquipAffixQualityInfo::InternalSwap(EquipAffixQualityInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipAffixQualityInfo, _impl_.master_rate_bps_)
       + sizeof(EquipAffixQualityInfo::_impl_.master_rate_bps_)
@@ -24606,45 +23897,21 @@ EquipArtifactInfo::EquipArtifactInfo(::google::protobuf::Arena* PROTOBUF_NULLABL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipArtifactInfo)
 }
-PROTOBUF_NDEBUG_INLINE EquipArtifactInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipArtifactInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_) {}
-
 EquipArtifactInfo::EquipArtifactInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipArtifactInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipArtifactInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipArtifactInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipArtifactInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipArtifactInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, effect_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, effect_id_),
-           offsetof(Impl_, health_threshold_bps_) -
-               offsetof(Impl_, effect_id_) +
-               sizeof(Impl_::health_threshold_bps_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipArtifactInfo)
 }
 PROTOBUF_NDEBUG_INLINE EquipArtifactInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena),
-        description_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipArtifactInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -24666,8 +23933,6 @@ inline void EquipArtifactInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -24705,20 +23970,11 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.effect_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.active_rounds_) -
-        reinterpret_cast<char*>(&_impl_.effect_id_)) + sizeof(_impl_.active_rounds_));
+        reinterpret_cast<char*>(&_impl_.health_threshold_bps_) -
+        reinterpret_cast<char*>(&_impl_.effect_id_)) + sizeof(_impl_.health_threshold_bps_));
   }
-  _impl_.health_threshold_bps_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -24743,7 +23999,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 effect_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_effect_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24751,28 +24007,8 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipArtifactInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string description = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipArtifactInfo.description");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 bonus_bps = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_bonus_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24781,7 +24017,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   }
 
   // uint32 cap_bps = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_cap_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24790,7 +24026,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   }
 
   // uint32 per_round_limit = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_per_round_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24799,7 +24035,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   }
 
   // uint32 battle_limit = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_battle_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24808,7 +24044,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   }
 
   // uint32 active_rounds = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_active_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24817,7 +24053,7 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
   }
 
   // uint32 health_threshold_bps = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_health_threshold_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -24850,67 +24086,51 @@ PROTOBUF_NOINLINE void EquipArtifactInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // uint32 effect_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_effect_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_id());
       }
     }
     // uint32 bonus_bps = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_bonus_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_bps());
       }
     }
     // uint32 cap_bps = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_cap_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap_bps());
       }
     }
     // uint32 per_round_limit = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_per_round_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_per_round_limit());
       }
     }
     // uint32 battle_limit = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_battle_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_battle_limit());
       }
     }
     // uint32 active_rounds = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_active_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_rounds());
       }
     }
-  }
-   {
     // uint32 health_threshold_bps = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_health_threshold_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_health_threshold_bps());
@@ -24934,59 +24154,41 @@ void EquipArtifactInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_effect_id() != 0) {
         _this->_impl_.effect_id_ = from._impl_.effect_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_bonus_bps() != 0) {
         _this->_impl_.bonus_bps_ = from._impl_.bonus_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_cap_bps() != 0) {
         _this->_impl_.cap_bps_ = from._impl_.cap_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_per_round_limit() != 0) {
         _this->_impl_.per_round_limit_ = from._impl_.per_round_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_battle_limit() != 0) {
         _this->_impl_.battle_limit_ = from._impl_.battle_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_active_rounds() != 0) {
         _this->_impl_.active_rounds_ = from._impl_.active_rounds_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_health_threshold_bps() != 0) {
-      _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_health_threshold_bps() != 0) {
+        _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -25004,12 +24206,8 @@ void EquipArtifactInfo::CopyFrom(const EquipArtifactInfo& from) {
 
 void EquipArtifactInfo::InternalSwap(EquipArtifactInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipArtifactInfo, _impl_.health_threshold_bps_)
       + sizeof(EquipArtifactInfo::_impl_.health_threshold_bps_)
@@ -25767,7 +24965,6 @@ PROTOBUF_NDEBUG_INLINE EquipmentCraftMaterial::Impl_::Impl_(
     [[maybe_unused]] const ::EquipmentCraftMaterial& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
         icon_key_(arena, from.icon_key_) {}
 
 EquipmentCraftMaterial::EquipmentCraftMaterial(
@@ -25798,7 +24995,6 @@ PROTOBUF_NDEBUG_INLINE EquipmentCraftMaterial::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
         icon_key_(arena) {}
 
 inline void EquipmentCraftMaterial::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -25821,7 +25017,6 @@ inline void EquipmentCraftMaterial::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -25860,15 +25055,10 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.icon_key_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.config_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.available_) -
         reinterpret_cast<char*>(&_impl_.config_id_)) + sizeof(_impl_.available_));
@@ -25897,7 +25087,7 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -25905,18 +25095,8 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipmentCraftMaterial.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // string icon_key = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -25926,7 +25106,7 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
   }
 
   // uint32 count = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -25935,7 +25115,7 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
   }
 
   // uint64 owned = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_owned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -25944,7 +25124,7 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
   }
 
   // uint64 available = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -25977,44 +25157,37 @@ PROTOBUF_NOINLINE void EquipmentCraftMaterial::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // string icon_key = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // uint32 config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_config_id());
       }
     }
     // uint32 count = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_count());
       }
     }
     // uint64 owned = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_owned() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_owned());
       }
     }
     // uint64 available = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_available() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_available());
@@ -26038,17 +25211,8 @@ void EquipmentCraftMaterial::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -26057,22 +25221,22 @@ void EquipmentCraftMaterial::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_config_id() != 0) {
         _this->_impl_.config_id_ = from._impl_.config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_count() != 0) {
         _this->_impl_.count_ = from._impl_.count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_owned() != 0) {
         _this->_impl_.owned_ = from._impl_.owned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_available() != 0) {
         _this->_impl_.available_ = from._impl_.available_;
       }
@@ -26097,7 +25261,6 @@ void EquipmentCraftMaterial::InternalSwap(EquipmentCraftMaterial* PROTOBUF_RESTR
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipmentCraftMaterial, _impl_.available_)
@@ -26940,9 +26103,9 @@ EquipmentCraftPreview::EquipmentCraftPreview(
                offsetof(Impl_, expected_forge_revision_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, expected_forge_revision_),
-           offsetof(Impl_, max_polish_gold_cost_) -
+           offsetof(Impl_, proxy_master_title_id_) -
                offsetof(Impl_, expected_forge_revision_) +
-               sizeof(Impl_::max_polish_gold_cost_));
+               sizeof(Impl_::proxy_master_title_id_));
 
   // @@protoc_insertion_point(copy_constructor:EquipmentCraftPreview)
 }
@@ -26958,9 +26121,9 @@ inline void EquipmentCraftPreview::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE ar
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, choice_),
            0,
-           offsetof(Impl_, max_polish_gold_cost_) -
+           offsetof(Impl_, proxy_master_title_id_) -
                offsetof(Impl_, choice_) +
-               sizeof(Impl_::max_polish_gold_cost_));
+               sizeof(Impl_::proxy_master_title_id_));
 }
 EquipmentCraftPreview::~EquipmentCraftPreview() {
   // @@protoc_insertion_point(destructor:EquipmentCraftPreview)
@@ -27049,6 +26212,11 @@ PROTOBUF_NOINLINE void EquipmentCraftPreview::Clear() {
     ::memset(&_impl_.proxy_fee_gold_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.max_polish_gold_cost_) -
         reinterpret_cast<char*>(&_impl_.proxy_fee_gold_)) + sizeof(_impl_.max_polish_gold_cost_));
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    ::memset(&_impl_.proxy_master_player_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.proxy_master_title_id_) -
+        reinterpret_cast<char*>(&_impl_.proxy_master_player_id_)) + sizeof(_impl_.proxy_master_title_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -27209,6 +26377,24 @@ PROTOBUF_NOINLINE void EquipmentCraftPreview::Clear() {
     }
   }
 
+  // uint64 proxy_master_player_id = 17;
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (this_._internal_proxy_master_player_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          17, this_._internal_proxy_master_player_id(), target);
+    }
+  }
+
+  // uint32 proxy_master_title_id = 18;
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (this_._internal_proxy_master_title_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          18, this_._internal_proxy_master_title_id(), target);
+    }
+  }
+
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -27339,6 +26525,22 @@ PROTOBUF_NOINLINE void EquipmentCraftPreview::Clear() {
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    // uint64 proxy_master_player_id = 17;
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (this_._internal_proxy_master_player_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
+                                        this_._internal_proxy_master_player_id());
+      }
+    }
+    // uint32 proxy_master_title_id = 18;
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (this_._internal_proxy_master_title_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_proxy_master_title_id());
+      }
+    }
+  }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
                                              &this_._impl_._cached_size_);
 }
@@ -27461,6 +26663,18 @@ void EquipmentCraftPreview::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
   }
+  if (BatchCheckHasBit(cached_has_bits, 0x00030000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+      if (from._internal_proxy_master_player_id() != 0) {
+        _this->_impl_.proxy_master_player_id_ = from._impl_.proxy_master_player_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+      if (from._internal_proxy_master_title_id() != 0) {
+        _this->_impl_.proxy_master_title_id_ = from._impl_.proxy_master_title_id_;
+      }
+    }
+  }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
   _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
@@ -27483,8 +26697,8 @@ void EquipmentCraftPreview::InternalSwap(EquipmentCraftPreview* PROTOBUF_RESTRIC
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.rules_fingerprint_, &other->_impl_.rules_fingerprint_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.proxy_master_name_, &other->_impl_.proxy_master_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.max_polish_gold_cost_)
-      + sizeof(EquipmentCraftPreview::_impl_.max_polish_gold_cost_)
+      PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.proxy_master_title_id_)
+      + sizeof(EquipmentCraftPreview::_impl_.proxy_master_title_id_)
       - PROTOBUF_FIELD_OFFSET(EquipmentCraftPreview, _impl_.choice_)>(
           reinterpret_cast<char*>(&_impl_.choice_),
           reinterpret_cast<char*>(&other->_impl_.choice_));
@@ -30724,8 +29938,7 @@ PROTOBUF_NDEBUG_INLINE EquipLoadoutSlotView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
     [[maybe_unused]] const ::EquipLoadoutSlotView& from_msg)
       : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        slot_name_(arena, from.slot_name_) {}
+        _cached_size_{0} {}
 
 EquipLoadoutSlotView::EquipLoadoutSlotView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -30742,7 +29955,7 @@ EquipLoadoutSlotView::EquipLoadoutSlotView(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.item_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+  _impl_.item_ = (CheckHasBit(cached_has_bits, 0x00000001U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.item_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -30758,8 +29971,7 @@ EquipLoadoutSlotView::EquipLoadoutSlotView(
 PROTOBUF_NDEBUG_INLINE EquipLoadoutSlotView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        slot_name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipLoadoutSlotView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -30781,7 +29993,6 @@ inline void EquipLoadoutSlotView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.slot_name_.Destroy();
   delete this_._impl_.item_;
   this_._impl_.~Impl_();
 }
@@ -30820,16 +30031,11 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.slot_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      ABSL_DCHECK(_impl_.item_ != nullptr);
-      _impl_.item_->Clear();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    ABSL_DCHECK(_impl_.item_ != nullptr);
+    _impl_.item_->Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.slot_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.status_) -
         reinterpret_cast<char*>(&_impl_.slot_)) + sizeof(_impl_.status_));
@@ -30858,7 +30064,7 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 slot = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_slot() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -30866,18 +30072,8 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
     }
   }
 
-  // string slot_name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_slot_name().empty()) {
-      const ::std::string& _s = this_._internal_slot_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipLoadoutSlotView.slot_name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 equip_kind = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_equip_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -30886,7 +30082,7 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
   }
 
   // uint64 item_guid = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_item_guid() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -30895,7 +30091,7 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
   }
 
   // .EquipLoadoutSlotStatus status = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_status() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteEnumToArray(
@@ -30904,7 +30100,7 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
   }
 
   // .BagItemInfo item = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         6, *this_._impl_.item_, this_._impl_.item_->GetCachedSize(), target,
         stream);
@@ -30935,42 +30131,35 @@ PROTOBUF_NOINLINE void EquipLoadoutSlotView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string slot_name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_slot_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_slot_name());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // .BagItemInfo item = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.item_);
     }
     // uint32 slot = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_slot() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_slot());
       }
     }
     // uint32 equip_kind = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_equip_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equip_kind());
       }
     }
     // uint64 item_guid = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_item_guid() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_item_guid());
       }
     }
     // .EquipLoadoutSlotStatus status = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_status() != 0) {
         total_size += 1 +
                       ::_pbi::WireFormatLite::EnumSize(this_._internal_status());
@@ -30995,17 +30184,8 @@ void EquipLoadoutSlotView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_slot_name().empty()) {
-        _this->_internal_set_slot_name(from._internal_slot_name());
-      } else {
-        if (_this->_impl_.slot_name_.IsDefault()) {
-          _this->_internal_set_slot_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       ABSL_DCHECK(from._impl_.item_ != nullptr);
       if (_this->_impl_.item_ == nullptr) {
         _this->_impl_.item_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.item_);
@@ -31013,22 +30193,22 @@ void EquipLoadoutSlotView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.item_->MergeFrom(*from._impl_.item_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_slot() != 0) {
         _this->_impl_.slot_ = from._impl_.slot_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_equip_kind() != 0) {
         _this->_impl_.equip_kind_ = from._impl_.equip_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_item_guid() != 0) {
         _this->_impl_.item_guid_ = from._impl_.item_guid_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_status() != 0) {
         _this->_impl_.status_ = from._impl_.status_;
       }
@@ -31049,11 +30229,8 @@ void EquipLoadoutSlotView::CopyFrom(const EquipLoadoutSlotView& from) {
 
 void EquipLoadoutSlotView::InternalSwap(EquipLoadoutSlotView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.slot_name_, &other->_impl_.slot_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipLoadoutSlotView, _impl_.status_)
       + sizeof(EquipLoadoutSlotView::_impl_.status_)

@@ -12,7 +12,7 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 
 // 角色属性加点客户端协议(设计文档 docs/design/player-attribute-allocation.md §4)。
 //
-// 面板全量下发(AttributePanelInfo):客户端零配表,维度名/说明/上限/剩余点全部来自服务器;
+// 面板全量下发(AttributePanelInfo):数值、上限、剩余点全部来自服务器;维度名 / 说明由客户端按 ID 查自己的配置表;
 // 每个写操作成功后都回全量面板,客户端直接覆盖本地状态,不做增量合并。
 
 // 维度(角色属性点池:体质 / 灵力 / 力量 / 敏捷;2026-09-14 删相性 / 仙魔两池)

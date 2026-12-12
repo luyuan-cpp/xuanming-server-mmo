@@ -304,7 +304,7 @@ func TestEtcYamlPassesValidate(t *testing.T) {
 	if c.DataServiceRpc.Timeout != 2000 {
 		t.Errorf("DataServiceRpc.Timeout = %d,期望 2000", c.DataServiceRpc.Timeout)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("dev档etc/guild.yaml也应关闭Schema.AutoMigrate")
 	}
 	if got := c.RequestBudget(); got != 3500*time.Millisecond {
@@ -949,14 +949,14 @@ func TestEtcYamlTrialBlock(t *testing.T) {
 	}
 }
 
-func TestShouldAutoMigrateDefaults(t *testing.T) {
+func TestAutoMigrateRequestedDefaults(t *testing.T) {
 	var c Config
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("没写Schema段时应默认只读核对")
 	}
 	no := false
 	c.Schema.AutoMigrate = &no
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("显式 false 时只做只读核对")
 	}
 }

@@ -25,7 +25,7 @@
 - 规则口径：类 / 结构体 / 联合体的非静态成员不得是指针类型。`const char *` 算，函数里的局部结构体（含测试夹具）也算；静态成员、指针数组、`std::vector<T*>` 这类容器、函数参数与局部变量不算（注：此处仅说明当前机械门禁的检查范围，不代表规范允许容器存裸指针或随意使用裸指针；完整禁止/例外口径见 [engineering-principles.md](engineering-principles.md#2-简单标准可读112)）。`third_party`、`generated`、`cpp/libs/engine/muduo_windows`、`cpp/plugin` 不查。
 - **三层门禁（编译零阻塞）**：
   1. **日常编译默认不跑**：`Directory.Build.targets` 的 `NoRawPointerMemberCheck` 默认关闭，避免改单个文件触发全工程串行 `clang-query` 解析拖慢增量编译；需要全量 Clang AST 复核（捕获 `typedef`/`using` 指针别名或宏拼成员，规则在 `cpp/plugin/no_raw_ptr_matcher.cq`）时显式传 `/p:RunNoRawPointerMemberCheck=true`（逐翻译单元检查，首错即停）。
-  2. **本地提交秒级拦截**：`.githooks/pre-commit` 自动执行 `python tools/scripts/tests/test_cpp_no_raw_pointer_member.py --staged`，仅扫描暂存区改动的 C++ 源码（毫秒级）。新拉仓库执行一次 `git config core.hooksPath .githooks` 启用。
+  2. **本地提交秒级拦截**：`.githooks/pre-commit` 自动执行 `python tools/scripts/tests/test_cpp_no_raw_pointer_member.py --staged`，仅扫描暂存区改动的 C++ 源码（毫秒级）。新拉仓库执行一次 `git config core.hooksPath .githooks` 启用。同一个钩子在暂存区改到 `go/`、`robot/`、`generated/` 或 `.gitignore` 时还跑提交完整性守卫（`check_commit_completeness.py --staged`，见 [ai-workflow.md](ai-workflow.md)）。
   3. **远端 CI 与交付前全仓检查**：CI（`.github/workflows/cpp-build-ci.yml` 的 `test_cpp*`）与交付前命令 `python tools/scripts/tests/test_cpp_no_raw_pointer_member.py`（只读、几秒、Linux 也能跑）全仓扫描 `cpp/`。误报或漏报时改识别规则并补 `RecognitionTest` 自测用例，争议情形以 Clang AST 门禁为准。
 - 写法：名字用 `std::string_view`；非空借用用引用成员；可空借用用 `std::optional<std::reference_wrapper<T>>`（`std::optional<T&>` 要到 C++26 才有，待办见 [todo_zh.md](../notes/todo_zh.md) #294）；拥有用智能指针。`std::string + std::string_view` 也要到 C++26 才有，拼接时包一层 `std::string(...)`。
 

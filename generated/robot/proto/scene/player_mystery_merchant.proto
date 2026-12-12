@@ -56,14 +56,15 @@ message MysteryMerchantState
 	uint64 updated_at_ms = 13;   // 写入时刻(scene_manager 墙钟),仅排障用
 }
 
-// 一件商品对客户端可见的全部信息。客户端零配表:名称、图标、价格全部由服务器下发。
+// 一件商品对客户端可见的全部信息。图标、价格、限购由服务器下发;名称、说明由客户端按 ID 查自己的配置表。
 message MysteryMerchantGoodsInfo
 {
 	uint32 goods_id = 1;
 	uint32 item_config_id = 2;   // 买到的物品(Item 表 id)
 	uint32 item_count = 3;       // 每份含几个物品
-	string name = 4;             // 商品表有名字用商品表的,否则用物品表的;都没有则为空,客户端不许编造
-	string description = 5;
+	// 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（名字取 MysteryMerchantGoods 表、留空时取 Item 表；说明取 Item 表）。
+	reserved 4, 5;
+	reserved "name", "description";
 	string icon_key = 6;
 	uint32 currency_type = 7;    // 结算货币:0 银两 / 1 灵石 / 2 绑定灵石(与 CurrencyComp.values 下标一致)
 	uint64 original_price = 8;   // 每份原价

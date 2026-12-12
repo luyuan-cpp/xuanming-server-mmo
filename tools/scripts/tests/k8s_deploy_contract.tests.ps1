@@ -10912,7 +10912,8 @@ Test-Case 'content-guard 外部平台审核不配(基线 dev infra-up):ConfigMap
     $manifest = [IO.File]::ReadAllText((Join-Path (Get-RepoRoot) 'deploy/k8s/manifests/go-svc/content-guard.yaml'))
     # 清单只引用部署托管的那把查渠道身份密钥(domain-service-secrets 的 account-directory-content-guard,部署总会补齐)。
     # 两个平台的 Secret 没接平台时不能要求它存在,接了才由 k8s_deploy.ps1 注入。
-    $manifestRefs = @([regex]::Matches($manifest, '(?m)^[ \t]*[^#\s][^\r\n]*secretKeyRef[^\r\n]*') | ForEach-Object { $_.Value.Trim() })
+    # 非注释行(第一个非空白字符不是 #)里的 secretKeyRef:前导空白用原子组吃干净,行首就是 secretKeyRef(块式 valueFrom)也认,缩进的注释行不认。
+    $manifestRefs = @([regex]::Matches($manifest, '(?m)^(?>[ \t]*)(?!#)[^\r\n]*secretKeyRef[^\r\n]*') | ForEach-Object { $_.Value.Trim() })
     Assert-Equal -Expected 'secretKeyRef: {name: domain-service-secrets, key: account-directory-content-guard, optional: false}' -Actual ($manifestRefs -join ' | ') -Because '清单只引用部署托管的查渠道身份密钥,不引用两个平台的 Secret'
     Assert-NotMatch -Text $manifest -Pattern '(?m)^[ \t]*-[ \t]+name:[ \t]*"?MMORPG_CONTENT_GUARD_' -Because '两把 AppSecret 的变量由 k8s_deploy.ps1 注入,清单里手写会被 Add-GoSvcSecretEnv 拒绝'
     Assert-Match -Text $out -Pattern 'content-guard platform review: wechat=False douyin=False' -Because '写路径入口要写明两个平台都没开'

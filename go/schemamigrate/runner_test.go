@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,6 +27,9 @@ type fakeTable struct {
 	columns    []fakeColumn
 	primaryKey []string
 	indexes    []string
+	// 哈希分区列与分区数;只有自称 TiDB 的假库会从建表语句的可执行注释里读出来。
+	partitionColumn string
+	partitions      int64
 }
 
 type ledgerRow struct {
@@ -60,6 +64,7 @@ func newFakeMySQL(database string) *fakeMySQL {
 var (
 	fakeIdentRe = regexp.MustCompile("`([^`]+)`")
 	fakeAlterRe = regexp.MustCompile("^ALTER TABLE `([^`]+)` (ADD|MODIFY) COLUMN `([^`]+)` (.+)$")
+	fakeHashRe  = regexp.MustCompile("/\\*T! PARTITION BY HASH\\(`([^`]+)`\\) PARTITIONS ([0-9]+) \\*/$")
 )
 
 func oneRow(v driver.Value) *dbtest.Rows {
@@ -104,6 +109,8 @@ func (f *fakeMySQL) handle(ctx context.Context, query string, args []driver.Name
 		return oneRow("8.0.36"), nil
 	case strings.Contains(q, "TIDB_PK_TYPE"):
 		return f.pkTypeRowsLocked(), nil
+	case strings.Contains(q, "information_schema.PARTITIONS"):
+		return f.partitionRowsLocked(), nil
 	case strings.Contains(q, "information_schema.TABLES"):
 		if f.ledgerExists {
 			return oneRow(int64(1)), nil
@@ -165,6 +172,19 @@ func (f *fakeMySQL) pkTypeRowsLocked() *dbtest.Rows {
 	return rows
 }
 
+// partitionRowsLocked 回按表聚合后的分区:没分区的表是方法为 NULL 的一行,表达式带反引号,和 TiDB 一样。
+func (f *fakeMySQL) partitionRowsLocked() *dbtest.Rows {
+	rows := &dbtest.Rows{Columns: []string{"TABLE_NAME", "PARTITION_METHOD", "PARTITION_EXPRESSION", "COUNT(*)"}}
+	for _, name := range f.sortedTableNamesLocked() {
+		if tbl := f.tables[name]; tbl.partitions > 0 {
+			rows.Values = append(rows.Values, []driver.Value{name, "HASH", quoteIdent(tbl.partitionColumn), tbl.partitions})
+			continue
+		}
+		rows.Values = append(rows.Values, []driver.Value{name, nil, nil, int64(1)})
+	}
+	return rows
+}
+
 func (f *fakeMySQL) statisticsRowsLocked() *dbtest.Rows {
 	rows := &dbtest.Rows{Columns: []string{"TABLE_NAME", "INDEX_NAME", "COLUMN_NAME"}}
 	for _, name := range f.sortedTableNamesLocked() {
@@ -200,6 +220,10 @@ func (f *fakeMySQL) createTableLocked(ddl string) {
 			def := strings.TrimPrefix(line, "  `"+id+"` ")
 			tbl.columns = append(tbl.columns, fakeColumn{name: id, typ: liveColumnType(def)})
 		}
+	}
+	if m := fakeHashRe.FindStringSubmatch(ddl); m != nil && f.tidbPKTypes != nil {
+		tbl.partitionColumn = m[1]
+		tbl.partitions, _ = strconv.ParseInt(m[2], 10, 64)
 	}
 	f.tables[name] = tbl
 }
@@ -797,6 +821,100 @@ func TestStaleNonclusteredTableIsManualOnTiDB(t *testing.T) {
 	plan, err := Plan(ctx, db, testOpts(t, receipt))
 	if err != nil || plan.Clean() || len(plan.Manual) != 1 {
 		t.Fatalf("Plan must report the same manual finding: report=%+v err=%v", plan, err)
+	}
+}
+
+// 分区子句是 TiDB 的可执行注释:TiDB 上建出来就是分好的;MySQL 上照常建表,不分区也不算差异。
+// 表已经在、却没按声明分区(旧布局),CREATE TABLE IF NOT EXISTS 补不上,Up 和 Plan 都要报成需人工的一项。
+func TestHashPartitionsAreCreatedAndCheckedOnTiDB(t *testing.T) {
+	ctx := context.Background()
+	opts := testOpts(t, ticketTable().build(t))
+	opts.HashPartitions = map[string]HashPartition{"match_ticket": {Column: "player_id", Count: 64}}
+
+	for _, tc := range []struct {
+		server         string
+		pkTypes        map[string]string
+		wantPartitions int64
+	}{{"TiDB", map[string]string{}, 64}, {"MySQL", nil, 0}} {
+		f := newFakeMySQL(testDatabase)
+		f.tidbPKTypes = tc.pkTypes
+		db, _ := openFake(t, f)
+		report, err := Up(ctx, db, opts)
+		if err != nil || ExitCode(report, err) != ExitOK || len(report.Statements) != 1 ||
+			!strings.HasSuffix(report.Statements[0], " /*T! PARTITION BY HASH(`player_id`) PARTITIONS 64 */") {
+			t.Fatalf("%s: the partition clause must be part of the CREATE TABLE: report=%+v err=%v", tc.server, report, err)
+		}
+		if got := f.tables["match_ticket"].partitions; got != tc.wantPartitions {
+			t.Fatalf("%s: partitions = %d, want %d", tc.server, got, tc.wantPartitions)
+		}
+		if plan, err := Plan(ctx, db, opts); err != nil || !plan.Clean() {
+			t.Fatalf("%s: a freshly created table must pass the startup check: report=%+v err=%v", tc.server, plan, err)
+		}
+	}
+
+	stale := newFakeMySQL(testDatabase)
+	stale.tidbPKTypes = map[string]string{}
+	db, _ := openFake(t, stale)
+	if _, err := Up(ctx, db, testOpts(t, ticketTable().build(t))); err != nil {
+		t.Fatalf("Up without partitions: %v", err)
+	}
+	for i, run := range []func(context.Context, *sql.DB, Options) (Report, error){Up, Plan} {
+		report, err := run(ctx, db, opts)
+		if err != nil || ExitCode(report, err) != ExitManual || len(report.Statements) != 0 ||
+			len(report.Findings) != 1 || report.Findings[0].Kind != FindingPartitionLayoutMismatch || report.Findings[0].Table != "match_ticket" ||
+			!containsAll(report.Manual[0], "match_ticket", "not partitioned", "HASH(player_id) into 64") {
+			t.Fatalf("run#%d: an unpartitioned table must be reported as one manual finding and nothing else: report=%+v err=%v", i, report, err)
+		}
+	}
+}
+
+func TestHashPartitionsAreValidatedBeforeTouchingTheDatabase(t *testing.T) {
+	f := newFakeMySQL(testDatabase)
+	db, rec := openFake(t, f)
+	for name, partitions := range map[string]map[string]HashPartition{
+		"table not in the list":       {"nope": {Column: "player_id", Count: 64}},
+		"column not in the key":       {"match_ticket": {Column: "state", Count: 64}},
+		"fewer than two partitions":   {"match_ticket": {Column: "player_id", Count: 1}},
+		"table carries a unique key":  {"trade_receipt": {Column: "receipt_id", Count: 64}},
+		"one good table, one missing": {"match_ticket": {Column: "player_id", Count: 64}, "nope": {Column: "player_id", Count: 64}},
+	} {
+		opts := testOpts(t, ticketTable().build(t), receiptTable().build(t))
+		opts.HashPartitions = partitions
+		if report, err := Up(context.Background(), db, opts); err == nil || ExitCode(report, err) != ExitFailed {
+			t.Errorf("%s: must be refused, report=%+v err=%v", name, report, err)
+		}
+	}
+	if n := len(rec.Statements()); n != 0 {
+		t.Fatalf("a wrong declaration must be refused before touching the database, got %d statements", n)
+	}
+}
+
+// 需人工项不是 error:后面的步骤照跑、再报错的话,退出码会从 4(需人工)变成 1(失败)。
+func TestUpThenStopsAtManualItems(t *testing.T) {
+	ctx := context.Background()
+	f := newFakeMySQL(testDatabase)
+	f.tidbPKTypes = map[string]string{}
+	db, _ := openFake(t, f)
+	opts := testOpts(t, receiptTable().build(t))
+	calls, thenErr := 0, errors.New("gate tables failed")
+	then := func() error { calls++; return thenErr }
+
+	if report, err := UpThen(ctx, db, opts, then); calls != 1 || !errors.Is(err, thenErr) || ExitCode(report, err) != ExitFailed {
+		t.Fatalf("on a clean schema the next step runs once and its error comes back: calls=%d err=%v", calls, err)
+	}
+
+	f.mu.Lock()
+	f.tidbPKTypes["trade_receipt"] = "NONCLUSTERED"
+	f.mu.Unlock()
+	if report, err := UpThen(ctx, db, opts, then); calls != 1 || err != nil || ExitCode(report, err) != ExitManual {
+		t.Fatalf("manual items must stop the migration with exit code %d: calls=%d report=%+v err=%v", ExitManual, calls, report, err)
+	}
+
+	f.mu.Lock()
+	f.lockBusy = true
+	f.mu.Unlock()
+	if report, err := UpThen(ctx, db, opts, then); calls != 1 || ExitCode(report, err) != ExitLockBusy {
+		t.Fatalf("a busy lock must stop the migration with exit code %d: calls=%d err=%v", ExitLockBusy, calls, err)
 	}
 }
 

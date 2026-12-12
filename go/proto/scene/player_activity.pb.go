@@ -549,7 +549,6 @@ type PlayerActivityRewardItem struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	ItemConfigId uint32                 `protobuf:"varint,1,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`
 	Count        uint64                 `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
-	Name         string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	IconKey      string                 `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	// 未提供绑定语义时留空，不能从图标推断。
 	BindingDescription string `protobuf:"bytes,5,opt,name=binding_description,json=bindingDescription,proto3" json:"binding_description,omitempty"`
@@ -601,13 +600,6 @@ func (x *PlayerActivityRewardItem) GetCount() uint64 {
 	return 0
 }
 
-func (x *PlayerActivityRewardItem) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *PlayerActivityRewardItem) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
@@ -623,18 +615,19 @@ func (x *PlayerActivityRewardItem) GetBindingDescription() string {
 }
 
 type PlayerActivityInfo struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	ActivityId        uint32                 `protobuf:"varint,1,opt,name=activity_id,json=activityId,proto3" json:"activity_id,omitempty"`
-	MissionId         uint32                 `protobuf:"varint,2,opt,name=mission_id,json=missionId,proto3" json:"mission_id,omitempty"`
-	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description       string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	IconKey           string                 `protobuf:"bytes,5,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	Status            PlayerActivityStatus   `protobuf:"varint,6,opt,name=status,proto3,enum=PlayerActivityStatus" json:"status,omitempty"`
-	StartsAtMs        uint64                 `protobuf:"varint,7,opt,name=starts_at_ms,json=startsAtMs,proto3" json:"starts_at_ms,omitempty"`
-	EndsAtMs          uint64                 `protobuf:"varint,8,opt,name=ends_at_ms,json=endsAtMs,proto3" json:"ends_at_ms,omitempty"`
-	CanParticipate    bool                   `protobuf:"varint,9,opt,name=can_participate,json=canParticipate,proto3" json:"can_participate,omitempty"`
-	UnavailableReason string                 `protobuf:"bytes,10,opt,name=unavailable_reason,json=unavailableReason,proto3" json:"unavailable_reason,omitempty"`
-	RewardId          uint32                 `protobuf:"varint,11,opt,name=reward_id,json=rewardId,proto3" json:"reward_id,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ActivityId uint32                 `protobuf:"varint,1,opt,name=activity_id,json=activityId,proto3" json:"activity_id,omitempty"`
+	MissionId  uint32                 `protobuf:"varint,2,opt,name=mission_id,json=missionId,proto3" json:"mission_id,omitempty"`
+	// name/description：混源展示字段：下发 @@i18n 令牌（ServerText 或配置表单元格），客户端用 UiText.ResolveServerText 解析；条目可能来自活动排期表、节日兽或通行证。
+	Name              string               `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Description       string               `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	IconKey           string               `protobuf:"bytes,5,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
+	Status            PlayerActivityStatus `protobuf:"varint,6,opt,name=status,proto3,enum=PlayerActivityStatus" json:"status,omitempty"`
+	StartsAtMs        uint64               `protobuf:"varint,7,opt,name=starts_at_ms,json=startsAtMs,proto3" json:"starts_at_ms,omitempty"`
+	EndsAtMs          uint64               `protobuf:"varint,8,opt,name=ends_at_ms,json=endsAtMs,proto3" json:"ends_at_ms,omitempty"`
+	CanParticipate    bool                 `protobuf:"varint,9,opt,name=can_participate,json=canParticipate,proto3" json:"can_participate,omitempty"`
+	UnavailableReason string               `protobuf:"bytes,10,opt,name=unavailable_reason,json=unavailableReason,proto3" json:"unavailable_reason,omitempty"`
+	RewardId          uint32               `protobuf:"varint,11,opt,name=reward_id,json=rewardId,proto3" json:"reward_id,omitempty"`
 	// definition_key 是不可复用的内容身份；配置未补齐时空值禁止收藏。
 	DefinitionKey         string                      `protobuf:"bytes,12,opt,name=definition_key,json=definitionKey,proto3" json:"definition_key,omitempty"`
 	ConfigurationRevision uint64                      `protobuf:"varint,13,opt,name=configuration_revision,json=configurationRevision,proto3" json:"configuration_revision,omitempty"`
@@ -1669,12 +1662,13 @@ func (x *GetFestivalBeastDetailRequest) GetActivityInstanceId() uint32 {
 }
 
 type GetFestivalBeastDetailResponse struct {
-	state                       protoimpl.MessageState          `protogen:"open.v1"`
-	ErrorMessage                *base.TipInfoMessage            `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
-	ServerNowMs                 uint64                          `protobuf:"varint,2,opt,name=server_now_ms,json=serverNowMs,proto3" json:"server_now_ms,omitempty"`
-	Phase                       FestivalBeastPhase              `protobuf:"varint,3,opt,name=phase,proto3,enum=FestivalBeastPhase" json:"phase,omitempty"`
-	ActivityInstanceId          uint32                          `protobuf:"varint,4,opt,name=activity_instance_id,json=activityInstanceId,proto3" json:"activity_instance_id,omitempty"`
-	ConfigRevision              uint32                          `protobuf:"varint,5,opt,name=config_revision,json=configRevision,proto3" json:"config_revision,omitempty"`
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage       *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	ServerNowMs        uint64                 `protobuf:"varint,2,opt,name=server_now_ms,json=serverNowMs,proto3" json:"server_now_ms,omitempty"`
+	Phase              FestivalBeastPhase     `protobuf:"varint,3,opt,name=phase,proto3,enum=FestivalBeastPhase" json:"phase,omitempty"`
+	ActivityInstanceId uint32                 `protobuf:"varint,4,opt,name=activity_instance_id,json=activityInstanceId,proto3" json:"activity_instance_id,omitempty"`
+	ConfigRevision     uint32                 `protobuf:"varint,5,opt,name=config_revision,json=configRevision,proto3" json:"config_revision,omitempty"`
+	// activity_name/boss_name/reward_pet_name：混源展示字段：下发 @@i18n 令牌（ServerText 或配置表单元格），客户端用 UiText.ResolveServerText 解析；只剩永久资格时首领名取奖励灵宠名。
 	ActivityName                string                          `protobuf:"bytes,6,opt,name=activity_name,json=activityName,proto3" json:"activity_name,omitempty"`
 	BossName                    string                          `protobuf:"bytes,7,opt,name=boss_name,json=bossName,proto3" json:"boss_name,omitempty"`
 	BannerAssetKey              string                          `protobuf:"bytes,8,opt,name=banner_asset_key,json=bannerAssetKey,proto3" json:"banner_asset_key,omitempty"`
@@ -2359,27 +2353,23 @@ type TravelPassTierView struct {
 	RequiredPoints uint32                 `protobuf:"varint,3,opt,name=required_points,json=requiredPoints,proto3" json:"required_points,omitempty"`
 	Reached        bool                   `protobuf:"varint,4,opt,name=reached,proto3" json:"reached,omitempty"`
 	// 免费轨
-	FreeItemId       uint32 `protobuf:"varint,5,opt,name=free_item_id,json=freeItemId,proto3" json:"free_item_id,omitempty"`
-	FreeItemCount    uint32 `protobuf:"varint,6,opt,name=free_item_count,json=freeItemCount,proto3" json:"free_item_count,omitempty"`
-	FreeItemName     string `protobuf:"bytes,7,opt,name=free_item_name,json=freeItemName,proto3" json:"free_item_name,omitempty"`
-	FreeItemIconKey  string `protobuf:"bytes,8,opt,name=free_item_icon_key,json=freeItemIconKey,proto3" json:"free_item_icon_key,omitempty"`
-	FreeGold         uint64 `protobuf:"varint,9,opt,name=free_gold,json=freeGold,proto3" json:"free_gold,omitempty"`
-	FreeCosmeticKey  string `protobuf:"bytes,10,opt,name=free_cosmetic_key,json=freeCosmeticKey,proto3" json:"free_cosmetic_key,omitempty"`
-	FreeCosmeticName string `protobuf:"bytes,11,opt,name=free_cosmetic_name,json=freeCosmeticName,proto3" json:"free_cosmetic_name,omitempty"`
-	FreeClaimed      bool   `protobuf:"varint,12,opt,name=free_claimed,json=freeClaimed,proto3" json:"free_claimed,omitempty"`
-	FreeCanClaim     bool   `protobuf:"varint,13,opt,name=free_can_claim,json=freeCanClaim,proto3" json:"free_can_claim,omitempty"`
+	FreeItemId      uint32 `protobuf:"varint,5,opt,name=free_item_id,json=freeItemId,proto3" json:"free_item_id,omitempty"`
+	FreeItemCount   uint32 `protobuf:"varint,6,opt,name=free_item_count,json=freeItemCount,proto3" json:"free_item_count,omitempty"`
+	FreeItemIconKey string `protobuf:"bytes,8,opt,name=free_item_icon_key,json=freeItemIconKey,proto3" json:"free_item_icon_key,omitempty"`
+	FreeGold        uint64 `protobuf:"varint,9,opt,name=free_gold,json=freeGold,proto3" json:"free_gold,omitempty"`
+	FreeCosmeticKey string `protobuf:"bytes,10,opt,name=free_cosmetic_key,json=freeCosmeticKey,proto3" json:"free_cosmetic_key,omitempty"`
+	FreeClaimed     bool   `protobuf:"varint,12,opt,name=free_claimed,json=freeClaimed,proto3" json:"free_claimed,omitempty"`
+	FreeCanClaim    bool   `protobuf:"varint,13,opt,name=free_can_claim,json=freeCanClaim,proto3" json:"free_can_claim,omitempty"`
 	// 典藏进阶轨（全部物品强制 bound=true，0 战力上限突破）
-	PremiumItemId       uint32 `protobuf:"varint,14,opt,name=premium_item_id,json=premiumItemId,proto3" json:"premium_item_id,omitempty"`
-	PremiumItemCount    uint32 `protobuf:"varint,15,opt,name=premium_item_count,json=premiumItemCount,proto3" json:"premium_item_count,omitempty"`
-	PremiumItemName     string `protobuf:"bytes,16,opt,name=premium_item_name,json=premiumItemName,proto3" json:"premium_item_name,omitempty"`
-	PremiumItemIconKey  string `protobuf:"bytes,17,opt,name=premium_item_icon_key,json=premiumItemIconKey,proto3" json:"premium_item_icon_key,omitempty"`
-	PremiumGold         uint64 `protobuf:"varint,18,opt,name=premium_gold,json=premiumGold,proto3" json:"premium_gold,omitempty"`
-	PremiumCosmeticKey  string `protobuf:"bytes,19,opt,name=premium_cosmetic_key,json=premiumCosmeticKey,proto3" json:"premium_cosmetic_key,omitempty"`
-	PremiumCosmeticName string `protobuf:"bytes,20,opt,name=premium_cosmetic_name,json=premiumCosmeticName,proto3" json:"premium_cosmetic_name,omitempty"`
-	PremiumClaimed      bool   `protobuf:"varint,21,opt,name=premium_claimed,json=premiumClaimed,proto3" json:"premium_claimed,omitempty"`
-	PremiumCanClaim     bool   `protobuf:"varint,22,opt,name=premium_can_claim,json=premiumCanClaim,proto3" json:"premium_can_claim,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	PremiumItemId      uint32 `protobuf:"varint,14,opt,name=premium_item_id,json=premiumItemId,proto3" json:"premium_item_id,omitempty"`
+	PremiumItemCount   uint32 `protobuf:"varint,15,opt,name=premium_item_count,json=premiumItemCount,proto3" json:"premium_item_count,omitempty"`
+	PremiumItemIconKey string `protobuf:"bytes,17,opt,name=premium_item_icon_key,json=premiumItemIconKey,proto3" json:"premium_item_icon_key,omitempty"`
+	PremiumGold        uint64 `protobuf:"varint,18,opt,name=premium_gold,json=premiumGold,proto3" json:"premium_gold,omitempty"`
+	PremiumCosmeticKey string `protobuf:"bytes,19,opt,name=premium_cosmetic_key,json=premiumCosmeticKey,proto3" json:"premium_cosmetic_key,omitempty"`
+	PremiumClaimed     bool   `protobuf:"varint,21,opt,name=premium_claimed,json=premiumClaimed,proto3" json:"premium_claimed,omitempty"`
+	PremiumCanClaim    bool   `protobuf:"varint,22,opt,name=premium_can_claim,json=premiumCanClaim,proto3" json:"premium_can_claim,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TravelPassTierView) Reset() {
@@ -2454,13 +2444,6 @@ func (x *TravelPassTierView) GetFreeItemCount() uint32 {
 	return 0
 }
 
-func (x *TravelPassTierView) GetFreeItemName() string {
-	if x != nil {
-		return x.FreeItemName
-	}
-	return ""
-}
-
 func (x *TravelPassTierView) GetFreeItemIconKey() string {
 	if x != nil {
 		return x.FreeItemIconKey
@@ -2478,13 +2461,6 @@ func (x *TravelPassTierView) GetFreeGold() uint64 {
 func (x *TravelPassTierView) GetFreeCosmeticKey() string {
 	if x != nil {
 		return x.FreeCosmeticKey
-	}
-	return ""
-}
-
-func (x *TravelPassTierView) GetFreeCosmeticName() string {
-	if x != nil {
-		return x.FreeCosmeticName
 	}
 	return ""
 }
@@ -2517,13 +2493,6 @@ func (x *TravelPassTierView) GetPremiumItemCount() uint32 {
 	return 0
 }
 
-func (x *TravelPassTierView) GetPremiumItemName() string {
-	if x != nil {
-		return x.PremiumItemName
-	}
-	return ""
-}
-
 func (x *TravelPassTierView) GetPremiumItemIconKey() string {
 	if x != nil {
 		return x.PremiumItemIconKey
@@ -2541,13 +2510,6 @@ func (x *TravelPassTierView) GetPremiumGold() uint64 {
 func (x *TravelPassTierView) GetPremiumCosmeticKey() string {
 	if x != nil {
 		return x.PremiumCosmeticKey
-	}
-	return ""
-}
-
-func (x *TravelPassTierView) GetPremiumCosmeticName() string {
-	if x != nil {
-		return x.PremiumCosmeticName
 	}
 	return ""
 }
@@ -2570,7 +2532,6 @@ func (x *TravelPassTierView) GetPremiumCanClaim() bool {
 type TravelPassCatalogEntry struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	PassId          uint32                 `protobuf:"varint,1,opt,name=pass_id,json=passId,proto3" json:"pass_id,omitempty"`
-	Name            string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	IconKey         string                 `protobuf:"bytes,3,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	BannerAssetKey  string                 `protobuf:"bytes,4,opt,name=banner_asset_key,json=bannerAssetKey,proto3" json:"banner_asset_key,omitempty"`
 	SortOrder       uint32                 `protobuf:"varint,5,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
@@ -2621,13 +2582,6 @@ func (x *TravelPassCatalogEntry) GetPassId() uint32 {
 		return x.PassId
 	}
 	return 0
-}
-
-func (x *TravelPassCatalogEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *TravelPassCatalogEntry) GetIconKey() string {
@@ -2715,8 +2669,6 @@ type TravelPassSnapshot struct {
 	PassRevision            uint64                 `protobuf:"varint,4,opt,name=pass_revision,json=passRevision,proto3" json:"pass_revision,omitempty"`
 	PassId                  uint32                 `protobuf:"varint,5,opt,name=pass_id,json=passId,proto3" json:"pass_id,omitempty"`
 	ConfigRevision          uint32                 `protobuf:"varint,6,opt,name=config_revision,json=configRevision,proto3" json:"config_revision,omitempty"`
-	Name                    string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
-	Description             string                 `protobuf:"bytes,8,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey                 string                 `protobuf:"bytes,9,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	BannerAssetKey          string                 `protobuf:"bytes,10,opt,name=banner_asset_key,json=bannerAssetKey,proto3" json:"banner_asset_key,omitempty"`
 	StartsAtMs              uint64                 `protobuf:"varint,11,opt,name=starts_at_ms,json=startsAtMs,proto3" json:"starts_at_ms,omitempty"`
@@ -2820,20 +2772,6 @@ func (x *TravelPassSnapshot) GetConfigRevision() uint32 {
 		return x.ConfigRevision
 	}
 	return 0
-}
-
-func (x *TravelPassSnapshot) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *TravelPassSnapshot) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *TravelPassSnapshot) GetIconKey() string {
@@ -3604,13 +3542,12 @@ var File_proto_scene_player_activity_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_activity_proto_rawDesc = "" +
 	"\n" +
-	"!proto/scene/player_activity.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1cproto/scene/player_bag.proto\"\xb6\x01\n" +
+	"!proto/scene/player_activity.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1cproto/scene/player_bag.proto\"\xae\x01\n" +
 	"\x18PlayerActivityRewardItem\x12$\n" +
 	"\x0eitem_config_id\x18\x01 \x01(\rR\fitemConfigId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x19\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\x12\x19\n" +
 	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12/\n" +
-	"\x13binding_description\x18\x05 \x01(\tR\x12bindingDescription\"\xff\a\n" +
+	"\x13binding_description\x18\x05 \x01(\tR\x12bindingDescriptionJ\x04\b\x03\x10\x04R\x04name\"\xff\a\n" +
 	"\x12PlayerActivityInfo\x12\x1f\n" +
 	"\vactivity_id\x18\x01 \x01(\rR\n" +
 	"activityId\x12\x1d\n" +
@@ -3791,7 +3728,7 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	"\x13reward_pet_table_id\x18\b \x01(\rR\x10rewardPetTableId\x12\x15\n" +
 	"\x06pet_id\x18\t \x01(\x04R\x05petId\x12\"\n" +
 	"\rclaimed_at_ms\x18\n" +
-	" \x01(\x04R\vclaimedAtMs\"\xff\x06\n" +
+	" \x01(\x04R\vclaimedAtMs\"\xb1\x06\n" +
 	"\x12TravelPassTierView\x12\x17\n" +
 	"\atier_id\x18\x01 \x01(\rR\x06tierId\x12\x1d\n" +
 	"\n" +
@@ -3800,27 +3737,22 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	"\areached\x18\x04 \x01(\bR\areached\x12 \n" +
 	"\ffree_item_id\x18\x05 \x01(\rR\n" +
 	"freeItemId\x12&\n" +
-	"\x0ffree_item_count\x18\x06 \x01(\rR\rfreeItemCount\x12$\n" +
-	"\x0efree_item_name\x18\a \x01(\tR\ffreeItemName\x12+\n" +
+	"\x0ffree_item_count\x18\x06 \x01(\rR\rfreeItemCount\x12+\n" +
 	"\x12free_item_icon_key\x18\b \x01(\tR\x0ffreeItemIconKey\x12\x1b\n" +
 	"\tfree_gold\x18\t \x01(\x04R\bfreeGold\x12*\n" +
 	"\x11free_cosmetic_key\x18\n" +
-	" \x01(\tR\x0ffreeCosmeticKey\x12,\n" +
-	"\x12free_cosmetic_name\x18\v \x01(\tR\x10freeCosmeticName\x12!\n" +
+	" \x01(\tR\x0ffreeCosmeticKey\x12!\n" +
 	"\ffree_claimed\x18\f \x01(\bR\vfreeClaimed\x12$\n" +
 	"\x0efree_can_claim\x18\r \x01(\bR\ffreeCanClaim\x12&\n" +
 	"\x0fpremium_item_id\x18\x0e \x01(\rR\rpremiumItemId\x12,\n" +
-	"\x12premium_item_count\x18\x0f \x01(\rR\x10premiumItemCount\x12*\n" +
-	"\x11premium_item_name\x18\x10 \x01(\tR\x0fpremiumItemName\x121\n" +
+	"\x12premium_item_count\x18\x0f \x01(\rR\x10premiumItemCount\x121\n" +
 	"\x15premium_item_icon_key\x18\x11 \x01(\tR\x12premiumItemIconKey\x12!\n" +
 	"\fpremium_gold\x18\x12 \x01(\x04R\vpremiumGold\x120\n" +
-	"\x14premium_cosmetic_key\x18\x13 \x01(\tR\x12premiumCosmeticKey\x122\n" +
-	"\x15premium_cosmetic_name\x18\x14 \x01(\tR\x13premiumCosmeticName\x12'\n" +
+	"\x14premium_cosmetic_key\x18\x13 \x01(\tR\x12premiumCosmeticKey\x12'\n" +
 	"\x0fpremium_claimed\x18\x15 \x01(\bR\x0epremiumClaimed\x12*\n" +
-	"\x11premium_can_claim\x18\x16 \x01(\bR\x0fpremiumCanClaim\"\xd7\x03\n" +
+	"\x11premium_can_claim\x18\x16 \x01(\bR\x0fpremiumCanClaimJ\x04\b\a\x10\bJ\x04\b\v\x10\fJ\x04\b\x10\x10\x11J\x04\b\x14\x10\x15R\x0efree_item_nameR\x12free_cosmetic_nameR\x11premium_item_nameR\x15premium_cosmetic_name\"\xcf\x03\n" +
 	"\x16TravelPassCatalogEntry\x12\x17\n" +
-	"\apass_id\x18\x01 \x01(\rR\x06passId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
+	"\apass_id\x18\x01 \x01(\rR\x06passId\x12\x19\n" +
 	"\bicon_key\x18\x03 \x01(\tR\aiconKey\x12(\n" +
 	"\x10banner_asset_key\x18\x04 \x01(\tR\x0ebannerAssetKey\x12\x1d\n" +
 	"\n" +
@@ -3835,16 +3767,14 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	" \x01(\bR\x0fpremiumUnlocked\x12'\n" +
 	"\x0fclaimable_count\x18\v \x01(\rR\x0eclaimableCount\x12*\n" +
 	"\x11open_for_progress\x18\f \x01(\bR\x0fopenForProgress\x12&\n" +
-	"\x0fopen_for_unlock\x18\r \x01(\bR\ropenForUnlock\"\xae\v\n" +
+	"\x0fopen_for_unlock\x18\r \x01(\bR\ropenForUnlockJ\x04\b\x02\x10\x03R\x04name\"\x97\v\n" +
 	"\x12TravelPassSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\"\n" +
 	"\rserver_now_ms\x18\x03 \x01(\x04R\vserverNowMs\x12#\n" +
 	"\rpass_revision\x18\x04 \x01(\x04R\fpassRevision\x12\x17\n" +
 	"\apass_id\x18\x05 \x01(\rR\x06passId\x12'\n" +
-	"\x0fconfig_revision\x18\x06 \x01(\rR\x0econfigRevision\x12\x12\n" +
-	"\x04name\x18\a \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\b \x01(\tR\vdescription\x12\x19\n" +
+	"\x0fconfig_revision\x18\x06 \x01(\rR\x0econfigRevision\x12\x19\n" +
 	"\bicon_key\x18\t \x01(\tR\aiconKey\x12(\n" +
 	"\x10banner_asset_key\x18\n" +
 	" \x01(\tR\x0ebannerAssetKey\x12 \n" +
@@ -3874,7 +3804,7 @@ const file_proto_scene_player_activity_proto_rawDesc = "" +
 	"\x12equipped_frame_key\x18\x1f \x01(\tR\x10equippedFrameKey\x12,\n" +
 	"\x12equipped_title_key\x18  \x01(\tR\x10equippedTitleKey\x12$\n" +
 	"\x0eactive_pass_id\x18! \x01(\rR\factivePassId\x125\n" +
-	"\tbookshelf\x18\" \x03(\v2\x17.TravelPassCatalogEntryR\tbookshelf\"4\n" +
+	"\tbookshelf\x18\" \x03(\v2\x17.TravelPassCatalogEntryR\tbookshelfJ\x04\b\a\x10\bJ\x04\b\b\x10\tR\x04nameR\vdescription\"4\n" +
 	"\x19GetTravelPassStateRequest\x12\x17\n" +
 	"\apass_id\x18\x01 \x01(\rR\x06passId\"\x83\x01\n" +
 	"\x1aGetTravelPassStateResponse\x124\n" +

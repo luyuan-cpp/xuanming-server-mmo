@@ -116,13 +116,13 @@ type templateKey struct {
 // Catalog 是编译后的只读目录。nil 目录只出现在手工构造 ServiceContext 的单测里：
 // 此时没有白名单与大区，期限取默认值；生产启动时目录缺失会直接拒绝启动。
 type Catalog struct {
-	maxSize               map[templateKey]uint32                        // 只含 enabled 的入口
-	allowedSizes          map[templateKey]map[uint32]bool               // 非空时仅开放列明的人数档（冷启动挡位开关）
+	maxSize               map[templateKey]uint32          // 只含 enabled 的入口
+	allowedSizes          map[templateKey]map[uint32]bool // 非空时仅开放列明的人数档（冷启动挡位开关）
 	dungeons              map[uint32]DungeonRow
-	trialContexts         map[uint32]*battlepb.TrialBattleContext       // 永久卷 Dungeon.id → 冻结试炼志上下文（卷一/卷二/卷四）
+	trialContexts         map[uint32]*battlepb.TrialBattleContext            // 永久卷 Dungeon.id → 冻结试炼志上下文（卷一/卷二/卷四）
 	seasonalTrialContexts map[uint32]map[uint32]*battlepb.TrialBattleContext // 卷三按 season_id → Dungeon.id → 冻结试炼志上下文（护卫救援/物法易势）
-	rankedTrialBySeason   map[uint32]*battlepb.TrialBattleContext       // 卷三按 season_id → 正式人宠会武（PVP_TEAM）试炼上下文
-	seasonRules           []SeasonRuleRow                               // SeasonRule 排期（用于按时刻解析当季 season_id）
+	rankedTrialBySeason   map[uint32]*battlepb.TrialBattleContext            // 卷三按 season_id → 正式人宠会武（PVP_TEAM）试炼上下文
+	seasonRules           []SeasonRuleRow                                    // SeasonRule 排期（用于按时刻解析当季 season_id）
 	zones                 *scope.Directory
 	pools                 []Pool
 }

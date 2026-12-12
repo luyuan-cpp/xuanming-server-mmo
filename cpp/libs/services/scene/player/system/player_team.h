@@ -6,7 +6,8 @@
 // 每次查询携SQL已确认的原RoleAdmissionIdentity和scene HMAC；回复签名绑定原请求，
 // 回调再次校验原入场世代，并按(membership_epoch,version)拒绝倒序。
 // 无队保留epoch墓碑；Redis只用于咨询性的位置和战斗锁，不修复或覆盖SQL成员关系。
-// Kafka PlayerTeamRefreshEvent只通知重新查询，不携带权威数据。
+// Kafka PlayerTeamRefreshEvent只通知重新查询，不携带权威数据。事件只发一次、会丢:
+// 没读成的退避重试加上读成之后的定期对账,保证TeamId最终收敛到SQL权威(player_team.cpp MembershipReadScheduleComp)。
 //
 // 语义(v1.1,2026-10-09 起;v1 是"入队不拉人、只换图不归位"):
 //   - 只在同 zone 内跟随(DV-6,2026-11-10 修订):同节点、跨节点都跟(跨节点由 SceneManager 换场景,
@@ -27,8 +28,11 @@
 // 每次异步完成都核对原实体句柄和 player_id，
 // 实体已销毁或槽位被复用时丢弃,绝不让另一个玩家去跟随。
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
-#include <string>
+#include <iterator>
+#include <string_view>
 
 #include "entt/src/entt/entity/entity.hpp"
 
@@ -68,6 +72,20 @@ public:
 		return !mutuallyVisible || horizontalDistance > kTeamRegroupDistance;
 	}
 
+	// 组队读连续第 n 次(从 1 数)没读成之后,隔几秒再读:1、2、4、8、16,之后一直是 30。没有「次数用尽」:
+	// 放弃就等于让过时的 TeamId 一直留着(docs/design/team-system.md §F.2 末)。
+	static uint32_t MembershipRetryDelaySeconds(uint32_t consecutiveFailures)
+	{
+		constexpr uint32_t kDelays[] = {1, 2, 4, 8, 16, 30};
+		return kDelays[std::clamp<std::size_t>(consecutiveFailures, 1, std::size(kDelays)) - 1];
+	}
+
+	// 组队读读成之后,隔几秒再对一次账:5 分钟,按玩家号错开最多 59 秒,同一批进场的人不会同时去读。
+	static uint32_t MembershipReconcileDelaySeconds(uint64_t playerId)
+	{
+		return 300 + static_cast<uint32_t>(playerId % 60);
+	}
+
 	// ---- 场景生命周期入口 ----
 
 	// 玩家进入任意场景之后调用(登录、重连、跨节点加载、同节点换场景)。
@@ -87,6 +105,11 @@ public:
 	// 客户端 TeamFollowC2S:follow=true 声明跟随(归队)并走一遍刷新与跟随检查,
 	// follow=false 暂离(立刻停止服务器驱动)。调用点:player_movement_handler.cpp TeamFollow。
 	static void OnClientFollowRequest(entt::entity player, bool follow);
+
+	// 立刻对一次账:读一次组队权威并更新 TeamId,不去跟随队长。按缓存的 TeamId 拒绝了玩家的请求时调用 ——
+	// 缓存可能已经过时(组队事件只发一次,会丢),不等几分钟一次的定期对账,玩家再点一次就按新的成员关系判。
+	// 读的频率由 gate 的按消息限流兜住。调用点:PlayerLifecycleSystem::RequestZoneTravel 的「在队伍里」拒绝。
+	static void ReconcileMembership(entt::entity player);
 
 	// 离线托管开始(开通了挂机的玩家下线,角色留在世界里):由服务器开启跟随,不等客户端声明(用户 2026-11-06 要求)。
 	// 已确认不在队伍里(TeamId 墓碑为 0)什么都不做;跨节点托管落点刚建出、尚未拉回首次组队快照(缺 TeamId)或已在队里时,
@@ -125,7 +148,8 @@ private:
 	friend class PlayerTeamFollowScope;
 	friend class PlayerTeamFollowTestAccess;
 	// 刷新之后要不要继续跟随:
-	//   kRefreshOnly           只刷新 TeamId(目前没有调用方,保留给"只对账不动人"的场合)
+	//   kRefreshOnly           只刷新 TeamId,不去跟随(定期对账、ReconcileMembership)。对账发现已经离队时,
+	//                          离队该做的收尾照常做(ApplyMembership)
 	//   kFollowLeader          刷新 + 非队长跟随队长(组队服务事件、冻结解除补检查、队长扇出的成员侧)
 	//   kFollowLeaderAndFanout 刷新 + 非队长跟随队长 / 队长扇出本节点成员(玩家自己进场)
 	enum class FollowMode : uint8_t
@@ -139,17 +163,27 @@ private:
 	static void RefreshAndFollow(entt::entity player);
 
 	// 查询签名的原入场世代SQL快照，核回执/代次/排序后ApplyMembership并按mode继续。
-	// 读没读成(挑不到能发的 team 节点、调用失败、组队服务带内回 retry)时按退避再读,见 ScheduleMembershipRetry。
+	// 没读成就按退避再读、不放弃,读成了隔几分钟再对一次账(MembershipReadScheduleComp)。
+	// 没有已确认的入场资格时什么都不做:玩家正在离开,或者新一代资格激活后会再走 OnEnteredScene。
 	static void RefreshMembership(entt::entity player, FollowMode mode);
 
-	// 组队读的有界重试状态(docs/design/team-system.md §F.2 末「读没读成」)。纯运行时组件,不存盘,
-	// 随实体销毁、定时器一并取消。定义与退避表在 player_team.cpp。
-	struct MembershipRetryComp;
-	// 发出序号为 readSeq 的那次读没读成:排一次重试;已排着的只把 mode 抬到更强的那一种。次数用尽就放弃,等下一个触发。
-	static void ScheduleMembershipRetry(entt::entity player, uint64_t playerId, FollowMode mode, uint64_t readSeq,
-										const std::string& reason);
-	// 发出序号为 readSeq 的那次读成了:比它早发出的读失败时排下的重试到此作废(这次读看到的权威不会比它们旧)。
-	static void SettleMembershipRetry(entt::entity player, uint64_t readSeq);
+	// 一次组队读:谁、读成之后做到哪一步、发出序号(本线程单调递增,用来判断两次读谁先发出)。
+	struct MembershipRead
+	{
+		entt::entity player{entt::null};
+		uint64_t playerId{0};
+		FollowMode mode{FollowMode::kRefreshOnly};
+		uint64_t seq{0};
+	};
+	// 组队读的排程,每名玩家一份。定义与理由见 player_team.cpp。
+	struct MembershipReadScheduleComp;
+	// 这次读没读成:按退避排下一次。已经排着重试的不重复排,只记下这次读本来要做到哪一步。reason 用英文,进日志。
+	static void RetryMembershipReadLater(const MembershipRead& read, std::string_view reason);
+	// 这次读读成了:结清比它早发出、没读成的那些读,排下一次对账。返回接下来要做到哪一步 ——
+	// 被结清的读没做成的跟随 / 扇出由这次补做,不随结清丢掉。
+	static FollowMode SettleMembershipRead(const MembershipRead& read);
+	// delaySeconds 秒后再读一次;已经排着的那次由这次取代。
+	static void ScheduleMembershipRead(entt::entity player, uint64_t playerId, uint32_t delaySeconds);
 
 	// 把读到的成员关系写进 TeamId 组件(按 epoch 去乱序),tid 变化时修正队友 AOI。
 	// 事件驱动路径,不在 per-tick 上(AGENTS §7 #5)。
@@ -168,6 +202,7 @@ private:
 	// 单测通过 PlayerTeamFollowTestAccess 设定最近一次组队权威快照里的队长身份标记与默认主城配置号。
 	static void SetLeadershipSnapshotForTest(entt::entity player, bool isLeader);
 	static void SetDefaultMainCityForTest(uint32_t sceneConfigId);
-	// 单测:这名玩家的组队读重试已排过几次(0 = 没有在排)。
-	static uint32_t MembershipRetriesForTest(entt::entity player);
+	// 单测:这名玩家的组队读已经连续几次没读成;下一次读(重试或定期对账)是不是排着。
+	static uint32_t MembershipReadFailuresForTest(entt::entity player);
+	static bool HasScheduledMembershipReadForTest(entt::entity player);
 };

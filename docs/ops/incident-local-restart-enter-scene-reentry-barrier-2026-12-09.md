@@ -7,10 +7,12 @@
 - **环境**:负责人本机 Windows,`start_game.ps1 -Zones 1` 起的单 zone 本地服务器(C++ gate / scene / battle、Go 服务、Docker 基础设施),Unity 客户端,账号 `dev_01`、角色 `8545318271738224235`。项目未上线,没有线上影响。
   - 运行中的 scene_manager 二进制:`commit=921f7e89ce37-dirty build_time=2026-12-07T05:13:31Z`(日志首行),已含 GO-3(设计 §13.10)。
 - **发现方式**:负责人反映「启动服务器后,进场景要进几次才进去」。
-- **状态**(2026-12-11 更新):根因已查清,修复在 `go/scene_manager`。
-  - 12-09 的修复已随提交 `17b25fe83` 进 main。12-10 三次整服重启后都是第一次就进场,scene_manager 三次都走了按证据 b 放行的分支(§6.1)。
-  - 12-10 晚重审时查出证据 b 少一道 etcd 证实,当场补上(§5.7)。这一部分**未编译、未跑单测、未冒烟、未提交**,交 Gemini(§6.3)。
-  - 本包单测至今没有成功跑过一次(§6.2),12-09 与这次新增的单测都还没有执行过。
+- **状态**(2026-12-11 晚更新):根因已查清并修复。原来记成「残余」「不改」「未评估」的几项也都改了,等 Gemini 跑一遍。
+  - 12-09 的修复(提交 `17b25fe83`):12-10 三次整服重启,scene_manager 三次都在第一次 EnterScene 就按证据 b 放行,没有再出现 17(§6.1)。
+  - 12-10 晚补的 etcd 证实(§5.7):已随提交 `81189e208` 进 main,CI 上 `go/scene_manager` 编译和全部单测通过(§6.2)。没有冒烟。
+  - 12-11 改掉三项:还得等屏障的时候由 login 替玩家等,不再退回选角(§7.4);本地停服先让场景服存盘再退(§7.9);上一条会话的清理被同一道屏障拖住时,login 也等得到(§7.10)。
+    - 前两项的第一版随 `81189e208` 进 main,CI 通过。
+    - 当晚复查又改了一轮:停机时不坐等、等待不占名额、两处等待合用一份预算、清理按屏障剩余时间排。**这一轮未编译、未跑单测、未冒烟、未提交**,交 Gemini(§6.3)。
 - **设计**:[cross-zone-scene-travel.md](../design/cross-zone-scene-travel.md) §13.11(方案、安全论证、逐条反例、残余);GO-3 原设计见同文 §13.10。
 - **一句话**:
   - 10:56 整机蓝屏。scene 进程连同在线的角色一起消失,没走退出流程,Redis 里留着它「持有这名玩家」的交接资格。
@@ -60,6 +62,12 @@ scene_manager 记下「新进程从什么时候起一直占着这个节点号」
 放行之前再向 etcd 问一句:「我记下的这条注册,现在还原样在吗?」(2026-12-10 晚补,§5.7)。本进程记的东西可能过时;过时的时候,这个节点号也许已经换过一轮进程,拿旧记录算屏障会放早。问不到或者对不上,就退回原来的算法。
 
 修好之后,同样的情况下只要 scene_manager 起来满 20 秒再进游戏,一次就能进。
+
+2026-12-11 又补了三处。前两处本文原来写着「不改」「未评估」,第三处是当晚复查代码时查出来的:
+
+- **还得等的时候,由 login 替你等。** scene_manager 说「稍后再试」时,login 以前直接报失败,把你打回选角界面。现在 login 自己隔一会儿再问一次,最多等 25 秒,等到放行就直接进场景。你看到的是读条久一点,不用再点(§7.4)。
+- **停服时先让场景服存盘再退。** 停服脚本以前直接杀进程,最后一次存盘之后的进度会丢,那个「旧实例的章」也会留在 Redis 里。现在先通知它们正常退出,40 秒内没退完才杀(§7.9)。
+- **旧会话的清理也等得到。** 宕机前不到半分钟你刚好断开过的话,重启后要先清掉那条旧会话才能进,而清理也要等同一个 20 秒。以前 login 只等 5 秒;现在和上面合用那 25 秒,清理那一侧也改成屏障一到点就做(§7.10)。
 
 ### 0.5 数据有没有问题
 
@@ -307,6 +315,8 @@ return ownerReplacedTakeover                                 // 屏障已过 →
    - 回选角回调只在 `reselects < MaxEnterReselects` 时给(选角循环 `:1403`;`GameClient.RoleSwitch.cs:35`,值是 3)。第 4 次失败没有回调,走 `:1622` `FailPipeline`,拆连接回选服。
    - 所以每条连接上恰好 4 次 EnterGame:会话 131073 4 次、131074 4 次,然后断开。
 
+> **2026-12-11 起变了**:login 收到 17(以及同类的 15、18、19)不再立刻走第 2、3 步,先替玩家等一会儿、把同一个请求再发,等不到才推 3023,见 §7.4。本节写的是事故当时的代码,行号也是那时的。
+
 ### 3.9 11:14:18 屏障过了之后:接管与进场
 
 1. `playerLocationOwnerReplaced` 返回 `ownerReplacedTakeover`。
@@ -349,7 +359,7 @@ return ownerReplacedTakeover                                 // 屏障已过 →
 - **本次**:角色 `…4235` 一名。9 次 EnterGame 里 8 次被拒,从第一次 EnterGame 到进场约 24 秒(11:13:55.46 → 11:14:19.26)。
 - **触发条件**(同时满足):
   1. 停机时角色在线;
-  2. 持有它的 scene 进程没走退出流程就消失(整机宕机、断电、强杀;本地停服脚本就是强杀);
+  2. 持有它的 scene 进程没走退出流程就消失(整机宕机、断电、强杀;本地停服脚本当时就是强杀,2026-12-11 起改为先让节点存盘退出,§7.9);
   3. 新 scene 进程拿回同一个节点号;
   4. scene_manager 也重启了,或者是之后才起的副本。
 - **数据**:没有数据问题。屏障、etcd 复核、接管时铸新 epoch,都按设计工作;接管后 `LoadAndClaim` 正常,入场资格确认 `fence_confirmed`。
@@ -417,7 +427,7 @@ return ownerReplacedTakeover                                    // 第一次就�
 - `enter_hosted_placement.go`:跟着改调用签名。
 - `owner_replaced_test.go`:新增 4 个单测,改名 1 个子用例(§6)。
 - `go/login/internal/logic/clientplayerlogin/entergamelogic.go`:只改注释。`notifyEnterGameFailed` 原注释写「客户端收到 3023 直接拆连接回选服」,已按客户端 11-12 起的实情改正;设计 §13.10 第 3 条同一句加了订正批注。
-- 2026-12-10 晚补(§5.7,未提交):
+- 2026-12-10 晚补(§5.7,已随提交 `81189e208` 进 main):
   - `owner_replaced.go`:
     - 新增 `incumbentRegistrationUnchanged`;
     - 镜像查询拆出 `knownNodeRegistration`,返回整条注册;`knownNodeRegisteredInstance` 改为包它一层,调用方不动;
@@ -427,6 +437,7 @@ return ownerReplacedTakeover                                    // 第一次就�
   - `foreign_zone_registry.go`:`fetchZoneRegistry` 读出的条目带上 `createRevision`。
   - `load_reporter.go`:只改 `nodeEntry` 的字段注释。
   - `owner_replaced_test.go`:新增 1 个单测(8 个子用例)和两个夹具;原有两个凭 b 接管的用例给镜像条目补上修订号(§6.5)。
+- 2026-12-11 的改动(login 等待重发、停服脚本、清理时限)不在这张清单里,改了哪些文件写在 §7.4、§7.9、§7.10。
 
 ### 5.4 为什么安全
 
@@ -444,7 +455,7 @@ return ownerReplacedTakeover                                    // 第一次就�
 1. **缩短或去掉屏障**。不行:屏障是旧进程万一还活着时的排空加时钟余量,是安全条件,不是性能参数。
 2. **用「本进程首次全量同步完成的时刻」当所有未观察到消失的实例的起点**。看着更简单,但它依赖「首次同步之后的每一次消失都被记下」,而现有代码明确允许漏记(漏记时以复核为首次观察,方向安全)。用它会把一个安全的缺口变成不安全的缺口。证据 b 只依赖 etcd 的先后顺序,不依赖镜像完整。
 3. **在 location 或交接资格里记宿主进程的启动时刻 / 注册修订号**。要改 proto 和 C++ 资格契约;镜像里已有的 `CreateRevision` 就够了。
-4. **客户端对 17 自动重试**。要改客户端契约,两版同批改,而且治标不治本。
+4. **客户端对 17 自动重试**。要改客户端契约,两版同批改,而且治标不治本。2026-12-11 换了做法:由 login 在服务端等待重发,客户端与协议都不用改,见 §7.4。
 
 ### 5.6 不变的东西
 
@@ -493,14 +504,17 @@ return ownerReplacedTakeover                                    // 第一次就�
 
 **正常重启路径不受影响**。整服重启后镜像里的注册就是 etcd 里那一条,证实一次就过,仍然第一次进场就接管。这一点只有冒烟能确认(§6.3)。
 
-## 6. 验证状态(2026-12-11 更新)
+## 6. 验证状态(2026-12-11 晚更新)
 
-**结论**:12-09 的修复在实机上生效;12-10 晚补的 etcd 证实(§5.7)和本包全部单测,都还没有运行证据。
+**结论**:
+- 12-09 的修复在实机上生效(§6.1)。
+- 12-10 晚补的 etcd 证实、login 等待重发与停服脚本的第一版,CI 上编译和单测都通过(§6.2),没有冒烟。
+- 12-11 晚的第二轮改动(§7.4「复查时又改的」、§7.10)没有任何运行证据。
 
 ### 6.1 已有运行证据:12-09 的修复(提交 `17b25fe83`)
 
 - 运行的二进制:scene_manager 日志首行 `commit=2209dc302fd6-dirty`,含 `17b25fe83`。
-- 2026-12-10 三次整服重启后进场,都是第一次就进。scene_manager 三次都打出按证据 b 放行的 INFO(`owner_replaced.go:479`,补丁前的行号):
+- 2026-12-10 三次整服重启后,scene_manager 三次都在第一次 EnterScene 就放行,打出按证据 b 放行的 INFO(`owner_replaced.go:479`,补丁前的行号):
 
   | 时刻 | 日志 |
   |---|---|
@@ -509,47 +523,60 @@ return ownerReplacedTakeover                                    // 第一次就�
   | 09:09:37.997 | `run/logs/go_services/archive/20261210-091823-480/scene_manager.stdout.log` |
 
 - 对照:事故那一轮(旧二进制 `commit=921f7e89ce37-dirty`,日志现归档在 `archive/20261210-081605-702/`)里,`reentry barrier 20s starts now` 1 条,login 记到 `code=17` 共 8 次、推 3023 共 8 次,与 §1 一致。新二进制的各轮里 `code=17` 为 0 次。
-- 新二进制那几轮里还有 1 次 3023(08:30:48),是另一件事:player_locator 上一条会话的清理窗口。见 [12-10 事故报告](incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §6.2、§8.6,已另行处理。
+- 新二进制那几轮里还有 1 次 3023(08:30:48),是另一件事:player_locator 上一条会话的清理窗口。见 [12-10 事故报告](incident-battle-create-crash-and-unknown-recovery-hang-2026-12-10.md) §6.2、§8.6,已另行处理。所以玩家看到的是:08:30 那次仍多点了一次(原因不是 17),08:47 与 09:09 两次一次进场。
 - 来源:Gemini 记在 12-10 事故报告 §6.1。本文作者 12-11 在归档日志里逐项复核过:各轮命中的分支、17 与 3023 的次数、各轮二进制的 commit。
 - 这些证据对应的是补丁前的代码,**不覆盖 §5.7**。
 
-### 6.2 没有运行证据的
+### 6.2 CI 上的证据,和还没有证据的
 
-1. **12-10 晚补的 etcd 证实(§5.7)**:未编译、未跑单测、未冒烟。只做了两项只读检查:
-   - 改动的 4 个 Go 文件跑 `gofmt -l`,无输出(语法与格式);
-   - `tools/scripts/check_log_text_english.py` 通过。
-2. **本包单测一次都没有成功跑过**:
-   - 2026-12-10 20:31 Gemini 按下面的命令跑,测试包编译失败。原因是别的改动换了 `stubDeadHolderRegistryForTest` 的签名,漏改 `holder_lease_test.go` 两处调用,与本修复无关(12-10 事故报告 §6.1、§8.8,已由另一个窗口改掉)。
-   - 之后 `docs/PROGRESS.md` 里没有重跑的记录。
-   - 所以 12-09 新增的 4 个单测与这次新增的 1 个,都还没有执行过。
+**CI 上跑过的**(提交 `81189e208`,2026-12-11 05:28 推送,Linux):
+
+| 跑的是什么 | 结果 |
+|---|---|
+| 「Go 全模块门禁」run 48763973929:`go/scene_manager` 编译 + 全部单测 | 通过。12-09 新增的 4 个、12-10 晚新增的 1 个都在里面,这是它们第一次真正执行 |
+| 同一次 run:`go/login` 编译 + 全部单测 | 通过。含 login 等待重发第一版的用例 |
+| 「部署配置契约测试」run 48763979144:`cpp_nodes_graceful_stop.tests.ps1` | 9 / 9 通过 |
+| 同一次 run:`cpp_nodes_pid_identity.tests.ps1` | 5 / 5 通过 |
+
+同一次提交的 CI 里还有别的红(C++ 构建、`go/match`、机器人的依赖目录没同步等),与本事故的改动无关,由别的窗口在修。
+
+2026-12-10 20:31 那次本地单测编译失败(别的改动换了 `stubDeadHolderRegistryForTest` 的签名,漏改两处调用),已由另一个窗口改掉;上面的 CI 是改掉之后跑的。
+
+**还没有证据的**:
+1. 12-11 晚的第二轮改动:没编译、没跑单测。只做了只读检查:改动的 Go 文件 `gofmt -l` 无输出,改动的 PowerShell 脚本语法解析 0 错误,日志文案英文检查通过。
+2. 冒烟一次都没做:§5.7 的放行路径、login 等待重发、Windows 上真发 Ctrl+C 的停服。
+3. 三个故障演练脚本(`tools/scripts/fault_drill_*.ps1`)在本机从没执行过。
 
 ### 6.3 交 Gemini
 
-只跑,不改代码;红了保留首错原文交回 Claude Code。与 12-10 事故报告 §8.10 第 4 条是同一组命令,一起跑即可。低核参数同那一节(`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`)。
+只跑,不改代码;红了保留首错原文交回 Claude Code。低核参数:`GOMAXPROCS=2`、`GOFLAGS=-p=2`、独立 `GOCACHE`。本次相关的命令只在这里写一份,别的文档都指到这里。
 
-1. 在 `go/scene_manager` 下:
-   - `gofmt -l ./internal/logic`,应无输出;
-   - `go vet ./internal/logic/...`;
-   - `go test ./internal/logic/ -run 'OwnerReplaced|ReplacedOwner|RegistryMirror|ApplyNodeSnapshot' -count=1 -v`;
-   - 再全量 `go test ./internal/... -count=1`。
-2. 冒烟(**必须做**:§5.7 改的是放行路径,单测替不了):
-   - 用含本次改动的 scene_manager 二进制起全套服务,登录进场景;
-   - 不走关机流程强杀 scene 进程,再整服重启;
-   - 等 scene_manager 起来满 20 秒后进场景,应一次进去。
-3. 冒烟时看日志:
-   - scene_manager 应有 `has been registered by instance … since …` 的 INFO;
-   - scene_manager 不应有 `reentry barrier … starts now`,也不应有 `etcd does not confirm that node …` 的 ERROR;
-   - login 不应有 `code=17`。
-4. 红了怎么办:
-   - 编译失败或断言失败:首错原文交回;
-   - 冒烟出现 `etcd does not confirm that node …`:etcd 里的注册与镜像对不上,或者读失败(看行尾的 `err`)。把这一行连同前后 20 行交回。这种情况下玩家会像修复前一样被 17 挡一个屏障:安全,但等于修复没生效。
-5. 主分支 CI 的「Go 全模块门禁」每次推送也会跑这些单测。12-10 事故报告 §8.7 记了它此前连红两周没人看,推送后要看这一项的结果。
+1. 单测:
+   - `go/scene_manager`:`go vet ./...`;`go test ./internal/logic/ -run 'HolderRelease|BarrierLeftSince|LeaveScene_|OwnerReplaced|ReplacedOwner|OwnerDead|Foreign|RegistryMirror|ApplyNodeSnapshot' -count=1 -v`;再全量 `go test ./... -count=1`。
+   - `go/login`:`go vet ./...`;`go test ./internal/svc/ -run 'PauseEnterChain|PausedEnterChain|StoppingLogin' -count=1 -v`;`go test ./internal/logic/clientplayerlogin/ -run 'EnterGame_|EnterGameRetryWait|EnterGameWaitBudget|TransientEnterSceneRejection' -count=1 -v`;再全量 `go test ./... -count=1`。
+   - `go/player_locator`:`go test ./... -count=1`。
+   - `robot`:`go build -o robot.exe .`。
+   - `pwsh -NoProfile -File tools/scripts/tests/fault_drill_judgement.tests.ps1`(应 38 条全过)、同目录 `cpp_nodes_graceful_stop.tests.ps1`(9 条)、`cpp_nodes_pid_identity.tests.ps1`(5 条)。都不起服。
+2. 冒烟一,停服(真发 Ctrl+C,单测里是替身):
+   - 起全套服务,登录进场景,然后 `pwsh -NoProfile -File tools/scripts/cpp_nodes.ps1 -Command stop`。
+   - 脚本输出应先有 `[signal]`、再有 `[stop]`,没有 `[kill]`。
+   - scene 日志应有 `Shutdown save: initiating exit for N online players.` 和 `Shutdown persistence barrier complete`,没有 `Node shutdown timed out waiting for loop thread`。
+3. 冒烟二,重启后立刻进场(**必须做**:§5.7 与 §7.4 改的都是放行路径,单测替不了):
+   - `pwsh -NoProfile -File tools/scripts/fault_drill_scene_restart.ps1`,全程约 5～6 分钟。它强杀 scene 与 scene_manager,补起后立刻用机器人进一次场。
+   - 退出码 0 = 通过,结果行带 `login_waited=True path=owner-replaced`,`enter_elapsed_ms` 应在 20 秒左右以内。
+   - 退出码 2 = 没走到那条路径,重跑一次,还是 2 就把结果行交回。退出码 1 = 期望被违反,把首个错误和现场目录交回。
+4. 冒烟三(可选),清理时限:`pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1`,退出码含义相同。它走的是网关崩溃,不是 §7.10 那条屏障路径,只能证明「清理中」的等待生效。
+5. 手动再试一次最初的现象:强杀 scene、整服重启,等 scene_manager 起来满 20 秒后进场景,应立刻进去。scene_manager 应有 `has been registered by instance … since …` 的 INFO,不应有 `reentry barrier … starts now`,login 不应有 `code=17`。
+6. 出现 `etcd does not confirm that node …` 时:etcd 里的注册与镜像对不上,或者读失败(看行尾的 `err`)。把这一行连同前后 20 行交回。这种情况下玩家会多等一个屏障,安全,但等于 §5.1 的修复没生效。
+7. 推送后看主分支 CI 的「Go 全模块门禁」与「部署配置契约测试」,这些单测每次推送都会跑。12-10 事故报告 §8.7 记了前者曾连红两周没人看。
 
 ### 6.4 本文证据的完整性
 
 本文引用的 9 份日志逐个数过 NUL 字节,都是 0。当天多次蓝屏,宕机前写的文件可能被清零,所以先核过证据完整。12-10 23:37、23:40 与 12-11 00:31 又宕了三次,§5.7 的代码写在 22:11,事后数过改动的 4 个 Go 文件,NUL 都是 0,`gofmt -l` 无输出。
 
-### 6.5 单测清单(`owner_replaced_test.go`)
+### 6.5 单测清单
+
+**`go/scene_manager/internal/logic/owner_replaced_test.go`(12-09、12-10,CI 通过)**
 
 - `TestEnterScene_ReplacedOwnerBarrierCountsFromSuccessorRegistration`:本次的形态。没有消失记录,现任实例在册满一个屏障,etcd 证实这条注册没换过,第一次进场就接管,铸新 epoch。
 - `TestEnterScene_ReplacedOwnerRecentSuccessorRegistrationHoldsBarrier`:在册不满一个屏障,回 17,一个字节不改,不打 etcd。
@@ -563,25 +590,108 @@ return ownerReplacedTakeover                                    // 第一次就�
   - 对不上而消失记录已满一个屏障:照证据 a 接管。
 - 子用例「旧实例仍挂在别的键下(失租后以新号重注册,进程还活着)」改名为「…(镜像里任何键登记着它都算在册)」。C++ 失租重注册不换号,原名写的是协议里不存在的情形。
 
+**12-11 新增或改写(第二轮的还没跑过)**
+
+- login `internal/logic/clientplayerlogin/enter_scene_retry_test.go`,进场那一步的等待重发:
+  - 17、18、19、15 各挡一次、第五次放行,链成功,五次发的是同一个请求;
+  - 不可重试的码(1、7、20、25)只发一次;
+  - 等满预算照旧失败;提交会话用掉的时间也算在这份预算里;
+  - 链被取消、login 停机、等待途中断线,都不再发;
+  - 等待节奏在 200 毫秒到 2 秒之间;
+  - 预算与屏障、客户端等待、停机窗口之间的大小关系(直接读两边的源码与配置,哪头改了都会红);
+  - 四个可重试码与 scene_manager 的定义逐个相等。
+- login `internal/logic/clientplayerlogin/entergame_session_cleanup_pending_test.go`:等清理的四种收场(清理做完就提交、等满预算失败、途中断线收尾放锁、链取消或停机时停等)。
+- login `internal/svc/enter_chain_pause_test.go`:等满时长;停着的链让出池名额;停机叫醒停着的链;超过 1200 条时不等。
+- scene_manager `internal/logic/leave_release_retry_hint_test.go`:离场被屏障挡住时,提示的重试间隔等于屏障还剩多久,四种证据来源各一个用例。
+- 脚本 `tools/scripts/tests/cpp_nodes_graceful_stop.tests.ps1`:9 条,停服顺序、时限、强杀兜底与 `dev-stop` 的先后(CI 通过)。
+
 ## 7. 遗留与后续
 
-### 7.1 【待验证】12-10 晚的补丁与本包单测
+2026-12-11 起,原来记成「残余,不修」「不改」「未评估」的 §7.2、§7.3、§7.4、§7.9 都已处理,另外查出并修了 §7.10。标题里的状态是现在的。
 
-见 §6.2、§6.3。12-09 的修复已有实机证据(§6.1);12-10 晚补的 etcd 证实和本包全部单测,要等 Gemini 跑完才算验证过。
+### 7.1 【单测已过,待冒烟】12-10 晚的补丁
+
+见 §6.2、§6.3。12-09 的修复已有实机证据(§6.1);12-10 晚补的 etcd 证实在 CI 上编译和单测都过了,还差冒烟。
 
 用旧二进制(`17b25fe83` 之前)时的绕法:第一次被拒之后等 20 秒再进。重启后先等再进没有用,因为旧代码从第一次进场才开始计时。
 
-### 7.2 【残余,不修】别的 zone 的位置没有证据 b
+### 7.2 【已由 login 等过去】别的 zone 的位置没有证据 b
 
 本进程没有那个 zone 的镜像,走注册表直读,只拿得到此刻的注册,拿不到「从什么时候起连续在册」。要有 b,得让注册带上启动时刻,属于 C++ 注册契约变更。跨 zone 的被顶替持有者只在跨 zone 交接中途崩溃时出现,不值得为此改契约。
 
-### 7.3 【残余,不修】scene_manager 起来不满 20 秒时进场仍会被挡
+所以这种情况仍要从第一次复核起等满 20 秒,但玩家不用再点:这 20 秒由 login 等(§7.4)。
 
-最多挡到它起来满 20 秒。b 的起点不早于本进程第一次看到注册,这是安全性要求的下限。
+### 7.3 【已由 login 等过去】scene_manager 起来不满 20 秒时进场仍会被挡
 
-### 7.4 【不改】17 在客户端表现为 3023
+最多挡到它起来满 20 秒。b 的起点不早于本进程第一次看到注册,这是安全性要求的下限,不能再往前提。
 
-改它要改客户端契约(两版同批)。本次只修根因,修好后正常重启路径不再出现 17。
+2026-12-11 起这段时间由 login 等(§7.4)。重启后立刻点进游戏,读条最长二十秒出头,自己进去。
+
+### 7.4 【已修,2026-12-11】17 在客户端表现为 3023
+
+**问题**。scene_manager 把 17 定义成「可重试的瞬时拒绝,不是故障」,约定由上游拿同一个请求退避重试(`go/scene_manager/internal/constants/errors.go`)。login 没照做:任何拒绝都翻成 3023,玩家被打回选角,自己一次次点。根因修好以后,§7.2、§7.3 那两种等待仍然存在,只是短了。同一类的码一共四个,以前都是这样收场:
+
+| 码 | 意思 | 一般多久过去 |
+|---|---|---|
+| 15 | 同一个请求的上一次执行还没结束 | 一两秒 |
+| 17 | 旧持有者刚被判死或被顶替,再入屏障还没过 | 最多 20 秒 |
+| 18 | 玩家所在的旧场景服还没写出「已存盘」标记 | 正常交接一两秒;旧场景服崩溃时要等它的注册过期 |
+| 19 | 另一个并发请求抢先改了归属 | 一两秒 |
+
+**做法:在 login 里等,等到就进,等不到才报失败**。按代码走一遍(`go/login/internal/logic/clientplayerlogin/`):
+
+1. `applyLoadedPlayerSession`(`entergamelogic.go`)开始提交会话时定下截止时刻:现在 + 25 秒(`enterGameWaitBudget`)。这条链上所有的等待合用这一份。
+2. `commitEnterGameSession` 提交会话。上一条会话还没清理完时,在这里等(§7.10)。
+3. `enterSceneAfterRechecks`(`enter_scene_retry.go`)进场:
+   - 先复查两件事:连接还在不在、有没有离开过游戏(会话栅栏);角色有没有被冻结(账号目录)。
+   - 调 `SceneManager.EnterScene`。
+   - 放行,或者回的是不可重试的码:照旧返回。
+   - 回的是上表四个码:等一会儿,回到「先复查」那一步,把**同一个请求**再发一次。
+4. 等多久:第一次 200 毫秒,逐次加倍,封顶 2 秒,每次再随机缩短(最多一半)。随机是为了错开:一台场景服崩溃后,它上面的人一起回来,撞的是同一道屏障。
+5. 到截止时刻还不放行:带着最后一次的拒绝返回,推 3023,和以前一样。
+
+客户端、协议、scene_manager 的判定都没改。玩家看到的是读条久一点。
+
+**为什么重发是安全的**。
+- 请求原样不变,`request_id` 也不变。scene_manager 只缓存成功的应答:成功之后再收到同一个请求,原样重放;拒绝时它没写任何东西,还放掉了去重占位,再发就是从头重新判定。
+- 每次发之前都复查。等待途中玩家断线、退出或被冻结,就不再进场,不会在人走了之后又写位置。
+- 等待期间玩家锁一直由这条链持有并续期,同一名玩家不会有第二条链并发进场。
+
+**数字怎么定的**(大小关系由单测 `TestEnterGameWaitBudgetFitsTheDeadlinesAroundIt` 钉住,哪一头改了都会红):
+
+| 数字 | 依据 |
+|---|---|
+| 预算 25 秒,下限 | 要盖住屏障 20 秒 + 清理那一侧最多再晚 2 秒 + 本链下一次重试最多再晚 2 秒 = 24 秒 |
+| 预算 25 秒,上限 | 客户端等进场通知 60 秒。最坏 = 25 秒 + 最后一次 EnterScene 的超时 13.5 秒 = 38.5 秒 |
+| 同时停着的链最多 1200 条(每个 login 副本) | 一台场景服设计 2,250 人,崩溃后一起回来,两个 login 副本各分约 1,125 条。内存按每条 50 KB 估约 60 MB(Pod 上限 512 Mi);每条平均 1.5 秒重试一次,合计约每秒 800 次 |
+
+**复查时又改的两处**(第一版写完当晚复查出来的缺陷,都是「加了等待」带出来的):
+
+1. **login 停机时不坐等**。滚动重启时,login 最多再给在跑的进场链 15 秒(`EnterGameShutdownDrain`),之后强退。一条正在等 20 秒屏障的链会被拦腰砍断,玩家连失败提示都收不到,要干等到客户端 60 秒超时。现在 login 一开始停机就叫醒所有在等的链,它们立刻按手上的拒绝收尾、推 3023,玩家重进时落到别的副本。
+2. **等待不占进场名额**。进场链在一个固定 512 个名额的池里跑。第一版让等待的链占着名额,只好把同时等待的上限压到 64 条,可是一台场景服崩溃就有上千人一起等,绝大多数等不上。现在链一停下来就把名额让出去(池的容量临时加一,等完减回去),再多的人一起等,也不会把别的玩家挡在池外;上限改成上表的 1200。实现在 `go/login/internal/svc/enter_chain_pause.go` 的 `PauseEnterChain`。
+
+**水平扩展**。等待状态只在处理这条链的 login 进程里,没有共享状态,也不新增 Redis 键。1200 的上限按副本算,加 login 副本就加名额。某个副本没了,它手上的玩家重进时落到别的副本,从头再等。
+
+**仍会收到 3023 的情形**:
+- 一台场景服自己崩溃、别的服务都没动。它在 etcd 里的注册要等租约过期(180 秒)才消失,这之前 scene_manager 不能认定它死了,一直回 18;过期之后再加 20 秒屏障。所以它上面的玩家最长约 200 秒进不去。这是[跨区传送设计](../design/cross-zone-scene-travel.md) §11.5 写明的代价,不是这次引入的,login 的 25 秒也盖不住。
+- scene_manager 把屏障配得更长(`SceneReentryBarrierSeconds` 大于 21 秒)。
+- 旧场景服的存盘卡住,迟迟不交人。
+
+**没采用的做法**:
+
+| 做法 | 为什么不用 |
+|---|---|
+| 给客户端加一个「稍后再试」的提示码,由客户端自动重试 | 要改客户端契约,C++ / Go 版与 Java 版同批改;断线、退出、冻结的复查都在服务端,客户端重试只能从头再走一遍进场 |
+| 在 EnterScene 应答里加「多久后再来」字段 | 要改协议。四个码里只有 17 算得出准确时间,另外三个本来就是一两秒;200 毫秒到 2 秒的退避已经够用 |
+| 连别的错误码(没有可用节点、推路由失败等)一起重试 | 那些是故障,不是「过一会儿自己就好」。重试只会拖慢失败提示,还给出问题的服务加压 |
+| 按错误文案判断能不能重试 | 文案是给人看的,改一个词就失效 |
+| 等待时占着名额,把池放大 | 池的大小管的是「同时在干活的链」。放大它等于取消对下游的保护;等待的链不干活,不该算在里面 |
+| 另开一个池,或者用定时器到点再续跑 | 一条链要拆成两段,玩家锁、心跳、失败出口都得跟着搬。让出名额只要几行 |
+| 提交会话与进场各给一份 25 秒 | 最坏 25 + 25 + 13.5 = 63.5 秒,超过客户端的 60 秒。两处等的常常是同一道屏障,合用一份就够 |
+| 加监控指标 | 每条等过的链有开始和结束两行日志,进场池的周期日志也带 `paused=` 当前等待数,够排查。要看分布时再加 |
+| 把节点租约从 180 秒调短 | 180 秒是 2026-05-24 压测后从 60 秒调上来的:开服高峰时续租的应答迟到,节点被误判失联。它影响全部 C++ 节点,不能为这一处改回去 |
+
+**Java 版**:待做,已登记在 Java 仓 `PARITY.md`。
 
 ### 7.5 【环境,不属本仓代码】本机频繁蓝屏
 
@@ -655,9 +765,48 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
 
 11:13:55.515,login 替换宕机前的旧会话时,踢线命令带的是旧 gate 实例 `9e6e32c0…`,新 gate `4a645330…` 按 `target_instance_id` 防僵尸规则丢弃(AGENTS §7 第 2 条)。符合预期。
 
-### 7.9 【未评估】本地停服脚本是强杀
+### 7.9 【已修,2026-12-11】本地停服脚本是强杀
 
-`cpp_nodes.ps1 -Command stop` 用 `Stop-Process -Force`,scene 不做退出存盘、不释放资格:会丢最后一次存盘之后的进度,也会留下资格。是否改成先排空再停,不在本次范围,未评估。本次修复之后,它不再导致重启后进场被挡。
+**问题**。`cpp_nodes.ps1 -Command stop` 以前用 `Stop-Process -Force`。对节点来说这和崩溃一样:scene 不做退出存盘,丢掉最后一次存盘之后的进度(最多约 65 秒);也不释放资格,「旧实例的章」留在 Redis 里,下次启动只能走 §3.6 那条「被同号新进程顶替」的接管。也就是说,本机每次正常停服都在制造事故的第 2 个触发条件(§4)。
+
+**做法**(`tools/scripts/cpp_nodes.ps1` 的 `Invoke-Stop`):
+
+1. 先给全部节点各发一次 Ctrl+C,复用 `go_services.ps1 -Command signal-only`,那是仓库里唯一的控制台信号实现。scene 收到后走自己的停机流程:在线玩家逐个退出存盘,等落盘确认,写释放标记,然后退出进程。
+2. 全部发完再开始计时,按同一个截止时间逐个等,缺省 40 秒。节点自己收尾最多 20 秒(`node.cpp` 的 `kShutdownCompletionWaitTimeout`),留一倍余量。逐个「发、等」会让总时长变成各节点之和。
+3. 到点没退的强杀,并警告最后一次存盘之后的进度可能丢了。信号发不出去的立刻强杀。
+4. 要模拟崩溃,或者节点卡死,用 `-ForceStop`,行为和以前一样。故障演练脚本用的就是它。
+5. `dev_tools.ps1 -Command dev-stop` 改成先停 C++ 节点、再停 Go 服务。scene 退出时的存盘要提交给 `go/db`,Go 先停就存不进去。
+
+停之前还会核对进程:记录里的进程号可能在重启电脑之后被别的程序占用,对不上就不碰它(`Get-TrackedNodeProcess`,另一个窗口加的)。
+
+**没采用的做法**:把强杀前的等待设成无限(节点卡死时停服永远不返回);给节点加一个远程「请退出」的接口(本机已有控制台信号,K8s 上有 SIGTERM,再加一条入口要另外做鉴权)。
+
+**线上不受影响**:K8s 停节点走 SIGTERM 和排空流程([scene-node-planned-drain.md](../design/scene-node-planned-drain.md)),不经这个脚本。
+
+### 7.10 【已修,2026-12-11】上一条会话的清理被同一道屏障拖住,login 只等 5 秒
+
+读代码查出来的,本机日志里没有出现过。
+
+**什么时候会碰上**:玩家断线后 30 秒内,服务器被强杀或宕机。
+
+1. 断线后,player_locator 给这条会话留 30 秒,等玩家回来。30 秒在停机期间过去了。
+2. 重启后,player_locator 在 16 秒内轮到这条过期会话,开始清理:删掉会话记录,再请 scene_manager 删掉位置记录(`LeaveScene`)。
+3. 位置记录的旧持有者被同号新进程顶替了,屏障没过,scene_manager 不让删,让它过会儿再来。
+4. 在清理做完之前,这名玩家的登录写不进会话记录(防止新旧两条会话搅在一起),login 只能等。
+
+以前两头都不合适:清理那一侧按「已经等了多久就再等多久」重试,落在第 0、2、4、8、16、32 秒。最坏时屏障在第 20 秒结束,真正清掉却要到第 32 秒。login 这一侧只等 5 秒。所以玩家重启后点进游戏,照样要被打回选角好几次。
+
+**做法**:
+
+1. **清理那一侧等到屏障结束就来**。scene_manager 知道屏障还剩多少秒,直接把这个数作为重试间隔告诉 player_locator(`go/scene_manager/internal/logic/leave_release.go` 的 `newHolderReleasePendingError`)。间隔仍钳在 2～30 秒。player_locator 本来就按这个间隔重试,不用改。
+2. **login 和进场合用 25 秒**。等清理和等进场,等的是同一道屏障;清理做完时位置记录已经删掉,进场那一步就没有旧持有者要等了。所以不用各给一份。
+3. **等清理时每次重试前也查连接**。5 秒变成 25 秒之后,中途断线的玩家会更多。连接一断,链就结束、放掉玩家锁,玩家换一条连接重登时不会被自己上一条链挡住。
+
+清理最晚在第 22 秒做完(屏障 20 秒 + 间隔下限 2 秒),login 最晚在第 24 秒再试一次,落在 25 秒以内。
+
+**边界**:player_locator 每个副本一条一条地处理过期会话。过期会话特别多、又都在等同一道屏障时,排在后面的仍可能超过 25 秒,那几名玩家会收到一次 3023。数据不受影响。
+
+推导、没采用的做法和测试见 [location-release-binding.md](../design/location-release-binding.md) §19.9。
 
 ## 8. 教训
 
@@ -671,6 +820,13 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
    - Go 服务日志每次启动都重写,上一轮的看不到(本次上午那轮就查不到了)。要留证据,得在重启前拷走,或者像本文这样把原文摘进附录。
      已修(2026-12-09):`go_services.ps1` 与 `cpp_nodes.ps1` 起实例前先把上一轮的 stdout / stderr 挪进 `run/logs/<go_services|cpp_nodes>/archive/<启动时刻>/`,见 [log-management.md](log-management.md)「上一轮的启动器日志」。
 5. **凭镜像里的事实放行,放行前要向 etcd 证实这件事本身**。12-09 加证据 b 时只复核了「旧实例不在册」,没有复核 b 自己依赖的「现任实例这条注册没换过」,12-10 晚重审才补上(§5.7)。安全论证里每一条默认成立的前提,都要问一句它的来源会不会过时。
+6. **「可重试」的码要有人真的去重试**。scene_manager 早就写明 17 由上游退避重试,login 却一律当失败,最后是玩家在重试(§7.4)。定义可重试的错误时,同时定下由谁重试、重试多久。
+7. **往一条链里加等待,要顺着查四件事**(§7.4、§7.10 的缺陷都是漏查其中一件):
+   - 停机时谁来叫醒它,等待会不会比停机给的时间还长;
+   - 它等的时候占着什么(池名额、锁、连接),占多少、会不会挡住不相干的人;
+   - 前后步骤会不会等的是同一件事,能不能合用一份预算,合起来超不超过客户端的等待;
+   - 等待途中玩家走了怎么收尾。
+8. **由别处的数字推出来的时长,要写成单测**。25 秒是由屏障、RPC 超时、客户端等待、停机窗口四个数算出来的,散在三个服务和客户端里。只写注释的话,哪天有人改了其中一个,没人会想起它;现在单测直接读服务端那几份源码和配置来核对(客户端的 60 秒在另一个仓库,抄在单测里,注明了出处)。
 
 ## 9. 证据索引
 
@@ -683,6 +839,7 @@ System 日志当天 00:00–19:31 记了 28 次 Kernel-Power 41。上午 10:56 �
 | `run/logs/go_services/{scene_manager,login,player_locator,data_service,db}.{stdout,stderr}.log` | 本轮 Go 服务,11:12 起 | 当时每次启动重写;2026-12-09 起下次启动会挪进 `run/logs/go_services/archive/<启动时刻>/`。关键原文已摘入附录 A |
 | `run/logs/go_services/archive/20261210-081605-702/` | 事故那一轮(12-09 11:12 起)的 Go 服务日志,12-10 08:16 启动时归档 | 旧二进制;`code=17` 8 次、3023 8 次(§6.1) |
 | `run/logs/go_services/archive/20261210-084545-536/`、`20261210-090644-158/`、`20261210-091823-480/` | 12-10 三次整服重启后的进场 | 新二进制;scene_manager 按证据 b 放行的 INFO 各 1 条(§6.1) |
+| GitHub Actions run 48763973929、48763979144(提交 `81189e208`) | `go/scene_manager`、`go/login` 的编译与单测;两个停服脚本的契约测试 | 2026-12-11 05:28 推送触发(§6.2) |
 | `run/logs/game-launcher/20261209-091208-116/`、`20261209-111123-133/` | 上午、11:11 两轮 `start_game.ps1` 的启动记录 | `launcher.log` |
 | Windows System 日志 | Kernel-Power 41(带 BugcheckCode)、EventLog 6008 | `Get-WinEvent -FilterHashtable @{LogName='System'; Id=41,6008}` |
 | `mmorpg-client` `GameClient.cs`、`GameClient.RoleSwitch.cs` | 3023 回选角与 `MaxEnterReselects = 3` | 客户端 2026-11-12(`2978c8071`)起的行为 |

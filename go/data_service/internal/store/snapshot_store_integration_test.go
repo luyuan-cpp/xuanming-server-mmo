@@ -1354,7 +1354,7 @@ func TestSnapshotMigration_RefusesSameNamedPlainColumn(t *testing.T) {
 // 锁面只取决于执行计划,并发用例只能按概率撞上,而 EXPLAIN 每次都答得出来。
 // 这条点删若退化成 `WHERE snapshot_guid = ? AND id > ?` 的二级索引范围删,取锁顺序就与在线写者相反
 // (写者先聚簇后二级,范围删先二级 next-key X 后回表),构成残余环;一次 1213 会让整条
-// MigrateSchema 失败(AutoMigrate 下三个 store 全置 nil)。
+// MigrateSchema 失败(整次 -migrate 失败退出)。
 // 对生产代码里**同一段 SQL** 做 EXPLAIN,不在用例里另抄一份。
 func TestSnapshotMigration_DedupePointDeleteUsesPrimaryKey(t *testing.T) {
 	db := storetest.NewMigratedDB(t)

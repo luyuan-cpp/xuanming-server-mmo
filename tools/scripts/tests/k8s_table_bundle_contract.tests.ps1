@@ -47,7 +47,7 @@ function Import-K8sDeployFunctions {
     }
 }
 
-Test-Case 'table-bundle-alerts.yaml 包含 4 条告警、指标与代码同源、runbook 存在且告警名全仓唯一' {
+Test-Case 'table-bundle-alerts.yaml 包含 5 条告警、指标与代码同源、runbook 存在且告警名全仓唯一' {
     $alertsText = Read-RepoText 'deploy/k8s/table-bundle-alerts.yaml'
     Assert-Match -Text $alertsText -Pattern '(?m)^kind:\s*PrometheusRule\s*$' -Because '标准 PrometheusRule 清单'
 

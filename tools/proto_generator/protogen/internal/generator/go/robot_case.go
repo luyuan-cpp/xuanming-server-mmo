@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"go/format"
 	"path/filepath"
 	"sync"
 	"text/template"
@@ -145,7 +146,12 @@ func generateTotalHandlerFile(fileName string, cases []HandlerCase, templatePath
 	if err := tmpl.Execute(&content, CasesData{Cases: cases}); err != nil {
 		return fmt.Errorf("render %s: %w", fileName, err)
 	}
-	if err := utils.WriteFileIfChanged(fileName, content.Bytes()); err != nil {
+	// 过一遍 gofmt:注册表 map 的列对齐随消息名长短变,模板手拼做不到;生成物不该被 tools/scripts/check_go_format.py 点名。
+	formatted, err := format.Source(content.Bytes())
+	if err != nil {
+		return fmt.Errorf("rendered %s is not valid Go: %w", fileName, err)
+	}
+	if err := utils.WriteFileIfChanged(fileName, formatted); err != nil {
 		return err
 	}
 

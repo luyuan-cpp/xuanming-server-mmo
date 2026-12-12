@@ -47,7 +47,7 @@ func TestEtcYamlContractValues(t *testing.T) {
 	if c.MySQL.DBName != data.DatabaseName {
 		t.Errorf("MySQL.DBName = %q, want %q(D-14 独占库)", c.MySQL.DBName, data.DatabaseName)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("本地dev也必须显式迁移，常驻默认仅核对表结构")
 	}
 	if len(c.ControlRedis.Addrs) == 0 || c.ControlRedis.DB != 0 {
@@ -303,12 +303,12 @@ func TestRequestBudgetAndAutoMigrate(t *testing.T) {
 	if got := c.RequestBudget(); got != 2500*time.Millisecond {
 		t.Errorf("RequestBudget = %v, want 2.5s", got)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("没写Schema段默认只读核对")
 	}
 	no := false
 	c.Schema.AutoMigrate = &no
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("显式 false 应只跑 plan")
 	}
 }

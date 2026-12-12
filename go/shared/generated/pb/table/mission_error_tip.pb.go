@@ -24,14 +24,11 @@ const (
 type MissionError int32
 
 const (
-	MissionError_kMission_errorOK                MissionError = 0
-	MissionError_kMissionTypeAlreadyExists       MissionError = 5000
-	MissionError_kMissionAlreadyCompleted        MissionError = 5001
-	MissionError_kMissionIdNotInRewardList       MissionError = 5002
-	MissionError_kPlayerMissionComponentNotFound MissionError = 5003
-	MissionError_kMissionIdRepeated              MissionError = 5004
-	MissionError_kConditionIdOutOfRange          MissionError = 5005
-	MissionError_kMissionNotInProgress           MissionError = 5006
+	MissionError_kMission_errorOK          MissionError = 0
+	MissionError_kMissionTypeAlreadyExists MissionError = 5000
+	MissionError_kMissionAlreadyCompleted  MissionError = 5001
+	MissionError_kMissionIdNotInRewardList MissionError = 5002
+	MissionError_kMissionIdRepeated        MissionError = 5004
 )
 
 // Enum value maps for MissionError.
@@ -41,20 +38,14 @@ var (
 		5000: "kMissionTypeAlreadyExists",
 		5001: "kMissionAlreadyCompleted",
 		5002: "kMissionIdNotInRewardList",
-		5003: "kPlayerMissionComponentNotFound",
 		5004: "kMissionIdRepeated",
-		5005: "kConditionIdOutOfRange",
-		5006: "kMissionNotInProgress",
 	}
 	MissionError_value = map[string]int32{
-		"kMission_errorOK":                0,
-		"kMissionTypeAlreadyExists":       5000,
-		"kMissionAlreadyCompleted":        5001,
-		"kMissionIdNotInRewardList":       5002,
-		"kPlayerMissionComponentNotFound": 5003,
-		"kMissionIdRepeated":              5004,
-		"kConditionIdOutOfRange":          5005,
-		"kMissionNotInProgress":           5006,
+		"kMission_errorOK":          0,
+		"kMissionTypeAlreadyExists": 5000,
+		"kMissionAlreadyCompleted":  5001,
+		"kMissionIdNotInRewardList": 5002,
+		"kMissionIdRepeated":        5004,
 	}
 )
 
@@ -89,16 +80,13 @@ var File_mission_error_tip_proto protoreflect.FileDescriptor
 
 const file_mission_error_tip_proto_rawDesc = "" +
 	"\n" +
-	"\x17mission_error_tip.proto*\xfc\x01\n" +
+	"\x17mission_error_tip.proto*\x9d\x01\n" +
 	"\rmission_error\x12\x14\n" +
 	"\x10kMission_errorOK\x10\x00\x12\x1e\n" +
 	"\x19kMissionTypeAlreadyExists\x10\x88'\x12\x1d\n" +
 	"\x18kMissionAlreadyCompleted\x10\x89'\x12\x1e\n" +
-	"\x19kMissionIdNotInRewardList\x10\x8a'\x12$\n" +
-	"\x1fkPlayerMissionComponentNotFound\x10\x8b'\x12\x17\n" +
-	"\x12kMissionIdRepeated\x10\x8c'\x12\x1b\n" +
-	"\x16kConditionIdOutOfRange\x10\x8d'\x12\x1a\n" +
-	"\x15kMissionNotInProgress\x10\x8e'B$\n" +
+	"\x19kMissionIdNotInRewardList\x10\x8a'\x12\x17\n" +
+	"\x12kMissionIdRepeated\x10\x8c'B$\n" +
 	"\x0ecom.game.tableZ\x12generated/pb/tableb\x06proto3"
 
 var (

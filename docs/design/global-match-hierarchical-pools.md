@@ -136,7 +136,7 @@ match 副本形态不变（RPC 前端 + 写者 + formation 执行者），共连
 
 - 池归属：`internal/poolowner`，成员表 = etcd 里注册的 `MatchNodeService` 实例（`svc.MatchNodes` watcher）；
 - 撮合循环：`logic/global_pool_matcher.go`（`StartGlobalPoolMatcher`、`claimImmediately`）；读池：`authority/pool_scan.go`；
-- 机房内选点：`internal/battleplace`（随机两选一取负载较低者；节点自报 CLOSED 不选；节点准入拒绝后 30 秒本地熔断。负载与可分配状态的来源见下文 R6）；
+- 机房内选点：`internal/battleplace`（随机两选一取负载较低者；节点自报 CLOSED 不选；节点准入拒绝、连不上或预检不过时本地熔断，连续出事按次数递增 30、60、90…秒、封顶 300 秒，建房成功清零；预检问到登记的地址上已是另一个实例时本副本永不再选它（2026-12-11，见 `docs/design/smoke-only-defect-gates.md` 第 7 节 C「死实例反复被选中」）。负载与可分配状态的来源见下文 R6）；
 - 探测目标：`logic/network_probe.go` 的 `probeTargets`（每个机房在可探测节点上按玩家做最高随机权重哈希，自报 CLOSED 的不探，见下文「探测目标」）；
 - 模板目录：`internal/catalog`（§7）。
 
@@ -147,7 +147,7 @@ match 副本形态不变（RPC 前端 + 写者 + formation 执行者），共连
 - **可分配状态** `NodeInfo.admission`（`proto/common/base/common.proto` 字段 14，只有 battle 填）：etcd 首发前填 CLOSED；建房准入闸打开且 Agones 会放行许可（未排空、不在 Starting / ShuttingDown / Stopped）后改 OPEN；排空、停机、维护关闸改回 CLOSED。battle 的 loop 上 1 秒一拍，比对期望值与 **watch 回读到的自身登记**（battle 本来就 watch 自己的前缀做劫持检测与注册自检），不一致且注册链空闲才 `EtcdManager::UpdateNodeInfo()`；同一个值写出 5 秒后回读仍不一致就补写。稳态零写入；生成的 etcd 客户端在 RPC 失败时不回调，丢掉的 Put 靠回读对账自愈。回读看不到自己的键、租约未确认有效、在重注册或有在途注册 CAS 时不写，因为此刻 Put 会抢在注册链的 `PutIfAbsent` 之前建出服务键、让框架重新分配 node_id；这期间期望值只留在内存的 NodeInfo 里，由首发 / 重注册整份带出去。停机关闸当场再对账一次。实现：`cpp/nodes/battle/battle_admission_advertise.h`（纯决策，单测在 `cpp/nodes/battle/tests/battle_admission_gate_test.cpp`）、`cpp/nodes/battle/main.cpp`。
 - **负载**：房间数随 `CreateBattleResponse.room_count`（`proto/battle/battle_node.proto` 字段 5）捎回，不另发流量，也不进注册信息。match 在每个 CreateBattle 成功应答（`logic/gather.go` 开局、`logic/global_match.go` 恢复重放）调 `Placement.Observe`。
 - **match 选点**：CLOSED 不可选（`Regions`、`Pick` 都排除）。UNSPECIFIED 视为可选，这是有意的 fail-open：新版 battle 首发前就填 CLOSED，UNSPECIFIED 只来自旧版本；滚动升级时把旧节点判成不可选会让整个机房没有节点、排队成局全部失败；误选的代价有界（battle 在任何副作用之前以 `battle_not_allocatable` 拒绝，本副本熔断它）。负载 = 60 秒内的上报房间数 + 本副本在途；读数过期按未知处理、只看在途，否则一次旧的高读数会让节点一直被避开、读数永远等不到刷新。代价：没有读数的节点显得更闲，会先被多选几次（选中即刷新读数）；混版本期间不上报的旧节点一直显得更闲。
-- **指标** `match_battle_nodes{state}`（open / unspecified / closed / cooldown / invalid），每个撮合轮刷新，不负责任何池的副本也报。
+- **指标** `match_battle_nodes{state}`（open / unspecified / closed / cooldown / gone / invalid；gone 于 2026-12-11 加入），每个撮合轮刷新，不负责任何池的副本也报。
 - **「可分配」判定全仓一份**：`battle_admission::AcceptsNewRooms`（准入闸为 kOpen 且 `BattleNodeImpl::LifecycleGrantsPermits()`）。§5.5 落库前预检 `rejects_new_battles` 的 battle 侧填值复用它，不另写一份：`BattleNodeImpl::HandleQueryBattleCreation`（`cpp/nodes/battle/handler/grpc/battle_node.cpp` 守护段）读每秒对账写进内存 `NodeInfo.admission` 的期望值，`admission != OPEN` 即为真。这个函数是静态的、拿不到准入闸，所以读已算好的值，代价是最多晚一个对账周期（1 秒）。
 
 **探测目标（2026-11-19 落码，未编译）。** 探测计划（`GetNetworkProbePlan`）给每个机房发一个目标，玩家直连那台 battle 的客户端端口测 RTT、拿签名回执。
@@ -292,8 +292,8 @@ Join 事务提交后派一个后台任务（`claimImmediately`，3 秒预算，�
   - 战斗期限 = 提交时刻 + 120 秒备战预算（一代工作租约）+ 模板 `time_limit`（缺省 180 秒，上限 3600 秒）。
   - 计分排队局的组内队伍分极差（2026-11-05）：用加锁读出的票按 `ratingrule.UnitCenti` 算每个单位的队伍分，极差不得超过组内最长等待者的容差，否则回 `ErrRatingSpread`（开头「计分组排」第 7 条）。撮合已经按锚点容差挑过，这道复核是纵深防御：撮合和提交点各自按同一份规则判，规则参数进策略指纹。
 - 成局失败只剔除**确定由自己导致**的肇事者：不在线或未进场、scene 以业务码（非 fault 码）拒绝备战、配表指纹不一致。其单排票在同一事务里置 4（`FinishFailed`）；肇事者属于整队时整队照常回队，由 `CheckParty` 决定是否撤单，绝不拆队；其余成员保留原入队时刻回队，`not_before` +1 秒。读位置失败、RPC 超时或断连、scene 故障码等结果未知的失败不定罪（`errPrepareRejected`）。
-- 建房被节点准入拒绝（`battle_not_allocatable`）时，本副本把该节点熔断 30 秒；该成局原件仍按 UNKNOWN 走唯一 SQL 终局，不因"房间必未建成"提前释放（已持久 Create 原件的失败只能等终局，见 `globalAbortPrepared`）。
-- **落库前预检（2026-11-05）**：gather 落 Create 原件之前本来就要调一次 `QueryBattleCreation` 核终局协议能力，应答新增 `rejects_new_battles`（节点此刻会拒绝新建房：准入闸未开或已关、Agones 排空、正在停机）。为真时本局干净失败：原件还没落库，`globalDestroy` 走无原件短路，全员保留原入队时刻回队，并熔断该节点 30 秒。它只收窄"选中节点之后才开始排空"的窗口，CreateBattle 的三道准入仍是唯一判定；缺省 false，旧节点照旧。battle 侧填值复用 R6 的「可分配」判定（全仓只留一份），2026-11-05 已随 R6 落码（未编译）：回显了本实例时按内存 `NodeInfo.admission != OPEN` 填，目标实例不符的空回包不填（§5.1 R6 段）。
+- 建房被节点准入拒绝（`battle_not_allocatable`）时，本副本把该节点熔断（首次 30 秒，连续出事递增、封顶 300 秒，2026-12-11 起，见上文「机房内选点」）；该成局原件仍按 UNKNOWN 走唯一 SQL 终局，不因"房间必未建成"提前释放（已持久 Create 原件的失败只能等终局，见 `globalAbortPrepared`）。
+- **落库前预检（2026-11-05）**：gather 落 Create 原件之前本来就要调一次 `QueryBattleCreation` 核终局协议能力，应答新增 `rejects_new_battles`（节点此刻会拒绝新建房：准入闸未开或已关、Agones 排空、正在停机）。为真时本局干净失败：原件还没落库，`globalDestroy` 走无原件短路，全员保留原入队时刻回队，并熔断该节点（同上，首次 30 秒）。它只收窄"选中节点之后才开始排空"的窗口，CreateBattle 的三道准入仍是唯一判定；缺省 false，旧节点照旧。battle 侧填值复用 R6 的「可分配」判定（全仓只留一份），2026-11-05 已随 R6 落码（未编译）：回显了本实例时按内存 `NodeInfo.admission != OPEN` 填，目标实例不符的空回包不填（§5.1 R6 段）。
 - 根治"已落原件、确定没建房还要等到期"的路径归数据覆盖审计会话（2026-11-05 接手评估）：过了原件的 `AdmitBeforeMs` 加时钟余量、且同一目标实例回 ABSENT / ABORTED 时提前判 ABORT。终局协议的规则以那边的落码为准。
 
 ### 5.6 内存撮合与写者增量缓存（2026-11-12 定案：都不做）

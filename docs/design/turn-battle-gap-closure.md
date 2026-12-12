@@ -300,7 +300,7 @@ blob、同一次落盘**,于是两者同生共死:崩溃 → 一起没 → pendi
 | 缓存让位于账本 | `ApplySettlementToEntity` 在账本未命中时,先清掉进程内缓存里这一局的陈旧已完成项再应用 —— 当场应用,不再「本轮不应用、等下一次投递」(登录钩子只投这一次) |
 | 条目回收 | 销账 EVAL **成功回调**里才 `ForgetApplied`。所以账本只登记"已应用但销账未确认"的局,稳态长度 0~1 |
 | 排空兜底 | reaper(30s)第二遍扫账本补 Ack —— 不依赖 battle 发件箱(它只重投 12 轮 120s 就放弃) |
-| 加列强制 | go/db 在 `AutoMigrateSchema=false` 时启动期只读核对表结构(`proto_sql.assertSchemaUpToDate`):缺 proto 声明的列、或缺表且迁移台账没有干净基线(预建的空库)就拒启并打印补列命令;类型漂移只打 `SCHEMA-DRIFT:` 日志不阻断。操作细节见 [merge-zone-runbook.md](../ops/merge-zone-runbook.md) §4 |
+| 加列强制 | go/db 在 `AutoMigrateSchema=false` 时启动期只读核对表结构(`proto_sql.assertSchemaUpToDate`):缺 proto 声明的列、或缺表且迁移台账没有干净基线(预建的空库)就拒启并打印补列命令;类型漂移只打 `SCHEMA-DRIFT:` 日志不阻断。操作细节见 [merge-zone-runbook.md](../ops/merge-zone-runbook.md) §4〔2026-12-11 更正:常驻 go/db 一律不做 DDL,`AutoMigrateSchema=true` 直接拒启,所以这道只读闸不再以 false 为前提;它挂在按需打开存档库时(`store_registry.go`),拦下的是打开那个库,不是进程启动〕 |
 
 #### 为什么两条判据必须分开
 

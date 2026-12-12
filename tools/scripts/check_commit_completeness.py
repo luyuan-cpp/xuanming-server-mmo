@@ -12,16 +12,18 @@
    索引里留着旧的大写名;Windows 不分大小写所以能读到,Linux 上按小写名找不到)。
    规则 C:索引里每一段路径的大小写都要与磁盘上的一致。只在不分大小写的文件系统上才可能不一致,在 Linux 的 CI 上恒过。
 
-「会被提交」= 已入库的文件 + 没入库也没被忽略的文件(`git add -A` 会带上的),工作区里已删除的不算。
+「会被提交」:不带参数时 = 已入库的文件 + 没入库也没被忽略的文件(`git add -A` 会带上的),工作区里已删除的不算,
+内容读工作区;带 --staged 时 = 暂存区里的条目,内容也读暂存区(提交前钩子用这个,查的正是这次要提交的东西)。
 生成物与协议不同步(go/proto 的 *.pb.go 比 proto/ 旧)不在这里查:那要跑 protoc,见
 docs/design/smoke-only-defect-gates.md 第 7 节 A。
 
-谁跑、何时跑:CI 每次提交(.github/workflows/commit-completeness.yml);Claude 交付 Go 或生成物改动之前在本机跑一次
-(本机是 Windows,规则 C 只有本机查得出)。
+谁跑、何时跑:CI 每次提交(.github/workflows/commit-completeness.yml);提交前钩子 .githooks/pre-commit 在暂存区改到
+go/、robot/、generated/ 时带 --staged 跑(钩子要每个检出启用一次:git config core.hooksPath .githooks);
+Claude 交付 Go 或生成物改动之前在本机跑一次(AGENTS.md §10.1)。规则 C 只有在不分大小写的本机查得出,CI 上恒过。
 红了怎么办:规则 A —— 把目录 git add 进来,或去掉忽略它的 .gitignore 规则;规则 B —— 让 Gemini 在 robot/ 下跑
 `go mod vendor` 后一起提交;规则 C —— `git mv <索引里的名字> <磁盘上的名字>`。
 
-用法:python -X utf8 -B tools/scripts/check_commit_completeness.py    (有发现时退出码 1)
+用法:python -X utf8 -B tools/scripts/check_commit_completeness.py [--staged]    (有发现时退出码 1)
 """
 
 import os
@@ -97,8 +99,8 @@ def missing_go_packages(files, read_text):
     return problems
 
 
-def stale_vendor_copies(files, read_bytes):
-    """规则 B。返回逐条说明。"""
+def stale_vendor_copies(files, read_text, content_key):
+    """规则 B。content_key(path) 返回可比较的内容(工作区:换行统一成 LF 的字节;暂存区:blob id)。返回逐条说明。"""
     file_set = set(files)
     problems = []
     for modules_txt in sorted(p for p in files if p.endswith("/vendor/modules.txt") and p.split("/")[0] in GO_ROOTS):
@@ -106,7 +108,7 @@ def stale_vendor_copies(files, read_bytes):
         go_mod = module_dir + "/go.mod"
         if go_mod not in file_set:
             continue
-        _, replaces = parse_go_mod(read_bytes(go_mod).decode("utf-8"))
+        _, replaces = parse_go_mod(read_text(go_mod))
         for replaced, relative_dir in sorted(replaces.items()):
             copy_root = f"{module_dir}/vendor/{replaced}/"
             source_root = posixpath.normpath(posixpath.join(module_dir, relative_dir))
@@ -114,7 +116,7 @@ def stale_vendor_copies(files, read_bytes):
                 source = f"{source_root}/{copy[len(copy_root):]}"
                 if source not in file_set:
                     problems.append(f"{copy}: no such file in {source_root}/ any more")
-                elif read_bytes(copy).replace(b"\r\n", b"\n") != read_bytes(source).replace(b"\r\n", b"\n"):
+                elif content_key(copy) != content_key(source):
                     problems.append(f"{copy}: differs from {source}")
     return problems
 
@@ -140,27 +142,75 @@ def case_mismatches(tracked, list_dir):
     return sorted(problems)
 
 
-def _git_paths(*args):
-    out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", *args], capture_output=True, check=True).stdout
+def _git_paths(repo, *args):
+    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", *args], capture_output=True, check=True).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
-def _list_dir(relative):
+def index_entries(repo, *pathspecs):
+    """暂存区里的普通文件:{路径: blob id}。子模块(160000)与合并冲突中的条目(stage 非 0)不算。"""
+    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "-s", "--", *pathspecs], capture_output=True, check=True).stdout
+    entries = {}
+    for record in out.decode("utf-8").split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        mode, oid, stage = meta.split()
+        if stage == "0" and mode != "160000":
+            entries[path] = oid
+    return entries
+
+
+def read_blobs(repo, oids):
+    """一次 `git cat-file --batch` 读出这些 blob:{blob id: 字节}。"""
+    wanted = sorted(set(oids))
+    if not wanted:
+        return {}
+    out = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input="".join(o + "\n" for o in wanted).encode(),
+                         capture_output=True, check=True).stdout
+    blobs, pos = {}, 0
+    while pos < len(out):
+        header_end = out.index(b"\n", pos)
+        oid, _kind, size = out[pos:header_end].decode().split()
+        start = header_end + 1
+        blobs[oid] = out[start:start + int(size)]
+        pos = start + int(size) + 1  # 内容后面跟一个换行
+    return blobs
+
+
+def collect_findings(repo, staged):
+    """跑三条规则。staged=False 查工作区里「git add -A 后会提交」的内容;staged=True 查暂存区。"""
+    if staged:
+        index = index_entries(repo, *GO_ROOTS)
+        go_files = sorted(index)
+        # 规则 A 读非 vendor 的 .go 与 go.mod;规则 B 只比 blob id(暂存区里文本已按 .gitattributes 统一成 LF)。
+        blobs = read_blobs(repo, [index[p] for p in go_files
+                                  if "/vendor/" not in p and (p.endswith(".go") or posixpath.basename(p) == "go.mod")])
+        read_text = lambda p: blobs[index[p]].decode("utf-8", errors="replace")
+        content_key = index.__getitem__
+    else:
+        go_files = sorted({p for p in _git_paths(repo, "-c", "-o", "--exclude-standard", "--", *GO_ROOTS) if (repo / p).is_file()})
+        read_text = lambda p: (repo / p).read_text(encoding="utf-8", errors="replace")
+        content_key = lambda p: (repo / p).read_bytes().replace(b"\r\n", b"\n")
+    return go_files, {
+        "A: imported Go package that would not be committed": missing_go_packages(go_files, read_text),
+        "B: vendored copy of an in-repo module is out of date (run `go mod vendor` in that module)": stale_vendor_copies(
+            go_files, read_text, content_key),
+        "C: path case in the git index differs from the disk (fix with `git mv`)": case_mismatches(
+            _git_paths(repo, "-c"), lambda d: _list_dir(repo, d)),
+    }
+
+
+def _list_dir(repo, relative):
     try:
-        return set(os.listdir(REPO / relative))
+        return set(os.listdir(repo / relative))
     except OSError:
         return None
 
 
-def main():
-    go_files = sorted({p for p in _git_paths("-c", "-o", "--exclude-standard", "--", *GO_ROOTS) if (REPO / p).is_file()})
-    findings = {
-        "A: imported Go package that would not be committed": missing_go_packages(
-            go_files, lambda p: (REPO / p).read_text(encoding="utf-8", errors="replace")),
-        "B: vendored copy of an in-repo module is out of date (run `go mod vendor` in that module)": stale_vendor_copies(
-            go_files, lambda p: (REPO / p).read_bytes()),
-        "C: path case in the git index differs from the disk (fix with `git mv`)": case_mismatches(_git_paths("-c"), _list_dir),
-    }
+def main(argv):
+    staged = "--staged" in argv
+    go_files, findings = collect_findings(REPO, staged)
     total = sum(len(v) for v in findings.values())
     for title, problems in findings.items():
         if problems:
@@ -177,4 +227,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

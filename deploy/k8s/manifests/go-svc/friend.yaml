@@ -56,7 +56,7 @@ spec:
   # 多实例安全:好友写路径全部收在单条 MySQL 事务里(容量守卫行锁最先,统一锁序,解 AddFriend↔AcceptFriend 的 ABBA 环),
   # 配额 / 限流是 Redis 单 key 的 INCR+EXPIRE,缓存是带 hash tag 的单 key —— 实例之间不需要协调;
   # node_id 由 etcd CAS 分配(go/shared/noderegistry),路由服随机挑。
-  # 启动期迁移(仅 dev 档 AutoMigrate=true)由 go/schemamigrate 的 GET_LOCK 串行化,两副本同时起不会并发 DDL。
+  # 常驻进程启动只读核对表结构、不发 DDL(Schema.AutoMigrate=true 直接拒启),两副本同时起不会并发 DDL;表由 friend-migrate Job 建。
   # ⚠ friend_request 的过期清理 sweep 在**每个副本**里都跑(见 friend.go 的启动横幅 sweep 行):
   #   它是幂等的分批 DELETE,两个副本同时清只是各删一批,不会写坏数据;出厂 Mode=delete(取自 go/friend/etc/friend.yaml)。
   # replicas>=2 是「容错不降级」的最低冗余。崩溃切换窗口 = ConfigMap 的 LeaseTTL(路由服 PickRandom 不看连接状态)。

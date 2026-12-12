@@ -55,7 +55,7 @@ metadata:
 spec:
   # 多实例安全:P1 只有读 + 收藏写(INSERT IGNORE / DELETE,幂等),listing_id 由 data_service 号段发,
   # 实例之间不需要协调;node_id 由 etcd CAS 分配(go/shared/noderegistry),路由服随机挑。
-  # 启动期迁移(仅 dev 档 AutoMigrate=true)由 go/schemamigrate 的 GET_LOCK 串行化,两副本同时起不会并发 DDL。
+  # 常驻进程启动只读核对表结构、不发 DDL(Schema.AutoMigrate=true 直接拒启),两副本同时起不会并发 DDL;表由 trade-migrate Job 建。
   # replicas>=2 是「容错不降级」的最低冗余。崩溃切换窗口 = ConfigMap 的 LeaseTTL(路由服 PickRandom 不看连接状态)。
   replicas: 2
   # SQL 写者是 StatefulSet:Pod 序号就是写者名册的槽位,每次启动在同一槽位上换代,名册不随启动次数消耗

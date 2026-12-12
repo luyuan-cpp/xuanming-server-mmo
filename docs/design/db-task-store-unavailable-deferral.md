@@ -197,7 +197,7 @@
 - 只用于业务连接池（本 zone 库与按需打开的落点库，`newServiceMysqlConfig`）。迁移入口（`cmd/migrate`）与建库仍用不带超时的配置：DDL 可能合法地跑几分钟，迁移 runner 在自己的会话上另设锁等待。
 - **会话级锁等待必须短于读超时**（评审 F3）：客户端读超时只关掉自己这一侧的连接，已经发给 MySQL 的语句不会被撤回。让服务端先以 1205 中止排在锁后面的语句，超时之后就不会留下事后生效的在途写。启动时打印一行生效值，并检查这个关系，不满足打 ERROR（不拒启：它削弱的是窗口保护，拒启等于停掉整个 zone 的存盘）。
 - TiDB 是否接受 `lock_wait_timeout` 这个会话变量没有核实；切 TiDB 时若连接因它失败，配置写 -1 关掉。
-- 本地打开 `AutoMigrateSchema` 时，启动期建表 / 补列也走业务池，大表上可能撞读超时（只影响 dev）。
+- 本地打开 `AutoMigrateSchema` 时，启动期建表 / 补列也走业务池，大表上可能撞读超时（只影响 dev）。〔2026-12-11 更正：已不成立。常驻 go/db 打开 `AutoMigrateSchema`（或 env `DB_AUTO_MIGRATE_SCHEMA`）直接拒启，启动期不建表也不补列；建表 / 补列只走 `cmd/migrate`，用的是上面说的不带超时的配置。〕
 - K8s 的 db ConfigMap 不写这几项，走默认值；没有改 `k8s_deploy.ps1`。
 
 ---

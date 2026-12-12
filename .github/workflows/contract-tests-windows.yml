@@ -1,0 +1,62 @@
+name: 契约测试（Windows 专属脚本）
+
+# 被 deploy-config-tests.yml（每次相关推送）与 release.yml（发布前）调用，2026-12-11 起。
+#
+# tools/scripts/tests/ 一级目录里，头五行写了 `# ci-linux-skip: <原因>` 的脚本只能在 Windows 上跑
+# （要 .NET Framework 自带的 csc.exe、被测脚本自己拒绝非 Windows、找 Program Files 下的工具），
+# Linux 作业跳过它们，由这里在 windows-latest 上逐个 `pwsh -NoProfile -File` 执行。
+# 头五行写了 `# ci-skip: <原因>` 的（带必填参数、要先在本机编出工具、不是测试）哪个 CI 作业都不跑，
+# 原因和谁来跑写在脚本头。规则见 deploy-config-tests.yml 文件头「测试脚本契约」。
+#
+# 红了：看失败脚本的输出修好再提交；不要为了躲红把标记改成 ci-skip。
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-only:
+    name: tools/scripts/tests (pwsh, Windows-only scripts)
+    runs-on: windows-latest
+    # 现在三个脚本合计一两分钟；托管 Windows runner 起机要一两分钟。
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 执行 Windows 专属契约测试
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # 子脚本失败只看退出码，不让它变成本步骤的异常，好把每个脚本都跑完。
+          $PSNativeCommandUseErrorActionPreference = $false
+          $dir = 'tools/scripts/tests'
+          $scripts = @(Get-ChildItem -LiteralPath $dir -Filter '*.ps1' -File |
+              Where-Object { $_.Name -notlike '_*' -and ((Get-Content -LiteralPath $_.FullName -TotalCount 5) -join "`n").Contains('# ci-linux-skip:') } |
+              Sort-Object Name)
+          $failed = [System.Collections.Generic.List[string]]::new()
+          foreach ($script in $scripts) {
+              Write-Output "=== $dir/$($script.Name) ==="
+              $watch = [Diagnostics.Stopwatch]::StartNew()
+              & pwsh -NoProfile -File $script.FullName
+              $code = $LASTEXITCODE
+              if ($code -eq 0) {
+                  Write-Output ('PASS {0} ({1:n0}s)' -f $script.Name, $watch.Elapsed.TotalSeconds)
+              } else {
+                  Write-Output "::error file=$dir/$($script.Name)::Contract test failed (exit code $code)"
+                  $failed.Add($script.Name)
+              }
+          }
+          $summary = @('### 契约测试（Windows 专属脚本）', '', "- 执行：$($scripts.Count)，失败：$($failed.Count)")
+          $summary += @($failed | ForEach-Object { "  - ``$dir/$_``" })
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $summary -Encoding utf8
+          if ($failed.Count -gt 0) {
+              Write-Output "::error::$($failed.Count) Windows-only contract tests failed"
+              exit 1
+          }
+          if ($scripts.Count -eq 0) {
+              Write-Output '::notice::No script under tools/scripts/tests is marked ci-linux-skip; nothing to run'
+          }
+          exit 0

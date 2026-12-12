@@ -39,6 +39,7 @@ Java 独立仓 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java �
 descriptor 全部字段——存量库缺这一列时**整行玩家数据读写都报 Unknown column**,不只是属性丢失。部署本功能前必须
 `cd go/db && go run ./cmd/migrate -command up`(Drift 自动产出 `ALTER TABLE player_database ADD COLUMN attribute_component`);
 `go/db/model`、`go/login/model`、`go/player_locator` 三份 `mysql_database_table.sql` 已同步加列,按它手工建表的环境不会缺。
+〔2026-12-11 更正:「只在 `AutoMigrateSchema=true` 时启动补列」已不成立:常驻 go/db 一律不跑 DDL,打开 `AutoMigrateSchema` 直接拒启(本地 `etc/db.yaml` 也写 false)。任何环境加这一列都只走 `cmd/migrate`,现行命令要逐个存档库带 `-f etc/db.yaml -storage-id <编号>`(见 `go/db/cmd/migrate/main.go` 文件头);本机由 start_game.ps1 的写者启动目录生成器(`tools/scripts/lib/sql_boot_catalog_local.ps1`)逐库代跑。〕
 
 **"总量不落库"是这套设计的核心取舍**:等级涨了就自动多点,策划改 `points_per_level` 不需要补发,
 回档 / 跨 zone 迁移也只搬"已分配",不会出现"总量与等级对不上"的第二真相。
@@ -239,8 +240,8 @@ message PlayerAttributeComp {
 
 ### 4.1 三条协议纪律
 
-1. **面板全量下发,客户端零配表**:维度名、悬浮说明、单项上限、剩余点、二级属性全部在
-   `AttributePanelInfo` 里。策划改表不需要发客户端版本。
+1. **面板全量下发**:单项上限、剩余点、二级属性全部在 `AttributePanelInfo` 里;维度名与悬浮说明由客户端按
+   `dimension_id` / `pool_id` 查自己的配置表（2026-12-11 修订，见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节）。策划改数值不需要发客户端版本,改文字要更新客户端配置表。
 2. **写操作一律回全量面板**,客户端整体覆盖本地状态,不做增量合并 —— 消除"客户端算的剩余点
    和服务器不一致"这类最常见的加点 bug。
 3. **`Allocate` 是目标值语义,不是增量**:重发同一请求不会重复扣点(幂等)。这让"客户端连点"

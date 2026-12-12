@@ -131,7 +131,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	// 账号目录只强读全局 SQL；Redis 锁仍用于限制单账号本地在途，不裁决角色上限。
 	userAccount, lifecycle, err := readAccountLifecycle(l.ctx, l.svcCtx, account, false)
 	if err != nil {
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginAccountDataLoadFailed)
 		return resp, nil
 	}
 	// 冷静期 / 执行中不能建角(docs/design/account-deletion.md §4.3)。互斥在目录的 reserveRef(注销中名额按 0 算),
@@ -148,7 +148,8 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 			classId = rows[0].Id
 		}
 	} else if !gametable.ClassTableManagerInstance.Exists(classId) {
-		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginUnknownError)}
+		// 下面几处拒的都是客户端传来的非法参数,不是服务端故障,所以不用登录段的故障码(tip-code-axis.md §2.9)。
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.CommonError_kInvalidParameter)}
 		logx.Errorf("CreatePlayer rejected: class_id=%d not in Class table (account=%s)", classId, account)
 		return resp, nil
 	}
@@ -157,14 +158,14 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 		gender = 1
 	}
 	if gender > 2 {
-		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginUnknownError)}
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.CommonError_kInvalidParameter)}
 		logx.Errorf("CreatePlayer rejected: gender=%d invalid (account=%s)", in.Gender, account)
 		return resp, nil
 	}
 	appearanceID := in.GetAppearanceId()
 	retiredAppearance := retiredCharacterAppearance(appearanceID)
 	if !validCharacterAppearance(appearanceID) && !retiredAppearance {
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginUnknownError)
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.CommonError_kInvalidParameter)}
 		logx.Infof("CreatePlayer rejected: invalid appearance_id (bytes=%d)", len(appearanceID))
 		return resp, nil
 	}
@@ -176,7 +177,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	rules, spec, attempts, err := loadNameRules()
 	if err != nil {
 		logx.Errorf("Refusing to create player: RoleNameRule unavailable (account=%s): %v", account, err)
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		return resp, nil
 	}
 	display, _, verdict := playername.Normalize(in.GetName(), rules)
@@ -188,7 +189,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 			appendRoleList(resp, userAccount)
 			return resp, nil
 		}
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginUnknownError)
+		resp.ErrorMessage = &login_proto_common.TipInfoMessage{Id: uint32(table.CommonError_kInvalidParameter)}
 		logx.Info("CreatePlayer rejected: retired appearance_id")
 		return resp, nil
 	}
@@ -226,7 +227,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	budget := l.createBudgetPlan()
 	mintCtx, mintCancel, ok := l.enterHop(budget, createbudget.HopMint, account, 0)
 	if !ok {
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		return resp, nil
 	}
 	stageDone := observeStage(createPlayerStageSeconds, createStageMint)
@@ -248,7 +249,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	// 「一次 + 同名重试一次」,同名重试照旧由剩余预算是否 ≥ 单次预算把关(tryReserveName)。
 	nameCtx, nameCancel, ok := l.enterHop(budget, createbudget.HopName, account, newPlayerId)
 	if !ok {
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		return resp, nil
 	}
 	stageDone = observeStage(createPlayerStageSeconds, createStageName)
@@ -280,8 +281,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	// 不只靠 go-redis / grpc-go 在发命令前看 ctx:那是传输层的实现细节,而且 go-redis 那条路会
 	// 先把围栏写当成「未确认」去回读一次;这里显式查,保证与结论都收在本函数里。
 	// 放弃点在 6d 之后时,player_route 映射会留下一条(SET NX、无 TTL),与第 7 步失败留下的同类,见 6d 注释。
-	// tip 复用「服务端此刻建不了角,稍后重试」那条 kLoginDataSerializeFailed:截止之后这份回包
-	// 已经没有接收方(拦截器早已返回),不为它申请新码。
+	// tip 与本函数其它故障同为 kLoginCreatePlayerBusy;截止之后这份回包已经没有接收方(拦截器早已返回)。
 	abandonAfterDeadline := func(nextStep string) bool {
 		err := l.ctx.Err()
 		if err == nil {
@@ -290,7 +290,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 		logx.Infof("[create-player] request ctx done before %s, sending no further writes "+
 			"(account=%s player_id=%d): %v", nextStep, account, newPlayerId, err)
 		l.releaseName(account, newPlayerId, name, false)
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		return true
 	}
 	if abandonAfterDeadline("player_route registration") {
@@ -300,7 +300,7 @@ func (l *CreatePlayerLogic) CreatePlayer(in *login_proto.CreatePlayerRequest) (*
 	registerCtx, registerCancel, ok := l.enterHop(budget, createbudget.HopRegister, account, newPlayerId)
 	if !ok {
 		l.releaseName(account, newPlayerId, name, false)
-		resp.ErrorMessage = loginTip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		return resp, nil
 	}
 
@@ -409,9 +409,8 @@ func matchesRetiredAppearanceRetry(players []*login_proto_common.AccountSimplePl
 
 // mintPlayerID 是建角的发号步骤。单独抽出来只为可测:CreatePlayer 其余每一步都要 Redis。
 //
-// 失败返回的 tip 沿用发号器不可用时一直在用的 kLoginDataSerializeFailed —— 不另发新码:
-// 客户端对它的处理(提示后重试)正是我们要的行为,而 Tip 码轴按段由导表器发号,
-// 这里不手写数字。
+// 失败返回 kLoginCreatePlayerBusy:发号、名字、归属登记、目录提交任何一步的服务端故障,对玩家都是同一件事
+// (此刻建不了角,稍后重试),共用这一个码;读账号目录失败不在此列,与登录、进游戏同回 kLoginAccountDataLoadFailed。
 func (l *CreatePlayerLogic) mintPlayerID(account string) (uint64, *login_proto_common.TipInfoMessage) {
 	return l.mintPlayerIDWithin(l.ctx, account)
 }
@@ -422,12 +421,12 @@ func (l *CreatePlayerLogic) mintPlayerIDWithin(ctx context.Context, account stri
 	if minter == nil {
 		// 接线错误(NewServiceContext 一定会装上它),按不可用处理而不是 nil 解引用崩掉整个进程。
 		logx.Errorf("Refusing to create player: PlayerIDMinter not wired (account=%s)", account)
-		return 0, &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginDataSerializeFailed)}
+		return 0, &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginCreatePlayerBusy)}
 	}
 	id, err := minter.Mint(ctx)
 	if err != nil {
 		logx.Errorf("Refusing to create player: id generator unavailable (account=%s): %v", account, err)
-		return 0, &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginDataSerializeFailed)}
+		return 0, &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginCreatePlayerBusy)}
 	}
 	return id, nil
 }
@@ -451,8 +450,7 @@ const (
 // **没有**留下本次的登记(结果未知的那种失败已在内部安排了补偿释放),调用方不用再释放。
 // owner 只在 tip 为 kRoleNameTaken 时非 0,供 6c' 判重试,不得下发客户端。
 //
-// 故障类 tip 复用 kLoginDataSerializeFailed,理由同 mintPlayerID / registerHomeZone:
-// 语义同档(「服务端此刻建不了角,稍后重试」),不为一个分支去申请新码。
+// 故障类 tip 一律是 kLoginCreatePlayerBusy,理由见 mintPlayerID。
 //
 // 这一步的总预算是 min(请求 ctx, createbudget.NameCap)。CreatePlayer 走 reservePlayerNameWithin,
 // 传按 handler 截止分摊派生的名字 ctx(还要给后面两跳留余量);这里只给直接调用(单测)一个同上限的入口。
@@ -482,7 +480,7 @@ func (l *CreatePlayerLogic) reservePlayerNameWithin(ctx context.Context, account
 				"(shared/playername version skew?) player_id=%d name=%q account=%s", playerID, requested, account)
 			return "", 0, roleNameInvalidTip(rules)
 		default:
-			return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+			return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		}
 	}
 
@@ -491,13 +489,13 @@ func (l *CreatePlayerLogic) reservePlayerNameWithin(ctx context.Context, account
 		if !hasBudget(ctx, playernamereg.DefaultReserveTimeout) {
 			logx.Errorf("[player-name] generated-name budget exhausted after %d attempt(s) player_id=%d account=%s",
 				i, playerID, account)
-			return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+			return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		}
 		// crypto/rand:生成名要不可预测,否则能提前把下一个默认名抢注掉。
 		candidate, err := playername.Generate(rand.Reader, spec)
 		if err != nil {
 			logx.Errorf("[player-name] generate default name failed player_id=%d account=%s: %v", playerID, account, err)
-			return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+			return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		}
 		outcome, _ := l.tryReserveName(ctx, account, playerID, candidate)
 		switch outcome {
@@ -509,14 +507,14 @@ func (l *CreatePlayerLogic) reservePlayerNameWithin(ctx context.Context, account
 			// 生成名由配表前缀 + [a-z0-9] 拼成,Rules() 已自检过;还被拒只能是两边规则版本错配。
 			logx.Errorf("[player-name] data_service rejected a server-generated name "+
 				"(shared/playername version skew?) player_id=%d name=%q account=%s", playerID, candidate, account)
-			return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+			return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		default:
-			return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+			return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 		}
 	}
 	logx.Errorf("[player-name] all %d generated names were taken player_id=%d account=%s "+
 		"(raise RoleNameRule.generated_suffix_len?)", attempts, playerID, account)
-	return "", 0, loginTip(table.LoginError_kLoginDataSerializeFailed)
+	return "", 0, loginTip(table.LoginError_kLoginCreatePlayerBusy)
 }
 
 // tryReserveName 对**同一个名字**做「一次,结果未知时再同名重试一次」。
@@ -681,7 +679,7 @@ func recordNameOrphan(account string, playerID uint64, name string, err error) {
 // 提交这一跳按 handler 截止分摊(budget,createplayer_budget.go):拿不满它的上限就不发,名字按「确定已登记」释放。
 func (l *CreatePlayerLogic) persistAccountRole(budget createbudget.Plan, account string, createLock *locker.Lock, role *login_proto_common.AccountSimplePlayer, directory *login_data_base.UserAccounts) *login_proto_common.TipInfoMessage {
 	if role == nil || l.svcCtx.AccountDirectory == nil {
-		return loginTip(table.LoginError_kLoginDataSerializeFailed)
+		return loginTip(table.LoginError_kLoginCreatePlayerBusy)
 	}
 	playerID, name := role.PlayerId, role.Name
 	if token, err := l.svcCtx.LoginRedis.Get(l.ctx, createLock.Key).Result(); err != nil || token != createLock.Value {
@@ -691,7 +689,7 @@ func (l *CreatePlayerLogic) persistAccountRole(budget createbudget.Plan, account
 	commitCtx, commitCancel, ok := l.enterHop(budget, createbudget.HopCommit, account, playerID)
 	if !ok {
 		l.releaseName(account, playerID, name, false)
-		return loginTip(table.LoginError_kLoginDataSerializeFailed)
+		return loginTip(table.LoginError_kLoginCreatePlayerBusy)
 	}
 	created, err := accountdirectory.CreateWithInitialCommit(commitCtx, l.svcCtx.AccountDirectory, account, role)
 	commitCancel()
@@ -704,13 +702,13 @@ func (l *CreatePlayerLogic) persistAccountRole(budget createbudget.Plan, account
 		if errors.Is(err, accountdirectory.ErrFull) {
 			return loginTip(table.LoginError_kLoginAccountPlayerFull)
 		}
-		return loginTip(table.LoginError_kLoginDataSerializeFailed)
+		return loginTip(table.LoginError_kLoginCreatePlayerBusy)
 	}
 	if errors.Is(err, accountdirectory.ErrNotCommitted) {
 		// 这个 player_id 只发过这一次建角,它又没走到提交点,所以不会再有在途的提交。tip 是「稍后重试」,玩家重试时铸新 id。
 		logx.Errorf("Account directory failed before the commit point, releasing the name: player_id=%d account=%s", playerID, account)
 		l.releaseName(account, playerID, name, false)
-		return loginTip(table.LoginError_kLoginDataSerializeFailed)
+		return loginTip(table.LoginError_kLoginCreatePlayerBusy)
 	}
 	// 超时可能发生在提交后；仅原账号、原 player_id、原载荷一致才恢复成功。
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(l.ctx), accountBlobReadBackTimeout)
@@ -724,16 +722,14 @@ func (l *CreatePlayerLogic) persistAccountRole(budget createbudget.Plan, account
 	}
 	// RPC 仍可能在远端提交；缺行也不能据此释放还在途的名字登记。
 	recordNameOrphan(account, playerID, name, fmt.Errorf("SQL directory commit outcome unknown: write=%v read=%v", err, readErr))
-	return loginTip(table.LoginError_kLoginDataSerializeFailed)
+	return loginTip(table.LoginError_kLoginCreatePlayerBusy)
 }
 
 // registerHomeZone 把新角色登记进 data_service 的 player_route 映射(见调用点 6d 的理由)。
 // 与 mintPlayerID 一样单独抽出来只为可测:CreatePlayer 其余每一步都要 Redis。
 // 返回 nil 表示登记成功,可以继续落盘;返回 tip 表示必须拒绝建角。
 //
-// tip 复用发号失败那条 kLoginDataSerializeFailed:两者语义同档(「服务端此刻建不了角,
-// 稍后重试」),客户端对它的处理正是我们要的;而 Tip 码轴按段由导表器发号,
-// 这里不手写数字、也不为这一个分支去申请新码。
+// tip 是 kLoginCreatePlayerBusy,理由见 mintPlayerID。
 //
 // 落点(docs/design/player-storage-placement.md §8.3):同一次 RPC 带上 storage_id,由 data_service 和归属
 // 写进 player_route 的同一行。钉落点失败与登记失败是同一次写,自然同样 fail-closed。
@@ -750,12 +746,12 @@ func (l *CreatePlayerLogic) registerHomeZoneWithin(ctx context.Context, account 
 	if err != nil {
 		logx.Errorf("Refusing to create player: no storage for the new player (account=%s player_id=%d zone=%d): %v",
 			account, playerID, zone, err)
-		return &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginDataSerializeFailed)}
+		return &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginCreatePlayerBusy)}
 	}
 	if err := l.svcCtx.HomeZone.RegisterPlayerZone(ctx, playerID, zone, storageID); err != nil {
 		logx.Errorf("Refusing to create player: player_route registration failed "+
 			"(account=%s player_id=%d zone=%d storage_id=%d): %v", account, playerID, zone, storageID, err)
-		return &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginDataSerializeFailed)}
+		return &login_proto_common.TipInfoMessage{Id: uint32(table.LoginError_kLoginCreatePlayerBusy)}
 	}
 	logx.Infof("[home-zone] registered player_route player_id=%d zone=%d storage_id=%d (account=%s)",
 		playerID, zone, storageID, account)

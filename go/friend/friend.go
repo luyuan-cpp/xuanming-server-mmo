@@ -8,7 +8,7 @@
 // 业务代码不读 cfg.ZoneId 做分支(契约:全局服务):ZoneId 只影响 etcd 注册路径。
 //
 // 两种运行形态:
-//   - 常驻服务(默认):建表 / 查表 → metrics → killswitch → gRPC → 注册 etcd;
+//   - 常驻服务(默认):查表(只读核对,不建表)→ metrics → killswitch → gRPC → 注册 etcd;
 //     申请代次复用 data_service 的 friend_request 号段，好友边仍用玩家对主键。
 //   - `-migrate`:只连 MySQL 跑一次 schemamigrate.Up,按 D-14 退出码退出(K8s friend-migrate Job 用),
 //     不起 gRPC;etcd 只在配了 DbPlacement 时读一次映射(state=MOVING 拒绝)。
@@ -51,8 +51,8 @@ import (
 	"shared/buildinfo"
 	"shared/clockcheck"
 	"shared/generated/clientrpc"
-	"shared/grpcstats"
 	"shared/grpckeepalive"
+	"shared/grpcstats"
 	"shared/killswitch"
 	"shared/noderegistry"
 	"shared/releasetrack"
@@ -78,7 +78,7 @@ var (
 	// 用独立 Schema 能力执行一次正式迁移后退出；常驻启动仅核对表结构。
 	// 退出码按 schemamigrate.ExitCode:0 成功 / 1 错误 / 3 锁被占(K8s Job 按 backoff 重试)/ 4 需人工。
 	migrateOnly = flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_friend and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
-	// 改列授权只属于显式迁移,不得被常驻服务启动期的 AutoMigrate 继承。
+	// 改列授权只属于显式迁移:常驻启动不发任何 DDL(Schema.AutoMigrate=true 直接拒启),不带 -migrate 单用它也拒启。
 	allowModify = flag.Bool("allow-modify", false, "only with -migrate: allow MODIFY COLUMN after manual review; never for resident startup")
 
 	showVersion = flag.Bool("version", false, "print version and exit")
@@ -93,6 +93,9 @@ const (
 	listenProbeTimeout = 30 * time.Second
 	// registerTimeout:注册整体(探端口 + etcd CAS)的上限,须大于 listenProbeTimeout。
 	registerTimeout = 45 * time.Second
+	// startupSchemaCheckTimeout:常驻启动只读查表(ensureSchema 的 Plan)的整体上限,与 match 启动查表同值,
+	// 各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。
+	startupSchemaCheckTimeout = 30 * time.Second
 )
 
 // migrateRemedyCommand 是 Schema.AutoMigrate=false 且库与 proto 不一致时打印给运维的补救命令。
@@ -214,10 +217,13 @@ func runFriend(c config.Config) (runErr error) {
 		_ = logx.Close()
 	}()
 
-	// 建表 / 查表(D-14 第 4 条)。放在起 gRPC 之前:表不对的 friend 一个请求都不该接。
-	// 不设整体超时、也不接退出信号:schemamigrate 自带锁等待与每条语句硬超时;中途取消 DDL 可能留下 dirty 台账。
-	if err := ensureSchema(context.Background(), svcCtx.DB, c, schemamigrate.Up, schemamigrate.Plan); err != nil {
-		return err
+	// 查表(D-14 第 4 条):只跑只读 Plan,不取迁移锁、不发 DDL,表由 `-migrate` 预建。放在起 gRPC 之前:表不对的 friend 一个请求都不该接。
+	// 整体限时并接退出信号:Plan 只读、不写台账,中途取消没有副作用;库或网络卡住时报错退出交给编排重启,不在注册之前无限挂住。
+	schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
+	schemaErr := ensureSchema(schemaCtx, svcCtx.DB, c, schemamigrate.Plan)
+	schemaCancel()
+	if schemaErr != nil {
+		return schemaErr
 	}
 	indexCtx, indexCancel := context.WithTimeout(ctx, 5*time.Second)
 	indexErr := data.CheckRequestIDLookupIndex(indexCtx, svcCtx.DB)
@@ -531,14 +537,15 @@ func missingIndexError(r schemamigrate.Report) error {
 		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 
-// ensureSchema 是启动期建表策略(D-14 第 4 条):
+// ensureSchema 是常驻启动的查表策略(D-14 第 4 条),只读、不发 DDL:
 //   - 常驻入口拒绝 AutoMigrate=true；表结构必须先由独立迁移命令准备。
-//     多副本同时起:Up 内部 GET_LOCK 串行化;等锁超时返回 ErrLockBusy,本副本拒启动后由进程拉起方重试。
-//   - false:只跑只读 Plan;有待执行语句或需人工项 → 返回错误,并带上补救命令。
-//   - 两种模式都额外把"缺普通索引"从 Warning 升级成阻断(见 missingIndexWarnings)。
-func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner) error {
+//   - 不写或 false:只跑只读 Plan(不取迁移锁,多副本同时起也不互等);有待执行语句或需人工项 → 返回错误,并带上补救命令。
+//   - 核对时额外把"缺普通索引"从 Warning 升级成阻断(见 missingIndexWarnings;-migrate 的 runMigration 同样升级)。
+//
+// 参数里只有 plan、没有 Up:常驻路径发不出 DDL 由签名保证。整体时限由调用方的 ctx 给(runFriend 用 startupSchemaCheckTimeout)。
+func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaRunner) error {
 	opts := schemaOptions()
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
@@ -558,9 +565,6 @@ func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan sch
 	return missingIndexError(report)
 }
 
-// runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC。
-// allowModify 只接收本次显式迁移的命令行授权,启动期 ensureSchema 不使用它。
-// 输出走 stdout / stderr,退出码按 schemamigrate.ExitCode(D-14),部署脚本与 K8s Job 直接读。
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
 	report, err := schemamigrate.Up(ctx, db, opts)
@@ -573,6 +577,9 @@ func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (sch
 	return report, rolefence.EnsureSchema(ctx, db)
 }
 
+// runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC。
+// allowModify 只接收本次显式迁移的命令行授权,启动期 ensureSchema 不使用它。
+// 输出走 stdout / stderr,退出码按 schemamigrate.ExitCode(D-14),部署脚本与 K8s Job 直接读。
 func runMigration(c config.Config, allowModify bool, openMySQL func(config.MySQLConf) (*sql.DB, error), up schemaRunner) int {
 	fmt.Printf("friend schema migration: %s\n", svc.MySQLTarget(c.MySQL))
 	db, err := openMySQL(c.MySQL)
@@ -632,7 +639,7 @@ func printReport(w io.Writer, r schemamigrate.Report) {
 	}
 }
 
-// logReport 把启动期迁移报告写进日志:需人工项与告警用 Error,待执行 / 已执行语句用 Info。
+// logReport 把启动期只读核对(Plan)的报告写进日志:需人工项与告警用 Error,待执行语句用 Info。
 func logReport(stage string, r schemamigrate.Report) {
 	for _, s := range r.Statements {
 		logx.Infof("[friend] %s statement: %s", stage, s)
@@ -647,7 +654,7 @@ func logReport(stage string, r schemamigrate.Report) {
 
 // schemaModeLabel 是横幅里的建表策略描述。
 func schemaModeLabel(c config.Config) string {
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		return "resident auto-migration refused; run standalone -migrate first"
 	}
 	return "plan-only (tables owned by " + migrateRemedyCommand + ")"

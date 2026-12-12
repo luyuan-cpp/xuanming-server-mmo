@@ -1211,7 +1211,7 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 ### 19.8 只有网关崩溃时，清理窗口远长于 login 的等待（2026-12-11 修）
 
-状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**。演练脚本 `tools/scripts/fault_drill_gate_orphan_lease.ps1`（[smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C）写演练时查出这个问题，同样未实跑。Java 版没有核对是否有同样的问题，待做。
+状态：代码与单测已写，**未编译、未运行，待 Gemini 验证**。这个问题是写演练脚本 `tools/scripts/fault_drill_gate_orphan_lease.ps1`（[smoke-only-defect-gates.md](smoke-only-defect-gates.md) 第 7 节 C）时查出的，脚本同样未实跑。同日第二轮改为由 scene_manager 给重试间隔（下文「第二轮」），第一轮的做法保留在下面备查。Java 版没有核对是否有同样的问题，待做，已登记在 Java 仓 `PARITY.md`。
 
 **问题**。§19.2 的 5 秒等待按事故实测的 1.1 秒定。那一次是整服重启，场景服也换了进程，离场请求一次就成。只有网关崩溃时不一样：没有人替玩家发 `ExitGame`，场景服上的实体还在，断线租约到期后的清理是：
 
@@ -1221,13 +1221,38 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 
 清理窗口因此是 30~46 秒。login 等满 5 秒仍在清理，推 3023，客户端退回选角或选服，正是本节要消掉的体感。
 
-**做法**。`handleLeaseExpiry` 第一次处理这条租约、离场回「等持有者释放」时，把认领的截止从 30 秒后提前到 `holderReleaseFirstRetryDelay`（2 秒）后，并到点叫醒本进程的清理器（`hastenFirstHolderReleaseRetry`）。延时与叫醒机制（`wakeLeaseMonitorAt`）都和登出路径 `MarkOffline` 入队的首拍相同。释放通常几十毫秒落地，2 秒后的重试离场成功、确认，窗口约 2 秒，落在 login 的等待之内（它在 0.2 / 0.6 / 1.4 / 3.0 / 5.0 秒处重做）。
+**第一轮做法**（同日第二轮已修订，见下文「第二轮」；`hastenFirstHolderReleaseRetry` 已删）。`handleLeaseExpiry` 第一次处理这条租约、离场回「等持有者释放」时，把认领的截止从 30 秒后提前到 `holderReleaseFirstRetryDelay`（2 秒）后，并到点叫醒本进程的清理器（`hastenFirstHolderReleaseRetry`）。延时与叫醒机制（`wakeLeaseMonitorAt`）都和登出路径 `MarkOffline` 入队的首拍相同。释放通常几十毫秒落地，2 秒后的重试离场成功、确认，窗口约 2 秒，落在 login 的等待之内（它在 0.2 / 0.6 / 1.4 / 3.0 / 5.0 秒处重做）。
 
 - **只提前第一次**。「第一次」按会话键还在判定：删会话键的正是这一次的提交，重试时会话键已经没了，载荷来自认领时钉住的那份。持有节点卡住时，后续重试仍按 30 秒节拍，不会变成每 2 秒敲一次 scene_manager。
 - **提前失败只是退回原节拍**：续期失败（打 ERROR）、叫不醒（通道满了）、这一批认领处理超过 10 秒被认领心跳把截止续回 30 秒，都回到改之前的行为，不丢清理。
 - **屏障本身不变**：清理做完之前首次登录仍然写不进去，改的只是清理多快做完。
 
-**仍会退化的情形**：持有节点 2 秒内没放完实体（存盘卡住、节点过载）时，第二次起按 30 秒节拍，这段时间重登仍会收到 3023，与改之前相同；一批认领处理超过 10 秒时同理。要再缩短，得让 scene_manager 在持有者释放完成时主动通知定位服务，是新的跨服务消息，没有做。
+**第一轮仍会退化的情形**（第二轮已处理）：持有节点 2 秒内没放完实体（存盘卡住、节点过载）时，第二次起按 30 秒节拍，这段时间重登仍会收到 3023，与改之前相同；一批认领处理超过 10 秒时同理。
+
+**第二轮（同日）：重试间隔由 scene_manager 给**
+
+负责人要求「以后再修」的现在就修，按最标准的做法定：谁知道情况，谁给重试间隔。用 gRPC 富错误模型的 `google.rpc.RetryInfo`（AIP-193），与 HTTP 的 `Retry-After` 同一个思路。
+
+1. **scene_manager 给**（`leave_release.go`）。回「等持有者释放」（`FailedPrecondition`，消息前缀 `holder_release_pending`）时附上 `RetryInfo`：
+   - 这份 location 已等 t 就建议再等 t，钳在 2~30 秒（`holderReleaseRetryMin` / `holderReleaseRetryMax`）。从第一次算起就是指数退避，重试落在第 0、2、4、8、16、32 秒……之后每 30 秒一次。
+   - 等待计时（§19 的 `leave_release_wait`）用的是 Redis 服务端时钟，各副本同一个钟。只有 scene_manager 知道这份 location 已经等了多久：换了处理的副本、登出入队与租约清理两条路径、进程重启，都不影响它。
+   - 上限 30 秒与认领超时同长。更长没有意义：认领超时之后任务本来也会被重新领走。
+   - 交接源宽限没走完时（`dead_holder_release.go` 的 `holderElsewhereReleasable`），提示「宽限还剩多久」，同样钳在上下限之间。
+   - 别的 `FailedPrecondition` 不带提示（持有实例在判死节点上在册、location 已变、标记仍在、写权行已变），调用方按自己的默认节拍。
+   - 读等待计时失败时按「刚开始等」，提示 2 秒，与计时的既有口径一致（宁可多问一次，不提前 forced）。
+2. **player_locator 按提示排**（`leasemonitor.go`、`markofflinelogic.go`）：
+   - `notifySceneManagerLeave` 把 `FailedPrecondition` 包成 `holderReleasePendingError`，带上 `holderReleaseRetryHint` 读出的间隔。
+   - 提示来自另一个服务，在信任边界上钳住：读不出、不大于 0 按没给；超过认领超时按认领超时。
+   - 租约清理：`handleLeaseExpiry` 返回这个间隔，`processSlots` 先把这条认领从心跳交还，再续截止到间隔之后、到点叫醒本进程（`scheduleHolderReleaseRetry`）。
+   - 没有提示时，只有第一次处理（会话键还在）提前到 `holderReleaseFirstRetryDelay`（2 秒），之后按认领超时。这一条兼容不带提示的 scene_manager。
+   - 登出入队的首拍同样按提示，没有提示时 2 秒。
+3. **认领心跳只续还没处理完的**（`leaseClaimHeartbeat`）。第一轮的心跳给整批认领一直续到这一批处理完；批处理超过一个心跳间隔（10 秒）时，先处理完、排好了提前重试的那一条，会被续回 30 秒。
+   - 现在处理完一条就交还（`release`），之后心跳不再碰它。
+   - 续期那一轮在整个 Redis 调用期间持锁，交还会等在途的那一轮做完才返回；否则那一轮的写可能落在排好的截止之后。
+   - 心跳按玩家号记要续的认领：同一批认领共用一个令牌（`claimExpiredLeases` 的 `batchToken`），不能按令牌做键。
+4. **不加随机抖动**：每名玩家的等待各自从自己的第一次算起，彼此本来就错开；清理任务按 slot 分给各副本，也没有成批同时重试的源头。
+
+**第二轮之后仍会退化的情形**：持有节点 4 秒内没放完实体时，下一次重试在第 8 秒，再下一次在第 16 秒，最后封顶 30 秒一次。这段时间重登仍会收到 3023，窗口比改之前（每次 30 秒，再加轮转最多 16 秒）短，但盖不进 login 的 5 秒。这时节点本身已经异常（存盘卡住、过载），玩家等的是它恢复。
 
 **不采纳的方案**
 
@@ -1235,9 +1260,22 @@ KEYS：location、`owner_epoch`、`save_barrier`（读 `handoff_fence`）、hand
 |---|---|
 | 把 login 的等待拉长到 46 秒以上 | 等待期间占着进场链池里的位置（§19.2 第 4 条），几十秒的等待会把池占满；客户端几十秒没有回应，体感和收到 3023 差不多 |
 | 每次重试都提前到 2 秒 | 持有节点卡住时变成每 2 秒一次离场请求，按卡住的玩家数放大 |
+| player_locator 自己按重试次数做指数退避（第二轮比较过） | 它不知道这份 location 已经等了多久：换了处理副本、登出入队与租约清理两条路径、进程重启都会让次数从头算。等待计时在 scene_manager，由它给最准 |
+| 重试加随机抖动（第二轮比较过） | 见上文第 4 条：没有成批同时重试的源头，抖动只会让单个玩家的窗口变长 |
+| 持有者释放完成时 scene_manager 主动通知定位服务 | 要新增跨服务消息，还要协议、投递保证，丢了之后仍得靠轮询兜底；只改善持有节点卡住 4 秒以上这种少见情形，那时节点本身已经异常。轮询加服务端给的退避是这类场景的通行做法，够用 |
 | 把认领超时整体改小 | 认领超时同时决定「处理这条认领的副本崩溃后多久由别的副本接手」，改小会让慢一点的正常处理被别的副本重复认领 |
 | 网关消失时由场景服主动释放这个网关上的玩家 | 现在实体靠租约到期后的离场释放；改由场景服释放要动 C++，还要和断线托管（挂机月卡续租）的取舍一起定，超出这次的范围 |
 
-**测试**：`go/player_locator/internal/logic/lease_expiry_first_retry_test.go` 的 `TestLeaseExpiry_FirstHolderReleasePendingBringsRetryForward`：第一次处理后认领的截止落在 2 秒后，并在期限内收到这个 slot 的叫醒；会话键已删、重试时仍回「等持有者释放」，截止是认领超时，不再提前。
+**测试**（第二轮；第一轮的 `lease_expiry_first_retry_test.go` 已删，它测的 `hastenFirstHolderReleaseRetry` 已不存在）：
+- scene_manager `internal/logic/leave_release_retry_hint_test.go`：
+  - `TestHolderReleasePendingError_CarriesRetryDelayFromTheWait`：已等 0、1.5、5、16 秒与 1 小时，对应 2、2、5、16、30 秒，码与消息前缀不变；
+  - `TestHolderElsewhereWaiting_RetryDelayIsTheRestOfTheGrace`：宽限剩 5 秒、0.5 秒与整段宽限，对应 5、2、30 秒，一律不释放。
+- player_locator `internal/logic/holder_release_retry_test.go`：
+  - 提示的读取与钳制（`TestHolderReleaseRetryHint_ClampsTheHintAtTheTrustBoundary`）；
+  - 经 `errors.Join` 仍取得到（`TestNotifySceneManagerLeave_CarriesTheRetryHint`）；
+  - 租约清理三种情形的间隔：第一次没有提示 2 秒、重试没有提示按认领超时、有提示按提示（`TestLeaseExpiry_HolderReleasePendingReportsTheRetryDelay`）；
+  - `processSlots` 端到端：截止排到提示之后，到点叫醒且不早于提示（`TestProcessSlots_SchedulesTheHolderReleaseRetryFromTheHint`）；
+  - 登出入队按提示（`TestMarkOffline_HolderReleasePendingEnqueuesOnTheHint`）；
+  - 交还之后心跳不再续、没交还的照常续（`TestLeaseClaimHeartbeat_ReleasedClaimKeepsItsScheduledDeadline`）。
 
 **验证（Gemini）**：`go/player_locator` 下 `go vet ./...`；`go test ./internal/logic/ -count=1 -run "TestLeaseExpiry_|TestMarkOffline_|TestNotifySceneManagerLeave_|TestIsOnlyHolderReleasePending"`；再 `go test ./... -count=1`。演练：`pwsh -NoProfile -File tools/scripts/fault_drill_gate_orphan_lease.ps1`，期望退出码 0，结果行的 `cleanup_window_s` 约 2。

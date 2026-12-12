@@ -1,0 +1,45 @@
+# tournament-bracket-smoke 配置:《群仙问道赛》淘汰赛 8 强对阵树的确定性真库冒烟,海选战斗在 battle 上真打
+# (场景实现见 robot/tournament_bracket_smoke_scenario.go;由来与取舍见 docs/design/smoke-only-defect-gates.md 第 7 节 B 第三轮,
+#  GM 推进阶段见 docs/planning/season-team-tournament-v1.md 第九节)
+#
+# 流程:B1 观众登录,GM 把赛季推到一个全新赛季的报名期 → B2 5 支队的队员登录(每队单场出战人数 N 人)→ B3 GM 升到参赛等级
+#       → B4 5 支队建队、入队、排阵、锁定报名 → B5 GM 推进到海选
+#       → B6 海选打一个 5 队的环(甲乙、乙丙、丙丁、丁戊、戊甲),每队恰好 2 场,每场真打到终局
+#       → B7 GM 推进到淘汰赛:种子 1..5,8 强对阵树,1、2、3 号种子首轮轮空,4、5 号打八进四,季军战已预建
+#       → B8 观众助威 1 号种子,预测八进四 5 号赢、第二个半决赛 2 号赢 → B9 5 号种子队长在八进四就绪
+#       → B10 GM 推进到结算,各轮同一批到期裁决:名次按种子号是 1、2、3、5、4,积分榜按名次排
+#       → B11 领奖(冠军 / 亚军 / 季军 / 四强 / 八强档;观众领助威档与竞猜纪念礼,带附件的发成邮件)
+#       → B12 观众读神机问道榜,两条预测都已结算为命中 → B13 GM 推进到下一赛季的报名期
+# 淘汰赛一局都不打:名次只取决于种子号,才能逐个断言。淘汰赛真打与 BO3 局间自动开局由 tournament-season-smoke 覆盖。
+# 每次用一组新账号 robot_97<毫秒时间戳><序号>(0 = 观众,1..5N = 5 支队的队员;报名锁定后不能退队)。
+# 预计 5~8 分钟,大头是 5 局海选战斗(每局至多 20 回合、全自动每回合 2 秒,外加战前变阵)。门禁给这个场景 1200 秒。
+#
+# 前置(缺一条就会失败,原因写进 TOURNAMENT_BRACKET_SMOKE_FAIL 的 reason):
+#   1. gate 以 GATE_CLIENT_RPC_ROUTER=1 启动(start_game.ps1 默认已开),client_rpc_router、match、data_service、battle、mail 已起。
+#   2. gate、scene、match 都是 dev 运行模式(GATE_RUN_MODE / SCENE_RUN_MODE / MATCH_RUN_MODE,start_game.ps1 默认都设成 dev):
+#      B3 靠 GmSetPlayerLevel 升级,B1 / B5 / B7 / B10 / B13 靠 match 的 GmAdvanceTournamentStage 推进赛季(cpp/nodes/gate/SECURITY.md §3)。
+#   3. 玩家存盘通畅:match 读的是已落盘的等级。GM 改等级当场请求存盘,正常几秒内落盘。
+#   4. match 能发邮件(MailRpc 与 MAIL_PRODUCER_SECRET_MATCH,go_services.ps1 注入开发值):锦标赛奖励的附件只经邮件发。
+#   5. 规则表(TournamentRule)开着季军战与竞猜、竞猜纪念礼门槛不超过 2 场、淘汰赛上限不少于 8 队:预期名次与奖励档按这几项算。
+#   6. 从 robot/ 目录运行(table_dir 是相对路径)。
+# 对赛季当前处在哪个阶段没有要求:B1 会把它推到下一个新赛季。上一轮停在淘汰赛中途、还有对局在打时,GM 不越过它,B1 会说明怎么处理。
+#
+# 用法(robot/ 目录下):
+#   .\robot.exe -c etc/tournament_bracket_smoke.yaml
+# 退出码 0 = 全过(日志有 TOURNAMENT_BRACKET_SMOKE_OK season=… champion_squad=… … 一行);
+# 退出码 1 = 任一步失败(TOURNAMENT_BRACKET_SMOKE_FAIL step=… reason=…)。每步通过另有一行 [tournament-bracket-smoke] PASS step=… elapsed=…s。
+# 业务码非 0 时原因在 match 的日志里:"[tournament] … failed …"。
+
+gateway_addr: "http://127.0.0.1:8081" # Gateway HTTP endpoint(/api/assign-gate)
+zone_id: 1 # 目标 zone
+robot_count: 1 # 语义占位:本模式按单场出战人数自己开账号
+account_fmt: "robot_%04d" # 保留骨架字段;本模式每次用新账号 robot_97<毫秒时间戳><序号>
+password: "123456"
+skill_ids: [] # 本模式不放技能
+table_dir: "../generated/tables"
+action_interval: 3 # 本模式不跑场景 AI 循环,保留默认
+report_interval: 5
+
+mode: "tournament-bracket-smoke"
+
+auth_type: "password"

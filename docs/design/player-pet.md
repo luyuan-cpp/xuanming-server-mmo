@@ -122,7 +122,7 @@ AutoAllocate)现在都过 `IsPlayerPool()`,拿到宝宝池一律按"池不存在
 
 | rpc | 语义 |
 |---|---|
-| `GetPetList` | 拉全量列表(客户端零配表:维度名 / 说明 / 上限 / 剩余点 / 资质 / 成长率全在里面) |
+| `GetPetList` | 拉全量列表(上限 / 剩余点 / 资质 / 成长率全在里面;维度名 / 说明 / 种类名由客户端按 ID 查表（2026-12-11 修订，见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节）) |
 | `GetPetShop`（402） | 普通宠物商品、银两价格、当前余额与下一购买序号 |
 | `BuyPet`（403） | 按服务端报价与单调序号购买，返回实例、余额和全量列表；原号原参数重试复用回执 |
 | `SummonPet` / `RecallPet` | 出战 / 收回(同时只能出战 1 只) |

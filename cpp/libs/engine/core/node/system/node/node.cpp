@@ -122,12 +122,12 @@ std::filesystem::path PathFromUtf8(std::string_view value) {
 }
 std::string ReadPinnedBytes(const std::string& file, std::size_t limit) {
     const std::filesystem::path p = PathFromUtf8(file);
-    if (!p.is_absolute() || !std::filesystem::is_regular_file(std::filesystem::symlink_status(p))) throw std::runtime_error("维护原件无效");
+    if (!p.is_absolute() || !std::filesystem::is_regular_file(std::filesystem::symlink_status(p))) throw std::runtime_error("maintenance original is invalid");
     const auto size = std::filesystem::file_size(p);
-    if (size == 0 || size > limit) throw std::runtime_error("维护原件大小无效");
+    if (size == 0 || size > limit) throw std::runtime_error("maintenance original has an invalid size");
     std::ifstream input(p, std::ios::binary);
     std::string out(static_cast<std::size_t>(size), '\0');
-    if (!input.read(out.data(), static_cast<std::streamsize>(out.size())) || input.peek() != std::char_traits<char>::eof()) throw std::runtime_error("维护原件读取失败");
+    if (!input.read(out.data(), static_cast<std::streamsize>(out.size())) || input.peek() != std::char_traits<char>::eof()) throw std::runtime_error("failed to read the maintenance original");
     return out;
 }
 std::string PathUtf8(const std::filesystem::path& path) { const auto raw = path.u8string(); return std::string(reinterpret_cast<const char*>(raw.data()), raw.size()); }
@@ -154,7 +154,7 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
                                   const std::string& command, const std::string& file,
                                   const std::string& input = {}) {
     if (!PathFromUtf8(helper).is_absolute() || !PathFromUtf8(file).is_absolute() ||
-        expectedHash.size() != 64 || input.size() > kControlLimit) throw std::runtime_error("维护文件助手配置无效");
+        expectedHash.size() != 64 || input.size() > kControlLimit) throw std::runtime_error("maintenance file helper configuration is invalid");
     std::string output;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
 #ifdef _WIN32
@@ -169,18 +169,18 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
     // 持有不共享写入/删除的二进制句柄直到 CreateProcess 返回，消除 SHA 检查到执行之间的替换窗口。
     HANDLE binary = CreateFileW(wide(helper).c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
                                 FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (binary == INVALID_HANDLE_VALUE) throw std::runtime_error("维护文件助手不可用");
+    if (binary == INVALID_HANDLE_VALUE) throw std::runtime_error("maintenance file helper is unavailable");
     BY_HANDLE_FILE_INFORMATION info{}; LARGE_INTEGER size{}; std::string executable;
     bool pinned = GetFileInformationByHandle(binary, &info) && !(info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) &&
                   GetFileSizeEx(binary, &size) && size.QuadPart > 0 && size.QuadPart <= 64 * 1024 * 1024;
     if (pinned) { executable.resize(static_cast<std::size_t>(size.QuadPart)); DWORD count = 0;
         pinned = ReadFile(binary, executable.data(), static_cast<DWORD>(executable.size()), &count, nullptr) && count == executable.size() && Sha256::HashToHex(executable) == expectedHash; }
-    if (!pinned) { CloseHandle(binary); throw std::runtime_error("维护文件助手摘要不符"); }
+    if (!pinned) { CloseHandle(binary); throw std::runtime_error("maintenance file helper digest mismatch"); }
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
     HANDLE childIn = nullptr, parentIn = nullptr, parentOut = nullptr, childOut = nullptr;
     if (!CreatePipe(&childIn, &parentIn, &sa, 0) || !CreatePipe(&parentOut, &childOut, &sa, 0)) {
         for (HANDLE h : {childIn, parentIn, parentOut, childOut}) if (h) CloseHandle(h);
-        CloseHandle(binary); throw std::runtime_error("维护文件助手管道失败"); }
+        CloseHandle(binary); throw std::runtime_error("maintenance file helper pipe failed"); }
     SetHandleInformation(parentIn, HANDLE_FLAG_INHERIT, 0); SetHandleInformation(parentOut, HANDLE_FLAG_INHERIT, 0);
     HANDLE nullError = CreateFileW(L"NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
     STARTUPINFOEXW startup{}; startup.StartupInfo.cb = sizeof(startup);
@@ -197,7 +197,7 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
                                                  CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr, &startup.StartupInfo, &process);
     if (attributesReady) DeleteProcThreadAttributeList(startup.lpAttributeList);
     CloseHandle(binary); CloseHandle(childIn); CloseHandle(childOut); if (nullError != INVALID_HANDLE_VALUE) CloseHandle(nullError);
-    if (!started) { CloseHandle(parentIn); CloseHandle(parentOut); throw std::runtime_error("维护文件助手启动失败"); }
+    if (!started) { CloseHandle(parentIn); CloseHandle(parentOut); throw std::runtime_error("failed to start the maintenance file helper"); }
     CloseHandle(process.hThread);
     std::atomic<bool> writeOk{true};
     std::thread writer;
@@ -229,7 +229,7 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
     WaitForSingleObject(process.hProcess, INFINITE); // 被终止的单个受控 helper 必须实际退出，不能遗留写原件的进程。
     writer.join(); DWORD exitCode = 1; GetExitCodeProcess(process.hProcess, &exitCode);
     CloseHandle(process.hProcess); CloseHandle(parentOut);
-    if (!ok || !writeOk || exitCode != 0) throw std::runtime_error("维护文件助手拒绝或超时");
+    if (!ok || !writeOk || exitCode != 0) throw std::runtime_error("maintenance file helper refused or timed out");
 #else
     const int binary = ::open(helper.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     struct stat info{}; std::string executable;
@@ -238,8 +238,8 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
     if (pinned) { executable.resize(static_cast<std::size_t>(info.st_size)); std::size_t n = 0;
         while (n < executable.size()) { const auto got = ::read(binary, executable.data() + n, executable.size() - n); if (got <= 0) { pinned = false; break; } n += static_cast<std::size_t>(got); }
         pinned = pinned && Sha256::HashToHex(executable) == expectedHash; }
-    if (!pinned) { if (binary >= 0) ::close(binary); throw std::runtime_error("维护文件助手摘要不符"); }
-    int channel[2]; if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, channel) != 0) { ::close(binary); throw std::runtime_error("维护文件助手管道失败"); }
+    if (!pinned) { if (binary >= 0) ::close(binary); throw std::runtime_error("maintenance file helper digest mismatch"); }
+    int channel[2]; if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, channel) != 0) { ::close(binary); throw std::runtime_error("maintenance file helper pipe failed"); }
     char* const argv[] = {const_cast<char*>(helper.c_str()), const_cast<char*>("--command"), const_cast<char*>(command.c_str()),
         const_cast<char*>("--path"), const_cast<char*>(file.c_str()), const_cast<char*>("--max-bytes"), const_cast<char*>("16777216"), nullptr};
     const pid_t child = ::fork();
@@ -250,7 +250,7 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
         ::fexecve(binary, argv, environ); ::_exit(127);
     }
     ::close(binary); ::close(channel[1]);
-    if (child < 0) { ::close(channel[0]); throw std::runtime_error("维护文件助手启动失败"); }
+    if (child < 0) { ::close(channel[0]); throw std::runtime_error("failed to start the maintenance file helper"); }
     ::fcntl(channel[0], F_SETFL, ::fcntl(channel[0], F_GETFL) | O_NONBLOCK);
     std::size_t offset = 0; bool inputClosed = false, ok = true, exited = false; int status = 0;
     for (;;) {
@@ -267,9 +267,9 @@ std::string PrivateControlCommand(const std::string& helper, const std::string& 
     }
     if (!exited) { ::kill(child, SIGKILL); while (::waitpid(child, &status, 0) < 0 && errno == EINTR) {} }
     ::close(channel[0]);
-    if (!ok || offset != input.size() || !WIFEXITED(status) || WEXITSTATUS(status) != 0) throw std::runtime_error("维护文件助手拒绝或超时");
+    if (!ok || offset != input.size() || !WIFEXITED(status) || WEXITSTATUS(status) != 0) throw std::runtime_error("maintenance file helper refused or timed out");
 #endif
-    if (command != "read-file" && !output.empty()) throw std::runtime_error("维护文件助手输出无效");
+    if (command != "read-file" && !output.empty()) throw std::runtime_error("maintenance file helper output is invalid");
     return output;
 }
 }
@@ -310,10 +310,10 @@ struct NodeMaintenanceControl {
         return value > 0 ? static_cast<std::uint64_t>(value) : 0;
     }
     static void VerifyPins(const google::protobuf::RepeatedPtrField<MaintenanceReceipt::SourcePin>& pins) {
-        if (pins.empty() || pins.size() > 128) throw std::runtime_error("维护原件 pin 数量无效");
+        if (pins.empty() || pins.size() > 128) throw std::runtime_error("maintenance original pin count is invalid");
         std::set<std::string> seen;
         for (const auto& pin : pins) if (pin.sha256().size() != 32 || !seen.insert(pin.absolute_path()).second ||
-            Sha256::HashToBytes(ReadPinnedBytes(pin.absolute_path(), kControlLimit)) != pin.sha256()) throw std::runtime_error("维护原件 pin 不符");
+            Sha256::HashToBytes(ReadPinnedBytes(pin.absolute_path(), kControlLimit)) != pin.sha256()) throw std::runtime_error("maintenance original pin mismatch");
     }
     static ReadResult Read(const std::string& directory, const std::string& helper, const std::string& helperHash,
                            const std::string& instance, bool loaded, bool prepareBoot, bool baselineWritten) {
@@ -325,11 +325,11 @@ struct NodeMaintenanceControl {
                 const auto file=join("manual-baseline.request.json");
                 if(std::filesystem::exists(PathFromUtf8(file))){
                     MaintenanceReceipt::ManualConsumerEvidence intent;
-                    if(!google::protobuf::util::JsonStringToMessage(PrivateControlCommand(helper,helperHash,"read-file",file),&intent).ok()||!NoUnknownProto(intent)||intent.operation_id().size()!=16||!intent.manifest_digest().empty()||intent.assignments_size()!=1||intent.accepting_closed()||intent.callbacks_joined()||intent.accepted()!=0||intent.settled()!=0||intent.unresolved_publications()!=0)throw std::runtime_error("manual P0意图无效");
-                    auto identity=intent.assignments(0);if(identity.issuer_id().size()!=16||identity.instance_id()!=instance)throw std::runtime_error("manual P0 boot无效");
-                    identity.clear_issuer_id();identity.clear_instance_id();if(identity.ByteSizeLong()!=0)throw std::runtime_error("manual P0不能预填native事实");
+                    if(!google::protobuf::util::JsonStringToMessage(PrivateControlCommand(helper,helperHash,"read-file",file),&intent).ok()||!NoUnknownProto(intent)||intent.operation_id().size()!=16||!intent.manifest_digest().empty()||intent.assignments_size()!=1||intent.accepting_closed()||intent.callbacks_joined()||intent.accepted()!=0||intent.settled()!=0||intent.unresolved_publications()!=0)throw std::runtime_error("manual P0 intent is invalid");
+                    auto identity=intent.assignments(0);if(identity.issuer_id().size()!=16||identity.instance_id()!=instance)throw std::runtime_error("manual P0 boot is invalid");
+                    identity.clear_issuer_id();identity.clear_instance_id();if(identity.ByteSizeLong()!=0)throw std::runtime_error("manual P0 must not prefill native facts");
                     VerifyPins(intent.source_pins());
-                    bool ownDirectory=false;for(const auto& pin:intent.source_pins())if(PathFromUtf8(pin.absolute_path()).parent_path()==PathFromUtf8(directory))ownDirectory=true;if(!ownDirectory)throw std::runtime_error("manual P0目录无效");
+                    bool ownDirectory=false;for(const auto& pin:intent.source_pins())if(PathFromUtf8(pin.absolute_path()).parent_path()==PathFromUtf8(directory))ownDirectory=true;if(!ownDirectory)throw std::runtime_error("manual P0 directory is invalid");
                     out.baseline=std::move(intent);
                 }
             }
@@ -341,32 +341,32 @@ struct NodeMaintenanceControl {
                 if (hash.size() == 65 && hash.back() == '\n') hash.pop_back();
                 if (hash.size() != 64 || Sha256::HashToHex(raw) != hash ||
                     !google::protobuf::util::JsonStringToMessage(raw, &out.request).ok() || !NoUnknownProto(out.request) ||
-                    !out.plan.ParseFromString(out.request.plan_proto()) || !NoUnknownProto(out.plan)) throw std::runtime_error("维护 runtime 无效");
+                    !out.plan.ParseFromString(out.request.plan_proto()) || !NoUnknownProto(out.plan)) throw std::runtime_error("maintenance runtime is invalid");
                 const auto& request = out.request; const auto& plan = out.plan;
                 if ((request.run_phase() == sql_writer_drain_run::SQL_RELEASED) != prepareBoot || request.run_id().size() != 16 ||
                     request.run_id() != request.evidence().operation_id() || plan.run_id() != request.run_id() ||
                     request.evidence().manifest_digest() != Sha256::HashToBytes(request.plan_proto()) ||
                     !request.evidence().has_publication() || plan.root_issuers().empty() || plan.queue_mutators().empty() ||
-                    (plan.kafka_partitions().empty() && plan.manual_assignments().empty()) || plan.redis_targets().empty() || plan.launchers().empty()) throw std::runtime_error("维护 Manifest 绑定无效");
+                    (plan.kafka_partitions().empty() && plan.manual_assignments().empty()) || plan.redis_targets().empty() || plan.launchers().empty()) throw std::runtime_error("maintenance manifest binding is invalid");
                 VerifyPins(plan.source_pins());
                 const auto& roles = request.evidence().publication().logical_roles();
-                if (roles.empty() || roles.size() > 2) throw std::runtime_error("维护实际角色无效");
+                if (roles.empty() || roles.size() > 2) throw std::runtime_error("maintenance actual role is invalid");
                 for (const auto& role : roles) {
                     if (role.issuer_id().size() != 16 || role.instance_id() != instance || !role.physical_writer_key().empty() ||
                         role.permanent_revival_fence_id().size() != 16 || role.accepting_closed_ms() != 0 || role.accepted_settled_ms() != 0 ||
-                        !role.accepted_frontier_digest().empty() || role.unresolved_publications() != 0) throw std::runtime_error("维护 boot 身份无效");
+                        !role.accepted_frontier_digest().empty() || role.unresolved_publications() != 0) throw std::runtime_error("maintenance boot identity is invalid");
                     const auto* expected = role.logical_role() == "SOURCE" ? &plan.root_issuers() : role.logical_role() == "RELAY" ? &plan.queue_mutators() : nullptr;
-                    if (!expected) throw std::runtime_error("维护角色无效");
+                    if (!expected) throw std::runtime_error("maintenance role is invalid");
                     int found = 0; for (const auto& seed : *expected) {
                         if(!prepareBoot&&google::protobuf::util::MessageDifferencer::Equals(seed,role))++found;
                         if(prepareBoot&&seed.issuer_id()==role.issuer_id()&&seed.logical_role()==role.logical_role()&&seed.physical_writer_key().empty()&&seed.instance_id()!=role.instance_id())++found;
                     }
-                    if (found != 1) throw std::runtime_error("维护 P0 角色不匹配");
+                    if (found != 1) throw std::runtime_error("maintenance P0 role mismatch");
                     VerifyPins(role.source_evidence());
                     auto& selected = role.logical_role() == "SOURCE" ? out.source : out.relay;
-                    if (selected) throw std::runtime_error("维护角色重复"); selected = role;
+                    if (selected) throw std::runtime_error("duplicate maintenance role"); selected = role;
                 }
-                if (!out.source) throw std::runtime_error("C++ 节点缺少实际 SOURCE 身份");
+                if (!out.source) throw std::runtime_error("the C++ node has no actual SOURCE identity");
                 // 不允许旧 boot 借重启恢复；独占 durable marker 与 Go/Java 使用同一平台 owner。
                 PrivateControlCommand(helper, helperHash, "create-file", join(("boot-" + ControlHex(instance) + ".consumed").c_str()), request.evidence().manifest_digest());
                 out.active = true;
@@ -374,11 +374,11 @@ struct NodeMaintenanceControl {
             const auto requested = [&](const char* name, const char* value) {
                 const auto file = join(name); if (!std::filesystem::exists(PathFromUtf8(file))) return false;
                 const auto raw = PrivateControlCommand(helper, helperHash, "read-file", file);
-                if (raw != std::string(value) + "\n") throw std::runtime_error("维护关闭请求无效"); return true;
+                if (raw != std::string(value) + "\n") throw std::runtime_error("maintenance close request is invalid"); return true;
             };
             if(prepareBoot){
                 const auto file=join("open-source.request");if(std::filesystem::exists(PathFromUtf8(file))){MaintenanceReceipt::SourceOpenAck intent;
-                    if(!google::protobuf::util::JsonStringToMessage(PrivateControlCommand(helper,helperHash,"read-file",file),&intent).ok()||!NoUnknownProto(intent))throw std::runtime_error("SOURCE开放意图无效");VerifyPins(intent.source_pins());out.open=std::move(intent);}
+                    if(!google::protobuf::util::JsonStringToMessage(PrivateControlCommand(helper,helperHash,"read-file",file),&intent).ok()||!NoUnknownProto(intent))throw std::runtime_error("SOURCE open intent is invalid");VerifyPins(intent.source_pins());out.open=std::move(intent);}
             }
             out.sourceRequested = requested("close-source.request", "CLOSE_SOURCE");
             out.relayRequested = requested("close-relay.request", "CLOSE_RELAY");
@@ -393,7 +393,7 @@ struct NodeMaintenanceControl {
 
     static std::string Json(const google::protobuf::Message& value){
         google::protobuf::util::JsonPrintOptions options;options.always_print_fields_with_no_presence=true;
-        std::string raw;if(!google::protobuf::util::MessageToJsonString(value,&raw,options).ok())throw std::runtime_error("维护proto编码失败");return raw;
+        std::string raw;if(!google::protobuf::util::MessageToJsonString(value,&raw,options).ok())throw std::runtime_error("failed to encode the maintenance proto");return raw;
     }
     void WriteIdentity(const NodeInfo& info){
         const auto file=PathUtf8(PathFromUtf8(directory)/"boot-identity.nodeinfo.json"),raw=Json(info);writingOther=5;
@@ -403,7 +403,7 @@ struct NodeMaintenanceControl {
         if(writing.valid())return;
         const auto& pins=baseline?baselineIntent->source_pins():runtime.source->source_evidence();
         report.mutable_source_pins()->CopyFrom(pins);VerifyPins(pins);
-        bool ownDirectory=false;for(const auto& pin:pins)if(PathFromUtf8(pin.absolute_path()).parent_path()==PathFromUtf8(directory))ownDirectory=true;if(!ownDirectory)throw std::runtime_error("manual原件不在SOURCE固定私有目录");
+        bool ownDirectory=false;for(const auto& pin:pins)if(PathFromUtf8(pin.absolute_path()).parent_path()==PathFromUtf8(directory))ownDirectory=true;if(!ownDirectory)throw std::runtime_error("the manual original is not in the fixed private SOURCE directory");
         const auto file=PathUtf8(PathFromUtf8(directory)/(baseline?"manual-baseline.report.json":"manual-closure.report.json"));
         const auto raw=Json(report);if(!baseline)manualDigest=Sha256::HashToBytes(raw);
         writingOther=baseline?1:4;
@@ -2108,10 +2108,10 @@ void Node::StartRpcServer()
 
 void Node::StartPreparedSourceInLoop(){
     eventLoop.assertInLoopThread();
-    if(!maintenancePrepareBoot||!maintenancePreparedStart||!rpcServer||!afterStartFn||shutdownStarted.load())throw std::runtime_error("SOURCE未实际准备");
+    if(!maintenancePrepareBoot||!maintenancePreparedStart||!rpcServer||!afterStartFn||shutdownStarted.load())throw std::runtime_error("SOURCE has not actually been prepared");
     // consumer owner lease中的提交只切准入闸，不在可失败的校验回调中发SQL/Kafka/Redis。
     // 此函数在提交成功后、同一loop调用栈尚未让出时完成已准备listener和域启动；失败保UNKNOWN，不重放open。
-    if(!maintenanceSourceOpened)throw std::runtime_error("SOURCE尚未原子提交");
+    if(!maintenanceSourceOpened)throw std::runtime_error("SOURCE has not been committed atomically");
     afterStartFn(*this);StartGrpcServer();rpcServer->start();StartNodeRegistrationHealthMonitor();
 }
 

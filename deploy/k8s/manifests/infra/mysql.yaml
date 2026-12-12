@@ -138,7 +138,9 @@ spec:
               mountPath: /pvc
       containers:
         - name: mysql
-          image: mysql:8.0
+          # 钉补丁版本与摘要(2026-12-11 前是浮动的 8.0 标签,当天它指向的就是这个摘要,与通行证库同一个):标签会被重推,摘要不会。
+          # 备份 CronJob、两份 compose 同批改,tools/scripts/tests/infra_image_pin_contract.tests.ps1 逐字核对。
+          image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
           args:
             - --defaults-extra-file=/etc/mysql/conf.d/my.cnf
           env:

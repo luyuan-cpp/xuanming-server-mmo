@@ -325,7 +325,7 @@ func RunEquipSmoke(cfg *config.Config) {
 			bigWeapon.GetConfigId(), bigWeapon.GetItemId(), err, equipDisplayHint(bigWeapon, reused))
 	}
 	zap.L().Info("[equip-smoke] step 1: tooltip fields ok",
-		zap.String("weapon_name", weaponA.GetName()),
+		zap.Uint32("weapon_config_id", weaponA.GetConfigId()),
 		zap.String("affixes_a", equipLinesText(weaponA.GetAffixes())),
 		zap.String("affixes_b", equipLinesText(weaponB.GetAffixes())),
 		zap.String("affixes_shoes", equipLinesText(shoes.GetAffixes())))
@@ -925,9 +925,8 @@ func checkEquipAffixLines(lines []*scene.EquipAttrLineInfo) error {
 			return fmt.Errorf("line %d tier=%d, want between %d (blue) and %d (yellow)", index, tier, equipTierBlue, equipTierYellow)
 		}
 		tierRows[tier]++
-		if line.GetAttrId() == 0 || line.GetName() == "" {
-			return fmt.Errorf("line %d attr_id=%d name=%q: neither the id nor the name may be empty (EquipAttribute table missing rows? export the tables first)",
-				index, line.GetAttrId(), line.GetName())
+		if line.GetAttrId() == 0 {
+			return fmt.Errorf("line %d has attr_id = 0 (EquipAttribute table missing rows? export the tables first)", index)
 		}
 		if line.GetValue() < 1 || line.GetValue() > line.GetCap() {
 			return fmt.Errorf("line %d value=%d is not within 1..cap(%d)", index, line.GetValue(), line.GetCap())
@@ -983,18 +982,15 @@ func checkEquipBaseLines(lines []*scene.EquipAttrLineInfo, want []equipBaseAttr)
 		if line.GetSeq() != uint32(index) {
 			return fmt.Errorf("line %d seq=%d, seq must increase from 0", index, line.GetSeq())
 		}
-		if line.GetName() == "" {
-			return fmt.Errorf("line %d (attr_id=%d) has an empty name (EquipAttribute table missing rows? export the tables first)", index, line.GetAttrId())
+		if line.GetAttrId() == 0 {
+			return fmt.Errorf("line %d has attr_id = 0 (EquipAttribute table missing rows? export the tables first)", index)
 		}
 	}
 	return nil
 }
 
-// checkEquipItemDisplay 校验一件装备的 tooltip 字段:名称、不可叠加、佩戴等级、基础属性、随机属性。
+// checkEquipItemDisplay 校验一件装备的 tooltip 字段:不可叠加、佩戴等级、基础属性、随机属性。名称由客户端按 config_id 查 Item 表。
 func checkEquipItemDisplay(item *scene.BagItemInfo, wantLevel uint32, wantBase []equipBaseAttr) error {
-	if item.GetName() == "" {
-		return fmt.Errorf("name is empty (the new columns of the Item table have no data; export the tables first)")
-	}
 	if item.GetEquipKind() == 0 {
 		return fmt.Errorf("equip_kind = 0, not equipment")
 	}
@@ -1052,9 +1048,8 @@ func checkEquipSlotDefs(layout *scene.BagLayoutInfo, wantSlots ...uint32) (map[u
 		if !ok {
 			return nil, fmt.Errorf("equip_slots has no slot %d (%d slots sent in total; EquipSlot table missing rows, export the tables first)", slot, len(defs))
 		}
-		if def.GetEquipKind() == 0 || def.GetName() == "" {
-			return nil, fmt.Errorf("slot %d equip_kind=%d name=%q: neither the equipment kind nor the name may be empty (the name column of the EquipSlot table has no data; export the tables first)",
-				slot, def.GetEquipKind(), def.GetName())
+		if def.GetEquipKind() == 0 {
+			return nil, fmt.Errorf("slot %d has equip_kind = 0 (EquipSlot table has no data; export the tables first)", slot)
 		}
 	}
 	return defs, nil
@@ -1231,8 +1226,8 @@ func checkEquipPanelShape(panel *scene.AttributePanelInfo) error {
 			return fmt.Errorf("combat attribute line %d combat_id=%d is 0 or duplicated", index, row.GetCombatId())
 		}
 		seen[row.GetCombatId()] = true
-		if row.GetName() == "" {
-			return fmt.Errorf("combat attribute combat_id=%d has an empty name (EquipAttribute table missing effect=5 rows? export the tables first)", row.GetCombatId())
+		if row.GetAttributeId() == 0 {
+			return fmt.Errorf("combat attribute combat_id=%d has attribute_id = 0 (EquipAttribute table missing effect=5 rows? export the tables first)", row.GetCombatId())
 		}
 		if index > 0 && row.GetSort() < panel.GetCombat()[index-1].GetSort() {
 			return fmt.Errorf("combat attributes are not sorted by sort ascending: combat_id=%d (sort=%d) comes after sort=%d",
@@ -1260,7 +1255,7 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 		return fmt.Errorf("values dropped after equipping: %s", strings.Join(drops, "; "))
 	}
 	var damage, defense, speed uint64
-	gainByName := make(map[string]uint64)
+	gainByAttribute := make(map[uint32]uint64) // EquipAttribute 行 id → 装备上这一行的合计
 	for _, item := range added {
 		for _, lines := range [][]*scene.EquipAttrLineInfo{item.GetBaseAttrs(), item.GetAffixes()} {
 			for _, line := range lines {
@@ -1272,9 +1267,7 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 				case equipAttrSpeed:
 					speed += line.GetValue()
 				}
-				if line.GetName() != "" {
-					gainByName[line.GetName()] += line.GetValue()
-				}
+				gainByAttribute[line.GetAttrId()] += line.GetValue()
 			}
 		}
 	}
@@ -1297,8 +1290,8 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 	}
 	nowCombat := equipCombatValues(now)
 	for _, row := range base.GetCombat() {
-		gain := gainByName[row.GetName()]
-		if row.GetName() == "" || gain == 0 {
+		gain := gainByAttribute[row.GetAttributeId()]
+		if gain == 0 {
 			continue
 		}
 		want := row.GetValue() + gain
@@ -1306,8 +1299,8 @@ func checkEquipGain(base, now *scene.AttributePanelInfo, added ...*scene.BagItem
 			want = 100
 		}
 		if got := nowCombat[row.GetCombatId()]; got < want {
-			return fmt.Errorf("combat attribute '%s' (combat_id=%d) should reach at least %d (%d before equipping + %d from equipment), got %d",
-				row.GetName(), row.GetCombatId(), want, row.GetValue(), gain, got)
+			return fmt.Errorf("combat attribute combat_id=%d (attribute_id=%d) should reach at least %d (%d before equipping + %d from equipment), got %d",
+				row.GetCombatId(), row.GetAttributeId(), want, row.GetValue(), gain, got)
 		}
 	}
 	return nil

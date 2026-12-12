@@ -286,8 +286,13 @@ type CreateBattleRequest struct {
 	BossWeeklyAffixId uint32 `protobuf:"varint,22,opt,name=boss_weekly_affix_id,json=bossWeeklyAffixId,proto3" json:"boss_weekly_affix_id,omitempty"`
 	// 天墉生死状开局冻结上下文（仅 MATCH_MODE_JIANGHU_DUEL 携带，随建房原件冻结）。
 	JianghuDuelContext *JianghuDuelBattleContext `protobuf:"bytes,23,opt,name=jianghu_duel_context,json=jianghuDuelContext,proto3" json:"jianghu_duel_context,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// 万象残局坊开局冻结上下文（仅 Dungeon 314 携带，随建房原件冻结）。
+	TacticalPuzzleContext *TacticalPuzzleBattleContext `protobuf:"bytes,24,opt,name=tactical_puzzle_context,json=tacticalPuzzleContext,proto3" json:"tactical_puzzle_context,omitempty"`
+	// 本场战斗是否开启「局外人观战交流」（由 match 建房按参战者偏好与模式规则冻结；
+	// false = 禁止观战期间局外人发言交流，绝不影响 spectate_visibility 正常观战）。
+	SpectateChatEnabled bool `protobuf:"varint,25,opt,name=spectate_chat_enabled,json=spectateChatEnabled,proto3" json:"spectate_chat_enabled,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CreateBattleRequest) Reset() {
@@ -479,6 +484,20 @@ func (x *CreateBattleRequest) GetJianghuDuelContext() *JianghuDuelBattleContext 
 		return x.JianghuDuelContext
 	}
 	return nil
+}
+
+func (x *CreateBattleRequest) GetTacticalPuzzleContext() *TacticalPuzzleBattleContext {
+	if x != nil {
+		return x.TacticalPuzzleContext
+	}
+	return nil
+}
+
+func (x *CreateBattleRequest) GetSpectateChatEnabled() bool {
+	if x != nil {
+		return x.SpectateChatEnabled
+	}
+	return false
 }
 
 // error_message 非零 = 未建房。签不出参战票据时回 kServiceUnavailable(turn-based §22 D70 fail-closed):
@@ -784,8 +803,11 @@ type AddObserverRequest struct {
 	SpectatorOperationId string                 `protobuf:"bytes,5,opt,name=spectator_operation_id,json=spectatorOperationId,proto3" json:"spectator_operation_id,omitempty"` // 原SQL观战意图UUID；重试复用，不能只按player_id覆盖。
 	AdmitBeforeMs        uint64                 `protobuf:"varint,6,opt,name=admit_before_ms,json=admitBeforeMs,proto3" json:"admit_before_ms,omitempty"`                     // 原准入截止，至多未来30秒；取消墓碑至少保留到此时。
 	TargetInstanceId     string                 `protobuf:"bytes,7,opt,name=target_instance_id,json=targetInstanceId,proto3" json:"target_instance_id,omitempty"`             // 固定战斗实例；进程重启不能继承旧准入。
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// 观众当天能玩到的时刻(Unix 毫秒;0 = 不限),match 与 routing 一起从观众的会话记录取,随原件冻结。
+	// 口径同 BattlePlayerSnapshot.minor_play_deadline_ms:票据封顶、到点关直连、之后拒绝握手。
+	MinorPlayDeadlineMs uint64 `protobuf:"varint,8,opt,name=minor_play_deadline_ms,json=minorPlayDeadlineMs,proto3" json:"minor_play_deadline_ms,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *AddObserverRequest) Reset() {
@@ -865,6 +887,13 @@ func (x *AddObserverRequest) GetTargetInstanceId() string {
 		return x.TargetInstanceId
 	}
 	return ""
+}
+
+func (x *AddObserverRequest) GetMinorPlayDeadlineMs() uint64 {
+	if x != nil {
+		return x.MinorPlayDeadlineMs
+	}
+	return 0
 }
 
 // 房间不存在(kEntityIsNull)/直连席已满(单房间或节点配额,kMatchSpectateFull)/观众是参战者或非公开局(kInvalidParameter)/
@@ -1191,6 +1220,7 @@ func (x *QueryObserverResponse) GetTargetInstanceId() string {
 // 客户端丢票经大厅会话调 MatchService.RequestBattleTicket,match 定位房间所在 battle 节点后调本 RPC。
 // 仅当 player_id 仍是该房间的参战者或观众时才签;否则 error_message 非零且 assignment 为空。
 // 内部 RPC:player_id 由 match 从会话 metadata 取得后填入,battle 只核对名单不再鉴权。
+// 不带未成年人截止时刻:battle 在建房 / 观战登记时已按人记下,补签的票沿用同一个封顶。
 type IssueBattleTicketRequest struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	BattleId             uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -1584,7 +1614,8 @@ const file_proto_battle_battle_node_proto_rawDesc = "" +
 	"\anode_id\x18\t \x01(\rR\x06nodeId\x12\x1f\n" +
 	"\vinstance_id\x18\n" +
 	" \x01(\tR\n" +
-	"instanceId\"\x92\t\n" +
+	"instanceId\"\x9c\n" +
+	"\n" +
 	"\x13CreateBattleRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12(\n" +
 	"\x10battle_config_id\x18\x02 \x01(\rR\x0ebattleConfigId\x12/\n" +
@@ -1611,7 +1642,9 @@ const file_proto_battle_battle_node_proto_rawDesc = "" +
 	"\x12tournament_context\x18\x14 \x01(\v2\x18.TournamentBattleContextR\x11tournamentContext\x12<\n" +
 	"\x11custom_duel_rules\x18\x15 \x01(\v2\x10.CustomDuelRulesR\x0fcustomDuelRules\x12/\n" +
 	"\x14boss_weekly_affix_id\x18\x16 \x01(\rR\x11bossWeeklyAffixId\x12K\n" +
-	"\x14jianghu_duel_context\x18\x17 \x01(\v2\x19.JianghuDuelBattleContextR\x12jianghuDuelContext\"\xff\x01\n" +
+	"\x14jianghu_duel_context\x18\x17 \x01(\v2\x19.JianghuDuelBattleContextR\x12jianghuDuelContext\x12T\n" +
+	"\x17tactical_puzzle_context\x18\x18 \x01(\v2\x1c.TacticalPuzzleBattleContextR\x15tacticalPuzzleContext\x122\n" +
+	"\x15spectate_chat_enabled\x18\x19 \x01(\bR\x13spectateChatEnabled\"\xff\x01\n" +
 	"\x14CreateBattleResponse\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x124\n" +
 	"\rerror_message\x18\x02 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12G\n" +
@@ -1633,7 +1666,7 @@ const file_proto_battle_battle_node_proto_rawDesc = "" +
 	"\x12target_instance_id\x18\x02 \x01(\tR\x10targetInstanceId\x12K\n" +
 	"\"supported_outcome_protocol_version\x18\x03 \x01(\rR\x1fsupportedOutcomeProtocolVersion\x12G\n" +
 	" adopted_outcome_protocol_version\x18\x04 \x01(\rR\x1dadoptedOutcomeProtocolVersion\x12.\n" +
-	"\x13rejects_new_battles\x18\x05 \x01(\bR\x11rejectsNewBattles\"\xba\x02\n" +
+	"\x13rejects_new_battles\x18\x05 \x01(\bR\x11rejectsNewBattles\"\xef\x02\n" +
 	"\x12AddObserverRequest\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12,\n" +
 	"\x12observer_player_id\x18\x02 \x01(\x04R\x10observerPlayerId\x12(\n" +
@@ -1641,7 +1674,8 @@ const file_proto_battle_battle_node_proto_rawDesc = "" +
 	"\robserver_name\x18\x04 \x01(\tR\fobserverName\x124\n" +
 	"\x16spectator_operation_id\x18\x05 \x01(\tR\x14spectatorOperationId\x12&\n" +
 	"\x0fadmit_before_ms\x18\x06 \x01(\x04R\radmitBeforeMs\x12,\n" +
-	"\x12target_instance_id\x18\a \x01(\tR\x10targetInstanceId\"K\n" +
+	"\x12target_instance_id\x18\a \x01(\tR\x10targetInstanceId\x123\n" +
+	"\x16minor_play_deadline_ms\x18\b \x01(\x04R\x13minorPlayDeadlineMs\"K\n" +
 	"\x13AddObserverResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\"\x86\x02\n" +
 	"\x15RemoveObserverRequest\x12\x1b\n" +
@@ -1759,10 +1793,11 @@ var file_proto_battle_battle_node_proto_goTypes = []any{
 	(*TournamentBattleContext)(nil),          // 26: TournamentBattleContext
 	(*CustomDuelRules)(nil),                  // 27: CustomDuelRules
 	(*JianghuDuelBattleContext)(nil),         // 28: JianghuDuelBattleContext
-	(*base.TipInfoMessage)(nil),              // 29: TipInfoMessage
-	(*BattleRouting)(nil),                    // 30: BattleRouting
-	(*BattleAssignedS2C)(nil),                // 31: BattleAssignedS2C
-	(*base.Empty)(nil),                       // 32: Empty
+	(*TacticalPuzzleBattleContext)(nil),      // 29: TacticalPuzzleBattleContext
+	(*base.TipInfoMessage)(nil),              // 30: TipInfoMessage
+	(*BattleRouting)(nil),                    // 31: BattleRouting
+	(*BattleAssignedS2C)(nil),                // 32: BattleAssignedS2C
+	(*base.Empty)(nil),                       // 33: Empty
 }
 var file_proto_battle_battle_node_proto_depIdxs = []int32{
 	8,  // 0: ObserverExitOriginal.add:type_name -> AddObserverRequest
@@ -1775,38 +1810,39 @@ var file_proto_battle_battle_node_proto_depIdxs = []int32{
 	26, // 7: CreateBattleRequest.tournament_context:type_name -> TournamentBattleContext
 	27, // 8: CreateBattleRequest.custom_duel_rules:type_name -> CustomDuelRules
 	28, // 9: CreateBattleRequest.jianghu_duel_context:type_name -> JianghuDuelBattleContext
-	29, // 10: CreateBattleResponse.error_message:type_name -> TipInfoMessage
-	0,  // 11: QueryBattleCreationResponse.state:type_name -> BattleCreationState
-	30, // 12: AddObserverRequest.routing:type_name -> BattleRouting
-	29, // 13: AddObserverResponse.error_message:type_name -> TipInfoMessage
-	1,  // 14: QueryObserverResponse.state:type_name -> ObserverAdmissionState
-	29, // 15: IssueBattleTicketResponse.error_message:type_name -> TipInfoMessage
-	31, // 16: IssueBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
-	29, // 17: AttachRelayGateResponse.error_message:type_name -> TipInfoMessage
-	29, // 18: PromoteSpectateBroadcastResponse.error_message:type_name -> TipInfoMessage
-	12, // 19: BattleNode.QueryObserver:input_type -> QueryObserverRequest
-	6,  // 20: BattleNode.QueryBattleCreation:input_type -> QueryBattleCreationRequest
-	3,  // 21: BattleNode.CreateBattle:input_type -> CreateBattleRequest
-	5,  // 22: BattleNode.DestroyBattle:input_type -> DestroyBattleRequest
-	8,  // 23: BattleNode.AddObserver:input_type -> AddObserverRequest
-	10, // 24: BattleNode.RemoveObserver:input_type -> RemoveObserverRequest
-	14, // 25: BattleNode.IssueBattleTicket:input_type -> IssueBattleTicketRequest
-	16, // 26: BattleNode.AttachRelayGate:input_type -> AttachRelayGateRequest
-	18, // 27: BattleNode.PromoteSpectateBroadcast:input_type -> PromoteSpectateBroadcastRequest
-	13, // 28: BattleNode.QueryObserver:output_type -> QueryObserverResponse
-	7,  // 29: BattleNode.QueryBattleCreation:output_type -> QueryBattleCreationResponse
-	4,  // 30: BattleNode.CreateBattle:output_type -> CreateBattleResponse
-	32, // 31: BattleNode.DestroyBattle:output_type -> Empty
-	9,  // 32: BattleNode.AddObserver:output_type -> AddObserverResponse
-	11, // 33: BattleNode.RemoveObserver:output_type -> RemoveObserverResponse
-	15, // 34: BattleNode.IssueBattleTicket:output_type -> IssueBattleTicketResponse
-	17, // 35: BattleNode.AttachRelayGate:output_type -> AttachRelayGateResponse
-	19, // 36: BattleNode.PromoteSpectateBroadcast:output_type -> PromoteSpectateBroadcastResponse
-	28, // [28:37] is the sub-list for method output_type
-	19, // [19:28] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	29, // 10: CreateBattleRequest.tactical_puzzle_context:type_name -> TacticalPuzzleBattleContext
+	30, // 11: CreateBattleResponse.error_message:type_name -> TipInfoMessage
+	0,  // 12: QueryBattleCreationResponse.state:type_name -> BattleCreationState
+	31, // 13: AddObserverRequest.routing:type_name -> BattleRouting
+	30, // 14: AddObserverResponse.error_message:type_name -> TipInfoMessage
+	1,  // 15: QueryObserverResponse.state:type_name -> ObserverAdmissionState
+	30, // 16: IssueBattleTicketResponse.error_message:type_name -> TipInfoMessage
+	32, // 17: IssueBattleTicketResponse.assignment:type_name -> BattleAssignedS2C
+	30, // 18: AttachRelayGateResponse.error_message:type_name -> TipInfoMessage
+	30, // 19: PromoteSpectateBroadcastResponse.error_message:type_name -> TipInfoMessage
+	12, // 20: BattleNode.QueryObserver:input_type -> QueryObserverRequest
+	6,  // 21: BattleNode.QueryBattleCreation:input_type -> QueryBattleCreationRequest
+	3,  // 22: BattleNode.CreateBattle:input_type -> CreateBattleRequest
+	5,  // 23: BattleNode.DestroyBattle:input_type -> DestroyBattleRequest
+	8,  // 24: BattleNode.AddObserver:input_type -> AddObserverRequest
+	10, // 25: BattleNode.RemoveObserver:input_type -> RemoveObserverRequest
+	14, // 26: BattleNode.IssueBattleTicket:input_type -> IssueBattleTicketRequest
+	16, // 27: BattleNode.AttachRelayGate:input_type -> AttachRelayGateRequest
+	18, // 28: BattleNode.PromoteSpectateBroadcast:input_type -> PromoteSpectateBroadcastRequest
+	13, // 29: BattleNode.QueryObserver:output_type -> QueryObserverResponse
+	7,  // 30: BattleNode.QueryBattleCreation:output_type -> QueryBattleCreationResponse
+	4,  // 31: BattleNode.CreateBattle:output_type -> CreateBattleResponse
+	33, // 32: BattleNode.DestroyBattle:output_type -> Empty
+	9,  // 33: BattleNode.AddObserver:output_type -> AddObserverResponse
+	11, // 34: BattleNode.RemoveObserver:output_type -> RemoveObserverResponse
+	15, // 35: BattleNode.IssueBattleTicket:output_type -> IssueBattleTicketResponse
+	17, // 36: BattleNode.AttachRelayGate:output_type -> AttachRelayGateResponse
+	19, // 37: BattleNode.PromoteSpectateBroadcast:output_type -> PromoteSpectateBroadcastResponse
+	29, // [29:38] is the sub-list for method output_type
+	20, // [20:29] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_proto_battle_battle_node_proto_init() }

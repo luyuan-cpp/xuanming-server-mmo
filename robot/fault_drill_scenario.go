@@ -67,9 +67,9 @@ const (
 	faultDrillGoPoll = 20 * time.Millisecond
 	// 等停止文件的轮询粒度。
 	faultDrillStopPoll = 200 * time.Millisecond
-	// 发出 EnterGame 之后等进场结果的预算。login 在清理窗口里最多等 5 秒再重做提交(location-release-binding.md §19),
-	// 留足余量;正常进场是亚秒级。
-	faultDrillEnterTimeout = 20 * time.Second
+	// 发出 EnterGame 之后等进场结果的预算。login 替玩家等上一条会话清理完、等 scene_manager 放行(如再入屏障)合用一份 25 秒
+	// (go/login 的 enter_scene_retry.go enterGameWaitBudget),再加最后一次 EnterScene 的超时 13.5 秒。正常进场是亚秒级。
+	faultDrillEnterTimeout = 45 * time.Second
 	// 一次排队之后等开战的一小段:到点没开战就再排一次(成局被释放回队、上一局还没放人,都靠再排一次收敛)。
 	faultDrillStartSlice = 5 * time.Second
 	// 等终局的一小段:到点没等到就看战斗直连还通不通,不通就补签。客户端在战斗连接断开后也是几秒重试一次。

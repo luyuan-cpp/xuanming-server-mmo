@@ -175,6 +175,12 @@ REGISTRY: list[tuple] = [
     ('1.11', 'go/data_service/internal/store/account_role_rename.go', _NONCLUSTERED_DDL, 0),
     ('1.11', 'go/data_service/internal/store/account_role_trade_store.go', _NONCLUSTERED_DDL, 0),
     ('1.11', 'go/schemamigrate/plan.go', r'Kind: FindingPrimaryKeyLayoutMismatch, Table: t\.name'),
+    # 建表连接在会话上钉聚簇,不看集群的全局默认值:共享连接池一处,go/db 的迁移连接不经它、自己带一处
+    ('1.11', 'go/shared/authoritysql/pool.go', r'"SET SESSION tidb_enable_clustered_index=ON",'),
+    ('1.11', 'go/db/cmd/migrate/main.go', r'myCnf\.Params\["tidb_enable_clustered_index"\] = "ON"'),
+    # owner 权威三张表由运维重放建表语句,不经上面两处连接:语句显式写聚簇,scene_manager 启动时核布局
+    ('1.11', 'go/shared/ownerauthority/ownerauthority.go', r'PRIMARY KEY \([a-z_]+\) /\*T!\[clustered_index\] CLUSTERED \*/', 3),
+    ('1.11', 'go/shared/ownerauthority/ownerauthority.go', r'authoritysql\.RequireClusteredPrimaryKeys\(ctx, db, schema, ownerTables\)'),
     # 4.x 每次部署必须照传的参数
     ('4.1', _DEPLOY, r'if \(\[int\]\$Requested -gt 63\) \{'),
     ('4.1', _DEPLOY, r"if \(\[int\]\$Requested -eq 0 -and \$ReleaseProfileName -ne 'dev'\) \{"),

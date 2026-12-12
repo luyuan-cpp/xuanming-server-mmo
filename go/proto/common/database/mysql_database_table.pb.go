@@ -398,7 +398,9 @@ func (x *AccountShareDatabase) GetAccount() string {
 
 // Centre-specific player data
 type PlayerCentreDatabase struct {
-	state         protoimpl.MessageState            `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 主键 player_id 是发号器发的永久 ID(biz_tag=player,经 MixID 打散),不是雪花,所以用默认的聚簇主键
+	// (2026-12-11 去掉 §D3 的 NONCLUSTERED + 打散,docs/design/horizontal-scale-logical-db.md §8.6)。
 	PlayerId      uint64                            `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
 	SceneInfo     *component.PlayerSceneContextComp `protobuf:"bytes,2,opt,name=scene_info,json=sceneInfo,proto3" json:"scene_info,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1098,11 +1100,11 @@ const file_proto_common_database_mysql_database_table_proto_rawDesc = "" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12?\n" +
 	"\x0esimple_players\x18\x03 \x01(\v2\x18.AccountSimplePlayerListR\rsimplePlayers:\x1e\x8a\x92\xf4\x01\ruser_accounts\x92\x92\xf4\x01\aaccount\"[\n" +
 	"\x16account_share_database\x12\x18\n" +
-	"\aaccount\x18\x01 \x01(\tR\aaccount:'\x8a\x92\xf4\x01\x16account_share_database\x92\x92\xf4\x01\aaccount\"\xb5\x01\n" +
+	"\aaccount\x18\x01 \x01(\tR\aaccount:'\x8a\x92\xf4\x01\x16account_share_database\x92\x92\xf4\x01\aaccount\"\xa6\x01\n" +
 	"\x16player_centre_database\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x126\n" +
 	"\n" +
-	"scene_info\x18\x02 \x01(\v2\x17.PlayerSceneContextCompR\tsceneInfo:F\x8a\x92\xf4\x01\x16player_centre_database\x92\x92\xf4\x01\tplayer_id\xb2\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x83\x12\n" +
+	"scene_info\x18\x02 \x01(\v2\x17.PlayerSceneContextCompR\tsceneInfo:7\x8a\x92\xf4\x01\x16player_centre_database\x92\x92\xf4\x01\tplayer_id\xb2\x92\xf4\x01\tplayer_id\"\x83\x12\n" +
 	"\x0fplayer_database\x12\"\n" +
 	"\tplayer_id\x18\x01 \x01(\x04B\x05\xc8\xfe\xa4\x02\x00R\bplayerId\x12/\n" +
 	"\ttransform\x18\x02 \x01(\v2\n" +

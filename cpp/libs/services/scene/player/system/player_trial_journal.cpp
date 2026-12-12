@@ -231,18 +231,6 @@ uint32_t MilestoneCurrentSeals(const EffectiveSealCounts& counts, uint32_t scope
     return it == counts.litByChapter.end() ? 0u : it->second;
 }
 
-std::string FindAppearanceDisplayName(const std::string& appearanceId) {
-    if (appearanceId.empty()) {
-        return {};
-    }
-    for (const auto& row : CharacterAppearanceTableManager::Instance().FindAll().data()) {
-        if (row.appearance_id() == appearanceId) {
-            return row.name();
-        }
-    }
-    return {};
-}
-
 bool IsValidExclusiveAppearance(const std::string& appearanceId) {
     if (appearanceId.empty()) {
         return true;
@@ -255,14 +243,6 @@ bool IsValidExclusiveAppearance(const std::string& appearanceId) {
     return false;
 }
 
-std::string FindPetCosmeticDisplayName(uint32_t cosmeticId) {
-    if (cosmeticId == 0) {
-        return {};
-    }
-    const auto* row = PetCosmeticTableManager::Instance().FindByIdSilent(cosmeticId).first;
-    return row != nullptr ? row->name() : std::string{};
-}
-
 bool IsValidExclusivePetCosmetic(uint32_t cosmeticId) {
     if (cosmeticId == 0) {
         return true;
@@ -270,14 +250,6 @@ bool IsValidExclusivePetCosmetic(uint32_t cosmeticId) {
     const auto* row = PetCosmeticTableManager::Instance().FindByIdSilent(cosmeticId).first;
     return row != nullptr && row->enabled() != 0 && row->card_item_id() == 0 &&
            row->mall_sku_id() == 0 && row->spirit_shop_goods_id() == 0;
-}
-
-std::string FindSkillVfxDisplayName(uint32_t cosmeticId) {
-    if (cosmeticId == 0) {
-        return {};
-    }
-    const auto* row = SkillVfxCosmeticTableManager::Instance().FindByIdSilent(cosmeticId).first;
-    return row != nullptr ? row->name() : std::string{};
 }
 
 bool IsValidExclusiveSkillVfx(uint32_t cosmeticId) {
@@ -367,7 +339,6 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
         auto* chapterView = out.add_chapters();
         chapterView->set_chapter_id(chapterId);
         chapterView->set_season_id(entries.front()->season_id());
-        chapterView->set_chapter_name(entries.front()->chapter_name());
         chapterView->set_lit_seal_count(counts.litByChapter.contains(chapterId) ? counts.litByChapter.at(chapterId) : 0u);
         chapterView->set_total_seal_count(counts.totalByChapter.contains(chapterId) ? counts.totalByChapter.at(chapterId) : 0u);
 
@@ -380,11 +351,8 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
             entryView->set_difficulty(entry->difficulty());
             entryView->set_variant_key(entry->variant_key());
             entryView->set_rule_version(entry->rule_version());
-            entryView->set_rule_version_name(entry->rule_version_name());
             entryView->set_sort_order(entry->sort_order());
-            entryView->set_display_name(entry->display_name());
             entryView->set_icon_key(entry->icon_key());
-            entryView->set_desc(entry->desc());
             entryView->set_jump_target(entry->jump_target());
 
             std::vector<const TrialJournalSealTable*> seals;
@@ -407,8 +375,6 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
                 sealView->set_seal_slot_kind(seal->seal_slot_kind());
                 sealView->set_condition_type(seal->condition_type());
                 sealView->set_condition_param(seal->condition_param());
-                sealView->set_title(seal->title());
-                sealView->set_desc(seal->desc());
                 sealView->set_lit(lit);
             }
             entryView->set_lit_seal_count(entryLit);
@@ -479,21 +445,13 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
         view->set_season_id(milestone->season_id());
         view->set_required_seals(milestone->required_seals());
         view->set_current_seals(currentSeals);
-        view->set_title(milestone->title());
-        view->set_desc(milestone->desc());
         view->set_bound_sand_count(milestone->bound_sand_count());
         view->set_bound_artifact_voucher_count(milestone->bound_artifact_voucher_count());
         view->set_badge_key(milestone->badge_key());
-        view->set_badge_name(milestone->badge_name());
         view->set_commentary_key(milestone->commentary_key());
-        view->set_commentary_title(milestone->commentary_title());
-        view->set_commentary_body(milestone->commentary_body());
         view->set_grant_appearance_id(milestone->grant_appearance_id());
-        view->set_grant_appearance_name(FindAppearanceDisplayName(milestone->grant_appearance_id()));
         view->set_grant_pet_cosmetic_id(milestone->grant_pet_cosmetic_id());
-        view->set_grant_pet_cosmetic_name(FindPetCosmeticDisplayName(milestone->grant_pet_cosmetic_id()));
         view->set_grant_skill_vfx_id(milestone->grant_skill_vfx_id());
-        view->set_grant_skill_vfx_name(FindSkillVfxDisplayName(milestone->grant_skill_vfx_id()));
         view->set_reached(reached);
         view->set_claimed(claimed);
         view->set_claimable(reached && !claimed && writableErr == kSuccess);
@@ -517,8 +475,6 @@ uint32_t FillSnapshot(entt::entity player, uint64_t nowMs, TrialJournalSnapshot&
         auto* option = out.add_redeemable_artifacts();
         option->set_item_config_id(item->id());
         option->set_artifact_effect_id(artifact->id());
-        option->set_name(artifact->name());
-        option->set_description(artifact->description());
         option->set_icon_key(item->icon_key());
         option->set_owned_count(CountOwnedItemAcrossBags(*bags, item->id()));
     }

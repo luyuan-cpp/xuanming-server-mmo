@@ -230,14 +230,12 @@ func (x *MysteryMerchantState) GetUpdatedAtMs() uint64 {
 	return 0
 }
 
-// 一件商品对客户端可见的全部信息。客户端零配表:名称、图标、价格全部由服务器下发。
+// 一件商品对客户端可见的全部信息。图标、价格、限购由服务器下发;名称、说明由客户端按 ID 查自己的配置表。
 type MysteryMerchantGoodsInfo struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	GoodsId         uint32                 `protobuf:"varint,1,opt,name=goods_id,json=goodsId,proto3" json:"goods_id,omitempty"`
 	ItemConfigId    uint32                 `protobuf:"varint,2,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"` // 买到的物品(Item 表 id)
 	ItemCount       uint32                 `protobuf:"varint,3,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`            // 每份含几个物品
-	Name            string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`                                        // 商品表有名字用商品表的,否则用物品表的;都没有则为空,客户端不许编造
-	Description     string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey         string                 `protobuf:"bytes,6,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	CurrencyType    uint32                 `protobuf:"varint,7,opt,name=currency_type,json=currencyType,proto3" json:"currency_type,omitempty"`           // 结算货币:0 银两 / 1 灵石 / 2 绑定灵石(与 CurrencyComp.values 下标一致)
 	OriginalPrice   uint64                 `protobuf:"varint,8,opt,name=original_price,json=originalPrice,proto3" json:"original_price,omitempty"`        // 每份原价
@@ -298,20 +296,6 @@ func (x *MysteryMerchantGoodsInfo) GetItemCount() uint32 {
 		return x.ItemCount
 	}
 	return 0
-}
-
-func (x *MysteryMerchantGoodsInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *MysteryMerchantGoodsInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *MysteryMerchantGoodsInfo) GetIconKey() string {
@@ -849,14 +833,12 @@ const file_proto_scene_player_mystery_merchant_proto_rawDesc = "" +
 	"expireAtMs\x12)\n" +
 	"\x10interval_seconds\x18\v \x01(\rR\x0fintervalSeconds\x120\n" +
 	"\x05shelf\x18\f \x03(\v2\x1a.MysteryMerchantShelfEntryR\x05shelf\x12\"\n" +
-	"\rupdated_at_ms\x18\r \x01(\x04R\vupdatedAtMs\"\x9c\x03\n" +
+	"\rupdated_at_ms\x18\r \x01(\x04R\vupdatedAtMs\"\x85\x03\n" +
 	"\x18MysteryMerchantGoodsInfo\x12\x19\n" +
 	"\bgoods_id\x18\x01 \x01(\rR\agoodsId\x12$\n" +
 	"\x0eitem_config_id\x18\x02 \x01(\rR\fitemConfigId\x12\x1d\n" +
 	"\n" +
-	"item_count\x18\x03 \x01(\rR\titemCount\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x19\n" +
+	"item_count\x18\x03 \x01(\rR\titemCount\x12\x19\n" +
 	"\bicon_key\x18\x06 \x01(\tR\aiconKey\x12#\n" +
 	"\rcurrency_type\x18\a \x01(\rR\fcurrencyType\x12%\n" +
 	"\x0eoriginal_price\x18\b \x01(\x04R\roriginalPrice\x12\x14\n" +
@@ -865,7 +847,7 @@ const file_proto_scene_player_mystery_merchant_proto_rawDesc = "" +
 	" \x01(\rR\x0fdiscountPercent\x12\x1f\n" +
 	"\vlimit_count\x18\v \x01(\rR\n" +
 	"limitCount\x12!\n" +
-	"\fbought_count\x18\f \x01(\rR\vboughtCount\"\xd1\x03\n" +
+	"\fbought_count\x18\f \x01(\rR\vboughtCountJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x04nameR\vdescription\"\xd1\x03\n" +
 	"\x13MysteryMerchantInfo\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x19\n" +
 	"\bround_id\x18\x02 \x01(\x04R\aroundId\x12&\n" +

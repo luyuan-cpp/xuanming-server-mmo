@@ -85,7 +85,7 @@ func openEngineFixture(t *testing.T, dsn string, requireTiDB bool) (*Engine, *sq
 	require.NoError(t, err)
 	ops, err := data.NewAssetOpRepo(db, 3*time.Second)
 	require.NoError(t, err)
-	return &Engine{Repo: &data.CommerceRepo{DB: db, Ops: ops}, IDs: &testIDs{}, OpIDs: &testIDs{}, Policy: Policy{Items: []uint32{10}, ItemTitles: map[uint32]string{10: "玄铁"}, Currencies: []uint32{1}}, Now: time.Now, Roles: fixtureRoles{}}, migrationDB
+	return &Engine{Repo: &data.CommerceRepo{DB: db, Ops: ops}, IDs: &testIDs{}, OpIDs: &testIDs{}, Policy: Policy{Items: []uint32{10}, Currencies: []uint32{1}}, Now: time.Now, Roles: fixtureRoles{}}, migrationDB
 }
 func tick(t *testing.T, e *Engine) {
 	t.Helper()

@@ -114,9 +114,9 @@ func retireFixture() (retired, kept map[string]string) {
 		"go/proto/gone/licensed.pb.go":        licensedGoOutput("gone/licensed"),
 		"robot/vendor/proto/db/db_task.pb.go": goOutput("db/db_task"),
 		// 暂存副本:robot 一份(goctl 退役后不再维护 generated/proto/{db,login} 副本)。
-		"generated/robot/proto/db/db_task.proto":   stagedProto("robot/proto/db"),
-		"generated/robot/proto/top_level.proto":    stagedProto("robot/proto"),
-		"generated/robot/proto/gone/only.proto":    stagedProto("robot/proto/gone"),
+		"generated/robot/proto/db/db_task.proto": stagedProto("robot/proto/db"),
+		"generated/robot/proto/top_level.proto":  stagedProto("robot/proto"),
+		"generated/robot/proto/gone/only.proto":  stagedProto("robot/proto/gone"),
 		// 旧编号快照已由权威 message_id.txt 取代,只清暂存根目录的固定文件。
 		"generated/robot/proto/service_id.txt": "74=GateRoutePlayerMessage\n81=SceneRoutePlayerStringMsg\n",
 	}
@@ -136,10 +136,10 @@ func retireFixture() (retired, kept map[string]string) {
 		"go/proto/login/login_grpc.pb.go": goGrpcOutput("login/login"),
 		// 没有 proto/common/constants/etcd.proto,但它不是 etcd.proto 的 gRPC 桩,源是 etcd_grpc.proto。
 		// 只按后缀推源会把这个活绑定当成退役产物删掉。
-		"go/proto/common/constants/etcd_grpc.pb.go":     goOutput("common/constants/etcd_grpc"),
-		"go/proto/common/base/empty.pb.go":              licensedGoOutput("common/base/empty"),
-		"robot/vendor/proto/db/db.pb.go":    goOutput("db/db"),
-		"generated/robot/proto/db/db.proto": stagedProto("robot/proto/db"),
+		"go/proto/common/constants/etcd_grpc.pb.go": goOutput("common/constants/etcd_grpc"),
+		"go/proto/common/base/empty.pb.go":          licensedGoOutput("common/base/empty"),
+		"robot/vendor/proto/db/db.pb.go":            goOutput("db/db"),
+		"generated/robot/proto/db/db.proto":         stagedProto("robot/proto/db"),
 		// 手写或来源不明:名字可能像产物,但证明不了是生成流程写的。
 		"go/proto/go.mod":                                              "module proto\n",
 		"go/proto/db/helper.go":                                        "package db\n",
@@ -150,12 +150,12 @@ func retireFixture() (retired, kept map[string]string) {
 		"cpp/generated/proto/custom/handwritten.pb.cc":                 "// 手写\n",
 		"cpp/generated/grpc_client/custom/handwritten_grpc_client.cpp": "// 手写\n",
 		"cpp/generated/grpc_client/grpc_init_client.cpp":               "// 聚合入口\n",
-		"generated/robot/proto/keep.proto":               "syntax = \"proto3\";\nmessage KeepExistingRobotContract {}\n",
-		"generated/robot/proto/db/moved.proto":           stagedProto("robot/proto/elsewhere"),
-		"generated/robot/proto/message_id.txt":           "74=reserved:GateRoutePlayerMessage\n",
-		"generated/robot/proto/event_id.txt":             "1=SomeEvent\n",
-		"generated/robot/proto/notes.txt":                "保留非编号快照\n",
-		"generated/robot/proto/nested/service_id.txt":    "1=x\n",
+		"generated/robot/proto/keep.proto":                             "syntax = \"proto3\";\nmessage KeepExistingRobotContract {}\n",
+		"generated/robot/proto/db/moved.proto":                         stagedProto("robot/proto/elsewhere"),
+		"generated/robot/proto/message_id.txt":                         "74=reserved:GateRoutePlayerMessage\n",
+		"generated/robot/proto/event_id.txt":                           "1=SomeEvent\n",
+		"generated/robot/proto/notes.txt":                              "保留非编号快照\n",
+		"generated/robot/proto/nested/service_id.txt":                  "1=x\n",
 		"go/proto/service_id.txt":                                      "1=x\n",
 		"cpp/generated/proto/service_id.txt":                           "1=x\n",
 		// 输出目录之外:文件头和退役产物一样也不能碰。

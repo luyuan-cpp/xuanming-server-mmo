@@ -111,7 +111,9 @@ Test-Case '策略选择器与名字后缀就是 k8s_deploy.ps1 打的标签与�
         Assert-Match -Text $yaml -Pattern ('(?m)^' + [regex]::Escape($line) + '$') -Because "解析器依赖生成器的这一行:'$line'"
     }
     $deployText = [IO.File]::ReadAllText($deployPath)
-    $names = @([regex]::Matches($deployText, "PolicyName = '(?<n>[a-z0-9-]+)'") | ForEach-Object { $_.Groups['n'].Value })
+    # 只认准入名单表的行(`@{ PolicyName = '...'`):同一管理标签下还有别的策略(如 gm-admin-ingress-deny 拒绝入站),
+    # 名字不带 -grpc-allowlist 后缀,本脚本按后缀滤掉、不当成准入名单解析。
+    $names = @([regex]::Matches($deployText, "@\{ PolicyName = '(?<n>[a-z0-9-]+)'") | ForEach-Object { $_.Groups['n'].Value })
     Assert-True -Condition ($names.Count -ge 9) -Because "准入名单表里至少九份策略(实际 $($names.Count))"
     foreach ($n in $names) { Assert-True -Condition $n.EndsWith($c.PolicyNameSuffix) -Because "策略 $n 以 $($c.PolicyNameSuffix) 结尾,本脚本才认得它" }
     $allowed = @([regex]::Matches($deployText, "AllowedApps = @\((?<v>[^)]*)\)") | ForEach-Object { $_.Groups['v'].Value })

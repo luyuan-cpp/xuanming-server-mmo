@@ -97,7 +97,8 @@ public:
     static std::string LocalInstanceId();
 };
 
-// 非持久运行时授权，只由成功入场写入；scene自发换图沿用原修订，不能反查买家修订。
+// 非持久运行时授权，只取本次入场已确认的登记：入场时写入，换了客户端的复用提前到发起认领时(player_lifecycle.cpp AdoptRoleAdmission)；
+// scene自发换图沿用原修订，不能反查买家修订。
 struct PlayerRoleAdmissionComp {
     uint64_t generation{0};
     uint64_t ownerRevision{0};

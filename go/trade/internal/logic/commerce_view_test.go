@@ -7,6 +7,8 @@ package logic
 import (
 	"testing"
 
+	assetpb "proto/common/asset"
+	componentpb "proto/common/component"
 	tradepb "proto/trade"
 	"trade/internal/commerce"
 
@@ -29,4 +31,23 @@ func TestLotAndMarketViewsCarryOrderStateSoDoneShowsItsOutcome(t *testing.T) {
 		require.Equal(t, "done", market.State)
 		require.Equal(t, want, market.OrderState)
 	}
+}
+
+// 双方确认前要看得见对方装备强化到几级。等级只在托管的实例数据里；实例解不开时按没强化显示，不影响其余内容。
+func TestOrderViewShowsEnhanceLevelOfEscrowedEquipment(t *testing.T) {
+	sword, err := proto.Marshal(&componentpb.ItemComp{ItemId: 77, ConfigId: 3111, Size: 1, Equip: &componentpb.EquipInstanceData{EnhanceLevel: 10}})
+	require.NoError(t, err)
+	blob, err := proto.Marshal(&tradepb.TradeCommerceWorkflow{Stage: "confirm", Legs: []*tradepb.TradeCommerceLeg{{
+		Role: "seller_debit", Outcome: 2, Snapshot: &assetpb.AssetSnapshot{Items: []*assetpb.AssetItemInstance{
+			{ItemUuid: 77, ConfigId: 3111, StackSize: 1, InstanceProto: sword},
+			{ItemUuid: 78, ConfigId: 3111, StackSize: 1, InstanceProto: []byte{0xff}},
+		}},
+	}}})
+	require.NoError(t, err)
+
+	out := orderAnswer(&tradepb.TradeCommerceRecord{CommerceId: 7, Kind: 2, Status: commerce.Waiting, WorkflowProto: blob}, nil)
+	require.Len(t, out.SellerItemInstances, 2)
+	require.Equal(t, uint32(10), out.SellerItemInstances[0].Level)
+	require.Equal(t, uint32(0), out.SellerItemInstances[1].Level)
+	require.Equal(t, uint64(78), out.SellerItemInstances[1].InstanceId)
 }

@@ -1702,7 +1702,7 @@ uint32_t PlayerEquipSystem::RemoveGem(entt::entity player, Guid itemId, uint32_t
 	ItemCountMap refund;
 	refund[gemConfigId] = 1;
 	const auto addErr = BagService::AddItems(player, inventory, refund, TX_EQUIP_GEM_REMOVE, itemId, extra);
-	if (addErr == kBagItemNotStacked || addErr == kBagAddItemBagFull) {
+	if (addErr == kBagInsufficientBagSpace || addErr == kBagAddItemBagFull) {
 		return kEquipGemBagFull;  // 同种宝石的堆都满了、又没有空格
 	}
 	if (addErr == kAssetBlocked) {
@@ -1812,6 +1812,10 @@ void PlayerEquipSystem::FillItemDisplay(const ItemComp& item, ::BagItemInfo& inf
 			if (sealed.crafter_player_id() != 0) {
 				out->set_crafter_player_id(sealed.crafter_player_id());
 				info.set_crafter_player_id(sealed.crafter_player_id());
+			}
+			if (sealed.crafter_title_id() != 0) {
+				out->set_crafter_title_id(sealed.crafter_title_id());
+				info.set_crafter_title_id(sealed.crafter_title_id());
 			}
 		}
 		return;

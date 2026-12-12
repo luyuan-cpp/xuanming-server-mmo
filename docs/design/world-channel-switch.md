@@ -4,6 +4,7 @@
 > 2026-10-09 Codex 已在主干合入版本完成 scene_manager 切线定向测试:106 项(含子用例)通过,0 失败、0 跳过。**完整服务端构建、其余测试与联机验收仍待执行**(清单见 §10);Unity 内测试与截图仍受本机 Editor 许可证阻挡。
 > 分支:服务端 `feat/channel-switch`(隔离工作树 `E:\work\xuanming-server-mmo-wt-channel`,基于 `5f4b968bcb`),
 > 客户端 `feat/channel-switch`(`E:\work\mmorpg-client-wt-channel`,基于 `8280cb13`)。〔2026-12-08 更正:本文 `E:\work\xuanming-server-mmo` 开头的路径指本仓 `luyuan-cpp/xuanming-server-mmo`,`E:\work\mmorpg-client` 开头的指客户端仓 `luhailong-cpp/mmorpg-client`,都是当时的本机检出或工作树(AGENTS §9 按 GitHub 地址定位,不写死盘符)〕
+> 2026-12-11(Claude Opus 5.5)切线被拒的原因已细分给玩家(满 / 不可用 / 冷却各有自己的 tip),见 §3.3。**未导表、未编译、未测试**,执行顺序见 §10 第 0 项。
 > 前置阅读:[world-channel-system.md](world-channel-system.md)(分线是什么)、
 > [world-channel-autoscale.md](world-channel-autoscale.md)(线的扩缩容与排空)。
 
@@ -41,6 +42,8 @@
    原因:新增 RPC 必然占消息号(内部 gRPC 也占),而 `message_id.txt` 当时有 3 个别的会话的 RPC 等着发号,
    全量 proto-gen 又会顺手改掉别人未 regen 的 11 个 proto 的产物;Tip.xlsx 同理(本地 main 的 3028 还没推)。
    只给现有消息加字段可以用 protoc 做窄面重生成,基线逐字节可复现,不碰任何号。
+   〔2026-12-11 修订:「不新增 tip 码」只是当时 Tip.xlsx 有别的会话在排队的临时约束,不是长期规则。排队早已结束,
+   切线被拒的原因现在用专门的码表达(§3.3);消息号与内部 RPC 仍然没有新增〕
 2. **分线目录是 scene_manager 发布到 Redis 的读模型,scene 节点只读转发。**
    scene 节点只知道自己身上的线,完整列表只有 scene_manager 有。让 scene 节点读一个「scene_manager 写好的、
    带类型的快照」是最窄的跨语言契约:一个键名 + 一个 proto 消息。先例是 `player:{id}:location`(同样是
@@ -100,26 +103,36 @@ message SceneInfoRequest {
 `EnterSceneRequest.client_channel_pick = 11`(bool)。只有 scene 节点的客户端 EnterScene 入口在
 `scene_id > 0` 时置位;队伍跟随、镜像、疏散、登录、跨节点交接的**重发**都不置位。
 
-### 3.3 复用的现成 tip(不加新码)
+### 3.3 切线会收到的 tip
 
 | tip | 现在的发出点 | 切线场景下的含义 |
 |---|---|---|
 | 3008 `kEnterSceneYouInCurrentScene` | handler 同步 | 已经在这条线 |
 | 3014 `kEnterSceneChangingScene` | handler 同步;受理后(拿 18 起交接时已有交接 / 冻结在途) | 上一次换场景还没结束 |
-| 3023 `kEnterSceneFailed` | handler 同步(战斗中)/ 异步(scene_manager 任何非 18 的拒绝) | 切线失败 |
+| 3006 `kEnterSceneSceneFull` | 异步(scene_manager 回 23) | 目标线人数已满 |
+| `kSceneChannelUnavailable` | 异步(scene_manager 回 22) | 目标线正在回收、不属于请求的地图,或切线功能关闭 |
+| `kSceneChannelSwitchCooldown` | 异步(scene_manager 回 24) | 上一次切线还在冷却 |
+| 3023 `kEnterSceneFailed` | handler 同步(战斗中)/ 异步(scene_manager 的其余拒绝) | 切线失败 |
 | 1003 `kServiceUnavailable` | handler 同步(没有 SceneManager);受理后(scene→scene_manager 传输失败,结果未知);gate 路由失败 | 服务暂不可用 |
 | 1008 `kRateLimitExceeded` | gate 限流 | 发太快 |
 
-客户端把受理后收到的 3023 / 3014 / 1003 都当作「这次切线没成」(`SceneChannelClient.IsSwitchFailureTip`);
+客户端把受理后收到的上表异步码与 3014 / 1003 都当作「这次切线没成」(`SceneChannelClient.IsSwitchFailureTip`);
 其中 1003 结果未知,客户端另记一份,75 秒内真的到了目标线就补记成功(见 §7)。
 主干服务端(`4ae3d11a0` 起)在「换图时内部调用没拿到结果」时推的是 3028 `kEnterSceneServerBusy` 而不是 1003,含义相同;
 客户端 `SceneChannelClient.IsOutcomeUnknownTip` 两个码都认。
 
-scene_manager 的拒绝码(§4.4)在 C++ 侧一律变成 3023(`player_lifecycle.cpp` 的既有行为,本次不改:
-该文件正被跨区会话 CPP-3 改写)。客户端因此拿不到「是满了还是冷却中」的细分原因 ——
-用目录做事前预判(置灰 + 文案)来补,失败后自动刷新目录再给出具体原因。后续若要细分,在
-`HandleSceneChangeEnterSceneReply` 里把 22 / 23 / 24 映射到 3007 / 3006 / 1008 即可,不需要新码 ——
-但必须与客户端 `IsSwitchFailureTip` / 文案、robot channel-smoke 的 C4 / C6 断言**同批**修改,否则客户端认不出新码会等满 75 秒。
+scene_manager 的三个选线拒绝码(§4.4 的 22 / 23 / 24)只在一处翻成 tip:C++ 的
+`PlayerLifecycleSystem::SceneChangeRejectionTip`(纯函数,`cross_zone_test` 的同名用例钉住映射与号值)。其余拒绝玩家做不了什么,
+仍是笼统的 3023。新增一个码必须**同批**改三处:这个函数、客户端 `IsSwitchFailureTip` / `DescribeRejectionTip`、robot 的
+`channelSmokeTipHint` 与 C4 / C6 断言;漏了客户端,它会等满 75 秒才报超时。
+
+为什么不是原先设想的 22→3007、24→1008(2026-12-11 定):
+- 3007 的意思是「目标地图不存在或未开放」。线在回收时地图好好的,换一条线就能进,玩家照着 3007 的文案会以为这张图去不了。
+- 1008 是 gate 的通用限流码,客户端收到它会退避重发,并且明确不把它算作切线失败(单测钉着)。把冷却也翻成它,
+  要么切线等满 75 秒,要么别的请求被限流时误报「切线失败」。一个码只说一件事,客户端才不用猜。
+- 3006 的意思就是「人数已满」,原先全仓没有任何地方发它,正好归位,不另发新码。
+
+目录仍然用来事前预判(置灰 + 文案);失败后照旧刷新目录,线号级的文案(「2线已满」「2线正在回收」)以新目录为准。
 
 ## 4. scene_manager
 
@@ -291,12 +304,12 @@ v1 规则:
   超了会回 1008 并累计非法包计数)。
 - 63 号(EnterScene)本地最小间隔 1 秒,被 1008 限流后退避 2.5 秒(连点时同步拒绝回得很快,3 次以上会撞 gate 限流并记非法包)。
 - 切线结果:同步应答带 tip → 立即失败;受理后只认 `NotifyEnterScene.scene_id == 目标`;同步应答之前到达的非目标入场通知
-  不算结论;受理后收到失败 tip(3023 / 3014 / 1003)→ 失败;断线 → 复位。63 发出到同步应答之间有 30 秒兜底,受理后顺延到
+  不算结论;受理后收到失败 tip(§3.3 表里的异步码)→ 失败,满 / 不可用 / 冷却直接显示各自的原因;断线 → 复位。63 发出到同步应答之间有 30 秒兜底,受理后顺延到
   75 秒(沿用换图预算,目标线可能在别的节点,要走存盘交接)。
 - 「结果未知」(1003 / 无码传输错误 / 本地等待超时)的失败另记一份:75 秒内真的进了目标线,按成功补记(起本地冷却)。
 - 失败文案有寿命:能说出是哪条线且该线在目录里已满 / 回收中 → 显示具体原因,该线恢复后收掉;其它失败文案在第二次列线答复时收掉。
 - 冷却:服务端不下发「还剩几秒」。客户端在自己发起的切线成功时按目录里的 `switch_cooldown_seconds` 本地倒计时;
-  重登后倒计时丢失,此时若仍在冷却,服务端会拒,客户端显示通用失败文案。
+  重登后倒计时丢失,此时若仍在冷却,服务端会拒,客户端显示「切线冷却中」(不带秒数,服务端没有下发)。
 - 同图切线不会重建地图,但 `NotifyEnterScene` 会清空全部角色再由 AOI 重建;切线期间面板留在屏上当遮罩(可手动关;
   关着时的失败用 toast 提示)。
 - 战斗、观战、排队匹配中整面板置灰(「战斗或匹配中无法切线。」);队伍成员(非队长)置灰;跨区传送在途不打开面板。
@@ -309,7 +322,7 @@ v1 规则:
 | 自动选线从「最少人数」改成「按线号填到软上限」 | 是策略变更:会让扩缩容条件、排空改派、压测的进场摊开形态一起变(world-channel-autoscale.md);需要拍板 |
 | 把本地 yaml 里主城的 16 条线(压测遗留)降下来 | 配置只是种子,Redis 里的 desired 才是权威;init 只补不删,自动伸缩关着,没有现成的降线路径 |
 | 重登回到上次那条线 | 登录不带 `scene_id`;干净登出后位置记录被删,需要另存「上次的线」 |
-| 细分的失败提示(满 / 冷却) | 见 §3.3,等 `player_lifecycle.cpp` 的在途改动落地后加映射 |
+| ~~细分的失败提示(满 / 冷却)~~ | 2026-12-11 已做,见 §3.3 |
 | 跨节点队员跟随队长切线 | team-system.md J-4 |
 | 服务端下发剩余冷却秒数 | 需要 scene 节点再读一个 scene_manager 的键;收益小 |
 | 按线的 Prometheus 指标 | `scene_id` 不能做 label;线号可以,但本次没有消费者 |
@@ -327,12 +340,16 @@ v1 规则:
 5. **自动缩容与发布 / 预检的毫秒级窗口**:`beginDrainWorldChannel` 先 SREM 在役集合、隔几条命令才 SADD 回收中集合。
    发布恰好落在两步之间时,该线的线号会被释放、之后重发成别的号;预检两次读都落在两步之间时,这条线被当成「不是分线」,
    上限 / 冷却 / 地图校验都不做。根治是把两步合成一段 Lua(`world_autoscale.go`,本次未改);自动伸缩默认关闭。
+   〔2026-12-11 核对:两处都已修好。摘线是一段 Lua(`luaBeginDrainWorldChannel`);预检先读在役、再读回收中
+   (`locateWorldChannel`),原子移动最多让两边都读到,按回收中处理〕
 6. **回收中的线**上的玩家会被服务端改派到默认大世界(既有行为,与 autoscale 文档写的「同图其它频道」不一致,非本次引入)。
 7. **Java 版服务器**(AGENTS §12):本机没有该仓库,未做;客户端可见契约的变化是 `SceneInfoRequest.with_channel_directory`、
    `SceneInfoS2C.channel_directory` 与 `EnterScene` 指定 `scene_id` 的语义,Java 版需要同步。
 8. **robot 通用的 EnterScene 回包处理器**(`robot/logic/handler/scene_scene_client_player_enter_scene.go:11`)判据是
    `GetErrorMessage() != nil`,而 C++ 每条应答都带 error_message(空 tip 也带),于是每次换场景都打一条误报的
    "enter scene rejected"。channel-smoke 自己绕开了;根治是改成 `GetId() != 0`(既有问题,本次未改)。
+   〔2026-12-11 核对:前提已不成立。scene 的玩家 RPC 分发不再给成功应答附带空 tip,handler 只在出错时写 `error_message`,
+   所以 `!= nil` 就等于被拒,不用改〕
 9. **线路面板开着时每 5 秒列一次线**,客户端消息会续活跃帧,玩家把面板开着挂机不会进入服务端的挂机态(组队窗同类)。
 
 ## 10. 给 Gemini 的验证清单与执行状态
@@ -344,6 +361,9 @@ v1 规则:
 **编译位置**:C++ 必须在子模块齐全的检出里编(本机主仓 `E:\work\xuanming-server-mmo`,本分支已并入其 main);
 隔离工作树的 `third_party` 子模块全空,直接编会以 C1083 失败。Go / robot 在主仓或工作树都行。
 
+0. **先导表再编译**(2026-12-11 起):C++、robot、客户端都引用了新码 `kSceneChannelUnavailable` / `kSceneChannelSwitchCooldown`,
+   生成物里还没有。先跑 `dev.bat gen`,再在客户端仓同步配表与 proto(AGENTS §4 的三个脚本),然后才编译;顺序反了会报未定义标识符。
+   新增的定向测试:C++ `cross_zone_test` 的 `SceneChangeRejectionTip.*`,客户端 `SceneChannelClientTests.Accepted_ThenRejectionWithAReason_ShowsThatReason`。
 1. **scene_manager(Go)**,工作目录 `go/scene_manager`:
    ```powershell
    go build ./...

@@ -16,7 +16,7 @@ $functionNames = @(
     'Test-UsesKafkaCommandContract','Assert-RunningCommandContract','Save-LocalCommandContract',
     'ConvertFrom-KafkaTopicsDescribe','ConvertFrom-KafkaTopicConfigsDescribe',
     'Assert-LocalKafkaTopicSnapshot','Get-LocalKafkaTopicMetadataMap','Get-LocalKafkaTopicConfigMap',
-    'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Initialize-LocalKafkaTopics',
+    'Get-LocalComposeRequiredImages','Ensure-LocalComposeImages','Get-LocalInfraRecreateArguments','Get-RunningGameProcessLabels','Initialize-LocalKafkaTopics',
     'Select-LocalRpcPort','Repair-PidRecords'
 )
 foreach ($definition in $ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -in $functionNames }, $false)) {
@@ -215,7 +215,7 @@ All configs for topic chat-world-bcast_g2 are:
         Assert-Equal $true $script:KafkaCreated '缺失主题触发 kafka-topic-init'
         Assert-Equal 7 $script:DockerSeq.Count '先批量验既有(2) + 镜像本地预检(2) + 预建(1) + 建后全量复验(2)'
     }
-    Test-Case 'Docker 镜像按需检查：已存在容器跳过不拉、本地已有镜像 0 次 pull、仅缺失镜像拉取一次' {
+    Test-Case 'Docker 镜像预检：已存在容器的镜像也查、本地已有 0 次 pull、仅缺失镜像拉取一次、拉不到拒启' {
         $composeJson = @{
             services = @{
                 etcd = @{ container_name = 'etcd'; image = 'quay.io/coreos/etcd:v3.6.16@sha256:a9c7cc' }
@@ -228,19 +228,14 @@ All configs for topic chat-world-bcast_g2 are:
                 nacos = @{ container_name = 'nacos'; image = 'nacos/nacos-server:latest' }
             }
         } | ConvertTo-Json -Depth 5
-        $script:ExistingContainers = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        $null = $script:ExistingContainers.Add('etcd')
         $script:LocalImages = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-        foreach ($img in @('mysql:latest','redis:latest','redis:7.2','apache/kafka:4.3.1@sha256:77e3df90')) { $null = $script:LocalImages.Add($img) }
+        foreach ($img in @('quay.io/coreos/etcd:v3.6.16@sha256:a9c7cc','mysql:latest','redis:latest','redis:7.2','apache/kafka:4.3.1@sha256:77e3df90')) { $null = $script:LocalImages.Add($img) }
         $script:FailPullImage = ''
         $script:PulledImages = [Collections.Generic.List[string]]::new()
         $script:InspectedImages = [Collections.Generic.List[string]]::new()
+        # 不再逐个探容器在不在:容器与 compose 定义不一致时要按定义重建,重建用的镜像必须在本机(--pull never)。
         function Invoke-Docker([string[]]$Arguments, [int]$Timeout = 30) {
             if ($Arguments -contains 'config') { return [pscustomobject]@{ Code = 0; Out = $composeJson; Err = '' } }
-            if ($Arguments.Count -ge 3 -and $Arguments[0] -ceq 'container' -and $Arguments[1] -ceq 'inspect') {
-                $code = if ($script:ExistingContainers.Contains($Arguments[2])) { 0 } else { 1 }
-                return [pscustomobject]@{ Code = $code; Out = ''; Err = '' }
-            }
             if ($Arguments.Count -ge 3 -and $Arguments[0] -ceq 'image' -and $Arguments[1] -ceq 'inspect') {
                 $script:InspectedImages.Add($Arguments[2])
                 $code = if ($script:LocalImages.Contains($Arguments[2])) { 0 } else { 1 }
@@ -255,26 +250,65 @@ All configs for topic chat-world-bcast_g2 are:
             throw "unexpected docker call: $($Arguments -join ' ')"
         }
         $targetServices = @('etcd','mysql','redis','redis-cluster-0','redis-cluster-1','kafka')
-        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null
-        Assert-Equal 4 $script:InspectedImages.Count '已存在的 etcd 容器跳过镜像检查，去重后只查 4 个目标镜像'
+        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices 6>$null
+        Assert-Equal 5 $script:InspectedImages.Count '六个服务去重后查 5 个镜像,已存在容器的也查'
         Assert-Equal 0 $script:PulledImages.Count '全部已在本地缓存时 0 次 docker pull'
 
         $null = $script:LocalImages.Remove('apache/kafka:4.3.1@sha256:77e3df90')
         $script:InspectedImages.Clear()
         $script:PulledImages.Clear()
-        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null
+        Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices 6>$null
         Assert-Equal 1 $script:PulledImages.Count '仅缺失的那 1 个目标镜像触发 pull'
         Assert-Equal 'apache/kafka:4.3.1@sha256:77e3df90' $script:PulledImages[0] '只拉取缺失的钉版镜像'
 
         $null = $script:LocalImages.Remove('apache/kafka:4.3.1@sha256:77e3df90')
         $script:FailPullImage = 'apache/kafka:4.3.1@sha256:77e3df90'
-        Assert-Match (Get-ThrownMessage { Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices -SkipExistingContainers 6>$null }) 'Failed to pull missing Docker image' '缺失镜像拉取失败时 fail-closed 拒启'
+        Assert-Match (Get-ThrownMessage { Ensure-LocalComposeImages -ComposeArguments @('compose') -Services $targetServices 6>$null }) 'Failed to pull missing Docker image' '缺失镜像拉取失败时 fail-closed 拒启'
 
-        $ensureCall = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Ensure-LocalComposeImages' -and $node.Extent.Text -match 'SkipExistingContainers' }, $true))
+        $ensureCall = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Ensure-LocalComposeImages' -and $node.Extent.Text -match '\$infraServices' }, $true))
         $upCall = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq 'Invoke-Docker' -and $node.Extent.Text -match "'up','-d'" }, $true))
-        Assert-Equal 1 $ensureCall.Count 'start_game 启动链必须调用 Ensure-LocalComposeImages -SkipExistingContainers'
+        Assert-Equal 1 $ensureCall.Count 'start_game 启动链必须对全部基础设施服务调用 Ensure-LocalComposeImages'
+        Assert-NotMatch $ensureCall[0].Extent.Text 'SkipExistingContainers' '不再跳过已存在容器的镜像'
         Assert-Equal 1 $upCall.Count 'start_game 启动链必须调用 compose up'
         Assert-Equal $true ($ensureCall[0].Extent.EndOffset -lt $upCall[0].Extent.StartOffset) '镜像本地预检必须在 compose up 之前执行'
+        Assert-NotMatch $upCall[0].Extent.Text 'no-recreate' 'compose up 不写死 --no-recreate:游戏没在跑时按 compose 定义重建不一致的容器'
+        Assert-Match $upCall[0].Extent.Text '\$recreateArguments' 'compose up 的重建开关只来自 Get-LocalInfraRecreateArguments'
+    }
+    Test-Case '基础设施容器重建开关:游戏进程都没在跑时让 compose 按定义重建,有在跑的照旧原样复用并告警' {
+        Assert-Equal 0 @(Get-LocalInfraRecreateArguments -RunningGameProcesses @()).Count '没有在跑的游戏进程:不带 --no-recreate'
+        $output = @(Get-LocalInfraRecreateArguments -RunningGameProcesses @('scene (PID 42)','db (PID 7)') 3>&1)
+        $warnings = @($output | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })
+        $arguments = @($output | Where-Object { $_ -isnot [System.Management.Automation.WarningRecord] })
+        Assert-Equal '--no-recreate' ($arguments -join ' ') '有在跑的游戏进程:原样复用已有容器'
+        Assert-Equal 1 $warnings.Count '原样复用时告警一次'
+        Assert-Match $warnings[0].Message 'scene \(PID 42\), db \(PID 7\)' '告警点名在跑的进程'
+        $scan = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -ceq '$runningGameProcesses' }, $true))
+        Assert-Equal 1 $scan.Count '启动链枚举一次在跑的游戏进程'
+        Assert-Match $scan[0].Right.Extent.Text 'Get-CimInstance Win32_Process' '按真实进程枚举'
+        Assert-Match $scan[0].Right.Extent.Text '\$services \+ @\(''gate'',''scene'',''battle''\)' 'Go 服务与 C++ 节点都算'
+        Assert-Match $scan[0].Right.Extent.Text 'Get-RunningGameProcessLabels' '怎么认集中在 Get-RunningGameProcessLabels(下一条用例)'
+        Assert-Match $scan[0].Right.Extent.Text '-GatewayJarPath \$jar\.FullName' '网关也算,认法与复用网关时相同:命令行里有本仓的网关 jar'
+        Assert-Match $scan[0].Right.Extent.Text '-SessionId \(\[Diagnostics\.Process\]::GetCurrentProcess\(\)\.SessionId\)' '读不到路径的进程只认本登录会话里的'
+    }
+    Test-Case '在跑的游戏进程:按本仓路径与网关 jar 认;本会话里读不到路径的同名进程(多为管理员身份起的)认不出,拒绝启动' {
+        $root = 'C:\repo'
+        $jarPath = 'C:\repo\java\gateway_node\target\gateway_node.jar'
+        $processes = @(
+            [pscustomobject]@{ Name = 'scene.exe'; ExecutablePath = 'C:\repo\bin\scene.exe'; CommandLine = 'scene.exe'; ProcessId = 42; SessionId = 1 }
+            [pscustomobject]@{ Name = 'scene.exe'; ExecutablePath = 'D:\other-checkout\bin\scene.exe'; CommandLine = 'scene.exe'; ProcessId = 43; SessionId = 1 }
+            [pscustomobject]@{ Name = 'db.exe'; ExecutablePath = $null; CommandLine = $null; ProcessId = 8; SessionId = 0 }
+            [pscustomobject]@{ Name = 'notepad.exe'; ExecutablePath = $null; CommandLine = $null; ProcessId = 9; SessionId = 1 }
+            [pscustomobject]@{ Name = 'java.exe'; ExecutablePath = 'C:\jdk\bin\java.exe'; CommandLine = "java -jar $jarPath"; ProcessId = 10; SessionId = 1 }
+            [pscustomobject]@{ Name = 'java.exe'; ExecutablePath = 'C:\jdk\bin\java.exe'; CommandLine = 'java -jar other.jar'; ProcessId = 11; SessionId = 1 }
+            [pscustomobject]@{ Name = 'java.exe'; ExecutablePath = $null; CommandLine = $null; ProcessId = 12; SessionId = 1 }
+        )
+        $labels = @(Get-RunningGameProcessLabels -Processes $processes -ServerRoot $root -GameProcessNames @('db','scene') -GatewayJarPath $jarPath -SessionId 1)
+        Assert-Equal 'scene (PID 42)|gateway (PID 10)' ($labels -join '|') '本仓路径与网关 jar 认得出;别的检出、会话 0 的服务、无关进程、别的 jar 与读不到命令行的 JVM 都不算'
+        Assert-Equal 0 @(Get-RunningGameProcessLabels -Processes @() -ServerRoot $root -GameProcessNames @('db') -GatewayJarPath $jarPath -SessionId 1).Count '没有进程时为空'
+        $elevated = $processes + @([pscustomobject]@{ Name = 'db.exe'; ExecutablePath = $null; CommandLine = $null; ProcessId = 7; SessionId = 1 })
+        $message = Get-ThrownMessage { Get-RunningGameProcessLabels -Processes $elevated -ServerRoot $root -GameProcessNames @('db','scene') -GatewayJarPath $jarPath -SessionId 1 }
+        Assert-Match $message 'Cannot tell whether these processes belong to this repository: db \(PID 7\)\.' '本会话里读不到路径的同名进程:拒绝启动并点名'
+        Assert-Match $message 'elevated PowerShell' '告诉人怎么处理'
     }
     Test-Case '多区 Kafka 命令契约按实例键隔离保存并按服务名与 PID 精确核对' {
         Write-TestRecords @{}

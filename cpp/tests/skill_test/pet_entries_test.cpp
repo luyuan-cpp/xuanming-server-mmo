@@ -91,7 +91,7 @@ TEST_F(PetEntriesTest, PreviewDoesNotWriteAndRejectsStaleState) {
  PetSystem::PreviewEntries(player,p,out);EXPECT_TRUE(out.has_error_message());EXPECT_TRUE(Pet().entry_allocated().empty());
 }
 TEST_F(PetEntriesTest, FiveTierIdentityIsIndependentOfQualityAndRetainedOnLoad) {
- Pet().set_cultivation_tier(4);PetInfo info;PetSystem::FillCultivationTier(Pet(),info);EXPECT_EQ(info.cultivation_tier(),4u);EXPECT_EQ(info.cultivation_tier_name(),"神兽");
+ Pet().set_cultivation_tier(4);PetInfo info;PetSystem::FillCultivationTier(Pet(),info);EXPECT_EQ(info.cultivation_tier(),4u);
  PetSystem::InitializeOnLoad(player);EXPECT_EQ(Pet().cultivation_tier(),4u);
  Pet().set_cultivation_tier(0);PetSystem::InitializeOnLoad(player);EXPECT_EQ(Pet().cultivation_tier(),1u);
 }

@@ -5,8 +5,10 @@ import (
 	"reflect"
 	"testing"
 
+	"db/internal/config"
 	"db/internal/dbguard"
 	"db/internal/logic/pkg/proto_sql"
+	"shared/authoritysql"
 
 	"github.com/go-sql-driver/mysql"
 )
@@ -22,10 +24,25 @@ func TestMigrationConfigCanReadLedgerTimesWithoutChangingSharedSettings(t *testi
 		t.Fatal("migration connection must decode ledger DATETIME fields for time.Time and sql.NullTime scans")
 	}
 
-	// 时间解析以外的参数必须仍与业务服务一致,包括数据库目标和严格模式。
+	// 配置不写 Backend 就是 tidb:建表会话要钉聚簇(migrationMysqlConfig 的注释)。
+	if migration.Params["tidb_enable_clustered_index"] != "ON" {
+		t.Fatal("migration connection on TiDB must pin tidb_enable_clustered_index=ON for the tables it creates")
+	}
+
+	// 时间解析与聚簇开关以外的参数必须仍与业务服务一致,包括数据库目标和严格模式。
 	migration.ParseTime = shared.ParseTime
+	delete(migration.Params, "tidb_enable_clustered_index")
 	if !reflect.DeepEqual(migration, shared) {
-		t.Fatal("migration changed shared connection settings beyond ledger time decoding")
+		t.Fatal("migration changed shared connection settings beyond ledger time decoding and the clustered-index pin")
+	}
+}
+
+func TestMigrationConfigSkipsClusteredIndexPinOnMySQL(t *testing.T) {
+	saved := config.AppConfig.ServerConfig.Database.Backend
+	t.Cleanup(func() { config.AppConfig.ServerConfig.Database.Backend = saved })
+	config.AppConfig.ServerConfig.Database.Backend = string(authoritysql.BackendMySQL)
+	if _, set := migrationMysqlConfig().Params["tidb_enable_clustered_index"]; set {
+		t.Fatal("MySQL has no tidb_enable_clustered_index: setting it would fail every migration connection")
 	}
 }
 

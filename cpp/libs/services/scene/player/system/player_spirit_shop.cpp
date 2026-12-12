@@ -67,7 +67,6 @@ namespace
 			return false;
 		}
 		out.groupId = row->id();
-		out.name = row->name();
 		out.resetKind = row->reset_kind();
 		out.maxWeight = row->max_weight();
 		return true;
@@ -236,10 +235,7 @@ namespace
 		out.goodsId = row.id();
 		out.tabId = row.tab_id();
 		out.sortOrder = row.sort_order();
-		out.name = row.name().empty() ? firstItem->name() : row.name();
-		out.description = row.description().empty() ? firstItem->description() : row.description();
 		out.iconKey = row.icon_key().empty() ? firstItem->icon_key() : row.icon_key();
-		out.badgeText = row.badge_text();
 		out.currencyType = row.currency_type();
 		out.unitPrice = row.price();
 		out.maxBuyPerRequest = row.max_buy_per_request();
@@ -304,7 +300,7 @@ namespace
 		{
 			return kSpiritShopItemBlocked;
 		}
-		if (bagErr == kBagAddItemBagFull || bagErr == kBagItemNotStacked)
+		if (bagErr == kBagAddItemBagFull || bagErr == kBagInsufficientBagSpace)
 		{
 			return kSpiritShopBagFull;
 		}
@@ -424,7 +420,6 @@ void PlayerSpiritShopSystem::FillInfo(entt::entity player, uint64_t nowMs, ::Spi
 	{
 		auto *view = out.add_limit_groups();
 		view->set_group_id(group.groupId);
-		view->set_name(group.name);
 		view->set_reset_kind(group.resetKind);
 		view->set_max_weight(group.maxWeight);
 		const uint32_t used = (comp != nullptr && (group.resetKind == spirit_shop_rules::kResetLifetime || weekOk))
@@ -493,10 +488,7 @@ void PlayerSpiritShopSystem::FillInfo(entt::entity player, uint64_t nowMs, ::Spi
 		view->set_goods_id(goods.goodsId);
 		view->set_tab_id(goods.tabId);
 		view->set_sort_order(goods.sortOrder);
-		view->set_name(goods.name);
-		view->set_description(goods.description);
 		view->set_icon_key(goods.iconKey);
-		view->set_badge_text(goods.badgeText);
 		view->set_currency_type(goods.currencyType);
 		view->set_unit_price(goods.unitPrice);
 		view->set_max_buy_per_request(goods.maxBuyPerRequest);

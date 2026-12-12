@@ -281,7 +281,7 @@ public:
     // 先完成最终空间规划及全部发号，再发布整批实例和布局；失败时所有输出保持原值。
     // writtenByEntryOut 与 map 的配置升序或 vector 的输入顺序一一对应，供服务层提交后落流水。
     // 候选复制的时间与临时内存随本包实例和布局大小增长，换取失败时不依赖反向回滚。
-    // 日志契约(2026-11-06 定):放不下回 kBagItemNotStacked,**不打任何日志、不打调用栈** —— 背包满是玩家自己能造出来的
+    // 日志契约(2026-11-06 定):放不下回 kBagInsufficientBagSpace,**不打任何日志、不打调用栈** —— 背包满是玩家自己能造出来的
     // 业务拒绝,不是故障。要日志的入口自己打:BagService 的入包入口经 RETURN_ON_ERROR 打一条带错误码的 WARN;
     // 战斗结算两包都满时按玩家限频打 metric=bag_grant_overflow_rejected。**新接的入口别指望这里替你记**。
     // 真正的故障照打 ERROR,在各自的分支里:PlanInstances(配置 / 准入)、

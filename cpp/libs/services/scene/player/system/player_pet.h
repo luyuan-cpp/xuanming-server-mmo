@@ -91,7 +91,7 @@ public:
 	// (召唤与战斗快照本来就按主人等级拦截)。
 	static void RecalculateAll(entt::entity player, RecalcReason reason = RecalcReason::kLoad);
 
-	// 面板全量(客户端零配表:维度名/说明/上限/剩余点/资质/成长率都在这里)。
+	// 面板全量(上限/剩余点/资质/成长率都在这里;维度名 / 说明由客户端按 ID 查表)。
 	// 返回值:kSuccess;实体无效 kEntityIsNull;缺 PlayerPetComp(加载链路故障)kServiceUnavailable。
 	// 非 kSuccess 时 list 是清空的 —— 调用方必须回错误码,不能把空列表当成功发给客户端。只读,不改变组件集合。
 	static uint32_t BuildList(entt::entity player, PetListInfo& list);

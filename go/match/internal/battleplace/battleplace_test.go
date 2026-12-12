@@ -2,6 +2,7 @@ package battleplace
 
 import (
 	"maps"
+	"slices"
 	"testing"
 	"time"
 
@@ -249,15 +250,19 @@ func TestCensusCountsEveryState(t *testing.T) {
 		closedNode(4, "closed-and-cooling"), // 自报 CLOSED 优先于本地熔断
 		node(5, "unspecified", 2),
 		{NodeId: 6, PhysicalRegion: 1, Endpoint: "x:1"}, // 缺实例 UUID
+		openNode(7, "gone"),
+		closedNode(8, "gone-and-closed"), // 本副本认定已不在优先于自报状态
 	}
 	p.MarkUnavailable("cooling")
 	p.MarkUnavailable("closed-and-cooling")
-	want := map[string]int{StateOpen: 1, StateClosed: 2, StateCooldown: 1, StateUnspecified: 1, StateInvalid: 1}
+	p.MarkGone("gone")
+	p.MarkGone("gone-and-closed")
+	want := map[string]int{StateOpen: 1, StateClosed: 2, StateCooldown: 1, StateUnspecified: 1, StateInvalid: 1, StateGone: 2}
 	if got := p.Census(nodes); !maps.Equal(got, want) {
 		t.Fatalf("按状态计数不符: got %v want %v", got, want)
 	}
 	// 没有节点时也要带全部状态（全 0），否则归零的状态在指标里停在旧值。
-	empty := map[string]int{StateOpen: 0, StateClosed: 0, StateCooldown: 0, StateUnspecified: 0, StateInvalid: 0}
+	empty := map[string]int{StateOpen: 0, StateClosed: 0, StateCooldown: 0, StateUnspecified: 0, StateInvalid: 0, StateGone: 0}
 	if got := p.Census(nil); !maps.Equal(got, empty) {
 		t.Fatalf("空列表应返回全部状态且为 0: got %v", got)
 	}
@@ -265,5 +270,98 @@ func TestCensusCountsEveryState(t *testing.T) {
 	clock = clock.Add(time.Minute)
 	if got := p.Census(nodes)[StateCooldown]; got != 0 {
 		t.Fatalf("熔断到期后不应再计入 cooldown: got %d", got)
+	}
+}
+
+// cooldownLeft 是 instance 此刻还剩多久的熔断（0 = 没在熔断）。
+func cooldownLeft(p *Picker, instance string, at time.Time) time.Duration {
+	if until, ok := p.brokenUntil[instance]; ok && at.Before(until) {
+		return until.Sub(at)
+	}
+	return 0
+}
+
+// 熔断一到期就又出事：熔断时长按连续次数递增，封顶 MaxCooldown（Envoy 离群摘除的做法）。
+func TestCooldownGrowsWithConsecutiveFailuresUpToTheCap(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	p := NewWith(func() time.Time { return clock }, fixedPicks(0), DefaultCooldown)
+	var got []time.Duration
+	for i := 0; i < 12; i++ {
+		p.MarkUnavailable("a")
+		left := cooldownLeft(p, "a", clock)
+		got = append(got, left)
+		clock = clock.Add(left)
+	}
+	want := []time.Duration{30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 300, 300}
+	for i := range want {
+		want[i] *= time.Second
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("连续熔断时长不符: got %v want %v", got, want)
+	}
+}
+
+// 熔断期内又报上来的失败（熔断之前就已选中它的并发备战）算同一次：不加次数，也不延长。
+func TestFailuresWithinOneCooldownCountOnce(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	p := NewWith(func() time.Time { return clock }, fixedPicks(0), DefaultCooldown)
+	p.MarkUnavailable("a")
+	clock = clock.Add(10 * time.Second)
+	p.MarkUnavailable("a")
+	if left := cooldownLeft(p, "a", clock); left != 20*time.Second {
+		t.Fatalf("熔断期内的第二次失败不应延长熔断: 还剩 %v", left)
+	}
+	clock = clock.Add(20 * time.Second)
+	p.MarkUnavailable("a")
+	if left := cooldownLeft(p, "a", clock); left != 60*time.Second {
+		t.Fatalf("到期后再出事应是第 2 次(60 秒): got %v", left)
+	}
+}
+
+// 建房成功（Observe，没上报房间数也算）把连续次数清零；上一次熔断结束之后满 MaxCooldown 才又出事，也从 1 计。
+func TestFailureCountStartsOverAfterSuccessOrAQuietCap(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	p := NewWith(func() time.Time { return clock }, fixedPicks(0), DefaultCooldown)
+	p.MarkUnavailable("a")
+	clock = clock.Add(cooldownLeft(p, "a", clock))
+	p.MarkUnavailable("a")
+	clock = clock.Add(cooldownLeft(p, "a", clock))
+	p.Observe("a", 0)
+	p.MarkUnavailable("a")
+	if left := cooldownLeft(p, "a", clock); left != DefaultCooldown {
+		t.Fatalf("建房成功之后再出事应从 1 计: got %v", left)
+	}
+
+	clock = clock.Add(cooldownLeft(p, "a", clock) + MaxCooldown - time.Second)
+	p.MarkUnavailable("a")
+	if left := cooldownLeft(p, "a", clock); left != 2*DefaultCooldown {
+		t.Fatalf("上一次熔断结束不满 MaxCooldown 又出事仍算连续: got %v", left)
+	}
+	clock = clock.Add(cooldownLeft(p, "a", clock) + MaxCooldown)
+	p.MarkUnavailable("a")
+	if left := cooldownLeft(p, "a", clock); left != DefaultCooldown {
+		t.Fatalf("上一次熔断结束满 MaxCooldown 之后再出事应从 1 计: got %v", left)
+	}
+}
+
+// 认定已不在登记地址上的实例永不再选：过多久都不回来，机房里只剩它时机房不可放置。
+func TestGoneInstanceIsNeverPickedAgain(t *testing.T) {
+	clock := time.Unix(1000, 0)
+	p := NewWith(func() time.Time { return clock }, fixedPicks(0, 0), DefaultCooldown)
+	nodes := []discovery.NodeEntry{openNode(1, "dead"), openNode(2, "b")}
+	p.Observe("b", 100) // 负载再高也选 b
+	p.MarkGone("dead")
+	for _, advance := range []time.Duration{0, MaxCooldown, 24 * time.Hour} {
+		clock = clock.Add(advance)
+		if got, ok := p.Pick(nodes, 1); !ok || got.NodeUuid != "b" {
+			t.Fatalf("已不在的实例不应被选中(过了 %v): got %+v ok=%v", advance, got, ok)
+		}
+	}
+	only := nodes[:1]
+	if _, ok := p.Pick(only, 1); ok {
+		t.Fatal("机房里只剩已不在的实例时应选不出节点")
+	}
+	if p.Regions(only)[1] {
+		t.Fatal("机房里只剩已不在的实例时不应可放置")
 	}
 }

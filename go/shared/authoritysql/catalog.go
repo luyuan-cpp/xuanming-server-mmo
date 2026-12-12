@@ -1075,6 +1075,20 @@ func DenyWriterSlotRegionMerge(ctx context.Context, db *sql.DB, schema string) e
 // 先读 information_schema.attributes,读到 0(没设,或这一版的 ID 写法对不上)才发,两种情况结果都对。
 // 权限:ALTER … ATTRIBUTES 走 ALTER TABLE,要表的 ALTER 权限;SPLIT TABLE 在 TiDB 计划构建里不登记权限(planbuilder.go)。
 func DenyRegionMerge(ctx context.Context, db *sql.DB, schema, table string) error {
+	return setMergeOption(ctx, db, schema, table, "deny")
+}
+
+// KeepPartitionRegionsApart 在 TiDB 上给分区表 table 设 merge_option=allow,MySQL 上什么都不做。可重复执行,权限同 DenyRegionMerge。
+//
+// 为什么要设:建表时每个分区一个 Region,可空分区都很小,不设表属性的话,PD 过了 split-merge-interval(默认 1 小时)就把它们合成一个,
+// 开服流量又全压在这一个上。表上有任何一个属性,PD 就按每个分区的键范围记一条规则,从此不跨分区合并,属性值是 allow 也一样
+// (TiDB v8.5 文档 table-attributes 的说明;PD v8.5.2 merge_checker.go 的 AllowMerge)。
+// 为什么不是 deny:「状态 + 时间」打头的索引,旧条目会成片删空;deny 之下删空的 Region 再也合不掉,allow 只守分区边界,分区里面照常合并。
+func KeepPartitionRegionsApart(ctx context.Context, db *sql.DB, schema, table string) error {
+	return setMergeOption(ctx, db, schema, table, "allow")
+}
+
+func setMergeOption(ctx context.Context, db *sql.DB, schema, table, value string) error {
 	if db == nil || !validIdentifier(schema) || !validIdentifier(table) {
 		return ErrWriterDenied
 	}
@@ -1082,17 +1096,18 @@ func DenyRegionMerge(ctx context.Context, db *sql.DB, schema, table string) erro
 	if err != nil || !tidb {
 		return err
 	}
-	var denied int
+	option := "merge_option=" + value
+	var already int
 	// TiDB 给表级属性记的 ID 是 schema/<库名>/<表名>,名字是小写。
-	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id=? AND attributes LIKE '%merge_option=deny%'",
-		strings.ToLower("schema/"+schema+"/"+table)).Scan(&denied); err != nil {
+	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id=? AND attributes LIKE '%"+option+"%'",
+		strings.ToLower("schema/"+schema+"/"+table)).Scan(&already); err != nil {
 		return fmt.Errorf("read the attributes of %s.%s: %w", schema, table, err)
 	}
-	if denied > 0 {
+	if already > 0 {
 		return nil
 	}
-	if _, err := db.ExecContext(ctx, "ALTER TABLE "+qualified(schema, table)+" ATTRIBUTES 'merge_option=deny'"); err != nil {
-		return fmt.Errorf("set merge_option=deny on %s.%s: %w", schema, table, err)
+	if _, err := db.ExecContext(ctx, "ALTER TABLE "+qualified(schema, table)+" ATTRIBUTES '"+option+"'"); err != nil {
+		return fmt.Errorf("set %s on %s.%s: %w", option, schema, table, err)
 	}
 	return nil
 }
@@ -1102,7 +1117,7 @@ const scatteredIDSplitRegions = 16
 
 // PresplitByScatteredID 是 PresplitResidentTable 的单列形式:主键只有一列、是发号器的 63 位打散 ID,没有要切的二级索引。role_fence 用它。
 func PresplitByScatteredID(ctx context.Context, db *sql.DB, schema, table string) error {
-	return PresplitResidentTable(ctx, db, schema, table, 1, scatteredIDCuts(), nil)
+	return PresplitResidentTable(ctx, db, schema, table, 1, ScatteredIDCuts(), nil)
 }
 
 // SplitIndex 是 PresplitResidentTable 要切的一条二级索引。
@@ -1181,13 +1196,13 @@ func requireClusteredPrimaryKey(ctx context.Context, db *sql.DB, schema, table s
 		return fmt.Errorf("read TIDB_PK_TYPE of %s.%s: %w", schema, table, err)
 	}
 	if !strings.EqualFold(pkType, "CLUSTERED") {
-		return fmt.Errorf("table %s.%s has TIDB_PK_TYPE=%q, want CLUSTERED: TiDB cannot convert a primary key between clustered and non-clustered in place, drop and recreate the table (if it was just created, @@global.tidb_enable_clustered_index is not ON)", schema, table, pkType)
+		return fmt.Errorf("table %s.%s has TIDB_PK_TYPE=%q, want CLUSTERED: TiDB cannot convert a primary key between clustered and non-clustered in place, drop and recreate the table (it was created with the pre-2026-12-11 layout or outside this repository's migrations)", schema, table, pkType)
 	}
 	return nil
 }
 
-// scatteredIDCuts 把 63 位 ID 空间等分成 scatteredIDSplitRegions 段的 15 个切点 i×2^59。
-func scatteredIDCuts() []uint64 {
+// ScatteredIDCuts 是首列为发号器打散 ID 的表用的切点:把 63 位 ID 空间等分成 scatteredIDSplitRegions 段的 15 个值 i×2^59。
+func ScatteredIDCuts() []uint64 {
 	const step = (uint64(1) << 63) / scatteredIDSplitRegions
 	cuts := make([]uint64, 0, scatteredIDSplitRegions-1)
 	for i := uint64(1); i < scatteredIDSplitRegions; i++ {

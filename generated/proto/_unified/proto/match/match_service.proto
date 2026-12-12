@@ -102,6 +102,12 @@ service MatchService {
   rpc BanTournamentLeyline(BanTournamentLeylineRequest) returns (BanTournamentLeylineResponse) {}
   rpc GetTournamentHighlights(GetTournamentHighlightsRequest) returns (GetTournamentHighlightsResponse) {}
 
+  // ---- 《群仙问道赛》开发期 GM:把当前赛季推进到下一阶段(docs/design/smoke-only-defect-gates.md 第 7 节 B) ----
+  // 只在 dev / test 运行模式放行,与 GmSetPlayerLevel 同一条放行链:gate 按消息号拦
+  // (cpp/nodes/gate/gate_gm_client_messages.h、SECURITY.md §3),match 再按 MATCH_RUN_MODE 拦一次。
+  // 生产两道都关,没有配置项能打开。
+  rpc GmAdvanceTournamentStage(GmAdvanceTournamentStageRequest) returns (GmAdvanceTournamentStageResponse) {}
+
   // ---- 江湖恩怨与天墉生死状一期(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):请求只认会话本人 ----
   rpc CreateJianghuDuelInvite(CreateJianghuDuelInviteRequest) returns (CreateJianghuDuelInviteResponse) {}
   rpc ConfirmJianghuDuelMember(ConfirmJianghuDuelMemberRequest) returns (ConfirmJianghuDuelMemberResponse) {}
@@ -1207,6 +1213,19 @@ message GetTournamentHighlightsResponse {
   uint32 season_id = 2;
   repeated TournamentHighlightEntry highlights = 3;
   uint64 server_time_ms = 4;
+}
+
+// ---- 《群仙问道赛》开发期 GM:推进赛季阶段(dev / test 运行模式专用) ----
+// 一次只走一步:REGISTRATION → QUALIFIER → KNOCKOUT → SETTLED → 下一赛季 REGISTRATION。
+// 做法是把赛季时钟拨到当前阶段的结束时刻,走的是定时推进同一段代码(权威层 AdvanceTournamentSeason)。
+message GmAdvanceTournamentStageRequest {
+  uint32 season_id = 1;               // 调用方看到的当前赛季
+  TournamentStage expected_stage = 2; // 调用方看到的当前阶段。与服务端现状不一致就不推进,回 kMatchTournamentStageClosed
+                                      // (防重发连推两步,也防定时推进先走了一步)
+}
+message GmAdvanceTournamentStageResponse {
+  TipInfoMessage error_message = 1;
+  TournamentSeasonView season = 2;    // 处理之后的当前赛季:推进成功是新阶段(或新赛季),被拒是没动过的现状
 }
 
 // ---- 江湖恩怨与天墉生死状一期协议(docs/design/battle-jianghu-grudge-duel-bounty-v1.md) ----

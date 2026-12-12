@@ -102,7 +102,7 @@ public:
 
     // ---- 终局提交(停机补提交用例)----
     using SqlOutcomeSend = BattleRoomManager::SqlOutcomeSend;
-    // 换掉终局发送口(PickSqlOutcomeSend):route 返回空函数 = 此刻没有 READY 的 match 通道。nullptr = 复位成生产实现。
+    // 换掉终局发送口(PickSqlOutcomeSend):route 返回空函数 = 此刻没有能发的 match 通道。nullptr = 复位成生产实现。
     static void RouteSqlOutcomes(std::function<SqlOutcomeSend()> route) {
         BattleRoomManager::Instance().sqlOutcomeRoute = std::move(route);
     }

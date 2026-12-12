@@ -94,52 +94,41 @@ func loadYaml(t *testing.T, body string) Config {
 	return c
 }
 
-// TestSchemaDefaultsWhenBlockAbsent 锁死 G2:yaml 里没有 `Schema:` 段时,建表仍然要跑。
+// TestSchemaAutoMigrateAbsentIsNil 锁死缺省语义:yaml 里没有 `Schema:` 段时 AutoMigrate 是 nil,不算请求自动建表。
 //
-// go-zero 的 mapping 不会下钻一个"整段 optional 且未出现"的嵌套结构,所以那里面的
-// `json:",default=true"` 一个都不会被回填 —— 裸 bool 会得到 false,启动路径一条 DDL 都
-// 不跑,三个 store 打在一个没有表的库上,rollback / txlog / AllocateIdSegment 每一次调用
-// 都在运行期炸(收口手写 DDL 之前,store 自己的 CREATE TABLE IF NOT EXISTS 还兜着)。
-// 所以 AutoMigrate 是 *bool:nil(没写)= 安全默认 = 建表。
-func TestSchemaDefaultsWhenBlockAbsent(t *testing.T) {
+// go-zero 的 mapping 不会下钻一个"整段 optional 且未出现"的嵌套结构,default 标签不会被回填,
+// 所以这个键是 *bool,靠 nil 把"没写"和显式 true 分开。常驻进程只拒绝显式 true,没写照常只读核对。
+func TestSchemaAutoMigrateAbsentIsNil(t *testing.T) {
 	c := loadYaml(t, minimalYaml)
 	if c.Schema.AutoMigrate != nil {
 		t.Fatalf("an absent Schema block must leave AutoMigrate unset, got %v", *c.Schema.AutoMigrate)
 	}
-	if !c.ShouldAutoMigrate() {
-		t.Fatal("yaml without a Schema block must still auto-migrate (safe default)")
+	if c.AutoMigrateRequested() {
+		t.Fatal("yaml without a Schema block must not count as a request for startup DDL")
 	}
 }
 
-// TestSchemaAutoMigrateFalseHonoured 显式关闭(staging/prod 的 ConfigMap 形态)必须生效。
-func TestSchemaAutoMigrateFalseHonoured(t *testing.T) {
-	c := loadYaml(t, minimalYaml+`
-Schema:
-  AutoMigrate: false
-`)
-	if c.ShouldAutoMigrate() {
-		t.Fatal("Schema.AutoMigrate=false must disable the startup DDL path")
+// TestSchemaAutoMigrateOnlyExplicitTrueIsRequested 只有显式 true 算请求(常驻进程见到即拒启);
+// 只写 `Schema:` 不写键与显式 false 都不算,常驻照常只读核对。
+func TestSchemaAutoMigrateOnlyExplicitTrueIsRequested(t *testing.T) {
+	cases := []struct {
+		name          string
+		yaml          string
+		wantNil       bool
+		wantRequested bool
+	}{
+		{"只写 Schema 段不写键", "\nSchema: {}\n", true, false},
+		{"显式 false", "\nSchema:\n  AutoMigrate: false\n", false, false},
+		{"显式 true", "\nSchema:\n  AutoMigrate: true\n", false, true},
 	}
-}
-
-// TestSchemaAutoMigrateTrueHonoured 显式打开(dev/本地 yaml 形态)。
-func TestSchemaAutoMigrateTrueHonoured(t *testing.T) {
-	c := loadYaml(t, minimalYaml+`
-Schema:
-  AutoMigrate: true
-`)
-	if !c.ShouldAutoMigrate() {
-		t.Fatal("Schema.AutoMigrate=true must enable the startup DDL path")
-	}
-}
-
-// TestSchemaBlockPresentWithoutKey 只写 `Schema:` 却不写键,语义仍是"建表"。
-func TestSchemaBlockPresentWithoutKey(t *testing.T) {
-	c := loadYaml(t, minimalYaml+`
-Schema: {}
-`)
-	if !c.ShouldAutoMigrate() {
-		t.Fatal("an empty Schema block must keep the safe default (auto-migrate on)")
+	for _, tc := range cases {
+		c := loadYaml(t, minimalYaml+tc.yaml)
+		if gotNil := c.Schema.AutoMigrate == nil; gotNil != tc.wantNil {
+			t.Fatalf("%s: AutoMigrate nil = %v, want %v", tc.name, gotNil, tc.wantNil)
+		}
+		if got := c.AutoMigrateRequested(); got != tc.wantRequested {
+			t.Fatalf("%s: AutoMigrateRequested = %v, want %v", tc.name, got, tc.wantRequested)
+		}
 	}
 }
 
@@ -469,6 +458,9 @@ func TestShippedYamlLoads(t *testing.T) {
 	}
 	if _, err := c.ResolveAdminToken(func(string) (string, bool) { return "", false }); err != nil {
 		t.Fatalf("etc/data_service.yaml: 不注入任何变量也必须能过口令解析(本地栈没有口令 Secret): %v", err)
+	}
+	if c.AutoMigrateRequested() {
+		t.Fatal("etc/data_service.yaml 不该写 Schema.AutoMigrate: true:常驻 data_service 见到就拒启,样例要能直接起常驻进程")
 	}
 }
 

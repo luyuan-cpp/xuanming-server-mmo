@@ -34,7 +34,7 @@ void BattleHandler::CallMethod(const ::google::protobuf::MethodDescriptor *metho
               << (method != nullptr ? std::string(method->full_name()) : std::string("<null>"));
     if (controller != nullptr)
     {
-        controller->SetFailed("battle 节点不提供 muduo TCP RPC 服务");
+        controller->SetFailed("battle node does not provide muduo TCP RPC services");
     }
     if (done != nullptr)
     {

@@ -15,7 +15,7 @@ package main
 //	   (docs/design/client-scene-request-handoff-hold.md);被限流(1008)时 SKIP;
 //	C5 再列线:恰有一条的 scene_id == 目标线,且两次目录里都出现的线 channel_no 不变(线号在线的生命周期内不变);
 //	C6 冷却(目录 switch_cooldown_seconds > 0 才做):立刻切回原线 → 同步应答无错(已受理),5s 内收到
-//	   SendTipToClient(23)且 id == kEnterSceneFailed,期间没有 scene_id == 原线的 NotifyEnterScene;
+//	   SendTipToClient(23)且 id == kSceneChannelSwitchCooldown,期间没有 scene_id == 原线的 NotifyEnterScene;
 //	   等冷却过期(从 C4 到达起算 switch_cooldown_seconds + 1s)再切回原线 → 成功;
 //	C7 负例:请求切到当前所在的线 → 同步应答 tip == kEnterSceneYouInCurrentScene。
 //
@@ -33,9 +33,9 @@ package main
 //     只按请求号认领(docs/design/client-rpc-callback.md §6),不进留底;79、23、34 以及 gate 对 43 的信封拒绝
 //     (43 以 id = 0 发出,拒绝同样 id = 0)按到达顺序留底,每步在发请求**之前**记下标 mark、之后从 mark 起扫描 ——
 //     上一步的推送不会被这一步误认;
-//   - 切线受理后的失败没有细分码:scene_manager 的任何拒绝(满 / 回收中 / 冷却)在 scene 侧一律变成
-//     kEnterSceneFailed(设计文档 §3.3)。所以 C6 只能断言"被拒",分不出是不是因为冷却;C4 被拒时若目录有冷却,
-//     按"撞上了上一轮留下的冷却"等它过期后重试一次(同账号连着跑两轮必然遇到),重试仍被拒才判失败;
+//   - 切线受理后的失败有细分码:满 / 不可用 / 冷却各有自己的 tip,scene_manager 的其它拒绝才是 kEnterSceneFailed
+//     (设计文档 §3.3)。所以 C6 断言的就是冷却码;C4 被拒且码是冷却时,是上一轮最后一次切线留下的冷却还没过
+//     (同账号连着跑两轮必然遇到),等它过期后重试一次,重试仍被拒才判失败;
 //   - 限流:43 / 63 都不在 MessageLimiter 表里,吃 gate 默认档(任意连续两个整秒内最多 3 次,超了回
 //     kRateLimitExceeded 并累计非法包计数)。同一机器人相邻请求至少隔 channelSmokeRequestSpacing,
 //     两次 43 之间至少隔 channelSmokeListSpacing。
@@ -102,6 +102,10 @@ var (
 	tipChannelYouInCurrentScene = uint32(tiptable.SceneError_kEnterSceneYouInCurrentScene)
 	tipChannelChangingScene     = uint32(tiptable.SceneError_kEnterSceneChangingScene)
 	tipChannelRateLimited       = uint32(tiptable.CommonError_kRateLimitExceeded)
+	// 主动选线的三个业务拒绝(满 / 不可用 / 冷却),scene 侧由 PlayerLifecycleSystem::SceneChangeRejectionTip 翻出。
+	tipChannelFull           = uint32(tiptable.SceneError_kEnterSceneSceneFull)
+	tipChannelUnavailable    = uint32(tiptable.SceneError_kSceneChannelUnavailable)
+	tipChannelSwitchCooldown = uint32(tiptable.SceneError_kSceneChannelSwitchCooldown)
 )
 
 // errChannelSmokeNoOutcome:一次已受理的切线请求在等待窗口内既没有到达也没有失败 tip。
@@ -244,9 +248,9 @@ func RunChannelSmoke(cfg *config.Config) {
 		if rejectTip == 0 {
 			break
 		}
-		// 受理后被拒。唯一值得等一等再试的是"上一轮冒烟最后一次切线留下的冷却还没过"(失败码不细分,只能按条件推断)。
-		leftoverCooldown := !retriedAfterCooldown && rejectTip == tipChannelEnterSceneFailed &&
-			cooldown > 0 && cooldown+channelSmokeCooldownMargin <= maxCooldownWait
+		// 受理后被拒。唯一值得等一等再试的是冷却:同账号上一轮冒烟最后一次切线留下的冷却还没过。
+		leftoverCooldown := !retriedAfterCooldown && rejectTip == tipChannelSwitchCooldown &&
+			cooldown+channelSmokeCooldownMargin <= maxCooldownWait
 		if !leftoverCooldown {
 			fail("C4-switch", "Switching to target channel scene_id=%d (channel %d) was accepted, then rejected with tip=%d%s retried_after_cooldown=%t. "+
 				"See scene_manager logs for the rejection reason (channel_closing / channel_conf_mismatch / channel_switch_disabled / "+
@@ -255,7 +259,7 @@ func RunChannelSmoke(cfg *config.Config) {
 		}
 		retriedAfterCooldown = true
 		wait := cooldown + channelSmokeCooldownMargin
-		zap.L().Warn("[channel-smoke] C4 was accepted then rejected; assuming a channel-switch cooldown from the previous run, wait for expiry and retry once",
+		zap.L().Warn("[channel-smoke] C4 hit a channel-switch cooldown left over from the previous run; waiting for expiry and retrying once",
 			zap.Uint32("tip", rejectTip), zap.Duration("wait", wait))
 		time.Sleep(wait)
 	}
@@ -343,13 +347,13 @@ func RunChannelSmoke(cfg *config.Config) {
 				fail("C6-cooldown-reject", "Cooldown was ineffective: immediately switching back after %s to original channel scene_id=%d succeeded (directory switch_cooldown_seconds=%d, expected rejection)",
 					time.Since(switchedAt).Round(time.Millisecond), originScene, secondDir.GetSwitchCooldownSeconds())
 			}
-			if asyncTip != tipChannelEnterSceneFailed {
-				fail("C6-cooldown-reject", "Switching back during cooldown was accepted, then returned tip=%d%s; expected kEnterSceneFailed(%d)",
-					asyncTip, channelSmokeTipHint(asyncTip), tipChannelEnterSceneFailed)
+			if asyncTip != tipChannelSwitchCooldown {
+				fail("C6-cooldown-reject", "Switching back during cooldown was accepted, then returned tip=%d%s; expected kSceneChannelSwitchCooldown(%d)",
+					asyncTip, channelSmokeTipHint(asyncTip), tipChannelSwitchCooldown)
 			}
 			rejectMark = since
 			cooldownReject = "checked"
-			pass("C6-cooldown-reject", "origin_scene=%d tip=%d(kEnterSceneFailed)", originScene, asyncTip)
+			pass("C6-cooldown-reject", "origin_scene=%d tip=%d(kSceneChannelSwitchCooldown)", originScene, asyncTip)
 		}
 
 		// 6b:等冷却过期后切回原线,必须成功。
@@ -890,13 +894,19 @@ func channelSmokeDescribe(dir *scene.SceneChannelDirectory) string {
 func channelSmokeTipHint(tip uint32) string {
 	switch tip {
 	case tipChannelEnterSceneFailed:
-		return " (kEnterSceneFailed: synchronous = a battle is in flight; asynchronous = scene_manager rejected it, with no finer reason)"
+		return " (kEnterSceneFailed: synchronous = a battle is in flight; asynchronous = scene_manager rejected it for a reason other than full / unavailable / cooldown; see its logs)"
 	case tipChannelYouInCurrentScene:
 		return " (kEnterSceneYouInCurrentScene: already on this channel)"
 	case tipChannelChangingScene:
 		return " (kEnterSceneChangingScene: the previous scene change has not finished; the in-flight record on the scene side was not cleared)"
 	case tipChannelRateLimited:
 		return " (kRateLimitExceeded: gate rate limit; see channelSmokeRequestSpacing / channelSmokeListSpacing for request spacing)"
+	case tipChannelFull:
+		return " (kEnterSceneSceneFull: the channel is at its player cap)"
+	case tipChannelUnavailable:
+		return " (kSceneChannelUnavailable: the channel is draining, belongs to another map, or channel switching is disabled)"
+	case tipChannelSwitchCooldown:
+		return " (kSceneChannelSwitchCooldown: the previous switch is still on cooldown)"
 	}
 	return ""
 }

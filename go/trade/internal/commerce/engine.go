@@ -70,7 +70,6 @@ type IDs interface {
 }
 type Policy struct {
 	Items          []uint32
-	ItemTitles     map[uint32]string
 	Pets           []uint32
 	Currencies     []uint32
 	AllowInstances bool

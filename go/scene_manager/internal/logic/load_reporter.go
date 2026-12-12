@@ -169,14 +169,18 @@ func noteNodeGoneFromRegistry(zoneID uint32, nodeID string) {
 // localGoneBarrierBlocks:本副本看到该节点消失还不到一个再入屏障时长。没有本地记录返回 false
 // (由 Redis 的 death_at 判定)。墙钟回拨导致的负时长按「刚消失」处理,方向是 fail-closed。
 func localGoneBarrierBlocks(svcCtx *svc.ServiceContext, zoneID uint32, nodeID string) bool {
+	return localGoneBarrierLeft(svcCtx, zoneID, nodeID) > 0
+}
+
+// localGoneBarrierLeft:按本副本看到该节点消失的时刻,再入屏障还剩多久;没有本地记录、或已过,返回 0。
+func localGoneBarrierLeft(svcCtx *svc.ServiceContext, zoneID uint32, nodeID string) time.Duration {
 	nodeGoneObservedMu.Lock()
 	at, ok := nodeGoneObservedAt[nodeGoneObservedKey(zoneID, nodeID)]
 	nodeGoneObservedMu.Unlock()
 	if !ok {
-		return false
+		return 0
 	}
-	elapsed := time.Since(at)
-	return elapsed < 0 || elapsed < sceneReentryBarrier(svcCtx)
+	return max(barrierLeftSince(svcCtx, at, time.Now()), 0)
 }
 
 // isNodeGoneFromRegistry 报告 (zone,node) 是否已经确认**不在 etcd 注册表里**。

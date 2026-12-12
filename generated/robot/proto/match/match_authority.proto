@@ -126,11 +126,13 @@ message MatchRoleOccupancyRecord {
   uint64 expires_ms = 6;  // match 库的时钟
 }
 
-// 不能随当前票据覆盖或过期：否则旧 Join 在新一轮结束后重放会复活。
+// 不能随当前票据覆盖：否则旧 Join 在新一轮结束后重放会复活。终态行（state 2 / 3）从 created_ms 起留够保留期再删
+// （go/match/internal/authority/request_receipt_purge.go，30 天）；客户端只重放 7 天内落盘的请求，删掉的 request_id 不会再来。
+// 第二条索引给这个保留期清理翻页用。
 message MatchJoinIntentRecord {
   option (OptionTableName) = "match_join_intent";
   option (OptionPrimaryKey) = "player_id,request_high,request_low";
-  option (OptionIndex) = "state,player_id,request_high,request_low";
+  option (OptionIndex) = "state,player_id,request_high,request_low;created_ms,player_id,request_high,request_low";
   uint64 player_id = 1;
   string request_id = 2;
   bytes ticket_record = 3; // 首次已接纳的 MatchAuthorityTicketRecord；先撤销的未知请求为空。
@@ -143,15 +145,19 @@ message MatchJoinIntentRecord {
   bool exit_prepared = 10; // 原件已固定；禁止重放现场捕获当前观战。
   bytes request_payload = 11; // 原JoinQueueRequest规范字节，重试不可改探测/参数。
   uint32 state = 12; // 1等待原观战退出、2已提交原票、3已取消；仅1进入恢复游标。
+  uint64 created_ms = 13; // 这个 request_id 第一次落库的时刻（match 库时钟），之后不改。0 = 加列之前写的行，保留期清理不删。
 }
 
 // 整队/活动/挑战接受与全组占用、成局行在同一 SQL 事务提交。
 message MatchDirectIntentRecord {
   option (OptionTableName) = "match_direct_intent";
   option (OptionPrimaryKey) = "kind,owner_id,request_high,request_low";
-  option (OptionIndex) = "exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low";
-  uint32 kind = 1; // 1整队、2活动、3挑战。
-  uint64 owner_id = 2; // 整队的发起玩家、活动的帮会、挑战的应战玩家。
+  // 第二条索引给 kind=1 / 8 终态行的保留期清理翻页用（go/match/internal/authority/request_receipt_purge.go）。
+  option (OptionIndex) = "exit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low;kind,created_ms,owner_id,request_high,request_low";
+  // 意图类型,一种开局入口一个号,不复用:1玩家本人发起(整队、五行幻境与试炼誓约单人开局)、2帮会活动、3挑战(切磋)、4群仙问道赛、
+  // 5瑞兽迎春、6帮战、7天墉生死状、8万象残局坊。号与「由谁发起」的规则定在 go/match/internal/authority/direct_admission.go。
+  uint32 kind = 1;
+  uint64 owner_id = 2; // 整队的发起玩家、活动的帮会、挑战的应战玩家;其余类型见各自的开局入口。
   uint64 request_high = 3;
   uint64 request_low = 4;
   bytes payload = 5; // 无随机节点/票号的规范业务载荷，重试逐字节核对。
@@ -162,6 +168,9 @@ message MatchDirectIntentRecord {
   repeated MatchSpectatorRecord spectator_exits = 10;
   bool exit_prepared = 11;
   bytes start_original = 12; // MatchDirectStartOriginal；待提交时不能用当前资料替换。
+  // 意图行第一次落库的时刻（match 库时钟），之后不改。只有 request_id 由客户端发的两种（kind=1、8）的终态行按它过保留期删；
+  // 其余类型的原件由发起它的业务持有、可能很久之后重放，不删。0 = 加列之前写的行，不删。
+  uint64 created_ms = 13;
 }
 message MatchDirectStartOriginal {
   MatchFormationRecord formation = 1;
@@ -173,9 +182,6 @@ message MatchChallengeInvitationRecord {
   option (OptionTableName) = "match_challenge_invitation";
   option (OptionPrimaryKey) = "challenge_id";
   option (OptionIndex) = "target_player_id,state,expires_ms,challenge_id;challenger_player_id,state,expires_ms,challenge_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
   uint64 challenge_id = 1;
   uint64 challenger_player_id = 2;
   uint64 target_player_id = 3;
@@ -221,6 +227,8 @@ message MatchFormationRecord {
   uint32 mode = 8;
   uint32 config_id = 9;
   repeated MatchFormationMember members = 10;
+  // 建房原件(CreateBattleRequest,含全员战斗快照)。终局落定满保留期后清空,成局行留作收据;可签发试炼约战帖的局保留
+  // (go/match/internal/authority/completion_payload_purge.go)。
   bytes create_request = 11;
   uint64 created_ms = 12;
   uint64 deadline_ms = 13;
@@ -345,6 +353,7 @@ message MatchBattleCompletionRecord {
   option (OptionPrimaryKey) = "battle_id";
   option (OptionIndex) = "decision,result_published,next_retry_ms,battle_id";
   uint64 battle_id = 1;
+  // 终局原件。结果发布满保留期后清空,payload_digest 留作收据;可签发试炼约战帖的局保留(completion_payload_purge.go)。
   bytes raw_payload = 2;
   bytes payload_digest = 3;
   uint32 format_version = 4;
@@ -358,6 +367,8 @@ message MatchBattleCompletionRecord {
   string target_instance_id = 12;
   uint32 outcome_protocol_version = 13;
   bool result_published = 14;
+  // result_published = 0:结果发件箱的下次投递时刻 / 认领租约。
+  // result_published = 1:落定时刻,表示这一局的原件还等保留期清理处置(ABORT 行写落库时刻);处置完归零。
   uint64 next_retry_ms = 15;
 }
 
@@ -840,9 +851,6 @@ message MatchJianghuDuelInvitationRecord {
   option (OptionTableName) = "match_jianghu_duel_invitation";
   option (OptionPrimaryKey) = "duel_invite_id";
   option (OptionIndex) = "target_captain_id,state,expires_ms,duel_invite_id;challenger_captain_id,state,expires_ms,duel_invite_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 duel_invite_id = 1;
   uint32 writ_tier = 2;             // JianghuWritTier
@@ -871,9 +879,6 @@ message MatchJianghuDuelCooldownRecord {
   option (OptionTableName) = "match_jianghu_duel_cooldown";
   option (OptionPrimaryKey) = "challenger_player_id,target_player_id";
   option (OptionIndex) = "challenger_player_id,day_key";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 challenger_player_id = 1;
   uint64 target_player_id = 2;      // 0 = 角色每日未成局总次数计数行；非 0 = 同目标 5 分钟冷却行
@@ -889,9 +894,6 @@ message MatchGrudgeRelationRecord {
   option (OptionTableName) = "match_grudge_relation";
   option (OptionPrimaryKey) = "player_id,owner_revision,peer_player_id";
   option (OptionIndex) = "player_id,owner_revision,last_battle_ms;peer_player_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 owner_revision = 2;        // 过户换人递增后旧持有者恩怨自动隔离清空
@@ -910,9 +912,6 @@ message MatchGrudgeLogRecord {
   option (OptionTableName) = "match_grudge_log";
   option (OptionPrimaryKey) = "player_id,owner_revision,peer_player_id,battle_id";
   option (OptionIndex) = "player_id,owner_revision,peer_player_id,finished_ms";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 player_id = 1;
   uint64 owner_revision = 2;
@@ -942,9 +941,6 @@ message MatchTrialChallengeCardRecord {
   option (OptionTableName) = "match_trial_challenge_card";
   option (OptionPrimaryKey) = "card_id";
   option (OptionIndex) = "owner_player_id,created_ms,card_id;expires_ms,card_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 card_id = 1;
   uint64 owner_player_id = 2;
@@ -962,9 +958,6 @@ message MatchTacticalPuzzleRecord {
   option (OptionTableName) = "match_tactical_puzzle";
   option (OptionPrimaryKey) = "puzzle_id";
   option (OptionIndex) = "author_player_id,updated_ms,puzzle_id;state,like_count,clear_count,puzzle_id;state,published_ms,puzzle_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 puzzle_id = 1;
   uint64 author_player_id = 2;
@@ -991,9 +984,6 @@ message MatchTacticalPuzzleClearRecord {
   option (OptionTableName) = "match_tactical_puzzle_clear";
   option (OptionPrimaryKey) = "puzzle_id,player_id";
   option (OptionIndex) = "player_id,cleared,updated_ms,puzzle_id";
-  option (OptionTiDBNonclusteredPK) = true;
-  option (OptionTiDBShardRowIDBits) = 4;
-  option (OptionTiDBPreSplitRegions) = 4;
 
   uint64 puzzle_id = 1;
   uint64 player_id = 2;

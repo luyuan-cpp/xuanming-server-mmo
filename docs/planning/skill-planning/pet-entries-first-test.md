@@ -37,7 +37,7 @@
 
 ## 复现
 
-`tools/configure_pet_entries.mjs` 用官方 artifact-tool 生成两张新表并只补 Pet/PetRule 尾列，随后运行既有 `tools/data_table_exporter/run.py`。新增永久方向/阶级 ID 账本随导表保留。正式消息源位于 `proto/`，通过统一生成器生成所有语言契约，禁止手改产物。
+首版由 `configure_pet_entries.mjs` 用官方 artifact-tool 生成两张新表并只补 Pet/PetRule 尾列，随后运行既有 `tools/data_table_exporter/run.py`。（2026-12-11 该脚本退役，挪到 [tools/archived/configure_pet_entries.mjs](../../../tools/archived/configure_pet_entries.mjs)，**不要再跑**：它会整张重写 PetEntry / PetTier，并把前 22 种宝宝的 `cultivation_tier` 全写回 1。改条目直接改 `data/PetEntry.xlsx`。）新增永久方向/阶级 ID 账本随导表保留。正式消息源位于 `proto/`，通过统一生成器生成所有语言契约，禁止手改产物。
 
 ## Java 版本能力边界
 

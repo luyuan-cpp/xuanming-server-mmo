@@ -29,8 +29,6 @@ type AttributeDimensionInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DimensionId   uint32                 `protobuf:"varint,1,opt,name=dimension_id,json=dimensionId,proto3" json:"dimension_id,omitempty"`
 	PoolId        uint32                 `protobuf:"varint,2,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Desc          string                 `protobuf:"bytes,4,opt,name=desc,proto3" json:"desc,omitempty"`            // 悬浮说明,如"体质:提高气血上限和防御。"
 	Allocated     uint32                 `protobuf:"varint,5,opt,name=allocated,proto3" json:"allocated,omitempty"` // 当前方案已分配点
 	Value         uint64                 `protobuf:"varint,6,opt,name=value,proto3" json:"value,omitempty"`         // 面板显示值 = 自然成长 + 生效的已分配 + 外部加成。只是**点数**,不能反推收益:
 	Cap           uint32                 `protobuf:"varint,7,opt,name=cap,proto3" json:"cap,omitempty"`             // 可分配上限(0 = 不限)
@@ -84,20 +82,6 @@ func (x *AttributeDimensionInfo) GetPoolId() uint32 {
 	return 0
 }
 
-func (x *AttributeDimensionInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AttributeDimensionInfo) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
-}
-
 func (x *AttributeDimensionInfo) GetAllocated() uint32 {
 	if x != nil {
 		return x.Allocated
@@ -137,7 +121,6 @@ func (x *AttributeDimensionInfo) GetBonus() uint32 {
 type AttributePoolInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        uint32                 `protobuf:"varint,1,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Total         uint32                 `protobuf:"varint,3,opt,name=total,proto3" json:"total,omitempty"`         // 总点数(等级换算 + 额外点)
 	Remaining     uint32                 `protobuf:"varint,4,opt,name=remaining,proto3" json:"remaining,omitempty"` // 剩余可分配 = 池生效 ? max(0, total − 本池已分配 − 本版本解释不了的维度上的点) : 0(设计文档 §3.3)
 	DimensionCap  uint32                 `protobuf:"varint,5,opt,name=dimension_cap,json=dimensionCap,proto3" json:"dimension_cap,omitempty"`
@@ -183,13 +166,6 @@ func (x *AttributePoolInfo) GetPoolId() uint32 {
 		return x.PoolId
 	}
 	return 0
-}
-
-func (x *AttributePoolInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *AttributePoolInfo) GetTotal() uint32 {
@@ -392,10 +368,10 @@ func (x *DerivedAttributeInfo) GetMana() uint64 {
 type CombatAttributeInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CombatId      uint32                 `protobuf:"varint,1,opt,name=combat_id,json=combatId,proto3" json:"combat_id,omitempty"` // 与 CombatAttributes 的字段号一致
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Value         uint64                 `protobuf:"varint,3,opt,name=value,proto3" json:"value,omitempty"`
 	Percent       bool                   `protobuf:"varint,4,opt,name=percent,proto3" json:"percent,omitempty"` // true = 显示成 N%
 	Sort          uint32                 `protobuf:"varint,5,opt,name=sort,proto3" json:"sort,omitempty"`
+	AttributeId   uint32                 `protobuf:"varint,6,opt,name=attribute_id,json=attributeId,proto3" json:"attribute_id,omitempty"` // 提供本行名字 / 百分比 / 排序的 EquipAttribute 行 id(effect = 5 且 effect_param = combat_id 的行)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -437,13 +413,6 @@ func (x *CombatAttributeInfo) GetCombatId() uint32 {
 	return 0
 }
 
-func (x *CombatAttributeInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *CombatAttributeInfo) GetValue() uint64 {
 	if x != nil {
 		return x.Value
@@ -461,6 +430,13 @@ func (x *CombatAttributeInfo) GetPercent() bool {
 func (x *CombatAttributeInfo) GetSort() uint32 {
 	if x != nil {
 		return x.Sort
+	}
+	return 0
+}
+
+func (x *CombatAttributeInfo) GetAttributeId() uint32 {
+	if x != nil {
+		return x.AttributeId
 	}
 	return 0
 }
@@ -1502,26 +1478,23 @@ var File_proto_scene_player_attribute_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_attribute_proto_rawDesc = "" +
 	"\n" +
-	"\"proto/scene/player_attribute.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\x1a.proto/common/component/equipment_effects.proto\x1a,proto/common/component/support_effects.proto\"\xec\x01\n" +
+	"\"proto/scene/player_attribute.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\x1a.proto/common/component/equipment_effects.proto\x1a,proto/common/component/support_effects.proto\"\xdc\x01\n" +
 	"\x16AttributeDimensionInfo\x12!\n" +
 	"\fdimension_id\x18\x01 \x01(\rR\vdimensionId\x12\x17\n" +
-	"\apool_id\x18\x02 \x01(\rR\x06poolId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
-	"\x04desc\x18\x04 \x01(\tR\x04desc\x12\x1c\n" +
+	"\apool_id\x18\x02 \x01(\rR\x06poolId\x12\x1c\n" +
 	"\tallocated\x18\x05 \x01(\rR\tallocated\x12\x14\n" +
 	"\x05value\x18\x06 \x01(\x04R\x05value\x12\x10\n" +
 	"\x03cap\x18\a \x01(\rR\x03cap\x12\x12\n" +
 	"\x04sort\x18\b \x01(\rR\x04sort\x12\x14\n" +
-	"\x05bonus\x18\t \x01(\rR\x05bonus\"\x80\x02\n" +
+	"\x05bonus\x18\t \x01(\rR\x05bonusJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x04nameR\x04desc\"\xf8\x01\n" +
 	"\x11AttributePoolInfo\x12\x17\n" +
-	"\apool_id\x18\x01 \x01(\rR\x06poolId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\apool_id\x18\x01 \x01(\rR\x06poolId\x12\x14\n" +
 	"\x05total\x18\x03 \x01(\rR\x05total\x12\x1c\n" +
 	"\tremaining\x18\x04 \x01(\rR\tremaining\x12#\n" +
 	"\rdimension_cap\x18\x05 \x01(\rR\fdimensionCap\x12\x1a\n" +
 	"\bunlocked\x18\x06 \x01(\bR\bunlocked\x12!\n" +
 	"\funlock_level\x18\a \x01(\rR\vunlockLevel\x12&\n" +
-	"\x0freset_cost_gold\x18\b \x01(\x04R\rresetCostGold\"F\n" +
+	"\x0freset_cost_gold\x18\b \x01(\x04R\rresetCostGoldJ\x04\b\x02\x10\x03R\x04name\"F\n" +
 	"\x13AttributeSchemeInfo\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\xf8\x01\n" +
@@ -1534,13 +1507,13 @@ const file_proto_scene_player_attribute_proto_rawDesc = "" +
 	"\x05speed\x18\x05 \x01(\x04R\x05speed\x12\x18\n" +
 	"\adefense\x18\x06 \x01(\x04R\adefense\x12\x16\n" +
 	"\x06health\x18\a \x01(\x04R\x06health\x12\x12\n" +
-	"\x04mana\x18\b \x01(\x04R\x04mana\"\x8a\x01\n" +
+	"\x04mana\x18\b \x01(\x04R\x04mana\"\xa5\x01\n" +
 	"\x13CombatAttributeInfo\x12\x1b\n" +
-	"\tcombat_id\x18\x01 \x01(\rR\bcombatId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\tcombat_id\x18\x01 \x01(\rR\bcombatId\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\x04R\x05value\x12\x18\n" +
 	"\apercent\x18\x04 \x01(\bR\apercent\x12\x12\n" +
-	"\x04sort\x18\x05 \x01(\rR\x04sort\"\xe3\x05\n" +
+	"\x04sort\x18\x05 \x01(\rR\x04sort\x12!\n" +
+	"\fattribute_id\x18\x06 \x01(\rR\vattributeIdJ\x04\b\x02\x10\x03R\x04name\"\xe3\x05\n" +
 	"\x12AttributePanelInfo\x12(\n" +
 	"\x05pools\x18\x01 \x03(\v2\x12.AttributePoolInfoR\x05pools\x127\n" +
 	"\n" +

@@ -30,7 +30,7 @@ func NewCancelAccountDeletionLogic(ctx context.Context, svcCtx *svc.ServiceConte
 // 凭冷静期内 /api/login 签发的 access token:撤销只把账号恢复原样,不需要再拉起渠道。令牌被拒回 2000,存储故障回故障码。
 func (l *CancelAccountDeletionLogic) CancelAccountDeletion(in *login.CancelAccountDeletionRequest) (*login.AccountDeletionResponse, error) {
 	if l.svcCtx.AccountDeletion == nil || l.svcCtx.TokenManager == nil {
-		return deletionTip(table.LoginError_kLoginDataSerializeFailed), nil
+		return deletionTip(table.LoginError_kLoginAccountDeletionBusy), nil
 	}
 	if in.GetAccessToken() == "" {
 		return deletionTip(table.LoginError_kLoginAccountNotFound), nil

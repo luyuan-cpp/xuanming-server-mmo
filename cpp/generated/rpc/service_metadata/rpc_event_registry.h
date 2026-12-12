@@ -28,7 +28,7 @@ struct RpcMethodMeta {
 	const char* grpcFullMethod{nullptr};
 };
 
-constexpr uint32_t kMaxRpcMethodCount = 605;
+constexpr uint32_t kMaxRpcMethodCount = 606;
 constexpr uint32_t kMaxEventCount = 54;
 
 extern std::array<RpcMethodMeta, kMaxRpcMethodCount> gRpcMethodRegistry;

@@ -84,7 +84,7 @@
      - 将单行 `AfkPassRule.xlsx` 升级为多行套餐表（行 `id = 1` 保持 `30 天 / 300 灵石`，向下 100% 兼容旧客户端 `plan_id = 0`；新增行 `id = 2`：`90 天 / 780 灵石`，省 120 灵石 = ¥12；共用同一个 `afk_pass_expires_at` 与 `max_remaining_days = 180` 叠加上限，绝不做买断终身卡）。
      - `BuyAfkPassRequest` 末尾追加 `uint32 plan_id = 4;`（`0` 兼容默认 `1`）与 `uint32 expected_period_days = 5;`（防热更改天数）。
   2. **开卡一次性直赠礼遇（绝不拆成每日登录领！）**：
-     - 规则表 `AfkPassRule` 末尾追加 `uint32 bonus_item_id = 8;`、`uint32 bonus_item_count = 9;`、`string bonus_frame_key = 10;`（月卡开通一次性发绑定 `3405 定星保底符 × 1` + 永久纪念人物头像框 `frame_lightcard_s1`；季享卡一次性发绑定 `3405 定星保底符 × 3` + 季享专属名片底纹/头像框 `frame_lightcard_season_s1`，重复开通自动跳过已拥有外观不重复占用位，物品按 `ExchangeInventoryExact` 同事务预检空间防满包扣钱；严格遵守“头像框不进商城单卖、仅作月卡/荣誉附赠”红线）。
+     - 规则表 `AfkPassRule` 末尾追加 `uint32 bonus_item_id = 8;`、`uint32 bonus_item_count = 9;`、`string bonus_frame_key = 10;`（月卡开通一次性发绑定 `3405 定星保底符 × 1` + 永久纪念人物头像框 `frame_lightcard_s1`；季享卡一次性发绑定 `3405 定星保底符 × 3` + 季享专属名片底纹/头像框 `frame_lightcard_season_s1`，同一套餐再开通不重复送（2026-12-11 起每个套餐只送一次，按套餐 id 记位，套餐 id 限 1..64、永不复用；给老玩家发新框要开新的套餐 id），物品按 `ExchangeInventoryExact` 同事务预检空间防满包扣钱；严格遵守“头像框不进商城单卖、仅作月卡/荣誉附赠”红线）。
   3. **兑现「市场便利权益」（离线摆摊时长翻倍 + 集市挂单栏位扩容）**：
      - 复用既有 Redis 投影 `player:afk_pass:{<player_id>}`（`go/trade` 直接读取，零新增跨服务 RPC，读失败 fail-safe 按普通玩家基础档降级不阻断挂单）：
        - 集市同时在售挂单上限：普通玩家 `10` 单 → 轻享卡生效期 **`20` 单**；
@@ -210,7 +210,7 @@
 | 编号 | 潜在漏洞 / 风险场景 | 危害 | 强制防线（单测必覆盖） |
 |---|---|---|---|
 | **M-1** | **手记书架同时开多期，打 1 场战斗给所有期次同时加点** | 10 场刷满 6 期奖励，崩坏进度节奏 | 战斗结算只读取唯一的 `active_pass_id` 注入点数；满点后仅顺延单次剩余或下次结算切至下一未满期次，绝不同时多期并发加点。 |
-| **M-2** | **月卡/季享卡反复叠加刷无限开卡直赠定星保底符** | 300 灵石叠买 6 次变相无限买打折定星符，且满包丢奖励 | ① 叠加上限继续硬锁 `max_remaining_days = 180`；② 每次购卡前用 `ExchangeInventoryExact` 整批预检背包空间（满包零扣灵石）；③ 纪念头像框幂等授形，不折现、不重复发（2026-12-11 订正：存的是附赠键列表 `bonus_cosmetic_keys`、按键去重，不是位图）；④ 附赠键已满 64 个、又没有这个框时，购卡前预检整单拒绝，零扣灵石（2026-12-11，原来扣款之后才记框、记不进去静默丢弃；用例 `AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`）。 |
+| **M-2** | **月卡/季享卡反复叠加刷无限开卡直赠定星保底符** | 300 灵石叠买 6 次变相无限买打折定星符，且满包丢奖励 | ① 叠加上限继续硬锁 `max_remaining_days = 180`；② 每次购卡前用 `ExchangeInventoryExact` 整批预检背包空间（满包零扣灵石）；③ 纪念头像框幂等授形，不折现、不重复发（2026-12-11 订正：框的键存在附赠键列表 `bonus_cosmetic_keys`，每个套餐只送一次，按套餐 id 记在 `bonus_frame_granted_plan_mask`）；④ 附赠键数按构造不超过 64，买卡不会因为框记不下被拒；购卡前仍预检授形，记不进去（只有坏存档会）整单拒绝、零扣灵石（2026-12-11，原来扣款之后才记框、记不进去静默丢弃；用例 `AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`）。 |
 | **M-3** | **衣柜系列补齐包在玩家并发刚抽/刚换得其中 1 人后仍按旧缺口扣费** | 玩家多花冤枉钱 | 请求必须携带 `expected_missing_ids`（排序去重）与 `expected_price_diamond`；服务端现算缺失列表或总价任一不符即拒回价格变化并刷新快照；价格计算向上取整防 0 灵石漏洞。 |
 | **M-4** | **黑卡/苹果恶意退款买外观赠礼，把黑钱洗白成大号永久皮肤** | 平台背负渠道坏账，黑灰产低价代充横行 | ① 仅允许赠绑定纯外观/手记券，严禁赠材料/银两/月卡；② 强制互加好友 ≥ 7 天且双向未拉黑；③ `player_cosmetic_gift_log` 登记赠礼单，触发 `TX_PAYMENT_REVERSAL` 欠款时通过 `player_inbox` 发送 `REVOKE_GIFTED_COSMETIC` 清除受赠方外观位图位并封停送礼黑卡号。 |
 | **M-5** | **全城同乐烟花/灵灯被用于小号刷绑银或刷屏炸毁主城帧率** | 视觉卡顿、客户端崩溃或小号挂机刷绑银 | ① 同分线同时活跃同乐特效硬上限 5 个（超出提示稍后再放、不扣道具）；② 仅发 `CURRENCY_TYPE_BIND_GOLD = 3`；③ 每账号每场限领 1 次 + 每周硬封顶 3,000 绑银（UTC+8 周一 05:00 重置）。 |

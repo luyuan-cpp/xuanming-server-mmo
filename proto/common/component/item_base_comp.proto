@@ -48,8 +48,9 @@ message EquipInstanceData
 	repeated EquipGem gems = 3;	// 已镶嵌宝石;同一 socket 至多一条
 	repeated EquipFixedAffix fixed_affixes = 4; // V1 首次安装的固定词条，不与旧颜色档混用。
 	uint32 enhance_pity_count = 5; // 当前目标强化等级的失败保底累计次数；强化成功归零，随实例完整持久化与升档继承。
-	string crafter_name = 6;       // 宗师打造/打磨出满值极品时烙印的永久署名（0 战力加成）。
-	uint64 crafter_player_id = 7;  // 宗师玩家 ID（仅追溯）。
+	string crafter_name = 6;       // 宗师打造/打磨出满值极品时烙印的永久署名，只存玩家名（0 战力加成）。
+	uint64 crafter_player_id = 7;  // 宗师玩家 ID；非 0 = 有署名（名字可能取不到，客户端按它显示占位）。
+	uint32 crafter_title_id = 8;   // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 }
 
 // 封卷道籍实例数据（将书架内未绑定常规技能书封卷入包后携带，供背包/集市/面对面流通与开卷回书架）。
@@ -58,8 +59,9 @@ message SealedSkillBookData
 	uint32 skill_table_id = 1;    // SkillTable.id。
 	uint32 scroll_id = 2;         // 产出所属卷宗 SkillScrollCraft.id。
 	uint32 rarity_tier = 3;       // 0 = 常规技能书（稀世书禁止封卷）。
-	string crafter_name = 4;      // 宗师署名（空 = 无署名）。
-	uint64 crafter_player_id = 5; // 宗师玩家 ID（仅追溯）。
+	string crafter_name = 4;      // 宗师署名，只存玩家名。
+	uint64 crafter_player_id = 5; // 宗师玩家 ID；非 0 = 有署名。
+	uint32 crafter_title_id = 6;  // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 }
 
 message ItemComp

@@ -1,6 +1,7 @@
 package spectatechat
 
 import (
+	"strings"
 	"testing"
 
 	"shared/clusterredis"
@@ -23,4 +24,11 @@ func TestSpectateChatRedisKeysMatchPrivatePolicy(t *testing.T) {
 	require.NoError(t, clusterredis.MatchPrivateKeys.CheckCommand([]any{"lrange", keyMsgs(battleID), 0, -1}))
 	require.NoError(t, clusterredis.MatchPrivateKeys.CheckCommand([]any{"hget", keyCD(battleID), "1001"}))
 	require.NoError(t, clusterredis.MatchPrivateKeys.CheckCommand([]any{"exists", keyClosed(battleID)}))
+}
+
+// 缺名字时服务端不拼兜底名:下发空串,占位文字由客户端按 role 本地化显示。
+func TestSanitizeSenderName(t *testing.T) {
+	require.Empty(t, SanitizeSenderName("  "))
+	require.Equal(t, "青风", SanitizeSenderName(" 青风 "))
+	require.Equal(t, strings.Repeat("剑", MaxSenderNameRunes), SanitizeSenderName(strings.Repeat("剑", MaxSenderNameRunes+3)))
 }

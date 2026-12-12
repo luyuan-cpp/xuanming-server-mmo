@@ -42,9 +42,11 @@ enum PlayerActivityEntryKind {
 }
 
 message PlayerActivityRewardItem {
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 3;
+  reserved "name";
   uint32 item_config_id = 1;
   uint64 count = 2;
-  string name = 3;
   string icon_key = 4;
   // 未提供绑定语义时留空，不能从图标推断。
   string binding_description = 5;
@@ -53,6 +55,7 @@ message PlayerActivityRewardItem {
 message PlayerActivityInfo {
   uint32 activity_id = 1;
   uint32 mission_id = 2;
+  // name/description：混源展示字段：下发 @@i18n 令牌（ServerText 或配置表单元格），客户端用 UiText.ResolveServerText 解析；条目可能来自活动排期表、节日兽或通行证。
   string name = 3;
   string description = 4;
   string icon_key = 5;
@@ -225,6 +228,7 @@ message GetFestivalBeastDetailResponse {
   FestivalBeastPhase phase = 3;
   uint32 activity_instance_id = 4;
   uint32 config_revision = 5;
+  // activity_name/boss_name/reward_pet_name：混源展示字段：下发 @@i18n 令牌（ServerText 或配置表单元格），客户端用 UiText.ResolveServerText 解析；只剩永久资格时首领名取奖励灵宠名。
   string activity_name = 6;
   string boss_name = 7;
   string banner_asset_key = 8;
@@ -307,29 +311,31 @@ message TravelPassTierView {
   // 免费轨
   uint32 free_item_id = 5;
   uint32 free_item_count = 6;
-  string free_item_name = 7;
+  // 原 free_item_name/free_cosmetic_name/premium_item_name/premium_cosmetic_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用
+  // （物品名查 Item 表，外观名查 TravelPassTier 表）。
+  reserved 7, 11, 16, 20;
+  reserved "free_item_name", "free_cosmetic_name", "premium_item_name", "premium_cosmetic_name";
   string free_item_icon_key = 8;
   uint64 free_gold = 9;
   string free_cosmetic_key = 10;
-  string free_cosmetic_name = 11;
   bool free_claimed = 12;
   bool free_can_claim = 13;
   // 典藏进阶轨（全部物品强制 bound=true，0 战力上限突破）
   uint32 premium_item_id = 14;
   uint32 premium_item_count = 15;
-  string premium_item_name = 16;
   string premium_item_icon_key = 17;
   uint64 premium_gold = 18;
   string premium_cosmetic_key = 19;
-  string premium_cosmetic_name = 20;
   bool premium_claimed = 21;
   bool premium_can_claim = 22;
 }
 
 // 永不绝版手记书架的单期目录项（零战力纯展示与进度切换）。
 message TravelPassCatalogEntry {
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TravelPassSeason 表）。
+  reserved 2;
+  reserved "name";
   uint32 pass_id = 1;
-  string name = 2;
   string icon_key = 3;
   string banner_asset_key = 4;
   uint32 sort_order = 5;
@@ -350,8 +356,9 @@ message TravelPassSnapshot {
   uint64 pass_revision = 4;
   uint32 pass_id = 5;
   uint32 config_revision = 6;
-  string name = 7;
-  string description = 8;
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TravelPassSeason 表）。
+  reserved 7, 8;
+  reserved "name", "description";
   string icon_key = 9;
   string banner_asset_key = 10;
   uint64 starts_at_ms = 11;

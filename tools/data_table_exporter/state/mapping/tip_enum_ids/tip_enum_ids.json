@@ -90,7 +90,9 @@
         "RoleRenameExpired": 2056,
         "LoginRoleTradeFrozen": 2057,
         "LoginEnterGameBusy": 2058,
-        "LoginPassportCredentialChanged": 2059
+        "LoginPassportCredentialChanged": 2059,
+        "LoginCreatePlayerBusy": 2060,
+        "LoginAccountDeletionBusy": 2061
       }
     },
     "scene_error": {
@@ -125,7 +127,9 @@
         "ZoneTravelInBattle": 3025,
         "ZoneTravelInTeam": 3026,
         "ZoneTravelTargetBusy": 3027,
-        "EnterSceneServerBusy": 3028
+        "EnterSceneServerBusy": 3028,
+        "SceneChannelUnavailable": 3029,
+        "SceneChannelSwitchCooldown": 3030
       }
     },
     "team_error": {

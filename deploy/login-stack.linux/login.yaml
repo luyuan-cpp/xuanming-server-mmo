@@ -116,7 +116,7 @@ DataServiceRpc:
 # PlayerId 号段发号(docs/design/node-id-overhaul-plan-20260908.md §6),与 go/login/etc/login.yaml 同值。
 # Enabled:**只有显式写 true 才开**;整块不写 = 关 = 发不出 id,建角一律失败。
 # Step:每次领段长度,按「10 分钟峰值建角量」配;双 buffer 意味着库倒下后还能发完两段。
-# 号段失败即建角失败(tip kLoginDataSerializeFailed),靠 data_service 的可用性兜底,没有回退。
+# 号段失败即建角失败(tip kLoginCreatePlayerBusy),靠 data_service 的可用性兜底,没有回退。
 IdSegment:
   Enabled: true
   Step: 100

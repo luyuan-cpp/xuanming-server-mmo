@@ -234,7 +234,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSeasonProgress final : pu
     kPremiumUnlockedAtMsFieldNumber = 4,
     kFreeClaimedMaskFieldNumber = 5,
     kPremiumClaimedMaskFieldNumber = 6,
-    kLastUpdatedAtMsFieldNumber = 8,
     kPremiumUnlockedFieldNumber = 3,
   };
   // repeated string unlocked_cosmetic_keys = 7;
@@ -314,16 +313,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSeasonProgress final : pu
   void _internal_set_premium_claimed_mask(::uint64_t value);
 
   public:
-  // uint64 last_updated_at_ms = 8;
-  void clear_last_updated_at_ms() ;
-  [[nodiscard]] ::uint64_t last_updated_at_ms() const;
-  void set_last_updated_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_last_updated_at_ms() const;
-  void _internal_set_last_updated_at_ms(::uint64_t value);
-
-  public:
   // bool premium_unlocked = 3;
   void clear_premium_unlocked() ;
   [[nodiscard]] bool premium_unlocked() const;
@@ -338,8 +327,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSeasonProgress final : pu
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
-                          0, 63,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          0, 55,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -373,7 +362,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TravelPassSeasonProgress final : pu
     ::uint64_t premium_unlocked_at_ms_;
     ::uint64_t free_claimed_mask_;
     ::uint64_t premium_claimed_mask_;
-    ::uint64_t last_updated_at_ms_;
     bool premium_unlocked_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -535,6 +523,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerTravelPassComp final : public
     kEquippedFrameKeyFieldNumber = 3,
     kEquippedTitleKeyFieldNumber = 4,
     kPassRevisionFieldNumber = 2,
+    kBonusFrameGrantedPlanMaskFieldNumber = 7,
     kActivePassIdFieldNumber = 5,
   };
   // repeated .TravelPassSeasonProgress seasons = 1;
@@ -625,6 +614,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerTravelPassComp final : public
   void _internal_set_pass_revision(::uint64_t value);
 
   public:
+  // uint64 bonus_frame_granted_plan_mask = 7;
+  void clear_bonus_frame_granted_plan_mask() ;
+  [[nodiscard]] ::uint64_t bonus_frame_granted_plan_mask() const;
+  void set_bonus_frame_granted_plan_mask(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_bonus_frame_granted_plan_mask() const;
+  void _internal_set_bonus_frame_granted_plan_mask(::uint64_t value);
+
+  public:
   // uint32 active_pass_id = 5;
   void clear_active_pass_id() ;
   [[nodiscard]] ::uint32_t active_pass_id() const;
@@ -639,7 +638,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerTravelPassComp final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 7,
                           1, 84,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -673,6 +672,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerTravelPassComp final : public
     ::google::protobuf::internal::ArenaStringPtr equipped_frame_key_;
     ::google::protobuf::internal::ArenaStringPtr equipped_title_key_;
     ::uint64_t pass_revision_;
+    ::uint64_t bonus_frame_granted_plan_mask_;
     ::uint32_t active_pass_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -748,7 +748,7 @@ inline void TravelPassSeasonProgress::_internal_set_progress_points(::uint32_t v
 inline void TravelPassSeasonProgress::clear_premium_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.premium_unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline bool TravelPassSeasonProgress::premium_unlocked() const {
   // @@protoc_insertion_point(field_get:TravelPassSeasonProgress.premium_unlocked)
@@ -756,7 +756,7 @@ inline bool TravelPassSeasonProgress::premium_unlocked() const {
 }
 inline void TravelPassSeasonProgress::set_premium_unlocked(bool value) {
   _internal_set_premium_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:TravelPassSeasonProgress.premium_unlocked)
 }
 inline bool TravelPassSeasonProgress::_internal_premium_unlocked() const {
@@ -910,30 +910,6 @@ inline ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL
 TravelPassSeasonProgress::_internal_mutable_unlocked_cosmetic_keys() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.unlocked_cosmetic_keys_;
-}
-
-// uint64 last_updated_at_ms = 8;
-inline void TravelPassSeasonProgress::clear_last_updated_at_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_updated_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-}
-inline ::uint64_t TravelPassSeasonProgress::last_updated_at_ms() const {
-  // @@protoc_insertion_point(field_get:TravelPassSeasonProgress.last_updated_at_ms)
-  return _internal_last_updated_at_ms();
-}
-inline void TravelPassSeasonProgress::set_last_updated_at_ms(::uint64_t value) {
-  _internal_set_last_updated_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  // @@protoc_insertion_point(field_set:TravelPassSeasonProgress.last_updated_at_ms)
-}
-inline ::uint64_t TravelPassSeasonProgress::_internal_last_updated_at_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.last_updated_at_ms_;
-}
-inline void TravelPassSeasonProgress::_internal_set_last_updated_at_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_updated_at_ms_ = value;
 }
 
 // -------------------------------------------------------------------
@@ -1151,7 +1127,7 @@ inline void PlayerTravelPassComp::set_allocated_equipped_title_key(::std::string
 inline void PlayerTravelPassComp::clear_active_pass_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_pass_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t PlayerTravelPassComp::active_pass_id() const {
   // @@protoc_insertion_point(field_get:PlayerTravelPassComp.active_pass_id)
@@ -1159,7 +1135,7 @@ inline ::uint32_t PlayerTravelPassComp::active_pass_id() const {
 }
 inline void PlayerTravelPassComp::set_active_pass_id(::uint32_t value) {
   _internal_set_active_pass_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PlayerTravelPassComp.active_pass_id)
 }
 inline ::uint32_t PlayerTravelPassComp::_internal_active_pass_id() const {
@@ -1241,6 +1217,30 @@ inline ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL
 PlayerTravelPassComp::_internal_mutable_bonus_cosmetic_keys() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.bonus_cosmetic_keys_;
+}
+
+// uint64 bonus_frame_granted_plan_mask = 7;
+inline void PlayerTravelPassComp::clear_bonus_frame_granted_plan_mask() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bonus_frame_granted_plan_mask_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+}
+inline ::uint64_t PlayerTravelPassComp::bonus_frame_granted_plan_mask() const {
+  // @@protoc_insertion_point(field_get:PlayerTravelPassComp.bonus_frame_granted_plan_mask)
+  return _internal_bonus_frame_granted_plan_mask();
+}
+inline void PlayerTravelPassComp::set_bonus_frame_granted_plan_mask(::uint64_t value) {
+  _internal_set_bonus_frame_granted_plan_mask(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  // @@protoc_insertion_point(field_set:PlayerTravelPassComp.bonus_frame_granted_plan_mask)
+}
+inline ::uint64_t PlayerTravelPassComp::_internal_bonus_frame_granted_plan_mask() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.bonus_frame_granted_plan_mask_;
+}
+inline void PlayerTravelPassComp::_internal_set_bonus_frame_granted_plan_mask(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.bonus_frame_granted_plan_mask_ = value;
 }
 
 #ifdef __GNUC__

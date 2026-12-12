@@ -14,6 +14,7 @@
 6. **段声明缺失一律拒绝** —— 不许有「没有段」的组。
 7. **故障分类在表里** —— fault 列按表头名定位、必须存在、取值闭集；
    产物 faults.go 是 serverbase 判「故障 / 业务拒绝」的唯一依据。
+8. **每个码都有中文文案** —— 缺一个就整批不产出。
 """
 
 from __future__ import annotations
@@ -52,6 +53,7 @@ def write_tip_xlsx(
     组头行原样写入 A 列，方便直接构造「缺 base」这类坏输入。
     entry 也可以是三元组 ``(name, text, fault)``，第三项原样写进 fault 列
     （bool / int / str 都行，用来测取值闭集）。
+    文案写 ``""`` 表示这个用例不关心文案，落表时用码名顶上；要测「没填文案」传 ``None``。
 
     *fault_header* 传 None 就不写 fault 表头（测「列缺失必须中止」）；
     *fault_column* 指定 fault 列的 1-based 位置（测「按表头名不按列位」）。
@@ -76,8 +78,7 @@ def write_tip_xlsx(
         for entry in entries:
             name, text = entry[0], entry[1]
             ws.cell(row=row, column=1, value=name)
-            if text:
-                ws.cell(row=row, column=2, value=text)
+            ws.cell(row=row, column=2, value=name if text == "" else text)
             if len(entry) > 2 and entry[2] is not None:
                 ws.cell(row=row, column=fault_column, value=entry[2])
             row += 1
@@ -447,6 +448,7 @@ def test_plain_comment_line_does_not_break_grouping(tmp_path: Path):
     ws = wb.active
     ws.cell(row=_TIP_DATA_BEGIN + 2, column=1, value="// 这是组内说明,不是组头")
     ws.cell(row=_TIP_DATA_BEGIN + 3, column=1, value="A2")
+    ws.cell(row=_TIP_DATA_BEGIN + 3, column=2, value="甲二")
     wb.save(cfg.tip_file)
 
     generate_tip_enums(cfg)
@@ -460,16 +462,40 @@ def test_text_table_and_segment_table_are_generated(tmp_path: Path):
     """B 列(中文文案)必须有出口 —— 改造前它从没被读过。"""
     cfg = _make_cfg(tmp_path)
     write_tip_xlsx(cfg.tip_file, [
-        ("//alpha_error base=1000 width=100", [("A1", "甲一"), ("A2", "")]),
+        ("//alpha_error base=1000 width=100", [("A1", "甲一"), ("A2", "甲二", 1)]),
+        ("//beta_error base=2000 width=100", []),
     ])
     generate_tip_enums(cfg)
 
     text = json.loads((Path(cfg.json_dir) / "tip_text.json").read_text(encoding="utf-8"))
-    assert text == {"1000": "甲一"}, "有文案的码进表,没文案的不编造"
+    assert text == {"1000": "甲一", "1001": "甲二"}
+
+    axis = json.loads((Path(cfg.json_dir) / "tip_axis.json").read_text(encoding="utf-8"))
+    assert axis == {
+        "segments": [
+            {"domain": "alpha", "group": "alpha_error", "base": 1000, "width": 100, "lo": 1000, "hi": 1001, "count": 2},
+            {"domain": "beta", "group": "beta_error", "base": 2000, "width": 100, "lo": 2000, "hi": 2000, "count": 0},
+        ],
+        "faults": [{"code": 1001, "group": "alpha_error", "name": "A2"}],
+    }, "Python 版读的这一份与 Go / Java 产物同源"
 
     seg = (Path(cfg.go.code_dir).parent / "tip" / "segments.go").read_text(encoding="utf-8")
     assert "package tip" in seg
     assert 'Domain: "alpha"' in seg and "Base: 1000" in seg
+
+
+def test_code_without_text_aborts_before_any_output(tmp_path: Path):
+    """没有文案的码到了客户端只能显示裸编号。以前只告警,没人看,攒到过 61 个。"""
+    cfg = _make_cfg(tmp_path)
+    write_tip_xlsx(cfg.tip_file, [
+        ("//alpha_error base=1000 width=100", [("A1", "甲一"), ("A2", None), ("A3", "  ")]),
+    ])
+
+    with pytest.raises(TipAxisError) as exc:
+        generate_tip_enums(cfg)
+    message = str(exc.value)
+    assert "alpha_error.A2" in message and "alpha_error.A3" in message and "alpha_error.A1" not in message
+    assert not _state_path(cfg).exists() and not cfg.proto_dir.exists(), "号还没发、产物一个都没写"
 
 
 def test_tip_proto_declares_java_package(tmp_path: Path):

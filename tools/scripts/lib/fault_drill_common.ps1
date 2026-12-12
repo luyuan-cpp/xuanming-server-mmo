@@ -13,22 +13,43 @@
 
     退出码(三个脚本一致):0 = 期望全部成立;1 = 期望被违反、超时或环境没备好;2 = 没走到要演练的路径(不算通过)。
     提示码不在这里写数字:机器人把「有没有见到进入场景失败的提示」写进结果文件(robot/fault_drill_scenario.go)。
+    日志判红的规则与白名单直接用一键冒烟门禁的(lib/smoke_gate.ps1,第 7 节 B),不另维护一份。
 #>
+
+# 只定义函数,点源不产生任何动作。
+. (Join-Path $PSScriptRoot 'smoke_gate.ps1')
 
 # ---------------------------------------------------------------------------------------------------------------------
 # 判定(纯函数)
 # ---------------------------------------------------------------------------------------------------------------------
 
-# 把日志行解成事件 {Time, Level, Content}。Go 服务(go-zero)一行一个 JSON,content 里的 > < & 被写成
-# 反斜杠加 u003e 这一类 Unicode 转义,必须解码后再匹配。解不出来的行(panic 堆栈、C++ 日志)保留原文,Time 为 $null。
+# muduo 日志行首的时刻 yyyyMMdd HH:mm:ss.ffffff。C++ 节点固定按 UTC+8 写(node.cpp 的 Node::SetupTimeZone),与本机时区无关。
+function ConvertFrom-FaultDrillMuduoTime {
+    param([Parameter(Mandatory)][string]$Text)
+    [DateTimeOffset]::new([DateTime]::ParseExact($Text, 'yyyyMMdd HH:mm:ss.ffffff', [Globalization.CultureInfo]::InvariantCulture), [TimeSpan]::FromHours(8))
+}
+
+# 把日志行解成事件 {Time, Level, Content, Raw}。Raw 是原始行(去掉行尾回车),判红规则与一键冒烟门禁一样对它匹配。
+#   Go 服务(go-zero):一行一个 JSON,content 里的 > < & 被写成反斜杠加 u003e 这一类 Unicode 转义,解码后才是 Content;
+#   C++ 节点(muduo):行首是时刻、线程号、级别;Windows 上行首还带控制台颜色码,Content 去掉颜色码;
+#   别的行(panic 堆栈、stderr 里各个库的输出、muduo 一条日志跨行时的续行)Content 是原文,Time 为 $null。
+#   续行的时刻由 ConvertFrom-FaultDrillLogChunk 按所在文件补上。
 function ConvertTo-FaultDrillLogEvent {
     param([AllowNull()][AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines)
     foreach ($line in $Lines) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        $line = $line.TrimEnd("`r")
         $time = $null
         $level = ''
         $content = $line
-        if ($line.TrimStart().StartsWith('{')) {
+        if (-not $line.TrimStart().StartsWith('{')) {
+            $content = [regex]::Replace($line, '\x1b\[[0-9;]*m', '')
+            $muduo = [regex]::Match($content, '^(\d{8} \d{2}:\d{2}:\d{2}\.\d{6}) \d+ ([A-Z]+)\s')
+            if ($muduo.Success) {
+                $time = ConvertFrom-FaultDrillMuduoTime $muduo.Groups[1].Value
+                $level = $muduo.Groups[2].Value
+            }
+        } else {
             try {
                 $document = [System.Text.Json.JsonDocument]::Parse($line)
                 try {
@@ -49,11 +70,51 @@ function ConvertTo-FaultDrillLogEvent {
                 $content = $line
             }
         }
-        [pscustomobject]@{ Time = $time; Level = $level; Content = $content }
+        [pscustomobject]@{ Time = $time; Level = $level; Content = $content; Raw = $line }
     }
 }
 
-# 按时间窗与正则筛事件。没有时刻的事件(非 JSON 行)不按时间筛:宁可多看一行,不漏掉一条 panic。
+# 一块日志文本(若干完整的行)里命中 HitPattern 的行 → 事件(HitPattern 按多行模式匹配,一行命中几处只出一个事件)。
+# 命中的行若是 muduo 一条日志的续行(自己没有时刻),沿用它所属那一条的时刻:往前找最近的 muduo 行,
+# 这一块里没有就用 InheritedTime(同一份文件上一块里最后一条 muduo 行的时刻)。
+# 别的没有时刻的行(Go 日志里混进来的非 JSON 行、stderr 里各来源的输出)保持没有时刻、不按时间筛:它们和前一行
+# 不是同一条日志,前一行的时刻只是个下界,拿来筛会把时间窗开始之后才写的 panic 筛掉。
+# 返回 {Events, LastMuduoTime}:LastMuduoTime 给同一份文件的下一块继承。
+function ConvertFrom-FaultDrillLogChunk {
+    param(
+        [AllowEmptyString()][string]$Text,
+        [Parameter(Mandatory)][string]$HitPattern,
+        [Nullable[DateTimeOffset]]$InheritedTime = $null
+    )
+    $options = [Text.RegularExpressions.RegexOptions]::Multiline -bor [Text.RegularExpressions.RegexOptions]::CultureInvariant
+    $hit = [regex]::new($HitPattern, $options)
+    $muduoLine = [regex]::new('^(?:\x1b\[[0-9;]*m)*(?<time>\d{8} \d{2}:\d{2}:\d{2}\.\d{6}) ', $options -bor [Text.RegularExpressions.RegexOptions]::RightToLeft)
+    $events = [Collections.Generic.List[object]]::new()
+    $position = 0
+    while ($position -lt $Text.Length) {
+        $match = $hit.Match($Text, $position)
+        if (-not $match.Success) { break }
+        $lineStart = if ($match.Index -eq 0) { 0 } else { $Text.LastIndexOf([char]10, $match.Index - 1) + 1 }
+        $lineEnd = $Text.IndexOf([char]10, $match.Index)
+        if ($lineEnd -lt 0) { $lineEnd = $Text.Length }
+        # 从下一行开头接着找:命中跨了行(规则里的 \s 能匹配换行)也不会吞掉下一行自己的命中。
+        $position = $lineEnd + 1
+        $logEvent = @(ConvertTo-FaultDrillLogEvent -Lines $Text.Substring($lineStart, $lineEnd - $lineStart)) | Select-Object -First 1
+        if ($null -eq $logEvent) { continue }
+        if ($null -eq $logEvent.Time) {
+            $owner = $muduoLine.Match($Text, 0, $lineStart)
+            $logEvent.Time = if ($owner.Success) { ConvertFrom-FaultDrillMuduoTime $owner.Groups['time'].Value } else { $InheritedTime }
+        }
+        $events.Add($logEvent)
+    }
+    $last = $muduoLine.Match($Text)
+    [pscustomobject]@{
+        Events        = $events.ToArray()
+        LastMuduoTime = if ($last.Success) { ConvertFrom-FaultDrillMuduoTime $last.Groups['time'].Value } else { $InheritedTime }
+    }
+}
+
+# 按时间窗与正则筛事件。没有时刻的事件(stderr 里的行等,见 ConvertFrom-FaultDrillLogChunk)不按时间筛:宁可多看一行,不漏掉一条 panic。
 function Select-FaultDrillLogEvent {
     param(
         [AllowNull()][AllowEmptyCollection()][object[]]$Events,
@@ -94,12 +155,28 @@ function Format-FaultDrillExcerpt {
     $Text.Substring(0, $Limit) + '...'
 }
 
-# 最小的通用判红(不依赖一键冒烟门禁的日志判红):Go 的 panic / fatal error,MySQL 的 1792 / 1364 / 1213,
-# C++ 的 Check failed / Assertion failed。返回命中的原文摘录。
+# 演练的判红规则:一键冒烟门禁的规则(按日志类别:cpp = gate / scene / battle,go = Go 服务),只去掉「依赖拒绝连接」一条:
+# 演练本来就在杀进程,别的服务连它被拒是预期的症状;真正的后果(作废晚了、进不了场)由各场景的判定去抓。
+function Get-FaultDrillRedRule {
+    param([Parameter(Mandatory)][ValidateSet('cpp', 'go')][string]$LogKind)
+    @(Get-SmokeGateLogRedRules | Where-Object { $_.LogKind -eq $LogKind -and $_.Id -ne 'go-dependency-refused' })
+}
+
+# 通用判红:事件的原始行逐条套规则(区分大小写),白名单只免掉它绑定的那条规则,与 Find-SmokeGateLogRedLines 同一判法。
+# 返回 "<规则>: <摘录>" 列表。
 function Get-FaultDrillGenericRed {
-    param([AllowNull()][AllowEmptyCollection()][object[]]$Events)
-    $pattern = '(^|\s)panic:|fatal error:|\bError (1792|1364|1213)\b|Check failed|Assertion failed'
-    @(Select-FaultDrillLogEvent -Events $Events -Pattern $pattern | ForEach-Object { Format-FaultDrillExcerpt $_.Content })
+    param([AllowNull()][AllowEmptyCollection()][object[]]$Events, [Parameter(Mandatory)][ValidateSet('cpp', 'go')][string]$LogKind)
+    $options = [Text.RegularExpressions.RegexOptions]::CultureInvariant
+    $rules = @(Get-FaultDrillRedRule -LogKind $LogKind)
+    $whitelist = @(Get-SmokeGateLogWhitelist)
+    foreach ($logEvent in @($Events)) {
+        if ($null -eq $logEvent) { continue }
+        foreach ($rule in $rules) {
+            if (-not [regex]::IsMatch($logEvent.Raw, $rule.Pattern, $options)) { continue }
+            if (@($whitelist | Where-Object { $_.RuleId -eq $rule.Id -and [regex]::IsMatch($logEvent.Raw, $_.Pattern, $options) }).Count -gt 0) { continue }
+            "$($rule.Id): $(Format-FaultDrillExcerpt $logEvent.Content)"
+        }
+    }
 }
 
 # enter-once 腿的共同期望(场景 1、3):只发了一次 EnterGame,就进了场,客户端没收到进入场景失败的提示,
@@ -138,9 +215,11 @@ function Get-FaultDrillEnterFailure {
     , $failures.ToArray()
 }
 
-# 场景 1:强杀场景服与 scene_manager,重启后第一次进场。
-#   通过:一次进场成功;login 没有再入屏障拒绝;scene_manager 为这名玩家走了「原节点号被新进程顶替、屏障已过」的放行。
-#   没走到:scene_manager 没有那条放行日志(新场景服没拿回原节点号,或位置已经被清掉),这次演练没碰到 2026-12-09 修的那条路径。
+# 场景 1:强杀场景服与 scene_manager,重启完立刻进场。
+#   通过:一次进场成功;login 替这名玩家等过(scene_manager 回可重试的拒绝,login 在服务端等着重发);
+#         scene_manager 为这名玩家走了「原节点号被新进程顶替、屏障已过」的放行。
+#   没走到:scene_manager 没有那条放行日志(新场景服没拿回原节点号,或位置已经被清掉),或 login 没等过(进场时屏障已经过了),
+#           这次演练没碰到 2026-12-09 事故的那条路径。
 # LoginEvents / SceneManagerEvents 由调用方截到 enter-once 腿启动之后(不含 hold 腿自己的登录)。
 function Get-FaultDrillSceneRestartVerdict {
     param(
@@ -154,11 +233,9 @@ function Get-FaultDrillSceneRestartVerdict {
     $inconclusive = [Collections.Generic.List[string]]::new()
     $failures.AddRange([string[]](Get-FaultDrillEnterFailure -PlayerId $PlayerId -EnterResult $EnterResult -EnterExitCode $EnterExitCode -LoginEvents $LoginEvents))
 
-    foreach ($logEvent in @(Select-FaultDrillLogEvent -Events $LoginEvents -Pattern 'reentry barrier')) {
-        $failures.Add('login saw a reentry barrier rejection: ' + (Format-FaultDrillExcerpt $logEvent.Content))
-    }
     $id = [regex]::Escape($PlayerId)
     # 「屏障从现在起算」是修复之前的行为:scene_manager 重启后看不到原持有实例何时消失,把屏障起点记成第一次有人来进场的时刻。
+    # login 会替玩家等,它再回来时玩家只觉得进场慢了些、照样一次进去,只有这里抓得到。
     foreach ($logEvent in @(Select-FaultDrillLogEvent -Events $SceneManagerEvents -Pattern "reentry barrier .* starts now: player=$id(\D|$)")) {
         $failures.Add('scene_manager started the reentry barrier at the first enter: ' + (Format-FaultDrillExcerpt $logEvent.Content))
     }
@@ -171,7 +248,11 @@ function Get-FaultDrillSceneRestartVerdict {
     } elseif ($path -eq 'none') {
         $inconclusive.Add("scene_manager has no 'treating as unowned' line for player $PlayerId`: the location was already cleared before the enter, so no reentry barrier was exercised")
     }
-    $facts = @{ path = $path }
+    $waited = @(Select-FaultDrillLogEvent -Events $LoginEvents -Pattern "\[enter-scene\] scene_manager asked for a later resend of EnterScene; waiting: player=$id(\D|$)")
+    if ($waited.Count -eq 0) {
+        $inconclusive.Add("login never waited for scene_manager on behalf of player $PlayerId`: the reentry barrier had already elapsed when the robot entered, so the server-side wait was not exercised")
+    }
+    $facts = @{ path = $path; login_waited = ($waited.Count -gt 0) }
     if ($null -ne $EnterResult) { $facts.enter_elapsed_ms = $EnterResult.elapsed_ms }
     New-FaultDrillVerdict -Failures $failures.ToArray() -Inconclusive $inconclusive.ToArray() -Facts $facts
 }
@@ -201,9 +282,9 @@ function Get-FaultDrillGateOrphanLeaseVerdict {
         $failures.Add("login waited for the session cleanup of player $PlayerId but has no 'EnterGame complete' line after it")
     }
 
-    $facts = @{ pending_rounds = $pending.Count }
+    $facts = @{ login_waited = ($pending.Count -gt 0) }
     if ($null -ne $EnterResult) { $facts.enter_elapsed_ms = $EnterResult.elapsed_ms }
-    # 「等持有者释放」到「lease expired」的间隔:约 2 秒 = 第一次重试提前生效;30 秒以上 = 没生效(login 的 5 秒等待盖不住)。
+    # 「等持有者释放」到「lease expired」的间隔:约 2 秒 = 按 scene_manager 的重试提示提前重试生效;30 秒以上 = 没生效(login 的 25 秒等待盖不住)。
     $waiting = @(Select-FaultDrillLogEvent -Events $LocatorEvents -Pattern "LeaseMonitor: waiting for location holder to release player=$id(\D|$)")
     if ($waiting.Count -gt 0) {
         $expired = @(Select-FaultDrillLogEvent -Events $LocatorEvents -Pattern "LeaseMonitor: lease expired player=$id(\D|$)" | Where-Object { $_.Time -ge $waiting[0].Time })
@@ -214,19 +295,21 @@ function Get-FaultDrillGateOrphanLeaseVerdict {
     New-FaultDrillVerdict -Failures $failures.ToArray() -Inconclusive $inconclusive.ToArray() -Facts $facts
 }
 
-# 场景 2 的一格:在某个时点强杀战斗服(可同时重启 match),看这一局多久被作废、参战者能不能重新开局。
+# 场景 2 的一格:在某个时点让战斗服崩溃(可同时重启 match),看这一局多久被作废、参战者能不能重新开局。
 #
-# 落点按 match 日志归类,不按请求的时点(「建房中」没有稳定的外部卡点):
-#   after  = 被提前作废的局有过「Battle started successfully」;
-#   during = 被提前作废的局没有开战成功的记录(建房请求没成,原件已落库);
-#   before = 没有局被提前作废(成局在落库之前就干净失败回队)。
-# 期望按落点判:
+# 三个时点都是确定的:
+#   before = 先杀战斗服,再放行机器人排队;
+#   during = 战斗服开着故障点 crash_before_create_battle_reply,局已建好、建房应答发出之前自己退出(FaultPointBattleId 是那一局);
+#   after  = 机器人拿到这一局的战斗直连(HeldBattleId)之后才杀。
+# 落点(结果里的 landed):during / after 按上面的卡法定;其余按 match 日志归类:被提前作废的局有过「Battle started successfully」
+# 为 after,没有为 during,没有局被提前作废为 before。
+# 期望:
 #   after / during:match 记了该实例 confirmed gone 与这一局 aborted early;作废不晚于就绪后 AbortDeadlineSeconds
 #     (during 且 match 也重启时再加 WorkLeaseSeconds:恢复要等这一局的工作租约到期);作废后 RequeueDeadlineSeconds 内
 #     开出新的一局,并且正常打完;
+#   during 另要求:故障点那一局在 match 里没有开战成功的记录(应答没发出去,match 不能当它开战成功);
 #   before:就绪后 RequeueDeadlineSeconds 内开出一局并正常打完。
 #   任何落点:开战成功的局要么正常打完、要么被提前作废(否则就是冻到权威截止);match 不得撤回已确认的结论。
-# 请求 after 时落点必须是 after(这个时点是确定的:机器人拿到直连之后才杀)。
 #
 # MatchEvents 由调用方截到这条腿启动之后。ReadyAt = 新战斗服注册上(match 也重启时再取它可连的时刻,两者取晚)。
 function Get-FaultDrillBattleCrashVerdict {
@@ -236,6 +319,7 @@ function Get-FaultDrillBattleCrashVerdict {
         [AllowNull()][Nullable[int]]$RobotExitCode,
         [AllowNull()]$Finished,
         [string]$HeldBattleId = '',
+        [string]$FaultPointBattleId = '',
         [AllowNull()][AllowEmptyCollection()][object[]]$MatchEvents,
         [Parameter(Mandatory)][DateTimeOffset]$ReadyAt,
         [int]$AbortDeadlineSeconds = 75,
@@ -261,8 +345,11 @@ function Get-FaultDrillBattleCrashVerdict {
     $abortedIds = @($aborted | ForEach-Object Id | Select-Object -Unique)
     $finishedId = if ($null -ne $Finished) { [string]$Finished.battle_id } else { '' }
 
-    # 请求 after 且机器人报了持有的局:它拿到过战斗直连,这一局确定已经建成,落点不靠日志猜。
-    $landed = if (($Point -eq 'after' -and $HeldBattleId) -or @($abortedIds | Where-Object { $_ -in $startedIds }).Count -gt 0) { 'after' } elseif ($abortedIds.Count -gt 0) { 'during' } else { 'before' }
+    # 故障点触发了 / 机器人报了持有的局:落点由卡法确定,不靠日志猜。
+    $landed = if ($Point -eq 'during' -and $FaultPointBattleId) { 'during' }
+    elseif (($Point -eq 'after' -and $HeldBattleId) -or @($abortedIds | Where-Object { $_ -in $startedIds }).Count -gt 0) { 'after' }
+    elseif ($abortedIds.Count -gt 0) { 'during' }
+    else { 'before' }
     $facts = @{ landed = $landed; finished_battle_id = $finishedId }
 
     $leaked = @($startedIds | Where-Object { $_ -notin $abortedIds -and $_ -ne $finishedId })
@@ -289,10 +376,22 @@ function Get-FaultDrillBattleCrashVerdict {
             $failures.Add("the held battle $HeldBattleId was running on the killed battle node but match never aborted it early")
         }
     }
+    if ($Point -eq 'during') {
+        if (-not $FaultPointBattleId) {
+            $failures.Add('the battle node never reached the fault point (no fired line), so no battle was cut off mid-creation')
+        } else {
+            if ($FaultPointBattleId -in $startedIds) {
+                $failures.Add("match logged battle $FaultPointBattleId as started although the battle node exited before replying to its creation")
+            }
+            if ($FaultPointBattleId -notin $abortedIds) {
+                $failures.Add("battle $FaultPointBattleId was being created when the battle node exited but match never aborted it early")
+            }
+        }
+    }
 
-    # 要判作废时点的那一局:持有的那一局;没有持有的局(before / during)就取最早被作废的。
-    $target = @($aborted | Where-Object { $_.Id -eq $HeldBattleId }) | Select-Object -First 1
-    if ($null -eq $target) { $target = $aborted | Sort-Object Time | Select-Object -First 1 }
+    # 要判作废时点的那一局:持有的那一局 / 故障点那一局;两者都没有(before)才取最早被作废的。
+    $focusId = if ($Point -eq 'during') { $FaultPointBattleId } elseif ($Point -eq 'after') { $HeldBattleId } else { '' }
+    $target = if ($focusId) { @($aborted | Where-Object { $_.Id -eq $focusId }) | Select-Object -First 1 } else { $aborted | Sort-Object Time | Select-Object -First 1 }
     if ($null -eq $target) {
         # 没有局被作废:落在建房前时只看就绪后多久开出一局。(请求 after 而持有的局没被作废,上面已经记了失败。)
         if ($landed -eq 'before' -and $null -ne $finishedStart) {
@@ -367,8 +466,20 @@ function Add-FaultDrillFailure {
     [pscustomobject]@{ Outcome = 'fail'; Reasons = @($Failures) + @($Verdict.Reasons); Facts = $Verdict.Facts }
 }
 
+# 战斗服故障点触发时往 stderr 直写的那一行(cpp/nodes/battle/battle_fault_point.h 的 ExitProcessNow)→ 那一局的 battle_id。
+# 有几行取最后一行(当前进程的 stderr 最后读到),没有返回空串。
+function Get-FaultDrillFaultPointBattleId {
+    param([AllowNull()][AllowEmptyCollection()][object[]]$Events, [Parameter(Mandatory)][string]$Name)
+    $battleId = ''
+    $pattern = '^\[FaultPoint\] ' + [regex]::Escape($Name) + ' fired: battle_id=(\d+)'
+    foreach ($logEvent in @($Events)) {
+        if ($null -ne $logEvent -and $logEvent.Content -match $pattern) { $battleId = $Matches[1] }
+    }
+    $battleId
+}
+
 # 场景 2 的总判定:选中的格子全部通过才通过。CellResults 的每一项是 {Point, MatchRestart, Verdict}。
-# 「建房中」落在哪由 landed 如实报出,不因为没落在「建房中」而判不通过(确定性的覆盖在 match 的单测里)。
+# 每格的落点由卡法确定(「建房中」由故障点保证),landed 逐格列出备查。
 function Get-FaultDrillBattleCrashSummary {
     param([AllowNull()][AllowEmptyCollection()][object[]]$CellResults)
     $failures = [Collections.Generic.List[string]]::new()
@@ -532,17 +643,38 @@ function Wait-FaultDrillRegistrationExpired {
     if (-not $gone) { throw "the old $Name registration is still in etcd after ${TimeoutSeconds}s" }
 }
 
+# 在设好 Environment 的环境里执行 Action,执行完还原(值为 $null 的变量在执行期间删掉)。
+# Start-Process 没有给子进程单独设环境的参数,子进程继承的就是本进程此刻的环境(cpp_nodes.ps1 给节点设 ZONE_ID 等是同一种做法)。
+function Invoke-FaultDrillWithEnvironment {
+    param([Parameter(Mandatory)][hashtable]$Environment, [Parameter(Mandatory)][scriptblock]$Action)
+    $saved = @{}
+    try {
+        foreach ($name in $Environment.Keys) {
+            $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+            [Environment]::SetEnvironmentVariable($name, $Environment[$name], 'Process')
+        }
+        & $Action
+    } finally {
+        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process') }
+    }
+}
+
 # 后台重跑 start_game.ps1(可重入:只补起缺的进程)。不自己拼各服务的启动命令:写者服务的单次启动授权、
 # 节点专用的环境变量与 Kafka 契约记录都在它里面。不等它的输出句柄(被拉起的服务会继承),只看进程退出。
+# Environment:只给这一次拉起的进程设的环境变量,经 start_game.ps1 → dev_tools.ps1 → 节点一路继承(如战斗服的故障点)。
 function Start-FaultDrillServerRestart {
-    param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)][string]$Label)
+    param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)][string]$Label, [hashtable]$Environment = @{})
     $log = Join-Path $Context.OutDir "$Label.start_game.log"
     $script = Join-Path $Context.Root 'tools/scripts/start_game.ps1'
     $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$script`"", '-Zones', ($Context.Zones -join ','))
-    $process = Start-Process -FilePath (Join-Path $PSHOME 'pwsh.exe') -ArgumentList $arguments -WorkingDirectory $Context.Root `
-        -RedirectStandardOutput $log -RedirectStandardError "$log.err" -WindowStyle Hidden -PassThru
+    $process = Invoke-FaultDrillWithEnvironment -Environment $Environment -Action {
+        Start-Process -FilePath (Join-Path $PSHOME 'pwsh.exe') -ArgumentList $arguments -WorkingDirectory $Context.Root `
+            -RedirectStandardOutput $log -RedirectStandardError "$log.err" -WindowStyle Hidden -PassThru
+    }
     $null = $process.Handle # 不先取句柄,进程退出后读不到 ExitCode
-    Write-Host "[fault-drill] restarting the missing servers via start_game.ps1 -Zones $($Context.Zones -join ',') (launcher output: $log)"
+    # 只打印变量名,不回显值(这个函数不该知道值是不是机密)。
+    $note = if ($Environment.Count -gt 0) { " with $(@($Environment.Keys | Sort-Object) -join ', ') set for it" } else { '' }
+    Write-Host "[fault-drill] restarting the missing servers via start_game.ps1 -Zones $($Context.Zones -join ',')$note (launcher output: $log)"
     [pscustomobject]@{ Process = $process; Log = $log }
 }
 
@@ -702,30 +834,10 @@ function Set-FaultDrillSignal {
     Set-Content -LiteralPath (Join-Path $Leg.PhaseDir $Name) -Value ([DateTimeOffset]::Now.ToString('o')) -Encoding utf8
 }
 
-# 一个服务实例从 Since 起可能写过的 stdout / stderr 日志:归档里的旧文件在前,当前文件在后。
-# 每次启动前,同一实例上一轮的日志会被挪进 archive/<启动时刻>/(lib/previous_run_log_archive.ps1),
-# 所以演练里重启过的服务要连归档一起读;归档文件的修改时间原样保留,据此略过更早的轮次。
-function Get-FaultDrillLogPath {
-    param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)]$Service, [Parameter(Mandatory)][DateTimeOffset]$Since)
-    $directory = Join-Path $Context.Root ('run/logs/' + $(if ($Service.Kind -eq 'cpp') { 'cpp_nodes' } else { 'go_services' }))
-    $names = @("$($Service.Key).stdout.log", "$($Service.Key).stderr.log")
-    $paths = [Collections.Generic.List[string]]::new()
-    $archive = Join-Path $directory 'archive'
-    if (Test-Path -LiteralPath $archive) {
-        foreach ($round in @(Get-ChildItem -LiteralPath $archive -Directory | Sort-Object Name)) {
-            foreach ($name in $names) {
-                $candidate = Join-Path $round.FullName $name
-                if ((Test-Path -LiteralPath $candidate) -and (Get-Item -LiteralPath $candidate).LastWriteTime -ge $Since.LocalDateTime.AddSeconds(-5)) {
-                    $paths.Add($candidate)
-                }
-            }
-        }
-    }
-    foreach ($name in $names) {
-        $candidate = Join-Path $directory $name
-        if (Test-Path -LiteralPath $candidate) { $paths.Add($candidate) }
-    }
-    , $paths.ToArray()
+# 一个服务实例的日志目录:C++ 节点在 run/logs/cpp_nodes,Go 服务在 run/logs/go_services(cpp_nodes.ps1 / go_services.ps1 的重定向目标)。
+function Get-FaultDrillLogDirectory {
+    param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)]$Service)
+    Join-Path $Context.Root ('run/logs/' + $(if ($Service.Kind -eq 'cpp') { 'cpp_nodes' } else { 'go_services' }))
 }
 
 # 读正在被写的日志(写它的进程没让出写权限,普通打开方式会失败)。
@@ -740,9 +852,105 @@ function Read-FaultDrillSharedText {
     try { $reader.ReadToEnd() } finally { $reader.Dispose() }
 }
 
+# 跟着读一个服务实例从 Since 起可能写过的日志:当前的 stdout / stderr,以及演练里重启时被挪进 archive/<启动标识>/ 的旧文件
+# (lib/previous_run_log_archive.ps1;归档保留最后一次写入的时刻,早于 Since 的整份略过)。记住每份文件读到哪里,
+# 每轮只读新写完的行:Wait-FaultDrillLogEvent 每半秒一轮,不再把几百 MB 的日志整份重读。
+# 换文件的认法:
+#   * 归档里出现了这份日志的新一代 = 服务重启过,当前路径上已是新文件,从头读;新的一代本身也从头读
+#     (读重几行对「等某一行出现」无害,漏读才有害);
+#   * 当前文件比读到的位置还短,或开头的字节变了 = 被换过,从头读。
+#   不用文件的创建时刻认:NTFS 的「文件系统隧道」让同一目录里 15 秒内删掉或改名、再新建的同名文件继承旧文件的创建时刻,
+#   而重启正是先把旧日志挪走、紧接着建同名的新文件。
+function New-FaultDrillLogFollower {
+    param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][DateTimeOffset]$Since)
+    $service = Get-FaultDrillService $Context $Name
+    [pscustomobject]@{
+        Directory = Get-FaultDrillLogDirectory $Context $service
+        Names     = @("$($service.Key).stdout.log", "$($service.Key).stderr.log")
+        Since     = $Since
+        Cursors   = @{} # 路径 → {Offset, Head, MuduoTime}
+        Archived  = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    }
+}
+
+# 一份日志从上次读到的位置起新写完的行里命中 HitPattern 的事件。没写完的最后一行留到下一轮;按块读,不把整份文件读进内存。
+function Read-FaultDrillLogFile {
+    param([Parameter(Mandatory)]$Follower, [Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$HitPattern)
+    $cursor = $Follower.Cursors[$Path]
+    if ($null -eq $cursor) {
+        $cursor = [pscustomobject]@{ Offset = 0L; Head = [byte[]]::new(0); MuduoTime = $null }
+        $Follower.Cursors[$Path] = $cursor
+    }
+    try {
+        $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+    } catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] {
+        return # 还没建,或刚被挪进归档:下一轮再读
+    }
+    try {
+        $length = $stream.Length
+        $head = [byte[]]::new([Math]::Min(64L, $length))
+        $filled = 0
+        while ($filled -lt $head.Length) {
+            $read = $stream.Read($head, $filled, $head.Length - $filled)
+            if ($read -le 0) { break }
+            $filled += $read
+        }
+        [Array]::Resize([ref]$head, $filled)
+        $known = [Math]::Min($cursor.Head.Length, $head.Length)
+        $sameFile = $length -ge $cursor.Offset -and [Convert]::ToBase64String($head, 0, $known) -ceq [Convert]::ToBase64String($cursor.Head, 0, $known)
+        if (-not $sameFile) {
+            $cursor.Offset = 0L
+            $cursor.MuduoTime = $null
+        }
+        if (-not $sameFile -or $head.Length -gt $cursor.Head.Length) { $cursor.Head = $head }
+        $block = [byte[]]::new(4MB)
+        while ($cursor.Offset -lt $length) {
+            $null = $stream.Seek($cursor.Offset, [IO.SeekOrigin]::Begin)
+            $count = $stream.Read($block, 0, [int][Math]::Min([long]$block.Length, $length - $cursor.Offset))
+            if ($count -le 0) { break }
+            $usable = [Array]::LastIndexOf($block, [byte]10, $count - 1) + 1
+            if ($usable -eq 0) {
+                if ($count -lt $block.Length) { break } # 最后一行还没写完
+                $usable = $count # 一行超过一块:按块切开,不卡住
+            }
+            # 在换行处切块:换行不会出现在 UTF-8 的多字节字符中间。
+            $chunk = ConvertFrom-FaultDrillLogChunk -Text ([Text.Encoding]::UTF8.GetString($block, 0, $usable)) -HitPattern $HitPattern -InheritedTime $cursor.MuduoTime
+            $cursor.MuduoTime = $chunk.LastMuduoTime
+            $cursor.Offset += $usable
+            Select-FaultDrillLogEvent -Events $chunk.Events -Since $Follower.Since
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
+# 读跟随器下各份日志新写完的行里命中 HitPattern 的事件:stdout 在前、stderr 在后,每种都是归档里的旧代在前、当前文件在后。
+function Read-FaultDrillLogFollower {
+    param([Parameter(Mandatory)]$Follower, [Parameter(Mandatory)][string]$HitPattern)
+    $archive = Join-Path $Follower.Directory 'archive'
+    foreach ($name in $Follower.Names) {
+        $current = Join-Path $Follower.Directory $name
+        $generations = if (Test-Path -LiteralPath $archive) { @(Get-ChildItem -LiteralPath $archive -Directory | Get-ChildItem -File -Filter $name | Sort-Object FullName) } else { @() }
+        foreach ($generation in $generations) {
+            if (-not $Follower.Archived.Add($generation.FullName)) { continue }
+            $Follower.Cursors.Remove($current) # 新的一代 = 当前路径上的文件换过了
+            if ($generation.LastWriteTime -ge $Follower.Since.LocalDateTime.AddSeconds(-5)) {
+                Read-FaultDrillLogFile -Follower $Follower -Path $generation.FullName -HitPattern $HitPattern
+            }
+        }
+        Read-FaultDrillLogFile -Follower $Follower -Path $current -HitPattern $HitPattern
+    }
+}
+
+# 子串粗筛 → 多行模式的命中正则。没给子串就是每个非空行。
+function Get-FaultDrillNeedlePattern {
+    param([AllowNull()][AllowEmptyCollection()][string[]]$Contains)
+    if (@($Contains).Count -eq 0) { return '\S' }
+    (@($Contains) | ForEach-Object { [regex]::Escape($_) }) -join '|'
+}
+
 # 一个服务实例从 Since 起的日志事件。Contains 是先在原文上做的子串粗筛(都不含 > < & 这类会被 JSON 转义的字符),
 # 只为少解码几行;给了就只返回含其中任一子串的行。
-# shortcut: 每次把相关日志整份重读一遍,日志到几百 MB 时一次轮询会慢到秒级(场景 3 的放行跟着晚);那时改成记住偏移量增量读。
 function Get-FaultDrillLogEvent {
     param(
         [Parameter(Mandatory)]$Context,
@@ -750,22 +958,11 @@ function Get-FaultDrillLogEvent {
         [Parameter(Mandatory)][DateTimeOffset]$Since,
         [string[]]$Contains = @()
     )
-    $service = Get-FaultDrillService $Context $Name
-    $lines = [Collections.Generic.List[string]]::new()
-    foreach ($path in (Get-FaultDrillLogPath -Context $Context -Service $service -Since $Since)) {
-        foreach ($line in ((Read-FaultDrillSharedText $path) -split "`n")) {
-            if ($Contains.Count -gt 0) {
-                $hit = $false
-                foreach ($needle in $Contains) { if ($line.Contains($needle)) { $hit = $true; break } }
-                if (-not $hit) { continue }
-            }
-            $lines.Add($line.TrimEnd("`r"))
-        }
-    }
-    @(Select-FaultDrillLogEvent -Events @(ConvertTo-FaultDrillLogEvent -Lines $lines.ToArray()) -Since $Since)
+    $follower = New-FaultDrillLogFollower -Context $Context -Name $Name -Since $Since
+    @(Read-FaultDrillLogFollower -Follower $follower -HitPattern (Get-FaultDrillNeedlePattern $Contains))
 }
 
-# 等某个服务的日志里(Since 之后)出现匹配 Pattern 的一行,返回那条事件;超时返回 $null。
+# 等某个服务的日志里(Since 之后)出现匹配 Pattern 的一行,返回那条事件;超时返回 $null。每轮只读新写完的行。
 function Wait-FaultDrillLogEvent {
     param(
         [Parameter(Mandatory)]$Context,
@@ -776,18 +973,22 @@ function Wait-FaultDrillLogEvent {
         [Parameter(Mandatory)][int]$TimeoutSeconds,
         [int]$PollMilliseconds = 500
     )
+    $follower = New-FaultDrillLogFollower -Context $Context -Name $Name -Since $Since
+    $hitPattern = Get-FaultDrillNeedlePattern $Contains
     Wait-FaultDrillCondition -TimeoutSeconds $TimeoutSeconds -PollMilliseconds $PollMilliseconds -Condition {
-        @(Get-FaultDrillLogEvent -Context $Context -Name $Name -Since $Since -Contains $Contains | Where-Object { $_.Content -match $Pattern }) | Select-Object -First 1
+        @(Read-FaultDrillLogFollower -Follower $follower -HitPattern $hitPattern | Where-Object { $_.Content -match $Pattern }) | Select-Object -First 1
     }
 }
 
-# 演练涉及的服务从 Since 起有没有通用判红的日志(Get-FaultDrillGenericRed)。返回 "<服务>: <摘录>" 列表。
+# 演练涉及的服务从 Since 起有没有判红的日志(Get-FaultDrillGenericRed)。返回 "<服务>: <规则>: <摘录>" 列表。
 function Get-FaultDrillServiceRed {
     param([Parameter(Mandatory)]$Context, [Parameter(Mandatory)][string[]]$Names, [Parameter(Mandatory)][DateTimeOffset]$Since)
-    $needles = @('panic:', 'fatal error:', 'Error 1792', 'Error 1364', 'Error 1213', 'Check failed', 'Assertion failed')
     foreach ($name in $Names) {
-        $events = @(Get-FaultDrillLogEvent -Context $Context -Name $name -Since $Since -Contains $needles)
-        foreach ($excerpt in (Get-FaultDrillGenericRed -Events $events)) { "${name}: $excerpt" }
+        $kind = (Get-FaultDrillService $Context $name).Kind
+        $hitPattern = (Get-FaultDrillRedRule -LogKind $kind | ForEach-Object { "(?:$($_.Pattern))" }) -join '|'
+        $follower = New-FaultDrillLogFollower -Context $Context -Name $name -Since $Since
+        $events = @(Read-FaultDrillLogFollower -Follower $follower -HitPattern $hitPattern)
+        foreach ($excerpt in (Get-FaultDrillGenericRed -Events $events -LogKind $kind)) { "${name}: $excerpt" }
     }
 }
 

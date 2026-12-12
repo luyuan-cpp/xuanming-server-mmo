@@ -114,16 +114,15 @@ type DatabaseConfig struct {
 	// 是 "pro",本地脚本起的服务会被当成生产,踩坑时完全看不出因果。
 	AllowlistEnforcement string `json:"AllowlistEnforcement,optional,options=|strict|warn"`
 
-	// AutoCreateDatabase 允许启动路径在库不存在(MySQL 1049)时自动建库。
-	// 默认 false。生产由部署阶段的迁移 Job 预建;只有 dev/test 模式下本开关
-	// 才会被采纳(见 proto_sql.ddlPolicy)。
+	// AutoCreateDatabase 原先允许启动路径在库不存在(MySQL 1049)时自动建库。现在常驻进程见到它为 true
+	// (或环境变量 DB_AUTO_CREATE_DATABASE 打开)直接拒启(proto_sql.InitDBWithWriters),必须写 false;
+	// 库在部署阶段预建,迁移入口要建库时用 cmd/migrate 的 -create-database,不读这个键。
 	AutoCreateDatabase bool `json:"AutoCreateDatabase,optional"`
 
-	// AutoMigrateSchema 允许启动路径逐张跑 CreateOrUpdateTable(建表 / 补列)。
-	// 默认 false。历史行为等价于 true —— 多 zone × 多副本同时启动会对同一张
-	// 大表并发 ALTER,MDL 阻塞会让整个 zone 的存盘停摆。生产改为由
-	// `go run ./cmd/migrate -command up` 在部署阶段单独执行。
-	// 同样只有 dev/test 模式下本开关才会被采纳。
+	// AutoMigrateSchema 原先允许启动路径逐张跑 CreateOrUpdateTable(建表 / 补列):多 zone × 多副本同时启动
+	// 会对同一张大表并发 ALTER,MDL 阻塞会让整个 zone 的存盘停摆。现在常驻进程见到它为 true
+	// (或环境变量 DB_AUTO_MIGRATE_SCHEMA 打开)直接拒启,必须写 false;表由
+	// `go run ./cmd/migrate -command up` 在部署阶段单独建。
 	AutoMigrateSchema bool `json:"AutoMigrateSchema,optional"`
 
 	// Migration 是迁移入口(cmd/migrate)的超时与锁参数,业务服务不读。

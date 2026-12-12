@@ -243,7 +243,7 @@
     203
    ],
    "round_limit": 15,
-   "scene_id": 2,
+   "scene_id": 6,
    "time_limit": 900
   },
   {
@@ -288,7 +288,7 @@
     213
    ],
    "round_limit": 15,
-   "scene_id": 2,
+   "scene_id": 6,
    "time_limit": 900
   },
   {
@@ -441,7 +441,7 @@
     112
    ],
    "round_limit": 12,
-   "scene_id": 2,
+   "scene_id": 6,
    "time_limit": 720
   },
   {
@@ -514,6 +514,45 @@
    "round_limit": 12,
    "scene_id": 17,
    "time_limit": 720
+  },
+  {
+   "allow_pet_capture": 0,
+   "boss_trial_kind": 0,
+   "difficulty": 0,
+   "id": 401,
+   "max_team_size": 5,
+   "monster": [
+    401
+   ],
+   "round_limit": 0,
+   "scene_id": 6,
+   "time_limit": 1800
+  },
+  {
+   "allow_pet_capture": 0,
+   "boss_trial_kind": 0,
+   "difficulty": 0,
+   "id": 402,
+   "max_team_size": 5,
+   "monster": [
+    402
+   ],
+   "round_limit": 0,
+   "scene_id": 4,
+   "time_limit": 1800
+  },
+  {
+   "allow_pet_capture": 0,
+   "boss_trial_kind": 0,
+   "difficulty": 0,
+   "id": 403,
+   "max_team_size": 5,
+   "monster": [
+    403
+   ],
+   "round_limit": 0,
+   "scene_id": 3,
+   "time_limit": 1800
   }
  ]
 }

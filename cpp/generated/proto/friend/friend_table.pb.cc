@@ -756,27 +756,26 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2ffriend_2ffriend_5ftable_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\037proto/friend/friend_table.proto\022\010frien"
-    "dpb\032\033proto/db/proto_option.proto\"\241\001\n\020Fri"
+    "dpb\032\033proto/db/proto_option.proto\"\222\001\n\020Fri"
     "endEdgeRecord\022\021\n\tplayer_id\030\001 \001(\004\022\030\n\020frie"
-    "nd_player_id\030\002 \001(\004\022\020\n\010since_ms\030\003 \001(\004:N\212\222"
+    "nd_player_id\030\002 \001(\004\022\020\n\010since_ms\030\003 \001(\004:\?\212\222"
     "\364\001\006friend\222\222\364\001\032player_id,friend_player_id"
-    "\332\222\364\001\020friend_player_id\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\215\002\n"
-    "\023FriendRequestRecord\022\026\n\016from_player_id\030\001"
-    " \001(\004\022\024\n\014to_player_id\030\002 \001(\004\022\027\n\017request_ti"
-    "me_ms\030\003 \001(\004\022\016\n\006status\030\004 \001(\r\022\022\n\nupdated_m"
-    "s\030\005 \001(\004\022\022\n\nrequest_id\030\006 \001(\004:w\212\222\364\001\016friend"
-    "_request\222\222\364\001\033from_player_id,to_player_id"
-    "\332\222\364\0010to_player_id,status;status,updated_"
-    "ms;request_id\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\242\001\n\024FriendC"
-    "apacityRecord\022\021\n\tplayer_id\030\001 \001(\004\022\024\n\014frie"
-    "nd_count\030\002 \001(\r\022\022\n\ncreated_ms\030\003 \001(\004:M\212\222\364\001"
-    "\017friend_capacity\222\222\364\001\tplayer_id\332\222\364\001\027frien"
-    "d_count,created_ms\250\223\364\001\001\260\223\364\001\004\270\223\364\001\004\"\253\001\n\021Fr"
-    "iendBlockRecord\022\021\n\tplayer_id\030\001 \001(\004\022\031\n\021bl"
-    "ocked_player_id\030\002 \001(\004\022\020\n\010since_ms\030\003 \001(\004:"
-    "V\212\222\364\001\014friend_block\222\222\364\001\033player_id,blocked"
-    "_player_id\332\222\364\001\021blocked_player_id\250\223\364\001\001\260\223\364"
-    "\001\004\270\223\364\001\004B\025Z\023friend/proto/friendb\006proto3"
+    "\332\222\364\001\020friend_player_id\"\376\001\n\023FriendRequestR"
+    "ecord\022\026\n\016from_player_id\030\001 \001(\004\022\024\n\014to_play"
+    "er_id\030\002 \001(\004\022\027\n\017request_time_ms\030\003 \001(\004\022\016\n\006"
+    "status\030\004 \001(\r\022\022\n\nupdated_ms\030\005 \001(\004\022\022\n\nrequ"
+    "est_id\030\006 \001(\004:h\212\222\364\001\016friend_request\222\222\364\001\033fr"
+    "om_player_id,to_player_id\332\222\364\0010to_player_"
+    "id,status;status,updated_ms;request_id\"\223"
+    "\001\n\024FriendCapacityRecord\022\021\n\tplayer_id\030\001 \001"
+    "(\004\022\024\n\014friend_count\030\002 \001(\r\022\022\n\ncreated_ms\030\003"
+    " \001(\004:>\212\222\364\001\017friend_capacity\222\222\364\001\tplayer_id"
+    "\332\222\364\001\027friend_count,created_ms\"\234\001\n\021FriendB"
+    "lockRecord\022\021\n\tplayer_id\030\001 \001(\004\022\031\n\021blocked"
+    "_player_id\030\002 \001(\004\022\020\n\010since_ms\030\003 \001(\004:G\212\222\364\001"
+    "\014friend_block\222\222\364\001\033player_id,blocked_play"
+    "er_id\332\222\364\001\021blocked_player_idB\025Z\023friend/pr"
+    "oto/friendb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2ffriend_2ffriend_5ftable_2eproto_deps[1] = {
@@ -786,7 +785,7 @@ static ::absl::once_flag descriptor_table_proto_2ffriend_2ffriend_5ftable_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2ffriend_2ffriend_5ftable_2eproto = {
     false,
     false,
-    878,
+    818,
     descriptor_table_protodef_proto_2ffriend_2ffriend_5ftable_2eproto,
     "proto/friend/friend_table.proto",
     &descriptor_table_proto_2ffriend_2ffriend_5ftable_2eproto_once,

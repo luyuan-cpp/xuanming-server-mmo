@@ -329,9 +329,10 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 			if epoch == 0 {
 				epoch = 1
 			}
-			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, epoch,
+			verdict, left := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, epoch,
 				barrierSiteReplacedOwnerTakeover)
 			assert.Equal(t, tc.want, verdict)
+			assert.Zero(t, left, "不是在等屏障")
 		})
 	}
 
@@ -347,7 +348,7 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 			observeInstanceGoneAtForTest(replacedOldInstance, 2*sceneReentryBarrier(sc))
 			stubFreshRegistryForTest(t, false, nil)
 			seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, state))
-			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+			verdict, _ := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
 				barrierSiteReplacedOwnerTakeover)
 			assert.Equal(t, ownerReplacedTakeover, verdict)
 		})
@@ -367,9 +368,13 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 		logic := NewEnterSceneLogic(context.Background(), sc)
 
 		seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceFrozen))
-		assert.Equal(t, ownerNotReplaced, logic.playerLocationOwnerReplaced(playerID, loc, testZoneId, 1, barrierSiteReplacedOwnerTakeover))
+		verdict, left := logic.playerLocationOwnerReplaced(playerID, loc, testZoneId, 1, barrierSiteReplacedOwnerTakeover)
+		assert.Equal(t, ownerNotReplaced, verdict)
+		assert.Zero(t, left, "不拦就不是在等屏障")
 		seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceHeld))
-		assert.Equal(t, ownerReplacedBarrierPending, logic.playerLocationOwnerReplaced(playerID, loc, testZoneId, 1, barrierSiteReplacedOwnerTakeover))
+		verdict, left = logic.playerLocationOwnerReplaced(playerID, loc, testZoneId, 1, barrierSiteReplacedOwnerTakeover)
+		assert.Equal(t, ownerReplacedBarrierPending, verdict)
+		assert.Positive(t, left)
 	})
 
 	t.Run("注册表尚未完成首次同步", func(t *testing.T) {
@@ -384,7 +389,7 @@ func TestPlayerLocationOwnerReplacedRequiresEveryPieceOfEvidence(t *testing.T) {
 		observeInstanceGoneAtForTest(replacedOldInstance, 2*sceneReentryBarrier(sc))
 		stubFreshRegistryForTest(t, false, nil)
 		held(t, mr)
-		verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+		verdict, _ := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
 			barrierSiteReplacedOwnerTakeover)
 		assert.Equal(t, ownerNotReplaced, verdict)
 	})
@@ -420,9 +425,10 @@ func TestPlayerLocationOwnerReplacedBarrierStartsAtTheEarlierEvidence(t *testing
 			calls := stubFreshRegistryForTest(t, false, nil)
 			seedHandoffFenceForTest(t, mr, playerID, holderFenceForTest(1, replacedOldInstance, handofffence.HandoffFenceHeld))
 
-			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+			verdict, left := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
 				barrierSiteReplacedOwnerTakeover)
 			assert.Equal(t, tc.want, verdict)
+			assert.Equal(t, tc.want == ownerReplacedBarrierPending, left > 0, "只在等屏障时给剩余时长")
 			assert.Equal(t, tc.wantRechecks, calls.Load())
 		})
 	}
@@ -493,9 +499,10 @@ func TestPlayerLocationOwnerReplacedRegistrationEvidenceNeedsEtcdConfirmation(t 
 			takeLoadReporterResyncForTest()
 			t.Cleanup(func() { takeLoadReporterResyncForTest() })
 
-			verdict := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
+			verdict, left := NewEnterSceneLogic(context.Background(), sc).playerLocationOwnerReplaced(playerID, loc, testZoneId, 1,
 				barrierSiteReplacedOwnerTakeover)
 			assert.Equal(t, tc.want, verdict)
+			assert.Equal(t, tc.want == ownerReplacedBarrierPending, left > 0, "只在等屏障时给剩余时长")
 			assert.Equal(t, int32(1), confirms.Load(), "凭证据 b 放行之前向 etcd 证实一次")
 			assert.Equal(t, tc.wantResync, takeLoadReporterResyncForTest())
 			if tc.goneBarriersAgo < 0 && tc.want == ownerReplacedBarrierPending {

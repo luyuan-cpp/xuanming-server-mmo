@@ -195,7 +195,7 @@ TEST_F(BagJavaParityTest, FullBagRejectsSpaceBeforeConsultingUnavailableIdSource
     const auto before = CaptureParityBag(bag);
     tlsGuidSegmentRegistry.Get(GuidKind::kItem).Reset();
 
-    EXPECT_EQ(kBagItemNotStacked, bag.AddItems(ItemCountMap{{3, 1}}));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.AddItems(ItemCountMap{{3, 1}}));
     EXPECT_EQ(before, CaptureParityBag(bag));
 }
 
@@ -252,7 +252,7 @@ TEST_F(BagJavaParityTest, CandidatePlacementFailureKeepsOriginalLayoutAndAllRece
     const auto *layoutBefore = &bag.Layout();
     std::vector<GuidVector> written{{123}};
 
-    EXPECT_EQ(kBagItemNotStacked, bag.AddItems(ItemCountMap{{3, 2}}, &written));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.AddItems(ItemCountMap{{3, 2}}, &written));
     EXPECT_EQ(before, CaptureParityBag(bag));
     EXPECT_EQ(layoutBefore, &bag.Layout());
     EXPECT_EQ(3u, bag.Capacity());

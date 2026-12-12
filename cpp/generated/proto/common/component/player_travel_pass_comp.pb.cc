@@ -48,11 +48,11 @@ constexpr TravelPassSeasonProgress::ParseTableT_ TravelPassSeasonProgress::Inter
     {
       PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_._has_bits_),
       0, // no _extensions_
-      8, 56,  // max_field_number, fast_idx_mask
+      7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967040,  // skipmap
+      4294967168,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      8,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -62,10 +62,7 @@ constexpr TravelPassSeasonProgress::ParseTableT_ TravelPassSeasonProgress::Inter
       ::_pbi::TcParser::GetTable<::TravelPassSeasonProgress>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // uint64 last_updated_at_ms = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSeasonProgress, _impl_.last_updated_at_ms_), 6>(),
-       {64, 6, 0,
-        PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.last_updated_at_ms_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 pass_id = 1;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TravelPassSeasonProgress, _impl_.pass_id_), 1>(),
        {8, 1, 0,
@@ -75,8 +72,8 @@ constexpr TravelPassSeasonProgress::ParseTableT_ TravelPassSeasonProgress::Inter
        {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.progress_points_)}},
       // bool premium_unlocked = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSeasonProgress, _impl_.premium_unlocked_), 7>(),
-       {24, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TravelPassSeasonProgress, _impl_.premium_unlocked_), 6>(),
+       {24, 6, 0,
         PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.premium_unlocked_)}},
       // uint64 premium_unlocked_at_ms = 4;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(TravelPassSeasonProgress, _impl_.premium_unlocked_at_ms_), 3>(),
@@ -102,7 +99,7 @@ constexpr TravelPassSeasonProgress::ParseTableT_ TravelPassSeasonProgress::Inter
       // uint32 progress_points = 2;
       {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.progress_points_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool premium_unlocked = 3;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.premium_unlocked_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 premium_unlocked_at_ms = 4;
       {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.premium_unlocked_at_ms_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 free_claimed_mask = 5;
@@ -111,12 +108,10 @@ constexpr TravelPassSeasonProgress::ParseTableT_ TravelPassSeasonProgress::Inter
       {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.premium_claimed_mask_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated string unlocked_cosmetic_keys = 7;
       {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.unlocked_cosmetic_keys_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
-      // uint64 last_updated_at_ms = 8;
-      {PROTOBUF_FIELD_OFFSET(TravelPassSeasonProgress, _impl_.last_updated_at_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\30\0\0\0\0\0\0\26\0\0\0\0\0\0\0\0"
+      "\30\0\0\0\0\0\0\26"
       "TravelPassSeasonProgress"
       "unlocked_cosmetic_keys"
     }},
@@ -138,7 +133,6 @@ inline constexpr TravelPassSeasonProgress::Impl_::Impl_(
         premium_unlocked_at_ms_{::uint64_t{0u}},
         free_claimed_mask_{::uint64_t{0u}},
         premium_claimed_mask_{::uint64_t{0u}},
-        last_updated_at_ms_{::uint64_t{0u}},
         premium_unlocked_{false} {}
 
 template <typename>
@@ -245,11 +239,11 @@ constexpr PlayerTravelPassComp::ParseTableT_ PlayerTravelPassComp::InternalGener
     {
       PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967168,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      7,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -277,14 +271,17 @@ constexpr PlayerTravelPassComp::ParseTableT_ PlayerTravelPassComp::InternalGener
        {34, 3, 0,
         PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.equipped_title_key_)}},
       // uint32 active_pass_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerTravelPassComp, _impl_.active_pass_id_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PlayerTravelPassComp, _impl_.active_pass_id_), 6>(),
+       {40, 6, 0,
         PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.active_pass_id_)}},
       // repeated string bonus_cosmetic_keys = 6;
       {::_pbi::TcParser::FastUR1,
        {50, 1, 0,
         PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.bonus_cosmetic_keys_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint64 bonus_frame_granted_plan_mask = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PlayerTravelPassComp, _impl_.bonus_frame_granted_plan_mask_), 5>(),
+       {56, 5, 0,
+        PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.bonus_frame_granted_plan_mask_)}},
     }}, {{
       65535, 65535
     }}, {{
@@ -297,9 +294,11 @@ constexpr PlayerTravelPassComp::ParseTableT_ PlayerTravelPassComp::InternalGener
       // string equipped_title_key = 4;
       {PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.equipped_title_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 active_pass_id = 5;
-      {PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.active_pass_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated string bonus_cosmetic_keys = 6;
       {PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.bonus_cosmetic_keys_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
+      // uint64 bonus_frame_granted_plan_mask = 7;
+      {PROTOBUF_FIELD_OFFSET(PlayerTravelPassComp, _impl_.bonus_frame_granted_plan_mask_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -340,6 +339,7 @@ inline constexpr PlayerTravelPassComp::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         pass_revision_{::uint64_t{0u}},
+        bonus_frame_granted_plan_mask_{::uint64_t{0u}},
         active_pass_id_{0u} {}
 
 template <typename>
@@ -443,7 +443,7 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_._has_bits_),
-        11, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.pass_id_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.progress_points_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.premium_unlocked_),
@@ -451,36 +451,36 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.free_claimed_mask_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.premium_claimed_mask_),
         PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.unlocked_cosmetic_keys_),
-        PROTOBUF_FIELD_OFFSET(::TravelPassSeasonProgress, _impl_.last_updated_at_ms_),
         1,
         2,
-        7,
+        6,
         3,
         4,
         5,
         0,
-        6,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_._has_bits_),
-        9, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.seasons_),
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.pass_revision_),
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.equipped_frame_key_),
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.equipped_title_key_),
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.active_pass_id_),
         PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.bonus_cosmetic_keys_),
+        PROTOBUF_FIELD_OFFSET(::PlayerTravelPassComp, _impl_.bonus_frame_granted_plan_mask_),
         0,
         4,
         2,
         3,
-        5,
+        6,
         1,
+        5,
 };
 
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::TravelPassSeasonProgress)},
-        {19, sizeof(::PlayerTravelPassComp)},
+        {17, sizeof(::PlayerTravelPassComp)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -490,25 +490,26 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5ftravel_5fpass_5fcomp_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n4proto/common/component/player_travel_p"
-    "ass_comp.proto\"\363\001\n\030TravelPassSeasonProgr"
+    "ass_comp.proto\"\361\001\n\030TravelPassSeasonProgr"
     "ess\022\017\n\007pass_id\030\001 \001(\r\022\027\n\017progress_points\030"
     "\002 \001(\r\022\030\n\020premium_unlocked\030\003 \001(\010\022\036\n\026premi"
     "um_unlocked_at_ms\030\004 \001(\004\022\031\n\021free_claimed_"
     "mask\030\005 \001(\004\022\034\n\024premium_claimed_mask\030\006 \001(\004"
-    "\022\036\n\026unlocked_cosmetic_keys\030\007 \003(\t\022\032\n\022last"
-    "_updated_at_ms\030\010 \001(\004\"\306\001\n\024PlayerTravelPas"
-    "sComp\022*\n\007seasons\030\001 \003(\0132\031.TravelPassSeaso"
-    "nProgress\022\025\n\rpass_revision\030\002 \001(\004\022\032\n\022equi"
-    "pped_frame_key\030\003 \001(\t\022\032\n\022equipped_title_k"
-    "ey\030\004 \001(\t\022\026\n\016active_pass_id\030\005 \001(\r\022\033\n\023bonu"
-    "s_cosmetic_keys\030\006 \003(\tB\022Z\020common/componen"
-    "tb\006proto3"
+    "\022\036\n\026unlocked_cosmetic_keys\030\007 \003(\tJ\004\010\010\020\tR\022"
+    "last_updated_at_ms\"\355\001\n\024PlayerTravelPassC"
+    "omp\022*\n\007seasons\030\001 \003(\0132\031.TravelPassSeasonP"
+    "rogress\022\025\n\rpass_revision\030\002 \001(\004\022\032\n\022equipp"
+    "ed_frame_key\030\003 \001(\t\022\032\n\022equipped_title_key"
+    "\030\004 \001(\t\022\026\n\016active_pass_id\030\005 \001(\r\022\033\n\023bonus_"
+    "cosmetic_keys\030\006 \003(\t\022%\n\035bonus_frame_grant"
+    "ed_plan_mask\030\007 \001(\004B\022Z\020common/componentb\006"
+    "proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ftravel_5fpass_5fcomp_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ftravel_5fpass_5fcomp_2eproto = {
     false,
     false,
-    529,
+    566,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fplayer_5ftravel_5fpass_5fcomp_2eproto,
     "proto/common/component/player_travel_pass_comp.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fplayer_5ftravel_5fpass_5fcomp_2eproto_once,
@@ -640,7 +641,7 @@ PROTOBUF_NOINLINE void TravelPassSeasonProgress::Clear() {
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     _impl_.unlocked_cosmetic_keys_.Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007eU)) {
     ::memset(&_impl_.pass_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.premium_unlocked_) -
         reinterpret_cast<char*>(&_impl_.pass_id_)) + sizeof(_impl_.premium_unlocked_));
@@ -687,7 +688,7 @@ PROTOBUF_NOINLINE void TravelPassSeasonProgress::Clear() {
   }
 
   // bool premium_unlocked = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_premium_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -732,15 +733,6 @@ PROTOBUF_NOINLINE void TravelPassSeasonProgress::Clear() {
     }
   }
 
-  // uint64 last_updated_at_ms = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (this_._internal_last_updated_at_ms() != 0) {
-      target = stream->EnsureSpace(target);
-      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
-          8, this_._internal_last_updated_at_ms(), target);
-    }
-  }
-
   if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
     target =
         ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
@@ -766,7 +758,7 @@ PROTOBUF_NOINLINE void TravelPassSeasonProgress::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // repeated string unlocked_cosmetic_keys = 7;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size +=
@@ -811,15 +803,8 @@ PROTOBUF_NOINLINE void TravelPassSeasonProgress::Clear() {
             this_._internal_premium_claimed_mask());
       }
     }
-    // uint64 last_updated_at_ms = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (this_._internal_last_updated_at_ms() != 0) {
-        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
-            this_._internal_last_updated_at_ms());
-      }
-    }
     // bool premium_unlocked = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_premium_unlocked() != 0) {
         total_size += 2;
       }
@@ -843,7 +828,7 @@ void TravelPassSeasonProgress::MergeImpl(::google::protobuf::MessageLite& to_msg
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _this->_internal_mutable_unlocked_cosmetic_keys()->InternalMergeFromWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), arena,
@@ -875,11 +860,6 @@ void TravelPassSeasonProgress::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (from._internal_last_updated_at_ms() != 0) {
-        _this->_impl_.last_updated_at_ms_ = from._impl_.last_updated_at_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_premium_unlocked() != 0) {
         _this->_impl_.premium_unlocked_ = from._impl_.premium_unlocked_;
       }
@@ -1062,7 +1042,7 @@ PROTOBUF_NOINLINE void PlayerTravelPassComp::Clear() {
       _impl_.equipped_title_key_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000030U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000070U)) {
     ::memset(&_impl_.pass_revision_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.active_pass_id_) -
         reinterpret_cast<char*>(&_impl_.pass_revision_)) + sizeof(_impl_.active_pass_id_));
@@ -1133,7 +1113,7 @@ PROTOBUF_NOINLINE void PlayerTravelPassComp::Clear() {
   }
 
   // uint32 active_pass_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_active_pass_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -1148,6 +1128,15 @@ PROTOBUF_NOINLINE void PlayerTravelPassComp::Clear() {
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
           s.data(), static_cast<int>(s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PlayerTravelPassComp.bonus_cosmetic_keys");
       target = stream->WriteString(6, s, target);
+    }
+  }
+
+  // uint64 bonus_frame_granted_plan_mask = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_bonus_frame_granted_plan_mask() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          7, this_._internal_bonus_frame_granted_plan_mask(), target);
     }
   }
 
@@ -1176,7 +1165,7 @@ PROTOBUF_NOINLINE void PlayerTravelPassComp::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // repeated .TravelPassSeasonProgress seasons = 1;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1UL * this_._internal_seasons_size();
@@ -1214,8 +1203,15 @@ PROTOBUF_NOINLINE void PlayerTravelPassComp::Clear() {
             this_._internal_pass_revision());
       }
     }
-    // uint32 active_pass_id = 5;
+    // uint64 bonus_frame_granted_plan_mask = 7;
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_bonus_frame_granted_plan_mask() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_bonus_frame_granted_plan_mask());
+      }
+    }
+    // uint32 active_pass_id = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_active_pass_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_pass_id());
@@ -1240,7 +1236,7 @@ void PlayerTravelPassComp::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _this->_internal_mutable_seasons()->InternalMergeFromWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), arena,
@@ -1275,6 +1271,11 @@ void PlayerTravelPassComp::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_bonus_frame_granted_plan_mask() != 0) {
+        _this->_impl_.bonus_frame_granted_plan_mask_ = from._impl_.bonus_frame_granted_plan_mask_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_active_pass_id() != 0) {
         _this->_impl_.active_pass_id_ = from._impl_.active_pass_id_;
       }

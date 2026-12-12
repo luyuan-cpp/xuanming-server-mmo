@@ -2811,8 +2811,7 @@
    "id": 160061,
    "level": 1,
    "max_layer": 1,
-   "required_tag": "Poison",
-   "second_required_tag": "Burn"
+   "required_tag": "Poison"
   },
   {
    "battle_op": 12,
@@ -2909,6 +2908,14 @@
     "Buff": true
    },
    "tick_on_apply": 1
+  },
+  {
+   "battle_op": 14,
+   "effect_count": 1,
+   "id": 160062,
+   "level": 1,
+   "max_layer": 1,
+   "required_tag": "Burn"
   }
  ]
 }

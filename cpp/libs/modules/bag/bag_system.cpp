@@ -199,7 +199,7 @@ uint32_t Bag::CheckSpaceFor(const ItemCountMap &itemsToAdd, std::size_t *instanc
 	// 物品真有了宽高(格子背包),CanReserve 里要改成按 config 分组、逐形状问。
 	if (!CanReserve(instancesByConfig, instancesNeeded))
 	{
-		return PrintStackAndReturnError(kBagItemNotStacked);
+		return PrintStackAndReturnError(kBagInsufficientBagSpace);
 	}
 
 	if (instancesNeededOut != nullptr)
@@ -612,7 +612,7 @@ uint32_t Bag::AddItem(const InitItemParam &param, std::vector<Guid> *writtenGuid
 	{
 		writtenGuidsOut->insert(writtenGuidsOut->end(), written.front().begin(), written.front().end());
 	}
-	return result == kBagItemNotStacked ? kBagAddItemBagFull : result;
+	return result == kBagInsufficientBagSpace ? kBagAddItemBagFull : result;
 }
 
 uint32_t Bag::AddItems(const ItemCountMap &itemsToAdd,
@@ -710,7 +710,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 		// BagService 的入包入口经 RETURN_ON_ERROR 打 WARN;战斗结算两包都满时按玩家限频打 WARN(§6.6)。
 		// 以前这里打 ERROR + 调用栈,两包都满的玩家每次结算重试(最长约 60 秒一次)就刷两条。
 		// 真正的故障不靠这里:PlanInstances / CanReserve 在各自的故障分支里打 ERROR。
-		return kBagItemNotStacked;
+		return kBagInsufficientBagSpace;
 	}
 
 	// 先铸齐最终规划所需的号，再执行初始化回调和任何玩家状态修改。预取/失效可在铸号中途发生。
@@ -795,7 +795,7 @@ uint32_t Bag::AddItems(const std::vector<InitItemParam> &itemsToAdd,
 	{
 		if (PlaceInstance(guid, configId, candidateLayout.get()) == kInvalidSlot)
 		{
-			return PrintStackAndReturnError(kBagItemNotStacked);
+			return PrintStackAndReturnError(kBagInsufficientBagSpace);
 		}
 	}
 	// 单一场景逻辑线程，无回调的提交段同时发布两层候选。

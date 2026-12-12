@@ -791,15 +791,15 @@ func (l *GuildLogic) toProtoGuild(ctx context.Context, g *data.GuildData) *pb.Gu
 	names := l.resolveNames(ctx, append(memberIDs, g.LeaderID))
 
 	info := &pb.GuildInfo{
-		GuildId:      g.GuildID,
-		Name:         g.Name,
-		LeaderId:     g.LeaderID,
-		LeaderName:   names[g.LeaderID],
-		Level:        g.Level,
-		Announcement: g.Announcement,
-		CreateTimeMs: g.CreateTimeMs,
-		MaxMembers:   g.MaxMembers,
-		ZoneId:       l.repo.FinalZone(g.ZoneID), // 客户端看到的是最终区,和玩家自己的归属区同一口径
+		GuildId:            g.GuildID,
+		Name:               g.Name,
+		LeaderId:           g.LeaderID,
+		LeaderName:         names[g.LeaderID],
+		Level:              g.Level,
+		Announcement:       g.Announcement,
+		CreateTimeMs:       g.CreateTimeMs,
+		MaxMembers:         g.MaxMembers,
+		ZoneId:             l.repo.FinalZone(g.ZoneID), // 客户端看到的是最终区,和玩家自己的归属区同一口径
 		Funds:              g.Funds,
 		RenamedMs:          g.RenamedMs,
 		EmblemSkinId:       g.EmblemSkinID,

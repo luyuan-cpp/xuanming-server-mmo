@@ -1,18 +1,27 @@
 #!/bin/sh
-# 提交前门禁：仅检查暂存区中改动的 C++ 源码（裸指针成员 + 异步回调捕获，与 CI 规则一致）。
+# 提交前门禁，只看暂存区（与 CI 规则一致）：
+#   - 改到 cpp/：裸指针成员 + 异步回调捕获；
+#   - 改到 go/、robot/、generated/ 或 .gitignore：提交完整性（被 import 的包没入库、vendor 副本落后、索引里的文件名大小写，
+#     tools/scripts/check_commit_completeness.py --staged；2026-12-10 main 红了 11 个模块的三类漏提交，本机编得过，Linux CI 才发现）；
+#   - 改到任何 *.go：Go 排版（这次改到的 *.go 必须是 gofmt 的输出，tools/scripts/check_go_format.py --staged；需要 PATH 上有 gofmt）。
+# 每个检出启用一次：git config core.hooksPath .githooks
 set -eu
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
-# 非 C++ 提交直接放行，避免启动 Python 解释器。
+# 一类都没改到就直接放行，避免启动 Python 解释器。Go 侧不按 diff-filter 过滤：删掉被别处 import 的包同样要查。
 STAGED_CPP="$(git -C "$REPO_ROOT" diff --cached --name-only --diff-filter=ACMR -- cpp/)"
-if [ -z "$STAGED_CPP" ]; then
+STAGED_GO_SIDE="$(git -C "$REPO_ROOT" diff --cached --name-only -- go/ robot/ generated/ .gitignore)"
+STAGED_GO_SOURCE="$(git -C "$REPO_ROOT" diff --cached --name-only --diff-filter=ACMR -- '*.go')"
+if [ -z "$STAGED_CPP" ] && [ -z "$STAGED_GO_SIDE" ] && [ -z "$STAGED_GO_SOURCE" ]; then
     exit 0
 fi
 
 RAW_PTR_CHECKER="$REPO_ROOT/tools/scripts/tests/test_cpp_no_raw_pointer_member.py"
 ASYNC_CB_CHECKER="$REPO_ROOT/tools/scripts/tests/test_cpp_async_callback_capture.py"
-for checker in "$RAW_PTR_CHECKER" "$ASYNC_CB_CHECKER"; do
+COMPLETENESS_CHECKER="$REPO_ROOT/tools/scripts/check_commit_completeness.py"
+GO_FORMAT_CHECKER="$REPO_ROOT/tools/scripts/check_go_format.py"
+for checker in "$RAW_PTR_CHECKER" "$ASYNC_CB_CHECKER" "$COMPLETENESS_CHECKER" "$GO_FORMAT_CHECKER"; do
     if [ ! -f "$checker" ]; then
         echo "[pre-commit] ERROR: checker script not found: $checker" >&2
         exit 1
@@ -33,15 +42,27 @@ run_checker() {
     elif command -v py >/dev/null 2>&1 && py -3 -c "import sys; sys.exit(0)" >/dev/null 2>&1; then
         py -3 -X utf8 -B "$1" --staged
     else
-        echo "[pre-commit] ERROR: Python 3 not found; cannot run C++ static checks." >&2
+        echo "[pre-commit] ERROR: Python 3 not found; cannot run the pre-commit checks." >&2
         return 1
     fi
 }
 
 STATUS=0
-for checker in "$RAW_PTR_CHECKER" "$ASYNC_CB_CHECKER"; do
-    if ! run_checker "$checker"; then
+if [ -n "$STAGED_CPP" ]; then
+    for checker in "$RAW_PTR_CHECKER" "$ASYNC_CB_CHECKER"; do
+        if ! run_checker "$checker"; then
+            STATUS=1
+        fi
+    done
+fi
+if [ -n "$STAGED_GO_SIDE" ]; then
+    if ! run_checker "$COMPLETENESS_CHECKER"; then
         STATUS=1
     fi
-done
+fi
+if [ -n "$STAGED_GO_SOURCE" ]; then
+    if ! run_checker "$GO_FORMAT_CHECKER"; then
+        STATUS=1
+    fi
+fi
 exit "$STATUS"

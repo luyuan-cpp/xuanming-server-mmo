@@ -461,9 +461,9 @@ uint64_t CombatBaseValue(const BaseAttributesComp* baseAttrs, equiprules::Combat
 constexpr uint64_t kPercentDisplayCap = 100;
 
 // 面板「战斗属性」区:15 项逐项下发终值,按 sort 升序(sort 相同按 combat_id)。
-// 名称 / 是否百分比 / 排序来自 EquipAttribute 表(PlayerEquipSystem::DescribeCombatStat),客户端零配表。
+// 是否百分比 / 排序来自 EquipAttribute 表(PlayerEquipSystem::DescribeCombatStat);名称由客户端按 attribute_id 查同一张表。
 // 加成部分读 DerivedAttributesComp.combat —— 与六项二级属性同一个来源,也正是开战时拷进战斗快照的那一份,
-// 面板与实战不会各算各的。表里没有显示行的项不下发(没有名字,客户端无从显示);表完整时恒为 15 项。
+// 面板与实战不会各算各的。表里没有显示行的项不下发(没有 attribute_id,客户端无从显示);表完整时恒为 15 项。
 // 缺行在这里是静默的(每次开面板都会走到),由启动表校验 PlayerEquipSystem::ValidateTables 报 ERROR。
 void FillCombatPanel(entt::entity player, AttributePanelInfo& panel) {
 	struct Line {

@@ -32,7 +32,7 @@ func validatePvpTeamFormation(formation *pb.MatchFormationRecord, group []*pb.Ma
 		return ErrDirectConflict
 	}
 	sides := make(map[uint64]uint32, len(group))
-	tickets := make(map[uint64]string,len(group))
+	tickets := make(map[uint64]string, len(group))
 	var counts [2]uint32
 	for _, member := range formation.Members {
 		if member == nil || member.PlayerId == 0 || member.TeamIndex > 1 {
@@ -55,7 +55,7 @@ func validatePvpTeamFormation(formation *pb.MatchFormationRecord, group []*pb.Ma
 			return ErrDirectConflict
 		}
 		side, present := sides[ticket.PlayerId]
-		if !present || tickets[ticket.PlayerId]!=ticket.Ticket {
+		if !present || tickets[ticket.PlayerId] != ticket.Ticket {
 			return ErrDirectConflict
 		}
 		seen[ticket.PlayerId] = true

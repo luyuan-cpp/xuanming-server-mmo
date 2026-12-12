@@ -7,7 +7,7 @@
 #       → C3 选目标线:第一条不是当前线、state 为 SMOOTH / BUSY 的线
 #       → C4 切线:EnterScene(63){scene_config_id=当前地图, scene_id=目标线} 同步应答无错,随后 NotifyEnterScene(79)的 scene_id == 目标线
 #       → C5 再列线:当前线变成目标线,两次目录里都有的线 channel_no 不变
-#       → C6 冷却(目录 switch_cooldown_seconds > 0 才做):立刻切回原线 → 已受理、5s 内收到 tip kEnterSceneFailed、没有切回成功;
+#       → C6 冷却(目录 switch_cooldown_seconds > 0 才做):立刻切回原线 → 已受理、5s 内收到 tip kSceneChannelSwitchCooldown、没有切回成功;
 #          等冷却过期(从 C4 到达起 switch_cooldown_seconds + 1s)再切回原线 → 成功
 #       → C7 负例:切到当前所在的线 → 同步应答 tip kEnterSceneYouInCurrentScene。
 #

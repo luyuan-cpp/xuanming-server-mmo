@@ -710,6 +710,8 @@ const (
 	// 当前状态暂不可前往试炼
 	ServerTrialJournalEnterUnavailable uint32 = 202213
 
+	// {0} · {1}
+	ServerSupportSourceEquipAffixFmt uint32 = 202214
 )
 
 // EscapeArg 转义令牌参数中的分隔符与换行符，保证多参数解析无歧义且安全。

@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetSkillScrollCraftFragmentItemIdRow resolves SkillScrollCraft.fragment_item_id -> Item row.
 func GetSkillScrollCraftFragmentItemIdRow(row *pb.SkillScrollCraftTable) (*pb.ItemTable, bool) {
-    return ItemTableManagerInstance.FindById(row.FragmentItemId)
+	return ItemTableManagerInstance.FindById(row.FragmentItemId)
 }
 
 // GetSkillScrollCraftFragmentItemIdRowById resolves SkillScrollCraft.fragment_item_id -> Item row (by SkillScrollCraft id).
 func GetSkillScrollCraftFragmentItemIdRowById(tableId uint32) (*pb.ItemTable, bool) {
-    row, ok := SkillScrollCraftTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetSkillScrollCraftFragmentItemIdRow(row)
+	row, ok := SkillScrollCraftTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetSkillScrollCraftFragmentItemIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetSkillScrollCraftFragmentItemIdRowById(tableId uint32) (*pb.ItemTable, bo
 
 // FindSkillScrollCraftRowsByFragmentItemId returns all SkillScrollCraft rows whose fragment_item_id == key.
 func FindSkillScrollCraftRowsByFragmentItemId(key uint32) []*pb.SkillScrollCraftTable {
-    return SkillScrollCraftTableManagerInstance.GetByFragmentItemId(key)
+	return SkillScrollCraftTableManagerInstance.GetByFragmentItemId(key)
 }

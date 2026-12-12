@@ -38,25 +38,14 @@ const (
 	LoginError_kLoginWaitingEnterGame                    LoginError = 2010
 	LoginError_kLoginEnterGameGuid                       LoginError = 2011
 	LoginError_kLoginAccountNameEmpty                    LoginError = 2012
-	LoginError_kLoginCreateConnectionAccountEmpty        LoginError = 2013
-	LoginError_kLoginEnterGameConnectionAccountEmpty     LoginError = 2014
 	LoginError_kLoginUnknownError                        LoginError = 2015
-	LoginError_kLoginSessionDisconnect                   LoginError = 2016
 	LoginError_kLoginBeKickByAnOtherAccount              LoginError = 2017
 	LoginError_kLoginSessionIdNotFound                   LoginError = 2018
-	LoginError_kLoginFsmFailed                           LoginError = 2019
-	LoginError_kLoginDataSerializeFailed                 LoginError = 2020
 	LoginError_kLoginRedisError                          LoginError = 2021
-	LoginError_kLoginDataParseFailed                     LoginError = 2022
 	LoginError_kLoginRedisSetFailed                      LoginError = 2023
 	LoginError_kTooManyDevices                           LoginError = 2024
-	LoginError_kLoginFSMLoadFailed                       LoginError = 2025
-	LoginError_kLoginFSMEventFailed                      LoginError = 2026
-	LoginError_kLoginAccountDataLoadFaile                LoginError = 2027
 	LoginError_kLoginSessionNotFound                     LoginError = 2028
 	LoginError_kLoginAccountDataLoadFailed               LoginError = 2029
-	LoginError_kLoginFsmInvalidEvent                     LoginError = 2030
-	LoginError_kLoginTimeout                             LoginError = 2031
 	LoginError_kRoleNameInvalid                          LoginError = 2032
 	LoginError_kRoleNameTaken                            LoginError = 2033
 	LoginError_kRoleNameSensitive                        LoginError = 2034
@@ -85,6 +74,8 @@ const (
 	LoginError_kLoginRoleTradeFrozen                     LoginError = 2057
 	LoginError_kLoginEnterGameBusy                       LoginError = 2058
 	LoginError_kLoginPassportCredentialChanged           LoginError = 2059
+	LoginError_kLoginCreatePlayerBusy                    LoginError = 2060
+	LoginError_kLoginAccountDeletionBusy                 LoginError = 2061
 )
 
 // Enum value maps for LoginError.
@@ -104,25 +95,14 @@ var (
 		2010: "kLoginWaitingEnterGame",
 		2011: "kLoginEnterGameGuid",
 		2012: "kLoginAccountNameEmpty",
-		2013: "kLoginCreateConnectionAccountEmpty",
-		2014: "kLoginEnterGameConnectionAccountEmpty",
 		2015: "kLoginUnknownError",
-		2016: "kLoginSessionDisconnect",
 		2017: "kLoginBeKickByAnOtherAccount",
 		2018: "kLoginSessionIdNotFound",
-		2019: "kLoginFsmFailed",
-		2020: "kLoginDataSerializeFailed",
 		2021: "kLoginRedisError",
-		2022: "kLoginDataParseFailed",
 		2023: "kLoginRedisSetFailed",
 		2024: "kTooManyDevices",
-		2025: "kLoginFSMLoadFailed",
-		2026: "kLoginFSMEventFailed",
-		2027: "kLoginAccountDataLoadFaile",
 		2028: "kLoginSessionNotFound",
 		2029: "kLoginAccountDataLoadFailed",
-		2030: "kLoginFsmInvalidEvent",
-		2031: "kLoginTimeout",
 		2032: "kRoleNameInvalid",
 		2033: "kRoleNameTaken",
 		2034: "kRoleNameSensitive",
@@ -151,6 +131,8 @@ var (
 		2057: "kLoginRoleTradeFrozen",
 		2058: "kLoginEnterGameBusy",
 		2059: "kLoginPassportCredentialChanged",
+		2060: "kLoginCreatePlayerBusy",
+		2061: "kLoginAccountDeletionBusy",
 	}
 	LoginError_value = map[string]int32{
 		"kLogin_errorOK":                            0,
@@ -167,25 +149,14 @@ var (
 		"kLoginWaitingEnterGame":                    2010,
 		"kLoginEnterGameGuid":                       2011,
 		"kLoginAccountNameEmpty":                    2012,
-		"kLoginCreateConnectionAccountEmpty":        2013,
-		"kLoginEnterGameConnectionAccountEmpty":     2014,
 		"kLoginUnknownError":                        2015,
-		"kLoginSessionDisconnect":                   2016,
 		"kLoginBeKickByAnOtherAccount":              2017,
 		"kLoginSessionIdNotFound":                   2018,
-		"kLoginFsmFailed":                           2019,
-		"kLoginDataSerializeFailed":                 2020,
 		"kLoginRedisError":                          2021,
-		"kLoginDataParseFailed":                     2022,
 		"kLoginRedisSetFailed":                      2023,
 		"kTooManyDevices":                           2024,
-		"kLoginFSMLoadFailed":                       2025,
-		"kLoginFSMEventFailed":                      2026,
-		"kLoginAccountDataLoadFaile":                2027,
 		"kLoginSessionNotFound":                     2028,
 		"kLoginAccountDataLoadFailed":               2029,
-		"kLoginFsmInvalidEvent":                     2030,
-		"kLoginTimeout":                             2031,
 		"kRoleNameInvalid":                          2032,
 		"kRoleNameTaken":                            2033,
 		"kRoleNameSensitive":                        2034,
@@ -214,6 +185,8 @@ var (
 		"kLoginRoleTradeFrozen":                     2057,
 		"kLoginEnterGameBusy":                       2058,
 		"kLoginPassportCredentialChanged":           2059,
+		"kLoginCreatePlayerBusy":                    2060,
+		"kLoginAccountDeletionBusy":                 2061,
 	}
 )
 
@@ -248,7 +221,7 @@ var File_login_error_tip_proto protoreflect.FileDescriptor
 
 const file_login_error_tip_proto_rawDesc = "" +
 	"\n" +
-	"\x15login_error_tip.proto*\x8f\x0e\n" +
+	"\x15login_error_tip.proto*\x81\f\n" +
 	"\vlogin_error\x12\x12\n" +
 	"\x0ekLogin_errorOK\x10\x00\x12\x1a\n" +
 	"\x15kLoginAccountNotFound\x10\xd0\x0f\x12\x1c\n" +
@@ -263,26 +236,15 @@ const file_login_error_tip_proto_rawDesc = "" +
 	"\x14kLoginCreatingPlayer\x10\xd9\x0f\x12\x1b\n" +
 	"\x16kLoginWaitingEnterGame\x10\xda\x0f\x12\x18\n" +
 	"\x13kLoginEnterGameGuid\x10\xdb\x0f\x12\x1b\n" +
-	"\x16kLoginAccountNameEmpty\x10\xdc\x0f\x12'\n" +
-	"\"kLoginCreateConnectionAccountEmpty\x10\xdd\x0f\x12*\n" +
-	"%kLoginEnterGameConnectionAccountEmpty\x10\xde\x0f\x12\x17\n" +
-	"\x12kLoginUnknownError\x10\xdf\x0f\x12\x1c\n" +
-	"\x17kLoginSessionDisconnect\x10\xe0\x0f\x12!\n" +
+	"\x16kLoginAccountNameEmpty\x10\xdc\x0f\x12\x17\n" +
+	"\x12kLoginUnknownError\x10\xdf\x0f\x12!\n" +
 	"\x1ckLoginBeKickByAnOtherAccount\x10\xe1\x0f\x12\x1c\n" +
-	"\x17kLoginSessionIdNotFound\x10\xe2\x0f\x12\x14\n" +
-	"\x0fkLoginFsmFailed\x10\xe3\x0f\x12\x1e\n" +
-	"\x19kLoginDataSerializeFailed\x10\xe4\x0f\x12\x15\n" +
-	"\x10kLoginRedisError\x10\xe5\x0f\x12\x1a\n" +
-	"\x15kLoginDataParseFailed\x10\xe6\x0f\x12\x19\n" +
+	"\x17kLoginSessionIdNotFound\x10\xe2\x0f\x12\x15\n" +
+	"\x10kLoginRedisError\x10\xe5\x0f\x12\x19\n" +
 	"\x14kLoginRedisSetFailed\x10\xe7\x0f\x12\x14\n" +
-	"\x0fkTooManyDevices\x10\xe8\x0f\x12\x18\n" +
-	"\x13kLoginFSMLoadFailed\x10\xe9\x0f\x12\x19\n" +
-	"\x14kLoginFSMEventFailed\x10\xea\x0f\x12\x1f\n" +
-	"\x1akLoginAccountDataLoadFaile\x10\xeb\x0f\x12\x1a\n" +
+	"\x0fkTooManyDevices\x10\xe8\x0f\x12\x1a\n" +
 	"\x15kLoginSessionNotFound\x10\xec\x0f\x12 \n" +
-	"\x1bkLoginAccountDataLoadFailed\x10\xed\x0f\x12\x1a\n" +
-	"\x15kLoginFsmInvalidEvent\x10\xee\x0f\x12\x12\n" +
-	"\rkLoginTimeout\x10\xef\x0f\x12\x15\n" +
+	"\x1bkLoginAccountDataLoadFailed\x10\xed\x0f\x12\x15\n" +
 	"\x10kRoleNameInvalid\x10\xf0\x0f\x12\x13\n" +
 	"\x0ekRoleNameTaken\x10\xf1\x0f\x12\x17\n" +
 	"\x12kRoleNameSensitive\x10\xf2\x0f\x12\"\n" +
@@ -310,7 +272,9 @@ const file_login_error_tip_proto_rawDesc = "" +
 	"\x12kRoleRenameExpired\x10\x88\x10\x12\x1a\n" +
 	"\x15kLoginRoleTradeFrozen\x10\x89\x10\x12\x18\n" +
 	"\x13kLoginEnterGameBusy\x10\x8a\x10\x12$\n" +
-	"\x1fkLoginPassportCredentialChanged\x10\x8b\x10B$\n" +
+	"\x1fkLoginPassportCredentialChanged\x10\x8b\x10\x12\x1b\n" +
+	"\x16kLoginCreatePlayerBusy\x10\x8c\x10\x12\x1e\n" +
+	"\x19kLoginAccountDeletionBusy\x10\x8d\x10B$\n" +
 	"\x0ecom.game.tableZ\x12generated/pb/tableb\x06proto3"
 
 var (

@@ -280,11 +280,6 @@ func (s *ServiceContext) MissingDirectoryShardGrants() bool {
 	return false
 }
 
-// autoMigrateTimeout 启动路径建表/补列的总时限。CreateOrUpdateTable 对存量大表的
-// MODIFY COLUMN 会重建表,dev 库量小够用;生产不走这条路(Schema.AutoMigrate=false,
-// 部署阶段跑 `data_service -migrate`,那条路不设时限)。
-const autoMigrateTimeout = 5 * time.Minute
-
 // mergedZoneInitialReadTimeout 是启动时读一次合服映射的时限:读 etcd 副本、读第 0 片、需要时发布,三步共用。
 const mergedZoneInitialReadTimeout = 3 * time.Second
 
@@ -435,7 +430,7 @@ func NewServiceContextWithAdmission(c config.Config, root, relay *drainproof.Ses
 	var missingGrants []string
 	// 常驻进程没有 schema 凭据。历史上缺省启动迁移的行为在这里收口，
 	// 显式要求自动迁移则拒启；未配置时仅使用部署阶段已准备的表。
-	if c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate {
+	if c.AutoMigrateRequested() {
 		panic("resident data_service forbids Schema.AutoMigrate; use the standalone -migrate deployment entry")
 	}
 	if mysqlCfg.Host != "" {

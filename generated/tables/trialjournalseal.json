@@ -333,7 +333,7 @@
   {
    "condition_param": 0,
    "condition_type": 1,
-   "desc": "有效通关八景岛·风眼引风（1～5人皆可点亮）",
+   "desc": "有效通关沧澜港·风眼引风（1～5人皆可点亮）",
    "enabled": true,
    "entry_id": 401,
    "id": 4011,
@@ -343,7 +343,7 @@
   {
    "condition_param": 8,
    "condition_type": 2,
-   "desc": "8 回合内有效通关八景岛·风眼引风",
+   "desc": "8 回合内有效通关沧澜港·风眼引风",
    "enabled": true,
    "entry_id": 401,
    "id": 4012,

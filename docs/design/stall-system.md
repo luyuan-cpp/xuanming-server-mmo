@@ -223,7 +223,7 @@ A(推荐)能,一个角色一个摊;B 一个账号只能开一个摊。
 | 部件 | 在哪 | 摆摊怎么用 |
 |---|---|---|
 | 寄售引擎:托管、成交、退货、重发、人工核查 | 快照分支 `go/trade/internal/commerce/`;Java `game-trade/commerce` | 加两种新单子(摊位、摊位购买),写**独立的推进分支**(§4.3) |
-| 交易总白名单 `Commerce.ItemConfigs / ItemTitles / PetConfigs / CurrencyTypes / AllowInstances` | 快照分支 `go/trade/internal/config/config.go` 的 `CommerceConf`,默认全空 = 一律拒绝 | 摆摊的白名单 = 总白名单 ∩ 摆摊自己的开关(§4.7) |
+| 交易总白名单 `Commerce.ItemConfigs / PetConfigs / CurrencyTypes / AllowInstances` | 快照分支 `go/trade/internal/config/config.go` 的 `CommerceConf`,默认全空 = 一律拒绝 | 摆摊的白名单 = 总白名单 ∩ 摆摊自己的开关(§4.7) |
 | 资产通道:按编号扣出、发放,玩家上线自动补发 | main 上的 `go/shared/assetop`、scene `asset_op_system.cpp`;快照分支补了整件原件托管和 SQL 落库证明 | 开摊扣货、买家付款、发货、退货、给卖家打钱,全走它 |
 | 竞拍出价子单的写法(`acceptBid`:先锁 guard,再锁父单,再锁子单) | 快照分支 `go/trade/internal/commerce/auction.go` | 摊位购买单照这个写法建、推进 |
 | 热关停 `shared/killswitch` | 快照分支 `go/trade/etc/trade.yaml` 的 `KillSwitchPrefix` | 紧急关停开摊、购买,秒级生效、不用重启 |

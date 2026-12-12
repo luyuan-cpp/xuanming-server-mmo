@@ -82,9 +82,11 @@ message TeamApplicationIndexRecord {
   uint64 team_id = 2;
   uint64 expires_ms = 3;
 }
+// 回执从 created_ms 起留够保留期再删（go/match/internal/authority/request_receipt_purge.go，30 天）；索引给这个清理翻页用。
 message TeamActionReceiptRecord {
   option (OptionTableName) = "team_action_receipt";
   option (OptionPrimaryKey) = "actor_id,request_high,request_low";
+  option (OptionIndex) = "created_ms,actor_id,request_high,request_low";
   uint64 actor_id = 1;
   uint64 request_high = 2;
   uint64 request_low = 3;

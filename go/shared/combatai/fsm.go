@@ -55,12 +55,12 @@ type FsmEventView[S comparable, E comparable] struct {
 	cancelError uint32
 }
 
-func (v *FsmEventView[S, E]) Event() E           { return v.event }
-func (v *FsmEventView[S, E]) Src() S             { return v.src }
-func (v *FsmEventView[S, E]) Dst() S             { return v.dst }
-func (v *FsmEventView[S, E]) Canceled() bool     { return v.canceled }
+func (v *FsmEventView[S, E]) Event() E            { return v.event }
+func (v *FsmEventView[S, E]) Src() S              { return v.src }
+func (v *FsmEventView[S, E]) Dst() S              { return v.dst }
+func (v *FsmEventView[S, E]) Canceled() bool      { return v.canceled }
 func (v *FsmEventView[S, E]) CancelError() uint32 { return v.cancelError }
-func (v *FsmEventView[S, E]) IsAsync() bool      { return v.async }
+func (v *FsmEventView[S, E]) IsAsync() bool       { return v.async }
 
 // Cancel 在 Before* 或 Leave* 阶段中止本次转移（fail-closed，状态不改变，不进入 Enter/After）。
 func (v *FsmEventView[S, E]) Cancel(errorCode uint32) {

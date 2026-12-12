@@ -2006,7 +2006,7 @@ func (x *RollbackAudit) GetDiffJson() string {
 //
 // 主键是 name_norm,按名字分片(docs/design/horizontal-scale-logical-db.md §5.5);
 // 一个角色只有一个名字由玩家分片的 player_name_owner 保证,这张表上没有 player_id 的索引。
-// 按 §D3 声明 NONCLUSTERED + 打散。
+// 主键聚簇(2026-12-11 起;此前按 §D3 声明 NONCLUSTERED + 打散),理由见 docs/design/horizontal-scale-logical-db.md §8.6。
 // 设计见 docs/design/guild-phase2/03-names.md §3.2 / §3.3。
 // ============================================================================
 type PlayerName struct {
@@ -7178,7 +7178,7 @@ var File_proto_common_database_rollback_database_table_proto protoreflect.FileDe
 
 const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\n" +
-	"3proto/common/database/rollback_database_table.proto\x1a\x1bproto/db/proto_option.proto\x1a+proto/common/rollback/transaction_log.proto\x1a+proto/common/rollback/player_snapshot.proto\x1a&proto/common/base/role_admission.proto\"\xeb\x05\n" +
+	"3proto/common/database/rollback_database_table.proto\x1a\x1bproto/db/proto_option.proto\x1a+proto/common/rollback/transaction_log.proto\x1a+proto/common/rollback/player_snapshot.proto\x1a&proto/common/base/role_admission.proto\"\xdc\x05\n" +
 	"\x0ftransaction_log\x12\x13\n" +
 	"\x05tx_id\x18\x01 \x01(\x04R\x04txId\x12#\n" +
 	"\rtimestamp_sec\x18\x02 \x01(\x04R\ftimestampSec\x12\x17\n" +
@@ -7197,7 +7197,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\x0ecorrelation_id\x18\r \x01(\x04R\rcorrelationId\x12\x14\n" +
 	"\x05extra\x18\x0e \x01(\tR\x05extra\x12\x17\n" +
 	"\azone_id\x18\x0f \x01(\rR\x06zoneId\x12\x14\n" +
-	"\x05shard\x18\x10 \x01(\rR\x05shard:\xda\x01\x8a\x92\xf4\x01\x0ftransaction_log\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\xa7\x01from_player,timestamp_sec;to_player,timestamp_sec;item_config_id,shard,timestamp_sec;tx_type,shard,timestamp_sec;shard,timestamp_sec;item_uuid;to_player,correlation_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xa8\x03\n" +
+	"\x05shard\x18\x10 \x01(\rR\x05shard:\xcb\x01\x8a\x92\xf4\x01\x0ftransaction_log\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\xa7\x01from_player,timestamp_sec;to_player,timestamp_sec;item_config_id,shard,timestamp_sec;tx_type,shard,timestamp_sec;shard,timestamp_sec;item_uuid;to_player,correlation_id\"\x99\x03\n" +
 	"\x0fplayer_snapshot\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x17\n" +
@@ -7211,7 +7211,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\rsnapshot_guid\x18\t \x01(\x04R\fsnapshotGuid\x12\x16\n" +
 	"\x06source\x18\n" +
 	" \x01(\rR\x06source\x12\x14\n" +
-	"\x05shard\x18\v \x01(\rR\x05shard:p\x8a\x92\xf4\x01\x0fplayer_snapshot\x92\x92\xf4\x01\x02idڒ\xf4\x01Aplayer_id;snapshot_guid;zone_id,shard,created_at;shard,created_at\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x80\x04\n" +
+	"\x05shard\x18\v \x01(\rR\x05shard:a\x8a\x92\xf4\x01\x0fplayer_snapshot\x92\x92\xf4\x01\x02idڒ\xf4\x01Aplayer_id;snapshot_guid;zone_id,shard,created_at;shard,created_at\"\xf1\x03\n" +
 	"\x12rollback_audit_log\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x17\n" +
@@ -7228,7 +7228,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\boperator\x18\v \x01(\tR\boperator\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\f \x01(\x04R\tcreatedAt\x12'\n" +
-	"\x0forphans_cleaned\x18\r \x01(\rR\x0eorphansCleaned:-\x8a\x92\xf4\x01\x12rollback_audit_log\x92\x92\xf4\x01\x02id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xcb\a\n" +
+	"\x0forphans_cleaned\x18\r \x01(\rR\x0eorphansCleaned:\x1e\x8a\x92\xf4\x01\x12rollback_audit_log\x92\x92\xf4\x01\x02id\"\xbc\a\n" +
 	"\x0fgm_recall_batch\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x04R\trequestId\x12%\n" +
@@ -7267,8 +7267,8 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x1a \x01(\x04R\tupdatedMs\x12\x1f\n" +
 	"\vfinished_ms\x18\x1b \x01(\x04R\n" +
-	"finishedMs:G\x8a\x92\xf4\x01\x0fgm_recall_batch\x92\x92\xf4\x01\n" +
-	"request_idڒ\xf4\x01\x10state,created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xc4\b\n" +
+	"finishedMs:8\x8a\x92\xf4\x01\x0fgm_recall_batch\x92\x92\xf4\x01\n" +
+	"request_idڒ\xf4\x01\x10state,created_ms\"\xb5\b\n" +
 	"\fgm_recall_op\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1d\n" +
 	"\n" +
@@ -7308,14 +7308,14 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\tshortfall\x18\x1b \x01(\x04R\tshortfall\x12\x1f\n" +
 	"\vresolved_by\x18\x1c \x01(\tR\n" +
 	"resolvedBy\x12%\n" +
-	"\x0eresolve_reason\x18\x1d \x01(\tR\rresolveReason:\xc6\x01\x8a\x92\xf4\x01\fgm_recall_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01qstatus,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,status;request_id,op_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xcc\x01\n" +
+	"\x0eresolve_reason\x18\x1d \x01(\tR\rresolveReason:\xb7\x01\x8a\x92\xf4\x01\fgm_recall_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01qstatus,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;player_id,status;request_id,op_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xbd\x01\n" +
 	"\rgm_recall_seq\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs\x12\x14\n" +
-	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:6\x8a\x92\xf4\x01\rgm_recall_seq\x92\x92\xf4\x01\x10player_id,stream\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdc\x01\n" +
+	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:'\x8a\x92\xf4\x01\rgm_recall_seq\x92\x92\xf4\x01\x10player_id,stream\"\xcd\x01\n" +
 	"\x10gm_recall_source\x12\x13\n" +
 	"\x05tx_id\x18\x01 \x01(\x04R\x04txId\x12\x1d\n" +
 	"\n" +
@@ -7323,7 +7323,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\tplayer_id\x18\x03 \x01(\x04R\bplayerId\x12\x13\n" +
 	"\x05op_id\x18\x04 \x01(\x04R\x04opId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:C\x8a\x92\xf4\x01\x10gm_recall_source\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\x10request_id;op_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xff\x02\n" +
+	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:4\x8a\x92\xf4\x01\x10gm_recall_source\x92\x92\xf4\x01\x05tx_idڒ\xf4\x01\x10request_id;op_id\"\xff\x02\n" +
 	"\vplayer_debt\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12#\n" +
 	"\rcurrency_type\x18\x02 \x01(\rR\fcurrencyType\x12\x1f\n" +
@@ -7359,7 +7359,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	" \x01(\rR\fitemsSkipped\x12/\n" +
 	"\x13currencies_restored\x18\v \x01(\rR\x12currenciesRestored\x12-\n" +
 	"\x12currencies_skipped\x18\f \x01(\rR\x11currenciesSkipped\x12\x1b\n" +
-	"\tdiff_json\x18\r \x01(\tR\bdiffJson:.\x8a\x92\xf4\x01\x0erollback_audit\x92\x92\xf4\x01\baudit_idڒ\xf4\x01\tplayer_id\"\xe8\x01\n" +
+	"\tdiff_json\x18\r \x01(\tR\bdiffJson:.\x8a\x92\xf4\x01\x0erollback_audit\x92\x92\xf4\x01\baudit_idڒ\xf4\x01\tplayer_id\"\xd9\x01\n" +
 	"\vplayer_name\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -7367,11 +7367,11 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\x04 \x01(\x04R\tcreatedMs\x12\x19\n" +
 	"\bbound_ms\x18\x05 \x01(\x04R\aboundMs\x12\"\n" +
-	"\rheld_until_ms\x18\x06 \x01(\x04R\vheldUntilMs:-\x8a\x92\xf4\x01\vplayer_name\x92\x92\xf4\x01\tname_norm\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x96\x01\n" +
+	"\rheld_until_ms\x18\x06 \x01(\x04R\vheldUntilMs:\x1e\x8a\x92\xf4\x01\vplayer_name\x92\x92\xf4\x01\tname_norm\"\x87\x01\n" +
 	"\x11player_name_owner\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1b\n" +
 	"\tname_norm\x18\x02 \x01(\tR\bnameNorm\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name:3\x8a\x92\xf4\x01\x11player_name_owner\x92\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"y\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name:$\x8a\x92\xf4\x01\x11player_name_owner\x92\x92\xf4\x01\tplayer_id\"y\n" +
 	"\x0fdirectory_shard\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12%\n" +
 	"\x0elogical_shards\x18\x02 \x01(\rR\rlogicalShards\x12\x12\n" +
@@ -7438,7 +7438,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\frequested_ms\x18\x02 \x01(\x04R\vrequestedMs\x12\x1d\n" +
 	"\n" +
 	"deleted_ms\x18\x03 \x01(\x04R\tdeletedMs\x12\x16\n" +
-	"\x06source\x18\x04 \x01(\rR\x06source:0\x8a\x92\xf4\x01\x18account_deletion_receipt\x92\x92\xf4\x01\x0eaccount_digest\"\xdb\x02\n" +
+	"\x06source\x18\x04 \x01(\rR\x06source:0\x8a\x92\xf4\x01\x18account_deletion_receipt\x92\x92\xf4\x01\x0eaccount_digest\"\xcc\x02\n" +
 	"\x10account_role_ref\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x14\n" +
@@ -7453,7 +7453,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\aheld_ms\x18\t \x01(\x04R\x06heldMs\x12\x1f\n" +
 	"\vheld_reason\x18\n" +
 	" \x01(\tR\n" +
-	"heldReason::\x8a\x92\xf4\x01\x10account_role_ref\x92\x92\xf4\x01\x11account,player_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x82\x03\n" +
+	"heldReason:+\x8a\x92\xf4\x01\x10account_role_ref\x92\x92\xf4\x01\x11account,player_id\"\xf3\x02\n" +
 	"\faccount_role\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12\x1d\n" +
@@ -7465,13 +7465,13 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\x10trade_listing_id\x18\x06 \x01(\x04R\x0etradeListingId\x122\n" +
 	"\x15initial_player_commit\x18\a \x01(\x04R\x13initialPlayerCommit\x12#\n" +
 	"\rfence_version\x18\b \x01(\x04R\ffenceVersion\x12#\n" +
-	"\rprepare_token\x18\t \x01(\x04R\fprepareToken:.\x8a\x92\xf4\x01\faccount_role\x92\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xcb\x01\n" +
+	"\rprepare_token\x18\t \x01(\x04R\fprepareToken:\x1f\x8a\x92\xf4\x01\faccount_role\x92\x92\xf4\x01\tplayer_id\"\xbc\x01\n" +
 	"\x14account_role_removal\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12%\n" +
 	"\x0eowner_revision\x18\x03 \x01(\x04R\rownerRevision\x12\x1d\n" +
 	"\n" +
-	"started_ms\x18\x04 \x01(\x04R\tstartedMs:6\x8a\x92\xf4\x01\x14account_role_removal\x92\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdc\x02\n" +
+	"started_ms\x18\x04 \x01(\x04R\tstartedMs:'\x8a\x92\xf4\x01\x14account_role_removal\x92\x92\xf4\x01\tplayer_id\"\xcd\x02\n" +
 	"\x13account_role_rename\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x10\n" +
 	"\x03seq\x18\x02 \x01(\x04R\x03seq\x12\x14\n" +
@@ -7485,13 +7485,13 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"\rheld_until_ms\x18\t \x01(\x04R\vheldUntilMs\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\n" +
-	" \x01(\x04R\tupdatedMs:5\x8a\x92\xf4\x01\x13account_role_rename\x92\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xb1\x01\n" +
+	" \x01(\x04R\tupdatedMs:&\x8a\x92\xf4\x01\x13account_role_rename\x92\x92\xf4\x01\tplayer_id\"\xb1\x01\n" +
 	"\x18account_channel_identity\x12\x18\n" +
 	"\aaccount\x18\x01 \x01(\tR\aaccount\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x17\n" +
 	"\aopen_id\x18\x03 \x01(\tR\x06openId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs:)\x8a\x92\xf4\x01\x18account_channel_identity\x92\x92\xf4\x01\aaccount\"\xe4\x03\n" +
+	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs:)\x8a\x92\xf4\x01\x18account_channel_identity\x92\x92\xf4\x01\aaccount\"\xd5\x03\n" +
 	"\x12account_role_trade\x12\x1d\n" +
 	"\n" +
 	"listing_id\x18\x01 \x01(\x04R\tlistingId\x12\x1b\n" +
@@ -7507,8 +7507,8 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"updated_ms\x18\t \x01(\x04R\tupdatedMs\x120\n" +
 	"\x14required_owner_epoch\x18\n" +
 	" \x01(\x04R\x12requiredOwnerEpoch\x12*\n" +
-	"\x11required_save_seq\x18\v \x01(\x04R\x0frequiredSaveSeq:5\x8a\x92\xf4\x01\x12account_role_trade\x92\x92\xf4\x01\n" +
-	"listing_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xc4\x03\n" +
+	"\x11required_save_seq\x18\v \x01(\x04R\x0frequiredSaveSeq:&\x8a\x92\xf4\x01\x12account_role_trade\x92\x92\xf4\x01\n" +
+	"listing_id\"\xb5\x03\n" +
 	"\x1daccount_role_transfer_receipt\x12\x13\n" +
 	"\x05tx_id\x18\x01 \x01(\x04R\x04txId\x12%\n" +
 	"\x0erequest_digest\x18\x02 \x01(\fR\rrequestDigest\x12\x1d\n" +
@@ -7523,7 +7523,7 @@ const file_proto_common_database_rollback_database_table_proto_rawDesc = "" +
 	"created_ms\x18\t \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"role_proto\x18\n" +
-	" \x01(\fR\troleProto:;\x8a\x92\xf4\x01\x1daccount_role_transfer_receipt\x92\x92\xf4\x01\x05tx_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xe2\x03\n" +
+	" \x01(\fR\troleProto:,\x8a\x92\xf4\x01\x1daccount_role_transfer_receipt\x92\x92\xf4\x01\x05tx_id\"\xe2\x03\n" +
 	"\x16account_role_admission\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12*\n" +
 	"\x11scene_instance_id\x18\x02 \x01(\tR\x0fsceneInstanceId\x12-\n" +

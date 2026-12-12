@@ -1802,22 +1802,13 @@ func TestIntegrationRecentlyFinalizedOrder(t *testing.T) {
 	}
 }
 
-// TestIntegrationCheckRowShards 是评审 R3 的回归,走真实路径:库里预埋按旧公式(player_id % 64)写出的一名玩家的
-// 流行 / 条目行 / 审计行,原注释声称「读出时被 checkRowShard 拒绝」并不成立 ——
+// TestIntegrationShardScanFailsOnWrongShardRows 是评审 R3 的回归,走真实路径。整表核对 CheckRowShards 删除(2026-12-11)之后,
+// 它守的是剩下那道保障:库里预埋按旧公式(player_id % 64)写出的一名玩家的流行 / 条目行 / 审计行 ——
 //   - 按玩家读(带 WHERE shard = RowShard(player_id))读不到它:静默不可见;
-//   - 按分片扫描(DueNotifications)读到它,整片报错;
-//   - CheckRowShards 逐表判出不一致(三张表各自都查),改回之后通过;正常写出的行从不误报。
-func TestIntegrationCheckRowShards(t *testing.T) {
+//   - 按分片扫描(DueNotifications)读到它,读出断言让整片报错,不会悄悄跳过。
+func TestIntegrationShardScanFailsOnWrongShardRows(t *testing.T) {
 	e := openIntegration(t)
 	ctx := itCtx(t)
-	if err := CheckRowShards(ctx, e.db); err != nil {
-		t.Fatalf("空库: %v", err)
-	}
-	e.mustEnqueue(t, 9001, 1)
-	if err := CheckRowShards(ctx, e.db); err != nil {
-		t.Fatalf("正常写出的行不应报错: %v", err)
-	}
-
 	pid := uint64(9002)
 	for uint32(pid%ShardCount) == RowShard(pid) { // 取一个新旧公式落在不同分片的玩家
 		pid++
@@ -1842,21 +1833,10 @@ func TestIntegrationCheckRowShards(t *testing.T) {
 	if st := e.stream(t, pid); st != nil {
 		t.Fatalf("按玩家读不应看得见旧公式的流行: %+v", st)
 	}
-	if _, err := e.store.DueNotifications(ctx, oldShard, testNowMs+1, 100); err == nil {
-		t.Fatal("按分片扫描读到旧公式的流行应整片报错")
-	}
-
-	for _, table := range []string{streamTable, itemTable, auditTable} {
-		err := CheckRowShards(ctx, e.db)
-		// 错误信息的处置一段会列出全部三张表,所以按开头的「inbox: <表名> has」认是哪张表报的。
-		if err == nil || !strings.HasPrefix(err.Error(), "inbox: "+table+" has ") ||
-			!strings.Contains(err.Error(), "player_id="+strconv.FormatUint(pid, 10)) {
-			t.Fatalf("%s 里有旧公式的行,CheckRowShards 应点名这张表与玩家: %v", table, err)
-		}
-		moveTo(table, oldShard, RowShard(pid)) // 改回这一张,下一张表的旧行应接着被判出
-	}
-	if err := CheckRowShards(ctx, e.db); err != nil {
-		t.Fatalf("全部改回之后应通过: %v", err)
+	// 认读出断言自己的错误文案与玩家,不让别的原因报的错冒充这道保障。
+	if _, err := e.store.DueNotifications(ctx, oldShard, testNowMs+1, 100); err == nil ||
+		!strings.Contains(err.Error(), "corrupt stream row") || !strings.Contains(err.Error(), "player_id="+strconv.FormatUint(pid, 10)) {
+		t.Fatalf("按分片扫描读到旧公式的流行应整片报错并点名玩家: %v", err)
 	}
 }
 

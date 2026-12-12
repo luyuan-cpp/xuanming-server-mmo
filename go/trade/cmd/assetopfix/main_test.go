@@ -397,7 +397,9 @@ func TestRunResolve_EvidenceDecidesTheOutcome(t *testing.T) {
 	}{
 		{"applied allows applied", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, true, false, false, nil) }, applyOptions(), exitOK},
 		{"applied refuses aborted", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, true, false, true, nil) }, abortOptions(), exitRejected},
-		{"receipt of another request refuses applied", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, true, false, false, otherReceipt) }, applyOptions(), exitRejected},
+		{"receipt of another request refuses applied", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger {
+			return ledgerFor(r, true, true, false, false, otherReceipt)
+		}, applyOptions(), exitRejected},
 		{"rejected allows aborted", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, false, false, false, nil) }, abortOptions(), exitOK},
 		{"rejected refuses applied", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, false, false, false, nil) }, applyOptions(), exitRejected},
 		{"partial flag refuses applied", stuckRow(), func(r *tradepb.TradeAssetOpRecord) *fakeLedger { return ledgerFor(r, true, true, true, false, nil) }, applyOptions(), exitRejected},

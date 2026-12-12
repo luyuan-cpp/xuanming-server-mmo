@@ -41,7 +41,7 @@
 
 B1 只做存储地基,不改客户端协议。手改文件 23 个(第 6 部分 §17):
 1. 新建 `proto/guild/guild_db.proto`,只含 B1/B2 立即要用的 4 张表:`guild`、`guild_member`、`guild_application`、`guild_player_state`。`guild_player_op_seq`、`guild_asset_op`、`guild_daily_counter`、`guild_activity_progress`、`guild_trial_battle` 由 B5/B6a/B6b 在各自 PR 里加 message 和 `Tables()` 条目,schemamigrate 会补建后加的表(§1 第 12 行)。
-2. go/guild 接入 schemamigrate:新增 `-migrate` 入口;启动期按 `Schema.AutoMigrate` 执行 Up 或 Plan;锁忙重试;缺索引拒启;go 指令升到 1.26.5;proto2mysql 解析方式与 schemamigrate 逐字一致。
+2. go/guild 接入 schemamigrate:新增 `-migrate` 入口;启动期按 `Schema.AutoMigrate` 执行 Up 或 Plan;锁忙重试;缺索引拒启;go 指令升到 1.26.5;proto2mysql 解析方式与 schemamigrate 逐字一致。〔2026-12-11 更正:启动期现在只跑只读 Plan,`Schema.AutoMigrate=true` 直接拒启,没有锁忙重试;建表只走 `-migrate`,见 §7.4 现状更正〕
 3. 建库与授权只登记在 `00_init_zone_dbs.sql`;从 `guild_friend_tables.sql` 删除帮会表与遗留迁移过程,好友表留在 `mmorpg`。
 4. 删除 `guild_schema_migration` 与 `MigrateLegacyRankScores`,同步拆掉 friend 对这张门表的依赖。
 5. repo 改列:`guild.funds`、`guild.name_norm`(帮名唯一键,Go 侧规范化),`guild_member.contribution_total / contribution_balance`(替换 `contribution`);`GuildData/MemberData` 的时间戳改为 `uint64`。
@@ -85,7 +85,7 @@ B1 只做存储地基,不改客户端协议。手改文件 23 个(第 6 部分 �
 
 - **库**:`mmorpg_guild`,本地与 K8s 同名(D-14 §1)。B1 后库内有 4 张业务表加 schemamigrate 台账 `schema_migrations`;`mmorpg` 里不再有帮会表(旧卷残留按第 7 部分 §19 清理)。
 - **事实源**:`proto/guild/guild_db.proto`(package `guildpb`,与 `guild.proto` 同包)。repo 手写参数化 SQL,不写 DDL。
-- **建表入口**:`guild -f etc/guild.yaml -migrate`,或启动期 `Schema.AutoMigrate`(dev 为 true)。
+- **建表入口**:`guild -f etc/guild.yaml -migrate`,或启动期 `Schema.AutoMigrate`(dev 为 true)。〔2026-12-11 更正:只剩 `-migrate`;启动期只读核对,`etc/guild.yaml` 现为 `AutoMigrate: false`,写 true 直接拒启〕
 - **事务范围**:同事务的写都在同一个库内,不做跨库事务(D-14 §6)。
 
 (§2.1 锁序规则见第 2 部分开头。)
@@ -106,6 +106,8 @@ B1 只做存储地基,不改客户端协议。手改文件 23 个(第 6 部分 �
 CREATE DATABASE IF NOT EXISTS mmorpg_guild DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON `mmorpg_guild`.* TO 'appuser'@'%';
 ```
+
+〔2026-12-11 更正:上面括注里的「guild 启动期 Schema.AutoMigrate」已不成立,表只由 `guild -f etc/guild.yaml -migrate` 建(见 §7.4 现状更正);仓库里真实的 `00_init_zone_dbs.sql` 不带这段注释。〕
 
 帮名唯一性**不依赖**库或表的排序规则,由 Go 侧 `name_norm` 保证(第 2 部分 §6.3)。
 
@@ -254,6 +256,8 @@ message GuildApplicationRecord {
 }
 ```
 
+〔2026-12-11 更正:上面头注释第二条里的「与启动期 Schema.AutoMigrate」已不成立,建表 / 加列只经 `guild -migrate`;常驻 guild 只读核对,见 §7.4 现状更正。〕
+
 **选项格式来源**:`OptionIndex` 用 `;` 分组、`,` 分列,复合 `OptionPrimaryKey` 的写法,均照 `proto/trade/trade_table.proto:29-35,60-65`。`OptionUniqueKey` 的选项号为 500012(`proto/db/proto_option.proto:89`)。索引序号取 `OptionIndex` 分组的切片下标,从 0 开始(见第 1 部分 §1 第 2 行)。go/guild 是首个使用 `OptionUniqueKey` 的服务,因此 §18 第 5 步要核对 `UNIQUE KEY uk_guild (name_norm(191))`。
 
 > **2026-09-28 落码修正**:proto2mysql 切到 v0.2.0 之后,核对目标改为 ``UNIQUE KEY `uk_guild` (`name_norm`)``(整列,不带 `(191)`),
@@ -398,6 +402,8 @@ type SchemaConf struct {
 }
 ```
 
+> **现状更正(2026-12-11)**:上面 `SchemaConf` 的注释、下面 `ShouldAutoMigrate` 的片段,以及本节末尾 `etc/guild.yaml` 片段里「不写或 true = 启动时跑 `schemamigrate.Up`」「没写 = Up」是 B1 当时的方案。现在这个判据已改名 `AutoMigrateRequested`(同日第二轮;原名读着像「该自动迁移」),是 `c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate`(没写 = 只读核对),常驻入口见到 true 直接拒启(§7.4 现状更正);`ensureSchema` 的参数里也不再有 `up`、只收 plan,整体限时 30 秒(port-decisions「D-14 修订(2026-12-11)」);`go/guild/etc/guild.yaml` 现为 `AutoMigrate: false`,建表只走 `guild -f etc/guild.yaml -migrate`。
+
 `Config` 加字段 `Schema SchemaConf `json:",optional"``,并加三个方法:
 
 ```go
@@ -472,6 +478,8 @@ MySQL:
 Schema:
   AutoMigrate: true
 ```
+
+〔2026-12-11 更正:这段建表策略已改,见本节开头 `SchemaConf` 片段后的现状更正;`go/guild/etc/guild.yaml` 现为 `AutoMigrate: false`,写 true 直接拒启。〕
 
 `DataServiceRpc` 段(第 68 行)`Timeout: 3000` 改为:
 
@@ -788,8 +796,8 @@ B1 不涉及 C++ gtest 和 Unity EditMode:C++ 只登记生成物,没有 C++ 逻�
   - 断言预算不足时的错误文案含 `timeout budget too small`。
 - `TestValidateCallsEmbeddedRpcServerConfValidate`:`Auth: true` 且 `Redis` 为零值 → 报错;`Auth: false` → 不因 Redis 报错。
 - `TestValidateRequiresGuildDatabase`:库名 `/mmorpg` 报错;`/mmorpg_guild` 通过;`"u:p4ss@tcp(::bad"` 报错,且错误文案不含 `p4ss`。
-- `TestEtcYamlPassesValidate`:`conf.Load("../../etc/guild.yaml")` 成功,`Timeout==4000`,`DataServiceRpc.Timeout==2000`,`ShouldAutoMigrate()==true`,`RequestBudget()==3500*time.Millisecond`。
-- `TestShouldAutoMigrateDefaults`:nil 返回 true;指向 false 的指针返回 false。
+- `TestEtcYamlPassesValidate`:`conf.Load("../../etc/guild.yaml")` 成功,`Timeout==4000`,`DataServiceRpc.Timeout==2000`,`ShouldAutoMigrate()==true`,`RequestBudget()==3500*time.Millisecond`。〔2026-12-11 更正:`etc/guild.yaml` 现为 `AutoMigrate: false`,用例断言判据为 false;判据同日改名 `AutoMigrateRequested`〕
+- `TestShouldAutoMigrateDefaults`:nil 返回 true;指向 false 的指针返回 false。〔2026-12-11 更正:现在 nil 也返回 false(没写 = 只读核对);判据与用例同日改名为 `AutoMigrateRequested` / `TestAutoMigrateRequestedDefaults`〕
 - `internal/config/idsegment_conf_test.go` **不改**:第 16 行加载的 `etc/guild.yaml` 已是合法值;第 42 行的内联 yaml 本就刻意忽略加载错误(go-zero 先反序列化再调 Validate,不影响零值断言)。
 
 **`guild_test.go`(package main)**
@@ -998,7 +1006,7 @@ func resetGuildSchemaViaMigrate(t *testing.T, ctx context.Context, db *sql.DB) {
 1. 停全部服务(`pwsh tools/scripts/dev_tools.ps1 -Command go-svc-stop`,再停 C++ 节点)。
 2. 执行 §18 第 4 步的建库授权。
 3. 清空 guild Redis:`docker --context desktop-linux exec redis redis-cli -n 2 FLUSHDB`。
-4. 执行 `start_game.ps1`,guild 启动时自动建表。
+4. 执行 `start_game.ps1`,guild 启动时自动建表。〔2026-12-11 更正:guild 启动时不再建表;`start_game.ps1` 的写者启动目录生成器(`tools/scripts/lib/sql_boot_catalog_local.ps1`)先跑 `guild -migrate` 建表,常驻 guild 只读核对〕
 5. **B2 验收之后**,用 root 清理旧表:`DROP TABLE IF EXISTS mmorpg.guild_member, mmorpg.guild, mmorpg.guild_schema_migration;`。执行前确认 friend 已是 B1 之后的二进制。
 6. 以后需要删库重建(§6.4 规则 5)时,重复第 1–4 步,并在第 2 步之前执行 `DROP DATABASE mmorpg_guild;`。
 

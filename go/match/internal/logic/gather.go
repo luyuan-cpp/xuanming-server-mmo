@@ -71,6 +71,12 @@ const battleNotAllocatableMessage = "battle_not_allocatable"
 // (调用方用 errors.Is 判定,据此短时熔断这个实例)。
 var errBattleNotAllocatable = errors.New("battle node temporarily not allocatable (" + battleNotAllocatableMessage + ")")
 
+// errBattleInstanceReplaced 由 queryOutcomeCapability 包装返回,标记"登记的地址上应答的已是另一个实例":battle 对带着
+// operation 的查询只在实例号与自己不符时回空包(cpp/nodes/battle/logic/battle_room_manager.cpp HandleQueryBattleCreation),
+// 也就是登记的进程已经不在、同一端口上起了新进程而旧注册还没过期。实例号每个进程生成一次、不复用,
+// 调用方据此让本副本从此不再选它(Placement.MarkGone)。
+var errBattleInstanceReplaced = errors.New("battle endpoint answered as another instance")
+
 // errPrepareRejected 标记确定由玩家自身状态导致的备战失败:不在线或未进场、scene 以业务码(非故障码)拒绝。
 // 成局只凭它给玩家定罪(终止其单排票);读位置失败、RPC 超时或断连、scene 内部故障码等结果未知的
 // 失败不定罪(docs/design/global-match-hierarchical-pools.md §5.5)。
@@ -354,10 +360,16 @@ func runFormationGather(svcCtx *svc.ServiceContext, f *matchpb.MatchFormationRec
 	}
 	if cerr != nil {
 		// 问不到这台节点,或在它的地址上应答的不是登记的那个实例(进程崩了、注册还没过期):原件同样还没落库,本局干净失败、
-		// 全员保留原入队时刻回队。也要熔断这个实例:不熔断的话它在注册过期之前每一次成局都会被再选中(同负载取 NodeId 小者),
+		// 全员保留原入队时刻回队。也要让本副本别再选它:不然它在注册过期之前每一次成局都会被再选中(同负载取 NodeId 小者),
 		// 战斗服崩溃重启后的这段时间(本机注册 TTL 180 秒)一局都开不出来,作废的局放出来的人也排不进新局。
+		// 地址上已是另一个实例时,登记的实例不会再回来,本副本永不再选它;其余(连不上、超时、能力不符)熔断,
+		// 连续出事按次数递增(battleplace.MaxCooldown)。
 		if svcCtx.Placement != nil {
-			svcCtx.Placement.MarkUnavailable(f.TargetInstanceId)
+			if errors.Is(cerr, errBattleInstanceReplaced) {
+				svcCtx.Placement.MarkGone(f.TargetInstanceId)
+			} else {
+				svcCtx.Placement.MarkUnavailable(f.TargetInstanceId)
+			}
 		}
 		return fail("outcome_capability_missing", 0)
 	}
@@ -757,6 +769,9 @@ func queryOutcomeCapability(ctx context.Context, node discovery.NodeEntry, req *
 	resp, err := battlepb.NewBattleNodeClient(conn).QueryBattleCreation(ctx, &battlepb.QueryBattleCreationRequest{BattleId: req.BattleId, PlacementOperationId: req.PlacementOperationId, TargetInstanceId: req.TargetInstanceId})
 	if err != nil {
 		return nil, err
+	}
+	if resp.GetTargetInstanceId() == "" && req.PlacementOperationId != "" {
+		return nil, fmt.Errorf("battle node at %s no longer runs instance %s node=%d: %w", node.Endpoint, req.TargetInstanceId, node.NodeId, errBattleInstanceReplaced)
 	}
 	if resp.GetTargetInstanceId() != req.TargetInstanceId || resp.GetSupportedOutcomeProtocolVersion() != 1 || resp.GetState() != battlepb.BattleCreationState_BATTLE_CREATION_ABSENT {
 		return nil, errors.New("original node capability unknown or original creation not ABSENT, Create must not be sent")

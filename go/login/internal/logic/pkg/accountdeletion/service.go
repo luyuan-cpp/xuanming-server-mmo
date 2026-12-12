@@ -99,7 +99,7 @@ func (s *Service) Request(ctx context.Context, account string, source uint32, is
 	if err != nil {
 		logx.WithContext(ctx).Errorf("[account-deletion] request failed: account=%s err=%v", MaskAccount(account), err)
 		requestTotal.Inc("error")
-		return tipReply(table.LoginError_kLoginDataSerializeFailed)
+		return tipReply(table.LoginError_kLoginAccountDeletionBusy)
 	}
 	resp := Reply(out)
 	requestTotal.Inc(requestOutcome(out.Outcome))
@@ -122,7 +122,7 @@ func (s *Service) Cancel(ctx context.Context, account string) *login.AccountDele
 	out, err := s.Dir.CancelDeletion(ctx, account)
 	if err != nil {
 		logx.WithContext(ctx).Errorf("[account-deletion] cancel failed: account=%s err=%v", MaskAccount(account), err)
-		return tipReply(table.LoginError_kLoginDataSerializeFailed)
+		return tipReply(table.LoginError_kLoginAccountDeletionBusy)
 	}
 	if out.Outcome == dspb.AccountDeletionOutcome_ACCOUNT_DELETION_OUTCOME_OK {
 		logx.WithContext(ctx).Infof("[account-deletion] cancelled or nothing to cancel: account=%s", MaskAccount(account))
@@ -166,7 +166,7 @@ func Reply(out *dspb.AccountDeletionResponse) *login.AccountDeletionResponse {
 		resp.ErrorMessage = tip(table.LoginError_kLoginAccountDeletionInProgress)
 	default:
 		// RETRY 或认不出的结论:这一次没判成,按故障回,客户端稍后重试。
-		resp.ErrorMessage = tip(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage = tip(table.LoginError_kLoginAccountDeletionBusy)
 	}
 	return resp
 }

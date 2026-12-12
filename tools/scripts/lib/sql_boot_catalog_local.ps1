@@ -577,7 +577,7 @@ function Get-LocalSqlBootConfigPatch {
             $values['SnapshotMySQL.Host'] = $endpoint
             $values['SnapshotMySQL.User'] = $userLiteral
             $values['SnapshotMySQL.Password'] = $passwordLiteral
-            # 源配置写 true(dev 自动建表的旧口径),常驻进程见到 true 直接 panic;表已由 -migrate 建好。
+            # 源配置现在也写 false;这里照样钉死 false、不依赖源配置:常驻进程见到 true 直接 panic,表只由 -migrate 建。
             $values['Schema.AutoMigrate'] = 'false'
         }
         'db' {

@@ -384,7 +384,7 @@ uint32_t PlayerMailOutboxSystem::PrepareBattleOverflow(entt::entity player, cons
 				 << " queued=" << outbox->entries_size() << " needed=" << mails.size()
 				 << " limit=" << mail_outbox_rules::kMaxEntries
 				 << ",the outbox cannot take this overflow; the battle settlement is deferred until mail catches up";
-		return kBagItemNotStacked;
+		return kBagInsufficientBagSpace;
 	}
 	PreparedMails prepared;
 	prepared.reserve(mails.size());

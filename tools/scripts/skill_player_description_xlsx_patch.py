@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 66 条写成策划备注的技能说明改成玩家看得懂的效果描述（2026-12-10）。
+"""把写成策划备注的玩家文案改成玩家看得懂的效果描述（2026-12-10 起）。
 
-新旧对照与改写依据见 docs/planning/skill-planning/skill-player-description-rewrite.md；
-原说明末尾的「首测参数，待平衡」改记在 docs/planning/skill-planning/first-test-parameters.md §6 平衡待办。
+新旧对照与改写依据见 docs/planning/skill-planning/skill-player-description-rewrite.md，分两批：
+- 第一批（2026-12-10）：66 条以「首测参数，待平衡」结尾的技能说明；备注改记在 first-test-parameters.md §6 平衡待办。
+- 第二批（2026-12-11）：其余 21 条带设计口吻或与配置不符的技能说明、9 条技能卷宗说明、3 条露出内部技能代码的界面文字。
 
-同一条说明在两张表里各有一份，两处同步改（见 docs/design/localization-ui-text-system.md §七）：
-1. data/Skill.xlsx 工作表 Skill 的 description 列：业务表自带的中文，作兜底；
-2. data/localization/TableText.xlsx 工作表 TableText 里 (Skill, 技能 ID, description) 那一行的 zh_cn、en 两列：
+业务表的说明在两处各有一份，两处同步改（见 docs/design/localization-ui-text-system.md §七）：
+1. data/Skill.xlsx、data/SkillScrollCraft.xlsx 的 description 列：业务表自带的中文，作兜底；
+2. data/localization/TableText.xlsx 工作表 TableText 里 (表名, 行 id, description) 那一行的 zh_cn、en 两列：
    客户端按语种叠加到业务表上的文案。英文原文带着同样的备注，一并改。
+界面文字只有一份，在 data/localization/UiText_Game.xlsx 的 zh_cn、en 两列。
 
-按技能 ID 定位，只写上面三个格子，不动 ID、不动别的格子：
+按 id 定位，只写上面这些格子，不动 id、不动别的格子：
 - 已是新文案：跳过。全部跳过时不保存文件，所以重跑无变化；
 - 还是改写前的旧文案：替换；
-- 是别的内容（策划或别的会话改过）：报错退出，两张表都不写。
+- 是别的内容（策划或别的会话改过）：报错退出，哪张表都不写。
 保存前核对源文件哈希，期间被别人改过就放弃保存；保存后读回核对。
 
 用法（仓库根目录）：python tools/scripts/skill_player_description_xlsx_patch.py [--dry-run]
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -34,15 +37,24 @@ except ImportError as exc:  # pragma: no cover
     sys.exit(f"openpyxl is required: {exc}")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SKILL_XLSX = REPO_ROOT / "data" / "Skill.xlsx"
 TABLE_TEXT_XLSX = REPO_ROOT / "data" / "localization" / "TableText.xlsx"
-SKILL_DATA_BEGIN_ROW = 6  # 第 1 行列名，第 2~4 行空，第 5 行中文说明
-TABLE_TEXT_DATA_BEGIN_ROW = 3  # 第 1 行列名，第 2 行中文说明
-DESIGN_NOTE_WORDS = ("首测参数", "待平衡", "承接", "原型", "草案")
+UI_TEXT_XLSX = REPO_ROOT / "data" / "localization" / "UiText_Game.xlsx"
+BUSINESS_DATA_BEGIN_ROW = 6  # 业务表：第 1 行列名，第 2~4 行空，第 5 行中文说明
+LOCALIZATION_DATA_BEGIN_ROW = 3  # 多语言表：第 1 行列名，第 2 行中文说明
+DESIGN_NOTE_WORDS = ("首测参数", "待平衡", "承接", "原型", "草案", "率土", "稀释", "上位替代", "白嫖", "流派", "构筑", "反制", "克制")
 
 
 class DescriptionRewrite(NamedTuple):
-    skill_id: int
+    row_id: int
+    old_zh: str
+    new_zh: str
+    old_en: str
+    new_en: str
+    table: str = "Skill"  # 业务表名，同时是工作表名与 data/<表名>.xlsx
+
+
+class UiTextRewrite(NamedTuple):
+    ui_text_id: int
     old_zh: str
     new_zh: str
     old_en: str
@@ -578,6 +590,280 @@ REWRITES: list[DescriptionRewrite] = [
         '[Breaker Season Free] Boosts P.ATK & M.ATK power by +15% for up to 3 allies for 2 turns; fast-tempo burst support (CBT values, pending balance).',
         '[Breaker Season Free] Increases DMG of multiple allies: physical DMG if their P.ATK is higher, magic DMG if their M.ATK is higher.',
     ),
+    # ---- 第二批（2026-12-11）----
+    # 截锋令
+    DescriptionRewrite(
+        10101,
+        '手选主目标，其余按敌方物攻最高补选（至多3名），削弱目标下一次物理攻击伤害25%，持续2回合、触发消耗。',
+        '手选主目标，其余按敌方物攻最高补选（至多3名），尝试使其下一次物理攻击伤害降低25%，持续2回合，触发后消耗。',
+        'Select primary target, auto-selecting remaining up to 3 enemies with highest P.ATK; reduces their next physical attack damage by 25% for 2 turns (consumed on trigger).',
+        'Select a primary target; the remaining targets (up to 3 in total) are the enemies with the highest P.ATK. Attempts to reduce their next physical attack damage by 25% for 2 turns (consumed on trigger).',
+    ),
+    # 遏灵令
+    DescriptionRewrite(
+        10102,
+        '手选主目标，其余按敌方法攻最高补选（至多3名），削弱目标下一次法术攻击伤害25%，持续2回合、触发消耗。',
+        '手选主目标，其余按敌方法攻最高补选（至多3名），尝试使其下一次法术攻击伤害降低25%，持续2回合，触发后消耗。',
+        'Select primary target, auto-selecting remaining up to 3 enemies with highest M.ATK; reduces their next magic attack damage by 25% for 2 turns (consumed on trigger).',
+        'Select a primary target; the remaining targets (up to 3 in total) are the enemies with the highest M.ATK. Attempts to reduce their next magic attack damage by 25% for 2 turns (consumed on trigger).',
+    ),
+    # 截灵追击
+    DescriptionRewrite(
+        13101,
+        '追击战法：普通攻击命中后45%概率触发（每回合至多1次），按条目判定尝试封锁目标法术攻击1回合。',
+        '追击战法：普通攻击命中后45%概率触发（每回合至多1次），尝试封锁目标法术攻击1回合。',
+        "Follow-up Tactic: 45% chance to trigger after Basic Attack hits (max 1/turn); checks stat to attempt sealing target's magic attacks for 1 turn.",
+        "Follow-up Tactic: 45% chance to trigger after Basic Attack hits (max 1/turn); attempts to seal target's magic attacks for 1 turn.",
+    ),
+    # 封锋追击
+    DescriptionRewrite(
+        13102,
+        '追击战法：法术主动命中后45%概率触发（每回合至多1次），按条目判定尝试封锁主目标物理攻击1回合。',
+        '追击战法：主动法术命中后45%概率触发（每回合至多1次），尝试封锁主目标物理攻击1回合。',
+        "Follow-up Tactic: 45% chance to trigger after magic active hits (max 1/turn); checks stat to attempt sealing primary target's physical attacks for 1 turn.",
+        "Follow-up Tactic: 45% chance to trigger after magic active hits (max 1/turn); attempts to seal primary target's physical attacks for 1 turn.",
+    ),
+    # 玄脉灵幕
+    DescriptionRewrite(
+        15103,
+        '【玄脉之季免费】为友方最多2个目标施加2回合高额护盾，稳守双核。',
+        '【玄脉之季免费】为友方最多2个目标施加2回合高额护盾。',
+        '[Mystic Vein Season Free] Grants a heavy shield to up to 2 allies for 2 turns to protect dual cores.',
+        '[Mystic Vein Season Free] Grants a heavy shield to up to 2 allies for 2 turns.',
+    ),
+    # 冥水覆涛
+    DescriptionRewrite(
+        15402,
+        '【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合攻击力12%。',
+        '【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合物理攻击12%。',
+        '[Dark Water Season Free] Magic attacks up to 3 enemies and reduces their ATK by 12% for 2 turns.',
+        '[Dark Water Season Free] Magic attacks up to 3 enemies and reduces their P.ATK by 12% for 2 turns.',
+    ),
+    # 金钟镇岳
+    DescriptionRewrite(
+        15603,
+        '【庚金之季免费】为单个友方目标施加2回合超厚护盾，保核抗集火。',
+        '【庚金之季免费】为单个友方目标施加2回合超厚护盾。',
+        '[Geng Metal Season Free] Grants 1 ally a massive shield for 2 turns to withstand focus fire.',
+        '[Geng Metal Season Free] Grants 1 ally a massive shield for 2 turns.',
+    ),
+    # 锐金砺刃
+    DescriptionRewrite(
+        15604,
+        '【庚金之季免费】为友方最多2个目标提升2回合双攻自适应伤害20%。',
+        '【庚金之季免费】为友方最多2个目标提高2回合伤害20%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。',
+        '[Geng Metal Season Free] Boosts adaptive P.ATK/M.ATK damage by 20% for up to 2 allies for 2 turns.',
+        '[Geng Metal Season Free] Boosts the DMG of up to 2 allies by 20% for 2 turns: physical DMG if their P.ATK is higher, magic DMG if their M.ATK is higher.',
+    ),
+    # 引雷蓄能
+    DescriptionRewrite(
+        15804,
+        '【天雷之季免费】为友方最多2个目标提升2回合双攻势能15%并回复12%法力。',
+        '【天雷之季免费】为友方最多2个目标回复12%法力，并提高其2回合伤害15%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。',
+        '[Tianlei Season Free] Increases P.ATK & M.ATK by 15% for 2 turns and restores 12% MP for up to 2 allies.',
+        '[Tianlei Season Free] Restores 12% MP to up to 2 allies and boosts their DMG by 15% for 2 turns: physical DMG if their P.ATK is higher, magic DMG if their M.ATK is higher.',
+    ),
+    # 混元回生
+    DescriptionRewrite(
+        15904,
+        '【混元之季免费】治疗友方最多3个目标并提升其2回合双攻势能10%。',
+        '【混元之季免费】治疗友方最多3个目标，并提高其2回合伤害10%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。',
+        '[Hunyuan Season Free] Heals up to 3 allies and boosts their P.ATK & M.ATK by 10% for 2 turns.',
+        '[Hunyuan Season Free] Heals up to 3 allies and boosts their DMG by 10% for 2 turns: physical DMG if their P.ATK is higher, magic DMG if their M.ATK is higher.',
+    ),
+    # 断盾剑气
+    DescriptionRewrite(
+        16001,
+        '单体物理斩击并驱散目标 1 项增益状态，克制厚盾与护阵体系。',
+        '对单个敌人造成物理伤害，并驱散其 1 项增益状态。',
+        'Single-target physical slash that dispels 1 buff, countering heavy shield and ward setups.',
+        'Deals physical DMG to 1 enemy and dispels 1 buff from them.',
+    ),
+    # 破咒焚心
+    DescriptionRewrite(
+        16002,
+        '法术攻击至多 2 名敌方并降低目标 15% 速度（持续 3 回合），扰乱敌方先手节奏。',
+        '对至多 2 名敌人造成法术伤害，并使其速度降低 15%，持续 3 回合。',
+        'Magic attack hitting up to 2 enemies and reducing SPD by 15% for 3 turns, disrupting enemy turn order.',
+        'Deals magic DMG to up to 2 enemies and reduces their SPD by 15% for 3 turns.',
+    ),
+    # 灵犀共济
+    DescriptionRewrite(
+        16003,
+        '为至多 2 名友方回复适量气血并恢复 15% 法力，支撑拉锯战续航。',
+        '为至多 2 名友方回复气血，并恢复其 15% 法力。',
+        'Restores moderate HP and 15% MP to up to 2 allies, sustaining long battles.',
+        'Restores HP and 15% MP to up to 2 allies.',
+    ),
+    # 清流洗尘
+    DescriptionRewrite(
+        16004,
+        '为至多 3 名友方驱散 1 项减益状态（人物与灵宠均可研习），反制毒火与控制队。',
+        '为至多 3 名友方各驱散 1 项减益状态（灵宠施放时至多 2 名）。人物与灵宠均可研习。',
+        'Dispels 1 debuff from up to 3 allies (learnable by both heroes and pets), countering Poison, Burn, and control teams.',
+        'Dispels 1 debuff from each of up to 3 allies (up to 2 when cast by a pet). Learnable by both heroes and pets.',
+    ),
+    # 守御联璧
+    DescriptionRewrite(
+        16005,
+        '为至多 3 名友方施加持续 2 回合的联防护盾，化解敌方多目标爆发。',
+        '为至多 3 名友方施加护盾，吸收其受到的直接伤害，持续 2 回合。',
+        'Grants a 2-turn linked defense shield to up to 3 allies to absorb multi-target enemy bursts.',
+        'Grants up to 3 allies a shield that absorbs direct DMG taken for 2 turns.',
+    ),
+    # 引火毒爆
+    DescriptionRewrite(
+        16006,
+        '法术打击单体目标，并立即结算其身上 1 项中毒或灼烧的剩余持续伤害，协同毒火流派。',
+        '对单个敌人造成法术伤害；若其带有中毒或灼烧，立即各催动 1 跳伤害。',
+        'Magic strike on 1 enemy that instantly triggers the remaining damage of 1 Poison or Burn effect on them. Synergizes with DoT builds.',
+        'Deals magic DMG to 1 enemy. If they are Poisoned or Burning, immediately triggers 1 tick of each effect.',
+    ),
+    # 借势反震
+    DescriptionRewrite(
+        16007,
+        '为至多 2 名友方施加 2 回合 20% 物理反震，专门反制高频率物理连击流派。',
+        '为至多 2 名友方施加反震，持续 2 回合：其受到直接物理攻击时，将所受伤害的 20% 反弹给攻击者。',
+        'Grants 20% physical damage reflection for 2 turns to up to 2 allies, countering multi-hit physical combo builds.',
+        'Grants Recoil to up to 2 allies for 2 turns: when hit by a direct physical attack, 20% of the damage taken is dealt back to the attacker.',
+    ),
+    # 伏兵协击
+    DescriptionRewrite(
+        16008,
+        '追击战法（人物/灵宠共用）：普通攻击命中后每回合至多 1 次使目标防御降低 12%（持续 2 回合），为队友集火铺路。',
+        '追击战法（人物/灵宠共用）：普通攻击命中后使目标防御降低 12%，持续 2 回合（每回合至多触发 1 次）。',
+        'Pursuit Tactic (Hero/Pet): Up to once per turn after a basic attack hit, reduces target DEF by 12% for 2 turns to set up focus fire.',
+        'Follow-up Tactic (Hero/Pet): after a Basic Attack hits, reduces target DEF by 12% for 2 turns (max 1/turn).',
+    ),
+    # 灵脉回响
+    DescriptionRewrite(
+        16009,
+        '被动战法：每回合首次承受直接伤害时回复 4% 法力，有效反制吸蓝耗竭打法。',
+        '被动战法：每回合首次承受直接伤害时回复 4% 法力。',
+        'Passive Tactic: Restores 4% MP the first time direct damage is taken each turn, countering mana-drain strategies.',
+        'Passive Tactic: Restores 4% MP the first time direct damage is taken each turn.',
+    ),
+    # 护主灵契
+    DescriptionRewrite(
+        16010,
+        '灵宠专属被动：承受敌方物理直接伤害时有 22% 概率反击（每回合限 1 次），丰富防御反击型灵宠构筑。',
+        '灵宠专属被动：受到直接物理攻击后有 22% 概率反击，以自身属性、不耗法力，对攻击者施放同一招，威力为 90%（每回合至多 1 次）。',
+        'Pet-Exclusive Passive: 22% chance to counterattack when taking direct physical damage (max 1 per turn), enriching counter-tank pet builds.',
+        'Pet-Exclusive Passive: 22% chance after being hit by a direct physical attack to counter with the same move against the attacker at 90% power, using self stats at no MP cost (max 1/turn).',
+    ),
+    # 合纵星阵
+    DescriptionRewrite(
+        16011,
+        '开场绝学（稀世）：开场为友方至多 5 名目标展开持续 3 回合的星阵护盾并降低 8% 所受伤害，稳固全队前期阵脚。',
+        '开场绝学（稀世）：开场时为至多 5 名友方施加护盾，并使其受到的直接伤害降低 8%，持续 3 回合。',
+        'Opening Ultimate (Rare): Deploys a 3-turn Star Array Shield on up to 5 allies at battle start and reduces damage taken by 8%.',
+        'Opening Ultimate (Rare): At battle start, grants up to 5 allies a shield and reduces the direct DMG they take by 8% for 3 turns.',
+    ),
+    # 五行本源卷
+    DescriptionRewrite(
+        1,
+        '首发 56 项永久常规自由技能卷宗，池子永久冻结不稀释，支持随机可交易拓印与定向保底。',
+        '收录攻击、控制、治疗、辅助各类常规技能。可随机拓印一项，也可多花残页定向拓印指定技能。',
+        'Launch pool of 56 permanent standard free skill scrolls. Pool is permanently frozen against dilution, supporting random tradeable rubbings and targeted pity.',
+        'Contains standard attack, control, healing and support skills. Transcribe one at random, or spend more Enlightenment Pages to choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 首发绝学卷
+    DescriptionRewrite(
+        2,
+        '首发 6 项永久稀世绝学（占比 <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。',
+        '收录首发的各项稀世绝学。消耗绝学残卷与天工秘墨，必定合成所选绝学。',
+        'Launch pool of 6 permanent rare ultimates (<= 10% share). Consumes gameplay Ultimate Fragments and Bound Artisan Ink for 100% targeted crafting.',
+        'Contains the launch set of rare ultimates. Spend a Secret Art Page and Heavenly Ink to craft the ultimate you choose, guaranteed.',
+        table='SkillScrollCraft',
+    ),
+    # 兵法成长卷
+    DescriptionRewrite(
+        3,
+        '率土式 5 层封顶回合叠加常青被动卷宗（愈战愈勇 / 深谋远虑 / 步步为营），永久保值不淘汰老被动。',
+        '收录愈战愈勇、深谋远虑、步步为营三项成长被动：每回合开始提升自身，逐层叠加至战斗结束。可随机拓印，也可定向拓印。',
+        'Tactical passive scroll stacking up to 5 turns (Battle-Hardened / Far-Sighted / Steady Advance), retaining permanent value without obsoleting older passives.',
+        'Contains three growth passives: Fiercer in Battle, Deep Forethought and Steady Advance. Each strengthens you at the start of every turn, stacking until battle ends. Transcribe at random or choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 兵谋定向卷
+    DescriptionRewrite(
+        4,
+        '策略定向 16 项永久常规技能卷宗（S01–S14 与宝宝 SP01–SP02），不稀释旧池，支持随机拓印与定向保底。',
+        '收录策略战法：指定主目标后，其余目标按攻击、防御、气血或速度自动选取。可随机拓印，也可定向拓印。',
+        'Strategic targeted pool of 16 permanent standard skill scrolls (S01-S14 and Pet SP01-SP02). Non-diluting, supporting random rubbings and targeted pity.',
+        'Contains stratagem skills: after you select the primary target, the others are chosen automatically by attack, defense, HP or speed. Transcribe at random or choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 奇策战法卷
+    DescriptionRewrite(
+        5,
+        '率土式构筑 6 项常规战法卷宗（蓄力爆发、纯物/纯法专精与追击封控），支持随机拓印与定向保底。',
+        '收录蓄力群攻、物法专修与封锁追击类战法。可随机拓印，也可定向拓印。',
+        'Tactical build pool of 6 standard combat scrolls (charge burst, pure P.ATK/M.ATK mastery, and pursuit seal/control), supporting random rubbings and targeted pity.',
+        'Contains charged AoE attacks, physical and magic masteries, and sealing follow-ups. Transcribe at random or choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 奇策绝学卷
+    DescriptionRewrite(
+        6,
+        '率土式构筑 2 项稀世开场绝学（连击破绽 / 净心护阵，占比 8.3%），消耗绝学残卷与天工秘墨 100% 定向合成。',
+        '收录开场绝学连击破绽与净心护阵。消耗绝学残卷与天工秘墨，必定合成所选绝学。',
+        'Tactical build pool of 2 rare opening ultimates (Combo Expose / Pure Heart Ward, 8.3% share). Consumes Ultimate Fragments and Artisan Ink for 100% targeted crafting.',
+        'Contains the opening arts Combo Exploit and Pureheart Ward. Spend a Secret Art Page and Heavenly Ink to craft the ultimate you choose, guaranteed.',
+        table='SkillScrollCraft',
+    ),
+    # 兵法叠势卷
+    DescriptionRewrite(
+        7,
+        '率土式全交互事件触发 5 层封顶成长战法卷宗（承锋蓄势 / 循隙破甲 / 蚀骨愈深 / 磐石道心 / 厚泽蓄灵 / 兽威渐盛），零站桩白嫖、不稀释旧池，支持随机拓印与定向保底。',
+        '收录六项成长被动：在受击、攻击、毒火结算、遭受控制或治疗护持时叠层，效果持续至战斗结束。可随机拓印，也可定向拓印。',
+        'Interactive event-triggered 5-stack growth tactic scrolls (6 skills), zero AFK freeloading and non-diluting, supporting random rubbings and targeted pity.',
+        'Contains six growth passives that stack as you take hits, attack, deal Poison or Burn damage, are targeted by control, or cast healing and shields, lasting until battle ends. Transcribe at random or choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 五行合纵卷
+    DescriptionRewrite(
+        8,
+        '横向协作与反制常规战法卷宗（10 项：断盾/降速/回蓝/群净/联防/毒爆/反震/破防追击/承伤回蓝/灵宠反击），0 纯倍率上位替代、不稀释老卷宗，支持随机拓印与定向保底。',
+        '收录驱散增益、降速、回蓝、群体净化、护盾、引爆毒火、反震、破防追击与灵宠反击等战法。可随机拓印，也可定向拓印。',
+        'Horizontal synergy & counter standard tactic scrolls (10 skills: shield break, slow, MP restore, AoE cleanse, linked shield, DoT burst, reflect, DEF shred pursuit, hit-MP restore, pet counter). Non-diluting, supporting random rubbings and targeted pity.',
+        'Contains skills that dispel buffs, slow, restore MP, cleanse groups, shield, detonate Poison and Burn, deal damage back, shred DEF on follow-ups, and let pets counter. Transcribe at random or choose the skill.',
+        table='SkillScrollCraft',
+    ),
+    # 合纵绝学卷
+    DescriptionRewrite(
+        9,
+        '横向合纵开场稀世绝学卷宗（合纵星阵，本批稀世占比 9.1% <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。',
+        '收录开场绝学合纵星阵。消耗绝学残卷与天工秘墨，必定合成。',
+        'Horizontal alliance opening rare ultimate scroll (Alliance Star Array, 9.1% <= 10% share). Consumes Ultimate Fragments and Bound Artisan Ink for 100% targeted crafting.',
+        'Contains the opening art Alliance Star Array. Spend a Secret Art Page and Heavenly Ink to craft it, guaranteed.',
+        table='SkillScrollCraft',
+    ),
+]
+
+UI_TEXT_REWRITES: list[UiTextRewrite] = [
+    UiTextRewrite(
+        300595,  # GAME_CORELOOP_0021
+        '驱散 A34 / 断脉 A35 方案 + 净化灵宠',
+        '驱散 / 断脉方案 + 净化灵宠',
+        'Dispel A34 / Vein-Block A35 + Cleanse Pet',
+        'Dispel / Vein-Block + Cleanse Pet',
+    ),
+    UiTextRewrite(
+        300601,  # GAME_CORELOOP_0027
+        '蓄力爆发(E01/E02)/毒火方案 + 驱散副手',
+        '蓄力爆发 / 毒火方案 + 驱散副手',
+        'Charge Burst (E01/E02) / Poison-Burn + Dispel Offhand',
+        'Charge Burst / Poison-Burn + Dispel Offhand',
+    ),
+    UiTextRewrite(
+        300756,  # GAME_CORELOOP_0182
+        '携带驱散技（A34）或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。',
+        '携带驱散技或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。',
+        "Bring a Dispel skill (A34) or save CC to interrupt the Guard's charge and open a party-wide Exposed window.",
+        "Bring a Dispel skill or save CC to interrupt the Guard's charge and open a party-wide Exposed window.",
+    ),
 ]
 
 
@@ -620,43 +906,70 @@ def rows_by_id(ws, id_column: int, begin_row: int, accept_row) -> dict[int, list
     return rows
 
 
-def plan_skill_sheet(ws, conflicts: list[str]) -> list[PlannedWrite]:
-    columns = header_columns(ws, SKILL_XLSX, ("id", "description"))
-    rows = rows_by_id(ws, columns["id"], SKILL_DATA_BEGIN_ROW, lambda row: True)
+def business_xlsx(table: str) -> Path:
+    return REPO_ROOT / "data" / f"{table}.xlsx"
+
+
+def plan_business_sheet(ws, conflicts: list[str]) -> list[PlannedWrite]:
+    table = ws.title
+    path = business_xlsx(table)
+    columns = header_columns(ws, path, ("id", "description"))
+    rows = rows_by_id(ws, columns["id"], BUSINESS_DATA_BEGIN_ROW, lambda row: True)
     writes: list[PlannedWrite] = []
     for item in REWRITES:
-        found = rows.get(item.skill_id, [])
+        if item.table != table:
+            continue
+        found = rows.get(item.row_id, [])
         if len(found) != 1:
-            conflicts.append(f"Skill.xlsx: skill {item.skill_id} found in {len(found)} rows, expected 1")
+            conflicts.append(f"{path.name}: row {item.row_id} found in {len(found)} rows, expected 1")
             continue
         plan_cell(ws, found[0], columns["description"], item.old_zh, item.new_zh,
-                  f"Skill.xlsx Skill[{item.skill_id}].description", writes, conflicts)
+                  f"{path.name} {table}[{item.row_id}].description", writes, conflicts)
     return writes
 
 
 def plan_table_text_sheet(ws, conflicts: list[str]) -> list[PlannedWrite]:
     columns = header_columns(ws, TABLE_TEXT_XLSX, ("table_name", "row_id", "field_name", "zh_cn", "en"))
-
-    def is_skill_description(row: int) -> bool:
-        return (str(ws.cell(row, columns["table_name"]).value).strip() == "Skill"
-                and str(ws.cell(row, columns["field_name"]).value).strip() == "description")
-
-    rows = rows_by_id(ws, columns["row_id"], TABLE_TEXT_DATA_BEGIN_ROW, is_skill_description)
     writes: list[PlannedWrite] = []
-    for item in REWRITES:
-        found = rows.get(item.skill_id, [])
+    for table in sorted({item.table for item in REWRITES}):
+        def is_description_of_table(row: int) -> bool:
+            return (str(ws.cell(row, columns["table_name"]).value).strip() == table
+                    and str(ws.cell(row, columns["field_name"]).value).strip() == "description")
+
+        rows = rows_by_id(ws, columns["row_id"], LOCALIZATION_DATA_BEGIN_ROW, is_description_of_table)
+        for item in REWRITES:
+            if item.table != table:
+                continue
+            found = rows.get(item.row_id, [])
+            location = f"TableText.xlsx {table}[{item.row_id}].description"
+            if len(found) != 1:
+                conflicts.append(f"{location} found in {len(found)} rows, expected 1")
+                continue
+            plan_cell(ws, found[0], columns["zh_cn"], item.old_zh, item.new_zh, location + "[zh_cn]", writes, conflicts)
+            plan_cell(ws, found[0], columns["en"], item.old_en, item.new_en, location + "[en]", writes, conflicts)
+    return writes
+
+
+def plan_ui_text_sheet(ws, conflicts: list[str]) -> list[PlannedWrite]:
+    columns = header_columns(ws, UI_TEXT_XLSX, ("id", "zh_cn", "en"))
+    rows = rows_by_id(ws, columns["id"], LOCALIZATION_DATA_BEGIN_ROW, lambda row: True)
+    writes: list[PlannedWrite] = []
+    for item in UI_TEXT_REWRITES:
+        found = rows.get(item.ui_text_id, [])
+        location = f"{UI_TEXT_XLSX.name} UiText[{item.ui_text_id}]"
         if len(found) != 1:
-            conflicts.append(f"TableText.xlsx: Skill[{item.skill_id}].description found in {len(found)} rows, expected 1")
+            conflicts.append(f"{location} found in {len(found)} rows, expected 1")
             continue
-        location = f"TableText.xlsx Skill[{item.skill_id}].description"
         plan_cell(ws, found[0], columns["zh_cn"], item.old_zh, item.new_zh, location + "[zh_cn]", writes, conflicts)
         plan_cell(ws, found[0], columns["en"], item.old_en, item.new_en, location + "[en]", writes, conflicts)
     return writes
 
 
 TARGETS = (
-    (SKILL_XLSX, "Skill", plan_skill_sheet),
+    (business_xlsx("Skill"), "Skill", plan_business_sheet),
+    (business_xlsx("SkillScrollCraft"), "SkillScrollCraft", plan_business_sheet),
     (TABLE_TEXT_XLSX, "TableText", plan_table_text_sheet),
+    (UI_TEXT_XLSX, "UiText_Game", plan_ui_text_sheet),
 )
 
 
@@ -664,16 +977,24 @@ def file_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def save_by_replacing(workbook, path: Path) -> None:
+    """先写临时文件再整体替换：git diff、TGitCache 这类进程正映射着原文件时，Windows 不让直接覆盖写（EINVAL）；
+    中途断电也只会留下临时文件，不会留下写了一半的表。"""
+    temp_path = path.with_name(path.name + ".tmp")  # 后缀不是 .xlsx，导表器不会当成源表读
+    workbook.save(temp_path)
+    os.replace(temp_path, path)
+
+
 def check_rewrites() -> None:
-    ids = [item.skill_id for item in REWRITES]
-    assert len(ids) == 66 and len(set(ids)) == len(ids), "REWRITES must list 66 distinct skill ids"
-    for item in REWRITES:
-        assert not any(word in item.new_zh for word in DESIGN_NOTE_WORDS), f"design note left in {item.skill_id}"
-        assert item.new_zh != item.old_zh and item.new_en != item.old_en, f"no-op rewrite for {item.skill_id}"
+    keys = [(item.table, item.row_id) for item in REWRITES]
+    assert len(set(keys)) == len(keys) == 66 + 21 + 9, "REWRITES must list 66 + 21 skills and 9 scrolls, each once"
+    for item in [*REWRITES, *UI_TEXT_REWRITES]:
+        assert not any(word in item.new_zh for word in DESIGN_NOTE_WORDS), f"design note left in {item[0]}"
+        assert item.new_zh != item.old_zh and item.new_en != item.old_en, f"no-op rewrite for {item[0]}"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Rewrite 66 designer-note skill descriptions into player-facing text.")
+    parser = argparse.ArgumentParser(description="Rewrite designer-note skill, scroll and UI texts into player-facing text.")
     parser.add_argument("--dry-run", action="store_true", help="print the cells that would change and save nothing")
     args = parser.parse_args()
     check_rewrites()
@@ -707,7 +1028,7 @@ def main() -> None:
         sheet = workbook[sheet_name]
         for write in writes:
             sheet.cell(write.row, write.column).value = write.text
-        workbook.save(path)
+        save_by_replacing(workbook, path)
         verify_conflicts: list[str] = []
         pending = planner(openpyxl.load_workbook(path)[sheet_name], verify_conflicts)
         if pending or verify_conflicts:

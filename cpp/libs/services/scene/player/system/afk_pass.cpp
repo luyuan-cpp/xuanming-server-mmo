@@ -544,7 +544,7 @@ uint32_t AfkPassSystem::Buy(entt::entity player, const BuyAfkPassRequest &reques
 			[&](const std::vector<GuidVector> &) -> uint32_t { return commitChargeAndExpiry(); });
 		if (exchangeErr != kSuccess)
 		{
-			if (exchangeErr == kBagAddItemBagFull || exchangeErr == kBagItemNotStacked)
+			if (exchangeErr == kBagAddItemBagFull || exchangeErr == kBagInsufficientBagSpace)
 			{
 				return kAfkPassBagFull;
 			}

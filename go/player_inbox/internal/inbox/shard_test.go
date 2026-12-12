@@ -82,7 +82,7 @@ func TestRowShardSpreadsBwmarrinIDs(t *testing.T) {
 
 // TestCheckRowShard:shard 与 player_id 是否一致的纯判定(TiDB 不执行 CHECK)。
 // 它只在「行已经读出来」时起作用:按旧公式写出的行对按玩家的读写根本不可见,走不到这里(评审 R3)——
-// 真实路径(整库核对拒绝、按玩家读不到、按分片扫描整片报错)见 store_integration_test.go 的 TestIntegrationCheckRowShards。
+// 真实路径(按玩家读不到、按分片扫描整片报错)见 store_integration_test.go 的 TestIntegrationShardScanFailsOnWrongShardRows。
 func TestCheckRowShard(t *testing.T) {
 	if err := checkRowShard(RowShard(12345), 12345); err != nil {
 		t.Fatalf("一致的行不应报错: %v", err)
@@ -90,7 +90,7 @@ func TestCheckRowShard(t *testing.T) {
 	if err := checkRowShard((RowShard(12345)+1)%ShardCount, 12345); err == nil {
 		t.Fatal("shard 与 player_id 不一致必须报错")
 	}
-	// 按旧公式 player_id % 64 算出的 shard 与新公式不同(这个 player_id 上),CheckRowShards 靠这一条判出旧数据。
+	// 按旧公式 player_id % 64 算出的 shard 与新公式不同(这个 player_id 上),按分片扫描读到旧行时靠这一条报错。
 	if err := checkRowShard(uint32(12345%ShardCount), 12345); err == nil {
 		t.Fatal("按旧公式算出的 shard 必须判为不一致")
 	}

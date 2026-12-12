@@ -40,10 +40,6 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      */
     kEnterSceneNotFound(3000),
     /**
-     * <code>kEnterSceneNotFull = 3001;</code>
-     */
-    kEnterSceneNotFull(3001),
-    /**
      * <code>kEnterSceneMainFull = 3002;</code>
      */
     kEnterSceneMainFull(3002),
@@ -72,61 +68,9 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      */
     kEnterSceneYouInCurrentScene(3008),
     /**
-     * <code>kEnterSceneEnterCrossRoomScene = 3009;</code>
-     */
-    kEnterSceneEnterCrossRoomScene(3009),
-    /**
-     * <code>kEnterSceneGsInfoNull = 3010;</code>
-     */
-    kEnterSceneGsInfoNull(3010),
-    /**
-     * <code>kEnterSceneGsFull = 3011;</code>
-     */
-    kEnterSceneGsFull(3011),
-    /**
-     * <code>kEnterSceneYourSceneIsNull = 3012;</code>
-     */
-    kEnterSceneYourSceneIsNull(3012),
-    /**
-     * <code>kEnterSceneChangeSceneOffLine = 3013;</code>
-     */
-    kEnterSceneChangeSceneOffLine(3013),
-    /**
      * <code>kEnterSceneChangingScene = 3014;</code>
      */
     kEnterSceneChangingScene(3014),
-    /**
-     * <code>kEnterSceneChangingGs = 3015;</code>
-     */
-    kEnterSceneChangingGs(3015),
-    /**
-     * <code>kChangeScenePlayerQueueNotFound = 3016;</code>
-     */
-    kChangeScenePlayerQueueNotFound(3016),
-    /**
-     * <code>kChangeScenePlayerQueueFull = 3017;</code>
-     */
-    kChangeScenePlayerQueueFull(3017),
-    /**
-     * <code>kChangeScenePlayerQueueComponentGsNull = 3018;</code>
-     */
-    kChangeScenePlayerQueueComponentGsNull(3018),
-    /**
-     * <code>kChangeScenePlayerQueueComponentEmpty = 3019;</code>
-     */
-    kChangeScenePlayerQueueComponentEmpty(3019),
-    /**
-     * <code>kChangeSceneEnQueueNotSameGs = 3020;</code>
-     */
-    kChangeSceneEnQueueNotSameGs(3020),
-    /**
-     * <code>kInvalidEnterSceneParameters = 3021;</code>
-     */
-    kInvalidEnterSceneParameters(3021),
-    /**
-     * <code>kCheckEnterSceneCreator = 3022;</code>
-     */
-    kCheckEnterSceneCreator(3022),
     /**
      * <code>kEnterSceneFailed = 3023;</code>
      */
@@ -151,6 +95,14 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kEnterSceneServerBusy = 3028;</code>
      */
     kEnterSceneServerBusy(3028),
+    /**
+     * <code>kSceneChannelUnavailable = 3029;</code>
+     */
+    kSceneChannelUnavailable(3029),
+    /**
+     * <code>kSceneChannelSwitchCooldown = 3030;</code>
+     */
+    kSceneChannelSwitchCooldown(3030),
     UNRECOGNIZED(-1),
     ;
 
@@ -171,10 +123,6 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kEnterSceneNotFound = 3000;</code>
      */
     public static final int kEnterSceneNotFound_VALUE = 3000;
-    /**
-     * <code>kEnterSceneNotFull = 3001;</code>
-     */
-    public static final int kEnterSceneNotFull_VALUE = 3001;
     /**
      * <code>kEnterSceneMainFull = 3002;</code>
      */
@@ -204,61 +152,9 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      */
     public static final int kEnterSceneYouInCurrentScene_VALUE = 3008;
     /**
-     * <code>kEnterSceneEnterCrossRoomScene = 3009;</code>
-     */
-    public static final int kEnterSceneEnterCrossRoomScene_VALUE = 3009;
-    /**
-     * <code>kEnterSceneGsInfoNull = 3010;</code>
-     */
-    public static final int kEnterSceneGsInfoNull_VALUE = 3010;
-    /**
-     * <code>kEnterSceneGsFull = 3011;</code>
-     */
-    public static final int kEnterSceneGsFull_VALUE = 3011;
-    /**
-     * <code>kEnterSceneYourSceneIsNull = 3012;</code>
-     */
-    public static final int kEnterSceneYourSceneIsNull_VALUE = 3012;
-    /**
-     * <code>kEnterSceneChangeSceneOffLine = 3013;</code>
-     */
-    public static final int kEnterSceneChangeSceneOffLine_VALUE = 3013;
-    /**
      * <code>kEnterSceneChangingScene = 3014;</code>
      */
     public static final int kEnterSceneChangingScene_VALUE = 3014;
-    /**
-     * <code>kEnterSceneChangingGs = 3015;</code>
-     */
-    public static final int kEnterSceneChangingGs_VALUE = 3015;
-    /**
-     * <code>kChangeScenePlayerQueueNotFound = 3016;</code>
-     */
-    public static final int kChangeScenePlayerQueueNotFound_VALUE = 3016;
-    /**
-     * <code>kChangeScenePlayerQueueFull = 3017;</code>
-     */
-    public static final int kChangeScenePlayerQueueFull_VALUE = 3017;
-    /**
-     * <code>kChangeScenePlayerQueueComponentGsNull = 3018;</code>
-     */
-    public static final int kChangeScenePlayerQueueComponentGsNull_VALUE = 3018;
-    /**
-     * <code>kChangeScenePlayerQueueComponentEmpty = 3019;</code>
-     */
-    public static final int kChangeScenePlayerQueueComponentEmpty_VALUE = 3019;
-    /**
-     * <code>kChangeSceneEnQueueNotSameGs = 3020;</code>
-     */
-    public static final int kChangeSceneEnQueueNotSameGs_VALUE = 3020;
-    /**
-     * <code>kInvalidEnterSceneParameters = 3021;</code>
-     */
-    public static final int kInvalidEnterSceneParameters_VALUE = 3021;
-    /**
-     * <code>kCheckEnterSceneCreator = 3022;</code>
-     */
-    public static final int kCheckEnterSceneCreator_VALUE = 3022;
     /**
      * <code>kEnterSceneFailed = 3023;</code>
      */
@@ -283,6 +179,14 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kEnterSceneServerBusy = 3028;</code>
      */
     public static final int kEnterSceneServerBusy_VALUE = 3028;
+    /**
+     * <code>kSceneChannelUnavailable = 3029;</code>
+     */
+    public static final int kSceneChannelUnavailable_VALUE = 3029;
+    /**
+     * <code>kSceneChannelSwitchCooldown = 3030;</code>
+     */
+    public static final int kSceneChannelSwitchCooldown_VALUE = 3030;
 
 
     public final int getNumber() {
@@ -311,7 +215,6 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
       switch (value) {
         case 0: return kScene_errorOK;
         case 3000: return kEnterSceneNotFound;
-        case 3001: return kEnterSceneNotFull;
         case 3002: return kEnterSceneMainFull;
         case 3003: return kEnterNodeUnavailable;
         case 3004: return kEnterSceneServerType;
@@ -319,26 +222,15 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
         case 3006: return kEnterSceneSceneFull;
         case 3007: return kEnterSceneSceneNotFound;
         case 3008: return kEnterSceneYouInCurrentScene;
-        case 3009: return kEnterSceneEnterCrossRoomScene;
-        case 3010: return kEnterSceneGsInfoNull;
-        case 3011: return kEnterSceneGsFull;
-        case 3012: return kEnterSceneYourSceneIsNull;
-        case 3013: return kEnterSceneChangeSceneOffLine;
         case 3014: return kEnterSceneChangingScene;
-        case 3015: return kEnterSceneChangingGs;
-        case 3016: return kChangeScenePlayerQueueNotFound;
-        case 3017: return kChangeScenePlayerQueueFull;
-        case 3018: return kChangeScenePlayerQueueComponentGsNull;
-        case 3019: return kChangeScenePlayerQueueComponentEmpty;
-        case 3020: return kChangeSceneEnQueueNotSameGs;
-        case 3021: return kInvalidEnterSceneParameters;
-        case 3022: return kCheckEnterSceneCreator;
         case 3023: return kEnterSceneFailed;
         case 3024: return kZoneTravelTargetZoneNotFound;
         case 3025: return kZoneTravelInBattle;
         case 3026: return kZoneTravelInTeam;
         case 3027: return kZoneTravelTargetBusy;
         case 3028: return kEnterSceneServerBusy;
+        case 3029: return kSceneChannelUnavailable;
+        case 3030: return kSceneChannelSwitchCooldown;
         default: return null;
       }
     }
@@ -404,32 +296,21 @@ public final class SceneErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\025scene_error_tip.proto*\243\007\n\013scene_error\022" +
+      "\n\025scene_error_tip.proto*\214\004\n\013scene_error\022" +
       "\022\n\016kScene_errorOK\020\000\022\030\n\023kEnterSceneNotFou" +
-      "nd\020\270\027\022\027\n\022kEnterSceneNotFull\020\271\027\022\030\n\023kEnter" +
-      "SceneMainFull\020\272\027\022\032\n\025kEnterNodeUnavailabl" +
-      "e\020\273\027\022\032\n\025kEnterSceneServerType\020\274\027\022\032\n\025kEnt" +
-      "erSceneParamError\020\275\027\022\031\n\024kEnterSceneScene" +
-      "Full\020\276\027\022\035\n\030kEnterSceneSceneNotFound\020\277\027\022!" +
-      "\n\034kEnterSceneYouInCurrentScene\020\300\027\022#\n\036kEn" +
-      "terSceneEnterCrossRoomScene\020\301\027\022\032\n\025kEnter" +
-      "SceneGsInfoNull\020\302\027\022\026\n\021kEnterSceneGsFull\020" +
-      "\303\027\022\037\n\032kEnterSceneYourSceneIsNull\020\304\027\022\"\n\035k" +
-      "EnterSceneChangeSceneOffLine\020\305\027\022\035\n\030kEnte" +
-      "rSceneChangingScene\020\306\027\022\032\n\025kEnterSceneCha" +
-      "ngingGs\020\307\027\022$\n\037kChangeScenePlayerQueueNot" +
-      "Found\020\310\027\022 \n\033kChangeScenePlayerQueueFull\020" +
-      "\311\027\022+\n&kChangeScenePlayerQueueComponentGs" +
-      "Null\020\312\027\022*\n%kChangeScenePlayerQueueCompon" +
-      "entEmpty\020\313\027\022!\n\034kChangeSceneEnQueueNotSam" +
-      "eGs\020\314\027\022!\n\034kInvalidEnterSceneParameters\020\315" +
-      "\027\022\034\n\027kCheckEnterSceneCreator\020\316\027\022\026\n\021kEnte" +
-      "rSceneFailed\020\317\027\022\"\n\035kZoneTravelTargetZone" +
-      "NotFound\020\320\027\022\030\n\023kZoneTravelInBattle\020\321\027\022\026\n" +
-      "\021kZoneTravelInTeam\020\322\027\022\032\n\025kZoneTravelTarg" +
-      "etBusy\020\323\027\022\032\n\025kEnterSceneServerBusy\020\324\027B$\n" +
-      "\016com.game.tableZ\022generated/pb/tableb\006pro" +
-      "to3"
+      "nd\020\270\027\022\030\n\023kEnterSceneMainFull\020\272\027\022\032\n\025kEnte" +
+      "rNodeUnavailable\020\273\027\022\032\n\025kEnterSceneServer" +
+      "Type\020\274\027\022\032\n\025kEnterSceneParamError\020\275\027\022\031\n\024k" +
+      "EnterSceneSceneFull\020\276\027\022\035\n\030kEnterSceneSce" +
+      "neNotFound\020\277\027\022!\n\034kEnterSceneYouInCurrent" +
+      "Scene\020\300\027\022\035\n\030kEnterSceneChangingScene\020\306\027\022" +
+      "\026\n\021kEnterSceneFailed\020\317\027\022\"\n\035kZoneTravelTa" +
+      "rgetZoneNotFound\020\320\027\022\030\n\023kZoneTravelInBatt" +
+      "le\020\321\027\022\026\n\021kZoneTravelInTeam\020\322\027\022\032\n\025kZoneTr" +
+      "avelTargetBusy\020\323\027\022\032\n\025kEnterSceneServerBu" +
+      "sy\020\324\027\022\035\n\030kSceneChannelUnavailable\020\325\027\022 \n\033" +
+      "kSceneChannelSwitchCooldown\020\326\027B$\n\016com.ga" +
+      "me.tableZ\022generated/pb/tableb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

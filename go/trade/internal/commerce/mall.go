@@ -153,12 +153,16 @@ var mallOrderID = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 // errRolePreparing 表示买家角色还在投票,这一轮判不了退不退款。不是拒绝:商城的待办还在,下一轮绕回来再判。
 var errRolePreparing = errors.New("buyer role is still in the freeze vote, decide again next round")
 
+// mallSKU 的发放物二选一,口径同 mallIntent,但数量是每份的、没乘购买份数。商城还会带 title(后台备注名),不往玩家下发,这里不收。
 type mallSKU struct {
-	ID        uint64 `json:"skuId"`
-	Title     string `json:"title"`
-	Price     uint64 `json:"priceMinor"`
-	Currency  string `json:"currency"`
-	Available uint64 `json:"available"`
+	ID             uint64 `json:"skuId"`
+	Price          uint64 `json:"priceMinor"`
+	Currency       string `json:"currency"`
+	Available      uint64 `json:"available"`
+	ItemConfigID   uint32 `json:"itemConfigId"`
+	CountPerUnit   uint32 `json:"countPerUnit"`
+	CurrencyType   uint32 `json:"currencyType"`
+	CurrencyAmount uint64 `json:"currencyAmount"`
 }
 
 func NewMall(base, gateway, delivery string, e *Engine) (*Mall, error) {
@@ -255,7 +259,8 @@ func (m *Mall) Skus(ctx context.Context, player, after uint64, limit uint32) (*t
 		if s.ID <= after {
 			continue
 		}
-		out.Skus = append(out.Skus, &tradepb.OfficialSkuView{SkuId: s.ID, Title: s.Title, PriceMinor: s.Price, Currency: s.Currency, Available: s.Available})
+		out.Skus = append(out.Skus, &tradepb.OfficialSkuView{SkuId: s.ID, PriceMinor: s.Price, Currency: s.Currency, Available: s.Available,
+			GrantItemConfigId: s.ItemConfigID, GrantItemCount: s.CountPerUnit, GrantCurrencyType: s.CurrencyType, GrantCurrencyAmount: s.CurrencyAmount})
 		out.NextSkuId = s.ID
 		if len(out.Skus) >= int(min(max(limit, 1), 100)) {
 			break

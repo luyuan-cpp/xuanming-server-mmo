@@ -2740,6 +2740,18 @@ func (s *Store) resolveOverdueKnockoutMatches(ctx context.Context, seasonID uint
 	})
 }
 
+// CountLiveTournamentKnockoutGames 返回赛季里正在打(IN_BATTLE)或在 BO3 局间换阵(INTERMISSION)的淘汰赛对局数。
+// GM 把时钟拨到结算时刻之前先问这里(logic/tournament_gm_logic.go):这时拨钟,依赖这场的下一轮对局会按缺席判掉,
+// 这场的结果晚到又会改写已经结算的名次。实时推进碰不到这种情形:各轮截止相隔 knockout_round_timeout_seconds(默认 4 小时)。
+func (s *Store) CountLiveTournamentKnockoutGames(ctx context.Context, seasonID uint32) (int, error) {
+	var live int
+	err := s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM match_tournament_match WHERE season_id=? AND phase=? AND state IN(?,?)",
+		seasonID, uint32(pb.TournamentMatchPhase_TOURNAMENT_MATCH_PHASE_KNOCKOUT),
+		uint32(pb.TournamentMatchState_TOURNAMENT_MATCH_STATE_IN_BATTLE),
+		uint32(pb.TournamentMatchState_TOURNAMENT_MATCH_STATE_INTERMISSION)).Scan(&live)
+	return live, err
+}
+
 func (s *Store) estimateTournamentSettlement(ctx context.Context, seasonID uint32, stamp uint64) (ready bool, neededIDs int, err error) {
 	season, err := scanTournamentSeason(s.DB.QueryRowContext(ctx, "SELECT "+tournamentSeasonCols+" FROM match_tournament_season WHERE season_id=?", seasonID))
 	if err != nil || season.Stage != uint32(pb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT) {

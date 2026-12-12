@@ -1,4 +1,3 @@
-
 package table
 
 import (
@@ -9,42 +8,42 @@ import (
 )
 
 // SchemaDigest 是整批服务端配置表的数据布局摘要(16 位小写十六进制,docs/design/config-table-hot-reload.md §5.1)。
-const SchemaDigest = "88750c2d961d8710"
+const SchemaDigest = "b3f285eddd4cc33c"
 
 var hotReloadableTables = map[string]bool{
-	"ActivitySchedule": true,
-	"ActivityVitalityReward": true,
-	"ActivityVitalityRule": true,
+	"ActivitySchedule":        true,
+	"ActivityVitalityReward":  true,
+	"ActivityVitalityRule":    true,
 	"BattleProgressionReward": true,
-	"BattleProgressionRule": true,
-	"Buff": true,
-	"Cooldown": true,
-	"EquipAffixQuality": true,
-	"FestivalBeastActivity": true,
-	"FestivalBeastTier": true,
-	"GuildDonate": true,
-	"GuildShop": true,
-	"GuildWarMilestone": true,
-	"GuildWarRule": true,
-	"JianghuRule": true,
-	"MessageLimiter": true,
-	"Monster": true,
-	"MysteryMerchantGoods": true,
-	"MysteryMerchantRule": true,
-	"PlayerLevelExp": true,
-	"RewardedAdSlot": true,
-	"SeasonRule": true,
-	"SeasonSeal": true,
-	"Skill": true,
-	"SkillPermission": true,
-	"SkillScrollCraft": true,
-	"SpiritShopGoods": true,
-	"SpiritShopLimitGroup": true,
-	"TravelPassSeason": true,
-	"TravelPassTier": true,
-	"TrialJournalEntry": true,
-	"TrialJournalMilestone": true,
-	"TrialJournalSeal": true,
+	"BattleProgressionRule":   true,
+	"Buff":                    true,
+	"Cooldown":                true,
+	"EquipAffixQuality":       true,
+	"FestivalBeastActivity":   true,
+	"FestivalBeastTier":       true,
+	"GuildDonate":             true,
+	"GuildShop":               true,
+	"GuildWarMilestone":       true,
+	"GuildWarRule":            true,
+	"JianghuRule":             true,
+	"MessageLimiter":          true,
+	"Monster":                 true,
+	"MysteryMerchantGoods":    true,
+	"MysteryMerchantRule":     true,
+	"PlayerLevelExp":          true,
+	"RewardedAdSlot":          true,
+	"SeasonRule":              true,
+	"SeasonSeal":              true,
+	"Skill":                   true,
+	"SkillPermission":         true,
+	"SkillScrollCraft":        true,
+	"SpiritShopGoods":         true,
+	"SpiritShopLimitGroup":    true,
+	"TravelPassSeason":        true,
+	"TravelPassTier":          true,
+	"TrialJournalEntry":       true,
+	"TrialJournalMilestone":   true,
+	"TrialJournalSeal":        true,
 }
 
 var allTableNames = []string{
@@ -69,6 +68,7 @@ var allTableNames = []string{
 	"Class",
 	"Condition",
 	"Cooldown",
+	"CosmeticShowcase",
 	"Dungeon",
 	"EquipAffixPool",
 	"EquipAffixQuality",
@@ -156,90 +156,91 @@ type BundleIdentity struct {
 
 // TableSet 持有整批不可变表快照:需要跨多张表读同一版本的业务先取 ts := table.Current() 再经 ts 读取。
 type TableSet struct {
-	Identity BundleIdentity
-	ActivitySchedule *ActivityScheduleTableManager
-	ActivityVitalityReward *ActivityVitalityRewardTableManager
-	ActivityVitalityRule *ActivityVitalityRuleTableManager
-	ActorActionCombatState *ActorActionCombatStateTableManager
-	ActorActionState *ActorActionStateTableManager
-	AfkPassRule *AfkPassRuleTableManager
-	AppearanceRule *AppearanceRuleTableManager
-	AppearanceSeries *AppearanceSeriesTableManager
-	AttributeAllocRatio *AttributeAllocRatioTableManager
-	AttributeAutoPlan *AttributeAutoPlanTableManager
-	AttributeDimension *AttributeDimensionTableManager
-	AttributePool *AttributePoolTableManager
-	AttributeRule *AttributeRuleTableManager
-	BaseScene *BaseSceneTableManager
+	Identity                BundleIdentity
+	ActivitySchedule        *ActivityScheduleTableManager
+	ActivityVitalityReward  *ActivityVitalityRewardTableManager
+	ActivityVitalityRule    *ActivityVitalityRuleTableManager
+	ActorActionCombatState  *ActorActionCombatStateTableManager
+	ActorActionState        *ActorActionStateTableManager
+	AfkPassRule             *AfkPassRuleTableManager
+	AppearanceRule          *AppearanceRuleTableManager
+	AppearanceSeries        *AppearanceSeriesTableManager
+	AttributeAllocRatio     *AttributeAllocRatioTableManager
+	AttributeAutoPlan       *AttributeAutoPlanTableManager
+	AttributeDimension      *AttributeDimensionTableManager
+	AttributePool           *AttributePoolTableManager
+	AttributeRule           *AttributeRuleTableManager
+	BaseScene               *BaseSceneTableManager
 	BattleProgressionReward *BattleProgressionRewardTableManager
-	BattleProgressionRule *BattleProgressionRuleTableManager
-	Buff *BuffTableManager
-	CharacterAppearance *CharacterAppearanceTableManager
-	Class *ClassTableManager
-	Condition *ConditionTableManager
-	Cooldown *CooldownTableManager
-	Dungeon *DungeonTableManager
-	EquipAffixPool *EquipAffixPoolTableManager
-	EquipAffixQuality *EquipAffixQualityTableManager
-	EquipAffixRule *EquipAffixRuleTableManager
-	EquipArtifact *EquipArtifactTableManager
-	EquipAttribute *EquipAttributeTableManager
-	EquipAttributeCap *EquipAttributeCapTableManager
-	EquipEnhance *EquipEnhanceTableManager
-	EquipGem *EquipGemTableManager
-	EquipGemSocket *EquipGemSocketTableManager
-	EquipSlot *EquipSlotTableManager
-	EquipV1Affix *EquipV1AffixTableManager
-	FestivalBeastActivity *FestivalBeastActivityTableManager
-	FestivalBeastTier *FestivalBeastTierTableManager
-	GlobalVariable *GlobalVariableTableManager
-	GuildActivity *GuildActivityTableManager
-	GuildDonate *GuildDonateTableManager
-	GuildLevel *GuildLevelTableManager
-	GuildRule *GuildRuleTableManager
-	GuildShop *GuildShopTableManager
-	GuildWarMilestone *GuildWarMilestoneTableManager
-	GuildWarRule *GuildWarRuleTableManager
-	Item *ItemTableManager
-	JianghuRule *JianghuRuleTableManager
-	MessageLimiter *MessageLimiterTableManager
-	Mirror *MirrorTableManager
-	Mission *MissionTableManager
-	Monster *MonsterTableManager
-	MysteryMerchantGoods *MysteryMerchantGoodsTableManager
-	MysteryMerchantRule *MysteryMerchantRuleTableManager
-	MysteryMerchantSpot *MysteryMerchantSpotTableManager
-	Pet *PetTableManager
-	PetCosmetic *PetCosmeticTableManager
-	PetEntry *PetEntryTableManager
-	PetRule *PetRuleTableManager
-	PetTier *PetTierTableManager
-	PlayMode *PlayModeTableManager
-	PlayerLevelExp *PlayerLevelExpTableManager
-	RankedPreset *RankedPresetTableManager
-	RankedRule *RankedRuleTableManager
-	Reward *RewardTableManager
-	RewardedAdSlot *RewardedAdSlotTableManager
-	RoleNameRule *RoleNameRuleTableManager
-	SeasonRule *SeasonRuleTableManager
-	SeasonSeal *SeasonSealTableManager
-	Skill *SkillTableManager
-	SkillPermission *SkillPermissionTableManager
-	SkillScrollCraft *SkillScrollCraftTableManager
-	SkillVfxCosmetic *SkillVfxCosmeticTableManager
-	SpiritShopGoods *SpiritShopGoodsTableManager
-	SpiritShopLimitGroup *SpiritShopLimitGroupTableManager
-	Test *TestTableManager
-	TestMultiKey *TestMultiKeyTableManager
-	TournamentReward *TournamentRewardTableManager
-	TournamentRule *TournamentRuleTableManager
-	TravelPassSeason *TravelPassSeasonTableManager
-	TravelPassTier *TravelPassTierTableManager
-	TrialJournalEntry *TrialJournalEntryTableManager
-	TrialJournalMilestone *TrialJournalMilestoneTableManager
-	TrialJournalSeal *TrialJournalSealTableManager
-	World *WorldTableManager
-	ZoneGroup *ZoneGroupTableManager
+	BattleProgressionRule   *BattleProgressionRuleTableManager
+	Buff                    *BuffTableManager
+	CharacterAppearance     *CharacterAppearanceTableManager
+	Class                   *ClassTableManager
+	Condition               *ConditionTableManager
+	Cooldown                *CooldownTableManager
+	CosmeticShowcase        *CosmeticShowcaseTableManager
+	Dungeon                 *DungeonTableManager
+	EquipAffixPool          *EquipAffixPoolTableManager
+	EquipAffixQuality       *EquipAffixQualityTableManager
+	EquipAffixRule          *EquipAffixRuleTableManager
+	EquipArtifact           *EquipArtifactTableManager
+	EquipAttribute          *EquipAttributeTableManager
+	EquipAttributeCap       *EquipAttributeCapTableManager
+	EquipEnhance            *EquipEnhanceTableManager
+	EquipGem                *EquipGemTableManager
+	EquipGemSocket          *EquipGemSocketTableManager
+	EquipSlot               *EquipSlotTableManager
+	EquipV1Affix            *EquipV1AffixTableManager
+	FestivalBeastActivity   *FestivalBeastActivityTableManager
+	FestivalBeastTier       *FestivalBeastTierTableManager
+	GlobalVariable          *GlobalVariableTableManager
+	GuildActivity           *GuildActivityTableManager
+	GuildDonate             *GuildDonateTableManager
+	GuildLevel              *GuildLevelTableManager
+	GuildRule               *GuildRuleTableManager
+	GuildShop               *GuildShopTableManager
+	GuildWarMilestone       *GuildWarMilestoneTableManager
+	GuildWarRule            *GuildWarRuleTableManager
+	Item                    *ItemTableManager
+	JianghuRule             *JianghuRuleTableManager
+	MessageLimiter          *MessageLimiterTableManager
+	Mirror                  *MirrorTableManager
+	Mission                 *MissionTableManager
+	Monster                 *MonsterTableManager
+	MysteryMerchantGoods    *MysteryMerchantGoodsTableManager
+	MysteryMerchantRule     *MysteryMerchantRuleTableManager
+	MysteryMerchantSpot     *MysteryMerchantSpotTableManager
+	Pet                     *PetTableManager
+	PetCosmetic             *PetCosmeticTableManager
+	PetEntry                *PetEntryTableManager
+	PetRule                 *PetRuleTableManager
+	PetTier                 *PetTierTableManager
+	PlayMode                *PlayModeTableManager
+	PlayerLevelExp          *PlayerLevelExpTableManager
+	RankedPreset            *RankedPresetTableManager
+	RankedRule              *RankedRuleTableManager
+	Reward                  *RewardTableManager
+	RewardedAdSlot          *RewardedAdSlotTableManager
+	RoleNameRule            *RoleNameRuleTableManager
+	SeasonRule              *SeasonRuleTableManager
+	SeasonSeal              *SeasonSealTableManager
+	Skill                   *SkillTableManager
+	SkillPermission         *SkillPermissionTableManager
+	SkillScrollCraft        *SkillScrollCraftTableManager
+	SkillVfxCosmetic        *SkillVfxCosmeticTableManager
+	SpiritShopGoods         *SpiritShopGoodsTableManager
+	SpiritShopLimitGroup    *SpiritShopLimitGroupTableManager
+	Test                    *TestTableManager
+	TestMultiKey            *TestMultiKeyTableManager
+	TournamentReward        *TournamentRewardTableManager
+	TournamentRule          *TournamentRuleTableManager
+	TravelPassSeason        *TravelPassSeasonTableManager
+	TravelPassTier          *TravelPassTierTableManager
+	TrialJournalEntry       *TrialJournalEntryTableManager
+	TrialJournalMilestone   *TrialJournalMilestoneTableManager
+	TrialJournalSeal        *TrialJournalSealTableManager
+	World                   *WorldTableManager
+	ZoneGroup               *ZoneGroupTableManager
 }
 
 var (
@@ -262,89 +263,90 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 		Identity: BundleIdentity{
 			SchemaDigest: SchemaDigest,
 		},
-		ActivitySchedule: NewActivityScheduleTableManager(),
-		ActivityVitalityReward: NewActivityVitalityRewardTableManager(),
-		ActivityVitalityRule: NewActivityVitalityRuleTableManager(),
-		ActorActionCombatState: NewActorActionCombatStateTableManager(),
-		ActorActionState: NewActorActionStateTableManager(),
-		AfkPassRule: NewAfkPassRuleTableManager(),
-		AppearanceRule: NewAppearanceRuleTableManager(),
-		AppearanceSeries: NewAppearanceSeriesTableManager(),
-		AttributeAllocRatio: NewAttributeAllocRatioTableManager(),
-		AttributeAutoPlan: NewAttributeAutoPlanTableManager(),
-		AttributeDimension: NewAttributeDimensionTableManager(),
-		AttributePool: NewAttributePoolTableManager(),
-		AttributeRule: NewAttributeRuleTableManager(),
-		BaseScene: NewBaseSceneTableManager(),
+		ActivitySchedule:        NewActivityScheduleTableManager(),
+		ActivityVitalityReward:  NewActivityVitalityRewardTableManager(),
+		ActivityVitalityRule:    NewActivityVitalityRuleTableManager(),
+		ActorActionCombatState:  NewActorActionCombatStateTableManager(),
+		ActorActionState:        NewActorActionStateTableManager(),
+		AfkPassRule:             NewAfkPassRuleTableManager(),
+		AppearanceRule:          NewAppearanceRuleTableManager(),
+		AppearanceSeries:        NewAppearanceSeriesTableManager(),
+		AttributeAllocRatio:     NewAttributeAllocRatioTableManager(),
+		AttributeAutoPlan:       NewAttributeAutoPlanTableManager(),
+		AttributeDimension:      NewAttributeDimensionTableManager(),
+		AttributePool:           NewAttributePoolTableManager(),
+		AttributeRule:           NewAttributeRuleTableManager(),
+		BaseScene:               NewBaseSceneTableManager(),
 		BattleProgressionReward: NewBattleProgressionRewardTableManager(),
-		BattleProgressionRule: NewBattleProgressionRuleTableManager(),
-		Buff: NewBuffTableManager(),
-		CharacterAppearance: NewCharacterAppearanceTableManager(),
-		Class: NewClassTableManager(),
-		Condition: NewConditionTableManager(),
-		Cooldown: NewCooldownTableManager(),
-		Dungeon: NewDungeonTableManager(),
-		EquipAffixPool: NewEquipAffixPoolTableManager(),
-		EquipAffixQuality: NewEquipAffixQualityTableManager(),
-		EquipAffixRule: NewEquipAffixRuleTableManager(),
-		EquipArtifact: NewEquipArtifactTableManager(),
-		EquipAttribute: NewEquipAttributeTableManager(),
-		EquipAttributeCap: NewEquipAttributeCapTableManager(),
-		EquipEnhance: NewEquipEnhanceTableManager(),
-		EquipGem: NewEquipGemTableManager(),
-		EquipGemSocket: NewEquipGemSocketTableManager(),
-		EquipSlot: NewEquipSlotTableManager(),
-		EquipV1Affix: NewEquipV1AffixTableManager(),
-		FestivalBeastActivity: NewFestivalBeastActivityTableManager(),
-		FestivalBeastTier: NewFestivalBeastTierTableManager(),
-		GlobalVariable: NewGlobalVariableTableManager(),
-		GuildActivity: NewGuildActivityTableManager(),
-		GuildDonate: NewGuildDonateTableManager(),
-		GuildLevel: NewGuildLevelTableManager(),
-		GuildRule: NewGuildRuleTableManager(),
-		GuildShop: NewGuildShopTableManager(),
-		GuildWarMilestone: NewGuildWarMilestoneTableManager(),
-		GuildWarRule: NewGuildWarRuleTableManager(),
-		Item: NewItemTableManager(),
-		JianghuRule: NewJianghuRuleTableManager(),
-		MessageLimiter: NewMessageLimiterTableManager(),
-		Mirror: NewMirrorTableManager(),
-		Mission: NewMissionTableManager(),
-		Monster: NewMonsterTableManager(),
-		MysteryMerchantGoods: NewMysteryMerchantGoodsTableManager(),
-		MysteryMerchantRule: NewMysteryMerchantRuleTableManager(),
-		MysteryMerchantSpot: NewMysteryMerchantSpotTableManager(),
-		Pet: NewPetTableManager(),
-		PetCosmetic: NewPetCosmeticTableManager(),
-		PetEntry: NewPetEntryTableManager(),
-		PetRule: NewPetRuleTableManager(),
-		PetTier: NewPetTierTableManager(),
-		PlayMode: NewPlayModeTableManager(),
-		PlayerLevelExp: NewPlayerLevelExpTableManager(),
-		RankedPreset: NewRankedPresetTableManager(),
-		RankedRule: NewRankedRuleTableManager(),
-		Reward: NewRewardTableManager(),
-		RewardedAdSlot: NewRewardedAdSlotTableManager(),
-		RoleNameRule: NewRoleNameRuleTableManager(),
-		SeasonRule: NewSeasonRuleTableManager(),
-		SeasonSeal: NewSeasonSealTableManager(),
-		Skill: NewSkillTableManager(),
-		SkillPermission: NewSkillPermissionTableManager(),
-		SkillScrollCraft: NewSkillScrollCraftTableManager(),
-		SkillVfxCosmetic: NewSkillVfxCosmeticTableManager(),
-		SpiritShopGoods: NewSpiritShopGoodsTableManager(),
-		SpiritShopLimitGroup: NewSpiritShopLimitGroupTableManager(),
-		Test: NewTestTableManager(),
-		TestMultiKey: NewTestMultiKeyTableManager(),
-		TournamentReward: NewTournamentRewardTableManager(),
-		TournamentRule: NewTournamentRuleTableManager(),
-		TravelPassSeason: NewTravelPassSeasonTableManager(),
-		TravelPassTier: NewTravelPassTierTableManager(),
-		TrialJournalEntry: NewTrialJournalEntryTableManager(),
-		TrialJournalMilestone: NewTrialJournalMilestoneTableManager(),
-		TrialJournalSeal: NewTrialJournalSealTableManager(),
-		World: NewWorldTableManager(),
-		ZoneGroup: NewZoneGroupTableManager(),
+		BattleProgressionRule:   NewBattleProgressionRuleTableManager(),
+		Buff:                    NewBuffTableManager(),
+		CharacterAppearance:     NewCharacterAppearanceTableManager(),
+		Class:                   NewClassTableManager(),
+		Condition:               NewConditionTableManager(),
+		Cooldown:                NewCooldownTableManager(),
+		CosmeticShowcase:        NewCosmeticShowcaseTableManager(),
+		Dungeon:                 NewDungeonTableManager(),
+		EquipAffixPool:          NewEquipAffixPoolTableManager(),
+		EquipAffixQuality:       NewEquipAffixQualityTableManager(),
+		EquipAffixRule:          NewEquipAffixRuleTableManager(),
+		EquipArtifact:           NewEquipArtifactTableManager(),
+		EquipAttribute:          NewEquipAttributeTableManager(),
+		EquipAttributeCap:       NewEquipAttributeCapTableManager(),
+		EquipEnhance:            NewEquipEnhanceTableManager(),
+		EquipGem:                NewEquipGemTableManager(),
+		EquipGemSocket:          NewEquipGemSocketTableManager(),
+		EquipSlot:               NewEquipSlotTableManager(),
+		EquipV1Affix:            NewEquipV1AffixTableManager(),
+		FestivalBeastActivity:   NewFestivalBeastActivityTableManager(),
+		FestivalBeastTier:       NewFestivalBeastTierTableManager(),
+		GlobalVariable:          NewGlobalVariableTableManager(),
+		GuildActivity:           NewGuildActivityTableManager(),
+		GuildDonate:             NewGuildDonateTableManager(),
+		GuildLevel:              NewGuildLevelTableManager(),
+		GuildRule:               NewGuildRuleTableManager(),
+		GuildShop:               NewGuildShopTableManager(),
+		GuildWarMilestone:       NewGuildWarMilestoneTableManager(),
+		GuildWarRule:            NewGuildWarRuleTableManager(),
+		Item:                    NewItemTableManager(),
+		JianghuRule:             NewJianghuRuleTableManager(),
+		MessageLimiter:          NewMessageLimiterTableManager(),
+		Mirror:                  NewMirrorTableManager(),
+		Mission:                 NewMissionTableManager(),
+		Monster:                 NewMonsterTableManager(),
+		MysteryMerchantGoods:    NewMysteryMerchantGoodsTableManager(),
+		MysteryMerchantRule:     NewMysteryMerchantRuleTableManager(),
+		MysteryMerchantSpot:     NewMysteryMerchantSpotTableManager(),
+		Pet:                     NewPetTableManager(),
+		PetCosmetic:             NewPetCosmeticTableManager(),
+		PetEntry:                NewPetEntryTableManager(),
+		PetRule:                 NewPetRuleTableManager(),
+		PetTier:                 NewPetTierTableManager(),
+		PlayMode:                NewPlayModeTableManager(),
+		PlayerLevelExp:          NewPlayerLevelExpTableManager(),
+		RankedPreset:            NewRankedPresetTableManager(),
+		RankedRule:              NewRankedRuleTableManager(),
+		Reward:                  NewRewardTableManager(),
+		RewardedAdSlot:          NewRewardedAdSlotTableManager(),
+		RoleNameRule:            NewRoleNameRuleTableManager(),
+		SeasonRule:              NewSeasonRuleTableManager(),
+		SeasonSeal:              NewSeasonSealTableManager(),
+		Skill:                   NewSkillTableManager(),
+		SkillPermission:         NewSkillPermissionTableManager(),
+		SkillScrollCraft:        NewSkillScrollCraftTableManager(),
+		SkillVfxCosmetic:        NewSkillVfxCosmeticTableManager(),
+		SpiritShopGoods:         NewSpiritShopGoodsTableManager(),
+		SpiritShopLimitGroup:    NewSpiritShopLimitGroupTableManager(),
+		Test:                    NewTestTableManager(),
+		TestMultiKey:            NewTestMultiKeyTableManager(),
+		TournamentReward:        NewTournamentRewardTableManager(),
+		TournamentRule:          NewTournamentRuleTableManager(),
+		TravelPassSeason:        NewTravelPassSeasonTableManager(),
+		TravelPassTier:          NewTravelPassTierTableManager(),
+		TrialJournalEntry:       NewTrialJournalEntryTableManager(),
+		TrialJournalMilestone:   NewTrialJournalMilestoneTableManager(),
+		TrialJournalSeal:        NewTrialJournalSealTableManager(),
+		World:                   NewWorldTableManager(),
+		ZoneGroup:               NewZoneGroupTableManager(),
 	}
 	if err := ts.ActivitySchedule.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare ActivitySchedule table failed: %w", err)
@@ -408,6 +410,9 @@ func Prepare(configDir string, useBinary bool) (*TableSet, error) {
 	}
 	if err := ts.Cooldown.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare Cooldown table failed: %w", err)
+	}
+	if err := ts.CosmeticShowcase.Load(configDir, useBinary); err != nil {
+		return nil, fmt.Errorf("prepare CosmeticShowcase table failed: %w", err)
 	}
 	if err := ts.Dungeon.Load(configDir, useBinary); err != nil {
 		return nil, fmt.Errorf("prepare Dungeon table failed: %w", err)
@@ -668,6 +673,9 @@ func Commit(ts *TableSet) {
 	if ts.Cooldown != nil {
 		CooldownTableManagerInstance.swapSnapshot(ts.Cooldown.snap.Load())
 	}
+	if ts.CosmeticShowcase != nil {
+		CosmeticShowcaseTableManagerInstance.swapSnapshot(ts.CosmeticShowcase.snap.Load())
+	}
 	if ts.Dungeon != nil {
 		DungeonTableManagerInstance.swapSnapshot(ts.Dungeon.snap.Load())
 	}
@@ -898,92 +906,93 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 			SchemaDigest: SchemaDigest,
 			Source:       "image",
 		},
-		ActivitySchedule: NewActivityScheduleTableManager(),
-		ActivityVitalityReward: NewActivityVitalityRewardTableManager(),
-		ActivityVitalityRule: NewActivityVitalityRuleTableManager(),
-		ActorActionCombatState: NewActorActionCombatStateTableManager(),
-		ActorActionState: NewActorActionStateTableManager(),
-		AfkPassRule: NewAfkPassRuleTableManager(),
-		AppearanceRule: NewAppearanceRuleTableManager(),
-		AppearanceSeries: NewAppearanceSeriesTableManager(),
-		AttributeAllocRatio: NewAttributeAllocRatioTableManager(),
-		AttributeAutoPlan: NewAttributeAutoPlanTableManager(),
-		AttributeDimension: NewAttributeDimensionTableManager(),
-		AttributePool: NewAttributePoolTableManager(),
-		AttributeRule: NewAttributeRuleTableManager(),
-		BaseScene: NewBaseSceneTableManager(),
+		ActivitySchedule:        NewActivityScheduleTableManager(),
+		ActivityVitalityReward:  NewActivityVitalityRewardTableManager(),
+		ActivityVitalityRule:    NewActivityVitalityRuleTableManager(),
+		ActorActionCombatState:  NewActorActionCombatStateTableManager(),
+		ActorActionState:        NewActorActionStateTableManager(),
+		AfkPassRule:             NewAfkPassRuleTableManager(),
+		AppearanceRule:          NewAppearanceRuleTableManager(),
+		AppearanceSeries:        NewAppearanceSeriesTableManager(),
+		AttributeAllocRatio:     NewAttributeAllocRatioTableManager(),
+		AttributeAutoPlan:       NewAttributeAutoPlanTableManager(),
+		AttributeDimension:      NewAttributeDimensionTableManager(),
+		AttributePool:           NewAttributePoolTableManager(),
+		AttributeRule:           NewAttributeRuleTableManager(),
+		BaseScene:               NewBaseSceneTableManager(),
 		BattleProgressionReward: NewBattleProgressionRewardTableManager(),
-		BattleProgressionRule: NewBattleProgressionRuleTableManager(),
-		Buff: NewBuffTableManager(),
-		CharacterAppearance: NewCharacterAppearanceTableManager(),
-		Class: NewClassTableManager(),
-		Condition: NewConditionTableManager(),
-		Cooldown: NewCooldownTableManager(),
-		Dungeon: NewDungeonTableManager(),
-		EquipAffixPool: NewEquipAffixPoolTableManager(),
-		EquipAffixQuality: NewEquipAffixQualityTableManager(),
-		EquipAffixRule: NewEquipAffixRuleTableManager(),
-		EquipArtifact: NewEquipArtifactTableManager(),
-		EquipAttribute: NewEquipAttributeTableManager(),
-		EquipAttributeCap: NewEquipAttributeCapTableManager(),
-		EquipEnhance: NewEquipEnhanceTableManager(),
-		EquipGem: NewEquipGemTableManager(),
-		EquipGemSocket: NewEquipGemSocketTableManager(),
-		EquipSlot: NewEquipSlotTableManager(),
-		EquipV1Affix: NewEquipV1AffixTableManager(),
-		FestivalBeastActivity: NewFestivalBeastActivityTableManager(),
-		FestivalBeastTier: NewFestivalBeastTierTableManager(),
-		GlobalVariable: NewGlobalVariableTableManager(),
-		GuildActivity: NewGuildActivityTableManager(),
-		GuildDonate: NewGuildDonateTableManager(),
-		GuildLevel: NewGuildLevelTableManager(),
-		GuildRule: NewGuildRuleTableManager(),
-		GuildShop: NewGuildShopTableManager(),
-		GuildWarMilestone: NewGuildWarMilestoneTableManager(),
-		GuildWarRule: NewGuildWarRuleTableManager(),
-		Item: NewItemTableManager(),
-		JianghuRule: NewJianghuRuleTableManager(),
-		MessageLimiter: NewMessageLimiterTableManager(),
-		Mirror: NewMirrorTableManager(),
-		Mission: NewMissionTableManager(),
-		Monster: NewMonsterTableManager(),
-		MysteryMerchantGoods: NewMysteryMerchantGoodsTableManager(),
-		MysteryMerchantRule: NewMysteryMerchantRuleTableManager(),
-		MysteryMerchantSpot: NewMysteryMerchantSpotTableManager(),
-		Pet: NewPetTableManager(),
-		PetCosmetic: NewPetCosmeticTableManager(),
-		PetEntry: NewPetEntryTableManager(),
-		PetRule: NewPetRuleTableManager(),
-		PetTier: NewPetTierTableManager(),
-		PlayMode: NewPlayModeTableManager(),
-		PlayerLevelExp: NewPlayerLevelExpTableManager(),
-		RankedPreset: NewRankedPresetTableManager(),
-		RankedRule: NewRankedRuleTableManager(),
-		Reward: NewRewardTableManager(),
-		RewardedAdSlot: NewRewardedAdSlotTableManager(),
-		RoleNameRule: NewRoleNameRuleTableManager(),
-		SeasonRule: NewSeasonRuleTableManager(),
-		SeasonSeal: NewSeasonSealTableManager(),
-		Skill: NewSkillTableManager(),
-		SkillPermission: NewSkillPermissionTableManager(),
-		SkillScrollCraft: NewSkillScrollCraftTableManager(),
-		SkillVfxCosmetic: NewSkillVfxCosmeticTableManager(),
-		SpiritShopGoods: NewSpiritShopGoodsTableManager(),
-		SpiritShopLimitGroup: NewSpiritShopLimitGroupTableManager(),
-		Test: NewTestTableManager(),
-		TestMultiKey: NewTestMultiKeyTableManager(),
-		TournamentReward: NewTournamentRewardTableManager(),
-		TournamentRule: NewTournamentRuleTableManager(),
-		TravelPassSeason: NewTravelPassSeasonTableManager(),
-		TravelPassTier: NewTravelPassTierTableManager(),
-		TrialJournalEntry: NewTrialJournalEntryTableManager(),
-		TrialJournalMilestone: NewTrialJournalMilestoneTableManager(),
-		TrialJournalSeal: NewTrialJournalSealTableManager(),
-		World: NewWorldTableManager(),
-		ZoneGroup: NewZoneGroupTableManager(),
+		BattleProgressionRule:   NewBattleProgressionRuleTableManager(),
+		Buff:                    NewBuffTableManager(),
+		CharacterAppearance:     NewCharacterAppearanceTableManager(),
+		Class:                   NewClassTableManager(),
+		Condition:               NewConditionTableManager(),
+		Cooldown:                NewCooldownTableManager(),
+		CosmeticShowcase:        NewCosmeticShowcaseTableManager(),
+		Dungeon:                 NewDungeonTableManager(),
+		EquipAffixPool:          NewEquipAffixPoolTableManager(),
+		EquipAffixQuality:       NewEquipAffixQualityTableManager(),
+		EquipAffixRule:          NewEquipAffixRuleTableManager(),
+		EquipArtifact:           NewEquipArtifactTableManager(),
+		EquipAttribute:          NewEquipAttributeTableManager(),
+		EquipAttributeCap:       NewEquipAttributeCapTableManager(),
+		EquipEnhance:            NewEquipEnhanceTableManager(),
+		EquipGem:                NewEquipGemTableManager(),
+		EquipGemSocket:          NewEquipGemSocketTableManager(),
+		EquipSlot:               NewEquipSlotTableManager(),
+		EquipV1Affix:            NewEquipV1AffixTableManager(),
+		FestivalBeastActivity:   NewFestivalBeastActivityTableManager(),
+		FestivalBeastTier:       NewFestivalBeastTierTableManager(),
+		GlobalVariable:          NewGlobalVariableTableManager(),
+		GuildActivity:           NewGuildActivityTableManager(),
+		GuildDonate:             NewGuildDonateTableManager(),
+		GuildLevel:              NewGuildLevelTableManager(),
+		GuildRule:               NewGuildRuleTableManager(),
+		GuildShop:               NewGuildShopTableManager(),
+		GuildWarMilestone:       NewGuildWarMilestoneTableManager(),
+		GuildWarRule:            NewGuildWarRuleTableManager(),
+		Item:                    NewItemTableManager(),
+		JianghuRule:             NewJianghuRuleTableManager(),
+		MessageLimiter:          NewMessageLimiterTableManager(),
+		Mirror:                  NewMirrorTableManager(),
+		Mission:                 NewMissionTableManager(),
+		Monster:                 NewMonsterTableManager(),
+		MysteryMerchantGoods:    NewMysteryMerchantGoodsTableManager(),
+		MysteryMerchantRule:     NewMysteryMerchantRuleTableManager(),
+		MysteryMerchantSpot:     NewMysteryMerchantSpotTableManager(),
+		Pet:                     NewPetTableManager(),
+		PetCosmetic:             NewPetCosmeticTableManager(),
+		PetEntry:                NewPetEntryTableManager(),
+		PetRule:                 NewPetRuleTableManager(),
+		PetTier:                 NewPetTierTableManager(),
+		PlayMode:                NewPlayModeTableManager(),
+		PlayerLevelExp:          NewPlayerLevelExpTableManager(),
+		RankedPreset:            NewRankedPresetTableManager(),
+		RankedRule:              NewRankedRuleTableManager(),
+		Reward:                  NewRewardTableManager(),
+		RewardedAdSlot:          NewRewardedAdSlotTableManager(),
+		RoleNameRule:            NewRoleNameRuleTableManager(),
+		SeasonRule:              NewSeasonRuleTableManager(),
+		SeasonSeal:              NewSeasonSealTableManager(),
+		Skill:                   NewSkillTableManager(),
+		SkillPermission:         NewSkillPermissionTableManager(),
+		SkillScrollCraft:        NewSkillScrollCraftTableManager(),
+		SkillVfxCosmetic:        NewSkillVfxCosmeticTableManager(),
+		SpiritShopGoods:         NewSpiritShopGoodsTableManager(),
+		SpiritShopLimitGroup:    NewSpiritShopLimitGroupTableManager(),
+		Test:                    NewTestTableManager(),
+		TestMultiKey:            NewTestMultiKeyTableManager(),
+		TournamentReward:        NewTournamentRewardTableManager(),
+		TournamentRule:          NewTournamentRuleTableManager(),
+		TravelPassSeason:        NewTravelPassSeasonTableManager(),
+		TravelPassTier:          NewTravelPassTierTableManager(),
+		TrialJournalEntry:       NewTrialJournalEntryTableManager(),
+		TrialJournalMilestone:   NewTrialJournalMilestoneTableManager(),
+		TrialJournalSeal:        NewTrialJournalSealTableManager(),
+		World:                   NewWorldTableManager(),
+		ZoneGroup:               NewZoneGroupTableManager(),
 	}
 	var wg sync.WaitGroup
-	wg.Add(83)
+	wg.Add(84)
 	go func() {
 		defer wg.Done()
 		if err := ts.ActivitySchedule.Load(configDir, useBinary); err != nil {
@@ -1108,6 +1117,12 @@ func LoadTablesAsync(configDir string, useBinary bool) {
 		defer wg.Done()
 		if err := ts.Cooldown.Load(configDir, useBinary); err != nil {
 			log.Fatalf("failed to load Cooldown table: %v", err)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		if err := ts.CosmeticShowcase.Load(configDir, useBinary); err != nil {
+			log.Fatalf("failed to load CosmeticShowcase table: %v", err)
 		}
 	}()
 	go func() {

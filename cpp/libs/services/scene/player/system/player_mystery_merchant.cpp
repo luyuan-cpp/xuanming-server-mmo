@@ -124,8 +124,6 @@ struct ResolvedGoods
 	uint64_t price = 0;
 	uint32_t discountPercent = 0;
 	uint32_t limitCount = 0;
-	std::string name;
-	std::string description;
 	std::string iconKey;
 };
 
@@ -193,9 +191,6 @@ bool ResolveGoods(const ::MysteryMerchantShelfEntry &entry, ResolvedGoods &out, 
 	out.discountPercent = entry.discount_percent();
 	out.price = merchantrules::DiscountedPrice(goodsRow->price(), entry.discount_percent());
 	out.limitCount = goodsRow->limit_count();
-	// 展示名:商品表有就用商品表的(与帮会商店同一个习惯),否则用物品表的;都没有则留空,客户端不许编造。
-	out.name = goodsRow->name().empty() ? itemRow->name() : goodsRow->name();
-	out.description = itemRow->description();
 	out.iconKey = itemRow->icon_key();
 	return true;
 }
@@ -572,8 +567,6 @@ void PlayerMysteryMerchantSystem::FillInfo(entt::entity player, uint64_t nowMs, 
 		info->set_goods_id(goods.goodsId);
 		info->set_item_config_id(goods.itemConfigId);
 		info->set_item_count(goods.itemCount);
-		info->set_name(goods.name);
-		info->set_description(goods.description);
 		info->set_icon_key(goods.iconKey);
 		info->set_currency_type(static_cast<uint32_t>(goods.currencyType));
 		info->set_original_price(goods.originalPrice);

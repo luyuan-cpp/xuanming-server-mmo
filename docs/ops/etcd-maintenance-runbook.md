@@ -170,14 +170,17 @@ kubectl --context $ctx -n $ns exec etcd-0 -- etcdctl endpoint status --cluster -
 `ETCD_AUTO_COMPACTION_RETENTION=1000000`、`ETCD_QUOTA_BACKEND_BYTES=3221225472`)。命名卷 `etcd-data` 改挂在 `/var/lib/etcd`(以前挂在
 `/bitnami/etcd/data`,卷根就是数据目录,布局没变),已有数据照用;卷是 bitnamilegacy latest(3.6.1)写的,3.6.16 是补丁升级。
 
-- **只对新建的容器生效**。`tools/scripts/start_game.ps1` 起 compose 带 `--no-recreate`,既有 etcd 容器不会换镜像,要重建:
+- **既有容器怎样换上新镜像与参数**(2026-12-11 修订;以前 `start_game.ps1` 一律 `--no-recreate`,既有容器永远不换,要手工
+  `--force-recreate`,见 [Kafka 消费组 owner](../design/kafka-bound-consumer-group.md) §16.7):`tools/scripts/start_game.ps1` 在本仓的
+  Go 服务与 C++ 节点都没在跑时启动,`compose up` 发现既有 etcd 容器与 compose 定义不一致,就按定义重建它;有在跑的,原样复用旧容器,
+  打一行 `Game processes are running (...); existing Docker containers are reused as they are` 告警,等下次停服后启动再重建。
+  缺的镜像由启动脚本先按钉版拉一次,拉不到就停。数据在命名卷 `etcd-data` 里,重建不丢。不经启动脚本手工重建(Linux 预发机去掉
+  `--context desktop-linux`):
 
   ```powershell
   docker --context desktop-linux compose -f deploy/docker-compose.yml up -d --force-recreate etcd
   ```
-
-  Linux 预发机上去掉 `--context desktop-linux`。数据在命名卷 `etcd-data` 里,重建不丢。镜像要先在本机有(没有就要拉,拉之前按 AGENTS 约定先问负责人)。
-- **重建 = 重启本机 etcd,应与整栈重启一起做**:先停本机开发栈的 C++ / Go / Java 进程,重建 etcd,再整栈起。
+- **重建 = 重启本机 etcd,应与整栈重启一起做**:先停本机开发栈的 C++ / Go / Java 进程,重建 etcd,再整栈起(启动脚本的上述规则就是为此)。
   C++ etcd 流重建(`docs/design/grpc-muduo-transport.md` §10.2 第 2 批)还没有运行证据,单独重启 etcd 可能让在跑的 C++ 节点进入
   约 181s 一轮的失租重注册循环。
 - 核对生效:

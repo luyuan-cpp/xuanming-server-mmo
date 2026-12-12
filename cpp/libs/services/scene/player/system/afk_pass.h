@@ -79,7 +79,8 @@ public:
 	// 随同一次存盘事务落库(满足 I3 原子性)。
 	static void RecordHostedBattleSettlement(entt::entity player, bool won, uint64_t expGained, uint64_t silverGained,
 											 uint32_t itemCount, uint64_t nowUnixSec);
-	// 托管结束(玩家重连接回 ResumeConnectionLostHold 或月卡到期退出 ExpireConnectionLostHolds):盖章 ended_at 并置 pending_ack=true。
+	// 托管结束(玩家登录进来 EnterScene 第 0.2 步,或月卡到期退出 ExpireConnectionLostHolds):盖章 ended_at 并置 pending_ack=true。
+	// 没有开着的简报时是 no-op。
 	static void OnHostingEnded(entt::entity player, uint64_t nowUnixSec, bool requestSave);
 
 	// ── 投影(设计 §5.2)──

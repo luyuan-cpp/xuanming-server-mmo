@@ -229,8 +229,8 @@ type MySQLConf struct {
 	DbPlacement dbplacement.Config `json:",optional"`
 }
 
-// SchemaConf 建表策略(D-14 第 4 条)。AutoMigrate 为 nil(没写)或 false 时常驻启动仅核对；显式迁移才跑 schemamigrate.Up;
-// false:启动时只跑只读 Plan,有待执行语句或需人工项即拒绝启动。用 *bool 的理由同 go/trade。
+// SchemaConf 建表策略(D-14 第 4 条)。AutoMigrate 不写(nil)或 false:常驻启动只跑只读 Plan,有待执行语句或需人工项即拒绝启动;
+// true:常驻启动直接拒启。建表只走 `player_inbox -f <yaml> -migrate`(schemamigrate.Up)。仍用 *bool 的缘由同 go/trade。
 type SchemaConf struct {
 	AutoMigrate *bool `json:",optional"`
 }
@@ -240,8 +240,8 @@ func (c Config) RequestBudget() time.Duration {
 	return time.Duration(c.Timeout)*time.Millisecond - InBandReplyReserve
 }
 
-// ShouldAutoMigrate 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
-func (c Config) ShouldAutoMigrate() bool {
+// AutoMigrateRequested 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
+func (c Config) AutoMigrateRequested() bool {
 	return c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate
 }
 

@@ -2867,6 +2867,33 @@ namespace
 	{
 		return tlsEcs.playerList.count(playerId) != 0 && tlsPendingEnterMap.count(playerId) != 0;
 	}
+
+	// 把这次入场的登记(世代、归属修订、交接资格 H)装到实体上。登记在 SQL 与 Redis 里已经换成这一次的
+	// (RoleAdmissionSystem::RequestEnter),实体跟上只是承认事实。owner_epoch 不在这里采纳:它是写权,要等认领或入场来定。
+	// 两处调用:复用之前等认领的那一支(HandleEnterGameNode 第 4 步)与每一次入场(EnterScene)。
+	void AdoptRoleAdmission(entt::entity player, Guid playerId, const PlayerEnterContext &ctx)
+	{
+		auto &registry = tlsEcs.actorRegistry;
+		auto &admission = registry.get_or_emplace<PlayerRoleAdmissionComp>(player);
+		admission.generation = ctx.roleAdmissionGeneration;
+		admission.ownerRevision = ctx.ownerRevision;
+		if (ctx.ownerEpoch == 0)
+		{
+			return; // 上游没填归属(旧版 gate / scene_manager),也就没有资格可装,实体手里的不动。
+		}
+		auto &owner = registry.get_or_emplace<PlayerOwnerEpochComp>(player);
+		if (owner.handoffFence == ctx.handoffFence)
+		{
+			return;
+		}
+		// Redis 新 H 已原子撤销旧资格；迟到回调靠 holder 原文判定，不能再修改复用实体。
+		registry.remove<PlayerTravelHandoffComp>(player);
+		if (!RoleAdmissionSystem::IsSealed(playerId))
+		{
+			registry.remove<PlayerFrozenComp>(player);
+		}
+		owner.handoffFence = ctx.handoffFence;
+	}
 } // namespace
 
 enter_fence::Verdict PlayerLifecycleSystem::JudgeEnter(Guid playerId, SessionId sessionId, uint64_t loginGeneration,
@@ -3053,13 +3080,19 @@ PlayerLifecycleSystem::EnterGameNodeOutcome PlayerLifecycleSystem::HandleEnterGa
 	//    换了客户端的复用先以本次路由的代次认领一次写权,有了结论再复用(player-save-direct-commit.md §9 第 13 条):
 	//    同落点重连不铸造,判死释放或无资格撤销可能正把写权行围掉。不认领就复用,围写落地之后实体的存盘被拒、按被废黜销毁,
 	//    复用之后的进度全丢。认领让 claim_seq 加 1,在途的比较并写落空;围写已经落地的,认领被拒,当场销毁,玩家重登从库里载入。
-	//    这一支照第 5 步登记待入场条目、预登记会话,不发 A2′(复用一向不走 A2′,实体的交接资格由 EnterScene 采纳),
-	//    回 kLoadRequired 让调用方发起认领,入场由 HandlePlayerStoreClaimed 完成。同一次登录的重复路由、托管落点照旧同步复用。
+	//    这一支照第 5 步登记待入场条目、预登记会话,不发 A2′(复用一向不走 A2′),回 kLoadRequired 让调用方发起认领,
+	//    入场由 HandlePlayerStoreClaimed 完成。同一次登录的重复路由、托管落点照旧同步复用。
 	const bool reusingEntity = playerIt != tlsEcs.playerList.end();
 	if (reusingEntity && !entrySwitchesClient)
 	{
 		return EnterScene(playerIt->second, ctx)
 			? EnterGameNodeOutcome::kEnteredExisting : EnterGameNodeOutcome::kRejected;
+	}
+	if (reusingEntity)
+	{
+		// 登记不等认领:旧资格已经作废,实体还拿着它的话,窗口里旧的那次传送会把实体销毁(标记写不上,或冻结到上限),
+		// 复用没成留下的实体也会一直带着对不上号的登记(记不上提交证据、发不了交接与改派)。
+		AdoptRoleAdmission(playerIt->second, playerId, ctx);
 	}
 
 	// 5. Player not online (or reused by a new client, see step 4) — the caller kicks off the claim (kLoadRequired).
@@ -3185,10 +3218,8 @@ bool PlayerLifecycleSystem::EnterScene(const entt::entity player, const PlayerEn
 		return false;
 	}
 
-	// 身份授权是运行时写入口：新建/重连都只安装已登记的原修订。
-	auto& admission = tlsEcs.actorRegistry.get_or_emplace<PlayerRoleAdmissionComp>(player);
-	admission.generation = ctx.roleAdmissionGeneration;
-	admission.ownerRevision = ctx.ownerRevision;
+	// 身份授权是运行时写入口：新建/重连都只安装已登记的原修订。认领之后的复用在等认领时已经装过,这里是同值重写。
+	AdoptRoleAdmission(player, playerId, ctx);
 	// 0. Cancel any pending unregistration. If this player previously called
 	//    HandleExitGameNode (disconnect) but the async save hasn't completed yet,
 	//    the entity still carries the UnregisterPlayer tag and the save callback
@@ -3201,6 +3232,14 @@ bool PlayerLifecycleSystem::EnterScene(const entt::entity player, const PlayerEn
 	//     第 3 步按"换会话"把入场画面重发给新客户端(入场通知、自身与当前邻居),角色不离场。不是新的一次登录时 no-op。
 	//     代次一起传:gate 以同一 node_id 重启后新登录可能拿回断开的那个会话号,只比号会漏接回,判据见 IsResumedBy。
 	ResumeConnectionLostHold(player, enterInfo.session_id(), ctx.loginGeneration);
+	// 0.2 有客户端登录进来,离线托管就结束了:收获简报还开着的在这里封存并置待确认,由 GetAfkPass 下发。不看有没有接回保留 ——
+	//     排空的退出先摘了保留又被这次入场取消,或者托管中节点停了、玩家从库里载入,都没有保留可接;那时不封,这份简报永远
+	//     不弹,还会并进下一次托管。保留还在(同一次登录的迟到路由)与托管落点是托管没结束。没有开着的简报时是 no-op。
+	if (!ctx.hostedPlacement && player_exit::IsBoundSession(enterInfo.session_id()) &&
+		!tlsEcs.actorRegistry.any_of<PlayerConnectionLostComp>(player))
+	{
+		AfkPassSystem::OnHostingEnded(player, TimeSystem::NowSecondsUTC(), /*requestSave=*/true);
+	}
 
 	// 0.5 归属:场景与权限已预检通过,现在才采纳本次路由的归属值。
 	//     0 一律不覆盖(旧版 gate / scene_manager 未填,或首登时 Init 刚挂的零值组件);
@@ -3235,12 +3274,6 @@ bool PlayerLifecycleSystem::EnterScene(const entt::entity player, const PlayerEn
 					 << " for player " << playerId << " (cached " << ownerEpoch.epoch << ")";
 		}
 		ownerEpoch.epoch = std::max(ownerEpoch.epoch, ctx.ownerEpoch);
-        if (ownerEpoch.handoffFence != ctx.handoffFence) {
-            // Redis 新 H 已原子撤销旧资格；迟到回调靠 holder 原文判定，不能再修改复用实体。
-            tlsEcs.actorRegistry.remove<PlayerTravelHandoffComp>(player);
-            if (!RoleAdmissionSystem::IsSealed(playerId)) tlsEcs.actorRegistry.remove<PlayerFrozenComp>(player);
-        }
-        ownerEpoch.handoffFence = ctx.handoffFence;
 	}
 
 	// 退出存盘带着 release,可能已经提交或还在途。玩家又回来了,写一笔把 released 清掉,否则库里显示他已下线,
@@ -3720,14 +3753,8 @@ void PlayerLifecycleSystem::ResumeConnectionLostHold(entt::entity player, Sessio
 		std::chrono::duration_cast<std::chrono::milliseconds>(connection_lost_hold::Clock::now() - held->lostAt).count();
 	const SessionId lostSessionId = held->sessionId;
 	const uint64_t lostLoginGeneration = held->loginGeneration;
-	const bool wasHosted = held->hostingStarted;
 	// held 指针此后悬空(remove 可能 swap-and-pop 搬动别的实体的组件),上面已把要用的字段抄出来。
 	tlsEcs.actorRegistry.remove<PlayerConnectionLostComp>(player);
-	if (wasHosted)
-	{
-		// 托管会话结束:封存收获简报并置待确认,重连后由 GetAfkPass 稳定下发。
-		AfkPassSystem::OnHostingEnded(player, TimeSystem::NowSecondsUTC(), /*requestSave=*/true);
-	}
 
 	const auto *guid = tlsEcs.actorRegistry.try_get<PlayerGuidComp>(player);
 	auto &counters = tlsConnectionLostHoldCounters;
@@ -5834,6 +5861,7 @@ void PlayerLifecycleSystem::InstallPlayerStoreTransport(const PlayerStoreTranspo
 	options.send = transport.send;
 	options.schedule = transport.schedule;
 	options.sendClaim = transport.sendClaim;
+	options.now = transport.now;
 	PlayerStoreSlot() = std::make_unique<PlayerStoreClient>(std::move(options));
 }
 
@@ -6000,6 +6028,10 @@ void PlayerLifecycleSystem::CompleteReuseAfterClaim(entt::entity player, Guid pl
 		}
 		else
 		{
+			// 等认领期间排空可能替离线托管的角色发起了退出、签了改派票据,这次入场会取消那次退出,票据要跟着作废,所以再对一次账:
+			// HandleEnterGameNode 第 1 步那一次时票据还没签。必须在擦待入场条目之前(落地条目据它判这仍是同一次载入,不重置
+			// 截止时刻),也必须在 EnterScene 之前(对账要读退出意图,入场会摘掉它)。
+			ReconcileRelocateOnReentry(playerId, sessionId, /*hostedPlacement=*/false, pendingIt->second.gateInstanceId);
 			const PlayerEnterContext ctx = std::move(pendingIt->second);
 			tlsPendingEnterMap.erase(pendingIt);
 			entered = EnterScene(player, ctx);
@@ -6020,7 +6052,7 @@ void PlayerLifecycleSystem::CompleteReuseAfterClaim(entt::entity player, Guid pl
 		return;
 	}
 	// 不管入场成没成,实体都要采纳认领代次:之后它的存盘都带这个代次,按旧代次写会被刚认领的写权行拒掉。
-	// 入场成了的 EnterScene 已采纳路由代次,这里只在认领代次更高时补上。交接资格只由入场采纳,这里不动。
+	// 入场成了的 EnterScene 已采纳路由代次,这里只在认领代次更高时补上。登记(世代、交接资格)在发起认领时就装上了,这里不动。
 	auto &ownerEpoch = tlsEcs.actorRegistry.get_or_emplace<PlayerOwnerEpochComp>(player);
 	ownerEpoch.epoch = std::max(ownerEpoch.epoch, claimedOwnerEpoch);
 	if (!entered)
@@ -6031,8 +6063,9 @@ void PlayerLifecycleSystem::CompleteReuseAfterClaim(entt::entity player, Guid pl
 
 void PlayerLifecycleSystem::ResaveAfterAbandonedReuse(entt::entity player, Guid playerId)
 {
-	// 复用没成(认领没有可用的结果,或者认领成功而入场作废):实体还是复用之前的样子,登录身份与交接资格都是上一次的。等认领期间
-	// 落地的退出存盘、被拒的存盘都留给了认领(FinishExitAfterPersist、HandlePlayerSaveRejected),没有别人再来收。
+	// 复用没成(认领没有可用的结果,或者认领成功而入场作废):实体的内存与登录身份还是上一次的,登记(世代、交接资格)已经是这一次的
+	// (HandleEnterGameNode 第 4 步),与 SQL、Redis 一致。等认领期间落地的退出存盘、被拒的存盘都留给了认领
+	// (FinishExitAfterPersist、HandlePlayerSaveRejected、DisposeRefusedSave),没有别人再来收。
 	// 这里强制写一笔:退出中的借它的落地回调收尾(带 release),其余的借它核对一次写权,被拒照常按被废黜处置。
 	const SaveResult saveResult = SavePlayerImpl(player, /*allowSkipWhenPersisted=*/false);
 	if (!tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player))
@@ -6486,6 +6519,14 @@ void PlayerLifecycleSystem::DisposeRefusedSave(Guid playerId, const char *exitRe
 	}
 	if (tlsEcs.actorRegistry.any_of<UnregisterPlayer>(playerEntity))
 	{
+		if (IsReuseClaimPending(playerId))
+		{
+			// 换了客户端的复用正在等认领,与 HandlePlayerSaveRejected、FinishExitAfterPersist 同一条规矩:留给认领的结论。认领成功
+			// 入场会取消这次退出,内存还在,之后照常再存;入场作废的由 ResaveAfterAbandonedReuse 再存一笔,仍被拒就走下面的收尾。
+			LOG_WARN << "[PlayerSave] refused exit save of player " << playerId << " (" << exitReasonTag
+					 << ") while the claim before reusing the entity is pending; the claim decides";
+			return;
+		}
 		// 排空 / 疏散发起的退出,客户端可能还连着:先回 tip 并踢线,否则它挂在一个已经没有实体的节点上。必须在销毁之前:
 		// DestroyDeposedPlayer 会摘会话,之后两条都发不出去。客户端已断开(会话不再绑定)时不踢。
 		if (const auto *session = tlsEcs.actorRegistry.try_get<PlayerSessionSnapshotComp>(playerEntity);
@@ -6645,12 +6686,13 @@ uint32_t PlayerLifecycleSystem::RequestZoneTravel(entt::entity player, uint32_t 
 
 	// ── CZ-6:组队在途不可传送 ──
 	// 组队默认只许同区(team-system.md D.3),带着队伍去别的 zone,队伍跟随 / 整队匹配的语义全部失效。
-	// 拒绝而不是自动离队:离队是玩家的决定。TeamId 只在 team_id != 0 时挂在实体上,是 scene 从
-	// Redis 投影刷新来的缓存,可能短暂过时(刚离队还没刷新)—— 过时只会多拒一次,重试即可。
+	// 拒绝而不是自动离队:离队是玩家的决定。TeamId 是本节点对组队权威的缓存,可能过时(刚离队 / 被踢,
+	// 组队事件还在路上或者丢了),所以拒绝的同时立刻对一次账:玩家再点一次就按新的成员关系判。
 	if (const auto *team = tlsEcs.actorRegistry.try_get<TeamId>(player); team != nullptr && team->team_id() != 0)
 	{
 		LOG_WARN << "[ZoneTravel] rejected: in team, player_id=" << playerId
 				 << " team_id=" << team->team_id() << " target_zone=" << targetZoneId;
+		PlayerTeamSystem::ReconcileMembership(player);
 		return kZoneTravelInTeam;
 	}
 
@@ -6697,6 +6739,12 @@ uint32_t PlayerLifecycleSystem::StartTravelHandoff(entt::entity player, uint32_t
 
 	// 正在退出:退出优先(与 HandlePlayerAsyncSaved / FinishExitAfterPersist 同一条纪律)。
 	if (tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player))
+	{
+		return genericFailTip;
+	}
+	// 换了客户端的复用正在等认领:实体手里已经是新登录的资格,此时起的交接与随后的入场是同一份资格,入场不会再把它作废,
+	// 刚接回来的玩家就一直冻着。换客户端之前发出的换图请求,它的 18 应答正好会落在这里。
+	if (IsReuseClaimPending(playerId))
 	{
 		return genericFailTip;
 	}
@@ -6895,13 +6943,18 @@ bool PlayerLifecycleSystem::IsSceneChangeBusy(entt::entity player)
 	{
 		return true;
 	}
+	const auto *guid = tlsEcs.actorRegistry.try_get<PlayerGuidComp>(player);
+	// 换了客户端的复用正在等认领:认领一成就入场,要按这次路由重新落场景,此刻再换图、建镜像或备战都会与它抢。
+	if (guid != nullptr && IsReuseClaimPending(guid->value))
+	{
+		return true;
+	}
 	// 该玩家上一次作废的交接还没确认撤销(Redis 不通 / 应答丢失,见 handoff_mark_withdraw.h)。他能回到本节点,说明
 	// 入场登记已经原子删掉了那份旧标记(kRegisterFenceLua);这里是登记之上的第二道:撤销没确认之前本节点一律不替他发
 	// EnterScene —— 旧标记万一还带着当前 owner_epoch 活着,跨节点落点会凭它免存盘过换手门(回档)。标记 TTL 到期
 	// 不算确认,条目也不会因到期或表满被丢掉。
 	// 表按 player_id 记,玩家退出后重连回本节点换了实体也照样拦得住。不是 per-tick 路径,平时表为空。
-	if (const auto *guid = tlsEcs.actorRegistry.try_get<PlayerGuidComp>(player);
-		guid != nullptr && tlsHandoffWithdrawQueue.HasPlayer(guid->value))
+	if (guid != nullptr && tlsHandoffWithdrawQueue.HasPlayer(guid->value))
 	{
 		// INFO 而非 WARN:Redis 不通期间(撤回确认之前没有时间上限)客户端连点 / 队伍跟随会反复走到这里,而调用方各自
 		// 还有一条拒绝日志;故障本身已由 WithdrawMark 的首发 ERROR 与每轮 WARN 汇总报出。
@@ -8207,7 +8260,22 @@ void PlayerLifecycleSystem::HandleSceneChangeEnterSceneReply(entt::entity player
 	{
 		// 普通换图失败。EnterSceneC2S 的同步应答早已返回"已受理",不补这条 tip 客户端会一直等
 		// 一个永远不来的 EnterSceneS2C。
-		PlayerTipSystem::SendToPlayer(playerEntity, kEnterSceneFailed, {});
+		PlayerTipSystem::SendToPlayer(playerEntity, SceneChangeRejectionTip(resp.error_code()), {});
+	}
+}
+
+uint32_t PlayerLifecycleSystem::SceneChangeRejectionTip(uint32_t smErrorCode)
+{
+	switch (smErrorCode)
+	{
+	case kSmErrChannelUnavailable:
+		return kSceneChannelUnavailable;
+	case kSmErrChannelFull:
+		return kEnterSceneSceneFull;
+	case kSmErrChannelSwitchCooldown:
+		return kSceneChannelSwitchCooldown;
+	default:
+		return kEnterSceneFailed;
 	}
 }
 

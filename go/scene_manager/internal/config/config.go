@@ -397,8 +397,9 @@ type Config struct {
 	// SavePlayer 的那段 drain,调低等于把双写窗口重新打开。低于安全
 	// 下限的配置会在启动时被钳回下限并打一条 Error 日志。
 	// 只有在 C++ 侧真的把 kDrainBudget 调大之后,才需要在这里跟着调。
-	// 调到 25 秒以上时,login 入场链等这道屏障的预算(enter_scene_retry.go 的 enterSceneRetryBudget)不够,
-	// 超出的那段玩家照旧收 3023、退回选角;两边要一起调,且 login 的预算受客户端等进场通知的 60 秒约束。
+	// 调到 21 秒以上时,login 入场链的等待预算(enter_scene_retry.go 的 enterGameWaitBudget,25 秒,其中 4 秒留给屏障到点之后的
+	// 清理与下一次重试)盖不满这道屏障,等不到的玩家照旧收 3023、退回选角;两边要一起调,且 login 的预算受客户端等进场通知的
+	// 60 秒约束。
 	SceneReentryBarrierSeconds int64 `json:",optional"`
 
 	// KillSwitchPrefix: RPC 级热关停规则在 etcd 里的前缀(shared/killswitch)。
@@ -700,12 +701,12 @@ func (c *Config) ValidateWorldChannelRouting() error {
 }
 
 // WorldMapPlayConfig 控制世界地图总览读模型与双层潮汐(docs/planning/world-map-play-v2.md §2.3–§2.5)。
-// 字段全部 optional,零值即默认开服控图 [1, 2, 3, 4] 与野外潮汐池 [2, 3, 4]。
+// 字段全部 optional,零值即默认开服控图 [1, 6, 3, 4] 与野外潮汐池 [6, 3, 4]。
 type WorldMapPlayConfig struct {
-	// OpenWorldMapIds: 总览中对外展示的开放大世界地图顺序。空 = 默认 [1, 2, 3, 4]。
+	// OpenWorldMapIds: 总览中对外展示的开放大世界地图顺序。空 = 默认 [1, 6, 3, 4]。
 	OpenWorldMapIds []uint32 `json:",optional"`
 
-	// TideCandidateMapIds: 灵潮与今日旺地轮转的野外地图池。空 = 默认 [2, 3, 4]。
+	// TideCandidateMapIds: 灵潮与今日旺地轮转的野外地图池。空 = 默认 [6, 3, 4]。
 	TideCandidateMapIds []uint32 `json:",optional"`
 
 	// TideIntervalSeconds: 灵潮轮转周期(秒)。0 = 默认 3600; 钳到 [60, 86400]。
@@ -732,8 +733,8 @@ const (
 )
 
 var (
-	defaultOpenWorldMapIds     = []uint32{1, 2, 3, 4}
-	defaultTideCandidateMapIds = []uint32{2, 3, 4}
+	defaultOpenWorldMapIds     = []uint32{1, 6, 3, 4}
+	defaultTideCandidateMapIds = []uint32{6, 3, 4}
 )
 
 // EffectiveOpenWorldMapIds 返回开放大世界地图列表(去重、过滤 0)。

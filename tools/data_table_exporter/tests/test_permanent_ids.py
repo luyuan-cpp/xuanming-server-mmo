@@ -94,6 +94,15 @@ def test_retired_row_may_stay_out_of_the_table(tmp_path: Path):
     assert validate_permanent_ids([schema], cfg).ok
 
 
+def test_skill_ids_the_battle_engine_treats_as_retired_are_retired_in_the_ledger():
+    """战斗引擎认得这几个号是已删技能,旧存档里还留着它们。台账里没退役的话,新技能可能拿到其中一个号,旧存档就凭空学会了它。"""
+    repo_root = Path(__file__).resolve().parents[3]
+    engine_list = repo_root / "cpp" / "libs" / "services" / "battle" / "constants" / "retired_skill_ids.inc"
+    retired_in_engine = {int(value) for value in engine_list.read_text(encoding="utf-8").split(",")}
+    ledger = load_ledger(repo_root / "tools" / "data_table_exporter" / "state" / "permanent_ids" / "skill_ids.txt")
+    assert retired_in_engine <= ledger.retired
+
+
 def test_retired_id_back_in_the_table_fails_the_export_and_says_how_to_fix(tmp_path: Path):
     """删掉的 id 不许再给新行:存档、位图、缓存里它仍指旧那一行。
 

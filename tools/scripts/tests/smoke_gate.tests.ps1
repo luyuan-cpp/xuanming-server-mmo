@@ -3,10 +3,10 @@
 .SYNOPSIS
     一键冒烟门禁(tools/scripts/smoke_gate.ps1)的契约测试:判红规则、白名单、场景清单、进程清单、子进程退出码。
 .DESCRIPTION
-    不起服、不连任何服务:样例日志写在独立临时目录里;只读仓库里的 robot/etc 与 start_game.ps1;
+    不起服、不连任何服务:样例日志写在独立临时目录里;只读仓库里的 robot/etc、start_game.ps1 与 go/shared/kafkautil/group_lag.go;
     另起几个一闪即过的 pwsh 子进程(退出码、超时、读不了日志时的行为)。样例行取自 2026-12-10 本机日志与事故报告。
     谁跑:Claude 改门禁相关文件之后、Gemini 实跑门禁之前各跑一次;红了先修到绿再实跑门禁。
-    CI 也跑(.github/workflows/deploy-config-tests.yml,Linux 上的 pwsh;改到 tools/scripts/** 或 robot/etc 下的冒烟配置时触发),
+    CI 也跑(.github/workflows/deploy-config-tests.yml,Linux 上的 pwsh;改到 tools/scripts/**、robot/etc 下的冒烟配置或 group_lag.go 时触发),
     所以这里的写法要两个平台都能跑;「子进程」那一条只在 Windows 跑,原因写在用例旁边。
 .EXAMPLE
     pwsh -File tools/scripts/tests/smoke_gate.tests.ps1
@@ -84,6 +84,15 @@ try {
         Assert-Equal 2 @($ruleIds | Where-Object { $_ -eq 'go-dependency-refused' }).Count 'MySQL 与 Redis 的拒连(Windows 与 Linux 两种文案)'
         Assert-Equal 1 @($ruleIds | Where-Object { $_ -eq 'go-kafka-group-not-joined' }).Count '消费组连续第 8 次入组失败(error 档)'
         Assert-Equal 0 $scan.WhitelistedCounts.Count '这些行没有一条被白名单放行'
+    }
+    Test-Case '日志原文:go-kafka-group-not-joined 认的那句仍是 group_lag.go 里入组持续失败时打的 error 文案' {
+        # 只改了 Go 的措辞,消费组一直入不了组也不会判红;所以按源码里的格式串拼出一行来对规则。
+        $source = Get-Content -LiteralPath (Join-Path $repoRoot 'go/shared/kafkautil/group_lag.go') -Raw
+        $formats = @([regex]::Matches($source, 'logx\.Errorf\("(\[kafka-bound\] group=%s: waiting for the next generation failed[^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+        Assert-Equal 1 $formats.Count 'group_lag.go 里入组失败的 error 档恰好一处'
+        $line = '{"content":"' + ($formats[0] -replace '%s', 'guild-trial' -replace '%d', '8' -replace '%v', 'EOF') + '","level":"error"}'
+        $scan = Invoke-SampleLogScan 'go-kafka-source.log' 'go' @($line)
+        Assert-Equal 'go-kafka-group-not-joined' (@($scan.RedLines | ForEach-Object { $_.RuleId }) -join ',') '按源码格式串拼出的行只命中这一条规则'
     }
     Test-Case 'Go 日志:OTLP 拒连走白名单并计数;健康启动里 error 级别的告警不判红' {
         $scan = Invoke-SampleLogScan 'go-healthy.log' 'go' @(
@@ -202,6 +211,15 @@ try {
         foreach ($entry in $excluded.GetEnumerator()) {
             Assert-True (Test-Path -LiteralPath (Join-Path $robotEtcDir $entry.Key)) "排除清单里的 $($entry.Key) 存在(删了场景要同步删这一项)"
             Assert-True ($entry.Value.Length -ge 30) "$($entry.Key) 写明了为什么不进门禁"
+        }
+    }
+    Test-Case '场景超时:默认 600 秒,锦标赛两个长场景 1200 秒,运行清单里每个场景都不小于 600 秒' {
+        Assert-Equal 600 (Get-SmokeGateScenarioTimeoutSeconds -Config 'battle_smoke.yaml') '一般场景'
+        Assert-Equal 1200 (Get-SmokeGateScenarioTimeoutSeconds -Config 'tournament_season_smoke.yaml') '整季冒烟:5 局战斗加 BO3 局间换阵'
+        Assert-Equal 1200 (Get-SmokeGateScenarioTimeoutSeconds -Config 'tournament_bracket_smoke.yaml') '对阵树冒烟:5 局海选战斗'
+        Assert-Equal 600 (Get-SmokeGateScenarioTimeoutSeconds -Config 'not_listed_smoke.yaml') '不认识的配置用默认值'
+        foreach ($config in @(Get-SmokeGateScenarioConfigs)) {
+            Assert-True ((Get-SmokeGateScenarioTimeoutSeconds -Config $config) -ge 600) "$config 的超时不小于 600 秒"
         }
     }
     Test-Case '场景结论:只有退出码 0 且没有 SKIP 标记才算过' {

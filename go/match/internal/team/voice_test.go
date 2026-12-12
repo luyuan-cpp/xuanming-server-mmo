@@ -276,8 +276,8 @@ func TestRequestTeamVoiceTokenServerAuthorizationAndFailClosed(t *testing.T) {
 	require.True(t, view.GetVoiceSupported())
 
 	unconfiguredPlatform, err := srv.RequestTeamVoiceToken(ctx, &teampb.RequestTeamVoiceTokenRequest{
-		ExpectedTeamId: 100,
-		Platform:       teampb.TeamVoicePlatform_TEAM_VOICE_PLATFORM_WECHAT_MINIGAME,
+		ExpectedTeamId:    100,
+		Platform:          teampb.TeamVoicePlatform_TEAM_VOICE_PLATFORM_WECHAT_MINIGAME,
 		MinigameLoginCode: "code-1",
 	})
 	require.NoError(t, err)
@@ -293,9 +293,9 @@ func TestRequestTeamVoiceTokenServerAuthorizationAndFailClosed(t *testing.T) {
 }
 
 type recordingVoiceRevoker struct {
-	mu       sync.Mutex
-	removed  []string
-	deleted  []string
+	mu      sync.Mutex
+	removed []string
+	deleted []string
 }
 
 func (r *recordingVoiceRevoker) RemoveParticipant(_ context.Context, roomName, identity string) error {

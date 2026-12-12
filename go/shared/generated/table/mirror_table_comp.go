@@ -1,8 +1,7 @@
-
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ============================================================
@@ -12,33 +11,30 @@ import (
 // Repeated columns → slice components
 // ============================================================
 
-
 type MirrorIdComp struct {
-    Value uint32
+	Value uint32
 }
 
 type MirrorScene_idComp struct {
-    Value uint32
+	Value uint32
 }
 
 type MirrorMain_scene_idComp struct {
-    Value uint32
+	Value uint32
 }
-
 
 // ============================================================
 // Factory helpers — build component from a proto row
 // ============================================================
 
 func MakeMirrorIdComp(row *pb.MirrorTable) MirrorIdComp {
-    return MirrorIdComp{Value: row.Id}
+	return MirrorIdComp{Value: row.Id}
 }
 
 func MakeMirrorScene_idComp(row *pb.MirrorTable) MirrorScene_idComp {
-    return MirrorScene_idComp{Value: row.SceneId}
+	return MirrorScene_idComp{Value: row.SceneId}
 }
 
 func MakeMirrorMain_scene_idComp(row *pb.MirrorTable) MirrorMain_scene_idComp {
-    return MirrorMain_scene_idComp{Value: row.MainSceneId}
+	return MirrorMain_scene_idComp{Value: row.MainSceneId}
 }
-

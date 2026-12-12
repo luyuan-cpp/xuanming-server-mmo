@@ -13,12 +13,10 @@ $RepoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
 $tokens = $null; $parseErrors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $RepoRoot 'tools/scripts/k8s_deploy.ps1'), [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'k8s_deploy.ps1 has syntax errors' }
-foreach ($definition in $ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.FunctionDefinitionAst] }) {
-    . ([scriptblock]::Create($definition.Extent.Text))
-}
-$assetCallers = @($ast.EndBlock.Statements | Where-Object { $_ -is [Management.Automation.Language.AssignmentStatementAst] -and $_.Left.Extent.Text -eq '$script:AssetOpCallers' })
-if ($assetCallers.Count -ne 1) { throw 'fixture expects exactly one asset caller declaration' }
-$script:AssetOpCallers = & ([scriptblock]::Create($assetCallers[0].Right.Extent.Text))
+# 函数与纯数据常量(含 $script:AssetOpCallers),见 lib/deploy_declarations.ps1。
+. (Join-Path $PSScriptRoot 'lib/deploy_declarations.ps1')
+foreach ($declaration in (Get-DeployScriptDeclarations -Ast $ast)) { . $declaration }
+if ($script:AssetOpCallers -isnot [Collections.IDictionary]) { throw 'fixture expects the asset caller declaration from k8s_deploy.ps1' }
 $script:AssetOpsOn = $false; $script:AssetOpSecrets = @{}
 $ReleaseProfile = 'dev'; $InfraNamespace = 'fixture-infra'
 $PlayerRedisMasters = 0; $PlayerRedisReplicasPerMaster = 1

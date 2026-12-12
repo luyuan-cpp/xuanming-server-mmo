@@ -58,12 +58,9 @@ MySQL:
   MaxOpenConn: 20
   MaxIdleConn: 5
 
-# 建表策略(D-14 第 4 条):
-#   AutoMigrate 不写或 false:常驻启动只核对；表由独立 -migrate 预建。
-#     出错或出现需人工项(类型漂移 / 缺主键)即拒绝启动。
-#   false:启动时只跑一次只读 plan,有待执行语句或需人工项就拒绝启动,并打印补救命令
-#     trade -f etc/trade.yaml -migrate
-# K8s 非 dev 档由 ConfigMap 固定 false,表由 trade-migrate Job 建。
+# 建表策略(D-14 第 4 条):不写或 false = 启动时只跑一次只读 plan,核对出错、有待执行语句或需人工项
+# (类型漂移 / 缺主键)就拒绝启动,并打印补救命令 trade -f etc/trade.yaml -migrate;true = 直接拒启(常驻进程不做 DDL)。
+# 表只由 -migrate 建,K8s 上是 trade-migrate Job;ConfigMap 各档都是 false(dev 档镜像本文件)。
 Schema:
   AutoMigrate: false
 
@@ -187,10 +184,9 @@ AssetOp:
   CleanupIntervalMinutes: 10
   TerminalRetentionDays: 30
 
-# 发布前配置真实服务端白名单与可读名称；空名单拒绝交易任何模板。
+# 发布前配置真实服务端白名单；空名单拒绝交易任何模板。只写编号:道具名由客户端按编号查自己的表。
 Commerce:
   ItemConfigs: []
-  ItemTitles: {}
   PetConfigs: []
   CurrencyTypes: []
   AllowInstances: false

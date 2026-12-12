@@ -1885,27 +1885,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CombatAttributeInfo final : public 
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
     kCombatIdFieldNumber = 1,
     kPercentFieldNumber = 4,
     kValueFieldNumber = 3,
     kSortFieldNumber = 5,
+    kAttributeIdFieldNumber = 6,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint32 combat_id = 1;
   void clear_combat_id() ;
   [[nodiscard]] ::uint32_t combat_id() const;
@@ -1946,12 +1931,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CombatAttributeInfo final : public 
   void _internal_set_sort(::uint32_t value);
 
   public:
+  // uint32 attribute_id = 6;
+  void clear_attribute_id() ;
+  [[nodiscard]] ::uint32_t attribute_id() const;
+  void set_attribute_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_attribute_id() const;
+  void _internal_set_attribute_id(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:CombatAttributeInfo)
  private:
   class _Internal;
   using ParseTableT_ =
       ::google::protobuf::internal::TcParseTable<3, 5,
-                          0, 32,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1979,11 +1974,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CombatAttributeInfo final : public 
         const CombatAttributeInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t combat_id_;
     bool percent_;
     ::uint64_t value_;
     ::uint32_t sort_;
+    ::uint32_t attribute_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2607,7 +2602,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributePoolInfo final : public ::
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
     kPoolIdFieldNumber = 1,
     kTotalFieldNumber = 3,
     kRemainingFieldNumber = 4,
@@ -2616,21 +2610,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributePoolInfo final : public ::
     kUnlockLevelFieldNumber = 7,
     kResetCostGoldFieldNumber = 8,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint32 pool_id = 1;
   void clear_pool_id() ;
   [[nodiscard]] ::uint32_t pool_id() const;
@@ -2705,8 +2684,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributePoolInfo final : public ::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 8,
-                          0, 38,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2734,7 +2713,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributePoolInfo final : public ::
         const AttributePoolInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t pool_id_;
     ::uint32_t total_;
     ::uint32_t remaining_;
@@ -2897,8 +2875,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributeDimensionInfo final : publ
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 3,
-    kDescFieldNumber = 4,
     kDimensionIdFieldNumber = 1,
     kPoolIdFieldNumber = 2,
     kValueFieldNumber = 6,
@@ -2907,36 +2883,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributeDimensionInfo final : publ
     kSortFieldNumber = 8,
     kBonusFieldNumber = 9,
   };
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string desc = 4;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // uint32 dimension_id = 1;
   void clear_dimension_id() ;
   [[nodiscard]] ::uint32_t dimension_id() const;
@@ -3011,8 +2957,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributeDimensionInfo final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
-                          0, 47,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3040,8 +2986,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AttributeDimensionInfo final : publ
         const AttributeDimensionInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t dimension_id_;
     ::uint32_t pool_id_;
     ::uint64_t value_;
@@ -5956,7 +5900,7 @@ class SceneAttributeClientPlayer_Stub final : public SceneAttributeClientPlayer 
 inline void AttributeDimensionInfo::clear_dimension_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.dimension_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t AttributeDimensionInfo::dimension_id() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.dimension_id)
@@ -5964,7 +5908,7 @@ inline ::uint32_t AttributeDimensionInfo::dimension_id() const {
 }
 inline void AttributeDimensionInfo::set_dimension_id(::uint32_t value) {
   _internal_set_dimension_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.dimension_id)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_dimension_id() const {
@@ -5980,7 +5924,7 @@ inline void AttributeDimensionInfo::_internal_set_dimension_id(::uint32_t value)
 inline void AttributeDimensionInfo::clear_pool_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pool_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t AttributeDimensionInfo::pool_id() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.pool_id)
@@ -5988,7 +5932,7 @@ inline ::uint32_t AttributeDimensionInfo::pool_id() const {
 }
 inline void AttributeDimensionInfo::set_pool_id(::uint32_t value) {
   _internal_set_pool_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.pool_id)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_pool_id() const {
@@ -6000,139 +5944,11 @@ inline void AttributeDimensionInfo::_internal_set_pool_id(::uint32_t value) {
   _impl_.pool_id_ = value;
 }
 
-// string name = 3;
-inline void AttributeDimensionInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& AttributeDimensionInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AttributeDimensionInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AttributeDimensionInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AttributeDimensionInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL AttributeDimensionInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:AttributeDimensionInfo.name)
-  return _s;
-}
-inline const ::std::string& AttributeDimensionInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void AttributeDimensionInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AttributeDimensionInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AttributeDimensionInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AttributeDimensionInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AttributeDimensionInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AttributeDimensionInfo.name)
-}
-
-// string desc = 4;
-inline void AttributeDimensionInfo::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& AttributeDimensionInfo::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AttributeDimensionInfo.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AttributeDimensionInfo::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AttributeDimensionInfo.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL AttributeDimensionInfo::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:AttributeDimensionInfo.desc)
-  return _s;
-}
-inline const ::std::string& AttributeDimensionInfo::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void AttributeDimensionInfo::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AttributeDimensionInfo::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AttributeDimensionInfo::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AttributeDimensionInfo.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AttributeDimensionInfo::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AttributeDimensionInfo.desc)
-}
-
 // uint32 allocated = 5;
 inline void AttributeDimensionInfo::clear_allocated() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allocated_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t AttributeDimensionInfo::allocated() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.allocated)
@@ -6140,7 +5956,7 @@ inline ::uint32_t AttributeDimensionInfo::allocated() const {
 }
 inline void AttributeDimensionInfo::set_allocated(::uint32_t value) {
   _internal_set_allocated(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.allocated)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_allocated() const {
@@ -6156,7 +5972,7 @@ inline void AttributeDimensionInfo::_internal_set_allocated(::uint32_t value) {
 inline void AttributeDimensionInfo::clear_value() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.value_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t AttributeDimensionInfo::value() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.value)
@@ -6164,7 +5980,7 @@ inline ::uint64_t AttributeDimensionInfo::value() const {
 }
 inline void AttributeDimensionInfo::set_value(::uint64_t value) {
   _internal_set_value(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.value)
 }
 inline ::uint64_t AttributeDimensionInfo::_internal_value() const {
@@ -6180,7 +5996,7 @@ inline void AttributeDimensionInfo::_internal_set_value(::uint64_t value) {
 inline void AttributeDimensionInfo::clear_cap() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t AttributeDimensionInfo::cap() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.cap)
@@ -6188,7 +6004,7 @@ inline ::uint32_t AttributeDimensionInfo::cap() const {
 }
 inline void AttributeDimensionInfo::set_cap(::uint32_t value) {
   _internal_set_cap(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.cap)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_cap() const {
@@ -6204,7 +6020,7 @@ inline void AttributeDimensionInfo::_internal_set_cap(::uint32_t value) {
 inline void AttributeDimensionInfo::clear_sort() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t AttributeDimensionInfo::sort() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.sort)
@@ -6212,7 +6028,7 @@ inline ::uint32_t AttributeDimensionInfo::sort() const {
 }
 inline void AttributeDimensionInfo::set_sort(::uint32_t value) {
   _internal_set_sort(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.sort)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_sort() const {
@@ -6228,7 +6044,7 @@ inline void AttributeDimensionInfo::_internal_set_sort(::uint32_t value) {
 inline void AttributeDimensionInfo::clear_bonus() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t AttributeDimensionInfo::bonus() const {
   // @@protoc_insertion_point(field_get:AttributeDimensionInfo.bonus)
@@ -6236,7 +6052,7 @@ inline ::uint32_t AttributeDimensionInfo::bonus() const {
 }
 inline void AttributeDimensionInfo::set_bonus(::uint32_t value) {
   _internal_set_bonus(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:AttributeDimensionInfo.bonus)
 }
 inline ::uint32_t AttributeDimensionInfo::_internal_bonus() const {
@@ -6256,7 +6072,7 @@ inline void AttributeDimensionInfo::_internal_set_bonus(::uint32_t value) {
 inline void AttributePoolInfo::clear_pool_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pool_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t AttributePoolInfo::pool_id() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.pool_id)
@@ -6264,7 +6080,7 @@ inline ::uint32_t AttributePoolInfo::pool_id() const {
 }
 inline void AttributePoolInfo::set_pool_id(::uint32_t value) {
   _internal_set_pool_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.pool_id)
 }
 inline ::uint32_t AttributePoolInfo::_internal_pool_id() const {
@@ -6276,75 +6092,11 @@ inline void AttributePoolInfo::_internal_set_pool_id(::uint32_t value) {
   _impl_.pool_id_ = value;
 }
 
-// string name = 2;
-inline void AttributePoolInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& AttributePoolInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AttributePoolInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AttributePoolInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AttributePoolInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL AttributePoolInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:AttributePoolInfo.name)
-  return _s;
-}
-inline const ::std::string& AttributePoolInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void AttributePoolInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AttributePoolInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AttributePoolInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AttributePoolInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AttributePoolInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AttributePoolInfo.name)
-}
-
 // uint32 total = 3;
 inline void AttributePoolInfo::clear_total() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.total_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t AttributePoolInfo::total() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.total)
@@ -6352,7 +6104,7 @@ inline ::uint32_t AttributePoolInfo::total() const {
 }
 inline void AttributePoolInfo::set_total(::uint32_t value) {
   _internal_set_total(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.total)
 }
 inline ::uint32_t AttributePoolInfo::_internal_total() const {
@@ -6368,7 +6120,7 @@ inline void AttributePoolInfo::_internal_set_total(::uint32_t value) {
 inline void AttributePoolInfo::clear_remaining() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.remaining_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t AttributePoolInfo::remaining() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.remaining)
@@ -6376,7 +6128,7 @@ inline ::uint32_t AttributePoolInfo::remaining() const {
 }
 inline void AttributePoolInfo::set_remaining(::uint32_t value) {
   _internal_set_remaining(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.remaining)
 }
 inline ::uint32_t AttributePoolInfo::_internal_remaining() const {
@@ -6392,7 +6144,7 @@ inline void AttributePoolInfo::_internal_set_remaining(::uint32_t value) {
 inline void AttributePoolInfo::clear_dimension_cap() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.dimension_cap_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t AttributePoolInfo::dimension_cap() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.dimension_cap)
@@ -6400,7 +6152,7 @@ inline ::uint32_t AttributePoolInfo::dimension_cap() const {
 }
 inline void AttributePoolInfo::set_dimension_cap(::uint32_t value) {
   _internal_set_dimension_cap(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.dimension_cap)
 }
 inline ::uint32_t AttributePoolInfo::_internal_dimension_cap() const {
@@ -6416,7 +6168,7 @@ inline void AttributePoolInfo::_internal_set_dimension_cap(::uint32_t value) {
 inline void AttributePoolInfo::clear_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool AttributePoolInfo::unlocked() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.unlocked)
@@ -6424,7 +6176,7 @@ inline bool AttributePoolInfo::unlocked() const {
 }
 inline void AttributePoolInfo::set_unlocked(bool value) {
   _internal_set_unlocked(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.unlocked)
 }
 inline bool AttributePoolInfo::_internal_unlocked() const {
@@ -6440,7 +6192,7 @@ inline void AttributePoolInfo::_internal_set_unlocked(bool value) {
 inline void AttributePoolInfo::clear_unlock_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlock_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t AttributePoolInfo::unlock_level() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.unlock_level)
@@ -6448,7 +6200,7 @@ inline ::uint32_t AttributePoolInfo::unlock_level() const {
 }
 inline void AttributePoolInfo::set_unlock_level(::uint32_t value) {
   _internal_set_unlock_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.unlock_level)
 }
 inline ::uint32_t AttributePoolInfo::_internal_unlock_level() const {
@@ -6464,7 +6216,7 @@ inline void AttributePoolInfo::_internal_set_unlock_level(::uint32_t value) {
 inline void AttributePoolInfo::clear_reset_cost_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reset_cost_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t AttributePoolInfo::reset_cost_gold() const {
   // @@protoc_insertion_point(field_get:AttributePoolInfo.reset_cost_gold)
@@ -6472,7 +6224,7 @@ inline ::uint64_t AttributePoolInfo::reset_cost_gold() const {
 }
 inline void AttributePoolInfo::set_reset_cost_gold(::uint64_t value) {
   _internal_set_reset_cost_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:AttributePoolInfo.reset_cost_gold)
 }
 inline ::uint64_t AttributePoolInfo::_internal_reset_cost_gold() const {
@@ -6780,7 +6532,7 @@ inline void DerivedAttributeInfo::_internal_set_mana(::uint64_t value) {
 inline void CombatAttributeInfo::clear_combat_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.combat_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t CombatAttributeInfo::combat_id() const {
   // @@protoc_insertion_point(field_get:CombatAttributeInfo.combat_id)
@@ -6788,7 +6540,7 @@ inline ::uint32_t CombatAttributeInfo::combat_id() const {
 }
 inline void CombatAttributeInfo::set_combat_id(::uint32_t value) {
   _internal_set_combat_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:CombatAttributeInfo.combat_id)
 }
 inline ::uint32_t CombatAttributeInfo::_internal_combat_id() const {
@@ -6800,75 +6552,11 @@ inline void CombatAttributeInfo::_internal_set_combat_id(::uint32_t value) {
   _impl_.combat_id_ = value;
 }
 
-// string name = 2;
-inline void CombatAttributeInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& CombatAttributeInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:CombatAttributeInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void CombatAttributeInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:CombatAttributeInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL CombatAttributeInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:CombatAttributeInfo.name)
-  return _s;
-}
-inline const ::std::string& CombatAttributeInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void CombatAttributeInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL CombatAttributeInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE CombatAttributeInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:CombatAttributeInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void CombatAttributeInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:CombatAttributeInfo.name)
-}
-
 // uint64 value = 3;
 inline void CombatAttributeInfo::clear_value() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.value_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t CombatAttributeInfo::value() const {
   // @@protoc_insertion_point(field_get:CombatAttributeInfo.value)
@@ -6876,7 +6564,7 @@ inline ::uint64_t CombatAttributeInfo::value() const {
 }
 inline void CombatAttributeInfo::set_value(::uint64_t value) {
   _internal_set_value(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:CombatAttributeInfo.value)
 }
 inline ::uint64_t CombatAttributeInfo::_internal_value() const {
@@ -6892,7 +6580,7 @@ inline void CombatAttributeInfo::_internal_set_value(::uint64_t value) {
 inline void CombatAttributeInfo::clear_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.percent_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline bool CombatAttributeInfo::percent() const {
   // @@protoc_insertion_point(field_get:CombatAttributeInfo.percent)
@@ -6900,7 +6588,7 @@ inline bool CombatAttributeInfo::percent() const {
 }
 inline void CombatAttributeInfo::set_percent(bool value) {
   _internal_set_percent(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:CombatAttributeInfo.percent)
 }
 inline bool CombatAttributeInfo::_internal_percent() const {
@@ -6916,7 +6604,7 @@ inline void CombatAttributeInfo::_internal_set_percent(bool value) {
 inline void CombatAttributeInfo::clear_sort() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t CombatAttributeInfo::sort() const {
   // @@protoc_insertion_point(field_get:CombatAttributeInfo.sort)
@@ -6924,7 +6612,7 @@ inline ::uint32_t CombatAttributeInfo::sort() const {
 }
 inline void CombatAttributeInfo::set_sort(::uint32_t value) {
   _internal_set_sort(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:CombatAttributeInfo.sort)
 }
 inline ::uint32_t CombatAttributeInfo::_internal_sort() const {
@@ -6934,6 +6622,30 @@ inline ::uint32_t CombatAttributeInfo::_internal_sort() const {
 inline void CombatAttributeInfo::_internal_set_sort(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_ = value;
+}
+
+// uint32 attribute_id = 6;
+inline void CombatAttributeInfo::clear_attribute_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.attribute_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t CombatAttributeInfo::attribute_id() const {
+  // @@protoc_insertion_point(field_get:CombatAttributeInfo.attribute_id)
+  return _internal_attribute_id();
+}
+inline void CombatAttributeInfo::set_attribute_id(::uint32_t value) {
+  _internal_set_attribute_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:CombatAttributeInfo.attribute_id)
+}
+inline ::uint32_t CombatAttributeInfo::_internal_attribute_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.attribute_id_;
+}
+inline void CombatAttributeInfo::_internal_set_attribute_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.attribute_id_ = value;
 }
 
 // -------------------------------------------------------------------

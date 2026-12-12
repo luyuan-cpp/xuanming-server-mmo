@@ -228,7 +228,7 @@ func TestCreatePlayerName_RulesUnavailableFailsClosed(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if n.segment.calls != 0 || len(n.fake.reserveReqs) != 0 {
 		t.Fatalf("mint/reserve calls = %d/%d, want 0/0", n.segment.calls, len(n.fake.reserveReqs))
 	}
@@ -375,7 +375,7 @@ func TestCreatePlayerName_EmptyNameExhaustsAttempts(t *testing.T) {
 
 	resp := n.create(t, "")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.reserveReqs) != 5 {
 		t.Fatalf("reserve calls = %d, want max_generate_attempts=5", len(n.fake.reserveReqs))
 	}
@@ -395,7 +395,7 @@ func TestCreatePlayerName_EmptyNameUnknownOutcomeStopsGenerating(t *testing.T) {
 
 	resp := n.create(t, "")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.reserveReqs) != 2 {
 		t.Fatalf("reserve calls = %d, want 2 (one generated name + its same-name retry, no second name)",
 			len(n.fake.reserveReqs))
@@ -480,7 +480,7 @@ func TestCreatePlayerName_StillUnknownReleasesTwice(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.reserveReqs) != 2 {
 		t.Fatalf("reserve calls = %d, want 2 (first + one same-name retry)", len(n.fake.reserveReqs))
 	}
@@ -550,8 +550,8 @@ func TestReservePlayerName_BudgetBelowOneReserveRPC(t *testing.T) {
 
 			name, owner, tip := n.l.reservePlayerName(hzAccount, hzPlayerID, tc.requested, rules, spec, attempts)
 
-			if tip.GetId() != uint32(table.LoginError_kLoginDataSerializeFailed) {
-				t.Fatalf("tip = %v, want %v", tip, table.LoginError_kLoginDataSerializeFailed)
+			if tip.GetId() != uint32(table.LoginError_kLoginCreatePlayerBusy) {
+				t.Fatalf("tip = %v, want %v", tip, table.LoginError_kLoginCreatePlayerBusy)
 			}
 			if name != "" || owner != 0 {
 				t.Fatalf("name/owner = %q/%d alongside a failure tip, want empty/0", name, owner)
@@ -584,7 +584,7 @@ func TestCreatePlayerName_IdConflictNeverReleases(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.reserveReqs) != 1 {
 		t.Fatalf("reserve calls = %d, want 1 (a definite refusal is not retried)", len(n.fake.reserveReqs))
 	}
@@ -611,7 +611,7 @@ func TestCreatePlayerName_RegistryNotWired(t *testing.T) {
 
 			resp := n.create(t, "云中君")
 
-			requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+			requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 			if len(n.fake.reserveReqs) != 0 || len(n.fake.releaseReqs) != 0 || len(n.scheduled) != 0 {
 				t.Fatalf("reserve/release/delayed = %d/%d/%d, want 0/0/0",
 					len(n.fake.reserveReqs), len(n.fake.releaseReqs), len(n.scheduled))
@@ -654,7 +654,7 @@ func TestCreatePlayerName_UnknownReserveResultFailsClosed(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.reserveReqs) != 1 {
 		t.Fatalf("reserve calls = %d, want 1 (a definite answer is not retried)", len(n.fake.reserveReqs))
 	}
@@ -686,7 +686,7 @@ func TestCreatePlayerName_RegisterFailureReleasesOnce(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if got := strings.Join(n.fake.events, ","); got != "reserve,register,release" {
 		t.Fatalf("data_service call order = %q, want reserve,register,release", got)
 	}
@@ -736,7 +736,7 @@ func TestCreatePlayerName_SQLNotCommittedReleasesNameAndRetrySucceeds(t *testing
 	d.lookupErr = errors.New("不该走到强读")
 	before := orphanCount(t)
 	resp := n.create(t, "云中君")
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.releaseReqs) != 1 || n.fake.releaseReqs[0].GetName() != "云中君" {
 		t.Fatalf("确定没写必须释放本次名字: %v", n.fake.releaseReqs)
 	}
@@ -767,7 +767,7 @@ func TestCreatePlayerName_SQLUnknownAndMissingReadKeepsReservation(t *testing.T)
 	d.createErr = errors.New("SQL结果未知")
 	before := orphanCount(t)
 	resp := n.create(t, "云中君")
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.releaseReqs) != 0 || orphanCount(t)-before != 1 {
 		t.Fatal("在途提交未知不能凭缺行释放名字")
 	}
@@ -783,7 +783,7 @@ func TestCreatePlayerName_SQLWriteAndReadFailKeepsReservation(t *testing.T) {
 	d.lookupErr = errors.New("SQL查故障")
 	before := orphanCount(t)
 	resp := n.create(t, "云中君")
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if len(n.fake.releaseReqs) != 0 || orphanCount(t)-before != 1 {
 		t.Fatal("双未知必须保留登记并报告")
 	}
@@ -917,7 +917,7 @@ func TestCreatePlayer_ReleasesLockAfterRequestCancelledMidCreate(t *testing.T) {
 	resp := n.create(t, "云中君")
 
 	// 先钉住前提:建角是在持锁之后因请求 ctx 取消而放弃的,围栏写没有发出。前提不成立时下面的断言说明不了问题。
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if players := storedPlayers(t, n.ctx, n.rdb); len(players) != 0 {
 		t.Fatalf("account blob persisted %d player(s) although the request ctx was cancelled before the fenced write", len(players))
 	}

@@ -1349,8 +1349,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillScrollCatalogInfo final : publ
   // accessors -------------------------------------------------------
   enum : int {
     kSkillTableIdsFieldNumber = 16,
-    kNameFieldNumber = 2,
-    kDescriptionFieldNumber = 3,
     kScrollIdFieldNumber = 1,
     kRarityTierFieldNumber = 4,
     kFragmentItemIdFieldNumber = 5,
@@ -1383,36 +1381,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillScrollCatalogInfo final : publ
   private:
   const ::google::protobuf::RepeatedField<::uint32_t>& _internal_skill_table_ids() const;
   ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_skill_table_ids();
-
-  public:
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 3;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
 
   public:
   // uint32 scroll_id = 1;
@@ -1549,8 +1517,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillScrollCatalogInfo final : publ
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 16,
-                          0, 62,
+      ::google::protobuf::internal::TcParseTable<4, 14,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1580,8 +1548,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillScrollCatalogInfo final : publ
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedField<::uint32_t> skill_table_ids_;
     ::google::protobuf::internal::CachedSize _skill_table_ids_cached_byte_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::uint32_t scroll_id_;
     ::uint32_t rarity_tier_;
     ::uint32_t fragment_item_id_;
@@ -6722,10 +6688,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillCatalogEntry final : public ::
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
-    kDescriptionFieldNumber = 3,
     kIconKeyFieldNumber = 4,
-    kCategoryFieldNumber = 6,
     kSupportPreviewFieldNumber = 23,
     kSkillTableIdFieldNumber = 1,
     kClassIdFieldNumber = 5,
@@ -6754,36 +6717,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillCatalogEntry final : public ::
     kExclusiveGroupFieldNumber = 30,
     kEquippedFieldNumber = 31,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 3;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 4;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -6797,21 +6730,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillCatalogEntry final : public ::
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string category = 6;
-  void clear_category() ;
-  [[nodiscard]] const ::std::string& category() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_category(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_category();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_category();
-  void set_allocated_category(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_category() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_category(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_category();
 
   public:
   // .SupportSkillPreview support_preview = 23;
@@ -7094,8 +7012,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillCatalogEntry final : public ::
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 31,
-                          1, 81,
+      ::google::protobuf::internal::TcParseTable<5, 28,
+                          1, 58,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -7123,10 +7041,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SkillCatalogEntry final : public ::
         const SkillCatalogEntry& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr category_;
     ::SupportSkillPreview* PROTOBUF_NULLABLE support_preview_;
     ::uint32_t skill_table_id_;
     ::uint32_t class_id_;
@@ -13998,7 +13913,7 @@ inline void ListSkillsResponse::set_allocated_loadout(::SkillLoadoutSnapshot* PR
 inline void SkillCatalogEntry::clear_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SkillCatalogEntry::skill_table_id() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.skill_table_id)
@@ -14006,7 +13921,7 @@ inline ::uint32_t SkillCatalogEntry::skill_table_id() const {
 }
 inline void SkillCatalogEntry::set_skill_table_id(::uint32_t value) {
   _internal_set_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.skill_table_id)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_skill_table_id() const {
@@ -14018,139 +13933,11 @@ inline void SkillCatalogEntry::_internal_set_skill_table_id(::uint32_t value) {
   _impl_.skill_table_id_ = value;
 }
 
-// string name = 2;
-inline void SkillCatalogEntry::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SkillCatalogEntry::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillCatalogEntry.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillCatalogEntry::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillCatalogEntry.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SkillCatalogEntry.name)
-  return _s;
-}
-inline const ::std::string& SkillCatalogEntry::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SkillCatalogEntry::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillCatalogEntry::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillCatalogEntry.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillCatalogEntry::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillCatalogEntry.name)
-}
-
-// string description = 3;
-inline void SkillCatalogEntry::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SkillCatalogEntry::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillCatalogEntry.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillCatalogEntry::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillCatalogEntry.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SkillCatalogEntry.description)
-  return _s;
-}
-inline const ::std::string& SkillCatalogEntry::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SkillCatalogEntry::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillCatalogEntry::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillCatalogEntry.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillCatalogEntry::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillCatalogEntry.description)
-}
-
 // string icon_key = 4;
 inline void SkillCatalogEntry::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& SkillCatalogEntry::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -14160,13 +13947,13 @@ inline const ::std::string& SkillCatalogEntry::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void SkillCatalogEntry::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:SkillCatalogEntry.icon_key)
   return _s;
@@ -14186,10 +13973,10 @@ inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::_internal_mutable_icon
 inline ::std::string* PROTOBUF_NULLABLE SkillCatalogEntry::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillCatalogEntry.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -14199,9 +13986,9 @@ inline ::std::string* PROTOBUF_NULLABLE SkillCatalogEntry::release_icon_key() {
 inline void SkillCatalogEntry::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -14214,7 +14001,7 @@ inline void SkillCatalogEntry::set_allocated_icon_key(::std::string* PROTOBUF_NU
 inline void SkillCatalogEntry::clear_class_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.class_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SkillCatalogEntry::class_id() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.class_id)
@@ -14222,7 +14009,7 @@ inline ::uint32_t SkillCatalogEntry::class_id() const {
 }
 inline void SkillCatalogEntry::set_class_id(::uint32_t value) {
   _internal_set_class_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.class_id)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_class_id() const {
@@ -14234,75 +14021,11 @@ inline void SkillCatalogEntry::_internal_set_class_id(::uint32_t value) {
   _impl_.class_id_ = value;
 }
 
-// string category = 6;
-inline void SkillCatalogEntry::clear_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& SkillCatalogEntry::category() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillCatalogEntry.category)
-  return _internal_category();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillCatalogEntry::set_category(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.category_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillCatalogEntry.category)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::mutable_category()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_category();
-  // @@protoc_insertion_point(field_mutable:SkillCatalogEntry.category)
-  return _s;
-}
-inline const ::std::string& SkillCatalogEntry::_internal_category() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.category_.Get();
-}
-inline void SkillCatalogEntry::_internal_set_category(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.category_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillCatalogEntry::_internal_mutable_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.category_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillCatalogEntry::release_category() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillCatalogEntry.category)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.category_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillCatalogEntry::set_allocated_category(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.category_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.category_.IsDefault()) {
-    _impl_.category_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillCatalogEntry.category)
-}
-
 // bool passive = 7;
 inline void SkillCatalogEntry::clear_passive() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.passive_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool SkillCatalogEntry::passive() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.passive)
@@ -14310,7 +14033,7 @@ inline bool SkillCatalogEntry::passive() const {
 }
 inline void SkillCatalogEntry::set_passive(bool value) {
   _internal_set_passive(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.passive)
 }
 inline bool SkillCatalogEntry::_internal_passive() const {
@@ -14326,7 +14049,7 @@ inline void SkillCatalogEntry::_internal_set_passive(bool value) {
 inline void SkillCatalogEntry::clear_target_team() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.target_team_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SkillCatalogEntry::target_team() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.target_team)
@@ -14334,7 +14057,7 @@ inline ::uint32_t SkillCatalogEntry::target_team() const {
 }
 inline void SkillCatalogEntry::set_target_team(::uint32_t value) {
   _internal_set_target_team(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.target_team)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_target_team() const {
@@ -14350,7 +14073,7 @@ inline void SkillCatalogEntry::_internal_set_target_team(::uint32_t value) {
 inline void SkillCatalogEntry::clear_max_targets() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_targets_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SkillCatalogEntry::max_targets() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.max_targets)
@@ -14358,7 +14081,7 @@ inline ::uint32_t SkillCatalogEntry::max_targets() const {
 }
 inline void SkillCatalogEntry::set_max_targets(::uint32_t value) {
   _internal_set_max_targets(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.max_targets)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_max_targets() const {
@@ -14374,7 +14097,7 @@ inline void SkillCatalogEntry::_internal_set_max_targets(::uint32_t value) {
 inline void SkillCatalogEntry::clear_unlock_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlock_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SkillCatalogEntry::unlock_level() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.unlock_level)
@@ -14382,7 +14105,7 @@ inline ::uint32_t SkillCatalogEntry::unlock_level() const {
 }
 inline void SkillCatalogEntry::set_unlock_level(::uint32_t value) {
   _internal_set_unlock_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.unlock_level)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_unlock_level() const {
@@ -14398,7 +14121,7 @@ inline void SkillCatalogEntry::_internal_set_unlock_level(::uint32_t value) {
 inline void SkillCatalogEntry::clear_max_rank() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.max_rank_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SkillCatalogEntry::max_rank() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.max_rank)
@@ -14406,7 +14129,7 @@ inline ::uint32_t SkillCatalogEntry::max_rank() const {
 }
 inline void SkillCatalogEntry::set_max_rank(::uint32_t value) {
   _internal_set_max_rank(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.max_rank)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_max_rank() const {
@@ -14422,7 +14145,7 @@ inline void SkillCatalogEntry::_internal_set_max_rank(::uint32_t value) {
 inline void SkillCatalogEntry::clear_rank() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rank_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SkillCatalogEntry::rank() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.rank)
@@ -14430,7 +14153,7 @@ inline ::uint32_t SkillCatalogEntry::rank() const {
 }
 inline void SkillCatalogEntry::set_rank(::uint32_t value) {
   _internal_set_rank(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.rank)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_rank() const {
@@ -14446,7 +14169,7 @@ inline void SkillCatalogEntry::_internal_set_rank(::uint32_t value) {
 inline void SkillCatalogEntry::clear_rank_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rank_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t SkillCatalogEntry::rank_limit() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.rank_limit)
@@ -14454,7 +14177,7 @@ inline ::uint32_t SkillCatalogEntry::rank_limit() const {
 }
 inline void SkillCatalogEntry::set_rank_limit(::uint32_t value) {
   _internal_set_rank_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.rank_limit)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_rank_limit() const {
@@ -14470,7 +14193,7 @@ inline void SkillCatalogEntry::_internal_set_rank_limit(::uint32_t value) {
 inline void SkillCatalogEntry::clear_mana_percent() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mana_percent_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline double SkillCatalogEntry::mana_percent() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.mana_percent)
@@ -14478,7 +14201,7 @@ inline double SkillCatalogEntry::mana_percent() const {
 }
 inline void SkillCatalogEntry::set_mana_percent(double value) {
   _internal_set_mana_percent(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.mana_percent)
 }
 inline double SkillCatalogEntry::_internal_mana_percent() const {
@@ -14494,7 +14217,7 @@ inline void SkillCatalogEntry::_internal_set_mana_percent(double value) {
 inline void SkillCatalogEntry::clear_cooldown_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cooldown_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SkillCatalogEntry::cooldown_rounds() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.cooldown_rounds)
@@ -14502,7 +14225,7 @@ inline ::uint32_t SkillCatalogEntry::cooldown_rounds() const {
 }
 inline void SkillCatalogEntry::set_cooldown_rounds(::uint32_t value) {
   _internal_set_cooldown_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.cooldown_rounds)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_cooldown_rounds() const {
@@ -14518,7 +14241,7 @@ inline void SkillCatalogEntry::_internal_set_cooldown_rounds(::uint32_t value) {
 inline void SkillCatalogEntry::clear_next_rank_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_rank_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint64_t SkillCatalogEntry::next_rank_cost() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.next_rank_cost)
@@ -14526,7 +14249,7 @@ inline ::uint64_t SkillCatalogEntry::next_rank_cost() const {
 }
 inline void SkillCatalogEntry::set_next_rank_cost(::uint64_t value) {
   _internal_set_next_rank_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.next_rank_cost)
 }
 inline ::uint64_t SkillCatalogEntry::_internal_next_rank_cost() const {
@@ -14542,7 +14265,7 @@ inline void SkillCatalogEntry::_internal_set_next_rank_cost(::uint64_t value) {
 inline void SkillCatalogEntry::clear_upgrade_block_tip_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.upgrade_block_tip_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t SkillCatalogEntry::upgrade_block_tip_id() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.upgrade_block_tip_id)
@@ -14550,7 +14273,7 @@ inline ::uint32_t SkillCatalogEntry::upgrade_block_tip_id() const {
 }
 inline void SkillCatalogEntry::set_upgrade_block_tip_id(::uint32_t value) {
   _internal_set_upgrade_block_tip_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.upgrade_block_tip_id)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_upgrade_block_tip_id() const {
@@ -14566,7 +14289,7 @@ inline void SkillCatalogEntry::_internal_set_upgrade_block_tip_id(::uint32_t val
 inline void SkillCatalogEntry::clear_duration_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.duration_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t SkillCatalogEntry::duration_rounds() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.duration_rounds)
@@ -14574,7 +14297,7 @@ inline ::uint32_t SkillCatalogEntry::duration_rounds() const {
 }
 inline void SkillCatalogEntry::set_duration_rounds(::uint32_t value) {
   _internal_set_duration_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.duration_rounds)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_duration_rounds() const {
@@ -14590,7 +14313,7 @@ inline void SkillCatalogEntry::_internal_set_duration_rounds(::uint32_t value) {
 inline void SkillCatalogEntry::clear_allow_dead_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allow_dead_target_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool SkillCatalogEntry::allow_dead_target() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.allow_dead_target)
@@ -14598,7 +14321,7 @@ inline bool SkillCatalogEntry::allow_dead_target() const {
 }
 inline void SkillCatalogEntry::set_allow_dead_target(bool value) {
   _internal_set_allow_dead_target(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.allow_dead_target)
 }
 inline bool SkillCatalogEntry::_internal_allow_dead_target() const {
@@ -14614,7 +14337,7 @@ inline void SkillCatalogEntry::_internal_set_allow_dead_target(bool value) {
 inline void SkillCatalogEntry::clear_ability_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.ability_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t SkillCatalogEntry::ability_kind() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.ability_kind)
@@ -14622,7 +14345,7 @@ inline ::uint32_t SkillCatalogEntry::ability_kind() const {
 }
 inline void SkillCatalogEntry::set_ability_kind(::uint32_t value) {
   _internal_set_ability_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.ability_kind)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_ability_kind() const {
@@ -14638,7 +14361,7 @@ inline void SkillCatalogEntry::_internal_set_ability_kind(::uint32_t value) {
 inline void SkillCatalogEntry::clear_caster_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.caster_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t SkillCatalogEntry::caster_mask() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.caster_mask)
@@ -14646,7 +14369,7 @@ inline ::uint32_t SkillCatalogEntry::caster_mask() const {
 }
 inline void SkillCatalogEntry::set_caster_mask(::uint32_t value) {
   _internal_set_caster_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.caster_mask)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_caster_mask() const {
@@ -14662,7 +14385,7 @@ inline void SkillCatalogEntry::_internal_set_caster_mask(::uint32_t value) {
 inline void SkillCatalogEntry::clear_action_tags() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.action_tags_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t SkillCatalogEntry::action_tags() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.action_tags)
@@ -14670,7 +14393,7 @@ inline ::uint32_t SkillCatalogEntry::action_tags() const {
 }
 inline void SkillCatalogEntry::set_action_tags(::uint32_t value) {
   _internal_set_action_tags(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.action_tags)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_action_tags() const {
@@ -14684,7 +14407,7 @@ inline void SkillCatalogEntry::_internal_set_action_tags(::uint32_t value) {
 
 // .SupportSkillPreview support_preview = 23;
 inline bool SkillCatalogEntry::has_support_preview() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000010U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
   PROTOBUF_ASSUME(!value || _impl_.support_preview_ != nullptr);
   return value;
 }
@@ -14705,16 +14428,16 @@ inline void SkillCatalogEntry::unsafe_arena_set_allocated_support_preview(
   }
   _impl_.support_preview_ = reinterpret_cast<::SupportSkillPreview*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:SkillCatalogEntry.support_preview)
 }
 inline ::SupportSkillPreview* PROTOBUF_NULLABLE SkillCatalogEntry::release_support_preview() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::SupportSkillPreview* released = _impl_.support_preview_;
   _impl_.support_preview_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -14734,7 +14457,7 @@ inline ::SupportSkillPreview* PROTOBUF_NULLABLE SkillCatalogEntry::unsafe_arena_
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:SkillCatalogEntry.support_preview)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::SupportSkillPreview* temp = _impl_.support_preview_;
   _impl_.support_preview_ = nullptr;
   return temp;
@@ -14749,7 +14472,7 @@ inline ::SupportSkillPreview* PROTOBUF_NONNULL SkillCatalogEntry::_internal_muta
 }
 inline ::SupportSkillPreview* PROTOBUF_NONNULL SkillCatalogEntry::mutable_support_preview()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::SupportSkillPreview* _msg = _internal_mutable_support_preview();
   // @@protoc_insertion_point(field_mutable:SkillCatalogEntry.support_preview)
   return _msg;
@@ -14766,9 +14489,9 @@ inline void SkillCatalogEntry::set_allocated_support_preview(::SupportSkillPrevi
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
 
   _impl_.support_preview_ = reinterpret_cast<::SupportSkillPreview*>(value);
@@ -14779,7 +14502,7 @@ inline void SkillCatalogEntry::set_allocated_support_preview(::SupportSkillPrevi
 inline void SkillCatalogEntry::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint32_t SkillCatalogEntry::season_id() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.season_id)
@@ -14787,7 +14510,7 @@ inline ::uint32_t SkillCatalogEntry::season_id() const {
 }
 inline void SkillCatalogEntry::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.season_id)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_season_id() const {
@@ -14803,7 +14526,7 @@ inline void SkillCatalogEntry::_internal_set_season_id(::uint32_t value) {
 inline void SkillCatalogEntry::clear_scroll_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scroll_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t SkillCatalogEntry::scroll_id() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.scroll_id)
@@ -14811,7 +14534,7 @@ inline ::uint32_t SkillCatalogEntry::scroll_id() const {
 }
 inline void SkillCatalogEntry::set_scroll_id(::uint32_t value) {
   _internal_set_scroll_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.scroll_id)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_scroll_id() const {
@@ -14827,7 +14550,7 @@ inline void SkillCatalogEntry::_internal_set_scroll_id(::uint32_t value) {
 inline void SkillCatalogEntry::clear_rarity_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rarity_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint32_t SkillCatalogEntry::rarity_tier() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.rarity_tier)
@@ -14835,7 +14558,7 @@ inline ::uint32_t SkillCatalogEntry::rarity_tier() const {
 }
 inline void SkillCatalogEntry::set_rarity_tier(::uint32_t value) {
   _internal_set_rarity_tier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.rarity_tier)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_rarity_tier() const {
@@ -14851,7 +14574,7 @@ inline void SkillCatalogEntry::_internal_set_rarity_tier(::uint32_t value) {
 inline void SkillCatalogEntry::clear_craft_unlock_required() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.craft_unlock_required_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline bool SkillCatalogEntry::craft_unlock_required() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.craft_unlock_required)
@@ -14859,7 +14582,7 @@ inline bool SkillCatalogEntry::craft_unlock_required() const {
 }
 inline void SkillCatalogEntry::set_craft_unlock_required(bool value) {
   _internal_set_craft_unlock_required(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.craft_unlock_required)
 }
 inline bool SkillCatalogEntry::_internal_craft_unlock_required() const {
@@ -14875,7 +14598,7 @@ inline void SkillCatalogEntry::_internal_set_craft_unlock_required(bool value) {
 inline void SkillCatalogEntry::clear_unlocked_by_book() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlocked_by_book_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline bool SkillCatalogEntry::unlocked_by_book() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.unlocked_by_book)
@@ -14883,7 +14606,7 @@ inline bool SkillCatalogEntry::unlocked_by_book() const {
 }
 inline void SkillCatalogEntry::set_unlocked_by_book(bool value) {
   _internal_set_unlocked_by_book(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.unlocked_by_book)
 }
 inline bool SkillCatalogEntry::_internal_unlocked_by_book() const {
@@ -14899,7 +14622,7 @@ inline void SkillCatalogEntry::_internal_set_unlocked_by_book(bool value) {
 inline void SkillCatalogEntry::clear_secondary_target_policy() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.secondary_target_policy_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x10000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
 }
 inline ::uint32_t SkillCatalogEntry::secondary_target_policy() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.secondary_target_policy)
@@ -14907,7 +14630,7 @@ inline ::uint32_t SkillCatalogEntry::secondary_target_policy() const {
 }
 inline void SkillCatalogEntry::set_secondary_target_policy(::uint32_t value) {
   _internal_set_secondary_target_policy(value);
-  SetHasBit(_impl_._has_bits_[0], 0x10000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.secondary_target_policy)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_secondary_target_policy() const {
@@ -14923,7 +14646,7 @@ inline void SkillCatalogEntry::_internal_set_secondary_target_policy(::uint32_t 
 inline void SkillCatalogEntry::clear_exclusive_group() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.exclusive_group_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x20000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
 }
 inline ::uint32_t SkillCatalogEntry::exclusive_group() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.exclusive_group)
@@ -14931,7 +14654,7 @@ inline ::uint32_t SkillCatalogEntry::exclusive_group() const {
 }
 inline void SkillCatalogEntry::set_exclusive_group(::uint32_t value) {
   _internal_set_exclusive_group(value);
-  SetHasBit(_impl_._has_bits_[0], 0x20000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.exclusive_group)
 }
 inline ::uint32_t SkillCatalogEntry::_internal_exclusive_group() const {
@@ -14947,7 +14670,7 @@ inline void SkillCatalogEntry::_internal_set_exclusive_group(::uint32_t value) {
 inline void SkillCatalogEntry::clear_equipped() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.equipped_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x40000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
 }
 inline bool SkillCatalogEntry::equipped() const {
   // @@protoc_insertion_point(field_get:SkillCatalogEntry.equipped)
@@ -14955,7 +14678,7 @@ inline bool SkillCatalogEntry::equipped() const {
 }
 inline void SkillCatalogEntry::set_equipped(bool value) {
   _internal_set_equipped(value);
-  SetHasBit(_impl_._has_bits_[0], 0x40000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
   // @@protoc_insertion_point(field_set:SkillCatalogEntry.equipped)
 }
 inline bool SkillCatalogEntry::_internal_equipped() const {
@@ -17779,7 +17502,7 @@ inline void SkillCraftMasterySnapshot::_internal_set_bonus_rate_bps(::uint32_t v
 inline void SkillScrollCatalogInfo::clear_scroll_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scroll_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::scroll_id() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.scroll_id)
@@ -17787,7 +17510,7 @@ inline ::uint32_t SkillScrollCatalogInfo::scroll_id() const {
 }
 inline void SkillScrollCatalogInfo::set_scroll_id(::uint32_t value) {
   _internal_set_scroll_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.scroll_id)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_scroll_id() const {
@@ -17799,139 +17522,11 @@ inline void SkillScrollCatalogInfo::_internal_set_scroll_id(::uint32_t value) {
   _impl_.scroll_id_ = value;
 }
 
-// string name = 2;
-inline void SkillScrollCatalogInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SkillScrollCatalogInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillScrollCatalogInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillScrollCatalogInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SkillScrollCatalogInfo.name)
-  return _s;
-}
-inline const ::std::string& SkillScrollCatalogInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SkillScrollCatalogInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillScrollCatalogInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillScrollCatalogInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillScrollCatalogInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillScrollCatalogInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillScrollCatalogInfo.name)
-}
-
-// string description = 3;
-inline void SkillScrollCatalogInfo::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& SkillScrollCatalogInfo::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SkillScrollCatalogInfo::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SkillScrollCatalogInfo::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SkillScrollCatalogInfo.description)
-  return _s;
-}
-inline const ::std::string& SkillScrollCatalogInfo::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SkillScrollCatalogInfo::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SkillScrollCatalogInfo::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SkillScrollCatalogInfo::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SkillScrollCatalogInfo.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SkillScrollCatalogInfo::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SkillScrollCatalogInfo.description)
-}
-
 // uint32 rarity_tier = 4;
 inline void SkillScrollCatalogInfo::clear_rarity_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rarity_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::rarity_tier() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rarity_tier)
@@ -17939,7 +17534,7 @@ inline ::uint32_t SkillScrollCatalogInfo::rarity_tier() const {
 }
 inline void SkillScrollCatalogInfo::set_rarity_tier(::uint32_t value) {
   _internal_set_rarity_tier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rarity_tier)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_rarity_tier() const {
@@ -17955,7 +17550,7 @@ inline void SkillScrollCatalogInfo::_internal_set_rarity_tier(::uint32_t value) 
 inline void SkillScrollCatalogInfo::clear_fragment_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.fragment_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::fragment_item_id() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.fragment_item_id)
@@ -17963,7 +17558,7 @@ inline ::uint32_t SkillScrollCatalogInfo::fragment_item_id() const {
 }
 inline void SkillScrollCatalogInfo::set_fragment_item_id(::uint32_t value) {
   _internal_set_fragment_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.fragment_item_id)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_fragment_item_id() const {
@@ -17979,7 +17574,7 @@ inline void SkillScrollCatalogInfo::_internal_set_fragment_item_id(::uint32_t va
 inline void SkillScrollCatalogInfo::clear_random_fragment_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.random_fragment_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::random_fragment_count() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.random_fragment_count)
@@ -17987,7 +17582,7 @@ inline ::uint32_t SkillScrollCatalogInfo::random_fragment_count() const {
 }
 inline void SkillScrollCatalogInfo::set_random_fragment_count(::uint32_t value) {
   _internal_set_random_fragment_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.random_fragment_count)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_random_fragment_count() const {
@@ -18003,7 +17598,7 @@ inline void SkillScrollCatalogInfo::_internal_set_random_fragment_count(::uint32
 inline void SkillScrollCatalogInfo::clear_random_gold_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.random_gold_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t SkillScrollCatalogInfo::random_gold_cost() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.random_gold_cost)
@@ -18011,7 +17606,7 @@ inline ::uint64_t SkillScrollCatalogInfo::random_gold_cost() const {
 }
 inline void SkillScrollCatalogInfo::set_random_gold_cost(::uint64_t value) {
   _internal_set_random_gold_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.random_gold_cost)
 }
 inline ::uint64_t SkillScrollCatalogInfo::_internal_random_gold_cost() const {
@@ -18027,7 +17622,7 @@ inline void SkillScrollCatalogInfo::_internal_set_random_gold_cost(::uint64_t va
 inline void SkillScrollCatalogInfo::clear_targeted_fragment_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.targeted_fragment_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::targeted_fragment_count() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.targeted_fragment_count)
@@ -18035,7 +17630,7 @@ inline ::uint32_t SkillScrollCatalogInfo::targeted_fragment_count() const {
 }
 inline void SkillScrollCatalogInfo::set_targeted_fragment_count(::uint32_t value) {
   _internal_set_targeted_fragment_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.targeted_fragment_count)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_targeted_fragment_count() const {
@@ -18051,7 +17646,7 @@ inline void SkillScrollCatalogInfo::_internal_set_targeted_fragment_count(::uint
 inline void SkillScrollCatalogInfo::clear_targeted_gold_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.targeted_gold_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t SkillScrollCatalogInfo::targeted_gold_cost() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.targeted_gold_cost)
@@ -18059,7 +17654,7 @@ inline ::uint64_t SkillScrollCatalogInfo::targeted_gold_cost() const {
 }
 inline void SkillScrollCatalogInfo::set_targeted_gold_cost(::uint64_t value) {
   _internal_set_targeted_gold_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.targeted_gold_cost)
 }
 inline ::uint64_t SkillScrollCatalogInfo::_internal_targeted_gold_cost() const {
@@ -18075,7 +17670,7 @@ inline void SkillScrollCatalogInfo::_internal_set_targeted_gold_cost(::uint64_t 
 inline void SkillScrollCatalogInfo::clear_dismantle_fragment_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.dismantle_fragment_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::dismantle_fragment_count() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.dismantle_fragment_count)
@@ -18083,7 +17678,7 @@ inline ::uint32_t SkillScrollCatalogInfo::dismantle_fragment_count() const {
 }
 inline void SkillScrollCatalogInfo::set_dismantle_fragment_count(::uint32_t value) {
   _internal_set_dismantle_fragment_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.dismantle_fragment_count)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_dismantle_fragment_count() const {
@@ -18099,7 +17694,7 @@ inline void SkillScrollCatalogInfo::_internal_set_dismantle_fragment_count(::uin
 inline void SkillScrollCatalogInfo::clear_rare_scroll_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rare_scroll_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::rare_scroll_item_id() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rare_scroll_item_id)
@@ -18107,7 +17702,7 @@ inline ::uint32_t SkillScrollCatalogInfo::rare_scroll_item_id() const {
 }
 inline void SkillScrollCatalogInfo::set_rare_scroll_item_id(::uint32_t value) {
   _internal_set_rare_scroll_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rare_scroll_item_id)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_rare_scroll_item_id() const {
@@ -18123,7 +17718,7 @@ inline void SkillScrollCatalogInfo::_internal_set_rare_scroll_item_id(::uint32_t
 inline void SkillScrollCatalogInfo::clear_rare_scroll_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rare_scroll_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::rare_scroll_count() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rare_scroll_count)
@@ -18131,7 +17726,7 @@ inline ::uint32_t SkillScrollCatalogInfo::rare_scroll_count() const {
 }
 inline void SkillScrollCatalogInfo::set_rare_scroll_count(::uint32_t value) {
   _internal_set_rare_scroll_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rare_scroll_count)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_rare_scroll_count() const {
@@ -18147,7 +17742,7 @@ inline void SkillScrollCatalogInfo::_internal_set_rare_scroll_count(::uint32_t v
 inline void SkillScrollCatalogInfo::clear_rare_ink_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rare_ink_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::rare_ink_item_id() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rare_ink_item_id)
@@ -18155,7 +17750,7 @@ inline ::uint32_t SkillScrollCatalogInfo::rare_ink_item_id() const {
 }
 inline void SkillScrollCatalogInfo::set_rare_ink_item_id(::uint32_t value) {
   _internal_set_rare_ink_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rare_ink_item_id)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_rare_ink_item_id() const {
@@ -18171,7 +17766,7 @@ inline void SkillScrollCatalogInfo::_internal_set_rare_ink_item_id(::uint32_t va
 inline void SkillScrollCatalogInfo::clear_rare_ink_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rare_ink_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t SkillScrollCatalogInfo::rare_ink_count() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rare_ink_count)
@@ -18179,7 +17774,7 @@ inline ::uint32_t SkillScrollCatalogInfo::rare_ink_count() const {
 }
 inline void SkillScrollCatalogInfo::set_rare_ink_count(::uint32_t value) {
   _internal_set_rare_ink_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rare_ink_count)
 }
 inline ::uint32_t SkillScrollCatalogInfo::_internal_rare_ink_count() const {
@@ -18195,7 +17790,7 @@ inline void SkillScrollCatalogInfo::_internal_set_rare_ink_count(::uint32_t valu
 inline void SkillScrollCatalogInfo::clear_rare_gold_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rare_gold_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint64_t SkillScrollCatalogInfo::rare_gold_cost() const {
   // @@protoc_insertion_point(field_get:SkillScrollCatalogInfo.rare_gold_cost)
@@ -18203,7 +17798,7 @@ inline ::uint64_t SkillScrollCatalogInfo::rare_gold_cost() const {
 }
 inline void SkillScrollCatalogInfo::set_rare_gold_cost(::uint64_t value) {
   _internal_set_rare_gold_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:SkillScrollCatalogInfo.rare_gold_cost)
 }
 inline ::uint64_t SkillScrollCatalogInfo::_internal_rare_gold_cost() const {

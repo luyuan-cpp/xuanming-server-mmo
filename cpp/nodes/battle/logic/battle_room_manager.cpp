@@ -869,6 +869,12 @@ void BattleRoomManager::HandleCreateBattle(const ::CreateBattleRequest &request,
              << " activity_kind=" << ::eBattleActivityKind_Name(request.activity_context().kind())
              << " activity_id=" << request.activity_context().activity_id()
              << " guild_id=" << request.activity_context().guild_id();
+    // 故障演练「建房中」:房间、定时器都已建,开局公告与确认事件已交给 producer,应答还没回(Handle 返回后框架才发)。
+    // 只有新建成功的这条路径会到这里;幂等命中与拒绝都在前面返回了。
+    if (faultPoint == battle_fault_point::FaultPoint::kCrashBeforeCreateBattleReply)
+    {
+        battle_fault_point::ExitProcessNow(faultPoint, battleId);
+    }
 }
 
 void BattleRoomManager::HandleDestroyBattle(const ::DestroyBattleRequest &request)

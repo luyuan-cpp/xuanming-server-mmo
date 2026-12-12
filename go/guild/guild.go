@@ -96,11 +96,17 @@ func validateGuildTableSet(_ string, ts *table.TableSet) (func(), error) {
 }
 
 // migrateOnly:`guild -f <yaml> -migrate` 只对 mmorpg_guild 跑一次 schemamigrate.Up 后退出
-// (退出码 0 成功 / 1 错误 / 3 锁忙 / 4 需人工),不连 Redis / etcd / data_service,供将来的
-// guild-migrate Job 使用(port-decisions D-14 §4,形状照 go/trade)。
+// (退出码 0 成功 / 1 错误 / 3 锁忙 / 4 需人工),不连 Redis / data_service,etcd 只在配了 DbPlacement 时读一次映射。
+// 这是 guild 唯一的建表入口(常驻启动只读核对):本机由 start_game.ps1 的写者启动目录生成器
+// (tools/scripts/lib/sql_boot_catalog_local.ps1)跑,也可单独用 go_services.ps1 -Command migrate;K8s 由 guild-migrate Job 跑
+// (port-decisions D-14 §4,形状照 go/trade)。
 var migrateOnly = flag.Bool("migrate", false, "run schemamigrate.Up on mmorpg_guild and exit (0 ok / 1 error / 3 lock busy / 4 manual)")
 
 const migrateRemedyCommand = "guild -f etc/guild.yaml -migrate"
+
+// startupSchemaCheckTimeout 是常驻启动只读查表(ensureSchema 的 Plan)的整体上限,与 match 启动查表同值,
+// 各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。
+const startupSchemaCheckTimeout = 30 * time.Second
 
 const nodeType = uint32(base.ENodeType_GuildNodeService)
 
@@ -195,9 +201,13 @@ func main() {
 	svcCtx.TableBundle.SetPrepareHook(validateGuildTableSet)
 	svcCtx.TableBundle.Start()
 
-	// 表结构不对的实例不能对外服务,也不能注册进 etcd:建表 / 核对放在节点注册之前。
-	if err := ensureSchema(context.Background(), svcCtx.DB, config.AppConfig, schemamigrate.Up, schemamigrate.Plan); err != nil {
-		logx.Must(err)
+	// 表结构不对的实例不能对外服务,也不能注册进 etcd:只读核对放在节点注册之前(常驻进程不建表)。
+	// 整体限时:Plan 只读、不写台账,中途取消没有副作用;库或网络卡住时报错退出交给编排重启,不在注册之前无限挂住。
+	schemaCtx, schemaCancel := context.WithTimeout(context.Background(), startupSchemaCheckTimeout)
+	schemaErr := ensureSchema(schemaCtx, svcCtx.DB, config.AppConfig, schemamigrate.Plan)
+	schemaCancel()
+	if schemaErr != nil {
+		logx.Must(schemaErr)
 	}
 
 	// Initialize data repo with singleflight + cache-aside
@@ -1049,15 +1059,17 @@ func schemaOptions() schemamigrate.Options {
 	}
 }
 
-// ensureSchema 是启动期建表策略(port-decisions D-14 第 4 条):
+// ensureSchema 是常驻启动的查表策略(port-decisions D-14 第 4 条),只读、不发 DDL:
 //   - 常驻入口拒绝 AutoMigrate=true；表结构必须先由独立迁移命令准备。
-//   - false:只跑只读 Plan;有待执行语句或需人工项 → 返回错误,并带上补救命令。
+//   - 不写或 false:只跑只读 Plan;有待执行语句或需人工项 → 返回错误,并带上补救命令。
 //
-// 两种模式都额外把"缺普通索引"从 schemamigrate 的 Warning 升级成阻断:它不会自动补建,
+// 核对时(与 -migrate 的 runMigration 一样)额外把"缺普通索引"从 schemamigrate 的 Warning 升级成阻断:它不会自动补建,
 // 放过去等于带着缺索引的表对外服务(设计 §6.4)。
-func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, up, plan schemaRunner) error {
+//
+// 参数里只有 plan、没有 Up:常驻路径发不出 DDL 由签名保证。整体时限由调用方的 ctx 给(main 用 startupSchemaCheckTimeout)。
+func ensureSchema(ctx context.Context, db *sql.DB, c config.Config, plan schemaRunner) error {
 	opts := schemaOptions()
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		return errors.New("resident service must not run automatic DDL, disable AutoMigrate and run -migrate explicitly")
 	}
 
@@ -1092,9 +1104,6 @@ func missingIndexError(r schemamigrate.Report) error {
 		data.DatabaseName, len(missing), strings.Join(missing, "; "))
 }
 
-// runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC、不连 data_service。
-// 输出走 stdout / stderr,退出码按 schemamigrate.ExitCode(D-14),部署脚本与 K8s Job 直接读。
-// 只打印库名,不打印 DSN(含口令)。
 // migrateUp 是 -migrate 的迁移动作:业务表之外,建本逻辑库自带的写者闸门表和角色护栏副本表(都跟着库走,见 docs/design/horizontal-scale-logical-db.md §2、§3)。
 func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (schemamigrate.Report, error) {
 	report, err := schemamigrate.Up(ctx, db, opts)
@@ -1107,6 +1116,9 @@ func migrateUp(ctx context.Context, db *sql.DB, opts schemamigrate.Options) (sch
 	return report, rolefence.EnsureSchema(ctx, db)
 }
 
+// runMigration 是 -migrate 的实现:只连 MySQL(配了 DbPlacement 时先读一次 etcd 里的映射),不起 gRPC、不连 data_service。
+// 输出走 stdout / stderr,退出码按 schemamigrate.ExitCode(D-14),部署脚本与 K8s Job 直接读。
+// 只打印库名,不打印 DSN(含口令)。
 func runMigration(c config.Config) int {
 	fmt.Printf("guild schema migration: database=%s\n", data.DatabaseName)
 	pingCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -1138,17 +1150,6 @@ func runMigration(c config.Config) int {
 			data.DatabaseName, len(report.Statements))
 	}
 	return code
-}
-
-func ensureStartupSchema(c config.Config) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	db, err := svc.OpenReadOnlyMySQL(ctx, c.MySQL)
-	cancel()
-	if err != nil {
-		return err
-	}
-	defer db.Close()
-	return ensureSchema(context.Background(), db, c, schemamigrate.Up, schemamigrate.Plan)
 }
 
 // reportLines 把迁移报告展开成可读行(Statements / Warnings / Manual 各一段)。

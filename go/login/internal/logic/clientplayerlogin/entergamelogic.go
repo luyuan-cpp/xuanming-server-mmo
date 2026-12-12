@@ -23,7 +23,6 @@ import (
 	"shared/redisslot"
 	"shared/tracing"
 	"strconv"
-	"sync/atomic"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -71,9 +70,10 @@ const enterGameChainBudget = 5 * time.Minute
 // EnterGameShutdownDrain 是 login 计划停机(滚动重启、缩容)时最多再等已受理的 EnterGame 后台链多久
 // (docs/design/scene-node-planned-drain.md §9「Go 服务停机时限」)。main 的停机收尾(ServiceContext.Stop)本来就等这些链
 // 实际返回,但 go-zero 缺省 5.5 秒就强杀进程:链被拦腰砍断时玩家既收不到进场也收不到失败提示,要等客户端 60 秒超时、
-// 再重新登录。15 秒盖住一整次 scene_manager EnterScene 的超时(8 秒)加之前各步的正常耗时;比它还慢的链已经卡在下游,
-// 砍断等同进程崩溃,由会话栅栏、owner_epoch 与玩家锁的 TTL 兜住数据。login 的宽限期 30 秒要盖住
-// preStop 5 秒 + 强退时限(wrap-up 1 + 请求超时 4 + 本值 15 + 余量 1 = 21 秒)。
+// 再重新登录。15 秒盖住一整次 scene_manager EnterScene 的超时(SceneManagerRpc.Timeout 13.5 秒,两者的大小关系由
+// enter_scene_retry_test.go 钉住)加之前各步的正常耗时;停下来等着重做的链在停机开始时立刻醒来收尾(svc.PauseEnterChain),
+// 不占这段时间。比它还慢的链已经卡在下游,砍断等同进程崩溃,由会话栅栏、owner_epoch 与玩家锁的 TTL 兜住数据。
+// login 的宽限期 30 秒要盖住 preStop 5 秒 + 强退时限(wrap-up 1 + 请求超时 4 + 本值 15 + 余量 1 = 21 秒)。
 const EnterGameShutdownDrain = 15 * time.Second
 
 var sessionFenceTTL = sessionfence.TTLFor(enterGameChainBudget)
@@ -205,7 +205,7 @@ func (l *EnterGameLogic) EnterGame(in *login_proto.EnterGameRequest) (*login_pro
 
 	// 入场身份只认 SQL 归属；陈旧 Redis 目录和反向键不能恢复已删除角色。
 	if l.svcCtx.AccountDirectory == nil {
-		resp.ErrorMessage.Id = uint32(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage.Id = uint32(table.LoginError_kLoginAccountDataLoadFailed)
 		return resp, nil
 	}
 	ownership, err := l.lookupEnteringRole(ctx, in.PlayerId)
@@ -218,7 +218,7 @@ func (l *EnterGameLogic) EnterGame(in *login_proto.EnterGameRequest) (*login_pro
 		ownership, err = l.recheckRemovedAppearance(ctx, ownership)
 	}
 	if err != nil {
-		resp.ErrorMessage.Id = uint32(table.LoginError_kLoginDataSerializeFailed)
+		resp.ErrorMessage.Id = uint32(table.LoginError_kLoginAccountDataLoadFailed)
 		if errors.Is(err, accountdirectory.ErrMissing) {
 			resp.ErrorMessage.Id = uint32(table.LoginError_kLoginEnterGameGuid)
 		}
@@ -615,8 +615,10 @@ func (l *EnterGameLogic) applyLoadedPlayerSession(ctx context.Context, state ent
 	if err := l.recheckAccountRoleEntry(ctx, state); err != nil {
 		return sessionmanager.FirstLogin, err
 	}
-	// 读会话、定登录决策、铸登录代次并提交;记录在读与写之间被改过时在里面重做(commitEnterGameSession)。
-	committed, err := l.commitEnterGameSession(ctx, state)
+	// 下面两步撞上「过一会儿自己就好」的拒绝时会等一等再试,合用这一份等待预算(enterGameWaitBudget)。
+	waitUntil := time.Now().Add(enterGameWaitBudget)
+	// 读会话、定登录决策、铸登录代次并提交;记录在读与写之间被改过、或上一条会话还没清理完时,在里面重做(commitEnterGameSession)。
+	committed, err := l.commitEnterGameSession(ctx, state, waitUntil)
 	if err != nil {
 		return committed.decision, err
 	}
@@ -660,7 +662,7 @@ func (l *EnterGameLogic) applyLoadedPlayerSession(ctx context.Context, state ent
 		config.AppConfig.HomeZone.RedirectOnEnterEnabled, l.svcCtx.HomeZone)
 	smTimeout := time.Duration(config.AppConfig.SceneManagerRpc.Timeout) * time.Millisecond
 	// 复查栅栏与账号目录之后进场;scene_manager 回可重试的瞬时拒绝时,在里面限时等待、重发同一个请求。
-	enterResp, err := l.enterSceneAfterRechecks(ctx, state, buildEnterSceneRequest(state, route, ownZone, loginGeneration), smTimeout)
+	enterResp, err := l.enterSceneAfterRechecks(ctx, state, buildEnterSceneRequest(state, route, ownZone, loginGeneration), smTimeout, waitUntil)
 	if err != nil {
 		return decision, err
 	}
@@ -678,7 +680,7 @@ func (l *EnterGameLogic) applyLoadedPlayerSession(ctx context.Context, state ent
 		// 踢线会逼客户端回选服走全新登录,而带着旧 location 的全新登录多半又是 18。
 		//
 		// 2026-12-11 起,可重试的瞬时拒绝(15 / 17 / 18 / 19)先在 enterSceneAfterRechecks 里限时等待、重发;
-		// 走到这里的是不可重试的拒绝,或者预算用完、没能等(同时在等的链已满、链被取消)的那一次。
+		// 走到这里的是不可重试的拒绝,或者等过仍不行、没能等(waitForRetry)的那一次。
 		return decision, fmt.Errorf("scene_manager rejected EnterScene for player %d: code=%d msg=%s",
 			state.playerID, enterResp.ErrorCode, enterResp.ErrorMessage)
 	}
@@ -705,56 +707,8 @@ func (l *EnterGameLogic) applyLoadedPlayerSession(ctx context.Context, state ent
 // 它只数 player_locator 明确回「记录在你读它之后变了」(sessionmanager.ErrSessionChanged)的重做:那次写入确定没有提交,
 // 改动也已经落定,重读就能看到。本链持有玩家锁,别的登录链进不来;能在读与写之间改记录的只有旧连接的断线上报
 // (ONLINE → DISCONNECTING,一条连接只发生一次)与断线租约到期后的清理,所以 3 遍足够,用完仍冲突就按链失败收尾。
-// 两遍之间不等待:冲突说明对方的写已经完成,没有什么可等的。「清理还没做完」的重做要等,另算(sessionCleanupWaits)。
+// 两遍之间不等待:冲突说明对方的写已经完成,没有什么可等的。「清理还没做完」的重做要等,不占这几遍。
 const enterGameSessionCommitAttempts = 3
-
-// sessionCleanupWaits 是提交会话撞上「上一条会话的清理还没做完」(sessionmanager.ErrSessionCleanupPending)时,每次重做之前
-// 等多久;用完仍被拒就按链失败收尾(客户端收 3023)。合计 5 秒。
-//
-// 那次写入确定没有提交,清理做完(player_locator 的清理 ack)之后同样的登录就能写进去,所以等它比把玩家打回去再登一次好
-// (2026-12-10 事故 §6.2:整服重启后恰好在清理的 1 秒里登录的玩家收 3023,要登第二次)。这个窗口正常只有一两秒:
-// 断线租约到期后的清理要给 Gate 发一条通知、调一次 SceneManager.LeaveScene(当天实测 1.1 秒);登出时持有节点还没释放的,
-// 清理首拍延后 2 秒(docs/design/location-release-binding.md §3.4)。5 秒把这两种都盖住。
-// 更长的是存盘卡住这类异常(最长到清理的等待上限 600 秒),等不起,照旧失败:那是有意的 fail-closed。
-// 逐次加倍:一批玩家同时撞上时(gate 崩溃 30 秒后租约一起到期),每人至多多读写 5 遍,不拿固定短间隔去轮询 locator。
-// 等待期间本链照常持有玩家锁(心跳续租),同账号的别的登录仍是 kLoginInProgress。
-// 是变量不是常量:测试换成毫秒级的。
-var sessionCleanupWaits = []time.Duration{
-	200 * time.Millisecond, 400 * time.Millisecond, 800 * time.Millisecond, 1600 * time.Millisecond, 2 * time.Second,
-}
-
-// maxSessionCleanupWaiters 是本进程同时在等「上一条会话的清理」的入场链上限,超出的不等,照旧立刻失败。
-//
-// 等待的链占着入场链池的 worker(EnterChainPool,缺省 512,按整段 apply 100 毫秒定的)。一台 scene 存盘卡住时,
-// 它上面几千名玩家的清理会一起长时间做不完,他们反复重登的每一次都要占 worker 5 秒而不是几十毫秒,
-// 不设上限会把池占满,别的玩家进不来(kLoginEnterGameBusy)。64 是缺省池的八分之一:平时同时在等的只有个位数。
-const maxSessionCleanupWaiters = 64
-
-// sessionCleanupWaiters 是此刻正在等的入场链数。
-var sessionCleanupWaiters atomic.Int32
-
-// waitForSessionCleanup 等 wait 这么久。返回 true = 等完了,可以重做;
-// 返回 false = 不重做:链被取消(心跳丢锁、链预算到期),或同时在等的链已满(maxSessionCleanupWaiters)。
-func waitForSessionCleanup(ctx context.Context, wait time.Duration) bool {
-	return waitWithinLimit(ctx, &sessionCleanupWaiters, maxSessionCleanupWaiters, wait)
-}
-
-// waitWithinLimit 让入场链等 wait 这么久;waiters 是这一种等待此刻在等的链数,已有 limit 条在等时不等。
-// 返回 true = 等完了;返回 false = 没等:链被取消(心跳丢锁、链预算到期),或同时在等的链已满。
-// 提交会话等清理(waitForSessionCleanup)与进场等 scene_manager(enterSceneAfterRechecks)共用,各自计数。
-func waitWithinLimit(ctx context.Context, waiters *atomic.Int32, limit int32, wait time.Duration) bool {
-	if waiters.Add(1) > limit {
-		waiters.Add(-1)
-		return false
-	}
-	defer waiters.Add(-1)
-	select {
-	case <-ctx.Done():
-		return false
-	case <-time.After(wait):
-		return true
-	}
-}
 
 // committedEnterSession 是会话提交点的产物,apply 段后面的步骤(绑栅栏、Bind、进场)都以它为准。
 type committedEnterSession struct {
@@ -774,12 +728,20 @@ type committedEnterSession struct {
 // 短线重连同理(2026-12-11 起):Reconnect 时记录已经不是本链读到的那条断线会话,locator 同样回 ABORTED。典型是 30 秒断线租约
 // 恰好在本链的读与写之间到期、清理把会话删了;重做时读不到记录,改按首次登录写,清理还没 ack 就接上下面的等待
 // (docs/design/location-release-binding.md §19.5)。
-// 上一条会话的清理还没做完(sessionmanager.ErrSessionCleanupPending)时等一等再从读开始重做,等多久、等几次见
-// sessionCleanupWaits;这种重做不占上面那 enterGameSessionCommitAttempts 遍。
+// 上一条会话的清理还没做完(sessionmanager.ErrSessionCleanupPending)时等一等再从读开始重做,直到 waitUntil
+// (节奏见 enterGameRetryWait);这种重做不占上面那 enterGameSessionCommitAttempts 遍。
+//   - 那次写入确定没有提交,清理做完(player_locator 的清理 ack)之后同样的登录就能写进去,所以等它比把玩家打回去再登一次好
+//     (2026-12-10 事故 §6.2:整服重启后恰好在清理的 1 秒里登录的玩家收 3023,要登第二次)。
+//   - 平常一两秒就做完:断线租约到期后的清理只要给 Gate 发一条通知、调一次 SceneManager.LeaveScene(当天实测 1.1 秒)。
+//     场景服被强杀过的,要等再入屏障(缺省 20 秒)过了 LeaveScene 才放行(docs/design/location-release-binding.md §19.9)。
+//     更长的是存盘卡住这类异常(最长到清理的等待上限 600 秒),等不起,照旧失败:那是有意的 fail-closed。
+//   - 等待期间本链照常持有玩家锁(心跳续租),同账号的别的登录仍是 kLoginInProgress。所以每次重做之前先复查栅栏:
+//     连接断开或离开了游戏就立刻收尾放锁,玩家换一条连接重登时不用等这条没人要的链。这时还什么都没提交,不用补偿。
+//
 // 其余错误(结果未知的超时、代次不前进、重连链自己被 locator 在应答里回绝)不重做,原样返回。
 //
 // 出错时返回值里的 decision 是最近一遍定下的决策(一遍都没定时为 FirstLogin),只供调用方打标签。
-func (l *EnterGameLogic) commitEnterGameSession(ctx context.Context, state enterGameSessionState) (committedEnterSession, error) {
+func (l *EnterGameLogic) commitEnterGameSession(ctx context.Context, state enterGameSessionState, waitUntil time.Time) (committedEnterSession, error) {
 	var committed committedEnterSession
 	attempt, cleanupWaits := 1, 0
 	for {
@@ -809,15 +771,22 @@ func (l *EnterGameLogic) commitEnterGameSession(ctx context.Context, state enter
 		committed.version, err = l.persistEnterGameSession(ctx, committed.decision, existing, state, committed.loginGeneration)
 		persistTimer()
 		if err == nil {
+			if cleanupWaits > 0 {
+				logx.Infof("[enter-session] session committed after waiting for the previous session cleanup: player=%d session=%d waits=%d",
+					state.playerID, state.sessionID, cleanupWaits)
+			}
 			return committed, nil
 		}
-		if errors.Is(err, sessionmanager.ErrSessionCleanupPending) && cleanupWaits < len(sessionCleanupWaits) {
-			wait := sessionCleanupWaits[cleanupWaits]
+		if errors.Is(err, sessionmanager.ErrSessionCleanupPending) {
+			if cleanupWaits == 0 {
+				logx.Infof("[enter-session] previous session cleanup is still pending, waiting before redoing the commit: player=%d session=%d budget=%v",
+					state.playerID, state.sessionID, time.Until(waitUntil).Round(time.Millisecond))
+			}
+			if !l.waitForRetry(ctx, cleanupWaits, waitUntil) {
+				return committed, err // 不再等:带着 locator 的拒绝收尾
+			}
 			cleanupWaits++
-			logx.Infof("[enter-session] previous session cleanup is still pending, waiting before redoing the commit: player=%d session=%d wait=%v round=%d/%d",
-				state.playerID, state.sessionID, wait, cleanupWaits, len(sessionCleanupWaits))
-			if !waitForSessionCleanup(ctx, wait) {
-				// 链被取消,或同时在等的链已满:不再重做,带着 locator 的拒绝收尾。
+			if err := l.recheckSessionFence(ctx, state, "redoing the session commit"); err != nil {
 				return committed, err
 			}
 			continue

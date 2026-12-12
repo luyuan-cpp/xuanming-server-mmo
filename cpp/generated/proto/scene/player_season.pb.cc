@@ -823,9 +823,9 @@ constexpr SeasonSkillSummary::ParseTableT_ SeasonSkillSummary::InternalGenerateP
       0, // no _extensions_
       16, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294901760,  // skipmap
+      4294901782,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      16,  // num_field_entries
+      13,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -837,112 +837,94 @@ constexpr SeasonSkillSummary::ParseTableT_ SeasonSkillSummary::InternalGenerateP
     }, {{
       // uint32 action_tags = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 15, 0,
+       {384, 12, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.action_tags_)}},
       // uint32 skill_table_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.skill_table_id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.skill_table_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.skill_table_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.name_)}},
-      // string description = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.icon_key_)}},
-      // string category = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 3, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.category_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 target_team = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.target_team_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.target_team_), 2>(),
+       {48, 2, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.target_team_)}},
       // uint32 max_targets = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.max_targets_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.max_targets_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_targets_)}},
       // double mana_percent = 8;
       {::_pbi::TcParser::FastF64S1,
-       {65, 6, 0,
+       {65, 3, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.mana_percent_)}},
       // uint32 cooldown_rounds = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.cooldown_rounds_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.cooldown_rounds_), 5>(),
+       {72, 5, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.cooldown_rounds_)}},
       // uint32 unlock_level = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.unlock_level_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.unlock_level_), 6>(),
+       {80, 6, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlock_level_)}},
       // uint32 max_rank = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.max_rank_), 10>(),
-       {88, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.max_rank_), 7>(),
+       {88, 7, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_rank_)}},
       // uint32 effective_rank = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.effective_rank_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.effective_rank_), 8>(),
+       {96, 8, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.effective_rank_)}},
       // bool unlocked = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonSkillSummary, _impl_.unlocked_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonSkillSummary, _impl_.unlocked_), 9>(),
+       {104, 9, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlocked_)}},
       // uint32 ability_kind = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.ability_kind_), 13>(),
-       {112, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.ability_kind_), 10>(),
+       {112, 10, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.ability_kind_)}},
       // uint32 caster_mask = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.caster_mask_), 14>(),
-       {120, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSkillSummary, _impl_.caster_mask_), 11>(),
+       {120, 11, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.caster_mask_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 skill_table_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string category = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.category_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 target_team = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.target_team_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.target_team_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_targets = 7;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_targets_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_targets_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // double mana_percent = 8;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.mana_percent_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.mana_percent_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint32 cooldown_rounds = 9;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.cooldown_rounds_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.cooldown_rounds_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 unlock_level = 10;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlock_level_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlock_level_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_rank = 11;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_rank_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.max_rank_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effective_rank = 12;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.effective_rank_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.effective_rank_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool unlocked = 13;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlocked_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.unlocked_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 ability_kind = 14;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.ability_kind_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.ability_kind_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 caster_mask = 15;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.caster_mask_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.caster_mask_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 action_tags = 16;
-      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.action_tags_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.action_tags_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\22\0\4\13\10\10\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\22\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SeasonSkillSummary"
-      "name"
-      "description"
       "icon_key"
-      "category"
     }},
   };
 }
@@ -952,16 +934,7 @@ inline constexpr SeasonSkillSummary::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        category_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         skill_table_id_{0u},
@@ -1081,11 +1054,11 @@ constexpr SeasonSealOption::ParseTableT_ SeasonSealOption::InternalGenerateParse
     {
       PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_._has_bits_),
       0, // no _extensions_
-      16, 120,  // max_field_number, fast_idx_mask
+      15, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294901760,  // skipmap
+      4294934534,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      16,  // num_field_entries
+      13,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1095,114 +1068,96 @@ constexpr SeasonSealOption::ParseTableT_ SeasonSealOption::InternalGenerateParse
       ::_pbi::TcParser::GetTable<::SeasonSealOption>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      // string resonance_desc = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 3, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 seal_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.seal_id_), 4>(),
-       {8, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.seal_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.seal_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.name_)}},
-      // string description = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.icon_key_)}},
       // uint32 effect_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.effect_id_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.effect_id_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.effect_id_)}},
       // uint32 bonus_bps = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.bonus_bps_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.bonus_bps_), 3>(),
+       {48, 3, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.bonus_bps_)}},
       // uint32 cap_bps = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.cap_bps_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.cap_bps_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.cap_bps_)}},
       // uint32 per_round_limit = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.per_round_limit_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.per_round_limit_), 5>(),
+       {64, 5, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.per_round_limit_)}},
       // uint32 battle_limit = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.battle_limit_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.battle_limit_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.battle_limit_)}},
       // uint32 active_rounds = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.active_rounds_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.active_rounds_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.active_rounds_)}},
       // uint32 health_threshold_bps = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.health_threshold_bps_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.health_threshold_bps_), 8>(),
+       {88, 8, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.health_threshold_bps_)}},
       // bool equipped = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonSealOption, _impl_.equipped_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonSealOption, _impl_.equipped_), 9>(),
+       {96, 9, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.equipped_)}},
       // uint32 resonance_skill_id = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_skill_id_), 13>(),
-       {104, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_skill_id_), 10>(),
+       {104, 10, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_skill_id_)}},
       // uint32 resonance_kind = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_kind_), 14>(),
-       {112, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_kind_), 11>(),
+       {112, 11, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_kind_)}},
       // uint32 resonance_param = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_param_), 15>(),
-       {120, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealOption, _impl_.resonance_param_), 12>(),
+       {120, 12, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_param_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 seal_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.seal_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.seal_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 effect_id = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.effect_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.effect_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_bps = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_bps = 7;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.cap_bps_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.cap_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 per_round_limit = 8;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 battle_limit = 9;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.battle_limit_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.battle_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 active_rounds = 10;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.active_rounds_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.active_rounds_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 health_threshold_bps = 11;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool equipped = 12;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.equipped_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.equipped_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 resonance_skill_id = 13;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_skill_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_skill_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 resonance_kind = 14;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_kind_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_kind_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 resonance_param = 15;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_param_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string resonance_desc = 16;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_desc_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_param_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\20\0\4\13\10\0\0\0\0\0\0\0\0\0\0\0\16\0\0\0\0\0\0\0"
+      "\20\0\10\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SeasonSealOption"
-      "name"
-      "description"
       "icon_key"
-      "resonance_desc"
     }},
   };
 }
@@ -1212,16 +1167,7 @@ inline constexpr SeasonSealOption::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        resonance_desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         seal_id_{0u},
@@ -1343,9 +1289,9 @@ constexpr SeasonHonorView::ParseTableT_ SeasonHonorView::InternalGenerateParseTa
       0, // no _extensions_
       10, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966272,  // skipmap
+      4294966278,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      10,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1357,44 +1303,38 @@ constexpr SeasonHonorView::ParseTableT_ SeasonHonorView::InternalGenerateParseTa
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 season_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.season_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.season_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.season_id_)}},
-      // string season_name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.season_name_)}},
-      // string honor_title_name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.honor_title_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string honor_badge_icon_key = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.honor_badge_icon_key_)}},
       // uint32 progress_points = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.progress_points_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.progress_points_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.progress_points_)}},
       // uint32 max_points = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.max_points_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.max_points_), 3>(),
+       {48, 3, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.max_points_)}},
       // bool unlocked = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.unlocked_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.unlocked_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.unlocked_)}},
       // bool is_current_season = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.is_current_season_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.is_current_season_), 5>(),
+       {64, 5, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_current_season_)}},
       // bool is_retro_target = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.is_retro_target_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonHonorView, _impl_.is_retro_target_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_retro_target_)}},
       // uint32 retro_progress_points = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.retro_progress_points_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonHonorView, _impl_.retro_progress_points_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.retro_progress_points_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -1405,32 +1345,26 @@ constexpr SeasonHonorView::ParseTableT_ SeasonHonorView::InternalGenerateParseTa
       65535, 65535
     }}, {{
       // uint32 season_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.season_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string season_name = 2;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.season_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string honor_title_name = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.honor_title_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.season_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string honor_badge_icon_key = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.honor_badge_icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.honor_badge_icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 progress_points = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.progress_points_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.progress_points_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_points = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.max_points_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.max_points_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool unlocked = 7;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.unlocked_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.unlocked_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool is_current_season = 8;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_current_season_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_current_season_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool is_retro_target = 9;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_retro_target_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.is_retro_target_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 retro_progress_points = 10;
-      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.retro_progress_points_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.retro_progress_points_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\17\0\13\20\24\0\0\0\0\0\0\0\0\0\0\0"
+      "\17\0\24\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SeasonHonorView"
-      "season_name"
-      "honor_title_name"
       "honor_badge_icon_key"
     }},
   };
@@ -1441,12 +1375,6 @@ inline constexpr SeasonHonorView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        season_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        honor_title_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         honor_badge_icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -3787,9 +3715,9 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
       0, // no _extensions_
       42, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      0,  // skipmap
+      24,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      42,  // num_field_entries
+      40,  // num_field_entries
       5,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -3801,116 +3729,110 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // bool available = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonStateSnapshot, _impl_.available_), 19>(),
-       {8, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SeasonStateSnapshot, _impl_.available_), 17>(),
+       {8, 17, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.available_)}},
       // string unavailable_reason = 2;
       {::_pbi::TcParser::FastUS1,
        {18, 2, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.unavailable_reason_)}},
       // uint32 season_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.season_id_), 7>(),
-       {24, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.season_id_), 5>(),
+       {24, 5, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_id_)}},
-      // string season_name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 3, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_name_)}},
-      // string season_desc = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 4, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 starts_at_ms = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.starts_at_ms_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.starts_at_ms_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.starts_at_ms_)}},
       // uint64 ends_at_ms = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.ends_at_ms_), 9>(),
-       {56, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.ends_at_ms_), 7>(),
+       {56, 7, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.ends_at_ms_)}},
       // uint64 server_now_ms = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.server_now_ms_), 10>(),
-       {64, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SeasonStateSnapshot, _impl_.server_now_ms_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.server_now_ms_)}},
       // uint32 equipped_seal_id = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.equipped_seal_id_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.equipped_seal_id_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_seal_id_)}},
       // uint32 progress_points = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.progress_points_), 11>(),
-       {80, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.progress_points_), 9>(),
+       {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.progress_points_)}},
       // uint32 max_points = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.max_points_), 12>(),
-       {88, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.max_points_), 10>(),
+       {88, 10, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_points_)}},
       // uint32 battle_points = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.battle_points_), 13>(),
-       {96, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.battle_points_), 11>(),
+       {96, 11, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.battle_points_)}},
       // uint32 catchup_points = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.catchup_points_), 14>(),
-       {104, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.catchup_points_), 12>(),
+       {104, 12, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_points_)}},
       // uint32 current_max_health_bps = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.current_max_health_bps_), 15>(),
-       {112, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.current_max_health_bps_), 13>(),
+       {112, 13, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_max_health_bps_)}},
       // uint32 cap_max_health_bps = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.cap_max_health_bps_), 16>(),
-       {120, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonStateSnapshot, _impl_.cap_max_health_bps_), 14>(),
+       {120, 14, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_max_health_bps_)}},
       // uint32 current_defense_bps = 16;
       {::_pbi::TcParser::FastV32S2,
-       {384, 17, 0,
+       {384, 15, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_defense_bps_)}},
       // uint32 cap_defense_bps = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 18, 0,
+       {392, 16, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_defense_bps_)}},
       // uint32 pve_win_points = 18;
       {::_pbi::TcParser::FastV32S2,
-       {400, 22, 0,
+       {400, 20, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pve_win_points_)}},
       // uint32 pvp_win_points = 19;
       {::_pbi::TcParser::FastV32S2,
-       {408, 23, 0,
+       {408, 21, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_win_points_)}},
       // uint32 pvp_other_points = 20;
       {::_pbi::TcParser::FastV32S2,
-       {416, 24, 0,
+       {416, 22, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_other_points_)}},
       // uint32 catchup_currency_type = 21;
       {::_pbi::TcParser::FastV32S2,
-       {424, 28, 0,
+       {424, 26, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_currency_type_)}},
       // uint64 catchup_price_per_point = 22;
       {::_pbi::TcParser::FastV64S2,
-       {432, 25, 0,
+       {432, 23, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_price_per_point_)}},
       // uint64 catchup_remaining_total_price = 23;
       {::_pbi::TcParser::FastV64S2,
-       {440, 26, 0,
+       {440, 24, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_remaining_total_price_)}},
       // uint64 currency_balance = 24;
       {::_pbi::TcParser::FastV64S2,
-       {448, 27, 0,
+       {448, 25, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.currency_balance_)}},
       // bool can_switch_seal = 25;
       {::_pbi::TcParser::FastV8S2,
-       {456, 20, 0,
+       {456, 18, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_switch_seal_)}},
       // bool can_catchup = 26;
       {::_pbi::TcParser::FastV8S2,
-       {464, 21, 0,
+       {464, 19, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_catchup_)}},
       // string action_unavailable_reason = 27;
       {::_pbi::TcParser::FastUS2,
-       {474, 5, 0,
+       {474, 3, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.action_unavailable_reason_)}},
       // uint64 revision = 28;
       {::_pbi::TcParser::FastV64S2,
-       {480, 30, 0,
+       {480, 28, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.revision_)}},
       // repeated .SeasonSealOption seals = 29;
       {::_pbi::TcParser::FastMtR2,
@@ -3922,97 +3844,93 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_skills_)}},
       // uint32 equipped_formation_id = 31;
       {::_pbi::TcParser::FastV32S2,
-       {504, 29, 0,
+       {504, 27, 0,
         PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_formation_id_)}},
     }}, {{
       33, 0, 1,
-      64512, 32,
+      64512, 30,
       65535, 65535
     }}, {{
       // bool available = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.available_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.available_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string unavailable_reason = 2;
       {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.unavailable_reason_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 season_id = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string season_name = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string season_desc = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_desc_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 starts_at_ms = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.starts_at_ms_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.starts_at_ms_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 ends_at_ms = 7;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.ends_at_ms_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.ends_at_ms_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 server_now_ms = 8;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.server_now_ms_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.server_now_ms_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 equipped_seal_id = 9;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_seal_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_seal_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 progress_points = 10;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.progress_points_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.progress_points_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_points = 11;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_points_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_points_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 battle_points = 12;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.battle_points_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.battle_points_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 catchup_points = 13;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_points_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_points_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 current_max_health_bps = 14;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_max_health_bps_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_max_health_bps_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_max_health_bps = 15;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_max_health_bps_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_max_health_bps_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 current_defense_bps = 16;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_defense_bps_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.current_defense_bps_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_defense_bps = 17;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_defense_bps_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cap_defense_bps_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pve_win_points = 18;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pve_win_points_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pve_win_points_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pvp_win_points = 19;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_win_points_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_win_points_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pvp_other_points = 20;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_other_points_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.pvp_other_points_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 catchup_currency_type = 21;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_currency_type_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_currency_type_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 catchup_price_per_point = 22;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_price_per_point_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_price_per_point_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 catchup_remaining_total_price = 23;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_remaining_total_price_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.catchup_remaining_total_price_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 currency_balance = 24;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.currency_balance_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.currency_balance_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool can_switch_seal = 25;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_switch_seal_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_switch_seal_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool can_catchup = 26;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_catchup_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.can_catchup_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string action_unavailable_reason = 27;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.action_unavailable_reason_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.action_unavailable_reason_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 revision = 28;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.revision_), _Internal::kHasBitsOffset + 30, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.revision_), _Internal::kHasBitsOffset + 28, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // repeated .SeasonSealOption seals = 29;
       {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.seals_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated .SeasonSkillSummary season_skills = 30;
       {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_skills_), _Internal::kHasBitsOffset + 1, 1, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 equipped_formation_id = 31;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_formation_id_), _Internal::kHasBitsOffset + 29, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.equipped_formation_id_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .SavedBattleBuildBookmarkView saved_builds = 32;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.saved_builds_), _Internal::kHasBitsOffset + 31, 2, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.saved_builds_), _Internal::kHasBitsOffset + 29, 2, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated .SeasonHonorView honors = 33;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.honors_), _Internal::kHasBitsOffset + 32, 3, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.honors_), _Internal::kHasBitsOffset + 30, 3, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // .SeasonWeeklyAffixView weekly_affix = 34;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.weekly_affix_), _Internal::kHasBitsOffset + 33, 4, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.weekly_affix_), _Internal::kHasBitsOffset + 31, 4, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 season_term = 35;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_term_), _Internal::kHasBitsOffset + 34, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.season_term_), _Internal::kHasBitsOffset + 32, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cycle_index = 36;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cycle_index_), _Internal::kHasBitsOffset + 35, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cycle_index_), _Internal::kHasBitsOffset + 33, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cycle_pool_size = 37;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cycle_pool_size_), _Internal::kHasBitsOffset + 36, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.cycle_pool_size_), _Internal::kHasBitsOffset + 34, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 retro_honor_target_season_id = 38;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.retro_honor_target_season_id_), _Internal::kHasBitsOffset + 37, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.retro_honor_target_season_id_), _Internal::kHasBitsOffset + 35, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool retro_honor_target_explicit = 39;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.retro_honor_target_explicit_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.retro_honor_target_explicit_), _Internal::kHasBitsOffset + 36, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 saved_build_capacity = 40;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.saved_build_capacity_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.saved_build_capacity_), _Internal::kHasBitsOffset + 37, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 max_saved_build_capacity = 41;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_saved_build_capacity_), _Internal::kHasBitsOffset + 41, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.max_saved_build_capacity_), _Internal::kHasBitsOffset + 39, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 next_saved_build_expand_price_diamond = 42;
-      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.next_saved_build_expand_price_diamond_), _Internal::kHasBitsOffset + 40, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.next_saved_build_expand_price_diamond_), _Internal::kHasBitsOffset + 38, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -4042,11 +3960,9 @@ constexpr SeasonStateSnapshot::ParseTableT_ SeasonStateSnapshot::InternalGenerat
         #endif
     }},
     {{
-      "\23\0\22\0\13\13\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\31\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\23\0\22\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\31\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "SeasonStateSnapshot"
       "unavailable_reason"
-      "season_name"
-      "season_desc"
       "action_unavailable_reason"
     }},
   };
@@ -4068,12 +3984,6 @@ inline constexpr SeasonStateSnapshot::Impl_::Impl_(
          }
         ,
         unavailable_reason_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        season_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        season_desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         action_unavailable_reason_(
@@ -6695,10 +6605,8 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_._has_bits_),
-        19, // hasbit index offset
+        16, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.seal_id_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.effect_id_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.bonus_bps_),
@@ -6711,11 +6619,11 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.resonance_skill_id_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.resonance_kind_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.resonance_param_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSealOption, _impl_.resonance_desc_),
-        4,
-        0,
         1,
+        0,
         2,
+        3,
+        4,
         5,
         6,
         7,
@@ -6724,18 +6632,11 @@ const ::uint32_t
         10,
         11,
         12,
-        13,
-        14,
-        15,
-        3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_._has_bits_),
-        19, // hasbit index offset
+        16, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.skill_table_id_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.category_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.target_team_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.max_targets_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.mana_percent_),
@@ -6747,28 +6648,23 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.ability_kind_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.caster_mask_),
         PROTOBUF_FIELD_OFFSET(::SeasonSkillSummary, _impl_.action_tags_),
-        4,
-        0,
         1,
+        0,
         2,
+        4,
         3,
         5,
-        7,
         6,
+        7,
         8,
         9,
         10,
         11,
         12,
-        13,
-        14,
-        15,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_._has_bits_),
-        13, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.season_id_),
-        PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.season_name_),
-        PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.honor_title_name_),
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.honor_badge_icon_key_),
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.progress_points_),
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.max_points_),
@@ -6776,16 +6672,14 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.is_current_season_),
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.is_retro_target_),
         PROTOBUF_FIELD_OFFSET(::SeasonHonorView, _impl_.retro_progress_points_),
-        3,
-        0,
         1,
+        0,
         2,
+        3,
         4,
         5,
         6,
         7,
-        8,
-        9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_._has_bits_),
         9, // hasbit index offset
@@ -6803,12 +6697,10 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_._has_bits_),
-        45, // hasbit index offset
+        43, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.available_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.unavailable_reason_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.season_id_),
-        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.season_name_),
-        PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.season_desc_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.starts_at_ms_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.ends_at_ms_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.server_now_ms_),
@@ -6846,37 +6738,37 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.saved_build_capacity_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.max_saved_build_capacity_),
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_.next_saved_build_expand_price_diamond_),
-        19,
+        17,
         2,
-        7,
-        3,
+        5,
         4,
+        7,
+        8,
         6,
         9,
         10,
-        8,
         11,
         12,
         13,
         14,
         15,
         16,
-        17,
-        18,
-        22,
-        23,
-        24,
-        28,
-        25,
-        26,
-        27,
         20,
         21,
-        5,
-        30,
+        22,
+        26,
+        23,
+        24,
+        25,
+        18,
+        19,
+        3,
+        28,
         0,
         1,
+        27,
         29,
+        30,
         31,
         32,
         33,
@@ -6884,10 +6776,8 @@ const ::uint32_t
         35,
         36,
         37,
-        38,
         39,
-        41,
-        40,
+        38,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SavedBattleBuildBookmarkView, _impl_._has_bits_),
         17, // hasbit index offset
@@ -7214,41 +7104,41 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::SeasonSealOption)},
-        {35, sizeof(::SeasonSkillSummary)},
-        {70, sizeof(::SeasonHonorView)},
-        {93, sizeof(::SeasonWeeklyAffixView)},
-        {108, sizeof(::SeasonStateSnapshot)},
-        {195, sizeof(::SavedBattleBuildBookmarkView)},
-        {226, sizeof(::EquipWuxingFormationRequest)},
-        {231, sizeof(::EquipWuxingFormationResponse)},
-        {240, sizeof(::WuxingTowerLeaderboardEntry)},
-        {261, sizeof(::WuxingTowerStateSnapshot)},
-        {322, sizeof(::GetWuxingTowerStateRequest)},
-        {323, sizeof(::GetWuxingTowerStateResponse)},
-        {330, sizeof(::StartWuxingTowerRunRequest)},
-        {339, sizeof(::StartWuxingTowerRunResponse)},
-        {346, sizeof(::PickWuxingTowerSigilRequest)},
-        {353, sizeof(::PickWuxingTowerSigilResponse)},
-        {360, sizeof(::AbandonWuxingTowerRunRequest)},
-        {365, sizeof(::AbandonWuxingTowerRunResponse)},
-        {372, sizeof(::ChooseWuxingRealmBranchRequest)},
-        {379, sizeof(::ChooseWuxingRealmBranchResponse)},
-        {386, sizeof(::ResolveWuxingRealmEventRequest)},
-        {395, sizeof(::ResolveWuxingRealmEventResponse)},
-        {404, sizeof(::SaveBattleBuildBookmarkRequest)},
-        {409, sizeof(::SaveBattleBuildBookmarkResponse)},
-        {418, sizeof(::DeleteBattleBuildBookmarkRequest)},
-        {423, sizeof(::DeleteBattleBuildBookmarkResponse)},
-        {430, sizeof(::GetSeasonStateRequest)},
-        {431, sizeof(::GetSeasonStateResponse)},
-        {438, sizeof(::EquipSeasonSealRequest)},
-        {445, sizeof(::EquipSeasonSealResponse)},
-        {452, sizeof(::CatchupSeasonSealRequest)},
-        {465, sizeof(::CatchupSeasonSealResponse)},
-        {478, sizeof(::SetRetroHonorTargetRequest)},
-        {483, sizeof(::SetRetroHonorTargetResponse)},
-        {490, sizeof(::ExpandSavedBuildSlotsRequest)},
-        {499, sizeof(::ExpandSavedBuildSlotsResponse)},
+        {29, sizeof(::SeasonSkillSummary)},
+        {58, sizeof(::SeasonHonorView)},
+        {77, sizeof(::SeasonWeeklyAffixView)},
+        {92, sizeof(::SeasonStateSnapshot)},
+        {175, sizeof(::SavedBattleBuildBookmarkView)},
+        {206, sizeof(::EquipWuxingFormationRequest)},
+        {211, sizeof(::EquipWuxingFormationResponse)},
+        {220, sizeof(::WuxingTowerLeaderboardEntry)},
+        {241, sizeof(::WuxingTowerStateSnapshot)},
+        {302, sizeof(::GetWuxingTowerStateRequest)},
+        {303, sizeof(::GetWuxingTowerStateResponse)},
+        {310, sizeof(::StartWuxingTowerRunRequest)},
+        {319, sizeof(::StartWuxingTowerRunResponse)},
+        {326, sizeof(::PickWuxingTowerSigilRequest)},
+        {333, sizeof(::PickWuxingTowerSigilResponse)},
+        {340, sizeof(::AbandonWuxingTowerRunRequest)},
+        {345, sizeof(::AbandonWuxingTowerRunResponse)},
+        {352, sizeof(::ChooseWuxingRealmBranchRequest)},
+        {359, sizeof(::ChooseWuxingRealmBranchResponse)},
+        {366, sizeof(::ResolveWuxingRealmEventRequest)},
+        {375, sizeof(::ResolveWuxingRealmEventResponse)},
+        {384, sizeof(::SaveBattleBuildBookmarkRequest)},
+        {389, sizeof(::SaveBattleBuildBookmarkResponse)},
+        {398, sizeof(::DeleteBattleBuildBookmarkRequest)},
+        {403, sizeof(::DeleteBattleBuildBookmarkResponse)},
+        {410, sizeof(::GetSeasonStateRequest)},
+        {411, sizeof(::GetSeasonStateResponse)},
+        {418, sizeof(::EquipSeasonSealRequest)},
+        {425, sizeof(::EquipSeasonSealResponse)},
+        {432, sizeof(::CatchupSeasonSealRequest)},
+        {445, sizeof(::CatchupSeasonSealResponse)},
+        {458, sizeof(::SetRetroHonorTargetRequest)},
+        {463, sizeof(::SetRetroHonorTargetResponse)},
+        {470, sizeof(::ExpandSavedBuildSlotsRequest)},
+        {479, sizeof(::ExpandSavedBuildSlotsResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7293,206 +7183,206 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] A
     protodesc_cold) = {
     "\n\037proto/scene/player_season.proto\032\033proto"
     "/db/proto_option.proto\032\033proto/common/bas"
-    "e/tip.proto\"\352\002\n\020SeasonSealOption\022\017\n\007seal"
-    "_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\023\n\013description\030\003"
-    " \001(\t\022\020\n\010icon_key\030\004 \001(\t\022\021\n\teffect_id\030\005 \001("
-    "\r\022\021\n\tbonus_bps\030\006 \001(\r\022\017\n\007cap_bps\030\007 \001(\r\022\027\n"
-    "\017per_round_limit\030\010 \001(\r\022\024\n\014battle_limit\030\t"
-    " \001(\r\022\025\n\ractive_rounds\030\n \001(\r\022\034\n\024health_th"
-    "reshold_bps\030\013 \001(\r\022\020\n\010equipped\030\014 \001(\010\022\032\n\022r"
-    "esonance_skill_id\030\r \001(\r\022\026\n\016resonance_kin"
-    "d\030\016 \001(\r\022\027\n\017resonance_param\030\017 \001(\r\022\026\n\016reso"
-    "nance_desc\030\020 \001(\t\"\336\002\n\022SeasonSkillSummary\022"
-    "\026\n\016skill_table_id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\023\n"
-    "\013description\030\003 \001(\t\022\020\n\010icon_key\030\004 \001(\t\022\020\n\010"
-    "category\030\005 \001(\t\022\023\n\013target_team\030\006 \001(\r\022\023\n\013m"
-    "ax_targets\030\007 \001(\r\022\024\n\014mana_percent\030\010 \001(\001\022\027"
-    "\n\017cooldown_rounds\030\t \001(\r\022\024\n\014unlock_level\030"
-    "\n \001(\r\022\020\n\010max_rank\030\013 \001(\r\022\026\n\016effective_ran"
-    "k\030\014 \001(\r\022\020\n\010unlocked\030\r \001(\010\022\024\n\014ability_kin"
-    "d\030\016 \001(\r\022\023\n\013caster_mask\030\017 \001(\r\022\023\n\013action_t"
-    "ags\030\020 \001(\r\"\203\002\n\017SeasonHonorView\022\021\n\tseason_"
-    "id\030\001 \001(\r\022\023\n\013season_name\030\002 \001(\t\022\030\n\020honor_t"
-    "itle_name\030\003 \001(\t\022\034\n\024honor_badge_icon_key\030"
-    "\004 \001(\t\022\027\n\017progress_points\030\005 \001(\r\022\022\n\nmax_po"
-    "ints\030\006 \001(\r\022\020\n\010unlocked\030\007 \001(\010\022\031\n\021is_curre"
-    "nt_season\030\010 \001(\010\022\027\n\017is_retro_target\030\t \001(\010"
-    "\022\035\n\025retro_progress_points\030\n \001(\r\"\224\001\n\025Seas"
-    "onWeeklyAffixView\022\022\n\nweek_index\030\001 \001(\r\022\020\n"
-    "\010affix_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022\023\n\013descrip"
-    "tion\030\004 \001(\t\022\024\n\014strategy_tip\030\005 \001(\t\022\034\n\024reco"
-    "mmended_seal_ids\030\006 \003(\r\"\307\t\n\023SeasonStateSn"
-    "apshot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022unavailable"
-    "_reason\030\002 \001(\t\022\021\n\tseason_id\030\003 \001(\r\022\023\n\013seas"
-    "on_name\030\004 \001(\t\022\023\n\013season_desc\030\005 \001(\t\022\024\n\014st"
-    "arts_at_ms\030\006 \001(\004\022\022\n\nends_at_ms\030\007 \001(\004\022\025\n\r"
-    "server_now_ms\030\010 \001(\004\022\030\n\020equipped_seal_id\030"
-    "\t \001(\r\022\027\n\017progress_points\030\n \001(\r\022\022\n\nmax_po"
-    "ints\030\013 \001(\r\022\025\n\rbattle_points\030\014 \001(\r\022\026\n\016cat"
-    "chup_points\030\r \001(\r\022\036\n\026current_max_health_"
-    "bps\030\016 \001(\r\022\032\n\022cap_max_health_bps\030\017 \001(\r\022\033\n"
-    "\023current_defense_bps\030\020 \001(\r\022\027\n\017cap_defens"
-    "e_bps\030\021 \001(\r\022\026\n\016pve_win_points\030\022 \001(\r\022\026\n\016p"
-    "vp_win_points\030\023 \001(\r\022\030\n\020pvp_other_points\030"
-    "\024 \001(\r\022\035\n\025catchup_currency_type\030\025 \001(\r\022\037\n\027"
-    "catchup_price_per_point\030\026 \001(\004\022%\n\035catchup"
-    "_remaining_total_price\030\027 \001(\004\022\030\n\020currency"
-    "_balance\030\030 \001(\004\022\027\n\017can_switch_seal\030\031 \001(\010\022"
-    "\023\n\013can_catchup\030\032 \001(\010\022!\n\031action_unavailab"
-    "le_reason\030\033 \001(\t\022\020\n\010revision\030\034 \001(\004\022 \n\005sea"
-    "ls\030\035 \003(\0132\021.SeasonSealOption\022*\n\rseason_sk"
-    "ills\030\036 \003(\0132\023.SeasonSkillSummary\022\035\n\025equip"
-    "ped_formation_id\030\037 \001(\r\0223\n\014saved_builds\030 "
-    " \003(\0132\035.SavedBattleBuildBookmarkView\022 \n\006h"
-    "onors\030! \003(\0132\020.SeasonHonorView\022,\n\014weekly_"
-    "affix\030\" \001(\0132\026.SeasonWeeklyAffixView\022\023\n\013s"
-    "eason_term\030# \001(\r\022\023\n\013cycle_index\030$ \001(\r\022\027\n"
-    "\017cycle_pool_size\030% \001(\r\022$\n\034retro_honor_ta"
-    "rget_season_id\030& \001(\r\022#\n\033retro_honor_targ"
-    "et_explicit\030\' \001(\010\022\034\n\024saved_build_capacit"
-    "y\030( \001(\r\022 \n\030max_saved_build_capacity\030) \001("
-    "\r\022-\n%next_saved_build_expand_price_diamo"
-    "nd\030* \001(\004\"\344\002\n\034SavedBattleBuildBookmarkVie"
-    "w\022\023\n\013bookmark_id\030\001 \001(\004\022\r\n\005title\030\002 \001(\t\022\030\n"
-    "\020source_battle_id\030\003 \001(\004\022\030\n\020source_player"
-    "_id\030\004 \001(\004\022\032\n\022source_player_name\030\005 \001(\t\022\020\n"
-    "\010class_id\030\006 \001(\r\022\024\n\014formation_id\030\007 \001(\r\022\026\n"
-    "\016season_seal_id\030\010 \001(\r\022\033\n\023active_pet_tabl"
-    "e_id\030\t \001(\r\022\027\n\017active_pet_name\030\n \001(\t\022\027\n\017s"
-    "kill_table_ids\030\013 \003(\r\022\030\n\020wuxing_sigil_ids"
-    "\030\014 \003(\r\022\023\n\013saved_at_ms\030\r \001(\004\022\022\n\npin_repla"
-    "y\030\016 \001(\010\"3\n\033EquipWuxingFormationRequest\022\024"
-    "\n\014formation_id\030\001 \001(\r\"\212\001\n\034EquipWuxingForm"
-    "ationResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022\035\n\025equipped_formation_id\030\002"
-    " \001(\r\022#\n\005state\030\003 \001(\0132\024.SeasonStateSnapsho"
-    "t\"\331\001\n\033WuxingTowerLeaderboardEntry\022\014\n\004ran"
-    "k\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004\022\023\n\013player_nam"
-    "e\030\003 \001(\t\022\022\n\nbest_floor\030\004 \001(\r\022\023\n\013best_roun"
-    "ds\030\005 \001(\r\022\024\n\014formation_id\030\006 \001(\r\022\021\n\tsigil_"
-    "ids\030\007 \003(\r\022\027\n\017use_free_preset\030\010 \001(\010\022\031\n\021re"
-    "sonance_element\030\t \001(\r\"\343\006\n\030WuxingTowerSta"
-    "teSnapshot\022\020\n\010week_key\030\001 \001(\r\022\022\n\nrun_acti"
-    "ve\030\002 \001(\010\022\016\n\006run_id\030\003 \001(\004\022\025\n\rcurrent_floo"
-    "r\030\004 \001(\r\022\022\n\nmax_floors\030\005 \001(\r\022 \n\030current_f"
-    "loor_dungeon_id\030\006 \001(\r\022%\n\035current_floor_l"
-    "eyline_element\030\007 \001(\r\022\030\n\020run_total_rounds"
-    "\030\010 \001(\r\022\030\n\020active_sigil_ids\030\t \003(\r\022\037\n\027pend"
-    "ing_offer_sigil_ids\030\n \003(\r\022\033\n\023weekly_clea"
-    "red_mask\030\013 \001(\r\022\031\n\021weekly_best_floor\030\014 \001("
-    "\r\022\032\n\022weekly_best_rounds\030\r \001(\r\022\020\n\010revisio"
-    "n\030\016 \001(\004\0228\n\022weekly_leaderboard\030\017 \003(\0132\034.Wu"
-    "xingTowerLeaderboardEntry\022\024\n\014run_week_ke"
-    "y\030\020 \001(\r\022\025\n\rrealm_version\030\021 \001(\r\022\027\n\017use_fr"
-    "ee_preset\030\022 \001(\010\022\033\n\023character_preset_id\030\023"
-    " \001(\r\022\025\n\rpet_preset_id\030\024 \001(\r\022\031\n\021current_n"
-    "ode_kind\030\025 \001(\r\022\032\n\022pending_event_kind\030\026 \001"
-    "(\r\022 \n\030active_resonance_element\030\027 \001(\r\022\031\n\021"
-    "route_choice_mask\030\030 \001(\r\022\030\n\020best_rounds_s"
-    "elf\030\031 \001(\r\022\032\n\022best_rounds_preset\030\032 \001(\r\022 \n"
-    "\030weekly_best_floor_preset\030\033 \001(\r\022!\n\031weekl"
-    "y_best_rounds_preset\030\034 \001(\r\022\?\n\031weekly_lea"
-    "derboard_preset\030\035 \003(\0132\034.WuxingTowerLeade"
-    "rboardEntry\"\034\n\032GetWuxingTowerStateReques"
-    "t\"o\n\033GetWuxingTowerStateResponse\022&\n\rerro"
+    "e/tip.proto\"\344\002\n\020SeasonSealOption\022\017\n\007seal"
+    "_id\030\001 \001(\r\022\020\n\010icon_key\030\004 \001(\t\022\021\n\teffect_id"
+    "\030\005 \001(\r\022\021\n\tbonus_bps\030\006 \001(\r\022\017\n\007cap_bps\030\007 \001"
+    "(\r\022\027\n\017per_round_limit\030\010 \001(\r\022\024\n\014battle_li"
+    "mit\030\t \001(\r\022\025\n\ractive_rounds\030\n \001(\r\022\034\n\024heal"
+    "th_threshold_bps\030\013 \001(\r\022\020\n\010equipped\030\014 \001(\010"
+    "\022\032\n\022resonance_skill_id\030\r \001(\r\022\026\n\016resonanc"
+    "e_kind\030\016 \001(\r\022\027\n\017resonance_param\030\017 \001(\rJ\004\010"
+    "\002\020\003J\004\010\003\020\004J\004\010\020\020\021R\004nameR\013descriptionR\016reso"
+    "nance_desc\"\330\002\n\022SeasonSkillSummary\022\026\n\016ski"
+    "ll_table_id\030\001 \001(\r\022\020\n\010icon_key\030\004 \001(\t\022\023\n\013t"
+    "arget_team\030\006 \001(\r\022\023\n\013max_targets\030\007 \001(\r\022\024\n"
+    "\014mana_percent\030\010 \001(\001\022\027\n\017cooldown_rounds\030\t"
+    " \001(\r\022\024\n\014unlock_level\030\n \001(\r\022\020\n\010max_rank\030\013"
+    " \001(\r\022\026\n\016effective_rank\030\014 \001(\r\022\020\n\010unlocked"
+    "\030\r \001(\010\022\024\n\014ability_kind\030\016 \001(\r\022\023\n\013caster_m"
+    "ask\030\017 \001(\r\022\023\n\013action_tags\030\020 \001(\rJ\004\010\002\020\003J\004\010\003"
+    "\020\004J\004\010\005\020\006R\004nameR\013descriptionR\010category\"\377\001"
+    "\n\017SeasonHonorView\022\021\n\tseason_id\030\001 \001(\r\022\034\n\024"
+    "honor_badge_icon_key\030\004 \001(\t\022\027\n\017progress_p"
+    "oints\030\005 \001(\r\022\022\n\nmax_points\030\006 \001(\r\022\020\n\010unloc"
+    "ked\030\007 \001(\010\022\031\n\021is_current_season\030\010 \001(\010\022\027\n\017"
+    "is_retro_target\030\t \001(\010\022\035\n\025retro_progress_"
+    "points\030\n \001(\rJ\004\010\002\020\003J\004\010\003\020\004R\013season_nameR\020h"
+    "onor_title_name\"\224\001\n\025SeasonWeeklyAffixVie"
+    "w\022\022\n\nweek_index\030\001 \001(\r\022\020\n\010affix_id\030\002 \001(\r\022"
+    "\014\n\004name\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\024\n\014st"
+    "rategy_tip\030\005 \001(\t\022\034\n\024recommended_seal_ids"
+    "\030\006 \003(\r\"\303\t\n\023SeasonStateSnapshot\022\021\n\tavaila"
+    "ble\030\001 \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\021\n"
+    "\tseason_id\030\003 \001(\r\022\024\n\014starts_at_ms\030\006 \001(\004\022\022"
+    "\n\nends_at_ms\030\007 \001(\004\022\025\n\rserver_now_ms\030\010 \001("
+    "\004\022\030\n\020equipped_seal_id\030\t \001(\r\022\027\n\017progress_"
+    "points\030\n \001(\r\022\022\n\nmax_points\030\013 \001(\r\022\025\n\rbatt"
+    "le_points\030\014 \001(\r\022\026\n\016catchup_points\030\r \001(\r\022"
+    "\036\n\026current_max_health_bps\030\016 \001(\r\022\032\n\022cap_m"
+    "ax_health_bps\030\017 \001(\r\022\033\n\023current_defense_b"
+    "ps\030\020 \001(\r\022\027\n\017cap_defense_bps\030\021 \001(\r\022\026\n\016pve"
+    "_win_points\030\022 \001(\r\022\026\n\016pvp_win_points\030\023 \001("
+    "\r\022\030\n\020pvp_other_points\030\024 \001(\r\022\035\n\025catchup_c"
+    "urrency_type\030\025 \001(\r\022\037\n\027catchup_price_per_"
+    "point\030\026 \001(\004\022%\n\035catchup_remaining_total_p"
+    "rice\030\027 \001(\004\022\030\n\020currency_balance\030\030 \001(\004\022\027\n\017"
+    "can_switch_seal\030\031 \001(\010\022\023\n\013can_catchup\030\032 \001"
+    "(\010\022!\n\031action_unavailable_reason\030\033 \001(\t\022\020\n"
+    "\010revision\030\034 \001(\004\022 \n\005seals\030\035 \003(\0132\021.SeasonS"
+    "ealOption\022*\n\rseason_skills\030\036 \003(\0132\023.Seaso"
+    "nSkillSummary\022\035\n\025equipped_formation_id\030\037"
+    " \001(\r\0223\n\014saved_builds\030  \003(\0132\035.SavedBattle"
+    "BuildBookmarkView\022 \n\006honors\030! \003(\0132\020.Seas"
+    "onHonorView\022,\n\014weekly_affix\030\" \001(\0132\026.Seas"
+    "onWeeklyAffixView\022\023\n\013season_term\030# \001(\r\022\023"
+    "\n\013cycle_index\030$ \001(\r\022\027\n\017cycle_pool_size\030%"
+    " \001(\r\022$\n\034retro_honor_target_season_id\030& \001"
+    "(\r\022#\n\033retro_honor_target_explicit\030\' \001(\010\022"
+    "\034\n\024saved_build_capacity\030( \001(\r\022 \n\030max_sav"
+    "ed_build_capacity\030) \001(\r\022-\n%next_saved_bu"
+    "ild_expand_price_diamond\030* \001(\004J\004\010\004\020\005J\004\010\005"
+    "\020\006R\013season_nameR\013season_desc\"\344\002\n\034SavedBa"
+    "ttleBuildBookmarkView\022\023\n\013bookmark_id\030\001 \001"
+    "(\004\022\r\n\005title\030\002 \001(\t\022\030\n\020source_battle_id\030\003 "
+    "\001(\004\022\030\n\020source_player_id\030\004 \001(\004\022\032\n\022source_"
+    "player_name\030\005 \001(\t\022\020\n\010class_id\030\006 \001(\r\022\024\n\014f"
+    "ormation_id\030\007 \001(\r\022\026\n\016season_seal_id\030\010 \001("
+    "\r\022\033\n\023active_pet_table_id\030\t \001(\r\022\027\n\017active"
+    "_pet_name\030\n \001(\t\022\027\n\017skill_table_ids\030\013 \003(\r"
+    "\022\030\n\020wuxing_sigil_ids\030\014 \003(\r\022\023\n\013saved_at_m"
+    "s\030\r \001(\004\022\022\n\npin_replay\030\016 \001(\010\"3\n\033EquipWuxi"
+    "ngFormationRequest\022\024\n\014formation_id\030\001 \001(\r"
+    "\"\212\001\n\034EquipWuxingFormationResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\035\n\025equ"
+    "ipped_formation_id\030\002 \001(\r\022#\n\005state\030\003 \001(\0132"
+    "\024.SeasonStateSnapshot\"\331\001\n\033WuxingTowerLea"
+    "derboardEntry\022\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id"
+    "\030\002 \001(\004\022\023\n\013player_name\030\003 \001(\t\022\022\n\nbest_floo"
+    "r\030\004 \001(\r\022\023\n\013best_rounds\030\005 \001(\r\022\024\n\014formatio"
+    "n_id\030\006 \001(\r\022\021\n\tsigil_ids\030\007 \003(\r\022\027\n\017use_fre"
+    "e_preset\030\010 \001(\010\022\031\n\021resonance_element\030\t \001("
+    "\r\"\343\006\n\030WuxingTowerStateSnapshot\022\020\n\010week_k"
+    "ey\030\001 \001(\r\022\022\n\nrun_active\030\002 \001(\010\022\016\n\006run_id\030\003"
+    " \001(\004\022\025\n\rcurrent_floor\030\004 \001(\r\022\022\n\nmax_floor"
+    "s\030\005 \001(\r\022 \n\030current_floor_dungeon_id\030\006 \001("
+    "\r\022%\n\035current_floor_leyline_element\030\007 \001(\r"
+    "\022\030\n\020run_total_rounds\030\010 \001(\r\022\030\n\020active_sig"
+    "il_ids\030\t \003(\r\022\037\n\027pending_offer_sigil_ids\030"
+    "\n \003(\r\022\033\n\023weekly_cleared_mask\030\013 \001(\r\022\031\n\021we"
+    "ekly_best_floor\030\014 \001(\r\022\032\n\022weekly_best_rou"
+    "nds\030\r \001(\r\022\020\n\010revision\030\016 \001(\004\0228\n\022weekly_le"
+    "aderboard\030\017 \003(\0132\034.WuxingTowerLeaderboard"
+    "Entry\022\024\n\014run_week_key\030\020 \001(\r\022\025\n\rrealm_ver"
+    "sion\030\021 \001(\r\022\027\n\017use_free_preset\030\022 \001(\010\022\033\n\023c"
+    "haracter_preset_id\030\023 \001(\r\022\025\n\rpet_preset_i"
+    "d\030\024 \001(\r\022\031\n\021current_node_kind\030\025 \001(\r\022\032\n\022pe"
+    "nding_event_kind\030\026 \001(\r\022 \n\030active_resonan"
+    "ce_element\030\027 \001(\r\022\031\n\021route_choice_mask\030\030 "
+    "\001(\r\022\030\n\020best_rounds_self\030\031 \001(\r\022\032\n\022best_ro"
+    "unds_preset\030\032 \001(\r\022 \n\030weekly_best_floor_p"
+    "reset\030\033 \001(\r\022!\n\031weekly_best_rounds_preset"
+    "\030\034 \001(\r\022\?\n\031weekly_leaderboard_preset\030\035 \003("
+    "\0132\034.WuxingTowerLeaderboardEntry\"\034\n\032GetWu"
+    "xingTowerStateRequest\"o\n\033GetWuxingTowerS"
+    "tateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTowe"
+    "rStateSnapshot\"i\n\032StartWuxingTowerRunReq"
+    "uest\022\027\n\017use_free_preset\030\001 \001(\010\022\033\n\023charact"
+    "er_preset_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001("
+    "\r\"o\n\033StartWuxingTowerRunResponse\022&\n\rerro"
     "r_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005stat"
-    "e\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"i\n\032St"
-    "artWuxingTowerRunRequest\022\027\n\017use_free_pre"
-    "set\030\001 \001(\010\022\033\n\023character_preset_id\030\002 \001(\r\022\025"
-    "\n\rpet_preset_id\030\003 \001(\r\"o\n\033StartWuxingTowe"
-    "rRunResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTowe"
-    "rStateSnapshot\"H\n\033PickWuxingTowerSigilRe"
-    "quest\022\027\n\017expected_run_id\030\001 \001(\004\022\020\n\010sigil_"
-    "id\030\002 \001(\r\"p\n\034PickWuxingTowerSigilResponse"
-    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
-    "\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStateSnapsh"
-    "ot\"7\n\034AbandonWuxingTowerRunRequest\022\027\n\017ex"
-    "pected_run_id\030\001 \001(\004\"q\n\035AbandonWuxingTowe"
-    "rRunResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTowe"
-    "rStateSnapshot\"I\n\036ChooseWuxingRealmBranc"
-    "hRequest\022\027\n\017expected_run_id\030\001 \001(\004\022\016\n\006bra"
-    "nch\030\002 \001(\r\"s\n\037ChooseWuxingRealmBranchResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStateSn"
-    "apshot\"g\n\036ResolveWuxingRealmEventRequest"
-    "\022\027\n\017expected_run_id\030\001 \001(\004\022\024\n\014option_inde"
-    "x\030\002 \001(\r\022\026\n\016target_boon_id\030\003 \001(\r\"\214\001\n\037Reso"
-    "lveWuxingRealmEventResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001"
-    "(\0132\031.WuxingTowerStateSnapshot\022\027\n\017granted"
-    "_boon_id\030\003 \001(\r\"Q\n\036SaveBattleBuildBookmar"
-    "kRequest\022/\n\010bookmark\030\001 \001(\0132\035.SavedBattle"
-    "BuildBookmarkView\"\255\001\n\037SaveBattleBuildBoo"
-    "kmarkResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022,\n\005saved\030\002 \001(\0132\035.SavedBatt"
-    "leBuildBookmarkView\0224\n\rall_bookmarks\030\003 \003"
-    "(\0132\035.SavedBattleBuildBookmarkView\"7\n Del"
-    "eteBattleBuildBookmarkRequest\022\023\n\013bookmar"
-    "k_id\030\001 \001(\004\"\201\001\n!DeleteBattleBuildBookmark"
-    "Response\022&\n\rerror_message\030\001 \001(\0132\017.TipInf"
-    "oMessage\0224\n\rall_bookmarks\030\002 \003(\0132\035.SavedB"
-    "attleBuildBookmarkView\"\027\n\025GetSeasonState"
-    "Request\"e\n\026GetSeasonStateResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022#\n\005sta"
-    "te\030\002 \001(\0132\024.SeasonStateSnapshot\"<\n\026EquipS"
-    "easonSealRequest\022\021\n\tseason_id\030\001 \001(\r\022\017\n\007s"
-    "eal_id\030\002 \001(\r\"f\n\027EquipSeasonSealResponse\022"
-    "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "#\n\005state\030\002 \001(\0132\024.SeasonStateSnapshot\"\235\001\n"
-    "\030CatchupSeasonSealRequest\022\031\n\021client_requ"
-    "est_id\030\001 \001(\004\022\021\n\tseason_id\030\002 \001(\r\022\025\n\rpoint"
-    "s_to_buy\030\003 \001(\r\022\036\n\026expected_currency_type"
-    "\030\004 \001(\r\022\034\n\024expected_total_price\030\005 \001(\004\"\250\001\n"
-    "\031CatchupSeasonSealResponse\022&\n\rerror_mess"
-    "age\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001("
-    "\0132\024.SeasonStateSnapshot\022\020\n\010replayed\030\003 \001("
-    "\010\022\024\n\014added_points\030\004 \001(\r\022\026\n\016spent_currenc"
-    "y\030\005 \001(\004\"/\n\032SetRetroHonorTargetRequest\022\021\n"
-    "\tseason_id\030\001 \001(\r\"j\n\033SetRetroHonorTargetR"
+    "e\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"H\n\033Pi"
+    "ckWuxingTowerSigilRequest\022\027\n\017expected_ru"
+    "n_id\030\001 \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxi"
+    "ngTowerSigilResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wu"
+    "xingTowerStateSnapshot\"7\n\034AbandonWuxingT"
+    "owerRunRequest\022\027\n\017expected_run_id\030\001 \001(\004\""
+    "q\n\035AbandonWuxingTowerRunResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005stat"
+    "e\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"I\n\036Ch"
+    "ooseWuxingRealmBranchRequest\022\027\n\017expected"
+    "_run_id\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseW"
+    "uxingRealmBranchResponse\022&\n\rerror_messag"
+    "e\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132"
+    "\031.WuxingTowerStateSnapshot\"g\n\036ResolveWux"
+    "ingRealmEventRequest\022\027\n\017expected_run_id\030"
+    "\001 \001(\004\022\024\n\014option_index\030\002 \001(\r\022\026\n\016target_bo"
+    "on_id\030\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventR"
     "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnap"
-    "shot\"t\n\034ExpandSavedBuildSlotsRequest\022\031\n\021"
-    "client_request_id\030\001 \001(\004\022\031\n\021expected_capa"
-    "city\030\002 \001(\r\022\036\n\026expected_price_diamond\030\003 \001"
-    "(\004\"\332\001\n\035ExpandSavedBuildSlotsResponse\022&\n\r"
-    "error_message\030\001 \001(\0132\017.TipInfoMessage\022\020\n\010"
-    "replayed\030\002 \001(\010\022\024\n\014new_capacity\030\003 \001(\r\022\024\n\014"
-    "max_capacity\030\004 \001(\r\022\025\n\rspent_diamond\030\005 \001("
-    "\004\022\027\n\017diamond_balance\030\006 \001(\004\022#\n\005state\030\007 \001("
-    "\0132\024.SeasonStateSnapshot2\310\t\n\027SceneSeasonC"
-    "lientPlayer\022A\n\016GetSeasonState\022\026.GetSeaso"
-    "nStateRequest\032\027.GetSeasonStateResponse\022D"
-    "\n\017EquipSeasonSeal\022\027.EquipSeasonSealReque"
-    "st\032\030.EquipSeasonSealResponse\022J\n\021CatchupS"
-    "easonSeal\022\031.CatchupSeasonSealRequest\032\032.C"
-    "atchupSeasonSealResponse\022S\n\024EquipWuxingF"
-    "ormation\022\034.EquipWuxingFormationRequest\032\035"
-    ".EquipWuxingFormationResponse\022P\n\023GetWuxi"
-    "ngTowerState\022\033.GetWuxingTowerStateReques"
-    "t\032\034.GetWuxingTowerStateResponse\022P\n\023Start"
-    "WuxingTowerRun\022\033.StartWuxingTowerRunRequ"
-    "est\032\034.StartWuxingTowerRunResponse\022S\n\024Pic"
-    "kWuxingTowerSigil\022\034.PickWuxingTowerSigil"
-    "Request\032\035.PickWuxingTowerSigilResponse\022V"
-    "\n\025AbandonWuxingTowerRun\022\035.AbandonWuxingT"
-    "owerRunRequest\032\036.AbandonWuxingTowerRunRe"
-    "sponse\022\\\n\027SaveBattleBuildBookmark\022\037.Save"
-    "BattleBuildBookmarkRequest\032 .SaveBattleB"
-    "uildBookmarkResponse\022b\n\031DeleteBattleBuil"
-    "dBookmark\022!.DeleteBattleBuildBookmarkReq"
-    "uest\032\".DeleteBattleBuildBookmarkResponse"
-    "\022P\n\023SetRetroHonorTarget\022\033.SetRetroHonorT"
-    "argetRequest\032\034.SetRetroHonorTargetRespon"
-    "se\022\\\n\027ChooseWuxingRealmBranch\022\037.ChooseWu"
-    "xingRealmBranchRequest\032 .ChooseWuxingRea"
-    "lmBranchResponse\022\\\n\027ResolveWuxingRealmEv"
-    "ent\022\037.ResolveWuxingRealmEventRequest\032 .R"
-    "esolveWuxingRealmEventResponse\022V\n\025Expand"
-    "SavedBuildSlots\022\035.ExpandSavedBuildSlotsR"
-    "equest\032\036.ExpandSavedBuildSlotsResponse\032\n"
-    "\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "Message\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStat"
+    "eSnapshot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036Sa"
+    "veBattleBuildBookmarkRequest\022/\n\010bookmark"
+    "\030\001 \001(\0132\035.SavedBattleBuildBookmarkView\"\255\001"
+    "\n\037SaveBattleBuildBookmarkResponse\022&\n\rerr"
+    "or_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\005sav"
+    "ed\030\002 \001(\0132\035.SavedBattleBuildBookmarkView\022"
+    "4\n\rall_bookmarks\030\003 \003(\0132\035.SavedBattleBuil"
+    "dBookmarkView\"7\n DeleteBattleBuildBookma"
+    "rkRequest\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!Delet"
+    "eBattleBuildBookmarkResponse\022&\n\rerror_me"
+    "ssage\030\001 \001(\0132\017.TipInfoMessage\0224\n\rall_book"
+    "marks\030\002 \003(\0132\035.SavedBattleBuildBookmarkVi"
+    "ew\"\027\n\025GetSeasonStateRequest\"e\n\026GetSeason"
+    "StateResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonSta"
+    "teSnapshot\"<\n\026EquipSeasonSealRequest\022\021\n\t"
+    "season_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027Equi"
+    "pSeasonSealResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.Sea"
+    "sonStateSnapshot\"\235\001\n\030CatchupSeasonSealRe"
+    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseas"
+    "on_id\030\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026ex"
+    "pected_currency_type\030\004 \001(\r\022\034\n\024expected_t"
+    "otal_price\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealRe"
+    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
+    "essage\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnaps"
+    "hot\022\020\n\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 "
+    "\001(\r\022\026\n\016spent_currency\030\005 \001(\004\"/\n\032SetRetroH"
+    "onorTargetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033"
+    "SetRetroHonorTargetResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001"
+    "(\0132\024.SeasonStateSnapshot\"t\n\034ExpandSavedB"
+    "uildSlotsRequest\022\031\n\021client_request_id\030\001 "
+    "\001(\004\022\031\n\021expected_capacity\030\002 \001(\r\022\036\n\026expect"
+    "ed_price_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBu"
+    "ildSlotsResponse\022&\n\rerror_message\030\001 \001(\0132"
+    "\017.TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014ne"
+    "w_capacity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025"
+    "\n\rspent_diamond\030\005 \001(\004\022\027\n\017diamond_balance"
+    "\030\006 \001(\004\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnaps"
+    "hot2\310\t\n\027SceneSeasonClientPlayer\022A\n\016GetSe"
+    "asonState\022\026.GetSeasonStateRequest\032\027.GetS"
+    "easonStateResponse\022D\n\017EquipSeasonSeal\022\027."
+    "EquipSeasonSealRequest\032\030.EquipSeasonSeal"
+    "Response\022J\n\021CatchupSeasonSeal\022\031.CatchupS"
+    "easonSealRequest\032\032.CatchupSeasonSealResp"
+    "onse\022S\n\024EquipWuxingFormation\022\034.EquipWuxi"
+    "ngFormationRequest\032\035.EquipWuxingFormatio"
+    "nResponse\022P\n\023GetWuxingTowerState\022\033.GetWu"
+    "xingTowerStateRequest\032\034.GetWuxingTowerSt"
+    "ateResponse\022P\n\023StartWuxingTowerRun\022\033.Sta"
+    "rtWuxingTowerRunRequest\032\034.StartWuxingTow"
+    "erRunResponse\022S\n\024PickWuxingTowerSigil\022\034."
+    "PickWuxingTowerSigilRequest\032\035.PickWuxing"
+    "TowerSigilResponse\022V\n\025AbandonWuxingTower"
+    "Run\022\035.AbandonWuxingTowerRunRequest\032\036.Aba"
+    "ndonWuxingTowerRunResponse\022\\\n\027SaveBattle"
+    "BuildBookmark\022\037.SaveBattleBuildBookmarkR"
+    "equest\032 .SaveBattleBuildBookmarkResponse"
+    "\022b\n\031DeleteBattleBuildBookmark\022!.DeleteBa"
+    "ttleBuildBookmarkRequest\032\".DeleteBattleB"
+    "uildBookmarkResponse\022P\n\023SetRetroHonorTar"
+    "get\022\033.SetRetroHonorTargetRequest\032\034.SetRe"
+    "troHonorTargetResponse\022\\\n\027ChooseWuxingRe"
+    "almBranch\022\037.ChooseWuxingRealmBranchReque"
+    "st\032 .ChooseWuxingRealmBranchResponse\022\\\n\027"
+    "ResolveWuxingRealmEvent\022\037.ResolveWuxingR"
+    "ealmEventRequest\032 .ResolveWuxingRealmEve"
+    "ntResponse\022V\n\025ExpandSavedBuildSlots\022\035.Ex"
+    "pandSavedBuildSlotsRequest\032\036.ExpandSaved"
+    "BuildSlotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200"
+    "\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_deps[2] = {
@@ -7503,7 +7393,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fseason_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto = {
     false,
     false,
-    8074,
+    8054,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto,
     "proto/scene/player_season.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_once,
@@ -7533,10 +7423,7 @@ PROTOBUF_NDEBUG_INLINE SeasonSealOption::Impl_::Impl_(
     [[maybe_unused]] const ::SeasonSealOption& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        icon_key_(arena, from.icon_key_),
-        resonance_desc_(arena, from.resonance_desc_) {}
+        icon_key_(arena, from.icon_key_) {}
 
 SeasonSealOption::SeasonSealOption(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -7566,10 +7453,7 @@ PROTOBUF_NDEBUG_INLINE SeasonSealOption::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        description_(arena),
-        icon_key_(arena),
-        resonance_desc_(arena) {}
+        icon_key_(arena) {}
 
 inline void SeasonSealOption::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -7591,10 +7475,7 @@ inline void SeasonSealOption::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.resonance_desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -7632,29 +7513,18 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.icon_key_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.resonance_desc_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.seal_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.cap_bps_) -
-        reinterpret_cast<char*>(&_impl_.seal_id_)) + sizeof(_impl_.cap_bps_));
+        reinterpret_cast<char*>(&_impl_.active_rounds_) -
+        reinterpret_cast<char*>(&_impl_.seal_id_)) + sizeof(_impl_.active_rounds_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.per_round_limit_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    ::memset(&_impl_.health_threshold_bps_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.resonance_param_) -
-        reinterpret_cast<char*>(&_impl_.per_round_limit_)) + sizeof(_impl_.resonance_param_));
+        reinterpret_cast<char*>(&_impl_.health_threshold_bps_)) + sizeof(_impl_.resonance_param_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -7680,7 +7550,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 seal_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_seal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7688,28 +7558,8 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSealOption.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string description = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSealOption.description");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // string icon_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -7719,7 +7569,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 effect_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_effect_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7728,7 +7578,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 bonus_bps = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_bonus_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7737,7 +7587,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 cap_bps = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cap_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7746,7 +7596,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 per_round_limit = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_per_round_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7755,7 +7605,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 battle_limit = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_battle_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7764,7 +7614,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 active_rounds = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_active_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7773,7 +7623,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 health_threshold_bps = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_health_threshold_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7782,7 +7632,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // bool equipped = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_equipped() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -7791,7 +7641,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 resonance_skill_id = 13;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_resonance_skill_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7800,7 +7650,7 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 resonance_kind = 14;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_resonance_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -7809,21 +7659,11 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   }
 
   // uint32 resonance_param = 15;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_resonance_param() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           15, this_._internal_resonance_param(), target);
-    }
-  }
-
-  // string resonance_desc = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_resonance_desc().empty()) {
-      const ::std::string& _s = this_._internal_resonance_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSealOption.resonance_desc");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
     }
   }
 
@@ -7853,114 +7693,93 @@ PROTOBUF_NOINLINE void SeasonSealOption::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string resonance_desc = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_resonance_desc().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_resonance_desc());
-      }
-    }
     // uint32 seal_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_seal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_seal_id());
       }
     }
     // uint32 effect_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_effect_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_id());
       }
     }
     // uint32 bonus_bps = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_bonus_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_bps());
       }
     }
     // uint32 cap_bps = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cap_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap_bps());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 per_round_limit = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_per_round_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_per_round_limit());
       }
     }
     // uint32 battle_limit = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_battle_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_battle_limit());
       }
     }
     // uint32 active_rounds = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_active_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_rounds());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // uint32 health_threshold_bps = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_health_threshold_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_health_threshold_bps());
       }
     }
     // bool equipped = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_equipped() != 0) {
         total_size += 2;
       }
     }
     // uint32 resonance_skill_id = 13;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_resonance_skill_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_skill_id());
       }
     }
     // uint32 resonance_kind = 14;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_resonance_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_kind());
       }
     }
     // uint32 resonance_param = 15;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_resonance_param() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_param());
@@ -7986,24 +7805,6 @@ void SeasonSealOption::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -8012,73 +7813,64 @@ void SeasonSealOption::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_resonance_desc().empty()) {
-        _this->_internal_set_resonance_desc(from._internal_resonance_desc());
-      } else {
-        if (_this->_impl_.resonance_desc_.IsDefault()) {
-          _this->_internal_set_resonance_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_seal_id() != 0) {
         _this->_impl_.seal_id_ = from._impl_.seal_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_effect_id() != 0) {
         _this->_impl_.effect_id_ = from._impl_.effect_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_bonus_bps() != 0) {
         _this->_impl_.bonus_bps_ = from._impl_.bonus_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cap_bps() != 0) {
         _this->_impl_.cap_bps_ = from._impl_.cap_bps_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_per_round_limit() != 0) {
         _this->_impl_.per_round_limit_ = from._impl_.per_round_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_battle_limit() != 0) {
         _this->_impl_.battle_limit_ = from._impl_.battle_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_active_rounds() != 0) {
         _this->_impl_.active_rounds_ = from._impl_.active_rounds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_health_threshold_bps() != 0) {
         _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_equipped() != 0) {
         _this->_impl_.equipped_ = from._impl_.equipped_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_resonance_skill_id() != 0) {
         _this->_impl_.resonance_skill_id_ = from._impl_.resonance_skill_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_resonance_kind() != 0) {
         _this->_impl_.resonance_kind_ = from._impl_.resonance_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_resonance_param() != 0) {
         _this->_impl_.resonance_param_ = from._impl_.resonance_param_;
       }
@@ -8103,10 +7895,7 @@ void SeasonSealOption::InternalSwap(SeasonSealOption* PROTOBUF_RESTRICT PROTOBUF
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.resonance_desc_, &other->_impl_.resonance_desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonSealOption, _impl_.resonance_param_)
       + sizeof(SeasonSealOption::_impl_.resonance_param_)
@@ -8135,10 +7924,7 @@ PROTOBUF_NDEBUG_INLINE SeasonSkillSummary::Impl_::Impl_(
     [[maybe_unused]] const ::SeasonSkillSummary& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        icon_key_(arena, from.icon_key_),
-        category_(arena, from.category_) {}
+        icon_key_(arena, from.icon_key_) {}
 
 SeasonSkillSummary::SeasonSkillSummary(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -8168,10 +7954,7 @@ PROTOBUF_NDEBUG_INLINE SeasonSkillSummary::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        description_(arena),
-        icon_key_(arena),
-        category_(arena) {}
+        icon_key_(arena) {}
 
 inline void SeasonSkillSummary::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -8193,10 +7976,7 @@ inline void SeasonSkillSummary::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.category_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -8234,29 +8014,18 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.icon_key_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.category_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.skill_table_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.max_targets_) -
-        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.max_targets_));
+        reinterpret_cast<char*>(&_impl_.max_rank_) -
+        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.max_rank_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.cooldown_rounds_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    ::memset(&_impl_.effective_rank_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.action_tags_) -
-        reinterpret_cast<char*>(&_impl_.cooldown_rounds_)) + sizeof(_impl_.action_tags_));
+        reinterpret_cast<char*>(&_impl_.effective_rank_)) + sizeof(_impl_.action_tags_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -8282,7 +8051,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 skill_table_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8290,28 +8059,8 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSkillSummary.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string description = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSkillSummary.description");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // string icon_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -8320,18 +8069,8 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
     }
   }
 
-  // string category = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_category().empty()) {
-      const ::std::string& _s = this_._internal_category();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSkillSummary.category");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // uint32 target_team = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_target_team() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8340,7 +8079,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 max_targets = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_max_targets() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8349,7 +8088,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // double mana_percent = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_mana_percent()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -8358,7 +8097,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 cooldown_rounds = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_cooldown_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8367,7 +8106,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 unlock_level = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_unlock_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8376,7 +8115,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 max_rank = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_max_rank() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8385,7 +8124,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 effective_rank = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_effective_rank() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8394,7 +8133,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // bool unlocked = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -8403,7 +8142,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 ability_kind = 14;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_ability_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8412,7 +8151,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 caster_mask = 15;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_caster_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8421,7 +8160,7 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   }
 
   // uint32 action_tags = 16;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_action_tags() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8455,113 +8194,92 @@ PROTOBUF_NOINLINE void SeasonSkillSummary::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string category = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_category().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_category());
-      }
-    }
     // uint32 skill_table_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 target_team = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_target_team() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_target_team());
       }
     }
     // double mana_percent = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_mana_percent()) != 0) {
         total_size += 9;
       }
     }
     // uint32 max_targets = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_max_targets() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_targets());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 cooldown_rounds = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_cooldown_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cooldown_rounds());
       }
     }
     // uint32 unlock_level = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_unlock_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_unlock_level());
       }
     }
     // uint32 max_rank = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_max_rank() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_rank());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // uint32 effective_rank = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_effective_rank() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effective_rank());
       }
     }
     // bool unlocked = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_unlocked() != 0) {
         total_size += 2;
       }
     }
     // uint32 ability_kind = 14;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_ability_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_ability_kind());
       }
     }
     // uint32 caster_mask = 15;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_caster_mask() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_caster_mask());
       }
     }
     // uint32 action_tags = 16;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_action_tags() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_action_tags());
@@ -8587,24 +8305,6 @@ void SeasonSkillSummary::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -8613,73 +8313,64 @@ void SeasonSkillSummary::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_category().empty()) {
-        _this->_internal_set_category(from._internal_category());
-      } else {
-        if (_this->_impl_.category_.IsDefault()) {
-          _this->_internal_set_category("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_target_team() != 0) {
         _this->_impl_.target_team_ = from._impl_.target_team_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_mana_percent()) != 0) {
         _this->_impl_.mana_percent_ = from._impl_.mana_percent_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_max_targets() != 0) {
         _this->_impl_.max_targets_ = from._impl_.max_targets_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_cooldown_rounds() != 0) {
         _this->_impl_.cooldown_rounds_ = from._impl_.cooldown_rounds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_unlock_level() != 0) {
         _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_max_rank() != 0) {
         _this->_impl_.max_rank_ = from._impl_.max_rank_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_effective_rank() != 0) {
         _this->_impl_.effective_rank_ = from._impl_.effective_rank_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_unlocked() != 0) {
         _this->_impl_.unlocked_ = from._impl_.unlocked_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_ability_kind() != 0) {
         _this->_impl_.ability_kind_ = from._impl_.ability_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_caster_mask() != 0) {
         _this->_impl_.caster_mask_ = from._impl_.caster_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_action_tags() != 0) {
         _this->_impl_.action_tags_ = from._impl_.action_tags_;
       }
@@ -8704,10 +8395,7 @@ void SeasonSkillSummary::InternalSwap(SeasonSkillSummary* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.category_, &other->_impl_.category_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonSkillSummary, _impl_.action_tags_)
       + sizeof(SeasonSkillSummary::_impl_.action_tags_)
@@ -8736,8 +8424,6 @@ PROTOBUF_NDEBUG_INLINE SeasonHonorView::Impl_::Impl_(
     [[maybe_unused]] const ::SeasonHonorView& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        season_name_(arena, from.season_name_),
-        honor_title_name_(arena, from.honor_title_name_),
         honor_badge_icon_key_(arena, from.honor_badge_icon_key_) {}
 
 SeasonHonorView::SeasonHonorView(
@@ -8768,8 +8454,6 @@ PROTOBUF_NDEBUG_INLINE SeasonHonorView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        season_name_(arena),
-        honor_title_name_(arena),
         honor_badge_icon_key_(arena) {}
 
 inline void SeasonHonorView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -8792,8 +8476,6 @@ inline void SeasonHonorView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.season_name_.Destroy();
-  this_._impl_.honor_title_name_.Destroy();
   this_._impl_.honor_badge_icon_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -8832,26 +8514,13 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.season_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.honor_title_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.honor_badge_icon_key_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.honor_badge_icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.is_current_season_) -
-        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.is_current_season_));
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    ::memset(&_impl_.is_retro_target_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.retro_progress_points_) -
-        reinterpret_cast<char*>(&_impl_.is_retro_target_)) + sizeof(_impl_.retro_progress_points_));
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.retro_progress_points_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -8877,7 +8546,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 season_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8885,28 +8554,8 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
     }
   }
 
-  // string season_name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_season_name().empty()) {
-      const ::std::string& _s = this_._internal_season_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonHonorView.season_name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string honor_title_name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_honor_title_name().empty()) {
-      const ::std::string& _s = this_._internal_honor_title_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonHonorView.honor_title_name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // string honor_badge_icon_key = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_honor_badge_icon_key().empty()) {
       const ::std::string& _s = this_._internal_honor_badge_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -8916,7 +8565,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // uint32 progress_points = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_progress_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8925,7 +8574,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // uint32 max_points = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_max_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8934,7 +8583,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // bool unlocked = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_unlocked() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -8943,7 +8592,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // bool is_current_season = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_is_current_season() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -8952,7 +8601,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // bool is_retro_target = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_is_retro_target() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -8961,7 +8610,7 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   }
 
   // uint32 retro_progress_points = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_retro_progress_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8995,70 +8644,54 @@ PROTOBUF_NOINLINE void SeasonHonorView::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string season_name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_season_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_season_name());
-      }
-    }
-    // string honor_title_name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_honor_title_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_honor_title_name());
-      }
-    }
     // string honor_badge_icon_key = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_honor_badge_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_honor_badge_icon_key());
       }
     }
     // uint32 season_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
     // uint32 progress_points = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_progress_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_progress_points());
       }
     }
     // uint32 max_points = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_max_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_points());
       }
     }
     // bool unlocked = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_unlocked() != 0) {
         total_size += 2;
       }
     }
     // bool is_current_season = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_is_current_season() != 0) {
         total_size += 2;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // bool is_retro_target = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_is_retro_target() != 0) {
         total_size += 2;
       }
     }
     // uint32 retro_progress_points = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_retro_progress_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_retro_progress_points());
@@ -9084,24 +8717,6 @@ void SeasonHonorView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_season_name().empty()) {
-        _this->_internal_set_season_name(from._internal_season_name());
-      } else {
-        if (_this->_impl_.season_name_.IsDefault()) {
-          _this->_internal_set_season_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_honor_title_name().empty()) {
-        _this->_internal_set_honor_title_name(from._internal_honor_title_name());
-      } else {
-        if (_this->_impl_.honor_title_name_.IsDefault()) {
-          _this->_internal_set_honor_title_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_honor_badge_icon_key().empty()) {
         _this->_internal_set_honor_badge_icon_key(from._internal_honor_badge_icon_key());
       } else {
@@ -9110,39 +8725,37 @@ void SeasonHonorView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_progress_points() != 0) {
         _this->_impl_.progress_points_ = from._impl_.progress_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_max_points() != 0) {
         _this->_impl_.max_points_ = from._impl_.max_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_unlocked() != 0) {
         _this->_impl_.unlocked_ = from._impl_.unlocked_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_is_current_season() != 0) {
         _this->_impl_.is_current_season_ = from._impl_.is_current_season_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_is_retro_target() != 0) {
         _this->_impl_.is_retro_target_ = from._impl_.is_retro_target_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_retro_progress_points() != 0) {
         _this->_impl_.retro_progress_points_ = from._impl_.retro_progress_points_;
       }
@@ -9167,8 +8780,6 @@ void SeasonHonorView::InternalSwap(SeasonHonorView* PROTOBUF_RESTRICT PROTOBUF_N
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.season_name_, &other->_impl_.season_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.honor_title_name_, &other->_impl_.honor_title_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.honor_badge_icon_key_, &other->_impl_.honor_badge_icon_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonHonorView, _impl_.retro_progress_points_)
@@ -9603,8 +9214,6 @@ PROTOBUF_NDEBUG_INLINE SeasonStateSnapshot::Impl_::Impl_(
         }
         ,
         unavailable_reason_(arena, from.unavailable_reason_),
-        season_name_(arena, from.season_name_),
-        season_desc_(arena, from.season_desc_),
         action_unavailable_reason_(arena, from.action_unavailable_reason_),
         saved_builds_ {
           visibility, ::_pbi::InternalMetadataOffset::Build<
@@ -9642,8 +9251,8 @@ SeasonStateSnapshot::SeasonStateSnapshot(
            offsetof(Impl_, revision_) -
                offsetof(Impl_, starts_at_ms_) +
                sizeof(Impl_::revision_));
-  ::uint32_t cached_has_bits = _impl_._has_bits_[1];
-  _impl_.weekly_affix_ = (CheckHasBit(cached_has_bits, 0x00000002U))
+  ::uint32_t cached_has_bits = _impl_._has_bits_[0];
+  _impl_.weekly_affix_ = (CheckHasBit(cached_has_bits, 0x80000000U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.weekly_affix_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -9671,8 +9280,6 @@ PROTOBUF_NDEBUG_INLINE SeasonStateSnapshot::Impl_::Impl_(
          }
         ,
         unavailable_reason_(arena),
-        season_name_(arena),
-        season_desc_(arena),
         action_unavailable_reason_(arena),
         saved_builds_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::SeasonStateSnapshot,
@@ -9712,8 +9319,6 @@ inline void SeasonStateSnapshot::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.unavailable_reason_.Destroy();
-  this_._impl_.season_name_.Destroy();
-  this_._impl_.season_desc_.Destroy();
   this_._impl_.action_unavailable_reason_.Destroy();
   delete this_._impl_.weekly_affix_;
   this_._impl_.~Impl_();
@@ -9753,7 +9358,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.seals_.Clear();
     }
@@ -9764,57 +9369,44 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
       _impl_.unavailable_reason_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.season_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.season_desc_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       _impl_.action_unavailable_reason_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000c0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
     ::memset(&_impl_.starts_at_ms_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.season_id_) -
-        reinterpret_cast<char*>(&_impl_.starts_at_ms_)) + sizeof(_impl_.season_id_));
+        reinterpret_cast<char*>(&_impl_.ends_at_ms_) -
+        reinterpret_cast<char*>(&_impl_.starts_at_ms_)) + sizeof(_impl_.ends_at_ms_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    ::memset(&_impl_.equipped_seal_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.current_max_health_bps_) -
-        reinterpret_cast<char*>(&_impl_.equipped_seal_id_)) + sizeof(_impl_.current_max_health_bps_));
+    ::memset(&_impl_.server_now_ms_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.current_defense_bps_) -
+        reinterpret_cast<char*>(&_impl_.server_now_ms_)) + sizeof(_impl_.current_defense_bps_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.cap_max_health_bps_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.pvp_win_points_) -
-        reinterpret_cast<char*>(&_impl_.cap_max_health_bps_)) + sizeof(_impl_.pvp_win_points_));
+    ::memset(&_impl_.cap_defense_bps_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.catchup_price_per_point_) -
+        reinterpret_cast<char*>(&_impl_.cap_defense_bps_)) + sizeof(_impl_.catchup_price_per_point_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
-    ::memset(&_impl_.pvp_other_points_, 0, static_cast<::size_t>(
+    ::memset(&_impl_.catchup_remaining_total_price_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.revision_) -
-        reinterpret_cast<char*>(&_impl_.pvp_other_points_)) + sizeof(_impl_.revision_));
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+        reinterpret_cast<char*>(&_impl_.catchup_remaining_total_price_)) + sizeof(_impl_.revision_));
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       _impl_.saved_builds_.Clear();
     }
-  }
-  cached_has_bits = _impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       _impl_.honors_.Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       ABSL_DCHECK(_impl_.weekly_affix_ != nullptr);
       _impl_.weekly_affix_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  cached_has_bits = _impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.season_term_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.saved_build_capacity_) -
-        reinterpret_cast<char*>(&_impl_.season_term_)) + sizeof(_impl_.saved_build_capacity_));
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    ::memset(&_impl_.next_saved_build_expand_price_diamond_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.max_saved_build_capacity_) -
-        reinterpret_cast<char*>(&_impl_.next_saved_build_expand_price_diamond_)) + sizeof(_impl_.max_saved_build_capacity_));
+        reinterpret_cast<char*>(&_impl_.season_term_)) + sizeof(_impl_.max_saved_build_capacity_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -9840,7 +9432,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // bool available = 1;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -9859,7 +9451,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 season_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9867,28 +9459,8 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
     }
   }
 
-  // string season_name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_season_name().empty()) {
-      const ::std::string& _s = this_._internal_season_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonStateSnapshot.season_name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
-  // string season_desc = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_season_desc().empty()) {
-      const ::std::string& _s = this_._internal_season_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonStateSnapshot.season_desc");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // uint64 starts_at_ms = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_starts_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -9897,7 +9469,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 ends_at_ms = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_ends_at_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -9906,7 +9478,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 server_now_ms = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_server_now_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -9915,7 +9487,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 equipped_seal_id = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_equipped_seal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9924,7 +9496,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 progress_points = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_progress_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9933,7 +9505,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 max_points = 11;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_max_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9942,7 +9514,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 battle_points = 12;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_battle_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9951,7 +9523,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 catchup_points = 13;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_catchup_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9960,7 +9532,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 current_max_health_bps = 14;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_current_max_health_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9969,7 +9541,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 cap_max_health_bps = 15;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_cap_max_health_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9978,7 +9550,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 current_defense_bps = 16;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_current_defense_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9987,7 +9559,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 cap_defense_bps = 17;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_cap_defense_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9996,7 +9568,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 pve_win_points = 18;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_pve_win_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10005,7 +9577,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 pvp_win_points = 19;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_pvp_win_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10014,7 +9586,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 pvp_other_points = 20;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_pvp_other_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10023,7 +9595,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 catchup_currency_type = 21;
-  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
     if (this_._internal_catchup_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10032,7 +9604,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 catchup_price_per_point = 22;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_catchup_price_per_point() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10041,7 +9613,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 catchup_remaining_total_price = 23;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_catchup_remaining_total_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10050,7 +9622,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 currency_balance = 24;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
     if (this_._internal_currency_balance() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10059,7 +9631,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // bool can_switch_seal = 25;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_can_switch_seal() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10068,7 +9640,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // bool can_catchup = 26;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_can_catchup() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10077,7 +9649,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // string action_unavailable_reason = 27;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_action_unavailable_reason().empty()) {
       const ::std::string& _s = this_._internal_action_unavailable_reason();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -10087,7 +9659,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 revision = 28;
-  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x10000000U)) {
     if (this_._internal_revision() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10122,7 +9694,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 equipped_formation_id = 31;
-  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
     if (this_._internal_equipped_formation_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10131,7 +9703,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // repeated .SavedBattleBuildBookmarkView saved_builds = 32;
-  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x20000000U)) {
     for (unsigned i = 0, n = static_cast<unsigned>(
                              this_._internal_saved_builds_size());
          i < n; i++) {
@@ -10143,9 +9715,8 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
     }
   }
 
-  cached_has_bits = this_._impl_._has_bits_[1];
   // repeated .SeasonHonorView honors = 33;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+  if (CheckHasBit(cached_has_bits, 0x40000000U)) {
     for (unsigned i = 0, n = static_cast<unsigned>(
                              this_._internal_honors_size());
          i < n; i++) {
@@ -10158,14 +9729,15 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // .SeasonWeeklyAffixView weekly_affix = 34;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x80000000U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         34, *this_._impl_.weekly_affix_, this_._impl_.weekly_affix_->GetCachedSize(), target,
         stream);
   }
 
+  cached_has_bits = this_._impl_._has_bits_[1];
   // uint32 season_term = 35;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_season_term() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10174,7 +9746,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 cycle_index = 36;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_cycle_index() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10183,7 +9755,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 cycle_pool_size = 37;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_cycle_pool_size() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10192,7 +9764,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 retro_honor_target_season_id = 38;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_retro_honor_target_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10201,7 +9773,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // bool retro_honor_target_explicit = 39;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_retro_honor_target_explicit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10210,7 +9782,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 saved_build_capacity = 40;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_saved_build_capacity() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10219,7 +9791,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint32 max_saved_build_capacity = 41;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_max_saved_build_capacity() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10228,7 +9800,7 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
   }
 
   // uint64 next_saved_build_expand_price_diamond = 42;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_next_saved_build_expand_price_diamond() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10283,279 +9855,263 @@ PROTOBUF_NOINLINE void SeasonStateSnapshot::Clear() {
                                         this_._internal_unavailable_reason());
       }
     }
-    // string season_name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_season_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_season_name());
-      }
-    }
-    // string season_desc = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_season_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_season_desc());
-      }
-    }
     // string action_unavailable_reason = 27;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_action_unavailable_reason().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_action_unavailable_reason());
       }
     }
     // uint64 starts_at_ms = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_starts_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_starts_at_ms());
       }
     }
     // uint32 season_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 equipped_seal_id = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_equipped_seal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_equipped_seal_id());
       }
     }
     // uint64 ends_at_ms = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_ends_at_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_ends_at_ms());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 server_now_ms = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_server_now_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_server_now_ms());
       }
     }
     // uint32 progress_points = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_progress_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_progress_points());
       }
     }
     // uint32 max_points = 11;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_max_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_max_points());
       }
     }
     // uint32 battle_points = 12;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_battle_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_battle_points());
       }
     }
     // uint32 catchup_points = 13;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_catchup_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_catchup_points());
       }
     }
     // uint32 current_max_health_bps = 14;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_current_max_health_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_current_max_health_bps());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 cap_max_health_bps = 15;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_cap_max_health_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap_max_health_bps());
       }
     }
     // uint32 current_defense_bps = 16;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_current_defense_bps() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_current_defense_bps());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 cap_defense_bps = 17;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_cap_defense_bps() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cap_defense_bps());
       }
     }
     // bool available = 1;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_available() != 0) {
         total_size += 2;
       }
     }
     // bool can_switch_seal = 25;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_can_switch_seal() != 0) {
         total_size += 3;
       }
     }
     // bool can_catchup = 26;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_can_catchup() != 0) {
         total_size += 3;
       }
     }
     // uint32 pve_win_points = 18;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_pve_win_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pve_win_points());
       }
     }
     // uint32 pvp_win_points = 19;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_pvp_win_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pvp_win_points());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint32 pvp_other_points = 20;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_pvp_other_points() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_pvp_other_points());
       }
     }
     // uint64 catchup_price_per_point = 22;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_catchup_price_per_point() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_catchup_price_per_point());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     // uint64 catchup_remaining_total_price = 23;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_catchup_remaining_total_price() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_catchup_remaining_total_price());
       }
     }
     // uint64 currency_balance = 24;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (this_._internal_currency_balance() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_currency_balance());
       }
     }
     // uint32 catchup_currency_type = 21;
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (this_._internal_catchup_currency_type() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_catchup_currency_type());
       }
     }
     // uint32 equipped_formation_id = 31;
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (this_._internal_equipped_formation_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_equipped_formation_id());
       }
     }
     // uint64 revision = 28;
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (this_._internal_revision() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_revision());
       }
     }
     // repeated .SavedBattleBuildBookmarkView saved_builds = 32;
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       total_size += 2UL * this_._internal_saved_builds_size();
       for (const auto& msg : this_._internal_saved_builds()) {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-  }
-  cached_has_bits = this_._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // repeated .SeasonHonorView honors = 33;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       total_size += 2UL * this_._internal_honors_size();
       for (const auto& msg : this_._internal_honors()) {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
     // .SeasonWeeklyAffixView weekly_affix = 34;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.weekly_affix_);
     }
+  }
+  cached_has_bits = this_._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // uint32 season_term = 35;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_season_term() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_season_term());
       }
     }
     // uint32 cycle_index = 36;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_cycle_index() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cycle_index());
       }
     }
     // uint32 cycle_pool_size = 37;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_cycle_pool_size() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cycle_pool_size());
       }
     }
     // uint32 retro_honor_target_season_id = 38;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_retro_honor_target_season_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_retro_honor_target_season_id());
       }
     }
     // bool retro_honor_target_explicit = 39;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_retro_honor_target_explicit() != 0) {
         total_size += 3;
       }
     }
     // uint32 saved_build_capacity = 40;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_saved_build_capacity() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_saved_build_capacity());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint64 next_saved_build_expand_price_diamond = 42;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_next_saved_build_expand_price_diamond() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_next_saved_build_expand_price_diamond());
       }
     }
     // uint32 max_saved_build_capacity = 41;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_max_saved_build_capacity() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_max_saved_build_capacity());
@@ -10601,24 +10157,6 @@ void SeasonStateSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_season_name().empty()) {
-        _this->_internal_set_season_name(from._internal_season_name());
-      } else {
-        if (_this->_impl_.season_name_.IsDefault()) {
-          _this->_internal_set_season_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_season_desc().empty()) {
-        _this->_internal_set_season_desc(from._internal_season_desc());
-      } else {
-        if (_this->_impl_.season_desc_.IsDefault()) {
-          _this->_internal_set_season_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!from._internal_action_unavailable_reason().empty()) {
         _this->_internal_set_action_unavailable_reason(from._internal_action_unavailable_reason());
       } else {
@@ -10627,151 +10165,148 @@ void SeasonStateSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_starts_at_ms() != 0) {
         _this->_impl_.starts_at_ms_ = from._impl_.starts_at_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_equipped_seal_id() != 0) {
+        _this->_impl_.equipped_seal_id_ = from._impl_.equipped_seal_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_ends_at_ms() != 0) {
+        _this->_impl_.ends_at_ms_ = from._impl_.ends_at_ms_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (from._internal_equipped_seal_id() != 0) {
-        _this->_impl_.equipped_seal_id_ = from._impl_.equipped_seal_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (from._internal_ends_at_ms() != 0) {
-        _this->_impl_.ends_at_ms_ = from._impl_.ends_at_ms_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_server_now_ms() != 0) {
         _this->_impl_.server_now_ms_ = from._impl_.server_now_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_progress_points() != 0) {
         _this->_impl_.progress_points_ = from._impl_.progress_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_max_points() != 0) {
         _this->_impl_.max_points_ = from._impl_.max_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_battle_points() != 0) {
         _this->_impl_.battle_points_ = from._impl_.battle_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_catchup_points() != 0) {
         _this->_impl_.catchup_points_ = from._impl_.catchup_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_current_max_health_bps() != 0) {
         _this->_impl_.current_max_health_bps_ = from._impl_.current_max_health_bps_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_cap_max_health_bps() != 0) {
+        _this->_impl_.cap_max_health_bps_ = from._impl_.cap_max_health_bps_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_current_defense_bps() != 0) {
+        _this->_impl_.current_defense_bps_ = from._impl_.current_defense_bps_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_cap_max_health_bps() != 0) {
-        _this->_impl_.cap_max_health_bps_ = from._impl_.cap_max_health_bps_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_current_defense_bps() != 0) {
-        _this->_impl_.current_defense_bps_ = from._impl_.current_defense_bps_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_cap_defense_bps() != 0) {
         _this->_impl_.cap_defense_bps_ = from._impl_.cap_defense_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_available() != 0) {
         _this->_impl_.available_ = from._impl_.available_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_can_switch_seal() != 0) {
         _this->_impl_.can_switch_seal_ = from._impl_.can_switch_seal_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_can_catchup() != 0) {
         _this->_impl_.can_catchup_ = from._impl_.can_catchup_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_pve_win_points() != 0) {
         _this->_impl_.pve_win_points_ = from._impl_.pve_win_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_pvp_win_points() != 0) {
         _this->_impl_.pvp_win_points_ = from._impl_.pvp_win_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+      if (from._internal_pvp_other_points() != 0) {
+        _this->_impl_.pvp_other_points_ = from._impl_.pvp_other_points_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+      if (from._internal_catchup_price_per_point() != 0) {
+        _this->_impl_.catchup_price_per_point_ = from._impl_.catchup_price_per_point_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0xff000000U)) {
     if (CheckHasBit(cached_has_bits, 0x01000000U)) {
-      if (from._internal_pvp_other_points() != 0) {
-        _this->_impl_.pvp_other_points_ = from._impl_.pvp_other_points_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
-      if (from._internal_catchup_price_per_point() != 0) {
-        _this->_impl_.catchup_price_per_point_ = from._impl_.catchup_price_per_point_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_catchup_remaining_total_price() != 0) {
         _this->_impl_.catchup_remaining_total_price_ = from._impl_.catchup_remaining_total_price_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
       if (from._internal_currency_balance() != 0) {
         _this->_impl_.currency_balance_ = from._impl_.currency_balance_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
       if (from._internal_catchup_currency_type() != 0) {
         _this->_impl_.catchup_currency_type_ = from._impl_.catchup_currency_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
       if (from._internal_equipped_formation_id() != 0) {
         _this->_impl_.equipped_formation_id_ = from._impl_.equipped_formation_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x10000000U)) {
       if (from._internal_revision() != 0) {
         _this->_impl_.revision_ = from._impl_.revision_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x20000000U)) {
       _this->_internal_mutable_saved_builds()->InternalMergeFromWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), arena,
           from._internal_saved_builds());
     }
-  }
-  cached_has_bits = from._impl_._has_bits_[1];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    if (CheckHasBit(cached_has_bits, 0x40000000U)) {
       _this->_internal_mutable_honors()->InternalMergeFromWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), arena,
           from._internal_honors());
     }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x80000000U)) {
       ABSL_DCHECK(from._impl_.weekly_affix_ != nullptr);
       if (_this->_impl_.weekly_affix_ == nullptr) {
         _this->_impl_.weekly_affix_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.weekly_affix_);
@@ -10779,44 +10314,45 @@ void SeasonStateSnapshot::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.weekly_affix_->MergeFrom(*from._impl_.weekly_affix_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  }
+  cached_has_bits = from._impl_._has_bits_[1];
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (from._internal_season_term() != 0) {
         _this->_impl_.season_term_ = from._impl_.season_term_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_cycle_index() != 0) {
         _this->_impl_.cycle_index_ = from._impl_.cycle_index_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_cycle_pool_size() != 0) {
         _this->_impl_.cycle_pool_size_ = from._impl_.cycle_pool_size_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_retro_honor_target_season_id() != 0) {
         _this->_impl_.retro_honor_target_season_id_ = from._impl_.retro_honor_target_season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_retro_honor_target_explicit() != 0) {
         _this->_impl_.retro_honor_target_explicit_ = from._impl_.retro_honor_target_explicit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_saved_build_capacity() != 0) {
         _this->_impl_.saved_build_capacity_ = from._impl_.saved_build_capacity_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_next_saved_build_expand_price_diamond() != 0) {
         _this->_impl_.next_saved_build_expand_price_diamond_ = from._impl_.next_saved_build_expand_price_diamond_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_max_saved_build_capacity() != 0) {
         _this->_impl_.max_saved_build_capacity_ = from._impl_.max_saved_build_capacity_;
       }
@@ -10845,8 +10381,6 @@ void SeasonStateSnapshot::InternalSwap(SeasonStateSnapshot* PROTOBUF_RESTRICT PR
   _impl_.seals_.InternalSwap(&other->_impl_.seals_);
   _impl_.season_skills_.InternalSwap(&other->_impl_.season_skills_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.unavailable_reason_, &other->_impl_.unavailable_reason_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.season_name_, &other->_impl_.season_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.season_desc_, &other->_impl_.season_desc_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.action_unavailable_reason_, &other->_impl_.action_unavailable_reason_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonStateSnapshot, _impl_.revision_)

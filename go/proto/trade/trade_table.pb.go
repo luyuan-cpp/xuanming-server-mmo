@@ -2668,7 +2668,7 @@ var File_proto_trade_trade_table_proto protoreflect.FileDescriptor
 
 const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\n" +
-	"\x1dproto/trade/trade_table.proto\x12\x05trade\x1a\x1aproto/trade/commerce.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/trade/jubaozhai.proto\x1a!proto/common/asset/asset_op.proto\"\xc5\x06\n" +
+	"\x1dproto/trade/trade_table.proto\x12\x05trade\x1a\x1aproto/trade/commerce.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/trade/jubaozhai.proto\x1a!proto/common/asset/asset_op.proto\"\xb6\x06\n" +
 	"\x12TradeListingRecord\x12\x1d\n" +
 	"\n" +
 	"listing_id\x18\x01 \x01(\x04R\tlistingId\x12(\n" +
@@ -2693,22 +2693,22 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"created_ms\x18\x11 \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x12 \x01(\x04R\tupdatedMs\x12\x18\n" +
-	"\aversion\x18\x13 \x01(\x04R\aversion:\xa8\x01\x8a\x92\xf4\x01\rtrade_listing\x92\x92\xf4\x01\n" +
-	"listing_idڒ\xf4\x01smarket_zone,status,category,subcategory,price_fen;status,category,subcategory,price_fen;seller_player_id,listing_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xbc\x01\n" +
+	"\aversion\x18\x13 \x01(\x04R\aversion:\x99\x01\x8a\x92\xf4\x01\rtrade_listing\x92\x92\xf4\x01\n" +
+	"listing_idڒ\xf4\x01smarket_zone,status,category,subcategory,price_fen;status,category,subcategory,price_fen;seller_player_id,listing_id\"\xad\x01\n" +
 	"\x13TradeFavoriteRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
 	"listing_id\x18\x02 \x01(\x04R\tlistingId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:J\x8a\x92\xf4\x01\x0etrade_favorite\x92\x92\xf4\x01\x14player_id,listing_idڒ\xf4\x01\n" +
-	"listing_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdb\x01\n" +
+	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:;\x8a\x92\xf4\x01\x0etrade_favorite\x92\x92\xf4\x01\x14player_id,listing_idڒ\xf4\x01\n" +
+	"listing_id\"\xcc\x01\n" +
 	"\x16TradePlayerOpSeqRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x14\n" +
 	"\x05epoch\x18\x04 \x01(\x04R\x05epoch\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:<\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xe5\b\n" +
+	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs:-\x8a\x92\xf4\x01\x13trade_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xd6\b\n" +
 	"\x12TradeAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -2744,7 +2744,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"lastSendMs\x12'\n" +
 	"\x0fescrow_snapshot\x18\x19 \x01(\fR\x0eescrowSnapshot\x12.\n" +
 	"\x13receipt_ack_pending\x18\x1a \x01(\bR\x11receiptAckPending\x12+\n" +
-	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xb6\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01_status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xf7\a\n" +
+	"\x11business_consumed\x18\x1b \x01(\bR\x10businessConsumed:\xa7\x01\x8a\x92\xf4\x01\x0etrade_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01_status,next_attempt_ms,op_id,player_id;player_id,stream,stream_epoch,status,seq;ref_kind,ref_id\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xe8\a\n" +
 	"\x13TradeCommerceRecord\x12\x1f\n" +
 	"\vcommerce_id\x18\x01 \x01(\x04R\n" +
 	"commerceId\x12\x1f\n" +
@@ -2774,7 +2774,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eworkflow_proto\x18\x13 \x01(\fR\rworkflowProto\x12\x1b\n" +
 	"\tparent_id\x18\x14 \x01(\x04R\bparentId\x12'\n" +
 	"\x0fcounterparty_id\x18\x15 \x01(\x04R\x0ecounterpartyId\x12\x17\n" +
-	"\aon_book\x18\x16 \x01(\bR\x06onBook:\x9b\x02\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xd3\x01status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status\xe2\x92\xf4\x01\vrequest_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"]\n" +
+	"\aon_book\x18\x16 \x01(\bR\x06onBook:\x8c\x02\x8a\x92\xf4\x01\x0etrade_commerce\x92\x92\xf4\x01\vcommerce_idڒ\xf4\x01\xd3\x01status,updated_ms; seller_player_id,commerce_id;buyer_player_id,commerce_id;kind,market_id,item_config_id,side,status,on_book,unit_price,commerce_id;kind,status,expires_ms;parent_id,status;counterparty_id,status\xe2\x92\xf4\x01\vrequest_key\"]\n" +
 	"\x18TradeCommerceGuardRecord\x12\x19\n" +
 	"\bguard_id\x18\x01 \x01(\x04R\aguardId:&\x8a\x92\xf4\x01\x14trade_commerce_guard\x92\x92\xf4\x01\bguard_id\"\xd3\n" +
 	"\n" +
@@ -2887,7 +2887,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\bsnapshot\x18\x06 \x01(\v2\x0e.AssetSnapshotR\bsnapshot\x12\x18\n" +
 	"\aoutcome\x18\a \x01(\rR\aoutcome\x12#\n" +
 	"\rsuperseded_by\x18\b \x01(\tR\fsupersededBy\x12&\n" +
-	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xf2\a\n" +
+	"\x0fescrow_owner_id\x18\t \x01(\x04R\rescrowOwnerId\"\xe3\a\n" +
 	"\x17TradeSellerCreditRecord\x12(\n" +
 	"\x10seller_player_id\x18\x01 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12#\n" +
@@ -2912,14 +2912,14 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x11positive_rate_bps\x18\x14 \x01(\rR\x0fpositiveRateBps\x12\x1b\n" +
 	"\trisk_tier\x18\x15 \x01(\tR\briskTier\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs:K\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x1fseller_player_id,owner_revision\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xba\x02\n" +
+	"updated_ms\x18\x16 \x01(\x04R\tupdatedMs:<\x8a\x92\xf4\x01\x13trade_seller_credit\x92\x92\xf4\x01\x1fseller_player_id,owner_revision\"\xab\x02\n" +
 	"\x1fTradeSellerCompletedOrderRecord\x12\x1b\n" +
 	"\trecord_id\x18\x01 \x01(\x04R\brecordId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
 	"\x10seller_player_id\x18\x03 \x01(\x04R\x0esellerPlayerId\x12%\n" +
 	"\x0eowner_revision\x18\x04 \x01(\x04R\rownerRevision\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:o\x8a\x92\xf4\x01\x1ctrade_seller_completed_order\x92\x92\xf4\x01\trecord_idڒ\xf4\x01\x1fseller_player_id,owner_revision\xe2\x92\xf4\x01\border_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xb6\x04\n" +
+	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:`\x8a\x92\xf4\x01\x1ctrade_seller_completed_order\x92\x92\xf4\x01\trecord_idڒ\xf4\x01\x1fseller_player_id,owner_revision\xe2\x92\xf4\x01\border_id\"\xa7\x04\n" +
 	"\x17TradeSellerReviewRecord\x12\x1b\n" +
 	"\treview_id\x18\x01 \x01(\x04R\breviewId\x12\x19\n" +
 	"\border_id\x18\x02 \x01(\tR\aorderId\x12(\n" +
@@ -2934,7 +2934,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	" \x01(\bR\x0fcountedForScore\x12\x18\n" +
 	"\acomment\x18\v \x01(\tR\acomment\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\f \x01(\x04R\tcreatedMs:x\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\treview_idڒ\xf4\x011seller_player_id,seller_owner_revision,created_ms\xe2\x92\xf4\x01\border_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xa5\x03\n" +
+	"created_ms\x18\f \x01(\x04R\tcreatedMs:i\x8a\x92\xf4\x01\x13trade_seller_review\x92\x92\xf4\x01\treview_idڒ\xf4\x011seller_player_id,seller_owner_revision,created_ms\xe2\x92\xf4\x01\border_id\"\x96\x03\n" +
 	"\x1aTradeSellerViolationRecord\x12!\n" +
 	"\fviolation_id\x18\x01 \x01(\x04R\vviolationId\x12\x17\n" +
 	"\acase_id\x18\x02 \x01(\tR\x06caseId\x12\x19\n" +
@@ -2944,7 +2944,7 @@ const file_proto_trade_trade_table_proto_rawDesc = "" +
 	"\x0eseller_account\x18\x06 \x01(\tR\rsellerAccount\x12\x16\n" +
 	"\x06reason\x18\a \x01(\tR\x06reason\x12\x1f\n" +
 	"\vrecorded_ms\x18\b \x01(\x04R\n" +
-	"recordedMs:r\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\fviolation_idڒ\xf4\x01&seller_player_id,seller_owner_revision\xe2\x92\xf4\x01\acase_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04*\xfb\x01\n" +
+	"recordedMs:c\x8a\x92\xf4\x01\x16trade_seller_violation\x92\x92\xf4\x01\fviolation_idڒ\xf4\x01&seller_player_id,seller_owner_revision\xe2\x92\xf4\x01\acase_id*\xfb\x01\n" +
 	"\rListingStatus\x12\x1e\n" +
 	"\x1aLISTING_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18LISTING_STATUS_ESCROWING\x10\x01\x12\x19\n" +

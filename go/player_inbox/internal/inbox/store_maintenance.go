@@ -141,7 +141,7 @@ func (s *Store) OldestTerminalUpdatedMs(ctx context.Context, shard uint32) (olde
 }
 
 // ClearTerminalPayloads 把一个分片里 updated_ms ∈ [fromMs, toMs) 的终态行载荷置空,最多 limit 行,回实际改了几行。
-// 已置空的行由 `payload` <> '' 跳过:幂等,成员表短暂不一致时两个副本清同一片只是各改各的行。
+// 已置空的行由 WHERE 里「payload 不是空串」的条件跳过:幂等,成员表短暂不一致时两个副本清同一片只是各改各的行。
 // 不改 updated_ms(对账按它取「最近终结」的行);不过角色护栏:删角收尾早已清空那名玩家的载荷,这里碰不到他的行。
 func (s *Store) ClearTerminalPayloads(ctx context.Context, shard uint32, fromMs, toMs uint64, limit int) (int64, error) {
 	args := append([]any{[]byte{}, shard}, terminalItemStateArgs...)

@@ -174,16 +174,14 @@ type PlayerBattleResult struct {
 	SeasonHonorNewlyUnlocked bool   `protobuf:"varint,38,opt,name=season_honor_newly_unlocked,json=seasonHonorNewlyUnlocked,proto3" json:"season_honor_newly_unlocked,omitempty"`
 	Surrendered              bool   `protobuf:"varint,39,opt,name=surrendered,proto3" json:"surrendered,omitempty"` // true = 本方通过 PVP 延迟投降结束本局（重登补弹与现场结算同口径展示「体面认输」）
 	// 角色升级与战斗银两周上限增量（docs/planning/player-leveling-and-battle-economy-v1.md §2.3）。
-	LevelBefore               uint32 `protobuf:"varint,40,opt,name=level_before,json=levelBefore,proto3" json:"level_before,omitempty"`
-	LevelAfter                uint32 `protobuf:"varint,41,opt,name=level_after,json=levelAfter,proto3" json:"level_after,omitempty"`
-	TotalExpAfter             uint64 `protobuf:"varint,42,opt,name=total_exp_after,json=totalExpAfter,proto3" json:"total_exp_after,omitempty"`
-	NextLevelTotalExp         uint64 `protobuf:"varint,43,opt,name=next_level_total_exp,json=nextLevelTotalExp,proto3" json:"next_level_total_exp,omitempty"`
-	BattleSilverWeeklyUsed    uint64 `protobuf:"varint,44,opt,name=battle_silver_weekly_used,json=battleSilverWeeklyUsed,proto3" json:"battle_silver_weekly_used,omitempty"`
-	BattleSilverWeeklySoftCap uint64 `protobuf:"varint,45,opt,name=battle_silver_weekly_soft_cap,json=battleSilverWeeklySoftCap,proto3" json:"battle_silver_weekly_soft_cap,omitempty"`
-	BattleSilverDiminished    bool   `protobuf:"varint,46,opt,name=battle_silver_diminished,json=battleSilverDiminished,proto3" json:"battle_silver_diminished,omitempty"`
-	TrialVowMask              uint32 `protobuf:"varint,47,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`            // 五行试炼志 V3：本局生效的试炼誓约位掩码（0=常规）
-	TrialNewVowBest           bool   `protobuf:"varint,48,opt,name=trial_new_vow_best,json=trialNewVowBest,proto3" json:"trial_new_vow_best,omitempty"` // 五行试炼志 V3：本局是否刷新该试炼格最高誓约纪录
-	TrialBattleId             uint64 `protobuf:"varint,49,opt,name=trial_battle_id,json=trialBattleId,proto3" json:"trial_battle_id,omitempty"`         // 五行试炼志 V3：可供一键发帖约战/回放的权威 battle_id（仅胜局非 0）
+	LevelBefore            uint32 `protobuf:"varint,40,opt,name=level_before,json=levelBefore,proto3" json:"level_before,omitempty"`
+	LevelAfter             uint32 `protobuf:"varint,41,opt,name=level_after,json=levelAfter,proto3" json:"level_after,omitempty"`
+	TotalExpAfter          uint64 `protobuf:"varint,42,opt,name=total_exp_after,json=totalExpAfter,proto3" json:"total_exp_after,omitempty"`
+	NextLevelTotalExp      uint64 `protobuf:"varint,43,opt,name=next_level_total_exp,json=nextLevelTotalExp,proto3" json:"next_level_total_exp,omitempty"`
+	BattleSilverDiminished bool   `protobuf:"varint,46,opt,name=battle_silver_diminished,json=battleSilverDiminished,proto3" json:"battle_silver_diminished,omitempty"`
+	TrialVowMask           uint32 `protobuf:"varint,47,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`            // 五行试炼志 V3：本局生效的试炼誓约位掩码（0=常规）
+	TrialNewVowBest        bool   `protobuf:"varint,48,opt,name=trial_new_vow_best,json=trialNewVowBest,proto3" json:"trial_new_vow_best,omitempty"` // 五行试炼志 V3：本局是否刷新该试炼格最高誓约纪录
+	TrialBattleId          uint64 `protobuf:"varint,49,opt,name=trial_battle_id,json=trialBattleId,proto3" json:"trial_battle_id,omitempty"`         // 五行试炼志 V3：可供一键发帖约战/回放的权威 battle_id（仅胜局非 0）
 	// 满级溢出流向「往季徽章追忆」的单局增量（与 BattleEndS2C 同源，断线补弹零丢失）。
 	RetroHonorSeasonId      uint32 `protobuf:"varint,50,opt,name=retro_honor_season_id,json=retroHonorSeasonId,proto3" json:"retro_honor_season_id,omitempty"`
 	RetroHonorPointsAdded   uint32 `protobuf:"varint,51,opt,name=retro_honor_points_added,json=retroHonorPointsAdded,proto3" json:"retro_honor_points_added,omitempty"`
@@ -525,20 +523,6 @@ func (x *PlayerBattleResult) GetNextLevelTotalExp() uint64 {
 	return 0
 }
 
-func (x *PlayerBattleResult) GetBattleSilverWeeklyUsed() uint64 {
-	if x != nil {
-		return x.BattleSilverWeeklyUsed
-	}
-	return 0
-}
-
-func (x *PlayerBattleResult) GetBattleSilverWeeklySoftCap() uint64 {
-	if x != nil {
-		return x.BattleSilverWeeklySoftCap
-	}
-	return 0
-}
-
 func (x *PlayerBattleResult) GetBattleSilverDiminished() bool {
 	if x != nil {
 		return x.BattleSilverDiminished
@@ -664,7 +648,7 @@ const file_proto_common_component_player_battle_result_comp_proto_rawDesc = "" +
 	"\x06amount\x18\x02 \x01(\x04R\x06amount\"R\n" +
 	"\x16PlayerBattleResultItem\x12\"\n" +
 	"\ritem_table_id\x18\x01 \x01(\rR\vitemTableId\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x04R\x05count\"\x9e\x14\n" +
+	"\x05count\x18\x02 \x01(\x04R\x05count\"\xe7\x13\n" +
 	"\x12PlayerBattleResult\x12\x1d\n" +
 	"\n" +
 	"result_seq\x18\x01 \x01(\x04R\tresultSeq\x12\x1b\n" +
@@ -715,9 +699,7 @@ const file_proto_common_component_player_battle_result_comp_proto_rawDesc = "" +
 	"\vlevel_after\x18) \x01(\rR\n" +
 	"levelAfter\x12&\n" +
 	"\x0ftotal_exp_after\x18* \x01(\x04R\rtotalExpAfter\x12/\n" +
-	"\x14next_level_total_exp\x18+ \x01(\x04R\x11nextLevelTotalExp\x129\n" +
-	"\x19battle_silver_weekly_used\x18, \x01(\x04R\x16battleSilverWeeklyUsed\x12@\n" +
-	"\x1dbattle_silver_weekly_soft_cap\x18- \x01(\x04R\x19battleSilverWeeklySoftCap\x128\n" +
+	"\x14next_level_total_exp\x18+ \x01(\x04R\x11nextLevelTotalExp\x128\n" +
 	"\x18battle_silver_diminished\x18. \x01(\bR\x16battleSilverDiminished\x12$\n" +
 	"\x0etrial_vow_mask\x18/ \x01(\rR\ftrialVowMask\x12+\n" +
 	"\x12trial_new_vow_best\x180 \x01(\bR\x0ftrialNewVowBest\x12&\n" +
@@ -726,7 +708,7 @@ const file_proto_common_component_player_battle_result_comp_proto_rawDesc = "" +
 	"\x18retro_honor_points_added\x183 \x01(\rR\x15retroHonorPointsAdded\x12;\n" +
 	"\x1aretro_honor_progress_after\x184 \x01(\rR\x17retroHonorProgressAfter\x123\n" +
 	"\x16retro_honor_max_points\x185 \x01(\rR\x13retroHonorMaxPoints\x12;\n" +
-	"\x1aretro_honor_newly_unlocked\x186 \x01(\bR\x17retroHonorNewlyUnlocked\"o\n" +
+	"\x1aretro_honor_newly_unlocked\x186 \x01(\bR\x17retroHonorNewlyUnlockedJ\x04\b,\x10-J\x04\b-\x10.R\x19battle_silver_weekly_usedR\x1dbattle_silver_weekly_soft_cap\"o\n" +
 	"\x16PlayerBattleResultComp\x12&\n" +
 	"\x0flast_result_seq\x18\x01 \x01(\x04R\rlastResultSeq\x12-\n" +
 	"\aentries\x18\x02 \x03(\v2\x13.PlayerBattleResultR\aentriesB\x18Z\x16proto/common/componentb\x06proto3"

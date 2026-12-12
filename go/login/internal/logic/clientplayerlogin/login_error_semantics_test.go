@@ -155,16 +155,18 @@ func TestLoginInvalidThirdPartyCredentialStillReturnsAccountNotFound(t *testing.
 func TestLoginAccountDirectorySQLFailureIsInBandFault(t *testing.T) {
 	const account = "wx_redis_failure"
 	env := newSemanticsEnv(t, semanticsProvider{account: account}, false)
-	// 键类型不对:脚本里的 GET 报 WRONGTYPE,等价于账号目录读不出来的 Redis 故障,而锁键不受影响。
 	env.svcCtx.AccountDirectory.(*testDirectory).readErr = errors.New("SQL目录不可用")
-	requireLoginFailureTip(t, env.login(t), table.LoginError_kLoginDataSerializeFailed)
+	requireLoginFailureTip(t, env.login(t), table.LoginError_kLoginAccountDataLoadFailed)
 }
 
-func TestLoginCorruptAccountDirectoryIsInBandFault(t *testing.T) {
-	const account = "wx_corrupt_directory"
-	env := newSemanticsEnv(t, semanticsProvider{account: account}, false)
-	env.svcCtx.AccountDirectory.(*testDirectory).readErr = errAccountDirectoryCorrupt
-	requireLoginFailureTip(t, env.login(t), table.LoginError_kLoginDataParseFailed)
+// 建角读账号目录失败与登录回同一个码,不混进「建角暂时办不了」:告警按码名分组,混在一起就分不出坏的是目录读还是后面的写。
+func TestCreatePlayerDirectoryReadFailureSharesLoginTip(t *testing.T) {
+	n := newNameHarness(t)
+	fixtureDirectory(t, n.rdb).readErr = errors.New("directory unavailable")
+	requireTip(t, n.create(t, "云中君"), table.LoginError_kLoginAccountDataLoadFailed)
+	if n.segment.calls != 0 || len(n.fake.reserveReqs) != 0 {
+		t.Fatalf("mint/reserve calls = %d/%d, want 0/0", n.segment.calls, len(n.fake.reserveReqs))
+	}
 }
 
 func TestLoginHTTPTokenIssueFailureReturnsFaultTip(t *testing.T) {

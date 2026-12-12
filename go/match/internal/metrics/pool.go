@@ -57,7 +57,7 @@ var (
 	}, []string{"mode", "outcome"})
 	battleNodes = prometheus.NewGaugeVec(prometheus.GaugeOpts{
 		Subsystem: subsystem, Name: "battle_nodes",
-		Help: "本副本看到的 battle 节点数，按选点状态分（battleplace.State*，R6）：open、unspecified 可选；closed（节点自报不接新房间）、cooldown（本副本熔断中）、invalid（注册不完整）不可选。每个撮合轮刷新。",
+		Help: "本副本看到的 battle 节点数，按选点状态分（battleplace.State*，R6）：open、unspecified 可选；closed（节点自报不接新房间）、cooldown（本副本熔断中）、gone（登记地址上应答的已是另一个实例，本副本不再选）、invalid（注册不完整）不可选。每个撮合轮刷新。",
 	}, []string{"state"})
 )
 
@@ -94,7 +94,7 @@ func ObserveImmediateClaim(mode, outcome string) {
 	immediateClaimTotal.WithLabelValues(mode, outcome).Inc()
 }
 
-// SetBattleNodes 写一种选点状态下的 battle 节点数（match_battle_nodes{state}）。state 只取 battleplace.State* 的五个值。
+// SetBattleNodes 写一种选点状态下的 battle 节点数（match_battle_nodes{state}）。state 只取 battleplace.State* 的六个值。
 func SetBattleNodes(state string, count int) {
 	battleNodes.WithLabelValues(state).Set(float64(count))
 }

@@ -714,10 +714,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     kLevelBeforeFieldNumber = 40,
     kTotalExpAfterFieldNumber = 42,
     kNextLevelTotalExpFieldNumber = 43,
-    kBattleSilverWeeklyUsedFieldNumber = 44,
     kLevelAfterFieldNumber = 41,
     kTrialVowMaskFieldNumber = 47,
-    kBattleSilverWeeklySoftCapFieldNumber = 45,
     kTrialBattleIdFieldNumber = 49,
     kRetroHonorSeasonIdFieldNumber = 50,
     kRetroHonorPointsAddedFieldNumber = 51,
@@ -1213,16 +1211,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
   void _internal_set_next_level_total_exp(::uint64_t value);
 
   public:
-  // uint64 battle_silver_weekly_used = 44;
-  void clear_battle_silver_weekly_used() ;
-  [[nodiscard]] ::uint64_t battle_silver_weekly_used() const;
-  void set_battle_silver_weekly_used(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_battle_silver_weekly_used() const;
-  void _internal_set_battle_silver_weekly_used(::uint64_t value);
-
-  public:
   // uint32 level_after = 41;
   void clear_level_after() ;
   [[nodiscard]] ::uint32_t level_after() const;
@@ -1241,16 +1229,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
   private:
   ::uint32_t _internal_trial_vow_mask() const;
   void _internal_set_trial_vow_mask(::uint32_t value);
-
-  public:
-  // uint64 battle_silver_weekly_soft_cap = 45;
-  void clear_battle_silver_weekly_soft_cap() ;
-  [[nodiscard]] ::uint64_t battle_silver_weekly_soft_cap() const;
-  void set_battle_silver_weekly_soft_cap(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_battle_silver_weekly_soft_cap() const;
-  void _internal_set_battle_silver_weekly_soft_cap(::uint64_t value);
 
   public:
   // uint64 trial_battle_id = 49;
@@ -1317,7 +1295,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 54,
+      ::google::protobuf::internal::TcParseTable<5, 52,
                           3, 99,
                           9>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -1391,10 +1369,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PlayerBattleResult final : public :
     ::uint32_t level_before_;
     ::uint64_t total_exp_after_;
     ::uint64_t next_level_total_exp_;
-    ::uint64_t battle_silver_weekly_used_;
     ::uint32_t level_after_;
     ::uint32_t trial_vow_mask_;
-    ::uint64_t battle_silver_weekly_soft_cap_;
     ::uint64_t trial_battle_id_;
     ::uint32_t retro_honor_season_id_;
     ::uint32_t retro_honor_points_added_;
@@ -2875,7 +2851,7 @@ inline void PlayerBattleResult::_internal_set_level_before(::uint32_t value) {
 inline void PlayerBattleResult::clear_level_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.level_after_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
 }
 inline ::uint32_t PlayerBattleResult::level_after() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.level_after)
@@ -2883,7 +2859,7 @@ inline ::uint32_t PlayerBattleResult::level_after() const {
 }
 inline void PlayerBattleResult::set_level_after(::uint32_t value) {
   _internal_set_level_after(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.level_after)
 }
 inline ::uint32_t PlayerBattleResult::_internal_level_after() const {
@@ -2943,54 +2919,6 @@ inline void PlayerBattleResult::_internal_set_next_level_total_exp(::uint64_t va
   _impl_.next_level_total_exp_ = value;
 }
 
-// uint64 battle_silver_weekly_used = 44;
-inline void PlayerBattleResult::clear_battle_silver_weekly_used() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.battle_silver_weekly_used_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00001000U);
-}
-inline ::uint64_t PlayerBattleResult::battle_silver_weekly_used() const {
-  // @@protoc_insertion_point(field_get:PlayerBattleResult.battle_silver_weekly_used)
-  return _internal_battle_silver_weekly_used();
-}
-inline void PlayerBattleResult::set_battle_silver_weekly_used(::uint64_t value) {
-  _internal_set_battle_silver_weekly_used(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00001000U);
-  // @@protoc_insertion_point(field_set:PlayerBattleResult.battle_silver_weekly_used)
-}
-inline ::uint64_t PlayerBattleResult::_internal_battle_silver_weekly_used() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.battle_silver_weekly_used_;
-}
-inline void PlayerBattleResult::_internal_set_battle_silver_weekly_used(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.battle_silver_weekly_used_ = value;
-}
-
-// uint64 battle_silver_weekly_soft_cap = 45;
-inline void PlayerBattleResult::clear_battle_silver_weekly_soft_cap() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.battle_silver_weekly_soft_cap_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
-}
-inline ::uint64_t PlayerBattleResult::battle_silver_weekly_soft_cap() const {
-  // @@protoc_insertion_point(field_get:PlayerBattleResult.battle_silver_weekly_soft_cap)
-  return _internal_battle_silver_weekly_soft_cap();
-}
-inline void PlayerBattleResult::set_battle_silver_weekly_soft_cap(::uint64_t value) {
-  _internal_set_battle_silver_weekly_soft_cap(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
-  // @@protoc_insertion_point(field_set:PlayerBattleResult.battle_silver_weekly_soft_cap)
-}
-inline ::uint64_t PlayerBattleResult::_internal_battle_silver_weekly_soft_cap() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.battle_silver_weekly_soft_cap_;
-}
-inline void PlayerBattleResult::_internal_set_battle_silver_weekly_soft_cap(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.battle_silver_weekly_soft_cap_ = value;
-}
-
 // bool battle_silver_diminished = 46;
 inline void PlayerBattleResult::clear_battle_silver_diminished() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
@@ -3019,7 +2947,7 @@ inline void PlayerBattleResult::_internal_set_battle_silver_diminished(bool valu
 inline void PlayerBattleResult::clear_trial_vow_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_vow_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00002000U);
 }
 inline ::uint32_t PlayerBattleResult::trial_vow_mask() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.trial_vow_mask)
@@ -3027,7 +2955,7 @@ inline ::uint32_t PlayerBattleResult::trial_vow_mask() const {
 }
 inline void PlayerBattleResult::set_trial_vow_mask(::uint32_t value) {
   _internal_set_trial_vow_mask(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00002000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.trial_vow_mask)
 }
 inline ::uint32_t PlayerBattleResult::_internal_trial_vow_mask() const {
@@ -3043,7 +2971,7 @@ inline void PlayerBattleResult::_internal_set_trial_vow_mask(::uint32_t value) {
 inline void PlayerBattleResult::clear_trial_new_vow_best() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_new_vow_best_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
 }
 inline bool PlayerBattleResult::trial_new_vow_best() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.trial_new_vow_best)
@@ -3051,7 +2979,7 @@ inline bool PlayerBattleResult::trial_new_vow_best() const {
 }
 inline void PlayerBattleResult::set_trial_new_vow_best(bool value) {
   _internal_set_trial_new_vow_best(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.trial_new_vow_best)
 }
 inline bool PlayerBattleResult::_internal_trial_new_vow_best() const {
@@ -3067,7 +2995,7 @@ inline void PlayerBattleResult::_internal_set_trial_new_vow_best(bool value) {
 inline void PlayerBattleResult::clear_trial_battle_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.trial_battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00004000U);
 }
 inline ::uint64_t PlayerBattleResult::trial_battle_id() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.trial_battle_id)
@@ -3075,7 +3003,7 @@ inline ::uint64_t PlayerBattleResult::trial_battle_id() const {
 }
 inline void PlayerBattleResult::set_trial_battle_id(::uint64_t value) {
   _internal_set_trial_battle_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00004000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.trial_battle_id)
 }
 inline ::uint64_t PlayerBattleResult::_internal_trial_battle_id() const {
@@ -3091,7 +3019,7 @@ inline void PlayerBattleResult::_internal_set_trial_battle_id(::uint64_t value) 
 inline void PlayerBattleResult::clear_retro_honor_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00008000U);
 }
 inline ::uint32_t PlayerBattleResult::retro_honor_season_id() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.retro_honor_season_id)
@@ -3099,7 +3027,7 @@ inline ::uint32_t PlayerBattleResult::retro_honor_season_id() const {
 }
 inline void PlayerBattleResult::set_retro_honor_season_id(::uint32_t value) {
   _internal_set_retro_honor_season_id(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00008000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.retro_honor_season_id)
 }
 inline ::uint32_t PlayerBattleResult::_internal_retro_honor_season_id() const {
@@ -3115,7 +3043,7 @@ inline void PlayerBattleResult::_internal_set_retro_honor_season_id(::uint32_t v
 inline void PlayerBattleResult::clear_retro_honor_points_added() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_points_added_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00010000U);
 }
 inline ::uint32_t PlayerBattleResult::retro_honor_points_added() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.retro_honor_points_added)
@@ -3123,7 +3051,7 @@ inline ::uint32_t PlayerBattleResult::retro_honor_points_added() const {
 }
 inline void PlayerBattleResult::set_retro_honor_points_added(::uint32_t value) {
   _internal_set_retro_honor_points_added(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00010000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.retro_honor_points_added)
 }
 inline ::uint32_t PlayerBattleResult::_internal_retro_honor_points_added() const {
@@ -3139,7 +3067,7 @@ inline void PlayerBattleResult::_internal_set_retro_honor_points_added(::uint32_
 inline void PlayerBattleResult::clear_retro_honor_progress_after() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_progress_after_ = 0u;
-  ClearHasBit(_impl_._has_bits_[1], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00080000U);
 }
 inline ::uint32_t PlayerBattleResult::retro_honor_progress_after() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.retro_honor_progress_after)
@@ -3147,7 +3075,7 @@ inline ::uint32_t PlayerBattleResult::retro_honor_progress_after() const {
 }
 inline void PlayerBattleResult::set_retro_honor_progress_after(::uint32_t value) {
   _internal_set_retro_honor_progress_after(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00080000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.retro_honor_progress_after)
 }
 inline ::uint32_t PlayerBattleResult::_internal_retro_honor_progress_after() const {
@@ -3187,7 +3115,7 @@ inline void PlayerBattleResult::_internal_set_retro_honor_max_points(::uint32_t 
 inline void PlayerBattleResult::clear_retro_honor_newly_unlocked() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.retro_honor_newly_unlocked_ = false;
-  ClearHasBit(_impl_._has_bits_[1], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[1], 0x00040000U);
 }
 inline bool PlayerBattleResult::retro_honor_newly_unlocked() const {
   // @@protoc_insertion_point(field_get:PlayerBattleResult.retro_honor_newly_unlocked)
@@ -3195,7 +3123,7 @@ inline bool PlayerBattleResult::retro_honor_newly_unlocked() const {
 }
 inline void PlayerBattleResult::set_retro_honor_newly_unlocked(bool value) {
   _internal_set_retro_honor_newly_unlocked(value);
-  SetHasBit(_impl_._has_bits_[1], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[1], 0x00040000U);
   // @@protoc_insertion_point(field_set:PlayerBattleResult.retro_honor_newly_unlocked)
 }
 inline bool PlayerBattleResult::_internal_retro_honor_newly_unlocked() const {

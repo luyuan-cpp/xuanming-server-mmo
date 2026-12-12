@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetAppearanceRuleCardItemIdRow resolves AppearanceRule.card_item_id -> Item row.
 func GetAppearanceRuleCardItemIdRow(row *pb.AppearanceRuleTable) (*pb.ItemTable, bool) {
-    return ItemTableManagerInstance.FindById(row.CardItemId)
+	return ItemTableManagerInstance.FindById(row.CardItemId)
 }
 
 // GetAppearanceRuleCardItemIdRowById resolves AppearanceRule.card_item_id -> Item row (by AppearanceRule id).
 func GetAppearanceRuleCardItemIdRowById(tableId uint32) (*pb.ItemTable, bool) {
-    row, ok := AppearanceRuleTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetAppearanceRuleCardItemIdRow(row)
+	row, ok := AppearanceRuleTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetAppearanceRuleCardItemIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetAppearanceRuleCardItemIdRowById(tableId uint32) (*pb.ItemTable, bool) {
 
 // FindAppearanceRuleRowsByCardItemId returns all AppearanceRule rows whose card_item_id == key.
 func FindAppearanceRuleRowsByCardItemId(key uint32) []*pb.AppearanceRuleTable {
-    return AppearanceRuleTableManagerInstance.GetByCardItemId(key)
+	return AppearanceRuleTableManagerInstance.GetByCardItemId(key)
 }

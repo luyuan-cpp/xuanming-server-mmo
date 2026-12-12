@@ -73,7 +73,12 @@ def index_schema_protos(schema_dir: Path) -> dict[str, Path]:
 
 
 def _first_sheet_name(xlsx: Path) -> str:
-    wb = openpyxl.load_workbook(xlsx, read_only=True)
+    try:
+        wb = openpyxl.load_workbook(xlsx, read_only=True)
+    except Exception as exc:
+        # openpyxl 对损坏或被 Excel 占用的文件只说 "File is not a zip file" 之类,不带文件名。
+        raise TableSourceError("Cannot open %s (damaged, locked or not an xlsx): %s"
+                               % (xlsx.name, exc)) from exc
     try:
         return wb.sheetnames[0] if wb.sheetnames else ""
     finally:

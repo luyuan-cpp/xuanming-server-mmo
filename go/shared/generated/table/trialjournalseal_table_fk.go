@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetTrialJournalSealEntryIdRow resolves TrialJournalSeal.entry_id -> TrialJournalEntry row.
 func GetTrialJournalSealEntryIdRow(row *pb.TrialJournalSealTable) (*pb.TrialJournalEntryTable, bool) {
-    return TrialJournalEntryTableManagerInstance.FindById(row.EntryId)
+	return TrialJournalEntryTableManagerInstance.FindById(row.EntryId)
 }
 
 // GetTrialJournalSealEntryIdRowById resolves TrialJournalSeal.entry_id -> TrialJournalEntry row (by TrialJournalSeal id).
 func GetTrialJournalSealEntryIdRowById(tableId uint32) (*pb.TrialJournalEntryTable, bool) {
-    row, ok := TrialJournalSealTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetTrialJournalSealEntryIdRow(row)
+	row, ok := TrialJournalSealTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetTrialJournalSealEntryIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetTrialJournalSealEntryIdRowById(tableId uint32) (*pb.TrialJournalEntryTab
 
 // FindTrialJournalSealRowsByEntryId returns all TrialJournalSeal rows whose entry_id == key.
 func FindTrialJournalSealRowsByEntryId(key uint32) []*pb.TrialJournalSealTable {
-    return TrialJournalSealTableManagerInstance.GetByEntryId(key)
+	return TrialJournalSealTableManagerInstance.GetByEntryId(key)
 }

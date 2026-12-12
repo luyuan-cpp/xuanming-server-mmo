@@ -1477,9 +1477,9 @@ constexpr PetTierAscensionInfo::ParseTableT_ PetTierAscensionInfo::InternalGener
       0, // no _extensions_
       11, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294965248,  // skipmap
+      4294965250,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      11,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1491,48 +1491,45 @@ constexpr PetTierAscensionInfo::ParseTableT_ PetTierAscensionInfo::InternalGener
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 next_tier = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.next_tier_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.next_tier_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_tier_)}},
-      // string next_tier_name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_tier_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string next_art_key = 3;
       {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
+       {26, 0, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_art_key_)}},
       // uint32 min_pet_level = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.min_pet_level_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.min_pet_level_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.min_pet_level_)}},
       // uint32 cost_item_id = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.cost_item_id_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.cost_item_id_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_id_)}},
       // uint32 cost_item_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.cost_item_count_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.cost_item_count_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_count_)}},
       // uint64 cost_gold = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetTierAscensionInfo, _impl_.cost_gold_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetTierAscensionInfo, _impl_.cost_gold_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_gold_)}},
       // uint32 bonus_entry_points = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.bonus_entry_points_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.bonus_entry_points_), 7>(),
+       {64, 7, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.bonus_entry_points_)}},
       // uint64 owned_item_count = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetTierAscensionInfo, _impl_.owned_item_count_), 7>(),
-       {72, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetTierAscensionInfo, _impl_.owned_item_count_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.owned_item_count_)}},
       // bool can_ascend = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetTierAscensionInfo, _impl_.can_ascend_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetTierAscensionInfo, _impl_.can_ascend_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.can_ascend_)}},
       // uint32 block_tip_id = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.block_tip_id_), 10>(),
-       {88, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetTierAscensionInfo, _impl_.block_tip_id_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.block_tip_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -1542,33 +1539,30 @@ constexpr PetTierAscensionInfo::ParseTableT_ PetTierAscensionInfo::InternalGener
       65535, 65535
     }}, {{
       // uint32 next_tier = 1;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_tier_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string next_tier_name = 2;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_tier_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_tier_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string next_art_key = 3;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_art_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.next_art_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 min_pet_level = 4;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.min_pet_level_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.min_pet_level_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cost_item_id = 5;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cost_item_count = 6;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_item_count_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 cost_gold = 7;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_gold_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.cost_gold_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 bonus_entry_points = 8;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.bonus_entry_points_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.bonus_entry_points_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 owned_item_count = 9;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.owned_item_count_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.owned_item_count_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool can_ascend = 10;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.can_ascend_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.can_ascend_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 block_tip_id = 11;
-      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.block_tip_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.block_tip_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\24\0\16\14\0\0\0\0\0\0\0\0\0\0\0\0"
+      "\24\0\14\0\0\0\0\0\0\0\0\0\0\0\0\0"
       "PetTierAscensionInfo"
-      "next_tier_name"
       "next_art_key"
     }},
   };
@@ -1579,9 +1573,6 @@ inline constexpr PetTierAscensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        next_tier_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         next_art_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -1860,11 +1851,11 @@ constexpr PetShopOffer::ParseTableT_ PetShopOffer::InternalGenerateParseTable_(c
     {
       PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      5, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967266,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      4,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -1876,52 +1867,38 @@ constexpr PetShopOffer::ParseTableT_ PetShopOffer::InternalGenerateParseTable_(c
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 pet_table_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.pet_table_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.pet_table_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.pet_table_id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 model_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.model_id_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.model_id_), 1>(),
+       {24, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.model_id_)}},
       // uint32 unlock_level = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.unlock_level_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetShopOffer, _impl_.unlock_level_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.unlock_level_)}},
       // uint64 price_gold = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetShopOffer, _impl_.price_gold_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetShopOffer, _impl_.price_gold_), 2>(),
+       {40, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.price_gold_)}},
-      // string desc = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 1, 0,
-        PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 pet_table_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.pet_table_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.pet_table_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 model_id = 3;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.model_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.model_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 unlock_level = 4;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.unlock_level_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.unlock_level_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 price_gold = 5;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.price_gold_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string desc = 6;
-      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.price_gold_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\14\0\4\0\0\0\4\0"
-      "PetShopOffer"
-      "name"
-      "desc"
     }},
   };
 }
@@ -1931,12 +1908,6 @@ inline constexpr PetShopOffer::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         pet_table_id_{0u},
         model_id_{0u},
         price_gold_{::uint64_t{0u}},
@@ -1958,7 +1929,7 @@ inline void* PROTOBUF_NONNULL PetShopOffer::PlacementNew_(
   return ::new (mem) PetShopOffer(arena);
 }
 constexpr auto PetShopOffer::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(PetShopOffer), alignof(PetShopOffer));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(PetShopOffer), alignof(PetShopOffer));
 }
 constexpr auto PetShopOffer::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -2181,9 +2152,9 @@ constexpr PetEntryInfo::ParseTableT_ PetEntryInfo::InternalGenerateParseTable_(c
       0, // no _extensions_
       12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294963200,  // skipmap
+      4294963206,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      12,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2195,52 +2166,46 @@ constexpr PetEntryInfo::ParseTableT_ PetEntryInfo::InternalGenerateParseTable_(c
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.id_)}},
-      // string name = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.name_)}},
-      // string desc = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 category = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.category_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.category_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.category_)}},
       // uint32 channel = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.channel_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.channel_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.channel_)}},
       // uint32 state_kind = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.state_kind_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.state_kind_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.state_kind_)}},
       // uint32 cap = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.cap_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.cap_), 5>(),
+       {56, 5, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.cap_)}},
       // uint32 per_point_bps = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.per_point_bps_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.per_point_bps_), 6>(),
+       {64, 6, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.per_point_bps_)}},
       // uint32 allocated = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.allocated_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.allocated_), 7>(),
+       {72, 7, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.allocated_)}},
       // uint32 effective_bps = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.effective_bps_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.effective_bps_), 8>(),
+       {80, 8, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.effective_bps_)}},
       // uint32 sort = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.sort_), 11>(),
-       {88, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetEntryInfo, _impl_.sort_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.sort_)}},
       // string icon = 12;
       {::_pbi::TcParser::FastUS1,
-       {98, 2, 0,
+       {98, 0, 0,
         PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.icon_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -2249,36 +2214,30 @@ constexpr PetEntryInfo::ParseTableT_ PetEntryInfo::InternalGenerateParseTable_(c
       65535, 65535
     }}, {{
       // uint32 id = 1;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 2;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 3;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 category = 4;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.category_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.category_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 channel = 5;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.channel_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.channel_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 state_kind = 6;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.state_kind_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.state_kind_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap = 7;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.cap_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.cap_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 per_point_bps = 8;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.per_point_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.per_point_bps_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 allocated = 9;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effective_bps = 10;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.effective_bps_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.effective_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 sort = 11;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.sort_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.sort_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon = 12;
-      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.icon_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.icon_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     // no aux_entries
     {{
-      "\14\0\4\4\0\0\0\0\0\0\0\0\4\0\0\0"
+      "\14\0\0\0\0\0\0\0\0\0\4\0\0\0\0\0"
       "PetEntryInfo"
-      "name"
-      "desc"
       "icon"
     }},
   };
@@ -2289,12 +2248,6 @@ inline constexpr PetEntryInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -2412,11 +2365,11 @@ constexpr PetDimensionInfo::ParseTableT_ PetDimensionInfo::InternalGenerateParse
     {
       PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      9, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294966796,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      7,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2426,77 +2379,52 @@ constexpr PetDimensionInfo::ParseTableT_ PetDimensionInfo::InternalGenerateParse
       ::_pbi::TcParser::GetTable<::PetDimensionInfo>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 sort = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.sort_), 5>(),
+       {64, 5, 0,
+        PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.sort_)}},
       // uint32 dimension_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.dimension_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.dimension_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.dimension_id_)}},
       // uint32 pool_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.pool_id_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.pool_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.pool_id_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.name_)}},
-      // string desc = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 allocated = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.allocated_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.allocated_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.allocated_)}},
       // uint64 value = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetDimensionInfo, _impl_.value_), 4>(),
-       {48, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetDimensionInfo, _impl_.value_), 2>(),
+       {48, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.value_)}},
       // uint32 cap = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.cap_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.cap_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.cap_)}},
-      // uint32 sort = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.sort_), 7>(),
-       {64, 7, 0,
-        PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.sort_)}},
-      // uint32 aptitude = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetDimensionInfo, _impl_.aptitude_), 8>(),
-       {72, 8, 0,
-        PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.aptitude_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 dimension_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.dimension_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.dimension_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pool_id = 2;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 4;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 allocated = 5;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.allocated_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 value = 6;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.value_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.value_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 cap = 7;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.cap_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.cap_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 sort = 8;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.sort_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.sort_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 aptitude = 9;
-      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.aptitude_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.aptitude_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\20\0\0\4\4\0\0\0\0\0\0\0\0\0\0\0"
-      "PetDimensionInfo"
-      "name"
-      "desc"
     }},
   };
 }
@@ -2506,12 +2434,6 @@ inline constexpr PetDimensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         dimension_id_{0u},
         pool_id_{0u},
         value_{::uint64_t{0u}},
@@ -2536,7 +2458,7 @@ inline void* PROTOBUF_NONNULL PetDimensionInfo::PlacementNew_(
   return ::new (mem) PetDimensionInfo(arena);
 }
 constexpr auto PetDimensionInfo::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(PetDimensionInfo), alignof(PetDimensionInfo));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(PetDimensionInfo), alignof(PetDimensionInfo));
 }
 constexpr auto PetDimensionInfo::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -5841,9 +5763,9 @@ constexpr PetInfo::ParseTableT_ PetInfo::InternalGenerateParseTable_(const ::_pb
       0, // no _extensions_
       23, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4286578688,  // skipmap
+      4286742528,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      23,  // num_field_entries
+      21,  // num_field_entries
       4,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -5855,52 +5777,52 @@ constexpr PetInfo::ParseTableT_ PetInfo::InternalGenerateParseTable_(const ::_pb
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint64 pet_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetInfo, _impl_.pet_id_), 10>(),
-       {8, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetInfo, _impl_.pet_id_), 8>(),
+       {8, 8, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_id_)}},
       // uint32 pet_table_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.pet_table_id_), 11>(),
-       {16, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.pet_table_id_), 9>(),
+       {16, 9, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_table_id_)}},
       // string name = 3;
       {::_pbi::TcParser::FastUS1,
        {26, 2, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.name_)}},
       // uint32 level = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.level_), 12>(),
-       {32, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.level_), 10>(),
+       {32, 10, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.level_)}},
       // uint32 quality = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.quality_), 13>(),
-       {40, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.quality_), 11>(),
+       {40, 11, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.quality_)}},
       // uint32 model_id = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.model_id_), 14>(),
-       {48, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.model_id_), 12>(),
+       {48, 12, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.model_id_)}},
       // bool is_active = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetInfo, _impl_.is_active_), 15>(),
-       {56, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(PetInfo, _impl_.is_active_), 13>(),
+       {56, 13, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.is_active_)}},
       // uint32 total_points = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.total_points_), 16>(),
-       {64, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.total_points_), 14>(),
+       {64, 14, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.total_points_)}},
       // uint32 remaining_points = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.remaining_points_), 17>(),
-       {72, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.remaining_points_), 15>(),
+       {72, 15, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.remaining_points_)}},
       // uint32 pool_id = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.pool_id_), 18>(),
-       {80, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.pool_id_), 16>(),
+       {80, 16, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pool_id_)}},
       // uint64 reset_cost_gold = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetInfo, _impl_.reset_cost_gold_), 19>(),
-       {88, 19, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(PetInfo, _impl_.reset_cost_gold_), 17>(),
+       {88, 17, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.reset_cost_gold_)}},
       // uint32 growth = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.growth_), 20>(),
-       {96, 20, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(PetInfo, _impl_.growth_), 18>(),
+       {96, 18, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.growth_)}},
       // repeated .PetDimensionInfo dimensions = 13;
       {::_pbi::TcParser::FastMtR1,
@@ -5908,43 +5830,37 @@ constexpr PetInfo::ParseTableT_ PetInfo::InternalGenerateParseTable_(const ::_pb
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.dimensions_)}},
       // .PetDerivedInfo derived = 14;
       {::_pbi::TcParser::FastMtS1,
-       {114, 7, 1,
+       {114, 5, 1,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.derived_)}},
       // repeated uint32 skill_table_ids = 15;
       {::_pbi::TcParser::FastV32P1,
        {122, 1, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.skill_table_ids_)}},
-      // string desc = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 3, 0,
-        PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 cultivation_tier = 17;
       {::_pbi::TcParser::FastV32S2,
-       {392, 21, 0,
+       {392, 19, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_tier_)}},
-      // string cultivation_tier_name = 18;
-      {::_pbi::TcParser::FastUS2,
-       {402, 4, 0,
-        PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_tier_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string cultivation_art_key = 19;
       {::_pbi::TcParser::FastUS2,
-       {410, 5, 0,
+       {410, 3, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_art_key_)}},
       // .PetEntriesInfo entries = 20;
       {::_pbi::TcParser::FastMtS2,
-       {418, 8, 2,
+       {418, 6, 2,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.entries_)}},
       // .PetTierAscensionInfo next_tier = 21;
       {::_pbi::TcParser::FastMtS2,
-       {426, 9, 3,
+       {426, 7, 3,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.next_tier_)}},
       // uint32 cosmetic_id = 22;
       {::_pbi::TcParser::FastV32S2,
-       {432, 22, 0,
+       {432, 20, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_id_)}},
       // string cosmetic_art_key = 23;
       {::_pbi::TcParser::FastUS2,
-       {442, 6, 0,
+       {442, 4, 0,
         PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_art_key_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -5958,51 +5874,47 @@ constexpr PetInfo::ParseTableT_ PetInfo::InternalGenerateParseTable_(const ::_pb
       65535, 65535
     }}, {{
       // uint64 pet_id = 1;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 pet_table_id = 2;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_table_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pet_table_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string name = 3;
       {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 level = 4;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.level_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.level_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 quality = 5;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.quality_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.quality_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 model_id = 6;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.model_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.model_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool is_active = 7;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.is_active_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.is_active_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 total_points = 8;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.total_points_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.total_points_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 remaining_points = 9;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.remaining_points_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.remaining_points_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 pool_id = 10;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.pool_id_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 reset_cost_gold = 11;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.reset_cost_gold_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.reset_cost_gold_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 growth = 12;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.growth_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.growth_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .PetDimensionInfo dimensions = 13;
       {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.dimensions_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // .PetDerivedInfo derived = 14;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.derived_), _Internal::kHasBitsOffset + 7, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.derived_), _Internal::kHasBitsOffset + 5, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // repeated uint32 skill_table_ids = 15;
       {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.skill_table_ids_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
-      // string desc = 16;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.desc_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 cultivation_tier = 17;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_tier_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string cultivation_tier_name = 18;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_tier_name_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_tier_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string cultivation_art_key = 19;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_art_key_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cultivation_art_key_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // .PetEntriesInfo entries = 20;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.entries_), _Internal::kHasBitsOffset + 8, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.entries_), _Internal::kHasBitsOffset + 6, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // .PetTierAscensionInfo next_tier = 21;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.next_tier_), _Internal::kHasBitsOffset + 9, 3, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.next_tier_), _Internal::kHasBitsOffset + 7, 3, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 cosmetic_id = 22;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_id_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_id_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string cosmetic_art_key = 23;
-      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_art_key_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(PetInfo, _impl_.cosmetic_art_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -6027,11 +5939,9 @@ constexpr PetInfo::ParseTableT_ PetInfo::InternalGenerateParseTable_(const ::_pb
         #endif
     }},
     {{
-      "\7\0\0\4\0\0\0\0\0\0\0\0\0\0\0\0\4\0\25\23\0\0\0\20"
+      "\7\0\0\4\0\0\0\0\0\0\0\0\0\0\0\0\0\23\0\0\0\20\0\0"
       "PetInfo"
       "name"
-      "desc"
-      "cultivation_tier_name"
       "cultivation_art_key"
       "cosmetic_art_key"
     }},
@@ -6055,12 +5965,6 @@ inline constexpr PetInfo::Impl_::Impl_(
         ,
         _skill_table_ids_cached_byte_size_{0},
         name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        cultivation_tier_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         cultivation_art_key_(
@@ -8557,25 +8461,21 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_._has_bits_),
-        12, // hasbit index offset
+        10, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.dimension_id_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.pool_id_),
-        PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.allocated_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.value_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.cap_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.sort_),
         PROTOBUF_FIELD_OFFSET(::PetDimensionInfo, _impl_.aptitude_),
-        2,
-        3,
         0,
         1,
-        5,
+        3,
+        2,
         4,
+        5,
         6,
-        7,
-        8,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetDerivedInfo, _impl_._has_bits_),
         11, // hasbit index offset
@@ -8597,9 +8497,8 @@ const ::uint32_t
         7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_._has_bits_),
-        14, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.next_tier_),
-        PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.next_tier_name_),
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.next_art_key_),
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.min_pet_level_),
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.cost_item_id_),
@@ -8609,20 +8508,19 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.owned_item_count_),
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.can_ascend_),
         PROTOBUF_FIELD_OFFSET(::PetTierAscensionInfo, _impl_.block_tip_id_),
-        2,
-        0,
         1,
+        0,
+        2,
         3,
         4,
         5,
+        7,
         6,
         8,
-        7,
         9,
-        10,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_._has_bits_),
-        26, // hasbit index offset
+        24, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.pet_id_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.pet_table_id_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.name_),
@@ -8639,16 +8537,16 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.derived_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.skill_table_ids_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.cultivation_tier_),
-        PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.cultivation_tier_name_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.cultivation_art_key_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.entries_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.next_tier_),
-        PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.cosmetic_id_),
         PROTOBUF_FIELD_OFFSET(::PetInfo, _impl_.cosmetic_art_key_),
+        8,
+        9,
+        2,
         10,
         11,
-        2,
         12,
         13,
         14,
@@ -8656,19 +8554,15 @@ const ::uint32_t
         16,
         17,
         18,
-        19,
-        20,
         0,
-        7,
-        1,
-        21,
-        4,
         5,
-        8,
-        9,
+        1,
+        19,
         3,
-        22,
         6,
+        7,
+        20,
+        4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetSquadPresetInfo, _impl_._has_bits_),
         6, // hasbit index offset
@@ -8816,19 +8710,15 @@ const ::uint32_t
         2,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_._has_bits_),
-        9, // hasbit index offset
+        7, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.pet_table_id_),
-        PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.model_id_),
         PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.unlock_level_),
         PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.price_gold_),
-        PROTOBUF_FIELD_OFFSET(::PetShopOffer, _impl_.desc_),
-        2,
         0,
-        3,
-        5,
-        4,
         1,
+        3,
+        2,
         0x000, // bitmap
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::GetPetShopResponse, _impl_._has_bits_),
@@ -8865,10 +8755,8 @@ const ::uint32_t
         4,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_._has_bits_),
-        15, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.id_),
-        PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.category_),
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.channel_),
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.state_kind_),
@@ -8878,18 +8766,16 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.effective_bps_),
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.sort_),
         PROTOBUF_FIELD_OFFSET(::PetEntryInfo, _impl_.icon_),
-        3,
-        0,
         1,
+        2,
+        3,
         4,
         5,
         6,
         7,
         8,
         9,
-        10,
-        11,
-        2,
+        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::PetEntryPresetSummary_AllocatedEntry_DoNotUse, _impl_._has_bits_),
         5, // hasbit index offset
@@ -9102,55 +8988,55 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::PetDimensionInfo)},
-        {21, sizeof(::PetDerivedInfo)},
-        {40, sizeof(::PetTierAscensionInfo)},
-        {65, sizeof(::PetInfo)},
-        {114, sizeof(::PetSquadPresetInfo)},
-        {123, sizeof(::PetListInfo)},
-        {144, sizeof(::GetPetListRequest)},
-        {145, sizeof(::GetPetListResponse)},
-        {152, sizeof(::SummonPetRequest)},
-        {157, sizeof(::SummonPetResponse)},
-        {164, sizeof(::RecallPetRequest)},
-        {165, sizeof(::RecallPetResponse)},
-        {172, sizeof(::AllocatePetPointsRequest_AllocatedEntry_DoNotUse)},
-        {179, sizeof(::AllocatePetPointsRequest)},
-        {186, sizeof(::AllocatePetPointsResponse)},
-        {193, sizeof(::ResetPetPointsRequest)},
-        {198, sizeof(::ResetPetPointsResponse)},
-        {205, sizeof(::AutoAllocatePetPointsRequest)},
-        {210, sizeof(::AutoAllocatePetPointsResponse_SuggestedEntry_DoNotUse)},
-        {217, sizeof(::AutoAllocatePetPointsResponse)},
-        {226, sizeof(::RenamePetRequest)},
-        {233, sizeof(::RenamePetResponse)},
-        {240, sizeof(::PetListChangedS2C)},
-        {245, sizeof(::GmGrantPetRequest)},
-        {250, sizeof(::GmGrantPetResponse)},
-        {259, sizeof(::PetShopOffer)},
-        {274, sizeof(::GetPetShopRequest)},
-        {275, sizeof(::GetPetShopResponse)},
-        {286, sizeof(::BuyPetRequest)},
-        {295, sizeof(::BuyPetResponse)},
-        {308, sizeof(::PetEntryInfo)},
-        {335, sizeof(::PetEntryPresetSummary_AllocatedEntry_DoNotUse)},
-        {342, sizeof(::PetEntryPresetSummary)},
-        {353, sizeof(::PetEntriesInfo)},
-        {382, sizeof(::GetPetEntriesRequest)},
-        {387, sizeof(::GetPetEntriesResponse)},
-        {394, sizeof(::PreviewPetEntriesRequest_TargetEntry_DoNotUse)},
-        {401, sizeof(::PreviewPetEntriesRequest)},
-        {412, sizeof(::PreviewPetEntriesResponse)},
-        {419, sizeof(::SavePetEntriesRequest_TargetEntry_DoNotUse)},
-        {426, sizeof(::SavePetEntriesRequest)},
-        {439, sizeof(::SavePetEntriesResponse)},
-        {450, sizeof(::SwitchPetEntryPresetRequest)},
-        {465, sizeof(::SwitchPetEntryPresetResponse)},
-        {476, sizeof(::AscendPetTierRequest)},
-        {485, sizeof(::AscendPetTierResponse)},
-        {500, sizeof(::SavePetSquadPresetRequest)},
-        {511, sizeof(::SavePetSquadPresetResponse)},
-        {518, sizeof(::UnlockPetSquadPresetSlotRequest)},
-        {527, sizeof(::UnlockPetSquadPresetSlotResponse)},
+        {17, sizeof(::PetDerivedInfo)},
+        {36, sizeof(::PetTierAscensionInfo)},
+        {59, sizeof(::PetInfo)},
+        {104, sizeof(::PetSquadPresetInfo)},
+        {113, sizeof(::PetListInfo)},
+        {134, sizeof(::GetPetListRequest)},
+        {135, sizeof(::GetPetListResponse)},
+        {142, sizeof(::SummonPetRequest)},
+        {147, sizeof(::SummonPetResponse)},
+        {154, sizeof(::RecallPetRequest)},
+        {155, sizeof(::RecallPetResponse)},
+        {162, sizeof(::AllocatePetPointsRequest_AllocatedEntry_DoNotUse)},
+        {169, sizeof(::AllocatePetPointsRequest)},
+        {176, sizeof(::AllocatePetPointsResponse)},
+        {183, sizeof(::ResetPetPointsRequest)},
+        {188, sizeof(::ResetPetPointsResponse)},
+        {195, sizeof(::AutoAllocatePetPointsRequest)},
+        {200, sizeof(::AutoAllocatePetPointsResponse_SuggestedEntry_DoNotUse)},
+        {207, sizeof(::AutoAllocatePetPointsResponse)},
+        {216, sizeof(::RenamePetRequest)},
+        {223, sizeof(::RenamePetResponse)},
+        {230, sizeof(::PetListChangedS2C)},
+        {235, sizeof(::GmGrantPetRequest)},
+        {240, sizeof(::GmGrantPetResponse)},
+        {249, sizeof(::PetShopOffer)},
+        {260, sizeof(::GetPetShopRequest)},
+        {261, sizeof(::GetPetShopResponse)},
+        {272, sizeof(::BuyPetRequest)},
+        {281, sizeof(::BuyPetResponse)},
+        {294, sizeof(::PetEntryInfo)},
+        {317, sizeof(::PetEntryPresetSummary_AllocatedEntry_DoNotUse)},
+        {324, sizeof(::PetEntryPresetSummary)},
+        {335, sizeof(::PetEntriesInfo)},
+        {364, sizeof(::GetPetEntriesRequest)},
+        {369, sizeof(::GetPetEntriesResponse)},
+        {376, sizeof(::PreviewPetEntriesRequest_TargetEntry_DoNotUse)},
+        {383, sizeof(::PreviewPetEntriesRequest)},
+        {394, sizeof(::PreviewPetEntriesResponse)},
+        {401, sizeof(::SavePetEntriesRequest_TargetEntry_DoNotUse)},
+        {408, sizeof(::SavePetEntriesRequest)},
+        {421, sizeof(::SavePetEntriesResponse)},
+        {432, sizeof(::SwitchPetEntryPresetRequest)},
+        {447, sizeof(::SwitchPetEntryPresetResponse)},
+        {458, sizeof(::AscendPetTierRequest)},
+        {467, sizeof(::AscendPetTierResponse)},
+        {482, sizeof(::SavePetSquadPresetRequest)},
+        {493, sizeof(::SavePetSquadPresetResponse)},
+        {500, sizeof(::UnlockPetSquadPresetSlotRequest)},
+        {509, sizeof(::UnlockPetSquadPresetSlotResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -9211,188 +9097,188 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fpet_2eproto[] ABSL
     "/proto_option.proto\032\033proto/common/base/t"
     "ip.proto\032\035proto/common/base/empty.proto\032"
     "4proto/common/component/pet_cultivation_"
-    "effects.proto\"\244\001\n\020PetDimensionInfo\022\024\n\014di"
-    "mension_id\030\001 \001(\r\022\017\n\007pool_id\030\002 \001(\r\022\014\n\004nam"
-    "e\030\003 \001(\t\022\014\n\004desc\030\004 \001(\t\022\021\n\tallocated\030\005 \001(\r"
-    "\022\r\n\005value\030\006 \001(\004\022\013\n\003cap\030\007 \001(\r\022\014\n\004sort\030\010 \001"
-    "(\r\022\020\n\010aptitude\030\t \001(\r\"\243\001\n\016PetDerivedInfo\022"
-    "\022\n\nmax_health\030\001 \001(\004\022\020\n\010max_mana\030\002 \001(\004\022\027\n"
-    "\017physical_attack\030\003 \001(\004\022\024\n\014magic_attack\030\004"
-    " \001(\004\022\r\n\005speed\030\005 \001(\004\022\017\n\007defense\030\006 \001(\004\022\016\n\006"
-    "health\030\007 \001(\004\022\014\n\004mana\030\010 \001(\004\"\220\002\n\024PetTierAs"
-    "censionInfo\022\021\n\tnext_tier\030\001 \001(\r\022\026\n\016next_t"
-    "ier_name\030\002 \001(\t\022\024\n\014next_art_key\030\003 \001(\t\022\025\n\r"
-    "min_pet_level\030\004 \001(\r\022\024\n\014cost_item_id\030\005 \001("
-    "\r\022\027\n\017cost_item_count\030\006 \001(\r\022\021\n\tcost_gold\030"
-    "\007 \001(\004\022\032\n\022bonus_entry_points\030\010 \001(\r\022\030\n\020own"
-    "ed_item_count\030\t \001(\004\022\022\n\ncan_ascend\030\n \001(\010\022"
-    "\024\n\014block_tip_id\030\013 \001(\r\"\255\004\n\007PetInfo\022\016\n\006pet"
-    "_id\030\001 \001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\014\n\004name\030"
-    "\003 \001(\t\022\r\n\005level\030\004 \001(\r\022\017\n\007quality\030\005 \001(\r\022\020\n"
-    "\010model_id\030\006 \001(\r\022\021\n\tis_active\030\007 \001(\010\022\024\n\014to"
-    "tal_points\030\010 \001(\r\022\030\n\020remaining_points\030\t \001"
-    "(\r\022\017\n\007pool_id\030\n \001(\r\022\027\n\017reset_cost_gold\030\013"
-    " \001(\004\022\016\n\006growth\030\014 \001(\r\022%\n\ndimensions\030\r \003(\013"
-    "2\021.PetDimensionInfo\022 \n\007derived\030\016 \001(\0132\017.P"
-    "etDerivedInfo\022\027\n\017skill_table_ids\030\017 \003(\r\022\030"
-    "\n\020cultivation_tier\030\021 \001(\r\022\035\n\025cultivation_"
-    "tier_name\030\022 \001(\t\022\033\n\023cultivation_art_key\030\023"
-    " \001(\t\022 \n\007entries\030\024 \001(\0132\017.PetEntriesInfo\022("
-    "\n\tnext_tier\030\025 \001(\0132\025.PetTierAscensionInfo"
-    "\022\014\n\004desc\030\020 \001(\t\022\023\n\013cosmetic_id\030\026 \001(\r\022\030\n\020c"
-    "osmetic_art_key\030\027 \001(\t\"C\n\022PetSquadPresetI"
-    "nfo\022\017\n\007slot_id\030\001 \001(\r\022\013\n\003tag\030\002 \001(\r\022\017\n\007pet"
-    "_ids\030\003 \003(\004\"\246\002\n\013PetListInfo\022\026\n\004pets\030\001 \003(\013"
-    "2\010.PetInfo\022\025\n\ractive_pet_id\030\002 \001(\004\022\020\n\010max"
-    "_pets\030\003 \001(\r\022\030\n\020rename_cost_gold\030\004 \001(\004\022*\n"
-    "\rsquad_presets\030\005 \003(\0132\023.PetSquadPresetInf"
-    "o\022#\n\033unlocked_squad_preset_slots\030\006 \001(\r\022$"
-    "\n\034effective_squad_preset_slots\030\007 \001(\r\022\036\n\026"
-    "max_squad_preset_slots\030\010 \001(\r\022%\n\035next_squ"
-    "ad_slot_price_diamond\030\t \001(\004\"\023\n\021GetPetLis"
-    "tRequest\"X\n\022GetPetListResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002"
-    " \001(\0132\014.PetListInfo\"\"\n\020SummonPetRequest\022\016"
-    "\n\006pet_id\030\001 \001(\004\"W\n\021SummonPetResponse\022&\n\re"
-    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004p"
-    "ets\030\002 \001(\0132\014.PetListInfo\"\022\n\020RecallPetRequ"
-    "est\"W\n\021RecallPetResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014"
-    ".PetListInfo\"\231\001\n\030AllocatePetPointsReques"
-    "t\022\016\n\006pet_id\030\001 \001(\004\022;\n\tallocated\030\002 \003(\0132(.A"
-    "llocatePetPointsRequest.AllocatedEntry\0320"
-    "\n\016AllocatedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002"
-    " \001(\r:\0028\001\"_\n\031AllocatePetPointsResponse\022&\n"
-    "\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n"
-    "\004pets\030\002 \001(\0132\014.PetListInfo\"\'\n\025ResetPetPoi"
-    "ntsRequest\022\016\n\006pet_id\030\001 \001(\004\"\\\n\026ResetPetPo"
-    "intsResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022\032\n\004pets\030\002 \001(\0132\014.PetListInfo"
-    "\".\n\034AutoAllocatePetPointsRequest\022\016\n\006pet_"
-    "id\030\001 \001(\004\"\313\001\n\035AutoAllocatePetPointsRespon"
+    "effects.proto\"\240\001\n\020PetDimensionInfo\022\024\n\014di"
+    "mension_id\030\001 \001(\r\022\017\n\007pool_id\030\002 \001(\r\022\021\n\tall"
+    "ocated\030\005 \001(\r\022\r\n\005value\030\006 \001(\004\022\013\n\003cap\030\007 \001(\r"
+    "\022\014\n\004sort\030\010 \001(\r\022\020\n\010aptitude\030\t \001(\rJ\004\010\003\020\004J\004"
+    "\010\004\020\005R\004nameR\004desc\"\243\001\n\016PetDerivedInfo\022\022\n\nm"
+    "ax_health\030\001 \001(\004\022\020\n\010max_mana\030\002 \001(\004\022\027\n\017phy"
+    "sical_attack\030\003 \001(\004\022\024\n\014magic_attack\030\004 \001(\004"
+    "\022\r\n\005speed\030\005 \001(\004\022\017\n\007defense\030\006 \001(\004\022\016\n\006heal"
+    "th\030\007 \001(\004\022\014\n\004mana\030\010 \001(\004\"\216\002\n\024PetTierAscens"
+    "ionInfo\022\021\n\tnext_tier\030\001 \001(\r\022\024\n\014next_art_k"
+    "ey\030\003 \001(\t\022\025\n\rmin_pet_level\030\004 \001(\r\022\024\n\014cost_"
+    "item_id\030\005 \001(\r\022\027\n\017cost_item_count\030\006 \001(\r\022\021"
+    "\n\tcost_gold\030\007 \001(\004\022\032\n\022bonus_entry_points\030"
+    "\010 \001(\r\022\030\n\020owned_item_count\030\t \001(\004\022\022\n\ncan_a"
+    "scend\030\n \001(\010\022\024\n\014block_tip_id\030\013 \001(\rJ\004\010\002\020\003R"
+    "\016next_tier_name\"\251\004\n\007PetInfo\022\016\n\006pet_id\030\001 "
+    "\001(\004\022\024\n\014pet_table_id\030\002 \001(\r\022\014\n\004name\030\003 \001(\t\022"
+    "\r\n\005level\030\004 \001(\r\022\017\n\007quality\030\005 \001(\r\022\020\n\010model"
+    "_id\030\006 \001(\r\022\021\n\tis_active\030\007 \001(\010\022\024\n\014total_po"
+    "ints\030\010 \001(\r\022\030\n\020remaining_points\030\t \001(\r\022\017\n\007"
+    "pool_id\030\n \001(\r\022\027\n\017reset_cost_gold\030\013 \001(\004\022\016"
+    "\n\006growth\030\014 \001(\r\022%\n\ndimensions\030\r \003(\0132\021.Pet"
+    "DimensionInfo\022 \n\007derived\030\016 \001(\0132\017.PetDeri"
+    "vedInfo\022\027\n\017skill_table_ids\030\017 \003(\r\022\030\n\020cult"
+    "ivation_tier\030\021 \001(\r\022\033\n\023cultivation_art_ke"
+    "y\030\023 \001(\t\022 \n\007entries\030\024 \001(\0132\017.PetEntriesInf"
+    "o\022(\n\tnext_tier\030\025 \001(\0132\025.PetTierAscensionI"
+    "nfo\022\023\n\013cosmetic_id\030\026 \001(\r\022\030\n\020cosmetic_art"
+    "_key\030\027 \001(\tJ\004\010\020\020\021J\004\010\022\020\023R\025cultivation_tier"
+    "_nameR\004desc\"C\n\022PetSquadPresetInfo\022\017\n\007slo"
+    "t_id\030\001 \001(\r\022\013\n\003tag\030\002 \001(\r\022\017\n\007pet_ids\030\003 \003(\004"
+    "\"\246\002\n\013PetListInfo\022\026\n\004pets\030\001 \003(\0132\010.PetInfo"
+    "\022\025\n\ractive_pet_id\030\002 \001(\004\022\020\n\010max_pets\030\003 \001("
+    "\r\022\030\n\020rename_cost_gold\030\004 \001(\004\022*\n\rsquad_pre"
+    "sets\030\005 \003(\0132\023.PetSquadPresetInfo\022#\n\033unloc"
+    "ked_squad_preset_slots\030\006 \001(\r\022$\n\034effectiv"
+    "e_squad_preset_slots\030\007 \001(\r\022\036\n\026max_squad_"
+    "preset_slots\030\010 \001(\r\022%\n\035next_squad_slot_pr"
+    "ice_diamond\030\t \001(\004\"\023\n\021GetPetListRequest\"X"
+    "\n\022GetPetListResponse\022&\n\rerror_message\030\001 "
+    "\001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014.Pet"
+    "ListInfo\"\"\n\020SummonPetRequest\022\016\n\006pet_id\030\001"
+    " \001(\004\"W\n\021SummonPetResponse\022&\n\rerror_messa"
+    "ge\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132"
+    "\014.PetListInfo\"\022\n\020RecallPetRequest\"W\n\021Rec"
+    "allPetResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014.PetListIn"
+    "fo\"\231\001\n\030AllocatePetPointsRequest\022\016\n\006pet_i"
+    "d\030\001 \001(\004\022;\n\tallocated\030\002 \003(\0132(.AllocatePet"
+    "PointsRequest.AllocatedEntry\0320\n\016Allocate"
+    "dEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"_"
+    "\n\031AllocatePetPointsResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001("
+    "\0132\014.PetListInfo\"\'\n\025ResetPetPointsRequest"
+    "\022\016\n\006pet_id\030\001 \001(\004\"\\\n\026ResetPetPointsRespon"
     "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
-    "ge\022\016\n\006pet_id\030\002 \001(\004\022@\n\tsuggested\030\003 \003(\0132-."
-    "AutoAllocatePetPointsResponse.SuggestedE"
-    "ntry\0320\n\016SuggestedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005v"
-    "alue\030\002 \001(\r:\0028\001\"0\n\020RenamePetRequest\022\016\n\006pe"
-    "t_id\030\001 \001(\004\022\014\n\004name\030\002 \001(\t\"W\n\021RenamePetRes"
-    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
-    "ssage\022\032\n\004pets\030\002 \001(\0132\014.PetListInfo\"/\n\021Pet"
-    "ListChangedS2C\022\032\n\004pets\030\001 \001(\0132\014.PetListIn"
-    "fo\")\n\021GmGrantPetRequest\022\024\n\014pet_table_id\030"
-    "\001 \001(\r\"h\n\022GmGrantPetResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001("
-    "\0132\014.PetListInfo\022\016\n\006pet_id\030\003 \001(\004\"|\n\014PetSh"
-    "opOffer\022\024\n\014pet_table_id\030\001 \001(\r\022\014\n\004name\030\002 "
-    "\001(\t\022\020\n\010model_id\030\003 \001(\r\022\024\n\014unlock_level\030\004 "
-    "\001(\r\022\022\n\nprice_gold\030\005 \001(\004\022\014\n\004desc\030\006 \001(\t\"\023\n"
-    "\021GetPetShopRequest\"\211\001\n\022GetPetShopRespons"
+    "ge\022\032\n\004pets\030\002 \001(\0132\014.PetListInfo\".\n\034AutoAl"
+    "locatePetPointsRequest\022\016\n\006pet_id\030\001 \001(\004\"\313"
+    "\001\n\035AutoAllocatePetPointsResponse\022&\n\rerro"
+    "r_message\030\001 \001(\0132\017.TipInfoMessage\022\016\n\006pet_"
+    "id\030\002 \001(\004\022@\n\tsuggested\030\003 \003(\0132-.AutoAlloca"
+    "tePetPointsResponse.SuggestedEntry\0320\n\016Su"
+    "ggestedEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r"
+    ":\0028\001\"0\n\020RenamePetRequest\022\016\n\006pet_id\030\001 \001(\004"
+    "\022\014\n\004name\030\002 \001(\t\"W\n\021RenamePetResponse\022&\n\re"
+    "rror_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004p"
+    "ets\030\002 \001(\0132\014.PetListInfo\"/\n\021PetListChange"
+    "dS2C\022\032\n\004pets\030\001 \001(\0132\014.PetListInfo\")\n\021GmGr"
+    "antPetRequest\022\024\n\014pet_table_id\030\001 \001(\r\"h\n\022G"
+    "mGrantPetResponse\022&\n\rerror_message\030\001 \001(\013"
+    "2\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014.PetLis"
+    "tInfo\022\016\n\006pet_id\030\003 \001(\004\"x\n\014PetShopOffer\022\024\n"
+    "\014pet_table_id\030\001 \001(\r\022\020\n\010model_id\030\003 \001(\r\022\024\n"
+    "\014unlock_level\030\004 \001(\r\022\022\n\nprice_gold\030\005 \001(\004J"
+    "\004\010\002\020\003J\004\010\006\020\007R\004nameR\004desc\"\023\n\021GetPetShopReq"
+    "uest\"\211\001\n\022GetPetShopResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\035\n\006offers\030\002 "
+    "\003(\0132\r.PetShopOffer\022\014\n\004gold\030\003 \001(\004\022\036\n\026next"
+    "_purchase_sequence\030\004 \001(\004\"T\n\rBuyPetReques"
+    "t\022\024\n\014pet_table_id\030\001 \001(\r\022\031\n\021purchase_sequ"
+    "ence\030\002 \001(\004\022\022\n\nprice_gold\030\003 \001(\004\"\222\001\n\016BuyPe"
+    "tResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\032\n\004pets\030\002 \001(\0132\014.PetListInfo\022\016\n"
+    "\006pet_id\030\003 \001(\004\022\014\n\004gold\030\004 \001(\004\022\036\n\026next_purc"
+    "hase_sequence\030\005 \001(\004\"\323\001\n\014PetEntryInfo\022\n\n\002"
+    "id\030\001 \001(\r\022\020\n\010category\030\004 \001(\r\022\017\n\007channel\030\005 "
+    "\001(\r\022\022\n\nstate_kind\030\006 \001(\r\022\013\n\003cap\030\007 \001(\r\022\025\n\r"
+    "per_point_bps\030\010 \001(\r\022\021\n\tallocated\030\t \001(\r\022\025"
+    "\n\reffective_bps\030\n \001(\r\022\014\n\004sort\030\013 \001(\r\022\014\n\004i"
+    "con\030\014 \001(\tJ\004\010\002\020\003J\004\010\003\020\004R\004nameR\004desc\"\266\001\n\025Pe"
+    "tEntryPresetSummary\022\017\n\007slot_id\030\001 \001(\r\022\013\n\003"
+    "tag\030\002 \001(\r\022\023\n\013used_points\030\003 \001(\r\0228\n\talloca"
+    "ted\030\004 \003(\0132%.PetEntryPresetSummary.Alloca"
+    "tedEntry\0320\n\016AllocatedEntry\022\013\n\003key\030\001 \001(\r\022"
+    "\r\n\005value\030\002 \001(\r:\0028\001\"\356\002\n\016PetEntriesInfo\022\016\n"
+    "\006pet_id\030\001 \001(\004\022\025\n\rstate_version\030\002 \001(\004\022\026\n\016"
+    "config_version\030\003 \001(\r\022\024\n\014total_points\030\004 \001"
+    "(\r\022\030\n\020remaining_points\030\005 \001(\r\022\026\n\016max_dire"
+    "ctions\030\006 \001(\r\022\036\n\007entries\030\007 \003(\0132\r.PetEntry"
+    "Info\022\'\n\007effects\030\010 \001(\0132\026.PetCultivationEf"
+    "fects\022\021\n\teffective\030\t \001(\010\022\033\n\023unknown_used"
+    "_points\030\n \001(\004\022\027\n\017last_request_id\030\013 \001(\t\022\032"
+    "\n\022active_preset_slot\030\014 \001(\r\022\'\n\007presets\030\r "
+    "\003(\0132\026.PetEntryPresetSummary\"&\n\024GetPetEnt"
+    "riesRequest\022\016\n\006pet_id\030\001 \001(\004\"a\n\025GetPetEnt"
+    "riesResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
+    "pInfoMessage\022 \n\007entries\030\002 \001(\0132\017.PetEntri"
+    "esInfo\"\277\001\n\030PreviewPetEntriesRequest\022\016\n\006p"
+    "et_id\030\001 \001(\004\022\025\n\rstate_version\030\002 \001(\004\022\026\n\016co"
+    "nfig_version\030\003 \001(\r\0225\n\006target\030\004 \003(\0132%.Pre"
+    "viewPetEntriesRequest.TargetEntry\032-\n\013Tar"
+    "getEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001"
+    "\"e\n\031PreviewPetEntriesResponse\022&\n\rerror_m"
+    "essage\030\001 \001(\0132\017.TipInfoMessage\022 \n\007entries"
+    "\030\002 \001(\0132\017.PetEntriesInfo\"\315\001\n\025SavePetEntri"
+    "esRequest\022\016\n\006pet_id\030\001 \001(\004\022\025\n\rstate_versi"
+    "on\030\002 \001(\004\022\026\n\016config_version\030\003 \001(\r\0222\n\006targ"
+    "et\030\004 \003(\0132\".SavePetEntriesRequest.TargetE"
+    "ntry\022\022\n\nrequest_id\030\005 \001(\t\032-\n\013TargetEntry\022"
+    "\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\210\001\n\026Save"
+    "PetEntriesResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022 \n\007entries\030\002 \001(\0132\017.Pe"
+    "tEntriesInfo\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010repl"
+    "ayed\030\004 \001(\010\"\216\001\n\033SwitchPetEntryPresetReque"
+    "st\022\016\n\006pet_id\030\001 \001(\004\022\017\n\007slot_id\030\002 \001(\r\022\013\n\003t"
+    "ag\030\003 \001(\r\022\025\n\rstate_version\030\004 \001(\004\022\026\n\016confi"
+    "g_version\030\005 \001(\r\022\022\n\nrequest_id\030\006 \001(\t\"\216\001\n\034"
+    "SwitchPetEntryPresetResponse\022&\n\rerror_me"
+    "ssage\030\001 \001(\0132\017.TipInfoMessage\022 \n\007entries\030"
+    "\002 \001(\0132\017.PetEntriesInfo\022\022\n\nrequest_id\030\003 \001"
+    "(\t\022\020\n\010replayed\030\004 \001(\010\"X\n\024AscendPetTierReq"
+    "uest\022\016\n\006pet_id\030\001 \001(\004\022\025\n\rexpected_tier\030\002 "
+    "\001(\r\022\031\n\021client_request_id\030\003 \001(\004\"\250\001\n\025Ascen"
+    "dPetTierResponse\022&\n\rerror_message\030\001 \001(\0132"
+    "\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014.PetList"
+    "Info\022\014\n\004gold\030\003 \001(\004\022\031\n\021client_request_id\030"
+    "\004 \001(\004\022\020\n\010replayed\030\005 \001(\010\022\020\n\010new_tier\030\006 \001("
+    "\r\"`\n\031SavePetSquadPresetRequest\022\017\n\007slot_i"
+    "d\030\001 \001(\r\022\013\n\003tag\030\002 \001(\r\022\017\n\007pet_ids\030\003 \003(\004\022\024\n"
+    "\014summon_first\030\004 \001(\010\"`\n\032SavePetSquadPrese"
+    "tResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\032\n\004pets\030\002 \001(\0132\014.PetListInfo\"}\n"
+    "\037UnlockPetSquadPresetSlotRequest\022\031\n\021clie"
+    "nt_request_id\030\001 \001(\004\022\037\n\027expected_unlocked"
+    "_slots\030\002 \001(\r\022\036\n\026expected_price_diamond\030\003"
+    " \001(\004\"\300\001\n UnlockPetSquadPresetSlotRespons"
     "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\035\n\006offers\030\002 \003(\0132\r.PetShopOffer\022\014\n\004gold"
-    "\030\003 \001(\004\022\036\n\026next_purchase_sequence\030\004 \001(\004\"T"
-    "\n\rBuyPetRequest\022\024\n\014pet_table_id\030\001 \001(\r\022\031\n"
-    "\021purchase_sequence\030\002 \001(\004\022\022\n\nprice_gold\030\003"
-    " \001(\004\"\222\001\n\016BuyPetResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001(\0132\014."
-    "PetListInfo\022\016\n\006pet_id\030\003 \001(\004\022\014\n\004gold\030\004 \001("
-    "\004\022\036\n\026next_purchase_sequence\030\005 \001(\004\"\327\001\n\014Pe"
-    "tEntryInfo\022\n\n\002id\030\001 \001(\r\022\014\n\004name\030\002 \001(\t\022\014\n\004"
-    "desc\030\003 \001(\t\022\020\n\010category\030\004 \001(\r\022\017\n\007channel\030"
-    "\005 \001(\r\022\022\n\nstate_kind\030\006 \001(\r\022\013\n\003cap\030\007 \001(\r\022\025"
-    "\n\rper_point_bps\030\010 \001(\r\022\021\n\tallocated\030\t \001(\r"
-    "\022\025\n\reffective_bps\030\n \001(\r\022\014\n\004sort\030\013 \001(\r\022\014\n"
-    "\004icon\030\014 \001(\t\"\266\001\n\025PetEntryPresetSummary\022\017\n"
-    "\007slot_id\030\001 \001(\r\022\013\n\003tag\030\002 \001(\r\022\023\n\013used_poin"
-    "ts\030\003 \001(\r\0228\n\tallocated\030\004 \003(\0132%.PetEntryPr"
-    "esetSummary.AllocatedEntry\0320\n\016AllocatedE"
-    "ntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\"\356\002\n"
-    "\016PetEntriesInfo\022\016\n\006pet_id\030\001 \001(\004\022\025\n\rstate"
-    "_version\030\002 \001(\004\022\026\n\016config_version\030\003 \001(\r\022\024"
-    "\n\014total_points\030\004 \001(\r\022\030\n\020remaining_points"
-    "\030\005 \001(\r\022\026\n\016max_directions\030\006 \001(\r\022\036\n\007entrie"
-    "s\030\007 \003(\0132\r.PetEntryInfo\022\'\n\007effects\030\010 \001(\0132"
-    "\026.PetCultivationEffects\022\021\n\teffective\030\t \001"
-    "(\010\022\033\n\023unknown_used_points\030\n \001(\004\022\027\n\017last_"
-    "request_id\030\013 \001(\t\022\032\n\022active_preset_slot\030\014"
-    " \001(\r\022\'\n\007presets\030\r \003(\0132\026.PetEntryPresetSu"
-    "mmary\"&\n\024GetPetEntriesRequest\022\016\n\006pet_id\030"
-    "\001 \001(\004\"a\n\025GetPetEntriesResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022 \n\007entrie"
-    "s\030\002 \001(\0132\017.PetEntriesInfo\"\277\001\n\030PreviewPetE"
-    "ntriesRequest\022\016\n\006pet_id\030\001 \001(\004\022\025\n\rstate_v"
-    "ersion\030\002 \001(\004\022\026\n\016config_version\030\003 \001(\r\0225\n\006"
-    "target\030\004 \003(\0132%.PreviewPetEntriesRequest."
-    "TargetEntry\032-\n\013TargetEntry\022\013\n\003key\030\001 \001(\r\022"
-    "\r\n\005value\030\002 \001(\r:\0028\001\"e\n\031PreviewPetEntriesR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022 \n\007entries\030\002 \001(\0132\017.PetEntriesInf"
-    "o\"\315\001\n\025SavePetEntriesRequest\022\016\n\006pet_id\030\001 "
-    "\001(\004\022\025\n\rstate_version\030\002 \001(\004\022\026\n\016config_ver"
-    "sion\030\003 \001(\r\0222\n\006target\030\004 \003(\0132\".SavePetEntr"
-    "iesRequest.TargetEntry\022\022\n\nrequest_id\030\005 \001"
-    "(\t\032-\n\013TargetEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030"
-    "\002 \001(\r:\0028\001\"\210\001\n\026SavePetEntriesResponse\022&\n\r"
-    "error_message\030\001 \001(\0132\017.TipInfoMessage\022 \n\007"
-    "entries\030\002 \001(\0132\017.PetEntriesInfo\022\022\n\nreques"
-    "t_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001(\010\"\216\001\n\033SwitchP"
-    "etEntryPresetRequest\022\016\n\006pet_id\030\001 \001(\004\022\017\n\007"
-    "slot_id\030\002 \001(\r\022\013\n\003tag\030\003 \001(\r\022\025\n\rstate_vers"
-    "ion\030\004 \001(\004\022\026\n\016config_version\030\005 \001(\r\022\022\n\nreq"
-    "uest_id\030\006 \001(\t\"\216\001\n\034SwitchPetEntryPresetRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022 \n\007entries\030\002 \001(\0132\017.PetEntriesInfo"
-    "\022\022\n\nrequest_id\030\003 \001(\t\022\020\n\010replayed\030\004 \001(\010\"X"
-    "\n\024AscendPetTierRequest\022\016\n\006pet_id\030\001 \001(\004\022\025"
-    "\n\rexpected_tier\030\002 \001(\r\022\031\n\021client_request_"
-    "id\030\003 \001(\004\"\250\001\n\025AscendPetTierResponse\022&\n\rer"
-    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pe"
-    "ts\030\002 \001(\0132\014.PetListInfo\022\014\n\004gold\030\003 \001(\004\022\031\n\021"
-    "client_request_id\030\004 \001(\004\022\020\n\010replayed\030\005 \001("
-    "\010\022\020\n\010new_tier\030\006 \001(\r\"`\n\031SavePetSquadPrese"
-    "tRequest\022\017\n\007slot_id\030\001 \001(\r\022\013\n\003tag\030\002 \001(\r\022\017"
-    "\n\007pet_ids\030\003 \003(\004\022\024\n\014summon_first\030\004 \001(\010\"`\n"
-    "\032SavePetSquadPresetResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022\032\n\004pets\030\002 \001("
-    "\0132\014.PetListInfo\"}\n\037UnlockPetSquadPresetS"
-    "lotRequest\022\031\n\021client_request_id\030\001 \001(\004\022\037\n"
-    "\027expected_unlocked_slots\030\002 \001(\r\022\036\n\026expect"
-    "ed_price_diamond\030\003 \001(\004\"\300\001\n UnlockPetSqua"
-    "dPresetSlotResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\026\n"
-    "\016unlocked_slots\030\003 \001(\r\022\025\n\rspent_diamond\030\004"
-    " \001(\004\022\027\n\017diamond_balance\030\005 \001(\004\022\032\n\004pets\030\006 "
-    "\001(\0132\014.PetListInfo2\304\t\n\024ScenePetClientPlay"
-    "er\0225\n\nGetPetList\022\022.GetPetListRequest\032\023.G"
-    "etPetListResponse\0222\n\tSummonPet\022\021.SummonP"
-    "etRequest\032\022.SummonPetResponse\0222\n\tRecallP"
-    "et\022\021.RecallPetRequest\032\022.RecallPetRespons"
-    "e\022J\n\021AllocatePetPoints\022\031.AllocatePetPoin"
-    "tsRequest\032\032.AllocatePetPointsResponse\022A\n"
-    "\016ResetPetPoints\022\026.ResetPetPointsRequest\032"
-    "\027.ResetPetPointsResponse\022V\n\025AutoAllocate"
-    "PetPoints\022\035.AutoAllocatePetPointsRequest"
-    "\032\036.AutoAllocatePetPointsResponse\0222\n\tRena"
-    "mePet\022\021.RenamePetRequest\032\022.RenamePetResp"
-    "onse\0229\n\024NotifyPetListChanged\022\022.PetListCh"
-    "angedS2C\032\006.Empty\"\005\210\231\310\001\002\0225\n\nGmGrantPet\022\022."
-    "GmGrantPetRequest\032\023.GmGrantPetResponse\0225"
-    "\n\nGetPetShop\022\022.GetPetShopRequest\032\023.GetPe"
-    "tShopResponse\022)\n\006BuyPet\022\016.BuyPetRequest\032"
-    "\017.BuyPetResponse\022>\n\rGetPetEntries\022\025.GetP"
-    "etEntriesRequest\032\026.GetPetEntriesResponse"
-    "\022J\n\021PreviewPetEntries\022\031.PreviewPetEntrie"
-    "sRequest\032\032.PreviewPetEntriesResponse\022A\n\016"
-    "SavePetEntries\022\026.SavePetEntriesRequest\032\027"
-    ".SavePetEntriesResponse\022S\n\024SwitchPetEntr"
-    "yPreset\022\034.SwitchPetEntryPresetRequest\032\035."
-    "SwitchPetEntryPresetResponse\022>\n\rAscendPe"
-    "tTier\022\025.AscendPetTierRequest\032\026.AscendPet"
-    "TierResponse\022M\n\022SavePetSquadPreset\022\032.Sav"
-    "ePetSquadPresetRequest\032\033.SavePetSquadPre"
-    "setResponse\022_\n\030UnlockPetSquadPresetSlot\022"
-    " .UnlockPetSquadPresetSlotRequest\032!.Unlo"
-    "ckPetSquadPresetSlotResponse\032\n\200\250\303\001\001\210\250\303\001\001"
-    "B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "e\022\020\n\010replayed\030\002 \001(\010\022\026\n\016unlocked_slots\030\003 "
+    "\001(\r\022\025\n\rspent_diamond\030\004 \001(\004\022\027\n\017diamond_ba"
+    "lance\030\005 \001(\004\022\032\n\004pets\030\006 \001(\0132\014.PetListInfo2"
+    "\304\t\n\024ScenePetClientPlayer\0225\n\nGetPetList\022\022"
+    ".GetPetListRequest\032\023.GetPetListResponse\022"
+    "2\n\tSummonPet\022\021.SummonPetRequest\032\022.Summon"
+    "PetResponse\0222\n\tRecallPet\022\021.RecallPetRequ"
+    "est\032\022.RecallPetResponse\022J\n\021AllocatePetPo"
+    "ints\022\031.AllocatePetPointsRequest\032\032.Alloca"
+    "tePetPointsResponse\022A\n\016ResetPetPoints\022\026."
+    "ResetPetPointsRequest\032\027.ResetPetPointsRe"
+    "sponse\022V\n\025AutoAllocatePetPoints\022\035.AutoAl"
+    "locatePetPointsRequest\032\036.AutoAllocatePet"
+    "PointsResponse\0222\n\tRenamePet\022\021.RenamePetR"
+    "equest\032\022.RenamePetResponse\0229\n\024NotifyPetL"
+    "istChanged\022\022.PetListChangedS2C\032\006.Empty\"\005"
+    "\210\231\310\001\002\0225\n\nGmGrantPet\022\022.GmGrantPetRequest\032"
+    "\023.GmGrantPetResponse\0225\n\nGetPetShop\022\022.Get"
+    "PetShopRequest\032\023.GetPetShopResponse\022)\n\006B"
+    "uyPet\022\016.BuyPetRequest\032\017.BuyPetResponse\022>"
+    "\n\rGetPetEntries\022\025.GetPetEntriesRequest\032\026"
+    ".GetPetEntriesResponse\022J\n\021PreviewPetEntr"
+    "ies\022\031.PreviewPetEntriesRequest\032\032.Preview"
+    "PetEntriesResponse\022A\n\016SavePetEntries\022\026.S"
+    "avePetEntriesRequest\032\027.SavePetEntriesRes"
+    "ponse\022S\n\024SwitchPetEntryPreset\022\034.SwitchPe"
+    "tEntryPresetRequest\032\035.SwitchPetEntryPres"
+    "etResponse\022>\n\rAscendPetTier\022\025.AscendPetT"
+    "ierRequest\032\026.AscendPetTierResponse\022M\n\022Sa"
+    "vePetSquadPreset\022\032.SavePetSquadPresetReq"
+    "uest\032\033.SavePetSquadPresetResponse\022_\n\030Unl"
+    "ockPetSquadPresetSlot\022 .UnlockPetSquadPr"
+    "esetSlotRequest\032!.UnlockPetSquadPresetSl"
+    "otResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006"
+    "proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fpet_2eproto_deps[4] = {
@@ -9405,7 +9291,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fpet_2eproto_o
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fpet_2eproto = {
     false,
     false,
-    7424,
+    7406,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fpet_2eproto,
     "proto/scene/player_pet.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fpet_2eproto_once,
@@ -9429,45 +9315,21 @@ PetDimensionInfo::PetDimensionInfo(::google::protobuf::Arena* PROTOBUF_NULLABLE 
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:PetDimensionInfo)
 }
-PROTOBUF_NDEBUG_INLINE PetDimensionInfo::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::PetDimensionInfo& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_),
-        desc_(arena, from.desc_) {}
-
 PetDimensionInfo::PetDimensionInfo(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const PetDimensionInfo& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const PetDimensionInfo& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, PetDimensionInfo_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, PetDimensionInfo_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  PetDimensionInfo* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, dimension_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, dimension_id_),
-           offsetof(Impl_, aptitude_) -
-               offsetof(Impl_, dimension_id_) +
-               sizeof(Impl_::aptitude_));
-
-  // @@protoc_insertion_point(copy_constructor:PetDimensionInfo)
 }
 PROTOBUF_NDEBUG_INLINE PetDimensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena),
-        desc_(arena) {}
+      : _cached_size_{0} {}
 
 inline void PetDimensionInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -9489,8 +9351,6 @@ inline void PetDimensionInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -9528,20 +9388,11 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     ::memset(&_impl_.dimension_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.sort_) -
-        reinterpret_cast<char*>(&_impl_.dimension_id_)) + sizeof(_impl_.sort_));
+        reinterpret_cast<char*>(&_impl_.aptitude_) -
+        reinterpret_cast<char*>(&_impl_.dimension_id_)) + sizeof(_impl_.aptitude_));
   }
-  _impl_.aptitude_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -9566,7 +9417,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 dimension_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_dimension_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9575,7 +9426,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   }
 
   // uint32 pool_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_pool_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9583,28 +9434,8 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetDimensionInfo.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  // string desc = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetDimensionInfo.desc");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // uint32 allocated = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_allocated() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9613,7 +9444,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   }
 
   // uint64 value = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -9622,7 +9453,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   }
 
   // uint32 cap = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cap() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9631,7 +9462,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   }
 
   // uint32 sort = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_sort() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9640,7 +9471,7 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
   }
 
   // uint32 aptitude = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_aptitude() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -9673,67 +9504,51 @@ PROTOBUF_NOINLINE void PetDimensionInfo::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string desc = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     // uint32 dimension_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_dimension_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_dimension_id());
       }
     }
     // uint32 pool_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_pool_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pool_id());
       }
     }
     // uint64 value = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_value());
       }
     }
     // uint32 allocated = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_allocated() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_allocated());
       }
     }
     // uint32 cap = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cap() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap());
       }
     }
     // uint32 sort = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_sort() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort());
       }
     }
-  }
-   {
     // uint32 aptitude = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_aptitude() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_aptitude());
@@ -9757,59 +9572,41 @@ void PetDimensionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_dimension_id() != 0) {
         _this->_impl_.dimension_id_ = from._impl_.dimension_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_pool_id() != 0) {
         _this->_impl_.pool_id_ = from._impl_.pool_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_value() != 0) {
         _this->_impl_.value_ = from._impl_.value_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_allocated() != 0) {
         _this->_impl_.allocated_ = from._impl_.allocated_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cap() != 0) {
         _this->_impl_.cap_ = from._impl_.cap_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_sort() != 0) {
         _this->_impl_.sort_ = from._impl_.sort_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_aptitude() != 0) {
-      _this->_impl_.aptitude_ = from._impl_.aptitude_;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_aptitude() != 0) {
+        _this->_impl_.aptitude_ = from._impl_.aptitude_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -9827,12 +9624,8 @@ void PetDimensionInfo::CopyFrom(const PetDimensionInfo& from) {
 
 void PetDimensionInfo::InternalSwap(PetDimensionInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PetDimensionInfo, _impl_.aptitude_)
       + sizeof(PetDimensionInfo::_impl_.aptitude_)
@@ -10215,7 +10008,6 @@ PROTOBUF_NDEBUG_INLINE PetTierAscensionInfo::Impl_::Impl_(
     [[maybe_unused]] const ::PetTierAscensionInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        next_tier_name_(arena, from.next_tier_name_),
         next_art_key_(arena, from.next_art_key_) {}
 
 PetTierAscensionInfo::PetTierAscensionInfo(
@@ -10246,7 +10038,6 @@ PROTOBUF_NDEBUG_INLINE PetTierAscensionInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        next_tier_name_(arena),
         next_art_key_(arena) {}
 
 inline void PetTierAscensionInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -10269,7 +10060,6 @@ inline void PetTierAscensionInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.next_tier_name_.Destroy();
   this_._impl_.next_art_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -10308,23 +10098,18 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.next_tier_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.next_art_key_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.next_art_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.next_tier_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.owned_item_count_) -
-        reinterpret_cast<char*>(&_impl_.next_tier_)) + sizeof(_impl_.owned_item_count_));
+        reinterpret_cast<char*>(&_impl_.bonus_entry_points_) -
+        reinterpret_cast<char*>(&_impl_.next_tier_)) + sizeof(_impl_.bonus_entry_points_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    ::memset(&_impl_.bonus_entry_points_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.can_ascend_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.block_tip_id_) -
-        reinterpret_cast<char*>(&_impl_.bonus_entry_points_)) + sizeof(_impl_.block_tip_id_));
+        reinterpret_cast<char*>(&_impl_.can_ascend_)) + sizeof(_impl_.block_tip_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10350,7 +10135,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 next_tier = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_next_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10358,18 +10143,8 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
     }
   }
 
-  // string next_tier_name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_next_tier_name().empty()) {
-      const ::std::string& _s = this_._internal_next_tier_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetTierAscensionInfo.next_tier_name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // string next_art_key = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_next_art_key().empty()) {
       const ::std::string& _s = this_._internal_next_art_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -10379,7 +10154,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint32 min_pet_level = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_min_pet_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10388,7 +10163,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint32 cost_item_id = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_cost_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10397,7 +10172,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint32 cost_item_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cost_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10406,7 +10181,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint64 cost_gold = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_cost_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10415,7 +10190,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint32 bonus_entry_points = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_bonus_entry_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10424,7 +10199,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint64 owned_item_count = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_owned_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10433,7 +10208,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // bool can_ascend = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_can_ascend() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10442,7 +10217,7 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   }
 
   // uint32 block_tip_id = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_block_tip_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10476,79 +10251,72 @@ PROTOBUF_NOINLINE void PetTierAscensionInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string next_tier_name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_next_tier_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_next_tier_name());
-      }
-    }
     // string next_art_key = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_next_art_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_next_art_key());
       }
     }
     // uint32 next_tier = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_next_tier() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_next_tier());
       }
     }
     // uint32 min_pet_level = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_min_pet_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_min_pet_level());
       }
     }
     // uint32 cost_item_id = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_cost_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cost_item_id());
       }
     }
     // uint32 cost_item_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cost_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cost_item_count());
       }
     }
     // uint64 cost_gold = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_cost_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_cost_gold());
       }
     }
     // uint64 owned_item_count = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_owned_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_owned_item_count());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // uint32 bonus_entry_points = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_bonus_entry_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_entry_points());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // bool can_ascend = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_can_ascend() != 0) {
         total_size += 2;
       }
     }
     // uint32 block_tip_id = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_block_tip_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_block_tip_id());
@@ -10574,15 +10342,6 @@ void PetTierAscensionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_next_tier_name().empty()) {
-        _this->_internal_set_next_tier_name(from._internal_next_tier_name());
-      } else {
-        if (_this->_impl_.next_tier_name_.IsDefault()) {
-          _this->_internal_set_next_tier_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_next_art_key().empty()) {
         _this->_internal_set_next_art_key(from._internal_next_art_key());
       } else {
@@ -10591,49 +10350,49 @@ void PetTierAscensionInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_next_tier() != 0) {
         _this->_impl_.next_tier_ = from._impl_.next_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_min_pet_level() != 0) {
         _this->_impl_.min_pet_level_ = from._impl_.min_pet_level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_cost_item_id() != 0) {
         _this->_impl_.cost_item_id_ = from._impl_.cost_item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cost_item_count() != 0) {
         _this->_impl_.cost_item_count_ = from._impl_.cost_item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_cost_gold() != 0) {
         _this->_impl_.cost_gold_ = from._impl_.cost_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_owned_item_count() != 0) {
         _this->_impl_.owned_item_count_ = from._impl_.owned_item_count_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_bonus_entry_points() != 0) {
         _this->_impl_.bonus_entry_points_ = from._impl_.bonus_entry_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_can_ascend() != 0) {
         _this->_impl_.can_ascend_ = from._impl_.can_ascend_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_block_tip_id() != 0) {
         _this->_impl_.block_tip_id_ = from._impl_.block_tip_id_;
       }
@@ -10658,7 +10417,6 @@ void PetTierAscensionInfo::InternalSwap(PetTierAscensionInfo* PROTOBUF_RESTRICT 
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.next_tier_name_, &other->_impl_.next_tier_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.next_art_key_, &other->_impl_.next_art_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PetTierAscensionInfo, _impl_.block_tip_id_)
@@ -10704,8 +10462,6 @@ PROTOBUF_NDEBUG_INLINE PetInfo::Impl_::Impl_(
         ,
         _skill_table_ids_cached_byte_size_{0},
         name_(arena, from.name_),
-        desc_(arena, from.desc_),
-        cultivation_tier_name_(arena, from.cultivation_tier_name_),
         cultivation_art_key_(arena, from.cultivation_art_key_),
         cosmetic_art_key_(arena, from.cosmetic_art_key_) {}
 
@@ -10724,13 +10480,13 @@ PetInfo::PetInfo(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.derived_ = (CheckHasBit(cached_has_bits, 0x00000080U))
+  _impl_.derived_ = (CheckHasBit(cached_has_bits, 0x00000020U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.derived_)
                 : nullptr;
-  _impl_.entries_ = (CheckHasBit(cached_has_bits, 0x00000100U))
+  _impl_.entries_ = (CheckHasBit(cached_has_bits, 0x00000040U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.entries_)
                 : nullptr;
-  _impl_.next_tier_ = (CheckHasBit(cached_has_bits, 0x00000200U))
+  _impl_.next_tier_ = (CheckHasBit(cached_has_bits, 0x00000080U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.next_tier_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -10759,8 +10515,6 @@ PROTOBUF_NDEBUG_INLINE PetInfo::Impl_::Impl_(
         ,
         _skill_table_ids_cached_byte_size_{0},
         name_(arena),
-        desc_(arena),
-        cultivation_tier_name_(arena),
         cultivation_art_key_(arena),
         cosmetic_art_key_(arena) {}
 
@@ -10785,8 +10539,6 @@ inline void PetInfo::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.name_.Destroy();
-  this_._impl_.desc_.Destroy();
-  this_._impl_.cultivation_tier_name_.Destroy();
   this_._impl_.cultivation_art_key_.Destroy();
   this_._impl_.cosmetic_art_key_.Destroy();
   delete this_._impl_.derived_;
@@ -10840,41 +10592,33 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
       _impl_.name_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      _impl_.cultivation_tier_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       _impl_.cultivation_art_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.cosmetic_art_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       ABSL_DCHECK(_impl_.derived_ != nullptr);
       _impl_.derived_->Clear();
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(_impl_.entries_ != nullptr);
       _impl_.entries_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       ABSL_DCHECK(_impl_.next_tier_ != nullptr);
       _impl_.next_tier_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000fc00U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     ::memset(&_impl_.pet_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.is_active_) -
-        reinterpret_cast<char*>(&_impl_.pet_id_)) + sizeof(_impl_.is_active_));
+        reinterpret_cast<char*>(&_impl_.remaining_points_) -
+        reinterpret_cast<char*>(&_impl_.pet_id_)) + sizeof(_impl_.remaining_points_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
-    ::memset(&_impl_.total_points_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
+    ::memset(&_impl_.pool_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.cosmetic_id_) -
-        reinterpret_cast<char*>(&_impl_.total_points_)) + sizeof(_impl_.cosmetic_id_));
+        reinterpret_cast<char*>(&_impl_.pool_id_)) + sizeof(_impl_.cosmetic_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -10900,7 +10644,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 pet_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_pet_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -10909,7 +10653,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 pet_table_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_pet_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10928,7 +10672,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 level = 4;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10937,7 +10681,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 quality = 5;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_quality() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10946,7 +10690,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 model_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_model_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10955,7 +10699,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // bool is_active = 7;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_is_active() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -10964,7 +10708,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 total_points = 8;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_total_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10973,7 +10717,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 remaining_points = 9;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_remaining_points() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10982,7 +10726,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 pool_id = 10;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_pool_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -10991,7 +10735,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint64 reset_cost_gold = 11;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_reset_cost_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -11000,7 +10744,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // uint32 growth = 12;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_growth() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11022,7 +10766,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // .PetDerivedInfo derived = 14;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         14, *this_._impl_.derived_, this_._impl_.derived_->GetCachedSize(), target,
         stream);
@@ -11039,18 +10783,8 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
     }
   }
 
-  // string desc = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetInfo.desc");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
-    }
-  }
-
   // uint32 cultivation_tier = 17;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_cultivation_tier() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11058,18 +10792,8 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
     }
   }
 
-  // string cultivation_tier_name = 18;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-    if (!this_._internal_cultivation_tier_name().empty()) {
-      const ::std::string& _s = this_._internal_cultivation_tier_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetInfo.cultivation_tier_name");
-      target = stream->WriteStringMaybeAliased(18, _s, target);
-    }
-  }
-
   // string cultivation_art_key = 19;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_cultivation_art_key().empty()) {
       const ::std::string& _s = this_._internal_cultivation_art_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11079,21 +10803,21 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // .PetEntriesInfo entries = 20;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         20, *this_._impl_.entries_, this_._impl_.entries_->GetCachedSize(), target,
         stream);
   }
 
   // .PetTierAscensionInfo next_tier = 21;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         21, *this_._impl_.next_tier_, this_._impl_.next_tier_->GetCachedSize(), target,
         stream);
   }
 
   // uint32 cosmetic_id = 22;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_cosmetic_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -11102,7 +10826,7 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
   }
 
   // string cosmetic_art_key = 23;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_cosmetic_art_key().empty()) {
       const ::std::string& _s = this_._internal_cosmetic_art_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -11158,138 +10882,124 @@ PROTOBUF_NOINLINE void PetInfo::Clear() {
                                         this_._internal_name());
       }
     }
-    // string desc = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
-    // string cultivation_tier_name = 18;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!this_._internal_cultivation_tier_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_cultivation_tier_name());
-      }
-    }
     // string cultivation_art_key = 19;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_cultivation_art_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_cultivation_art_key());
       }
     }
     // string cosmetic_art_key = 23;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_cosmetic_art_key().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_cosmetic_art_key());
       }
     }
     // .PetDerivedInfo derived = 14;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       total_size += 1 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.derived_);
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // .PetEntriesInfo entries = 20;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.entries_);
     }
     // .PetTierAscensionInfo next_tier = 21;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.next_tier_);
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint64 pet_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_pet_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_pet_id());
       }
     }
     // uint32 pet_table_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_pet_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pet_table_id());
       }
     }
     // uint32 level = 4;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_level());
       }
     }
     // uint32 quality = 5;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_quality() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_quality());
       }
     }
     // uint32 model_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_model_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_model_id());
       }
     }
     // bool is_active = 7;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_is_active() != 0) {
         total_size += 2;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
     // uint32 total_points = 8;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_total_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_total_points());
       }
     }
     // uint32 remaining_points = 9;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_remaining_points() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_remaining_points());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
     // uint32 pool_id = 10;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_pool_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pool_id());
       }
     }
     // uint64 reset_cost_gold = 11;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_reset_cost_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_reset_cost_gold());
       }
     }
     // uint32 growth = 12;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_growth() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_growth());
       }
     }
     // uint32 cultivation_tier = 17;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_cultivation_tier() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cultivation_tier());
       }
     }
     // uint32 cosmetic_id = 22;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_cosmetic_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_cosmetic_id());
@@ -11333,24 +11043,6 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
-      if (!from._internal_cultivation_tier_name().empty()) {
-        _this->_internal_set_cultivation_tier_name(from._internal_cultivation_tier_name());
-      } else {
-        if (_this->_impl_.cultivation_tier_name_.IsDefault()) {
-          _this->_internal_set_cultivation_tier_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (!from._internal_cultivation_art_key().empty()) {
         _this->_internal_set_cultivation_art_key(from._internal_cultivation_art_key());
       } else {
@@ -11359,7 +11051,7 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_cosmetic_art_key().empty()) {
         _this->_internal_set_cosmetic_art_key(from._internal_cosmetic_art_key());
       } else {
@@ -11368,7 +11060,7 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       ABSL_DCHECK(from._impl_.derived_ != nullptr);
       if (_this->_impl_.derived_ == nullptr) {
         _this->_impl_.derived_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.derived_);
@@ -11376,9 +11068,7 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.derived_->MergeFrom(*from._impl_.derived_);
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(from._impl_.entries_ != nullptr);
       if (_this->_impl_.entries_ == nullptr) {
         _this->_impl_.entries_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.entries_);
@@ -11386,7 +11076,7 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.entries_->MergeFrom(*from._impl_.entries_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       ABSL_DCHECK(from._impl_.next_tier_ != nullptr);
       if (_this->_impl_.next_tier_ == nullptr) {
         _this->_impl_.next_tier_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.next_tier_);
@@ -11394,69 +11084,71 @@ void PetInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.next_tier_->MergeFrom(*from._impl_.next_tier_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_pet_id() != 0) {
         _this->_impl_.pet_id_ = from._impl_.pet_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_pet_table_id() != 0) {
         _this->_impl_.pet_table_id_ = from._impl_.pet_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_level() != 0) {
         _this->_impl_.level_ = from._impl_.level_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_quality() != 0) {
         _this->_impl_.quality_ = from._impl_.quality_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_model_id() != 0) {
         _this->_impl_.model_id_ = from._impl_.model_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_is_active() != 0) {
         _this->_impl_.is_active_ = from._impl_.is_active_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_total_points() != 0) {
         _this->_impl_.total_points_ = from._impl_.total_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (from._internal_remaining_points() != 0) {
         _this->_impl_.remaining_points_ = from._impl_.remaining_points_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x001f0000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (from._internal_pool_id() != 0) {
         _this->_impl_.pool_id_ = from._impl_.pool_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_reset_cost_gold() != 0) {
         _this->_impl_.reset_cost_gold_ = from._impl_.reset_cost_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_growth() != 0) {
         _this->_impl_.growth_ = from._impl_.growth_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_cultivation_tier() != 0) {
         _this->_impl_.cultivation_tier_ = from._impl_.cultivation_tier_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_cosmetic_id() != 0) {
         _this->_impl_.cosmetic_id_ = from._impl_.cosmetic_id_;
       }
@@ -11484,8 +11176,6 @@ void PetInfo::InternalSwap(PetInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   _impl_.dimensions_.InternalSwap(&other->_impl_.dimensions_);
   _impl_.skill_table_ids_.InternalSwap(&other->_impl_.skill_table_ids_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cultivation_tier_name_, &other->_impl_.cultivation_tier_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cultivation_art_key_, &other->_impl_.cultivation_art_key_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.cosmetic_art_key_, &other->_impl_.cosmetic_art_key_, arena);
   ::google::protobuf::internal::memswap<
@@ -16052,45 +15742,21 @@ PetShopOffer::PetShopOffer(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:PetShopOffer)
 }
-PROTOBUF_NDEBUG_INLINE PetShopOffer::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::PetShopOffer& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_),
-        desc_(arena, from.desc_) {}
-
 PetShopOffer::PetShopOffer(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const PetShopOffer& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const PetShopOffer& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, PetShopOffer_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, PetShopOffer_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  PetShopOffer* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, pet_table_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, pet_table_id_),
-           offsetof(Impl_, unlock_level_) -
-               offsetof(Impl_, pet_table_id_) +
-               sizeof(Impl_::unlock_level_));
-
-  // @@protoc_insertion_point(copy_constructor:PetShopOffer)
 }
 PROTOBUF_NDEBUG_INLINE PetShopOffer::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena),
-        desc_(arena) {}
+      : _cached_size_{0} {}
 
 inline void PetShopOffer::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -16112,8 +15778,6 @@ inline void PetShopOffer::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -16151,15 +15815,7 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     ::memset(&_impl_.pet_table_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.unlock_level_) -
         reinterpret_cast<char*>(&_impl_.pet_table_id_)) + sizeof(_impl_.unlock_level_));
@@ -16188,7 +15844,7 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 pet_table_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_pet_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16196,18 +15852,8 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetShopOffer.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint32 model_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_model_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16216,7 +15862,7 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
   }
 
   // uint32 unlock_level = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_unlock_level() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -16225,21 +15871,11 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
   }
 
   // uint64 price_gold = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_price_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           5, this_._internal_price_gold(), target);
-    }
-  }
-
-  // string desc = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetShopOffer.desc");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
     }
   }
 
@@ -16268,44 +15904,30 @@ PROTOBUF_NOINLINE void PetShopOffer::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string desc = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     // uint32 pet_table_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_pet_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_pet_table_id());
       }
     }
     // uint32 model_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_model_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_model_id());
       }
     }
     // uint64 price_gold = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_price_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_price_gold());
       }
     }
     // uint32 unlock_level = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_unlock_level() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_unlock_level());
@@ -16329,41 +15951,23 @@ void PetShopOffer::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_pet_table_id() != 0) {
         _this->_impl_.pet_table_id_ = from._impl_.pet_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_model_id() != 0) {
         _this->_impl_.model_id_ = from._impl_.model_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_price_gold() != 0) {
         _this->_impl_.price_gold_ = from._impl_.price_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_unlock_level() != 0) {
         _this->_impl_.unlock_level_ = from._impl_.unlock_level_;
       }
@@ -16384,12 +15988,8 @@ void PetShopOffer::CopyFrom(const PetShopOffer& from) {
 
 void PetShopOffer::InternalSwap(PetShopOffer* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PetShopOffer, _impl_.unlock_level_)
       + sizeof(PetShopOffer::_impl_.unlock_level_)
@@ -17390,8 +16990,6 @@ PROTOBUF_NDEBUG_INLINE PetEntryInfo::Impl_::Impl_(
     [[maybe_unused]] const ::PetEntryInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        desc_(arena, from.desc_),
         icon_(arena, from.icon_) {}
 
 PetEntryInfo::PetEntryInfo(
@@ -17422,8 +17020,6 @@ PROTOBUF_NDEBUG_INLINE PetEntryInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        desc_(arena),
         icon_(arena) {}
 
 inline void PetEntryInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -17446,8 +17042,6 @@ inline void PetEntryInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.icon_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -17486,26 +17080,18 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.icon_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.cap_) -
-        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.cap_));
+        reinterpret_cast<char*>(&_impl_.allocated_) -
+        reinterpret_cast<char*>(&_impl_.id_)) + sizeof(_impl_.allocated_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    ::memset(&_impl_.per_point_bps_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.effective_bps_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.sort_) -
-        reinterpret_cast<char*>(&_impl_.per_point_bps_)) + sizeof(_impl_.sort_));
+        reinterpret_cast<char*>(&_impl_.effective_bps_)) + sizeof(_impl_.sort_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -17531,7 +17117,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17539,28 +17125,8 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
     }
   }
 
-  // string name = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetEntryInfo.name");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
-  // string desc = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "PetEntryInfo.desc");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 category = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_category() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17569,7 +17135,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 channel = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_channel() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17578,7 +17144,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 state_kind = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_state_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17587,7 +17153,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 cap = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_cap() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17596,7 +17162,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 per_point_bps = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_per_point_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17605,7 +17171,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 allocated = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_allocated() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17614,7 +17180,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 effective_bps = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_effective_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17623,7 +17189,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // uint32 sort = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_sort() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -17632,7 +17198,7 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   }
 
   // string icon = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon().empty()) {
       const ::std::string& _s = this_._internal_icon();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -17667,87 +17233,73 @@ PROTOBUF_NOINLINE void PetEntryInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string desc = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // string icon = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon());
       }
     }
     // uint32 id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_id());
       }
     }
     // uint32 category = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_category() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_category());
       }
     }
     // uint32 channel = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_channel() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_channel());
       }
     }
     // uint32 state_kind = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_state_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_state_kind());
       }
     }
     // uint32 cap = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_cap() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint32 per_point_bps = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_per_point_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_per_point_bps());
       }
     }
     // uint32 allocated = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_allocated() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_allocated());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint32 effective_bps = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_effective_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effective_bps());
       }
     }
     // uint32 sort = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_sort() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort());
@@ -17773,24 +17325,6 @@ void PetEntryInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon().empty()) {
         _this->_internal_set_icon(from._internal_icon());
       } else {
@@ -17799,49 +17333,49 @@ void PetEntryInfo::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_id() != 0) {
         _this->_impl_.id_ = from._impl_.id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_category() != 0) {
         _this->_impl_.category_ = from._impl_.category_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_channel() != 0) {
         _this->_impl_.channel_ = from._impl_.channel_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_state_kind() != 0) {
         _this->_impl_.state_kind_ = from._impl_.state_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_cap() != 0) {
         _this->_impl_.cap_ = from._impl_.cap_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_per_point_bps() != 0) {
         _this->_impl_.per_point_bps_ = from._impl_.per_point_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_allocated() != 0) {
         _this->_impl_.allocated_ = from._impl_.allocated_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_effective_bps() != 0) {
         _this->_impl_.effective_bps_ = from._impl_.effective_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_sort() != 0) {
         _this->_impl_.sort_ = from._impl_.sort_;
       }
@@ -17866,8 +17400,6 @@ void PetEntryInfo::InternalSwap(PetEntryInfo* PROTOBUF_RESTRICT PROTOBUF_NONNULL
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_, &other->_impl_.icon_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(PetEntryInfo, _impl_.sort_)

@@ -379,6 +379,13 @@ func main() {
 		return
 	}
 
+	// tournament-bracket-smoke: 锦标赛 8 强对阵树(5 队海选真打 → GM 推进到淘汰赛 → 到期裁决定名次 → 各档领奖与竞猜结算)。
+	// 见 tournament_bracket_smoke_scenario.go;前置条件写在 etc/tournament_bracket_smoke.yaml 文件头。
+	if cfg.Mode == "tournament-bracket-smoke" {
+		RunTournamentBracketSmoke(cfg)
+		return
+	}
+
 	// tactical-puzzle-smoke: 万象残局坊出题写路径与列表读路径(建题 → 改题 → 拒绝类 → 列表 → 删题)。
 	// 见 tactical_puzzle_smoke_scenario.go;前置条件写在 etc/tactical_puzzle_smoke.yaml 文件头。
 	if cfg.Mode == "tactical-puzzle-smoke" {

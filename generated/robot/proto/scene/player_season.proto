@@ -11,9 +11,10 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 // 客户端所有进度、属性加成、报价、解锁状态与本季免费技能列表均以服务端快照为准，不在本地重算。
 
 message SeasonSealOption {
+  // 原 name/description/resonance_desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 2, 3, 16;
+  reserved "name", "description", "resonance_desc";
   uint32 seal_id = 1;
-  string name = 2;
-  string description = 3;
   string icon_key = 4;
   uint32 effect_id = 5;
   uint32 bonus_bps = 6;
@@ -26,15 +27,15 @@ message SeasonSealOption {
   uint32 resonance_skill_id = 13;
   uint32 resonance_kind = 14;
   uint32 resonance_param = 15;
-  string resonance_desc = 16;
 }
 
 message SeasonSkillSummary {
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  // 原 category（中文「主动/被动」）：客户端按 ability_kind 与 Skill 表推出展示分类。
+  reserved 2, 3, 5;
+  reserved "name", "description", "category";
   uint32 skill_table_id = 1;
-  string name = 2;
-  string description = 3;
   string icon_key = 4;
-  string category = 5;
   uint32 target_team = 6;
   uint32 max_targets = 7;
   double mana_percent = 8;
@@ -50,9 +51,10 @@ message SeasonSkillSummary {
 
 // 单季永久零数值纪念印记与称谓展示视图（源自 PlayerSeasonComp.records，换季永久留存且零战斗属性）。
 message SeasonHonorView {
+  // 原 season_name/honor_title_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 2, 3;
+  reserved "season_name", "honor_title_name";
   uint32 season_id = 1;
-  string season_name = 2;
-  string honor_title_name = 3;
   string honor_badge_icon_key = 4;
   uint32 progress_points = 5;
   uint32 max_points = 6;
@@ -76,8 +78,9 @@ message SeasonStateSnapshot {
   bool available = 1;
   string unavailable_reason = 2;
   uint32 season_id = 3;
-  string season_name = 4;
-  string season_desc = 5;
+  // 原 season_name/season_desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  reserved 4, 5;
+  reserved "season_name", "season_desc";
   uint64 starts_at_ms = 6;
   uint64 ends_at_ms = 7;
   uint64 server_now_ms = 8;

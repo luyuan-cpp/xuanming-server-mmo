@@ -116,7 +116,7 @@ const PlayerNameOwnerTableName = "player_name_owner"
 // 日后的迁移工具仍能按字段号识别列。
 //
 // 改了 rollback_database_table.proto 里的 message player_name,就必须同步改这里,
-// 否则启动期的 assertColumnsPresent 会直接拒绝迁移(这正是它存在的意义)。
+// 否则 assertColumnsPresent 会直接拒绝迁移(这正是它存在的意义)。
 //
 // bound_ms 是「预留 → 绑定」状态机(PlayerNameStore.Bind,docs/design/guild-phase2/03-names.md §3.4a):
 // 0 = 预留态,Reserve 不写这一列,靠 DEFAULT 0 落成预留。2026-11-06 加列;项目未上线,不给旧库补列,
@@ -576,10 +576,8 @@ const (
 	//
 	// MySQL 保留 STORED：值实打实落盘，沿用既有 DDL；TiDB 的 VIRTUAL 形态在下方单独定义。
 	// 代价是 MySQL 手册明确说的 "ADD COLUMN is not an in-place operation for stored columns"
-	// —— 这条 ALTER 会**重建整张表**。所以它必须由部署阶段的 `data_service -f <yaml> -migrate`
-	// 执行(不设时限),不要指望启动期 AutoMigrate 的 5 分钟(svc.autoMigrateTimeout)够用;
-	// 表大时启动路径会超时、三个 store 全置 nil,而 MySQL 侧那条 ALTER 还在继续跑
-	// (与 warnIfLegacyTable 描述的是同一种事故形态)。
+	// —— 这条 ALTER 会**重建整张表**。它只由部署阶段的 `data_service -f <yaml> -migrate` 执行(不设时限);
+	// 常驻进程不跑 DDL,原先"启动期 AutoMigrate 只给 5 分钟、大表超时"那条路径已经没有了。
 	//
 	// 列注释刻意不是 `pb:N` 开头:见上面那段"为什么同步不会碰它"。
 	// snapshotGuidNzExpr 是生成列的表达式,**只写一次**:DDL 由它拼出,建完之后的复核
@@ -884,7 +882,7 @@ type duplicateGroup struct {
 //   - 范围删的取锁顺序与在线写者**相反**:INSERT 先写聚簇记录再写二级索引项,而范围删先在
 //     idx(sourceColumn) 上取 next-key X 再回表取聚簇行 X —— 正是残余环的构成条件。
 //     点删先锁聚簇记录,与写者同向。
-//   - 一次 1213 会让整条 MigrateSchema 失败(AutoMigrate 下三个 store 全置 nil),所以这条点删
+//   - 一次 1213 会让整条 MigrateSchema 失败(整次 -migrate 失败退出),所以这条点删
 //     也配有界 1213 重试,与 InsertSnapshotIfGuidAbsent 同款(次数上限 + 抖动退避 + ctx 可取消)。
 func dedupePointDeleteSQL(table string) string {
 	return fmt.Sprintf("DELETE FROM `%s` WHERE `id` = ?", table)
@@ -1178,7 +1176,7 @@ func TableMessages() []proto.Message {
 	}, directoryTableMessages(0)...)
 }
 
-// ddlTableNameRegex 从生成的建表语句里解出表名,用于启动期表名守卫。
+// ddlTableNameRegex 从生成的建表语句里解出表名,用于迁移时的表名守卫。
 var ddlTableNameRegex = regexp.MustCompile("CREATE TABLE IF NOT EXISTS `([^`]+)`")
 
 // assertTableNameLocked 表名守卫,复制自
@@ -1212,8 +1210,8 @@ type MigrateOptions struct {
 	AllowMissingGuidUniqueKey bool
 
 	// LockWait 是等迁移锁(见 acquireMigrateLock)的上限。0 = defaultMigrateLockWait;
-	// ctx 带截止时间时不会超过剩余时间。启动路径给得长(等先起的那个实例迁完,自己再跑一遍幂等的空迁移),
-	// `-migrate` 用默认值(锁忙就以退出码 3 让部署侧重试,不在 Job 里无限等)。
+	// ctx 带截止时间时不会超过剩余时间。`-migrate` 用默认值(锁忙就以退出码 3 让部署侧重试,不在 Job 里无限等);
+	// 常驻进程不迁移,不取这把锁。
 	LockWait time.Duration
 
 	// SnapshotGuidDedupeMaxRows 一次迁移最多删多少行重复快照;<=0 取 snapshotGuidDedupeMaxRows(10 万)。
@@ -1337,7 +1335,8 @@ func MigrateSchema(ctx context.Context, cfg MySQLConfig, opts MigrateOptions) er
 		if err := t.migrate(t.db, t.schema); err != nil {
 			return fmt.Errorf("migrate %s: %w", t.schema, err)
 		}
-		// 新建的表也核一遍主键布局:流水库的表不写聚簇关键字,靠的是集群的默认值(tidb_enable_clustered_index)。
+		// 新建的表也核一遍主键布局:流水库的表不写聚簇关键字,靠建表连接在会话上钉住的 tidb_enable_clustered_index=ON
+		// (authoritysql 的 tidbSettings),这里是第二道。
 		created, _, err := schemaTablePresence(ctx, t.db, t.schema, t.tables)
 		if err != nil {
 			return fmt.Errorf("migrate %s: %w", t.schema, err)
@@ -1403,19 +1402,18 @@ func verifyMigratedSchema(ctx context.Context, db *sql.DB, verify func(*sql.DB) 
 // ── 迁移互斥 ─────────────────────────────────────────────────────────────
 //
 // 为什么要:migrateSchemaOn 里的补列 / 补索引 / 换主键都是「先查 information_schema、再 ALTER」,
-// 稳态下重复跑是幂等的,但**首次建库或有结构变更时**两个实例同时启动会各自查到"缺",然后撞在同一条
-// ALTER 上;输的一方迁移失败,四个 store 全部不装配,而且进程生命周期内不重试。
-// data_service 要能开多副本(docs/design/no-single-node-horizontal-scaling-20261001.md §4),这一段必须串行。
+// 稳态下重复跑是幂等的,但**首次建库或有结构变更时**两个 `-migrate` 同时跑(比如两次部署交叠)会各自
+// 查到"缺",然后撞在同一条 ALTER 上,输的一方迁移失败。所以这一段必须串行;常驻进程不跑迁移,不取这把锁。
 //
 // 用 MySQL 的会话级命名锁 GET_LOCK:与 go/schemamigrate、go/db 的迁移器同一做法。锁跟着连接走 ——
 // 进程崩溃或连接断开时服务端自动释放,不会留下死锁;代价是迁移中途那条连接断了,锁也就没了(另一实例可能进来),
 // 那时两边的语句仍各自幂等,只是回到了加锁前的行为,不会更糟。
-// 锁名带库名:不同库互不阻塞,同一个库的多个副本 / 多次部署串行。
+// 锁名带库名:不同库互不阻塞,同一个库上的多个迁移进程 / 多次部署串行。
 // TiDB 上 GET_LOCK 的行为没有实测过(迁移在 TiDB 上本来就会停在 player_snapshot 的可空唯一键那一步)。
 
-// ErrMigrateLockBusy 表示迁移锁在等待上限内一直被另一个实例持有。
+// ErrMigrateLockBusy 表示迁移锁在等待上限内一直被另一个迁移进程持有。
 // `-migrate` 入口把它映射成退出码 3(与 go/schemamigrate 的 ExitLockBusy 同值:锁忙、可重试);
-// 启动路径当成普通迁移失败处理。
+// 常驻进程不迁移,碰不到它。
 var ErrMigrateLockBusy = errors.New("data_service: schema migrate lock is held by another instance")
 
 const (
@@ -1739,13 +1737,8 @@ func indexCovered(existing map[string][]string, want []string) bool {
 //
 // proto2mysql 按列注释里的 `pb:N` 认字段号;老表的列一个注释都没有,于是
 // buildAlterClauses 会对**每一列**发 MODIFY COLUMN 来回填注释(顺带 longblob→mediumblob、
-// varchar→mediumtext),等于一次整表重写。启动路径(Schema.AutoMigrate=true)只给这件事
-// 5 分钟(svc.autoMigrateTimeout),表一大就会超时:进程侧三个 store 全置 nil、服务降级,
-// MySQL 侧那条 ALTER 还在继续跑。
-//
-// 刻意**不**在这里改成"启动路径拒绝重写、只允许 -migrate":那会把所有存量 dev 库上的
-// data_service 一次性锁死在 fail-closed 状态(store 全 nil = 回滚/流水/发号全不可用),
-// 代价比它防的问题大。给的是一条能提前看见的信号 + 明确处方。
+// varchar→mediumtext),等于一次整表重写,表大时要跑很久。这里给一条能提前看见的信号 + 明确处方。
+// (原先还担心"启动路径只给 5 分钟、超时后三个 store 全置 nil":常驻进程现在不跑 DDL,这种事故不会再有。)
 func warnIfLegacyTable(ctx context.Context, db *sql.DB, dbName string, table proto.Message, tableName string) error {
 	rows, err := db.QueryContext(ctx,
 		`SELECT COLUMN_NAME, COLUMN_COMMENT FROM INFORMATION_SCHEMA.COLUMNS
@@ -1773,7 +1766,7 @@ func warnIfLegacyTable(ctx context.Context, db *sql.DB, dbName string, table pro
 	if total > 0 && unlabelled > 0 {
 		logx.Errorf("[schema] table %s has %d/%d columns without a pb:N comment (legacy hand-written DDL): "+
 			"the next sync will MODIFY every one of them, i.e. rewrite the whole table. "+
-			"Prefer running it once as `data_service -f <yaml> -migrate` (no time limit) instead of on the startup path (5 min cap).",
+			"Schema changes only run from `data_service -f <yaml> -migrate`, the single DDL entry, which has no time limit.",
 			tableName, unlabelled, total)
 	}
 	return nil

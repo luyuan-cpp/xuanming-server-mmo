@@ -11,7 +11,9 @@ message FestivalBeastPeriodProgress {
   uint32 activity_instance_id = 1;
   uint32 wins = 2;
   uint32 required_wins = 3;
-  uint64 last_win_at_ms = 4;
+  // 4 是最近一次胜场的时刻 last_win_at_ms:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 4;
+  reserved "last_win_at_ms";
   string reward_identity = 5;
 }
 
@@ -22,7 +24,9 @@ message FestivalBeastPermanentEligibility {
   uint32 reward_pet_table_id = 3;
   uint32 source_activity_instance_id = 4;
   uint64 earned_at_ms = 5;
-  uint64 earned_battle_id = 6;
+  // 6 是达标那一局 earned_battle_id:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 6;
+  reserved "earned_battle_id";
 }
 
 // 终身领取回执（按 reward_identity 唯一；同请求 UUID 重放原结果，异 UUID 并发收敛至同一只 pet_id）。

@@ -56,9 +56,11 @@ func (c *catalogFakeConn) ExecContext(_ context.Context, query string, _ []drive
 	return driver.RowsAffected(0), nil
 }
 
-func (*catalogFakeConn) Prepare(string) (driver.Stmt, error) { return nil, errors.New("unexpected prepare") }
-func (*catalogFakeConn) Begin() (driver.Tx, error)           { return nil, errors.New("unexpected begin") }
-func (*catalogFakeConn) Close() error                        { return nil }
+func (*catalogFakeConn) Prepare(string) (driver.Stmt, error) {
+	return nil, errors.New("unexpected prepare")
+}
+func (*catalogFakeConn) Begin() (driver.Tx, error) { return nil, errors.New("unexpected begin") }
+func (*catalogFakeConn) Close() error              { return nil }
 func (c *catalogFakeConn) QueryContext(_ context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {
 	c.queries = append(c.queries, query)
 	c.argLens = append(c.argLens, len(args))

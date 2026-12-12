@@ -72,8 +72,9 @@ const (
 	// 目标是本 zone 的大世界分线,见 logic/channel_pick.go、world-channel-switch.md §4.4)。
 	// 三个都是业务拒绝、不是故障:预检纯只读,拒绝时 location / owner_epoch / 人数一个字节都不改。
 	// 不带 client_channel_pick 的请求(自动选线、队伍跟随、镜像、疏散、登录、跨节点交接的重发)
-	// 永远拿不到它们。与本文件其它码一样是 scene_manager 私有数轴,不是 tip 码;C++ 目前把它们
-	// 统一翻成 kEnterSceneFailed(3023)。
+	// 永远拿不到它们。与本文件其它码一样是 scene_manager 私有数轴,不是 tip 码;C++ 的
+	// PlayerLifecycleSystem::SceneChangeRejectionTip 把三个分别翻成 kSceneChannelUnavailable / kEnterSceneSceneFull /
+	// kSceneChannelSwitchCooldown,玩家看得到真实原因(其余码仍是 kEnterSceneFailed)。
 	//
 	// ErrChannelUnavailable: 玩家选的线不可进入 —— 正在回收(已摘出选线集合、等人走空)、
 	// 玩家主动切线被配置关闭(ChannelSwitch.Disabled),或请求带的 scene_conf_id 与这条线所属的

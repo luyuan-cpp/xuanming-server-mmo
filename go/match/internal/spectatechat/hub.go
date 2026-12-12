@@ -48,16 +48,17 @@ type PullResult struct {
 }
 
 // sendLua 在 match 私有 Redis 集群的单槽上原子完成：
-//   1. 检查终局关闭标记（KEYS[5]）；
-//   2. 检查单人冷却（KEYS[3] HGET playerId > nowMs）；
-//   3. 检查单房 1 秒窗口总流速上限（KEYS[4]）；
-//   4. 递增单调序号（KEYS[1]）、追加有界 60 条环形队列（KEYS[2]）、刷新冷却与 TTL。
+//  1. 检查终局关闭标记（KEYS[5]）；
+//  2. 检查单人冷却（KEYS[3] HGET playerId > nowMs）；
+//  3. 检查单房 1 秒窗口总流速上限（KEYS[4]）；
+//  4. 递增单调序号（KEYS[1]）、追加有界 60 条环形队列（KEYS[2]）、刷新冷却与 TTL。
 //
 // 返回值：{status, seqOrCooldown}：
-//   status=0 成功（val=新 seq）
-//   status=1 命中个人冷却（val=cooldownUntilMs）
-//   status=2 命中单房总流速上限（val=0）
-//   status=3 房间已终局关闭（val=0）
+//
+//	status=0 成功（val=新 seq）
+//	status=1 命中个人冷却（val=cooldownUntilMs）
+//	status=2 命中单房总流速上限（val=0）
+//	status=3 房间已终局关闭（val=0）
 var sendLua = redv9.NewScript(`
 if redis.call('EXISTS', KEYS[5]) == 1 then
   return {3, 0}
@@ -142,15 +143,9 @@ func keyCD(battleID uint64) string     { return fmt.Sprintf("spectate:chat:cd:{%
 func keyRate(battleID uint64) string   { return fmt.Sprintf("spectate:chat:rate:{%d}", battleID) }
 func keyClosed(battleID uint64) string { return fmt.Sprintf("spectate:chat:closed:{%d}", battleID) }
 
-// SanitizeSenderName 截断并兜底发言者公开展示名。
-func SanitizeSenderName(raw string, role matchpb.BattleSpectateChatRole) string {
+// SanitizeSenderName 截断发言者公开展示名。缺名字就下发空串,客户端按 role 显示本地化占位。
+func SanitizeSenderName(raw string) string {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		if role == matchpb.BattleSpectateChatRole_BATTLE_SPECTATE_CHAT_ROLE_PARTICIPANT {
-			return "参战道友"
-		}
-		return "观战道友"
-	}
 	runes := []rune(trimmed)
 	if len(runes) > MaxSenderNameRunes {
 		return string(runes[:MaxSenderNameRunes])
@@ -178,7 +173,7 @@ func (h *Hub) Send(
 	}
 	msg := &matchpb.BattleSpectateChatMessage{
 		SenderPlayerId: playerID,
-		SenderName:     SanitizeSenderName(senderName, role),
+		SenderName:     SanitizeSenderName(senderName),
 		Role:           role,
 		Content:        content,
 		CreatedMs:      nowMs,

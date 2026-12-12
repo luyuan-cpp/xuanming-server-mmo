@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetAttributeDimensionPoolIdRow resolves AttributeDimension.pool_id -> AttributePool row.
 func GetAttributeDimensionPoolIdRow(row *pb.AttributeDimensionTable) (*pb.AttributePoolTable, bool) {
-    return AttributePoolTableManagerInstance.FindById(row.PoolId)
+	return AttributePoolTableManagerInstance.FindById(row.PoolId)
 }
 
 // GetAttributeDimensionPoolIdRowById resolves AttributeDimension.pool_id -> AttributePool row (by AttributeDimension id).
 func GetAttributeDimensionPoolIdRowById(tableId uint32) (*pb.AttributePoolTable, bool) {
-    row, ok := AttributeDimensionTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetAttributeDimensionPoolIdRow(row)
+	row, ok := AttributeDimensionTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetAttributeDimensionPoolIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetAttributeDimensionPoolIdRowById(tableId uint32) (*pb.AttributePoolTable,
 
 // FindAttributeDimensionRowsByPoolId returns all AttributeDimension rows whose pool_id == key.
 func FindAttributeDimensionRowsByPoolId(key uint32) []*pb.AttributeDimensionTable {
-    return AttributeDimensionTableManagerInstance.GetByPoolId(key)
+	return AttributeDimensionTableManagerInstance.GetByPoolId(key)
 }

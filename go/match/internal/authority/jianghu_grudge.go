@@ -148,11 +148,12 @@ func (s *Store) ApplyJianghuDuelBattleResult(
 		case 3:
 			draws++
 		}
+		// 这一局没查到对手昵称时 peer_name 是空串,保留上一局记下的名字。
 		if _, err = tx.ExecContext(ctx,
 			`INSERT INTO match_grudge_relation(player_id,owner_revision,peer_player_id,peer_name,wins,losses,draws,win_streak,lose_streak,last_battle_ms,dismissed)
 			 VALUES(?,?,?,?,?,?,?,?,?,?,FALSE)
 			 ON DUPLICATE KEY UPDATE
-			   peer_name=VALUES(peer_name), wins=VALUES(wins), losses=VALUES(losses), draws=VALUES(draws),
+			   peer_name=IF(VALUES(peer_name)='',peer_name,VALUES(peer_name)), wins=VALUES(wins), losses=VALUES(losses), draws=VALUES(draws),
 			   win_streak=VALUES(win_streak), lose_streak=VALUES(lose_streak), last_battle_ms=VALUES(last_battle_ms), dismissed=FALSE`,
 			side.playerID, side.ownerRev, side.peerID, side.peerName,
 			wins, losses, draws, winStreak, loseStreak, finishedMs,

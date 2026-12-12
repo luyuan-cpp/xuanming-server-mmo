@@ -1,0 +1,600 @@
+{
+  "segments": [
+    {
+      "domain": "common",
+      "group": "common_error",
+      "base": 1000,
+      "width": 1000,
+      "lo": 1000,
+      "hi": 1018,
+      "count": 19
+    },
+    {
+      "domain": "login",
+      "group": "login_error",
+      "base": 2000,
+      "width": 1000,
+      "lo": 2000,
+      "hi": 2061,
+      "count": 62
+    },
+    {
+      "domain": "scene",
+      "group": "scene_error",
+      "base": 3000,
+      "width": 1000,
+      "lo": 3000,
+      "hi": 3030,
+      "count": 31
+    },
+    {
+      "domain": "team",
+      "group": "team_error",
+      "base": 4000,
+      "width": 1000,
+      "lo": 4000,
+      "hi": 4034,
+      "count": 35
+    },
+    {
+      "domain": "mission",
+      "group": "mission_error",
+      "base": 5000,
+      "width": 1000,
+      "lo": 5000,
+      "hi": 5006,
+      "count": 7
+    },
+    {
+      "domain": "bag",
+      "group": "bag_error",
+      "base": 6000,
+      "width": 1000,
+      "lo": 6000,
+      "hi": 6019,
+      "count": 20
+    },
+    {
+      "domain": "skill",
+      "group": "skill_error",
+      "base": 7000,
+      "width": 1000,
+      "lo": 7000,
+      "hi": 7037,
+      "count": 38
+    },
+    {
+      "domain": "buff",
+      "group": "buff_error",
+      "base": 8000,
+      "width": 1000,
+      "lo": 8000,
+      "hi": 8001,
+      "count": 2
+    },
+    {
+      "domain": "entity",
+      "group": "entity_error",
+      "base": 9000,
+      "width": 1000,
+      "lo": 9000,
+      "hi": 9000,
+      "count": 1
+    },
+    {
+      "domain": "actor_action",
+      "group": "actor_action_error",
+      "base": 10000,
+      "width": 1000,
+      "lo": 10000,
+      "hi": 10000,
+      "count": 1
+    },
+    {
+      "domain": "mount",
+      "group": "mount_error",
+      "base": 11000,
+      "width": 1000,
+      "lo": 11000,
+      "hi": 11000,
+      "count": 1
+    },
+    {
+      "domain": "reward",
+      "group": "reward_error",
+      "base": 12000,
+      "width": 1000,
+      "lo": 12000,
+      "hi": 12001,
+      "count": 2
+    },
+    {
+      "domain": "cross_server",
+      "group": "cross_server_error",
+      "base": 13000,
+      "width": 1000,
+      "lo": 13000,
+      "hi": 13000,
+      "count": 1
+    },
+    {
+      "domain": "guild",
+      "group": "guild_error",
+      "base": 14000,
+      "width": 1000,
+      "lo": 14000,
+      "hi": 14079,
+      "count": 80
+    },
+    {
+      "domain": "friend",
+      "group": "friend_error",
+      "base": 15000,
+      "width": 1000,
+      "lo": 15000,
+      "hi": 15009,
+      "count": 10
+    },
+    {
+      "domain": "match",
+      "group": "match_error",
+      "base": 16000,
+      "width": 1000,
+      "lo": 16000,
+      "hi": 16079,
+      "count": 80
+    },
+    {
+      "domain": "mail",
+      "group": "mail_error",
+      "base": 17000,
+      "width": 1000,
+      "lo": 17000,
+      "hi": 17011,
+      "count": 12
+    },
+    {
+      "domain": "chat",
+      "group": "chat_error",
+      "base": 18000,
+      "width": 1000,
+      "lo": 18000,
+      "hi": 18006,
+      "count": 7
+    },
+    {
+      "domain": "trade",
+      "group": "trade_error",
+      "base": 20000,
+      "width": 1000,
+      "lo": 20000,
+      "hi": 20019,
+      "count": 20
+    },
+    {
+      "domain": "rank",
+      "group": "rank_error",
+      "base": 21000,
+      "width": 1000,
+      "lo": 21000,
+      "hi": 21003,
+      "count": 4
+    },
+    {
+      "domain": "attribute",
+      "group": "attribute_error",
+      "base": 25000,
+      "width": 1000,
+      "lo": 25000,
+      "hi": 25014,
+      "count": 15
+    },
+    {
+      "domain": "pet",
+      "group": "pet_error",
+      "base": 26000,
+      "width": 1000,
+      "lo": 26000,
+      "hi": 26026,
+      "count": 27
+    },
+    {
+      "domain": "asset",
+      "group": "asset_error",
+      "base": 27000,
+      "width": 1000,
+      "lo": 27000,
+      "hi": 27008,
+      "count": 9
+    },
+    {
+      "domain": "equip",
+      "group": "equip_error",
+      "base": 28000,
+      "width": 1000,
+      "lo": 28000,
+      "hi": 28038,
+      "count": 39
+    },
+    {
+      "domain": "player_inbox",
+      "group": "player_inbox_error",
+      "base": 29000,
+      "width": 1000,
+      "lo": 29000,
+      "hi": 29015,
+      "count": 16
+    },
+    {
+      "domain": "mystery_merchant",
+      "group": "mystery_merchant_error",
+      "base": 30000,
+      "width": 1000,
+      "lo": 30000,
+      "hi": 30011,
+      "count": 12
+    },
+    {
+      "domain": "payment",
+      "group": "payment_error",
+      "base": 31000,
+      "width": 1000,
+      "lo": 31000,
+      "hi": 31012,
+      "count": 13
+    },
+    {
+      "domain": "afk_pass",
+      "group": "afk_pass_error",
+      "base": 32000,
+      "width": 1000,
+      "lo": 32000,
+      "hi": 32006,
+      "count": 7
+    },
+    {
+      "domain": "appearance",
+      "group": "appearance_error",
+      "base": 33000,
+      "width": 1000,
+      "lo": 33000,
+      "hi": 33027,
+      "count": 28
+    },
+    {
+      "domain": "season",
+      "group": "season_error",
+      "base": 34000,
+      "width": 1000,
+      "lo": 34000,
+      "hi": 34015,
+      "count": 16
+    },
+    {
+      "domain": "trial_journal",
+      "group": "trial_journal_error",
+      "base": 35000,
+      "width": 1000,
+      "lo": 35000,
+      "hi": 35008,
+      "count": 9
+    },
+    {
+      "domain": "festival_beast",
+      "group": "festival_beast_error",
+      "base": 36000,
+      "width": 1000,
+      "lo": 36000,
+      "hi": 36013,
+      "count": 14
+    },
+    {
+      "domain": "spirit_shop",
+      "group": "spirit_shop_error",
+      "base": 37000,
+      "width": 1000,
+      "lo": 37000,
+      "hi": 37013,
+      "count": 14
+    },
+    {
+      "domain": "travel_pass",
+      "group": "travel_pass_error",
+      "base": 38000,
+      "width": 1000,
+      "lo": 38000,
+      "hi": 38012,
+      "count": 13
+    },
+    {
+      "domain": "rewarded_ad",
+      "group": "rewarded_ad_error",
+      "base": 39000,
+      "width": 1000,
+      "lo": 39000,
+      "hi": 39012,
+      "count": 13
+    },
+    {
+      "domain": "jianghu",
+      "group": "jianghu_error",
+      "base": 40000,
+      "width": 1000,
+      "lo": 40000,
+      "hi": 40014,
+      "count": 15
+    }
+  ],
+  "faults": [
+    {
+      "code": 1002,
+      "group": "common_error",
+      "name": "InvalidTableData"
+    },
+    {
+      "code": 1003,
+      "group": "common_error",
+      "name": "ServiceUnavailable"
+    },
+    {
+      "code": 1004,
+      "group": "common_error",
+      "name": "EntityIsNull"
+    },
+    {
+      "code": 1007,
+      "group": "common_error",
+      "name": "IndexOutOfRange"
+    },
+    {
+      "code": 1009,
+      "group": "common_error",
+      "name": "ThisEntityIsInvalid"
+    },
+    {
+      "code": 1011,
+      "group": "common_error",
+      "name": "SessionNotFound"
+    },
+    {
+      "code": 1012,
+      "group": "common_error",
+      "name": "PlayerNotFoundInSession"
+    },
+    {
+      "code": 1016,
+      "group": "common_error",
+      "name": "ResponseMessageParseError"
+    },
+    {
+      "code": 1018,
+      "group": "common_error",
+      "name": "FailedToRegisterTheNode"
+    },
+    {
+      "code": 2015,
+      "group": "login_error",
+      "name": "LoginUnknownError"
+    },
+    {
+      "code": 2018,
+      "group": "login_error",
+      "name": "LoginSessionIdNotFound"
+    },
+    {
+      "code": 2021,
+      "group": "login_error",
+      "name": "LoginRedisError"
+    },
+    {
+      "code": 2023,
+      "group": "login_error",
+      "name": "LoginRedisSetFailed"
+    },
+    {
+      "code": 2028,
+      "group": "login_error",
+      "name": "LoginSessionNotFound"
+    },
+    {
+      "code": 2029,
+      "group": "login_error",
+      "name": "LoginAccountDataLoadFailed"
+    },
+    {
+      "code": 2035,
+      "group": "login_error",
+      "name": "LoginAuthProviderUnavailable"
+    },
+    {
+      "code": 2036,
+      "group": "login_error",
+      "name": "LoginTokenIssueFailed"
+    },
+    {
+      "code": 2047,
+      "group": "login_error",
+      "name": "LoginRealNameServiceUnavailable"
+    },
+    {
+      "code": 2050,
+      "group": "login_error",
+      "name": "RoleNameCheckUnavailable"
+    },
+    {
+      "code": 2058,
+      "group": "login_error",
+      "name": "LoginEnterGameBusy"
+    },
+    {
+      "code": 2060,
+      "group": "login_error",
+      "name": "LoginCreatePlayerBusy"
+    },
+    {
+      "code": 2061,
+      "group": "login_error",
+      "name": "LoginAccountDeletionBusy"
+    },
+    {
+      "code": 3003,
+      "group": "scene_error",
+      "name": "EnterNodeUnavailable"
+    },
+    {
+      "code": 3023,
+      "group": "scene_error",
+      "name": "EnterSceneFailed"
+    },
+    {
+      "code": 3028,
+      "group": "scene_error",
+      "name": "EnterSceneServerBusy"
+    },
+    {
+      "code": 4030,
+      "group": "team_error",
+      "name": "TeamInternal"
+    },
+    {
+      "code": 9000,
+      "group": "entity_error",
+      "name": "EntityTransformNotFound"
+    },
+    {
+      "code": 14008,
+      "group": "guild_error",
+      "name": "GuildIdGenUnavailable"
+    },
+    {
+      "code": 14041,
+      "group": "guild_error",
+      "name": "GuildTrialServiceBusy"
+    },
+    {
+      "code": 14045,
+      "group": "guild_error",
+      "name": "GuildTextCheckUnavailable"
+    },
+    {
+      "code": 14071,
+      "group": "guild_error",
+      "name": "GuildWarServiceBusy"
+    },
+    {
+      "code": 16004,
+      "group": "match_error",
+      "name": "MatchInternal"
+    },
+    {
+      "code": 16078,
+      "group": "match_error",
+      "name": "MatchSpectateChatCheckUnavailable"
+    },
+    {
+      "code": 18001,
+      "group": "chat_error",
+      "name": "ChatContentCheckUnavailable"
+    },
+    {
+      "code": 20017,
+      "group": "trade_error",
+      "name": "TradeTextCheckUnavailable"
+    },
+    {
+      "code": 26016,
+      "group": "pet_error",
+      "name": "PetIdGenerateFailed"
+    },
+    {
+      "code": 27004,
+      "group": "asset_error",
+      "name": "AssetInvalidBundle"
+    },
+    {
+      "code": 27007,
+      "group": "asset_error",
+      "name": "AssetPartialApplied"
+    },
+    {
+      "code": 27008,
+      "group": "asset_error",
+      "name": "AssetAuthFailed"
+    },
+    {
+      "code": 28010,
+      "group": "equip_error",
+      "name": "EquipInternalError"
+    },
+    {
+      "code": 29014,
+      "group": "player_inbox_error",
+      "name": "PlayerInboxStoreUnavailable"
+    },
+    {
+      "code": 30011,
+      "group": "mystery_merchant_error",
+      "name": "MysteryMerchantInternalError"
+    },
+    {
+      "code": 32004,
+      "group": "afk_pass_error",
+      "name": "AfkPassUnavailable"
+    },
+    {
+      "code": 33006,
+      "group": "appearance_error",
+      "name": "AppearanceUnavailable"
+    },
+    {
+      "code": 33027,
+      "group": "appearance_error",
+      "name": "CosmeticGiftServiceUnavailable"
+    },
+    {
+      "code": 34011,
+      "group": "season_error",
+      "name": "SeasonUnavailable"
+    },
+    {
+      "code": 35000,
+      "group": "trial_journal_error",
+      "name": "TrialJournalUnavailable"
+    },
+    {
+      "code": 36001,
+      "group": "festival_beast_error",
+      "name": "FestivalBeastConfigInvalid"
+    },
+    {
+      "code": 36013,
+      "group": "festival_beast_error",
+      "name": "FestivalBeastServiceUnavailable"
+    },
+    {
+      "code": 37000,
+      "group": "spirit_shop_error",
+      "name": "SpiritShopUnavailable"
+    },
+    {
+      "code": 38000,
+      "group": "travel_pass_error",
+      "name": "TravelPassUnavailable"
+    },
+    {
+      "code": 39000,
+      "group": "rewarded_ad_error",
+      "name": "RewardedAdUnavailable"
+    },
+    {
+      "code": 39011,
+      "group": "rewarded_ad_error",
+      "name": "RewardedAdFrozen"
+    },
+    {
+      "code": 40013,
+      "group": "jianghu_error",
+      "name": "JianghuServiceBusy"
+    }
+  ]
+}

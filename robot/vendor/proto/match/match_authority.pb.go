@@ -856,7 +856,9 @@ func (x *MatchRoleOccupancyRecord) GetExpiresMs() uint64 {
 	return 0
 }
 
-// 不能随当前票据覆盖或过期：否则旧 Join 在新一轮结束后重放会复活。
+// 不能随当前票据覆盖：否则旧 Join 在新一轮结束后重放会复活。终态行（state 2 / 3）从 created_ms 起留够保留期再删
+// （go/match/internal/authority/request_receipt_purge.go，30 天）；客户端只重放 7 天内落盘的请求，删掉的 request_id 不会再来。
+// 第二条索引给这个保留期清理翻页用。
 type MatchJoinIntentRecord struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId       uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -871,6 +873,7 @@ type MatchJoinIntentRecord struct {
 	ExitPrepared   bool                   `protobuf:"varint,10,opt,name=exit_prepared,json=exitPrepared,proto3" json:"exit_prepared,omitempty"`      // 原件已固定；禁止重放现场捕获当前观战。
 	RequestPayload []byte                 `protobuf:"bytes,11,opt,name=request_payload,json=requestPayload,proto3" json:"request_payload,omitempty"` // 原JoinQueueRequest规范字节，重试不可改探测/参数。
 	State          uint32                 `protobuf:"varint,12,opt,name=state,proto3" json:"state,omitempty"`                                        // 1等待原观战退出、2已提交原票、3已取消；仅1进入恢复游标。
+	CreatedMs      uint64                 `protobuf:"varint,13,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`               // 这个 request_id 第一次落库的时刻（match 库时钟），之后不改。0 = 加列之前写的行，保留期清理不删。
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -989,11 +992,20 @@ func (x *MatchJoinIntentRecord) GetState() uint32 {
 	return 0
 }
 
+func (x *MatchJoinIntentRecord) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
 // 整队/活动/挑战接受与全组占用、成局行在同一 SQL 事务提交。
 type MatchDirectIntentRecord struct {
-	state          protoimpl.MessageState  `protogen:"open.v1"`
-	Kind           uint32                  `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`                      // 1整队、2活动、3挑战。
-	OwnerId        uint64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"` // 整队的发起玩家、活动的帮会、挑战的应战玩家。
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 意图类型,一种开局入口一个号,不复用:1玩家本人发起(整队、五行幻境与试炼誓约单人开局)、2帮会活动、3挑战(切磋)、4群仙问道赛、
+	// 5瑞兽迎春、6帮战、7天墉生死状、8万象残局坊。号与「由谁发起」的规则定在 go/match/internal/authority/direct_admission.go。
+	Kind           uint32                  `protobuf:"varint,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	OwnerId        uint64                  `protobuf:"varint,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"` // 整队的发起玩家、活动的帮会、挑战的应战玩家;其余类型见各自的开局入口。
 	RequestHigh    uint64                  `protobuf:"varint,3,opt,name=request_high,json=requestHigh,proto3" json:"request_high,omitempty"`
 	RequestLow     uint64                  `protobuf:"varint,4,opt,name=request_low,json=requestLow,proto3" json:"request_low,omitempty"`
 	Payload        []byte                  `protobuf:"bytes,5,opt,name=payload,proto3" json:"payload,omitempty"` // 无随机节点/票号的规范业务载荷，重试逐字节核对。
@@ -1004,8 +1016,11 @@ type MatchDirectIntentRecord struct {
 	SpectatorExits []*MatchSpectatorRecord `protobuf:"bytes,10,rep,name=spectator_exits,json=spectatorExits,proto3" json:"spectator_exits,omitempty"`
 	ExitPrepared   bool                    `protobuf:"varint,11,opt,name=exit_prepared,json=exitPrepared,proto3" json:"exit_prepared,omitempty"`
 	StartOriginal  []byte                  `protobuf:"bytes,12,opt,name=start_original,json=startOriginal,proto3" json:"start_original,omitempty"` // MatchDirectStartOriginal；待提交时不能用当前资料替换。
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// 意图行第一次落库的时刻（match 库时钟），之后不改。只有 request_id 由客户端发的两种（kind=1、8）的终态行按它过保留期删；
+	// 其余类型的原件由发起它的业务持有、可能很久之后重放，不删。0 = 加列之前写的行，不删。
+	CreatedMs     uint64 `protobuf:"varint,13,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MatchDirectIntentRecord) Reset() {
@@ -1120,6 +1135,13 @@ func (x *MatchDirectIntentRecord) GetStartOriginal() []byte {
 		return x.StartOriginal
 	}
 	return nil
+}
+
+func (x *MatchDirectIntentRecord) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
 }
 
 type MatchDirectStartOriginal struct {
@@ -1439,17 +1461,19 @@ func (x *MatchFormationMember) GetCaptain() bool {
 }
 
 type MatchFormationRecord struct {
-	state                         protoimpl.MessageState   `protogen:"open.v1"`
-	BattleId                      uint64                   `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	OperationId                   string                   `protobuf:"bytes,2,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
-	State                         uint32                   `protobuf:"varint,3,opt,name=state,proto3" json:"state,omitempty"` // 1待备战、2已持久化创建请求、3结果未知、4成功、5已安全中止。
-	PhysicalRegion                uint32                   `protobuf:"varint,4,opt,name=physical_region,json=physicalRegion,proto3" json:"physical_region,omitempty"`
-	TargetNodeId                  uint32                   `protobuf:"varint,5,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
-	TargetInstanceId              string                   `protobuf:"bytes,6,opt,name=target_instance_id,json=targetInstanceId,proto3" json:"target_instance_id,omitempty"`
-	TargetEndpoint                string                   `protobuf:"bytes,7,opt,name=target_endpoint,json=targetEndpoint,proto3" json:"target_endpoint,omitempty"`
-	Mode                          uint32                   `protobuf:"varint,8,opt,name=mode,proto3" json:"mode,omitempty"`
-	ConfigId                      uint32                   `protobuf:"varint,9,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
-	Members                       []*MatchFormationMember  `protobuf:"bytes,10,rep,name=members,proto3" json:"members,omitempty"`
+	state            protoimpl.MessageState  `protogen:"open.v1"`
+	BattleId         uint64                  `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	OperationId      string                  `protobuf:"bytes,2,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
+	State            uint32                  `protobuf:"varint,3,opt,name=state,proto3" json:"state,omitempty"` // 1待备战、2已持久化创建请求、3结果未知、4成功、5已安全中止。
+	PhysicalRegion   uint32                  `protobuf:"varint,4,opt,name=physical_region,json=physicalRegion,proto3" json:"physical_region,omitempty"`
+	TargetNodeId     uint32                  `protobuf:"varint,5,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
+	TargetInstanceId string                  `protobuf:"bytes,6,opt,name=target_instance_id,json=targetInstanceId,proto3" json:"target_instance_id,omitempty"`
+	TargetEndpoint   string                  `protobuf:"bytes,7,opt,name=target_endpoint,json=targetEndpoint,proto3" json:"target_endpoint,omitempty"`
+	Mode             uint32                  `protobuf:"varint,8,opt,name=mode,proto3" json:"mode,omitempty"`
+	ConfigId         uint32                  `protobuf:"varint,9,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
+	Members          []*MatchFormationMember `protobuf:"bytes,10,rep,name=members,proto3" json:"members,omitempty"`
+	// 建房原件(CreateBattleRequest,含全员战斗快照)。终局落定满保留期后清空,成局行留作收据;可签发试炼约战帖的局保留
+	// (go/match/internal/authority/completion_payload_purge.go)。
 	CreateRequest                 []byte                   `protobuf:"bytes,11,opt,name=create_request,json=createRequest,proto3" json:"create_request,omitempty"`
 	CreatedMs                     uint64                   `protobuf:"varint,12,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
 	DeadlineMs                    uint64                   `protobuf:"varint,13,opt,name=deadline_ms,json=deadlineMs,proto3" json:"deadline_ms,omitempty"`
@@ -1478,9 +1502,11 @@ type MatchFormationRecord struct {
 	// 天墉生死状在成局提交点冻结的 JianghuDuelBattleContext 字节载荷（非生死状为空）。
 	JianghuDuelContext []byte `protobuf:"bytes,29,opt,name=jianghu_duel_context,json=jianghuDuelContext,proto3" json:"jianghu_duel_context,omitempty"`
 	// 五行试炼志 V3 自选试炼誓约位图（bit0..3，非试炼誓约局为 0）。
-	TrialVowMask  uint32 `protobuf:"varint,30,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TrialVowMask uint32 `protobuf:"varint,30,opt,name=trial_vow_mask,json=trialVowMask,proto3" json:"trial_vow_mask,omitempty"`
+	// 万象残局坊在成局提交点冻结的 TacticalPuzzleBattleContext 字节载荷（非残局坊为空）。
+	TacticalPuzzleContext []byte `protobuf:"bytes,31,opt,name=tactical_puzzle_context,json=tacticalPuzzleContext,proto3" json:"tactical_puzzle_context,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *MatchFormationRecord) Reset() {
@@ -1721,6 +1747,13 @@ func (x *MatchFormationRecord) GetTrialVowMask() uint32 {
 		return x.TrialVowMask
 	}
 	return 0
+}
+
+func (x *MatchFormationRecord) GetTacticalPuzzleContext() []byte {
+	if x != nil {
+		return x.TacticalPuzzleContext
+	}
+	return nil
 }
 
 type MatchPreparedEndpoint struct {
@@ -2166,8 +2199,9 @@ func (x *MatchRankRemovalRecord) GetCreatedMs() uint64 {
 
 // 唯一终局与原结果outbox；RPC来源不伪造Kafka位点。
 type MatchBattleCompletionRecord struct {
-	state                  protoimpl.MessageState          `protogen:"open.v1"`
-	BattleId               uint64                          `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	BattleId uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	// 终局原件。结果发布满保留期后清空,payload_digest 留作收据;可签发试炼约战帖的局保留(completion_payload_purge.go)。
 	RawPayload             []byte                          `protobuf:"bytes,2,opt,name=raw_payload,json=rawPayload,proto3" json:"raw_payload,omitempty"`
 	PayloadDigest          []byte                          `protobuf:"bytes,3,opt,name=payload_digest,json=payloadDigest,proto3" json:"payload_digest,omitempty"`
 	FormatVersion          uint32                          `protobuf:"varint,4,opt,name=format_version,json=formatVersion,proto3" json:"format_version,omitempty"`
@@ -2181,9 +2215,11 @@ type MatchBattleCompletionRecord struct {
 	TargetInstanceId       string                          `protobuf:"bytes,12,opt,name=target_instance_id,json=targetInstanceId,proto3" json:"target_instance_id,omitempty"`
 	OutcomeProtocolVersion uint32                          `protobuf:"varint,13,opt,name=outcome_protocol_version,json=outcomeProtocolVersion,proto3" json:"outcome_protocol_version,omitempty"`
 	ResultPublished        bool                            `protobuf:"varint,14,opt,name=result_published,json=resultPublished,proto3" json:"result_published,omitempty"`
-	NextRetryMs            uint64                          `protobuf:"varint,15,opt,name=next_retry_ms,json=nextRetryMs,proto3" json:"next_retry_ms,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// result_published = 0:结果发件箱的下次投递时刻 / 认领租约。
+	// result_published = 1:落定时刻,表示这一局的原件还等保留期清理处置(ABORT 行写落库时刻);处置完归零。
+	NextRetryMs   uint64 `protobuf:"varint,15,opt,name=next_retry_ms,json=nextRetryMs,proto3" json:"next_retry_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MatchBattleCompletionRecord) Reset() {
@@ -2321,7 +2357,9 @@ func (x *MatchBattleCompletionRecord) GetNextRetryMs() uint64 {
 	return 0
 }
 
-// 与整局原件同一事务登记；稳定身份为battle_id+player_id，保留到显式迁移/恢复流程接管。
+// 与整局原件同一事务登记；稳定身份为battle_id+player_id，行一直保留作收据。
+// 落到终态(dispatch_state 2/3)时同一条语句清空settlement_proto，只留payload_digest(2026-12-09容量审计「外围表清理」)。
+// 第二条索引给过户的挂起判定按玩家找在途的个人结算(match RoleFencePending,2026-12-07);缺了就在冻结事务里全表扫描。
 type MatchBattleSettlementSourceRecord struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	BattleId        uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -2334,7 +2372,7 @@ type MatchBattleSettlementSourceRecord struct {
 	IssuedAtMs      uint64                 `protobuf:"varint,8,opt,name=issued_at_ms,json=issuedAtMs,proto3" json:"issued_at_ms,omitempty"`
 	InboxSeq        uint64                 `protobuf:"varint,9,opt,name=inbox_seq,json=inboxSeq,proto3" json:"inbox_seq,omitempty"`
 	InboxState      uint32                 `protobuf:"varint,10,opt,name=inbox_state,json=inboxState,proto3" json:"inbox_state,omitempty"`
-	DispatchState   uint32                 `protobuf:"varint,11,opt,name=dispatch_state,json=dispatchState,proto3" json:"dispatch_state,omitempty"` // 0旧归档、1待入箱/核原收据、2已确认APPLIED。
+	DispatchState   uint32                 `protobuf:"varint,11,opt,name=dispatch_state,json=dispatchState,proto3" json:"dispatch_state,omitempty"` // 0旧归档、1待入箱/核原收据、2已确认APPLIED、3角色已删除(收据被删角收尾作废或从没入箱),随角色作废、不再投。
 	NextRetryMs     uint64                 `protobuf:"varint,12,opt,name=next_retry_ms,json=nextRetryMs,proto3" json:"next_retry_ms,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -2472,8 +2510,12 @@ type MatchManualResolutionRecord struct {
 	TicketsBefore       []*MatchAuthorityTicketRecord `protobuf:"bytes,10,rep,name=tickets_before,json=ticketsBefore,proto3" json:"tickets_before,omitempty"`
 	EffectiveDeadlineMs uint64                        `protobuf:"varint,11,opt,name=effective_deadline_ms,json=effectiveDeadlineMs,proto3" json:"effective_deadline_ms,omitempty"` // max(成局截止, 原件截止, 原件准入期限)
 	ReplicaInstance     string                        `protobuf:"bytes,12,opt,name=replica_instance,json=replicaInstance,proto3" json:"replica_instance,omitempty"`                // 执行这次处置的 match 副本（主机名）
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// 后台双人复核的批准号与批准人(2026-11-26,docs/design/admin-identity-and-dual-control.md §5.8);发起人就是 operator_name,不重复存。
+	// 只有部署打开 GlobalMatch.ManualResolutionAllowUnapproved 时才会是空串。
+	ApprovalId    string `protobuf:"bytes,13,opt,name=approval_id,json=approvalId,proto3" json:"approval_id,omitempty"`
+	Approver      string `protobuf:"bytes,14,opt,name=approver,proto3" json:"approver,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MatchManualResolutionRecord) Reset() {
@@ -2586,6 +2628,20 @@ func (x *MatchManualResolutionRecord) GetEffectiveDeadlineMs() uint64 {
 func (x *MatchManualResolutionRecord) GetReplicaInstance() string {
 	if x != nil {
 		return x.ReplicaInstance
+	}
+	return ""
+}
+
+func (x *MatchManualResolutionRecord) GetApprovalId() string {
+	if x != nil {
+		return x.ApprovalId
+	}
+	return ""
+}
+
+func (x *MatchManualResolutionRecord) GetApprover() string {
+	if x != nil {
+		return x.Approver
 	}
 	return ""
 }
@@ -3076,8 +3132,7 @@ func (x *MatchBattleScriptLoadoutRecord) GetUpdatedMs() uint64 {
 type MatchRankedSeasonRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"` // 如 "s1"
-	SeasonName          string                 `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
+	SeasonKey           string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`                 // 如 "s1"
 	RankGeneration      uint64                 `protobuf:"varint,4,opt,name=rank_generation,json=rankGeneration,proto3" json:"rank_generation,omitempty"` // 排行榜 generation(=season_id)
 	SourceEpoch         uint64                 `protobuf:"varint,5,opt,name=source_epoch,json=sourceEpoch,proto3" json:"source_epoch,omitempty"`          // match_rank_source / match_rank_outbox 的 source_epoch(=season_id)
 	RuleVersion         uint32                 `protobuf:"varint,6,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
@@ -3135,13 +3190,6 @@ func (x *MatchRankedSeasonRecord) GetSeasonId() uint32 {
 func (x *MatchRankedSeasonRecord) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *MatchRankedSeasonRecord) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -3774,7 +3822,7 @@ func (x *MatchRankedRivalryRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
-// 论剑 V6 问道名局高段热门流派汇总表（按 (season_id, build_key) 幂等汇聚，featured_battle_id 建索引供公开回放鉴权）。
+// 论剑 V6 问道名局高段热门流派汇总表（按 (season_id, build_key) 幂等汇聚；整数复合主键符合 D-14，唯一键兜底精确去重，featured_battle_id 建索引供公开回放鉴权）。
 type MatchRankedFeaturedBuildRecord struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
@@ -3792,6 +3840,8 @@ type MatchRankedFeaturedBuildRecord struct {
 	FeaturedTeamSize    uint32                 `protobuf:"varint,13,opt,name=featured_team_size,json=featuredTeamSize,proto3" json:"featured_team_size,omitempty"`
 	FeaturedTotalRounds uint32                 `protobuf:"varint,14,opt,name=featured_total_rounds,json=featuredTotalRounds,proto3" json:"featured_total_rounds,omitempty"`
 	UpdatedMs           uint64                 `protobuf:"varint,15,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	BuildKeyHigh        uint64                 `protobuf:"varint,16,opt,name=build_key_high,json=buildKeyHigh,proto3" json:"build_key_high,omitempty"` // build_key 的 SHA-256 前 64 位；与 build_key_low 构成 D-14 整数复合主键
+	BuildKeyLow         uint64                 `protobuf:"varint,17,opt,name=build_key_low,json=buildKeyLow,proto3" json:"build_key_low,omitempty"`    // build_key 的 SHA-256 次 64 位
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -3931,12 +3981,25 @@ func (x *MatchRankedFeaturedBuildRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+func (x *MatchRankedFeaturedBuildRecord) GetBuildKeyHigh() uint64 {
+	if x != nil {
+		return x.BuildKeyHigh
+	}
+	return 0
+}
+
+func (x *MatchRankedFeaturedBuildRecord) GetBuildKeyLow() uint64 {
+	if x != nil {
+		return x.BuildKeyLow
+	}
+	return 0
+}
+
 // 锦标赛赛季与四阶段状态机(单赛季一行)。
 type MatchTournamentSeasonRecord struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId              uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
 	SeasonKey             string                 `protobuf:"bytes,2,opt,name=season_key,json=seasonKey,proto3" json:"season_key,omitempty"`
-	SeasonName            string                 `protobuf:"bytes,3,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
 	RuleVersion           uint32                 `protobuf:"varint,4,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
 	Stage                 uint32                 `protobuf:"varint,5,opt,name=stage,proto3" json:"stage,omitempty"` // TournamentStage: 1 REGISTRATION / 2 QUALIFIER / 3 KNOCKOUT / 4 SETTLED
 	RegistrationStartMs   uint64                 `protobuf:"varint,6,opt,name=registration_start_ms,json=registrationStartMs,proto3" json:"registration_start_ms,omitempty"`
@@ -4005,13 +4068,6 @@ func (x *MatchTournamentSeasonRecord) GetSeasonId() uint32 {
 func (x *MatchTournamentSeasonRecord) GetSeasonKey() string {
 	if x != nil {
 		return x.SeasonKey
-	}
-	return ""
-}
-
-func (x *MatchTournamentSeasonRecord) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
 	}
 	return ""
 }
@@ -5172,6 +5228,11 @@ type MatchTournamentRewardRecord struct {
 	MailId        uint64                 `protobuf:"varint,13,opt,name=mail_id,json=mailId,proto3" json:"mail_id,omitempty"`
 	ClaimedMs     uint64                 `protobuf:"varint,14,opt,name=claimed_ms,json=claimedMs,proto3" json:"claimed_ms,omitempty"`
 	UpdatedMs     uint64                 `protobuf:"varint,15,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	// 结算时冻结的领奖邮件标题与正文(取当时的 TournamentReward 配表,空则缺省文案)。领奖重发只用这两列,
+	// 同一条奖励每次的邮件请求逐字节相同,mail 按 (sender_kind, request_id) 判重回原 mail_id
+	// (群仙问道赛设计 V1 第七节,数据覆写审计 r2 第 4 轮)。
+	MailTitle     string `protobuf:"bytes,16,opt,name=mail_title,json=mailTitle,proto3" json:"mail_title,omitempty"`
+	MailBody      string `protobuf:"bytes,17,opt,name=mail_body,json=mailBody,proto3" json:"mail_body,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5309,6 +5370,20 @@ func (x *MatchTournamentRewardRecord) GetUpdatedMs() uint64 {
 		return x.UpdatedMs
 	}
 	return 0
+}
+
+func (x *MatchTournamentRewardRecord) GetMailTitle() string {
+	if x != nil {
+		return x.MailTitle
+	}
+	return ""
+}
+
+func (x *MatchTournamentRewardRecord) GetMailBody() string {
+	if x != nil {
+		return x.MailBody
+	}
+	return ""
 }
 
 // V3: 淘汰赛免费神机竞猜表(主键 (season_id, player_id, match_id) 物理保证一人一场一票,零消费零押注)。
@@ -5724,6 +5799,8 @@ func (x *MatchJianghuDuelCooldownRecord) GetUpdatedMs() uint64 {
 	return 0
 }
 
+// 第二个索引 peer_player_id(2026-11-30):删角收尾按它找出别人恩怨录里指向被删角色的镜像行,只清名字
+// (docs/design/account-deletion.md §6.2)。不能按他自己的宿敌行回查:两边各自只留最近 50 位,他裁掉的对手可能还留着他。
 type MatchGrudgeRelationRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlayerId      uint64                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
@@ -5956,33 +6033,32 @@ func (x *MatchGrudgeLogRecord) GetFinishedMs() uint64 {
 	return 0
 }
 
-type MatchJianghuRefundRecord struct {
+// 个人恩怨录的入账闸门:一局一行,记「这一局已经入过恩怨录」(jianghu_grudge.go 的 ApplyJianghuDuelBattleResult)。
+// 去重键不能放在 match_grudge_log 里:那张表每对宿敌只留最近 20 条、每人只留最近 50 位宿敌,主键还带处理时刻取的 owner_revision,
+// 被裁掉或过户之后重投的旧结果查不到行,会把胜负与连胜再算一遍、再发一遍播报(数据覆写审计 r2 第 4 轮 r2-jh#3)。
+// 本表不裁剪、不按玩家删(删角也保留,同 match_rating_applied):删了重放会给对手再算一次。
+type MatchGrudgeAppliedRecord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	DuelInviteId  uint64                 `protobuf:"varint,1,opt,name=duel_invite_id,json=duelInviteId,proto3" json:"duel_invite_id,omitempty"`
-	BattleId      uint64                 `protobuf:"varint,2,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
-	PayerPlayerId uint64                 `protobuf:"varint,3,opt,name=payer_player_id,json=payerPlayerId,proto3" json:"payer_player_id,omitempty"`
-	WritTier      uint32                 `protobuf:"varint,4,opt,name=writ_tier,json=writTier,proto3" json:"writ_tier,omitempty"`
-	RefundMailId  uint64                 `protobuf:"varint,5,opt,name=refund_mail_id,json=refundMailId,proto3" json:"refund_mail_id,omitempty"`
-	Reason        string                 `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
-	CreatedMs     uint64                 `protobuf:"varint,7,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	BattleId      uint64                 `protobuf:"varint,1,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
+	AppliedMs     uint64                 `protobuf:"varint,2,opt,name=applied_ms,json=appliedMs,proto3" json:"applied_ms,omitempty"` // 入账时刻(库时钟),只供排查与日后按保留期清理
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *MatchJianghuRefundRecord) Reset() {
-	*x = MatchJianghuRefundRecord{}
+func (x *MatchGrudgeAppliedRecord) Reset() {
+	*x = MatchGrudgeAppliedRecord{}
 	mi := &file_proto_match_match_authority_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *MatchJianghuRefundRecord) String() string {
+func (x *MatchGrudgeAppliedRecord) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*MatchJianghuRefundRecord) ProtoMessage() {}
+func (*MatchGrudgeAppliedRecord) ProtoMessage() {}
 
-func (x *MatchJianghuRefundRecord) ProtoReflect() protoreflect.Message {
+func (x *MatchGrudgeAppliedRecord) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_match_match_authority_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -5994,56 +6070,21 @@ func (x *MatchJianghuRefundRecord) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use MatchJianghuRefundRecord.ProtoReflect.Descriptor instead.
-func (*MatchJianghuRefundRecord) Descriptor() ([]byte, []int) {
+// Deprecated: Use MatchGrudgeAppliedRecord.ProtoReflect.Descriptor instead.
+func (*MatchGrudgeAppliedRecord) Descriptor() ([]byte, []int) {
 	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{49}
 }
 
-func (x *MatchJianghuRefundRecord) GetDuelInviteId() uint64 {
-	if x != nil {
-		return x.DuelInviteId
-	}
-	return 0
-}
-
-func (x *MatchJianghuRefundRecord) GetBattleId() uint64 {
+func (x *MatchGrudgeAppliedRecord) GetBattleId() uint64 {
 	if x != nil {
 		return x.BattleId
 	}
 	return 0
 }
 
-func (x *MatchJianghuRefundRecord) GetPayerPlayerId() uint64 {
+func (x *MatchGrudgeAppliedRecord) GetAppliedMs() uint64 {
 	if x != nil {
-		return x.PayerPlayerId
-	}
-	return 0
-}
-
-func (x *MatchJianghuRefundRecord) GetWritTier() uint32 {
-	if x != nil {
-		return x.WritTier
-	}
-	return 0
-}
-
-func (x *MatchJianghuRefundRecord) GetRefundMailId() uint64 {
-	if x != nil {
-		return x.RefundMailId
-	}
-	return 0
-}
-
-func (x *MatchJianghuRefundRecord) GetReason() string {
-	if x != nil {
-		return x.Reason
-	}
-	return ""
-}
-
-func (x *MatchJianghuRefundRecord) GetCreatedMs() uint64 {
-	if x != nil {
-		return x.CreatedMs
+		return x.AppliedMs
 	}
 	return 0
 }
@@ -6157,6 +6198,288 @@ func (x *MatchTrialChallengeCardRecord) GetCardView() []byte {
 	return nil
 }
 
+// 万象残局坊（UGC 回合解谜工坊 V1）：玩家自创残局主表（每人最多 10 题，编辑已发布题递增 spec_revision 并退回草稿重新自证）。
+type MatchTacticalPuzzleRecord struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	PuzzleId         uint64                 `protobuf:"varint,1,opt,name=puzzle_id,json=puzzleId,proto3" json:"puzzle_id,omitempty"`
+	AuthorPlayerId   uint64                 `protobuf:"varint,2,opt,name=author_player_id,json=authorPlayerId,proto3" json:"author_player_id,omitempty"`
+	AuthorName       string                 `protobuf:"bytes,3,opt,name=author_name,json=authorName,proto3" json:"author_name,omitempty"`
+	State            uint32                 `protobuf:"varint,4,opt,name=state,proto3" json:"state,omitempty"`                                                  // 1=DRAFT 待自证, 2=PUBLISHED 已发布
+	SpecRevision     uint32                 `protobuf:"varint,5,opt,name=spec_revision,json=specRevision,proto3" json:"spec_revision,omitempty"`                // 题面修订号（从 1 递增）
+	Title            string                 `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`                                                   // 4..20 字符（已过 ContentGuard）
+	HintText         string                 `protobuf:"bytes,7,opt,name=hint_text,json=hintText,proto3" json:"hint_text,omitempty"`                             // 0..40 字符破局思路提示（已过 ContentGuard）
+	TagMask          uint32                 `protobuf:"varint,8,opt,name=tag_mask,json=tagMask,proto3" json:"tag_mask,omitempty"`                               // bit0破盾 bit1控场 bit2驱散 bit3反杀 bit4极限回合 bit5残血翻盘
+	SpecPayload      []byte                 `protobuf:"bytes,9,opt,name=spec_payload,json=specPayload,proto3" json:"spec_payload,omitempty"`                    // 确定性序列化 battle.TacticalPuzzleSpec
+	VerifiedBattleId uint64                 `protobuf:"varint,10,opt,name=verified_battle_id,json=verifiedBattleId,proto3" json:"verified_battle_id,omitempty"` // 作者自证通关并钉住的标准解回放 battle_id（DRAFT 为 0）
+	AuthorBestRounds uint32                 `protobuf:"varint,11,opt,name=author_best_rounds,json=authorBestRounds,proto3" json:"author_best_rounds,omitempty"` // 作者自证通关回合数
+	AttemptCount     uint32                 `protobuf:"varint,12,opt,name=attempt_count,json=attemptCount,proto3" json:"attempt_count,omitempty"`               // 全服累计挑战人次
+	ClearCount       uint32                 `protobuf:"varint,13,opt,name=clear_count,json=clearCount,proto3" json:"clear_count,omitempty"`                     // 全服累计独立通关人数
+	GlobalBestRounds uint32                 `protobuf:"varint,14,opt,name=global_best_rounds,json=globalBestRounds,proto3" json:"global_best_rounds,omitempty"` // 全服最少通关回合数
+	LikeCount        uint32                 `protobuf:"varint,15,opt,name=like_count,json=likeCount,proto3" json:"like_count,omitempty"`                        // 全服点赞数（仅通关非作者可赞）
+	CreatedMs        uint64                 `protobuf:"varint,16,opt,name=created_ms,json=createdMs,proto3" json:"created_ms,omitempty"`
+	PublishedMs      uint64                 `protobuf:"varint,17,opt,name=published_ms,json=publishedMs,proto3" json:"published_ms,omitempty"`
+	UpdatedMs        uint64                 `protobuf:"varint,18,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MatchTacticalPuzzleRecord) Reset() {
+	*x = MatchTacticalPuzzleRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTacticalPuzzleRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTacticalPuzzleRecord) ProtoMessage() {}
+
+func (x *MatchTacticalPuzzleRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTacticalPuzzleRecord.ProtoReflect.Descriptor instead.
+func (*MatchTacticalPuzzleRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *MatchTacticalPuzzleRecord) GetPuzzleId() uint64 {
+	if x != nil {
+		return x.PuzzleId
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetAuthorPlayerId() uint64 {
+	if x != nil {
+		return x.AuthorPlayerId
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetAuthorName() string {
+	if x != nil {
+		return x.AuthorName
+	}
+	return ""
+}
+
+func (x *MatchTacticalPuzzleRecord) GetState() uint32 {
+	if x != nil {
+		return x.State
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetSpecRevision() uint32 {
+	if x != nil {
+		return x.SpecRevision
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *MatchTacticalPuzzleRecord) GetHintText() string {
+	if x != nil {
+		return x.HintText
+	}
+	return ""
+}
+
+func (x *MatchTacticalPuzzleRecord) GetTagMask() uint32 {
+	if x != nil {
+		return x.TagMask
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetSpecPayload() []byte {
+	if x != nil {
+		return x.SpecPayload
+	}
+	return nil
+}
+
+func (x *MatchTacticalPuzzleRecord) GetVerifiedBattleId() uint64 {
+	if x != nil {
+		return x.VerifiedBattleId
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetAuthorBestRounds() uint32 {
+	if x != nil {
+		return x.AuthorBestRounds
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetAttemptCount() uint32 {
+	if x != nil {
+		return x.AttemptCount
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetClearCount() uint32 {
+	if x != nil {
+		return x.ClearCount
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetGlobalBestRounds() uint32 {
+	if x != nil {
+		return x.GlobalBestRounds
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetLikeCount() uint32 {
+	if x != nil {
+		return x.LikeCount
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetCreatedMs() uint64 {
+	if x != nil {
+		return x.CreatedMs
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetPublishedMs() uint64 {
+	if x != nil {
+		return x.PublishedMs
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleRecord) GetUpdatedMs() uint64 {
+	if x != nil {
+		return x.UpdatedMs
+	}
+	return 0
+}
+
+// 万象残局坊：玩家单题挑战 / 通关 / 最少回合 / 点赞记录表（合并 1 表防多表膨胀）。
+type MatchTacticalPuzzleClearRecord struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PuzzleId       uint64                 `protobuf:"varint,1,opt,name=puzzle_id,json=puzzleId,proto3" json:"puzzle_id,omitempty"`
+	PlayerId       uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	Attempts       uint32                 `protobuf:"varint,3,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	Cleared        bool                   `protobuf:"varint,4,opt,name=cleared,proto3" json:"cleared,omitempty"`
+	BestRounds     uint32                 `protobuf:"varint,5,opt,name=best_rounds,json=bestRounds,proto3" json:"best_rounds,omitempty"` // 0=未通关
+	Liked          bool                   `protobuf:"varint,6,opt,name=liked,proto3" json:"liked,omitempty"`
+	FirstClearedMs uint64                 `protobuf:"varint,7,opt,name=first_cleared_ms,json=firstClearedMs,proto3" json:"first_cleared_ms,omitempty"`
+	UpdatedMs      uint64                 `protobuf:"varint,8,opt,name=updated_ms,json=updatedMs,proto3" json:"updated_ms,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MatchTacticalPuzzleClearRecord) Reset() {
+	*x = MatchTacticalPuzzleClearRecord{}
+	mi := &file_proto_match_match_authority_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MatchTacticalPuzzleClearRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MatchTacticalPuzzleClearRecord) ProtoMessage() {}
+
+func (x *MatchTacticalPuzzleClearRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_match_match_authority_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MatchTacticalPuzzleClearRecord.ProtoReflect.Descriptor instead.
+func (*MatchTacticalPuzzleClearRecord) Descriptor() ([]byte, []int) {
+	return file_proto_match_match_authority_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetPuzzleId() uint64 {
+	if x != nil {
+		return x.PuzzleId
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetPlayerId() uint64 {
+	if x != nil {
+		return x.PlayerId
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetAttempts() uint32 {
+	if x != nil {
+		return x.Attempts
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetCleared() bool {
+	if x != nil {
+		return x.Cleared
+	}
+	return false
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetBestRounds() uint32 {
+	if x != nil {
+		return x.BestRounds
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetLiked() bool {
+	if x != nil {
+		return x.Liked
+	}
+	return false
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetFirstClearedMs() uint64 {
+	if x != nil {
+		return x.FirstClearedMs
+	}
+	return 0
+}
+
+func (x *MatchTacticalPuzzleClearRecord) GetUpdatedMs() uint64 {
+	if x != nil {
+		return x.UpdatedMs
+	}
+	return 0
+}
+
 var File_proto_match_match_authority_proto protoreflect.FileDescriptor
 
 const file_proto_match_match_authority_proto_rawDesc = "" +
@@ -6244,7 +6567,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\aaccount\x18\x04 \x01(\tR\aaccount\x12%\n" +
 	"\x0eowner_revision\x18\x05 \x01(\x04R\rownerRevision\x12\x1d\n" +
 	"\n" +
-	"expires_ms\x18\x06 \x01(\x04R\texpiresMs:I\x8a\x92\xf4\x01\x14match_role_occupancy\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x1downer_kind,owner_id,player_id\"\x9d\x04\n" +
+	"expires_ms\x18\x06 \x01(\x04R\texpiresMs:I\x8a\x92\xf4\x01\x14match_role_occupancy\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x1downer_kind,owner_id,player_id\"\xeb\x04\n" +
 	"\x15MatchJoinIntentRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
@@ -6260,7 +6583,9 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\rexit_prepared\x18\n" +
 	" \x01(\bR\fexitPrepared\x12'\n" +
 	"\x0frequest_payload\x18\v \x01(\fR\x0erequestPayload\x12\x14\n" +
-	"\x05state\x18\f \x01(\rR\x05state:j\x8a\x92\xf4\x01\x11match_join_intent\x92\x92\xf4\x01\"player_id,request_high,request_lowڒ\xf4\x01(state,player_id,request_high,request_low\"\xd2\x04\n" +
+	"\x05state\x18\f \x01(\rR\x05state\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\r \x01(\x04R\tcreatedMs:\x98\x01\x8a\x92\xf4\x01\x11match_join_intent\x92\x92\xf4\x01\"player_id,request_high,request_lowڒ\xf4\x01Vstate,player_id,request_high,request_low;created_ms,player_id,request_high,request_low\"\xa3\x05\n" +
 	"\x17MatchDirectIntentRecord\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\rR\x04kind\x12\x19\n" +
 	"\bowner_id\x18\x02 \x01(\x04R\aownerId\x12!\n" +
@@ -6275,10 +6600,12 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0fspectator_exits\x18\n" +
 	" \x03(\v2\x1b.match.MatchSpectatorRecordR\x0espectatorExits\x12#\n" +
 	"\rexit_prepared\x18\v \x01(\bR\fexitPrepared\x12%\n" +
-	"\x0estart_original\x18\f \x01(\fR\rstartOriginal:\x90\x01\x8a\x92\xf4\x01\x13match_direct_intent\x92\x92\xf4\x01&kind,owner_id,request_high,request_lowڒ\xf4\x01Hexit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low\"\x92\x01\n" +
+	"\x0estart_original\x18\f \x01(\fR\rstartOriginal\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\r \x01(\x04R\tcreatedMs:\xc2\x01\x8a\x92\xf4\x01\x13match_direct_intent\x92\x92\xf4\x01&kind,owner_id,request_high,request_lowڒ\xf4\x01zexit_prepared,cancelled,battle_id,kind,owner_id,request_high,request_low;kind,created_ms,owner_id,request_high,request_low\"\x92\x01\n" +
 	"\x18MatchDirectStartOriginal\x129\n" +
 	"\tformation\x18\x01 \x01(\v2\x1b.match.MatchFormationRecordR\tformation\x12;\n" +
-	"\atickets\x18\x02 \x03(\v2!.match.MatchAuthorityTicketRecordR\atickets\"\xb7\x05\n" +
+	"\atickets\x18\x02 \x03(\v2!.match.MatchAuthorityTicketRecordR\atickets\"\xa8\x05\n" +
 	"\x1eMatchChallengeInvitationRecord\x12!\n" +
 	"\fchallenge_id\x18\x01 \x01(\x04R\vchallengeId\x120\n" +
 	"\x14challenger_player_id\x18\x02 \x01(\x04R\x12challengerPlayerId\x12(\n" +
@@ -6295,7 +6622,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	" \x01(\x04R\texpiresMs\x12\x14\n" +
 	"\x05state\x18\v \x01(\rR\x05state\x12\x1b\n" +
 	"\tbattle_id\x18\f \x01(\x04R\bbattleId\x120\n" +
-	"\x14custom_rules_payload\x18\r \x01(\fR\x12customRulesPayload:\xa5\x01\x8a\x92\xf4\x01\x1amatch_challenge_invitation\x92\x92\xf4\x01\fchallenge_idڒ\xf4\x01atarget_player_id,state,expires_ms,challenge_id;challenger_player_id,state,expires_ms,challenge_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x87\x01\n" +
+	"\x14custom_rules_payload\x18\r \x01(\fR\x12customRulesPayload:\x96\x01\x8a\x92\xf4\x01\x1amatch_challenge_invitation\x92\x92\xf4\x01\fchallenge_idڒ\xf4\x01atarget_player_id,state,expires_ms,challenge_id;challenger_player_id,state,expires_ms,challenge_id\"\x87\x01\n" +
 	"\x17MatchGlobalPolicyRecord\x12\x1b\n" +
 	"\tpolicy_id\x18\x01 \x01(\rR\bpolicyId\x12'\n" +
 	"\x0fcontract_digest\x18\x02 \x01(\fR\x0econtractDigest:&\x8a\x92\xf4\x01\x13match_global_policy\x92\x92\xf4\x01\tpolicy_id\"\x84\x01\n" +
@@ -6304,8 +6631,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x06ticket\x18\x02 \x01(\tR\x06ticket\x12\x1d\n" +
 	"\n" +
 	"team_index\x18\x03 \x01(\rR\tteamIndex\x12\x18\n" +
-	"\acaptain\x18\x04 \x01(\bR\acaptain\"\xf1\n" +
-	"\n" +
+	"\acaptain\x18\x04 \x01(\bR\acaptain\"\xa9\v\n" +
 	"\x14MatchFormationRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12!\n" +
 	"\foperation_id\x18\x02 \x01(\tR\voperationId\x12\x14\n" +
@@ -6339,7 +6665,8 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x11custom_duel_rules\x18\x1b \x01(\fR\x0fcustomDuelRules\x12&\n" +
 	"\x0fis_wuxing_tower\x18\x1c \x01(\bR\risWuxingTower\x120\n" +
 	"\x14jianghu_duel_context\x18\x1d \x01(\fR\x12jianghuDuelContext\x12$\n" +
-	"\x0etrial_vow_mask\x18\x1e \x01(\rR\ftrialVowMask:Y\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x012state,retry_at_ms;ranked_season_id,state,battle_id\"P\n" +
+	"\x0etrial_vow_mask\x18\x1e \x01(\rR\ftrialVowMask\x126\n" +
+	"\x17tactical_puzzle_context\x18\x1f \x01(\fR\x15tacticalPuzzleContext:Y\x8a\x92\xf4\x01\x0fmatch_formation\x92\x92\xf4\x01\tbattle_idڒ\xf4\x012state,retry_at_ms;ranked_season_id,state,battle_id\"P\n" +
 	"\x15MatchPreparedEndpoint\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\"\xec\x01\n" +
@@ -6396,7 +6723,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12target_instance_id\x18\f \x01(\tR\x10targetInstanceId\x128\n" +
 	"\x18outcome_protocol_version\x18\r \x01(\rR\x16outcomeProtocolVersion\x12)\n" +
 	"\x10result_published\x18\x0e \x01(\bR\x0fresultPublished\x12\"\n" +
-	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xb9\x04\n" +
+	"\rnext_retry_ms\x18\x0f \x01(\x04R\vnextRetryMs:`\x8a\x92\xf4\x01\x17match_battle_completion\x92\x92\xf4\x01\tbattle_idڒ\xf4\x011decision,result_published,next_retry_ms,battle_id\"\xdd\x04\n" +
 	"!MatchBattleSettlementSourceRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12)\n" +
@@ -6413,7 +6740,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	" \x01(\rR\n" +
 	"inboxState\x12%\n" +
 	"\x0edispatch_state\x18\v \x01(\rR\rdispatchState\x12\"\n" +
-	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:p\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x010dispatch_state,next_retry_ms,battle_id,player_id\"\xf1\x04\n" +
+	"\rnext_retry_ms\x18\f \x01(\x04R\vnextRetryMs:\x93\x01\x8a\x92\xf4\x01\x1ematch_battle_settlement_source\x92\x92\xf4\x01\x13battle_id,player_idڒ\xf4\x01Sdispatch_state,next_retry_ms,battle_id,player_id;player_id,dispatch_state,battle_id\"\xae\x05\n" +
 	"\x1bMatchManualResolutionRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x124\n" +
 	"\x06action\x18\x02 \x01(\x0e2\x1c.match.StrandedFormationModeR\x06action\x12F\n" +
@@ -6428,7 +6755,10 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0etickets_before\x18\n" +
 	" \x03(\v2!.match.MatchAuthorityTicketRecordR\rticketsBefore\x122\n" +
 	"\x15effective_deadline_ms\x18\v \x01(\x04R\x13effectiveDeadlineMs\x12)\n" +
-	"\x10replica_instance\x18\f \x01(\tR\x0freplicaInstance:*\x8a\x92\xf4\x01\x17match_manual_resolution\x92\x92\xf4\x01\tbattle_id\"\xa8\x02\n" +
+	"\x10replica_instance\x18\f \x01(\tR\x0freplicaInstance\x12\x1f\n" +
+	"\vapproval_id\x18\r \x01(\tR\n" +
+	"approvalId\x12\x1a\n" +
+	"\bapprover\x18\x0e \x01(\tR\bapprover:*\x8a\x92\xf4\x01\x17match_manual_resolution\x92\x92\xf4\x01\tbattle_id\"\xa8\x02\n" +
 	"\x17MatchBattleReportRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1d\n" +
 	"\n" +
@@ -6477,13 +6807,11 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12official_script_id\x18\x05 \x01(\rR\x10officialScriptId\x12(\n" +
 	"\x10player_script_id\x18\x06 \x01(\x04R\x0eplayerScriptId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\x8c\x05\n" +
+	"updated_ms\x18\a \x01(\x04R\tupdatedMs:J\x8a\x92\xf4\x01\x1bmatch_battle_script_loadout\x92\x92\xf4\x01%player_id,match_mode,battle_config_id\"\xfe\x04\n" +
 	"\x17MatchRankedSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12'\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12'\n" +
 	"\x0frank_generation\x18\x04 \x01(\x04R\x0erankGeneration\x12!\n" +
 	"\fsource_epoch\x18\x05 \x01(\x04R\vsourceEpoch\x12!\n" +
 	"\frule_version\x18\x06 \x01(\rR\vruleVersion\x12\x14\n" +
@@ -6498,7 +6826,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\rchampion_name\x18\x0e \x01(\tR\fchampionName\x122\n" +
 	"\x15champion_rating_centi\x18\x0f \x01(\x03R\x13championRatingCenti\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_id\"\xaa\x02\n" +
+	"updated_ms\x18\x10 \x01(\x04R\tupdatedMs::\x8a\x92\xf4\x01\x13match_ranked_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstate,season_idJ\x04\b\x03\x10\x04R\vseason_name\"\xaa\x02\n" +
 	"\x1cMatchRankedPlayerPrefsRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12.\n" +
 	"\x13character_preset_id\x18\x02 \x01(\rR\x11characterPresetId\x12\"\n" +
@@ -6557,7 +6885,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x0elast_battle_id\x18\t \x01(\x04R\flastBattleId\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\n" +
-	" \x01(\x04R\tupdatedMs:`\x8a\x92\xf4\x01\x14match_ranked_rivalry\x92\x92\xf4\x01\x1fseason_id,player_id,opponent_idڒ\xf4\x01\x1eseason_id,player_id,updated_ms\"\xfc\x05\n" +
+	" \x01(\x04R\tupdatedMs:`\x8a\x92\xf4\x01\x14match_ranked_rivalry\x92\x92\xf4\x01\x1fseason_id,player_id,opponent_idڒ\xf4\x01\x1eseason_id,player_id,updated_ms\"\xf1\x06\n" +
 	"\x1eMatchRankedFeaturedBuildRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tbuild_key\x18\x02 \x01(\tR\bbuildKey\x12$\n" +
@@ -6575,13 +6903,13 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x12featured_team_size\x18\r \x01(\rR\x10featuredTeamSize\x122\n" +
 	"\x15featured_total_rounds\x18\x0e \x01(\rR\x13featuredTotalRounds\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs:\x83\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01\x13season_id,build_keyڒ\xf4\x01Fseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id\"\xe6\t\n" +
+	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12$\n" +
+	"\x0ebuild_key_high\x18\x10 \x01(\x04R\fbuildKeyHigh\x12\"\n" +
+	"\rbuild_key_low\x18\x11 \x01(\x04R\vbuildKeyLow:\xae\x01\x8a\x92\xf4\x01\x1bmatch_ranked_featured_build\x92\x92\xf4\x01&season_id,build_key_high,build_key_lowڒ\xf4\x01Fseason_id,high_tier_wins,wins,featured_rating_centi;featured_battle_id\xe2\x92\xf4\x01\x13season_id,build_key\"\xd8\t\n" +
 	"\x1bMatchTournamentSeasonRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1d\n" +
 	"\n" +
-	"season_key\x18\x02 \x01(\tR\tseasonKey\x12\x1f\n" +
-	"\vseason_name\x18\x03 \x01(\tR\n" +
-	"seasonName\x12!\n" +
+	"season_key\x18\x02 \x01(\tR\tseasonKey\x12!\n" +
 	"\frule_version\x18\x04 \x01(\rR\vruleVersion\x12\x14\n" +
 	"\x05stage\x18\x05 \x01(\rR\x05stage\x122\n" +
 	"\x15registration_start_ms\x18\x06 \x01(\x04R\x13registrationStartMs\x12,\n" +
@@ -6608,7 +6936,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x13final_mvp_player_id\x18\x19 \x01(\x04R\x10finalMvpPlayerId\x121\n" +
 	"\x15final_mvp_player_name\x18\x1a \x01(\tR\x12finalMvpPlayerName\x12&\n" +
 	"\x0ffinal_mvp_score\x18\x1b \x01(\rR\rfinalMvpScore\x12.\n" +
-	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x14\x10\x15R\x15champion_salute_count\"b\n" +
+	"\x13champion_honor_bits\x18\x1c \x01(\rR\x11championHonorBits:>\x8a\x92\xf4\x01\x17match_tournament_season\x92\x92\xf4\x01\tseason_idڒ\xf4\x01\x0fstage,season_idJ\x04\b\x03\x10\x04J\x04\b\x14\x10\x15R\vseason_nameR\x15champion_salute_count\"b\n" +
 	"\"MatchTournamentChampionMembersBlob\x12<\n" +
 	"\amembers\x18\x01 \x03(\v2\".match.MatchTournamentMemberRecordR\amembers\"\xa7\x06\n" +
 	"\x1aMatchTournamentSquadRecord\x12\x19\n" +
@@ -6728,7 +7056,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\bsquad_id\x18\x03 \x01(\x04R\asquadId\x12\x1a\n" +
 	"\brewarded\x18\x04 \x01(\bR\brewarded\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:T\x8a\x92\xf4\x01\x16match_tournament_cheer\x92\x92\xf4\x01\x13season_id,player_idڒ\xf4\x01\x1cseason_id,squad_id,player_id\"\xea\x04\n" +
+	"created_ms\x18\x05 \x01(\x04R\tcreatedMs:T\x8a\x92\xf4\x01\x16match_tournament_cheer\x92\x92\xf4\x01\x13season_id,player_idڒ\xf4\x01\x1cseason_id,squad_id,player_id\"\xa6\x05\n" +
 	"\x1bMatchTournamentRewardRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1b\n" +
@@ -6751,7 +7079,10 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\n" +
 	"claimed_ms\x18\x0e \x01(\x04R\tclaimedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs:\x84\x01\x8a\x92\xf4\x01\x17match_tournament_reward\x92\x92\xf4\x01\x1dseason_id,player_id,tier_kindڒ\xf4\x01Aplayer_id,season_id,tier_kind;delivery_state,updated_ms,reward_id\"\xa1\x04\n" +
+	"updated_ms\x18\x0f \x01(\x04R\tupdatedMs\x12\x1d\n" +
+	"\n" +
+	"mail_title\x18\x10 \x01(\tR\tmailTitle\x12\x1b\n" +
+	"\tmail_body\x18\x11 \x01(\tR\bmailBody:\x84\x01\x8a\x92\xf4\x01\x17match_tournament_reward\x92\x92\xf4\x01\x1dseason_id,player_id,tier_kindڒ\xf4\x01Aplayer_id,season_id,tier_kind;delivery_state,updated_ms,reward_id\"\xa1\x04\n" +
 	"\x1fMatchTournamentPredictionRecord\x12\x1b\n" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x19\n" +
@@ -6768,7 +7099,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"created_ms\x18\n" +
 	" \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\v \x01(\x04R\tupdatedMs:\x8c\x01\x8a\x92\xf4\x01\x1bmatch_tournament_prediction\x92\x92\xf4\x01\x1cseason_id,player_id,match_idڒ\xf4\x01Fseason_id,match_id,predicted_squad_id;season_id,result_state,player_id\"\xeb\a\n" +
+	"updated_ms\x18\v \x01(\x04R\tupdatedMs:\x8c\x01\x8a\x92\xf4\x01\x1bmatch_tournament_prediction\x92\x92\xf4\x01\x1cseason_id,player_id,match_idڒ\xf4\x01Fseason_id,match_id,predicted_squad_id;season_id,result_state,player_id\"\xdc\a\n" +
 	" MatchJianghuDuelInvitationRecord\x12$\n" +
 	"\x0eduel_invite_id\x18\x01 \x01(\x04R\fduelInviteId\x12\x1b\n" +
 	"\twrit_tier\x18\x02 \x01(\rR\bwritTier\x12\x1b\n" +
@@ -6794,7 +7125,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\x13confirm_deadline_ms\x18\x13 \x01(\x04R\x11confirmDeadlineMs\x12\x1b\n" +
 	"\tbattle_id\x18\x14 \x01(\x04R\bbattleId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x15 \x01(\x04R\tupdatedMs:\xb0\x01\x8a\x92\xf4\x01\x1dmatch_jianghu_duel_invitation\x92\x92\xf4\x01\x0eduel_invite_idڒ\xf4\x01gtarget_captain_id,state,expires_ms,duel_invite_id;challenger_captain_id,state,expires_ms,duel_invite_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x90\x03\n" +
+	"updated_ms\x18\x15 \x01(\x04R\tupdatedMs:\xa1\x01\x8a\x92\xf4\x01\x1dmatch_jianghu_duel_invitation\x92\x92\xf4\x01\x0eduel_invite_idڒ\xf4\x01gtarget_captain_id,state,expires_ms,duel_invite_id;challenger_captain_id,state,expires_ms,duel_invite_id\"\x81\x03\n" +
 	"\x1eMatchJianghuDuelCooldownRecord\x120\n" +
 	"\x14challenger_player_id\x18\x01 \x01(\x04R\x12challengerPlayerId\x12(\n" +
 	"\x10target_player_id\x18\x02 \x01(\x04R\x0etargetPlayerId\x12*\n" +
@@ -6802,7 +7133,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\aday_key\x18\x04 \x01(\rR\x06dayKey\x122\n" +
 	"\x15daily_unmatched_count\x18\x05 \x01(\rR\x13dailyUnmatchedCount\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:z\x8a\x92\xf4\x01\x1bmatch_jianghu_duel_cooldown\x92\x92\xf4\x01%challenger_player_id,target_player_idڒ\xf4\x01\x1cchallenger_player_id,day_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xec\x03\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:k\x8a\x92\xf4\x01\x1bmatch_jianghu_duel_cooldown\x92\x92\xf4\x01%challenger_player_id,target_player_idڒ\xf4\x01\x1cchallenger_player_id,day_key\"\xec\x03\n" +
 	"\x19MatchGrudgeRelationRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12$\n" +
@@ -6817,7 +7148,7 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"loseStreak\x12$\n" +
 	"\x0elast_battle_ms\x18\n" +
 	" \x01(\x04R\flastBattleMs\x12\x1c\n" +
-	"\tdismissed\x18\v \x01(\bR\tdismissed:\x81\x01\x8a\x92\xf4\x01\x15match_grudge_relation\x92\x92\xf4\x01'player_id,owner_revision,peer_player_idڒ\xf4\x01'player_id,owner_revision,last_battle_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xda\x03\n" +
+	"\tdismissed\x18\v \x01(\bR\tdismissed:\x81\x01\x8a\x92\xf4\x01\x15match_grudge_relation\x92\x92\xf4\x01'player_id,owner_revision,peer_player_idڒ\xf4\x016player_id,owner_revision,last_battle_ms;peer_player_id\"\xcb\x03\n" +
 	"\x14MatchGrudgeLogRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12%\n" +
 	"\x0eowner_revision\x18\x02 \x01(\x04R\rownerRevision\x12$\n" +
@@ -6828,16 +7159,11 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"\twrit_tier\x18\a \x01(\rR\bwritTier\x12\x1b\n" +
 	"\tteam_size\x18\b \x01(\rR\bteamSize\x12\x1f\n" +
 	"\vfinished_ms\x18\t \x01(\x04R\n" +
-	"finishedMs:\x92\x01\x8a\x92\xf4\x01\x10match_grudge_log\x92\x92\xf4\x011player_id,owner_revision,peer_player_id,battle_idڒ\xf4\x013player_id,owner_revision,peer_player_id,finished_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xbc\x02\n" +
-	"\x18MatchJianghuRefundRecord\x12$\n" +
-	"\x0eduel_invite_id\x18\x01 \x01(\x04R\fduelInviteId\x12\x1b\n" +
-	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12&\n" +
-	"\x0fpayer_player_id\x18\x03 \x01(\x04R\rpayerPlayerId\x12\x1b\n" +
-	"\twrit_tier\x18\x04 \x01(\rR\bwritTier\x12$\n" +
-	"\x0erefund_mail_id\x18\x05 \x01(\x04R\frefundMailId\x12\x16\n" +
-	"\x06reason\x18\x06 \x01(\tR\x06reason\x12\x1d\n" +
+	"finishedMs:\x83\x01\x8a\x92\xf4\x01\x10match_grudge_log\x92\x92\xf4\x011player_id,owner_revision,peer_player_id,battle_idڒ\xf4\x013player_id,owner_revision,peer_player_id,finished_ms\"\x7f\n" +
+	"\x18MatchGrudgeAppliedRecord\x12\x1b\n" +
+	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\a \x01(\x04R\tcreatedMs:;\x8a\x92\xf4\x01\x14match_jianghu_refund\x92\x92\xf4\x01\x0eduel_invite_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xb6\x03\n" +
+	"applied_ms\x18\x02 \x01(\x04R\tappliedMs:'\x8a\x92\xf4\x01\x14match_grudge_applied\x92\x92\xf4\x01\tbattle_id\"\xa7\x03\n" +
 	"\x1dMatchTrialChallengeCardRecord\x12\x17\n" +
 	"\acard_id\x18\x01 \x01(\x04R\x06cardId\x12&\n" +
 	"\x0fowner_player_id\x18\x02 \x01(\x04R\rownerPlayerId\x12\x1b\n" +
@@ -6849,7 +7175,43 @@ const file_proto_match_match_authority_proto_rawDesc = "" +
 	"created_ms\x18\a \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"expires_ms\x18\b \x01(\x04R\texpiresMs\x12\x1b\n" +
-	"\tcard_view\x18\t \x01(\fR\bcardView:t\x8a\x92\xf4\x01\x1amatch_trial_challenge_card\x92\x92\xf4\x01\acard_idڒ\xf4\x015owner_player_id,created_ms,card_id;expires_ms,card_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04*\xcc\x03\n" +
+	"\tcard_view\x18\t \x01(\fR\bcardView:e\x8a\x92\xf4\x01\x1amatch_trial_challenge_card\x92\x92\xf4\x01\acard_idڒ\xf4\x015owner_player_id,created_ms,card_id;expires_ms,card_id\"\x98\x06\n" +
+	"\x19MatchTacticalPuzzleRecord\x12\x1b\n" +
+	"\tpuzzle_id\x18\x01 \x01(\x04R\bpuzzleId\x12(\n" +
+	"\x10author_player_id\x18\x02 \x01(\x04R\x0eauthorPlayerId\x12\x1f\n" +
+	"\vauthor_name\x18\x03 \x01(\tR\n" +
+	"authorName\x12\x14\n" +
+	"\x05state\x18\x04 \x01(\rR\x05state\x12#\n" +
+	"\rspec_revision\x18\x05 \x01(\rR\fspecRevision\x12\x14\n" +
+	"\x05title\x18\x06 \x01(\tR\x05title\x12\x1b\n" +
+	"\thint_text\x18\a \x01(\tR\bhintText\x12\x19\n" +
+	"\btag_mask\x18\b \x01(\rR\atagMask\x12!\n" +
+	"\fspec_payload\x18\t \x01(\fR\vspecPayload\x12,\n" +
+	"\x12verified_battle_id\x18\n" +
+	" \x01(\x04R\x10verifiedBattleId\x12,\n" +
+	"\x12author_best_rounds\x18\v \x01(\rR\x10authorBestRounds\x12#\n" +
+	"\rattempt_count\x18\f \x01(\rR\fattemptCount\x12\x1f\n" +
+	"\vclear_count\x18\r \x01(\rR\n" +
+	"clearCount\x12,\n" +
+	"\x12global_best_rounds\x18\x0e \x01(\rR\x10globalBestRounds\x12\x1d\n" +
+	"\n" +
+	"like_count\x18\x0f \x01(\rR\tlikeCount\x12\x1d\n" +
+	"\n" +
+	"created_ms\x18\x10 \x01(\x04R\tcreatedMs\x12!\n" +
+	"\fpublished_ms\x18\x11 \x01(\x04R\vpublishedMs\x12\x1d\n" +
+	"\n" +
+	"updated_ms\x18\x12 \x01(\x04R\tupdatedMs:\x96\x01\x8a\x92\xf4\x01\x15match_tactical_puzzle\x92\x92\xf4\x01\tpuzzle_idڒ\xf4\x01iauthor_player_id,updated_ms,puzzle_id;state,like_count,clear_count,puzzle_id;state,published_ms,puzzle_id\"\xf5\x02\n" +
+	"\x1eMatchTacticalPuzzleClearRecord\x12\x1b\n" +
+	"\tpuzzle_id\x18\x01 \x01(\x04R\bpuzzleId\x12\x1b\n" +
+	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1a\n" +
+	"\battempts\x18\x03 \x01(\rR\battempts\x12\x18\n" +
+	"\acleared\x18\x04 \x01(\bR\acleared\x12\x1f\n" +
+	"\vbest_rounds\x18\x05 \x01(\rR\n" +
+	"bestRounds\x12\x14\n" +
+	"\x05liked\x18\x06 \x01(\bR\x05liked\x12(\n" +
+	"\x10first_cleared_ms\x18\a \x01(\x04R\x0efirstClearedMs\x12\x1d\n" +
+	"\n" +
+	"updated_ms\x18\b \x01(\x04R\tupdatedMs:c\x8a\x92\xf4\x01\x1bmatch_tactical_puzzle_clear\x92\x92\xf4\x01\x13puzzle_id,player_idڒ\xf4\x01&player_id,cleared,updated_ms,puzzle_id*\xcc\x03\n" +
 	"\x1fMatchBattleCompletionSourceKind\x12.\n" +
 	"*MATCH_BATTLE_COMPLETION_SOURCE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$MATCH_BATTLE_COMPLETION_SOURCE_KAFKA\x10\x01\x12-\n" +
@@ -6873,7 +7235,7 @@ func file_proto_match_match_authority_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_match_match_authority_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
+var file_proto_match_match_authority_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_proto_match_match_authority_proto_goTypes = []any{
 	(MatchBattleCompletionSourceKind)(0),       // 0: match.MatchBattleCompletionSourceKind
 	(*MatchNetworkProfile)(nil),                // 1: match.MatchNetworkProfile
@@ -6925,24 +7287,26 @@ var file_proto_match_match_authority_proto_goTypes = []any{
 	(*MatchJianghuDuelCooldownRecord)(nil),     // 47: match.MatchJianghuDuelCooldownRecord
 	(*MatchGrudgeRelationRecord)(nil),          // 48: match.MatchGrudgeRelationRecord
 	(*MatchGrudgeLogRecord)(nil),               // 49: match.MatchGrudgeLogRecord
-	(*MatchJianghuRefundRecord)(nil),           // 50: match.MatchJianghuRefundRecord
+	(*MatchGrudgeAppliedRecord)(nil),           // 50: match.MatchGrudgeAppliedRecord
 	(*MatchTrialChallengeCardRecord)(nil),      // 51: match.MatchTrialChallengeCardRecord
-	(*NetworkProbeReceipt)(nil),                // 52: match.NetworkProbeReceipt
-	(BattleOutcomeDecision)(0),                 // 53: match.BattleOutcomeDecision
-	(StrandedFormationMode)(0),                 // 54: match.StrandedFormationMode
-	(StrandedFormationClass)(0),                // 55: match.StrandedFormationClass
+	(*MatchTacticalPuzzleRecord)(nil),          // 52: match.MatchTacticalPuzzleRecord
+	(*MatchTacticalPuzzleClearRecord)(nil),     // 53: match.MatchTacticalPuzzleClearRecord
+	(*NetworkProbeReceipt)(nil),                // 54: match.NetworkProbeReceipt
+	(BattleOutcomeDecision)(0),                 // 55: match.BattleOutcomeDecision
+	(StrandedFormationMode)(0),                 // 56: match.StrandedFormationMode
+	(StrandedFormationClass)(0),                // 57: match.StrandedFormationClass
 }
 var file_proto_match_match_authority_proto_depIdxs = []int32{
-	52, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
+	54, // 0: match.MatchNetworkProfile.receipts:type_name -> match.NetworkProbeReceipt
 	2,  // 1: match.MatchDirectIntentRecord.spectator_exits:type_name -> match.MatchSpectatorRecord
 	14, // 2: match.MatchDirectStartOriginal.formation:type_name -> match.MatchFormationRecord
 	6,  // 3: match.MatchDirectStartOriginal.tickets:type_name -> match.MatchAuthorityTicketRecord
 	13, // 4: match.MatchFormationRecord.members:type_name -> match.MatchFormationMember
 	15, // 5: match.MatchFormationRecord.prepared:type_name -> match.MatchPreparedEndpoint
-	53, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
+	55, // 6: match.MatchBattleCompletionRecord.decision:type_name -> match.BattleOutcomeDecision
 	0,  // 7: match.MatchBattleCompletionRecord.source_kind:type_name -> match.MatchBattleCompletionSourceKind
-	54, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
-	55, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
+	56, // 8: match.MatchManualResolutionRecord.action:type_name -> match.StrandedFormationMode
+	57, // 9: match.MatchManualResolutionRecord.formation_class:type_name -> match.StrandedFormationClass
 	6,  // 10: match.MatchManualResolutionRecord.tickets_before:type_name -> match.MatchAuthorityTicketRecord
 	39, // 11: match.MatchTournamentChampionMembersBlob.members:type_name -> match.MatchTournamentMemberRecord
 	12, // [12:12] is the sub-list for method output_type
@@ -6965,7 +7329,7 @@ func file_proto_match_match_authority_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_match_match_authority_proto_rawDesc), len(file_proto_match_match_authority_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   51,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

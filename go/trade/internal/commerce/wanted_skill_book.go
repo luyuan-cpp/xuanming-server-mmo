@@ -83,34 +83,25 @@ func WantedSellerNetGold(reward uint64) uint64 {
 	return reward - tax
 }
 
-// WantedSkill 是一门技能在配表里的展示信息。
-type WantedSkill struct {
-	ScrollID   uint32
-	SkillName  string
-	ScrollName string
-}
-
-// WantedSkillCatalog 查一门技能能不能悬赏求书。生产读 Skill 与 SkillScrollCraft 两张表(TableWantedSkills),单测注入假表。
-// 返回值:配表里查得到时 info 带名字与所属卷宗(展示用,不论能不能悬赏);eligible 是这门技能此刻能不能发榜。
+// WantedSkillCatalog 查一门技能此刻能不能悬赏求书,能的话回它所属的卷宗。
+// 生产读 Skill 与 SkillScrollCraft 两张表(TableWantedSkills),单测注入假表。
 type WantedSkillCatalog interface {
-	WantedSkill(skillTableID uint32) (info WantedSkill, eligible bool)
+	WantedSkillScroll(skillTableID uint32) (scrollID uint32, eligible bool)
 }
 
 // TableWantedSkills 读全局表管理器(svc 启动时经 tablebundle 加载,热更提交之后读到新快照),每次现查、不缓存行(data/AGENTS.md「只存 id」)。
 type TableWantedSkills struct{}
 
-func (TableWantedSkills) WantedSkill(id uint32) (WantedSkill, bool) {
+func (TableWantedSkills) WantedSkillScroll(id uint32) (uint32, bool) {
 	skill, ok := tablemgr.SkillTableManagerInstance.FindById(id)
 	if !ok || skill == nil {
-		return WantedSkill{}, false
+		return 0, false
 	}
-	info := WantedSkill{ScrollID: skill.GetScrollId(), SkillName: skill.GetName()}
 	scroll, ok := tablemgr.SkillScrollCraftTableManagerInstance.FindById(skill.GetScrollId())
-	if !ok || scroll == nil {
-		return info, false
+	if !ok || scroll == nil || !wantedSkillEligible(skill, scroll) {
+		return 0, false
 	}
-	info.ScrollName = scroll.GetName()
-	return info, wantedSkillEligible(skill, scroll)
+	return skill.GetScrollId(), true
 }
 
 // wantedSkillEligible 与 C++ PlayerCraftSystem::PostWantedOrder 的判据逐条一致:常规永久技能(非赛季、永久战斗模式、非稀世),
@@ -135,7 +126,7 @@ func (e *Engine) CreateWantedSkillBookOrder(ctx context.Context, me uint64, in *
 	if in.GetRewardGold() < WantedRewardMinGold || in.GetRewardGold() > WantedRewardMaxGold {
 		return nil, ErrInvalid
 	}
-	skill, eligible := e.WantedSkills.WantedSkill(in.GetSkillTableId())
+	scrollID, eligible := e.WantedSkills.WantedSkillScroll(in.GetSkillTableId())
 	if !eligible {
 		return nil, ErrInvalid
 	}
@@ -145,7 +136,7 @@ func (e *Engine) CreateWantedSkillBookOrder(ctx context.Context, me uint64, in *
 	}
 	terms := &tradepb.TradeWantedSkillBookTerms{
 		SkillTableId:           in.GetSkillTableId(),
-		ScrollId:               skill.ScrollID,
+		ScrollId:               scrollID,
 		RequireMasterSignature: in.GetRequireMasterSignature(),
 		RewardGold:             in.GetRewardGold(),
 		SellerNetGold:          WantedSellerNetGold(in.GetRewardGold()),
@@ -389,7 +380,8 @@ func wantedBookMatches(book *assetpb.AssetBundle, terms *tradepb.TradeWantedSkil
 	if sealed.GetRarityTier() != 0 || sealed.GetSkillTableId() != terms.GetSkillTableId() {
 		return false
 	}
-	return !terms.GetRequireMasterSignature() || sealed.GetCrafterName() != "" && sealed.GetCrafterPlayerId() != 0
+	// 有没有署名只看宗师玩家 ID：名字取不到时服务端存空串（docs/design/localization-ui-text-system.md §九）。
+	return !terms.GetRequireMasterSignature() || sealed.GetCrafterPlayerId() != 0
 }
 
 // WantedPhase 是求购单给客户端看的阶段,由合同状态推导,不落库。

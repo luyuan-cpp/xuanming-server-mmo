@@ -2,7 +2,7 @@
 
 > 设计与理由：[player-data-capacity-and-slimming-audit.md](../design/player-data-capacity-and-slimming-audit.md) §7–§9。
 > 负责人口径：个人游戏、未上线、玩家数据可全清；全部在 main 上改、不开分支、不提交；按最标准的做法定，不等压测；Java 只登记待做。
-> Claude 已改完代码与文档：2026-12-09 第一批；2026-12-10 补了成局表建房原件的清理、点名成局意图类型的统一、请求收据的保留期清理（服务端加客户端）；2026-12-11 做了已提交快照只留证据、删掉 10 个没人读的存档字段、灵市与游历手记的表行数启动校验；游历手记又补了每期纪念键数校验、开卡附赠框的扣款前预检、两张表的 id 钉死（审计文档 §9.3 末尾）。**都没有编译、没有跑测**。§1–§5 是 Gemini 的活，§6 是没做的部分与原因。
+> Claude 已改完代码与文档：2026-12-09 第一批；2026-12-10 补了成局表建房原件的清理、点名成局意图类型的统一、请求收据的保留期清理（服务端加客户端）；2026-12-11 做了已提交快照只留证据、删掉 10 个没人读的存档字段、灵市与游历手记的表行数启动校验；游历手记又补了档位序号上限 32（每期纪念键数按构造封顶）、开卡附赠框每个套餐只送一次（新存档字段）、三张表的 id 钉死（审计文档 §9.3 末尾）。**都没有编译、没有跑测**。§1–§5 是 Gemini 的活，§6 是没做的部分与原因。
 
 ## 1. 生成与编译
 
@@ -19,15 +19,16 @@
      - `proto/common/component/player_festival_beast_comp.proto`：`FestivalBeastPeriodProgress` 4、`FestivalBeastPermanentEligibility` 6。
      - `proto/common/component/player_trial_journal_comp.proto`：`TrialJournalSoloRecord` 2、`TrialJournalCoopRecord` 3。
      - `proto/common/component/player_travel_pass_comp.proto`：`TravelPassSeasonProgress` 8。
+   - 2026-12-11 新加的存档字段：`proto/common/component/player_travel_pass_comp.proto` 的 `PlayerTravelPassComp.bonus_frame_granted_plan_mask = 7`（服务端内部存档，不在客户端生成集合里）。
    - 生成器会重出 `proto/persist_schema_gen.txt`（`tools/proto_generator/protogen/internal/persistschema`），给删掉的字段补 `retired=` 行，不手改。生成器报「删字段没写 reserved」就是哪里漏写了，回报 Claude。
    - `PlayerComp`、`PlayerBattleResultComp`、`PlayerTrialJournalComp` 在客户端的生成集合里：服务端生成完，在 `mmorpg-client` 跑 `tools/gen_proto.ps1`、`tools/gen_messageids.ps1`（`docs/rules/proto-and-tables.md` §2）。客户端脚本没有读这些字段，重新生成后不用改客户端代码。
 2. 编译 scene（C++）与受影响的 Go 服务：`shared`、`player_inbox`、`mail`、`match`、`data_service`、`friend`、`trade`、`guild`。
 3. 客户端这次改了 C#（§5），并且要重新生成协议（见上），在 `mmorpg-client` 跑 `tools/client_compile_check.ps1`。
-4. （2026-12-11 补）`dev.bat export` 导一次表。`data/schema/travelpassseason_table.proto`、`travelpasstier_table.proto` 加了表级 `(cfg_ids_permanent)`，导表器会打两条「台账缺失、按当前表初始化」的 WARNING，新建 `tools/data_table_exporter/state/permanent_ids/travelpassseason_ids.txt`（1..6）与 `travelpasstier_ids.txt`（101..610 共 60 行），这是预期的；两个台账和导出产物一起提交。别的报错回报 Claude。
+4. （2026-12-11 补）`dev.bat export` 导一次表。`data/schema/travelpassseason_table.proto`、`travelpasstier_table.proto`、`afkpassrule_table.proto` 加了表级 `(cfg_ids_permanent)`，缺台账时导表器打「台账缺失、按当前表初始化」的 WARNING 并新建 `tools/data_table_exporter/state/permanent_ids/` 下的 `travelpassseason_ids.txt`（1..6）、`travelpasstier_ids.txt`（101..610 共 60 行）、`afkpassrule_ids.txt`（1、2），这是预期的；三个台账和导出产物一起提交。别的报错回报 Claude。
 
 ## 2. 清档与建表（上线前一次性）
 
-B1 / B2 让旧存档 fail-closed，按 [stress-testing.md](../rules/stress-testing.md) 的清场流程全清：
+B1 / B2 让旧存档 fail-closed；2026-12-11 起，旧存档里有开卡附赠框、却没有套餐位（`bonus_frame_granted_plan_mask`）的也算坏存档，游历手记的界面、积点、领奖、佩戴都会被拒。按 [stress-testing.md](../rules/stress-testing.md) 的清场流程全清：
 - MySQL 全部逻辑库，包括 Go 各服务的 seq 表；
 - Redis；
 - Kafka；
@@ -74,8 +75,8 @@ Go 真库用例：
 C++（2026-12-11 新加或改过的，`bag_test`、`cross_zone_test`）：
 - `cpp/tests/cross_zone_test/save_seq_test.cpp`：`SaveSeq.SnapshotKeepsOnlyCommitEvidence`（快照只留证据）、原有的 `SaveSeq.SnapshotStripsLastSaveSeq`。
 - `cpp/tests/bag_test/player_travel_pass_test.cpp`：`PlayerTravelPassTest.MoreSeasonRowsThanThePlayerCapFailValidation`，加整个文件（`RevokePremiumFromChargeback` 少了时刻参数）。
-  - 同日补的：`TierIndexChangedUnderTheSameIdFailsValidation`（档位 id 必须等于期次 id × 100 + 序号）、`MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`（每期带纪念键的格子不超过 64）。期次数上限那条改成按这条规则生成档位 id。
-- `cpp/tests/bag_test/afk_pass_test.cpp`：`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`，加整个文件（`AfkPassSystem::Buy` 多了一步扣款前预检）。
+  - 同日补的：`TierIndexChangedUnderTheSameIdFailsValidation`（档位 id 必须等于期次 id × 100 + 序号）、`TierIndexBeyondThePerSeasonCapFailsValidation`（档位序号不超过 32，每期纪念键数按构造不超过 64）、`TravelPassRulesTest.BonusFrameIsRecordedOncePerPlan`（开卡附赠框每个套餐只送一次）。期次数上限那条改成按档位 id 规则生成档位 id。
+- `cpp/tests/bag_test/afk_pass_test.cpp`：`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`，加整个文件（`AfkPassSystem::Buy` 多了一步扣款前预检；坏存档零扣费拒绝，正常开卡后核套餐位）。
 - `cpp/tests/bag_test/player_spirit_shop_test.cpp`：`PlayerSpiritShopTest.MoreLimitedGoodsRowsThanThePlayerCapFailValidation`。
 - 删字段改到的：`persist_round_trip_test.cpp`、`player_battle_settlement_test.cpp`、`player_festival_beast_test.cpp`，以及试炼手记、改名的用例整组重跑。
 - 读已提交快照的各组用例整组重跑：`asset_op_system_test.cpp`、`player_inbox_system_test.cpp`、`player_inbox_reply_test.cpp`、`player_activity_system_test.cpp`、`player_equipment_craft_test.cpp`、`player_equipment_material_reward_test.cpp`、`player_equip_loadout_test.cpp`、`player_feature_persistence_test.cpp`、`player_festival_beast_test.cpp`、`player_battle_settlement_test.cpp`、`cross_zone_test.cpp`。
@@ -99,7 +100,7 @@ PowerShell 契约：
 - 组队后整队开战、开战后撤销；组队动作（邀请、踢人、转让、离队）。
 - 点名成局的各个入口各开一局：赛事对局、瑞兽、天墉生死状、万象残局、切磋、帮战（意图类型的判定这次统一过，残局的类型号由 7 改成 8）。
 - match 启动日志里没有 `CheckCandidateIndexes` 的拒绝；`match_loop_last_run_unixtime{point="match.request_receipt.purge"}` 每分钟前进，`match_retention_purge_failures_total{purge="request_receipt"}` 不增长。删除行数的计数器 `match_request_receipt_purged_total` 要等真有行被删才出现。
-- 2026-12-11 改到的路径各走一遍：改名、瑞兽胜场与领取、试炼手记刷新最佳回合、游历手记积点 / 解锁典藏 / 领奖、战斗结算界面、资产到账与收件箱确认（已提交快照只留证据，确认要照常回）。scene 启动日志里有 `[SpiritShop] Table check finished ... ok=true`，没有 `[TravelPass] TravelPassSeason has ... rows` 这一行，也没有 `[TravelPass] Invalid TravelPassTier rows`（档位 id 规则）和 `cosmetic rewards, more than the per-season cap`。买一张季享卡，照常开卡并拿到附赠头像框。
+- 2026-12-11 改到的路径各走一遍：改名、瑞兽胜场与领取、试炼手记刷新最佳回合、游历手记积点 / 解锁典藏 / 领奖、战斗结算界面、资产到账与收件箱确认（已提交快照只留证据，确认要照常回）。scene 启动日志里有 `[SpiritShop] Table check finished ... ok=true`，没有 `[TravelPass] TravelPassSeason has ... rows` 这一行，也没有 `[TravelPass] Invalid TravelPassTier rows`（档位 id 规则、序号 1..32）。买一张季享卡，照常开卡并拿到附赠头像框；接着再买一张，照常加 90 天、头像框不重复送。
 
 ## 5. 客户端改动（`mmorpg-client`，同样没有编译、没有跑测）
 

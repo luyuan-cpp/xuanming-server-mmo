@@ -352,11 +352,11 @@ func TestOfficialRefundEndsTheContractWithoutLegs(t *testing.T) {
 		changes  []partyRoleChange
 		delivery string
 	}{
-		"发放被拒":             {legs: rejected(), delivery: "REFUND_PENDING"},
-		"从没发过":             {delivery: "REFUND_PENDING"},
-		"买家角色已换主":          {changes: sold, delivery: "REFUND_PENDING"},
-		"买家角色已换主且发放被拒":     {legs: rejected(), changes: sold, delivery: "REFUND_PENDING"},
-		"买家角色已删":           {changes: deleted, delivery: "REFUND_PENDING"},
+		"发放被拒":         {legs: rejected(), delivery: "REFUND_PENDING"},
+		"从没发过":         {delivery: "REFUND_PENDING"},
+		"买家角色已换主":      {changes: sold, delivery: "REFUND_PENDING"},
+		"买家角色已换主且发放被拒": {legs: rejected(), changes: sold, delivery: "REFUND_PENDING"},
+		"买家角色已删":       {changes: deleted, delivery: "REFUND_PENDING"},
 		// 原发放确实交付过又被扣回:交付待办早按 DELIVERED 了结,退款由扣回待办的回执带回。
 		"已扣回而撤销又被撤回":       {revision: 2, legs: clawedBack(), delivery: "DELIVERED"},
 		"已扣回而撤销又被撤回且买家已换主": {revision: 2, legs: clawedBack(), changes: sold, delivery: "DELIVERED"},
@@ -750,11 +750,11 @@ func TestPartialCreditReissuesOnlyTheShortfall(t *testing.T) {
 // 缺口要与证据对得上:不在包里、不符合发放顺序、整条腿、点名不清的一律拒绝,合同不改。
 func TestPartialCreditShortfallRefusals(t *testing.T) {
 	for name, spec := range map[string]string{
-		"不在包里":         "buyer_receive=instance:999",
+		"不在包里": "buyer_receive=instance:999",
 		"违反发放顺序:实例缺了货币却到账": "buyer_receive=instance:502,pet",
 		"违反发放顺序:前一件缺后一件到账": "buyer_receive=instance:501,pet,currency:1",
-		"不是部分发放的腿":     "seller_receive=currency:1",
-		"没有这条腿":        "nope=currency:1",
+		"不是部分发放的腿":         "seller_receive=currency:1",
+		"没有这条腿":            "nope=currency:1",
 	} {
 		t.Run(name, func(t *testing.T) {
 			r, w := partialTrade()
@@ -889,7 +889,7 @@ func TestPartialDebitRefusals(t *testing.T) {
 		spec  string
 	}{
 		"扣到的实例没有托管原件": {instanceDebit, "seller_debit=instance:302,pet,currency:1"},
-		"实例没扣到时宝宝不会扣":  {instanceDebit, "seller_debit=instance:301,instance:302,currency:1"},
+		"实例没扣到时宝宝不会扣": {instanceDebit, "seller_debit=instance:301,instance:302,currency:1"},
 		"货币缺的不是后缀": {&assetpb.AssetBundle{Items: []*assetpb.ItemGrant{{ConfigId: 10, Count: 1}},
 			Currencies: []*assetpb.CurrencyAmount{{CurrencyType: 1, Amount: 5}, {CurrencyType: 2, Amount: 7}}}, "seller_debit=currency:1"},
 		"整条腿都没扣到": {currencyBundle(5), "seller_debit=currency:1"},
@@ -1112,11 +1112,11 @@ func TestManualRequestValidate(t *testing.T) {
 		"partial 同一条腿两次": func(q *ManualRequest) {
 			q.Action, q.Parts = ManualPartial, []PartialPart{partial.Parts[0], partial.Parts[0]}
 		},
-		"redirect 一方不对":  func(q *ManualRequest) { q.Action, q.Party, q.To = ManualRedirect, "both", 9 },
-		"redirect 缺目标":   func(q *ManualRequest) { q.Action, q.Party = ManualRedirect, partySeller },
-		"void 缺出价版本":     func(q *ManualRequest) { q.Action, q.LinkedID = ManualVoidAuction, 3 },
-		"void 联动的是自己":    func(q *ManualRequest) { q.Action, q.LinkedID, q.LinkedVersion = ManualVoidAuction, 1, 4 },
-		"close 带改绑目标":    func(q *ManualRequest) { q.Action, q.Party, q.To = ManualCloseAsIs, partyBuyer, 9 },
+		"redirect 一方不对": func(q *ManualRequest) { q.Action, q.Party, q.To = ManualRedirect, "both", 9 },
+		"redirect 缺目标":  func(q *ManualRequest) { q.Action, q.Party = ManualRedirect, partySeller },
+		"void 缺出价版本":    func(q *ManualRequest) { q.Action, q.LinkedID = ManualVoidAuction, 3 },
+		"void 联动的是自己":   func(q *ManualRequest) { q.Action, q.LinkedID, q.LinkedVersion = ManualVoidAuction, 1, 4 },
+		"close 带改绑目标":   func(q *ManualRequest) { q.Action, q.Party, q.To = ManualCloseAsIs, partyBuyer, 9 },
 	} {
 		t.Run(name, func(t *testing.T) {
 			q := valid

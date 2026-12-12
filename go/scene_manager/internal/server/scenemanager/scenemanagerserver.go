@@ -7,10 +7,10 @@ package server
 import (
 	"context"
 
-	scenemanagerlogic "scene_manager/internal/logic/scenemanager"
-	"scene_manager/internal/svc"
 	base "proto/common/base"
 	"proto/scene_manager"
+	scenemanagerlogic "scene_manager/internal/logic/scenemanager"
+	"scene_manager/internal/svc"
 )
 
 type SceneManagerServer struct {

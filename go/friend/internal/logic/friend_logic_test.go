@@ -79,10 +79,10 @@ type fakeFriendStore struct {
 
 	friends                 []data.FriendEntry
 	lastMinFriendDurationMs int64
-	pending []data.FriendRequestEntry
-	blocks  []data.BlockEntry
-	mutual  []data.RecommendCandidate
-	random  []data.RecommendCandidate
+	pending                 []data.FriendRequestEntry
+	blocks                  []data.BlockEntry
+	mutual                  []data.RecommendCandidate
+	random                  []data.RecommendCandidate
 
 	// Block / RemoveFriend 成功时报告的实际效果(决定给被动方 bump 哪些摘要域)。
 	// 零值 = 拉黑陌生人 / 删一个本来就不是好友的人,对方的任何拉取结果都没变;
@@ -93,7 +93,7 @@ type fakeFriendStore struct {
 	socialBlocked    bool
 	socialAllFriends bool
 	lastRequestID    uint64
-	lastAccepterID uint64
+	lastAccepterID   uint64
 
 	// 记录最后一次调用的入参,用来断言限幅、排除集这些"传进去的值"。
 	lastAddLimits     data.AddFriendLimits

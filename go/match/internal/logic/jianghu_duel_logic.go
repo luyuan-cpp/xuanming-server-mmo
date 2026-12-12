@@ -115,27 +115,27 @@ func checkJianghuPlayerOnlineDefault(svcCtx *svc.ServiceContext, playerID uint64
 	return err == nil && isSessionOnline(session)
 }
 
-func checkJianghuPlayersAvailableDefault(svcCtx *svc.ServiceContext, sideA, sideB []uint64) (uint32, string) {
+func checkJianghuPlayersAvailableDefault(svcCtx *svc.ServiceContext, sideA, sideB []uint64) uint32 {
 	if svcCtx == nil || svcCtx.PlayerRedis == nil {
-		return 0, ""
+		return 0
 	}
 	for _, pid := range append(append([]uint64(nil), sideA...), sideB...) {
 		locked, err := isPlayerBattleLocked(svcCtx, pid)
 		if err != nil {
-			return constants.ErrJianghuServiceBusy, "战斗状态暂不可用"
+			return constants.ErrJianghuServiceBusy
 		}
 		if locked {
-			return constants.ErrChallengeTargetBusy, "有参战道友正在其它战斗中"
+			return constants.ErrChallengeTargetBusy
 		}
 		session, err := loadPlayerSession(svcCtx, pid)
 		if err != nil {
-			return constants.ErrJianghuServiceBusy, "在线状态暂不可用"
+			return constants.ErrJianghuServiceBusy
 		}
 		if !isSessionOnline(session) {
-			return constants.ErrChallengeTargetOffline, "有参战道友当前不在线"
+			return constants.ErrChallengeTargetOffline
 		}
 	}
-	return 0, ""
+	return 0
 }
 
 func jianghuStoreOf(svcCtx *svc.ServiceContext) authority.JianghuStore {
@@ -205,7 +205,7 @@ func (l *JianghuLogic) CreateJianghuDuelInvite(in *matchpb.CreateJianghuDuelInvi
 	}
 
 	// 2. 校验全员在线与空闲（未处于战斗中）。
-	if code, _ := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
+	if code := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
 		return &matchpb.CreateJianghuDuelInviteResponse{ErrorMessage: tipErr(code)}, nil
 	}
 
@@ -673,7 +673,7 @@ func (l *JianghuLogic) finalizeMatchFromInvite(
 ) (*matchpb.ConfirmJianghuDuelMemberResponse, error) {
 	sideA := memberIDsOf(challengers)
 	sideB := memberIDsOf(targets)
-	if code, _ := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
+	if code := checkJianghuPlayersAvailableFn(l.svcCtx, sideA, sideB); code != 0 {
 		return &matchpb.ConfirmJianghuDuelMemberResponse{ErrorMessage: tipErr(code)}, nil
 	}
 	if l.svcCtx == nil || l.svcCtx.FriendClient == nil {
@@ -910,26 +910,19 @@ func (l *JianghuLogic) checkSceneEligibility(
 	return 0
 }
 
+// resolveDisplayNames 批量取昵称。查不到的不在结果里:名字留空下发,客户端按 player_id 显示本地化占位,服务端不拼兜底名。
 func (l *JianghuLogic) resolveDisplayNames(ids []uint64) map[uint64]string {
-	out := make(map[uint64]string, len(ids))
-	for _, pid := range ids {
-		out[pid] = fmt.Sprintf("道友%d", pid)
-	}
 	if l.svcCtx == nil || l.svcCtx.DataServiceClient == nil || len(ids) == 0 {
-		return out
+		return nil
 	}
 	qCtx, cancel := context.WithTimeout(l.ctx, time.Second)
 	defer cancel()
 	resp, err := l.svcCtx.DataServiceClient.BatchGetPlayerName(qCtx, &dspb.BatchGetPlayerNameRequest{PlayerIds: ids})
 	if err != nil {
-		return out
+		l.Errorf("[jianghu] Resolve display names failed, the invite goes out without names: players=%d err=%v", len(ids), err)
+		return nil
 	}
-	for pid, name := range resp.GetNames() {
-		if name != "" {
-			out[pid] = name
-		}
-	}
-	return out
+	return resp.GetNames()
 }
 
 // resolvePureGuild 校验一侧全员是否同属同一个帮会；仅当全员同帮时才返回非 0 guild_id。
@@ -1072,13 +1065,14 @@ func memberIDsOf(views []*matchpb.JianghuDuelMemberView) []uint64 {
 	return out
 }
 
+// memberNameOf 取战书快照里的昵称;发战书时没查到就是空串。
 func memberNameOf(views []*matchpb.JianghuDuelMemberView, pid uint64) string {
 	for _, m := range views {
-		if m.GetPlayerId() == pid && m.GetName() != "" {
+		if m.GetPlayerId() == pid {
 			return m.GetName()
 		}
 	}
-	return fmt.Sprintf("道友%d", pid)
+	return ""
 }
 
 func samePlayerSet(a, b []uint64) bool {
@@ -1137,6 +1131,12 @@ func inviteContainsPlayer(view *matchpb.JianghuDuelInviteView, playerID uint64) 
 
 func publishJianghuWorldNotice(svcCtx *svc.ServiceContext, req *chatpb.PublishSystemWorldNoticeRequest) {
 	if svcCtx == nil || svcCtx.ChatClient == nil || req == nil {
+		return
+	}
+	// 公告正文一次成文、全服共用一份,补不了「按各人语种显示的占位名」;缺名字就不播,chat 也会拒收。
+	if req.GetActorAName() == "" || req.GetActorBName() == "" {
+		logx.Infof("[jianghu] World notice skipped: a captain name is unknown notice_id=%s template=%d",
+			req.GetNoticeId(), req.GetTemplateId())
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

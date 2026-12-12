@@ -135,13 +135,10 @@ uint32_t RollQualityForMastery(uint32_t masteryTier) {
     return equipcraft::RollQualityTier(weights, RollBelow(equipcraft::kQualityWeightTotalBps));
 }
 
-std::string PlayerDisplayName(entt::entity player, uint64_t playerId) {
-    if (const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
-        profile != nullptr && !profile->name().empty()) {
-        return profile->name();
-    }
-    const std::string idStr = std::to_string(playerId);
-    return localization::Encode(localization::kServerMasterFallbackNameFmt, {idStr});
+// 取不到名字返回空串:存盘与下发都带玩家 ID,显示时由客户端出本地化占位(如「宗师#ID」)。
+std::string PlayerNameOf(entt::entity player) {
+    const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
+    return profile != nullptr ? profile->name() : std::string();
 }
 
 uint32_t PoolFor(uint32_t profile, uint32_t slot) {
@@ -424,10 +421,11 @@ void PlayerEquipmentV1System::FillDisplay(const ItemComp& item, BagItemInfo& inf
     if (row == nullptr) return;
     info.set_equip_profile(row->equip_profile());
     info.clear_fixed_affix_slots(); info.clear_artifact();
-    info.clear_crafter_name(); info.set_crafter_player_id(0);
+    info.clear_crafter_name(); info.set_crafter_player_id(0); info.set_crafter_title_id(0);
     if (item.has_equip()) {
         if (!item.equip().crafter_name().empty()) info.set_crafter_name(item.equip().crafter_name());
         if (item.equip().crafter_player_id() != 0) info.set_crafter_player_id(item.equip().crafter_player_id());
+        if (item.equip().crafter_title_id() != 0) info.set_crafter_title_id(item.equip().crafter_title_id());
     }
     if (row->equip_profile() == 1 || row->equip_profile() == 2) {
         const bool valid = ValidSelections(item, row->equip_profile());
@@ -574,7 +572,7 @@ struct PreparedCraft {
     uint64_t baseGoldCost{0};
     uint64_t proxyFeeGold{0};
     uint64_t proxyMasterPlayerId{0};
-    uint32_t proxyMasterTitleId{0};
+    uint32_t signerTitleId{0};  // 署名者(本人或代打宗师)此刻佩戴的雅号
     std::string proxyMasterName{};
     bool teamFreeProxyApplied{false};
     uint32_t effectiveMasteryTier{equipcraft::kMasteryApprentice};
@@ -625,7 +623,7 @@ uint32_t ResolveProxyMaster(entt::entity buyer, uint64_t proxyMasterId, Prepared
         const auto* craft = tlsEcs.actorRegistry.try_get<PlayerCraftComp>(buyer);
         const uint32_t exp = craft != nullptr ? craft->forge_mastery_exp() : 0u;
         prepared.effectiveMasteryTier = equipcraft::MasteryTierForExp(exp);
-        prepared.proxyMasterTitleId = craft != nullptr ? ActiveCraftTitleId(*craft) : 0u;
+        prepared.signerTitleId = craft != nullptr ? ActiveCraftTitleId(*craft) : 0u;
         return kSuccess;
     }
     const uint64_t buyerId = tlsEcs.GetPlayerId(buyer);
@@ -646,8 +644,8 @@ uint32_t ResolveProxyMaster(entt::entity buyer, uint64_t proxyMasterId, Prepared
     prepared.proxyMasterPlayerId = proxyMasterId;
     prepared.proxyFeeGold = fee;
     prepared.teamFreeProxyApplied = teamFree;
-    prepared.proxyMasterTitleId = stall.equipped_craft_title_id();
-    prepared.proxyMasterName = equipcraft::FormatMasterSignature(prepared.proxyMasterTitleId, stall.master_name());
+    prepared.signerTitleId = stall.equipped_craft_title_id();
+    prepared.proxyMasterName = stall.master_name();
     prepared.effectiveMasteryTier = equipcraft::kMasteryMaster;
     return kSuccess;
 }
@@ -930,6 +928,7 @@ uint32_t PrepareChoice(entt::entity player, const EquipmentCraftChoice& choice, 
         eq->clear_fixed_affixes();
         eq->clear_crafter_name();
         eq->set_crafter_player_id(0);
+        eq->set_crafter_title_id(0);
         prepared.materialId = equipcraft::kUnsealTalismanConfigId;
         prepared.materialCount = 1;
         prepared.consumed[prepared.materialId] += prepared.materialCount;
@@ -1111,7 +1110,11 @@ uint32_t PlayerEquipmentV1System::Preview(entt::entity player, const PreviewEqui
     }
     preview.set_gold_cost(prepared.baseGoldCost);
     preview.set_proxy_fee_gold(prepared.proxyFeeGold);
-    if (!prepared.proxyMasterName.empty()) preview.set_proxy_master_name(prepared.proxyMasterName);
+    if (prepared.proxyMasterPlayerId != 0) {
+        preview.set_proxy_master_player_id(prepared.proxyMasterPlayerId);
+        preview.set_proxy_master_title_id(prepared.signerTitleId);
+        preview.set_proxy_master_name(prepared.proxyMasterName);
+    }
     preview.set_will_bind_item(prepared.willBindItem);
     preview.set_max_polish_attempts(prepared.maxPolishAttempts);
     preview.set_max_polish_sand_cost(prepared.maxPolishSandCost);
@@ -1218,11 +1221,10 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
     if (supremeProduced && prepared.effectiveMasteryTier == equipcraft::kMasteryMaster) {
         const uint64_t signerId = prepared.proxyMasterPlayerId != 0
             ? prepared.proxyMasterPlayerId : tlsEcs.GetPlayerId(player);
-        const std::string signerName = prepared.proxyMasterPlayerId != 0
-            ? prepared.proxyMasterName
-            : equipcraft::FormatMasterSignature(prepared.proxyMasterTitleId, PlayerDisplayName(player, signerId));
-        prepared.result.mutable_equip()->set_crafter_player_id(signerId);
-        prepared.result.mutable_equip()->set_crafter_name(signerName);
+        auto* equip = prepared.result.mutable_equip();
+        equip->set_crafter_player_id(signerId);
+        equip->set_crafter_title_id(prepared.signerTitleId);
+        equip->set_crafter_name(prepared.proxyMasterPlayerId != 0 ? prepared.proxyMasterName : PlayerNameOf(player));
     }
 
     const auto ledgerBefore = ledger.SerializeAsString();
@@ -1253,7 +1255,7 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
         }
         const auto payoutErr = PlayerMailOutboxSystem::PrepareProxyFeePayout(
             player, prepared.proxyMasterPlayerId, proxyNetGold, request.client_request_id(),
-            PlayerDisplayName(player, buyerId), preparedProxyMail);
+            PlayerNameOf(player), preparedProxyMail);
         if (payoutErr != kSuccess) {
             reject(payoutErr, false);
             return;
@@ -1341,7 +1343,7 @@ void PlayerEquipmentV1System::Commit(entt::entity player, const CommitEquipmentC
     if (prepared.proxyMasterPlayerId != 0) {
         PlayerCraftSystem::RecordProxyOrderReputation(
             prepared.proxyMasterPlayerId, supremeProduced ? 1u : 0u, 0u, proxyNetGold,
-            PlayerDisplayName(player, buyerId));
+            PlayerNameOf(player));
     }
     if (!replacements.empty() && prepared.holder == kEquipment) {
         PlayerAttributeSystem::Recalculate(player, PlayerAttributeSystem::RecalcReason::kEquipmentChanged);

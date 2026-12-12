@@ -388,7 +388,7 @@ func TestJianghuDuel_1v1InviteAcceptAndCooldown(t *testing.T) {
 
 	now := uint64(1_730_000_000_000)
 	jianghuNowMsFn = func() uint64 { return now }
-	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) (uint32, string) { return 0, "" }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
 	var pushed []uint64
 	pushJianghuToPlayerFn = func(_ context.Context, _ *svc.ServiceContext, pid uint64, _ uint32, _ proto.Message) error {
 		pushed = append(pushed, pid)
@@ -467,7 +467,7 @@ func TestJianghuDuel_3v3TwoStageTeamConfirmAndDeclineAbort(t *testing.T) {
 
 	now := uint64(1_730_000_000_000)
 	jianghuNowMsFn = func() uint64 { return now }
-	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) (uint32, string) { return 0, "" }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
 	pushJianghuToPlayerFn = func(context.Context, *svc.ServiceContext, uint64, uint32, proto.Message) error { return nil }
 	launchCount := 0
 	launchJianghuBattleFn = func(context.Context, *svc.ServiceContext, *matchpb.MatchJianghuDuelInvitationRecord, []uint64, []uint64, *battlepb.JianghuDuelBattleContext) (uint64, error) {
@@ -517,6 +517,30 @@ func TestJianghuDuel_3v3TwoStageTeamConfirmAndDeclineAbort(t *testing.T) {
 	}
 }
 
+// 昵称没查到时服务端不拼兜底名:战书里留空,占位由客户端显示;全服公告一份正文发给所有人、补不了占位,缺名字就不播。
+func TestJianghuDuel_MissingNamesStayEmptyAndSkipWorldNotice(t *testing.T) {
+	if name := NewJianghuLogic(context.Background(), &svc.ServiceContext{}).resolveDisplayNames([]uint64{1001})[1001]; name != "" {
+		t.Fatalf("server must not invent a display name, got %q", name)
+	}
+	views := []*matchpb.JianghuDuelMemberView{{PlayerId: 1001}, {PlayerId: 1002, Name: "QingFeng"}}
+	if memberNameOf(views, 1001) != "" || memberNameOf(views, 9999) != "" || memberNameOf(views, 1002) != "QingFeng" {
+		t.Fatalf("memberNameOf must return the stored name or an empty string")
+	}
+
+	chat := &fakeChatClient{}
+	svcCtx := &svc.ServiceContext{ChatClient: chat}
+	duel := &battlepb.JianghuDuelBattleContext{ChallengerCaptainId: 1002, ChallengerCaptainName: "QingFeng", TargetCaptainId: 2001, TeamSize: 1}
+	publishJianghuDuelStartNotice(svcCtx, 77, duel)
+	if len(chat.notices) != 0 {
+		t.Fatalf("a duel with an unknown captain name must not be announced, got %+v", chat.notices)
+	}
+	duel.TargetCaptainName = "MoYuan"
+	publishJianghuDuelStartNotice(svcCtx, 77, duel)
+	if len(chat.notices) != 1 {
+		t.Fatalf("expected one start notice once both names are known, got %d", len(chat.notices))
+	}
+}
+
 func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T) {
 	origNow := jianghuNowMsFn
 	origAvail := checkJianghuPlayersAvailableFn
@@ -525,7 +549,7 @@ func TestJianghuDuel_BlockRejectedStreakNoticesAndNoMatchRefundMail(t *testing.T
 		checkJianghuPlayersAvailableFn = origAvail
 	}()
 	jianghuNowMsFn = func() uint64 { return 1_730_000_000_000 }
-	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) (uint32, string) { return 0, "" }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
 
 	store := newFakeJianghuStore()
 	chat := &fakeChatClient{}
@@ -742,7 +766,7 @@ func TestJianghuDuel_Concurrent3v3ConfirmNoLostUpdateAndNonLeaderRejected(t *tes
 		pushJianghuToPlayerFn = origPush
 	}()
 	jianghuNowMsFn = func() uint64 { return 1_730_000_000_000 }
-	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) (uint32, string) { return 0, "" }
+	checkJianghuPlayersAvailableFn = func(*svc.ServiceContext, []uint64, []uint64) uint32 { return 0 }
 	pushJianghuToPlayerFn = func(context.Context, *svc.ServiceContext, uint64, uint32, proto.Message) error { return nil }
 
 	store := newFakeJianghuStore()

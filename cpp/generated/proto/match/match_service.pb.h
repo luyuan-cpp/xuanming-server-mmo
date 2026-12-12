@@ -539,6 +539,22 @@ extern const ::google::protobuf::internal::ClassDataFull GetTrialChallengeCardRe
 #else
 extern const GetTrialChallengeCardResponseGlobalsTypeInternal GetTrialChallengeCardResponse_globals_;
 #endif  // PROTOBUF_MESSAGE_GLOBALS
+class GmAdvanceTournamentStageRequest;
+struct GmAdvanceTournamentStageRequestGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern GmAdvanceTournamentStageRequestGlobalsTypeInternal GmAdvanceTournamentStageRequest_globals_;
+extern const ::google::protobuf::internal::ClassDataFull GmAdvanceTournamentStageRequest_class_data_;
+#else
+extern const GmAdvanceTournamentStageRequestGlobalsTypeInternal GmAdvanceTournamentStageRequest_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+class GmAdvanceTournamentStageResponse;
+struct GmAdvanceTournamentStageResponseGlobalsTypeInternal;
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+extern GmAdvanceTournamentStageResponseGlobalsTypeInternal GmAdvanceTournamentStageResponse_globals_;
+extern const ::google::protobuf::internal::ClassDataFull GmAdvanceTournamentStageResponse_class_data_;
+#else
+extern const GmAdvanceTournamentStageResponseGlobalsTypeInternal GmAdvanceTournamentStageResponse_globals_;
+#endif  // PROTOBUF_MESSAGE_GLOBALS
 class InviteTournamentMemberRequest;
 struct InviteTournamentMemberRequestGlobalsTypeInternal;
 #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -3010,7 +3026,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialChallengeCardView final : publ
   [[nodiscard]] static const TrialChallengeCardView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TrialChallengeCardView>(&TrialChallengeCardView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 117;
+  static constexpr int kIndexInFileMessages = 119;
   friend void swap(TrialChallengeCardView& a, TrialChallengeCardView& b) { a.Swap(&b); }
   inline void Swap(TrialChallengeCardView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -5864,7 +5880,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TacticalPuzzleProfileView final : p
   [[nodiscard]] static const TacticalPuzzleProfileView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TacticalPuzzleProfileView>(&TacticalPuzzleProfileView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 125;
+  static constexpr int kIndexInFileMessages = 127;
   friend void swap(TacticalPuzzleProfileView& a, TacticalPuzzleProfileView& b) { a.Swap(&b); }
   inline void Swap(TacticalPuzzleProfileView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -6573,7 +6589,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartTacticalPuzzleBattleRequest fi
   [[nodiscard]] static const StartTacticalPuzzleBattleRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<StartTacticalPuzzleBattleRequest>(&StartTacticalPuzzleBattleRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 134;
+  static constexpr int kIndexInFileMessages = 136;
   friend void swap(StartTacticalPuzzleBattleRequest& a, StartTacticalPuzzleBattleRequest& b) { a.Swap(&b); }
   inline void Swap(StartTacticalPuzzleBattleRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7028,7 +7044,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendBattleSpectateChatRequest final
   [[nodiscard]] static const SendBattleSpectateChatRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<SendBattleSpectateChatRequest>(&SendBattleSpectateChatRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 141;
+  static constexpr int kIndexInFileMessages = 143;
   friend void swap(SendBattleSpectateChatRequest& a, SendBattleSpectateChatRequest& b) { a.Swap(&b); }
   inline void Swap(SendBattleSpectateChatRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -7684,7 +7700,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RespondJianghuDuelInviteRequest fin
   [[nodiscard]] static const RespondJianghuDuelInviteRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RespondJianghuDuelInviteRequest>(&RespondJianghuDuelInviteRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 107;
+  static constexpr int kIndexInFileMessages = 109;
   friend void swap(RespondJianghuDuelInviteRequest& a, RespondJianghuDuelInviteRequest& b) { a.Swap(&b); }
   inline void Swap(RespondJianghuDuelInviteRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -10775,7 +10791,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PullBattleSpectateChatRequest final
   [[nodiscard]] static const PullBattleSpectateChatRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PullBattleSpectateChatRequest>(&PullBattleSpectateChatRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 143;
+  static constexpr int kIndexInFileMessages = 145;
   friend void swap(PullBattleSpectateChatRequest& a, PullBattleSpectateChatRequest& b) { a.Swap(&b); }
   inline void Swap(PullBattleSpectateChatRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -11875,7 +11891,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListTacticalPuzzlesRequest final : 
   [[nodiscard]] static const ListTacticalPuzzlesRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListTacticalPuzzlesRequest>(&ListTacticalPuzzlesRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 126;
+  static constexpr int kIndexInFileMessages = 128;
   friend void swap(ListTacticalPuzzlesRequest& a, ListTacticalPuzzlesRequest& b) { a.Swap(&b); }
   inline void Swap(ListTacticalPuzzlesRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12111,7 +12127,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListJianghuGrudgesRequest final : p
   [[nodiscard]] static const ListJianghuGrudgesRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListJianghuGrudgesRequest>(&ListJianghuGrudgesRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 111;
+  static constexpr int kIndexInFileMessages = 113;
   friend void swap(ListJianghuGrudgesRequest& a, ListJianghuGrudgesRequest& b) { a.Swap(&b); }
   inline void Swap(ListJianghuGrudgesRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -12526,7 +12542,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED LikeTacticalPuzzleRequest final : p
   [[nodiscard]] static const LikeTacticalPuzzleRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<LikeTacticalPuzzleRequest>(&LikeTacticalPuzzleRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 136;
+  static constexpr int kIndexInFileMessages = 138;
   friend void swap(LikeTacticalPuzzleRequest& a, LikeTacticalPuzzleRequest& b) { a.Swap(&b); }
   inline void Swap(LikeTacticalPuzzleRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -13306,7 +13322,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuGrudgeBattleLogEntry final :
   [[nodiscard]] static const JianghuGrudgeBattleLogEntry& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuGrudgeBattleLogEntry>(&JianghuGrudgeBattleLogEntry_globals_);
   }
-  static constexpr int kIndexInFileMessages = 109;
+  static constexpr int kIndexInFileMessages = 111;
   friend void swap(JianghuGrudgeBattleLogEntry& a, JianghuGrudgeBattleLogEntry& b) { a.Swap(&b); }
   inline void Swap(JianghuGrudgeBattleLogEntry* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -13567,7 +13583,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelMemberView final : publi
   [[nodiscard]] static const JianghuDuelMemberView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuDuelMemberView>(&JianghuDuelMemberView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 101;
+  static constexpr int kIndexInFileMessages = 103;
   friend void swap(JianghuDuelMemberView& a, JianghuDuelMemberView& b) { a.Swap(&b); }
   inline void Swap(JianghuDuelMemberView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -13942,6 +13958,219 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED InviteTournamentMemberRequest final
 };
 // -------------------------------------------------------------------
 
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GmAdvanceTournamentStageRequest final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.GmAdvanceTournamentStageRequest) */ {
+ public:
+  inline GmAdvanceTournamentStageRequest() : GmAdvanceTournamentStageRequest(nullptr) {}
+  ~GmAdvanceTournamentStageRequest() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(GmAdvanceTournamentStageRequest* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(GmAdvanceTournamentStageRequest));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr GmAdvanceTournamentStageRequest(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline GmAdvanceTournamentStageRequest(const GmAdvanceTournamentStageRequest& from) : GmAdvanceTournamentStageRequest(nullptr, from) {}
+  inline GmAdvanceTournamentStageRequest(GmAdvanceTournamentStageRequest&& from) noexcept : GmAdvanceTournamentStageRequest(nullptr, ::std::move(from)) {}
+  inline GmAdvanceTournamentStageRequest& operator=(const GmAdvanceTournamentStageRequest& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline GmAdvanceTournamentStageRequest& operator=(GmAdvanceTournamentStageRequest&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const GmAdvanceTournamentStageRequest& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GmAdvanceTournamentStageRequest>(&GmAdvanceTournamentStageRequest_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 101;
+  friend void swap(GmAdvanceTournamentStageRequest& a, GmAdvanceTournamentStageRequest& b) { a.Swap(&b); }
+  inline void Swap(GmAdvanceTournamentStageRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(GmAdvanceTournamentStageRequest* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] GmAdvanceTournamentStageRequest* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<GmAdvanceTournamentStageRequest>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const GmAdvanceTournamentStageRequest& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const GmAdvanceTournamentStageRequest& from) { GmAdvanceTournamentStageRequest::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(GmAdvanceTournamentStageRequest* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.GmAdvanceTournamentStageRequest"; }
+
+  explicit GmAdvanceTournamentStageRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  GmAdvanceTournamentStageRequest(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GmAdvanceTournamentStageRequest& from);
+  GmAdvanceTournamentStageRequest(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, GmAdvanceTournamentStageRequest&& from) noexcept
+      : GmAdvanceTournamentStageRequest(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kSeasonIdFieldNumber = 1,
+    kExpectedStageFieldNumber = 2,
+  };
+  // uint32 season_id = 1;
+  void clear_season_id() ;
+  [[nodiscard]] ::uint32_t season_id() const;
+  void set_season_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_season_id() const;
+  void _internal_set_season_id(::uint32_t value);
+
+  public:
+  // .match.TournamentStage expected_stage = 2;
+  void clear_expected_stage() ;
+  [[nodiscard]] ::match::TournamentStage expected_stage() const;
+  void set_expected_stage(::match::TournamentStage value);
+
+  private:
+  ::match::TournamentStage _internal_expected_stage() const;
+  void _internal_set_expected_stage(::match::TournamentStage value);
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.GmAdvanceTournamentStageRequest)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          0, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const GmAdvanceTournamentStageRequest& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::uint32_t season_id_;
+    int expected_stage_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fservice_2eproto;
+};
+// -------------------------------------------------------------------
+
 class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTrialChallengeCardRequest final : public ::google::protobuf::Message
 /* @@protoc_insertion_point(class_definition:match.GetTrialChallengeCardRequest) */ {
  public:
@@ -13998,7 +14227,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTrialChallengeCardRequest final 
   [[nodiscard]] static const GetTrialChallengeCardRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTrialChallengeCardRequest>(&GetTrialChallengeCardRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 120;
+  static constexpr int kIndexInFileMessages = 122;
   friend void swap(GetTrialChallengeCardRequest& a, GetTrialChallengeCardRequest& b) { a.Swap(&b); }
   inline void Swap(GetTrialChallengeCardRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15015,7 +15244,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTacticalPuzzleSolutionReplayRequ
   [[nodiscard]] static const GetTacticalPuzzleSolutionReplayRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTacticalPuzzleSolutionReplayRequest>(&GetTacticalPuzzleSolutionReplayRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 138;
+  static constexpr int kIndexInFileMessages = 140;
   friend void swap(GetTacticalPuzzleSolutionReplayRequest& a, GetTacticalPuzzleSolutionReplayRequest& b) { a.Swap(&b); }
   inline void Swap(GetTacticalPuzzleSolutionReplayRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15216,7 +15445,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTacticalPuzzleRequest final : pu
   [[nodiscard]] static const GetTacticalPuzzleRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTacticalPuzzleRequest>(&GetTacticalPuzzleRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 128;
+  static constexpr int kIndexInFileMessages = 130;
   friend void swap(GetTacticalPuzzleRequest& a, GetTacticalPuzzleRequest& b) { a.Swap(&b); }
   inline void Swap(GetTacticalPuzzleRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -15417,7 +15646,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetSharedTrialReplayRequest final :
   [[nodiscard]] static const GetSharedTrialReplayRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetSharedTrialReplayRequest>(&GetSharedTrialReplayRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 122;
+  static constexpr int kIndexInFileMessages = 124;
   friend void swap(GetSharedTrialReplayRequest& a, GetSharedTrialReplayRequest& b) { a.Swap(&b); }
   inline void Swap(GetSharedTrialReplayRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -16777,7 +17006,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DismissJianghuGrudgeRequest final :
   [[nodiscard]] static const DismissJianghuGrudgeRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<DismissJianghuGrudgeRequest>(&DismissJianghuGrudgeRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 113;
+  static constexpr int kIndexInFileMessages = 115;
   friend void swap(DismissJianghuGrudgeRequest& a, DismissJianghuGrudgeRequest& b) { a.Swap(&b); }
   inline void Swap(DismissJianghuGrudgeRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -16978,7 +17207,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DeleteTacticalPuzzleRequest final :
   [[nodiscard]] static const DeleteTacticalPuzzleRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<DeleteTacticalPuzzleRequest>(&DeleteTacticalPuzzleRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 132;
+  static constexpr int kIndexInFileMessages = 134;
   friend void swap(DeleteTacticalPuzzleRequest& a, DeleteTacticalPuzzleRequest& b) { a.Swap(&b); }
   inline void Swap(DeleteTacticalPuzzleRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -17392,7 +17621,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CreateTrialChallengeCardRequest fin
   [[nodiscard]] static const CreateTrialChallengeCardRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CreateTrialChallengeCardRequest>(&CreateTrialChallengeCardRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 118;
+  static constexpr int kIndexInFileMessages = 120;
   friend void swap(CreateTrialChallengeCardRequest& a, CreateTrialChallengeCardRequest& b) { a.Swap(&b); }
   inline void Swap(CreateTrialChallengeCardRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -17811,7 +18040,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CreateJianghuDuelInviteRequest fina
   [[nodiscard]] static const CreateJianghuDuelInviteRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CreateJianghuDuelInviteRequest>(&CreateJianghuDuelInviteRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 103;
+  static constexpr int kIndexInFileMessages = 105;
   friend void swap(CreateJianghuDuelInviteRequest& a, CreateJianghuDuelInviteRequest& b) { a.Swap(&b); }
   inline void Swap(CreateJianghuDuelInviteRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -18070,7 +18299,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConfirmJianghuDuelMemberRequest fin
   [[nodiscard]] static const ConfirmJianghuDuelMemberRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ConfirmJianghuDuelMemberRequest>(&ConfirmJianghuDuelMemberRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 105;
+  static constexpr int kIndexInFileMessages = 107;
   friend void swap(ConfirmJianghuDuelMemberRequest& a, ConfirmJianghuDuelMemberRequest& b) { a.Swap(&b); }
   inline void Swap(ConfirmJianghuDuelMemberRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -19459,7 +19688,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED BattleSpectateChatMessage final : p
   [[nodiscard]] static const BattleSpectateChatMessage& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<BattleSpectateChatMessage>(&BattleSpectateChatMessage_globals_);
   }
-  static constexpr int kIndexInFileMessages = 140;
+  static constexpr int kIndexInFileMessages = 142;
   friend void swap(BattleSpectateChatMessage& a, BattleSpectateChatMessage& b) { a.Swap(&b); }
   inline void Swap(BattleSpectateChatMessage* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -23502,7 +23731,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED StartTacticalPuzzleBattleResponse f
   [[nodiscard]] static const StartTacticalPuzzleBattleResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<StartTacticalPuzzleBattleResponse>(&StartTacticalPuzzleBattleResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 135;
+  static constexpr int kIndexInFileMessages = 137;
   friend void swap(StartTacticalPuzzleBattleResponse& a, StartTacticalPuzzleBattleResponse& b) { a.Swap(&b); }
   inline void Swap(StartTacticalPuzzleBattleResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -24749,7 +24978,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SendBattleSpectateChatResponse fina
   [[nodiscard]] static const SendBattleSpectateChatResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<SendBattleSpectateChatResponse>(&SendBattleSpectateChatResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 142;
+  static constexpr int kIndexInFileMessages = 144;
   friend void swap(SendBattleSpectateChatResponse& a, SendBattleSpectateChatResponse& b) { a.Swap(&b); }
   inline void Swap(SendBattleSpectateChatResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -25995,7 +26224,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PullBattleSpectateChatResponse fina
   [[nodiscard]] static const PullBattleSpectateChatResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<PullBattleSpectateChatResponse>(&PullBattleSpectateChatResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 144;
+  static constexpr int kIndexInFileMessages = 146;
   friend void swap(PullBattleSpectateChatResponse& a, PullBattleSpectateChatResponse& b) { a.Swap(&b); }
   inline void Swap(PullBattleSpectateChatResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -27041,7 +27270,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED LikeTacticalPuzzleResponse final : 
   [[nodiscard]] static const LikeTacticalPuzzleResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<LikeTacticalPuzzleResponse>(&LikeTacticalPuzzleResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 137;
+  static constexpr int kIndexInFileMessages = 139;
   friend void swap(LikeTacticalPuzzleResponse& a, LikeTacticalPuzzleResponse& b) { a.Swap(&b); }
   inline void Swap(LikeTacticalPuzzleResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -27508,7 +27737,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuGrudgeEntry final : public :
   [[nodiscard]] static const JianghuGrudgeEntry& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuGrudgeEntry>(&JianghuGrudgeEntry_globals_);
   }
-  static constexpr int kIndexInFileMessages = 110;
+  static constexpr int kIndexInFileMessages = 112;
   friend void swap(JianghuGrudgeEntry& a, JianghuGrudgeEntry& b) { a.Swap(&b); }
   inline void Swap(JianghuGrudgeEntry* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -27833,7 +28062,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelInviteView final : publi
   [[nodiscard]] static const JianghuDuelInviteView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuDuelInviteView>(&JianghuDuelInviteView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 102;
+  static constexpr int kIndexInFileMessages = 104;
   friend void swap(JianghuDuelInviteView& a, JianghuDuelInviteView& b) { a.Swap(&b); }
   inline void Swap(JianghuDuelInviteView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -28517,7 +28746,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTrialChallengeCardResponse final
   [[nodiscard]] static const GetTrialChallengeCardResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTrialChallengeCardResponse>(&GetTrialChallengeCardResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 121;
+  static constexpr int kIndexInFileMessages = 123;
   friend void swap(GetTrialChallengeCardResponse& a, GetTrialChallengeCardResponse& b) { a.Swap(&b); }
   inline void Swap(GetTrialChallengeCardResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -29357,7 +29586,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTacticalPuzzleSolutionReplayResp
   [[nodiscard]] static const GetTacticalPuzzleSolutionReplayResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTacticalPuzzleSolutionReplayResponse>(&GetTacticalPuzzleSolutionReplayResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 139;
+  static constexpr int kIndexInFileMessages = 141;
   friend void swap(GetTacticalPuzzleSolutionReplayResponse& a, GetTacticalPuzzleSolutionReplayResponse& b) { a.Swap(&b); }
   inline void Swap(GetTacticalPuzzleSolutionReplayResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -29582,7 +29811,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetSharedTrialReplayResponse final 
   [[nodiscard]] static const GetSharedTrialReplayResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetSharedTrialReplayResponse>(&GetSharedTrialReplayResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 123;
+  static constexpr int kIndexInFileMessages = 125;
   friend void swap(GetSharedTrialReplayResponse& a, GetSharedTrialReplayResponse& b) { a.Swap(&b); }
   inline void Swap(GetSharedTrialReplayResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -30461,7 +30690,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DismissJianghuGrudgeResponse final 
   [[nodiscard]] static const DismissJianghuGrudgeResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<DismissJianghuGrudgeResponse>(&DismissJianghuGrudgeResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 114;
+  static constexpr int kIndexInFileMessages = 116;
   friend void swap(DismissJianghuGrudgeResponse& a, DismissJianghuGrudgeResponse& b) { a.Swap(&b); }
   inline void Swap(DismissJianghuGrudgeResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -30668,7 +30897,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED DeleteTacticalPuzzleResponse final 
   [[nodiscard]] static const DeleteTacticalPuzzleResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<DeleteTacticalPuzzleResponse>(&DeleteTacticalPuzzleResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 133;
+  static constexpr int kIndexInFileMessages = 135;
   friend void swap(DeleteTacticalPuzzleResponse& a, DeleteTacticalPuzzleResponse& b) { a.Swap(&b); }
   inline void Swap(DeleteTacticalPuzzleResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -31082,7 +31311,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CreateTrialChallengeCardResponse fi
   [[nodiscard]] static const CreateTrialChallengeCardResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CreateTrialChallengeCardResponse>(&CreateTrialChallengeCardResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 119;
+  static constexpr int kIndexInFileMessages = 121;
   friend void swap(CreateTrialChallengeCardResponse& a, CreateTrialChallengeCardResponse& b) { a.Swap(&b); }
   inline void Swap(CreateTrialChallengeCardResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -33243,7 +33472,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TacticalPuzzleSummaryView final : p
   [[nodiscard]] static const TacticalPuzzleSummaryView& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<TacticalPuzzleSummaryView>(&TacticalPuzzleSummaryView_globals_);
   }
-  static constexpr int kIndexInFileMessages = 124;
+  static constexpr int kIndexInFileMessages = 126;
   friend void swap(TacticalPuzzleSummaryView& a, TacticalPuzzleSummaryView& b) { a.Swap(&b); }
   inline void Swap(TacticalPuzzleSummaryView* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -33693,7 +33922,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveTacticalPuzzleDraftRequest fina
   [[nodiscard]] static const SaveTacticalPuzzleDraftRequest& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<SaveTacticalPuzzleDraftRequest>(&SaveTacticalPuzzleDraftRequest_globals_);
   }
-  static constexpr int kIndexInFileMessages = 130;
+  static constexpr int kIndexInFileMessages = 132;
   friend void swap(SaveTacticalPuzzleDraftRequest& a, SaveTacticalPuzzleDraftRequest& b) { a.Swap(&b); }
   inline void Swap(SaveTacticalPuzzleDraftRequest* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -34183,7 +34412,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED RespondJianghuDuelInviteResponse fi
   [[nodiscard]] static const RespondJianghuDuelInviteResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<RespondJianghuDuelInviteResponse>(&RespondJianghuDuelInviteResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 108;
+  static constexpr int kIndexInFileMessages = 110;
   friend void swap(RespondJianghuDuelInviteResponse& a, RespondJianghuDuelInviteResponse& b) { a.Swap(&b); }
   inline void Swap(RespondJianghuDuelInviteResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -34946,7 +35175,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListJianghuGrudgesResponse final : 
   [[nodiscard]] static const ListJianghuGrudgesResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListJianghuGrudgesResponse>(&ListJianghuGrudgesResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 112;
+  static constexpr int kIndexInFileMessages = 114;
   friend void swap(ListJianghuGrudgesResponse& a, ListJianghuGrudgesResponse& b) { a.Swap(&b); }
   inline void Swap(ListJianghuGrudgesResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -35678,7 +35907,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelStatusS2C final : public
   [[nodiscard]] static const JianghuDuelStatusS2C& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuDuelStatusS2C>(&JianghuDuelStatusS2C_globals_);
   }
-  static constexpr int kIndexInFileMessages = 116;
+  static constexpr int kIndexInFileMessages = 118;
   friend void swap(JianghuDuelStatusS2C& a, JianghuDuelStatusS2C& b) { a.Swap(&b); }
   inline void Swap(JianghuDuelStatusS2C* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -35902,7 +36131,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelInviteS2C final : public
   [[nodiscard]] static const JianghuDuelInviteS2C& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<JianghuDuelInviteS2C>(&JianghuDuelInviteS2C_globals_);
   }
-  static constexpr int kIndexInFileMessages = 115;
+  static constexpr int kIndexInFileMessages = 117;
   friend void swap(JianghuDuelInviteS2C& a, JianghuDuelInviteS2C& b) { a.Swap(&b); }
   inline void Swap(JianghuDuelInviteS2C* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -36046,6 +36275,231 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED JianghuDuelInviteS2C final : public
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::match::JianghuDuelInviteView* PROTOBUF_NULLABLE invite_;
+    PROTOBUF_TSAN_DECLARE_MEMBER
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_proto_2fmatch_2fmatch_5fservice_2eproto;
+};
+// -------------------------------------------------------------------
+
+class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GmAdvanceTournamentStageResponse final : public ::google::protobuf::Message
+/* @@protoc_insertion_point(class_definition:match.GmAdvanceTournamentStageResponse) */ {
+ public:
+  inline GmAdvanceTournamentStageResponse() : GmAdvanceTournamentStageResponse(nullptr) {}
+  ~GmAdvanceTournamentStageResponse() PROTOBUF_FINAL;
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+  void operator delete(GmAdvanceTournamentStageResponse* PROTOBUF_NONNULL msg, ::std::destroying_delete_t) {
+    SharedDtor(*msg);
+    ::google::protobuf::internal::SizedDelete(msg, sizeof(GmAdvanceTournamentStageResponse));
+  }
+#endif
+
+  template <typename = void>
+  explicit constexpr GmAdvanceTournamentStageResponse(::google::protobuf::internal::ConstantInitialized,
+                           const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+                               class_data);
+
+  inline GmAdvanceTournamentStageResponse(const GmAdvanceTournamentStageResponse& from) : GmAdvanceTournamentStageResponse(nullptr, from) {}
+  inline GmAdvanceTournamentStageResponse(GmAdvanceTournamentStageResponse&& from) noexcept : GmAdvanceTournamentStageResponse(nullptr, ::std::move(from)) {}
+  inline GmAdvanceTournamentStageResponse& operator=(const GmAdvanceTournamentStageResponse& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline GmAdvanceTournamentStageResponse& operator=(GmAdvanceTournamentStageResponse&& from) noexcept {
+    if (this == &from) return *this;
+    if (::google::protobuf::internal::CanMoveWithInternalSwap(GetArena(), from.GetArena())) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  [[nodiscard]] inline const ::google::protobuf::UnknownFieldSet& unknown_fields() const
+      ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance);
+  }
+  [[nodiscard]] inline ::google::protobuf::UnknownFieldSet* PROTOBUF_NONNULL
+  mutable_unknown_fields() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+    return _internal_metadata_.mutable_unknown_fields<::google::protobuf::UnknownFieldSet>();
+  }
+
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL descriptor() {
+    return GetDescriptor();
+  }
+  [[nodiscard]] static const ::google::protobuf::Descriptor* PROTOBUF_NONNULL
+  GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  [[nodiscard]] static const ::google::protobuf::Reflection* PROTOBUF_NONNULL GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  [[nodiscard]] static const GmAdvanceTournamentStageResponse& default_instance() {
+    return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GmAdvanceTournamentStageResponse>(&GmAdvanceTournamentStageResponse_globals_);
+  }
+  static constexpr int kIndexInFileMessages = 102;
+  friend void swap(GmAdvanceTournamentStageResponse& a, GmAdvanceTournamentStageResponse& b) { a.Swap(&b); }
+  inline void Swap(GmAdvanceTournamentStageResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    if (::google::protobuf::internal::CanUseInternalSwap(GetArena(), other->GetArena())) {
+      InternalSwap(other);
+    } else {
+      ::google::protobuf::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(GmAdvanceTournamentStageResponse* PROTOBUF_NONNULL other) {
+    if (other == this) return;
+    ABSL_DCHECK(GetArena() == other->GetArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  [[nodiscard]] GmAdvanceTournamentStageResponse* PROTOBUF_NONNULL
+  New(::google::protobuf::Arena* PROTOBUF_NULLABLE arena = nullptr) const {
+    return ::google::protobuf::Message::DefaultConstruct<GmAdvanceTournamentStageResponse>(arena);
+  }
+  using ::google::protobuf::Message::CopyFrom;
+  void CopyFrom(const GmAdvanceTournamentStageResponse& from);
+  using ::google::protobuf::Message::MergeFrom;
+  void MergeFrom(const GmAdvanceTournamentStageResponse& from) { GmAdvanceTournamentStageResponse::MergeImpl(*this, from); }
+
+  private:
+  static void MergeImpl(::google::protobuf::MessageLite& to_msg,
+                        const ::google::protobuf::MessageLite& from_msg);
+
+  public:
+  [[nodiscard]] bool IsInitialized() const {
+    return true;
+  }
+  ABSL_ATTRIBUTE_REINITIALIZES void Clear() PROTOBUF_FINAL;
+  #if defined(PROTOBUF_CUSTOM_VTABLE)
+  private:
+  [[nodiscard]] static ::size_t ByteSizeLong(const ::google::protobuf::MessageLite& msg);
+  [[nodiscard]] static ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      const ::google::protobuf::MessageLite& msg, ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream);
+
+  public:
+  [[nodiscard]] ::size_t ByteSizeLong() const { return ByteSizeLong(*this); }
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+    return _InternalSerialize(*this, target, stream);
+  }
+  #else   // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] ::size_t ByteSizeLong() const final;
+  [[nodiscard]] ::uint8_t* PROTOBUF_NONNULL _InternalSerialize(
+      ::uint8_t* PROTOBUF_NONNULL target,
+      ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const final;
+  #endif  // PROTOBUF_CUSTOM_VTABLE
+  [[nodiscard]] int GetCachedSize() const {
+    return _impl_._cached_size_.Get();
+  }
+
+  private:
+  void SharedCtor(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static void SharedDtor(MessageLite& self);
+  void InternalSwap(GmAdvanceTournamentStageResponse* PROTOBUF_NONNULL other);
+ private:
+  template <typename T>
+  friend ::absl::string_view(::google::protobuf::internal::GetAnyMessageName)();
+  static ::absl::string_view FullMessageName() { return "match.GmAdvanceTournamentStageResponse"; }
+
+  explicit GmAdvanceTournamentStageResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  GmAdvanceTournamentStageResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const GmAdvanceTournamentStageResponse& from);
+  GmAdvanceTournamentStageResponse(
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, GmAdvanceTournamentStageResponse&& from) noexcept
+      : GmAdvanceTournamentStageResponse(arena) {
+    *this = ::std::move(from);
+  }
+  const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL GetClassData() const PROTOBUF_FINAL;
+  static void* PROTOBUF_NONNULL PlacementNew_(
+      const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+      ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+  static constexpr auto InternalNewImpl_();
+
+ public:
+  static constexpr auto InternalGenerateClassData_(
+      const MessageLite& prototype,
+      const ::google::protobuf::internal::TcParseTableBase* PROTOBUF_NULLABLE tc_table = nullptr);
+
+  [[nodiscard]] ::google::protobuf::Metadata GetMetadata() const;
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+  enum : int {
+    kErrorMessageFieldNumber = 1,
+    kSeasonFieldNumber = 2,
+  };
+  // .TipInfoMessage error_message = 1;
+  [[nodiscard]] bool has_error_message()
+      const;
+  void clear_error_message() ;
+  [[nodiscard]] const ::TipInfoMessage& error_message() const;
+  [[nodiscard]] ::TipInfoMessage* PROTOBUF_NULLABLE release_error_message();
+  ::TipInfoMessage* PROTOBUF_NONNULL mutable_error_message();
+  void set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value);
+  ::TipInfoMessage* PROTOBUF_NULLABLE unsafe_arena_release_error_message();
+
+  private:
+  const ::TipInfoMessage& _internal_error_message() const;
+  ::TipInfoMessage* PROTOBUF_NONNULL _internal_mutable_error_message();
+
+  public:
+  // .match.TournamentSeasonView season = 2;
+  [[nodiscard]] bool has_season()
+      const;
+  void clear_season() ;
+  [[nodiscard]] const ::match::TournamentSeasonView& season() const;
+  [[nodiscard]] ::match::TournamentSeasonView* PROTOBUF_NULLABLE release_season();
+  ::match::TournamentSeasonView* PROTOBUF_NONNULL mutable_season();
+  void set_allocated_season(::match::TournamentSeasonView* PROTOBUF_NULLABLE value);
+  void unsafe_arena_set_allocated_season(::match::TournamentSeasonView* PROTOBUF_NULLABLE value);
+  ::match::TournamentSeasonView* PROTOBUF_NULLABLE unsafe_arena_release_season();
+
+  private:
+  const ::match::TournamentSeasonView& _internal_season() const;
+  ::match::TournamentSeasonView* PROTOBUF_NONNULL _internal_mutable_season();
+
+  public:
+  // @@protoc_insertion_point(class_scope:match.GmAdvanceTournamentStageResponse)
+ private:
+  class _Internal;
+  using ParseTableT_ =
+      ::google::protobuf::internal::TcParseTable<1, 2,
+                          2, 0,
+                          2>;
+  static constexpr ParseTableT_ InternalGenerateParseTable_(
+      const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
+  friend class ::google::protobuf::internal::TcParser;
+  #ifndef PROTOBUF_MESSAGE_GLOBALS
+  static const ParseTableT_ _table_;
+  #endif
+
+  friend class ::google::protobuf::MessageLite;
+  friend class ::google::protobuf::Arena;
+  friend ::google::protobuf::internal::PrivateAccess;
+  template <typename T>
+  friend class ::google::protobuf::Arena::InternalHelper;
+  using InternalArenaConstructable_ = void;
+  using DestructorSkippable_ = void;
+  struct Impl_ {
+    inline explicit constexpr Impl_(::google::protobuf::internal::InternalVisibility visibility,
+                                    ::google::protobuf::internal::ConstantInitialized) noexcept;
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena);
+    inline explicit Impl_(
+        ::google::protobuf::internal::InternalVisibility visibility,
+        ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+        const GmAdvanceTournamentStageResponse& from_msg);
+    ::google::protobuf::internal::HasBits<1> _has_bits_;
+    ::google::protobuf::internal::CachedSize _cached_size_;
+    ::TipInfoMessage* PROTOBUF_NULLABLE error_message_;
+    ::match::TournamentSeasonView* PROTOBUF_NULLABLE season_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -37230,7 +37684,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED CreateJianghuDuelInviteResponse fin
   [[nodiscard]] static const CreateJianghuDuelInviteResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<CreateJianghuDuelInviteResponse>(&CreateJianghuDuelInviteResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 104;
+  static constexpr int kIndexInFileMessages = 106;
   friend void swap(CreateJianghuDuelInviteResponse& a, CreateJianghuDuelInviteResponse& b) { a.Swap(&b); }
   inline void Swap(CreateJianghuDuelInviteResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -37455,7 +37909,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ConfirmJianghuDuelMemberResponse fi
   [[nodiscard]] static const ConfirmJianghuDuelMemberResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ConfirmJianghuDuelMemberResponse>(&ConfirmJianghuDuelMemberResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 106;
+  static constexpr int kIndexInFileMessages = 108;
   friend void swap(ConfirmJianghuDuelMemberResponse& a, ConfirmJianghuDuelMemberResponse& b) { a.Swap(&b); }
   inline void Swap(ConfirmJianghuDuelMemberResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -37910,7 +38364,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SaveTacticalPuzzleDraftResponse fin
   [[nodiscard]] static const SaveTacticalPuzzleDraftResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<SaveTacticalPuzzleDraftResponse>(&SaveTacticalPuzzleDraftResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 131;
+  static constexpr int kIndexInFileMessages = 133;
   friend void swap(SaveTacticalPuzzleDraftResponse& a, SaveTacticalPuzzleDraftResponse& b) { a.Swap(&b); }
   inline void Swap(SaveTacticalPuzzleDraftResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -38135,7 +38589,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED ListTacticalPuzzlesResponse final :
   [[nodiscard]] static const ListTacticalPuzzlesResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<ListTacticalPuzzlesResponse>(&ListTacticalPuzzlesResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 127;
+  static constexpr int kIndexInFileMessages = 129;
   friend void swap(ListTacticalPuzzlesResponse& a, ListTacticalPuzzlesResponse& b) { a.Swap(&b); }
   inline void Swap(ListTacticalPuzzlesResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -38395,7 +38849,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED GetTacticalPuzzleResponse final : p
   [[nodiscard]] static const GetTacticalPuzzleResponse& default_instance() {
     return *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<GetTacticalPuzzleResponse>(&GetTacticalPuzzleResponse_globals_);
   }
-  static constexpr int kIndexInFileMessages = 129;
+  static constexpr int kIndexInFileMessages = 131;
   friend void swap(GetTacticalPuzzleResponse& a, GetTacticalPuzzleResponse& b) { a.Swap(&b); }
   inline void Swap(GetTacticalPuzzleResponse* PROTOBUF_NONNULL other) {
     if (other == this) return;
@@ -61212,6 +61666,253 @@ inline ::uint64_t GetTournamentHighlightsResponse::_internal_server_time_ms() co
 inline void GetTournamentHighlightsResponse::_internal_set_server_time_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.server_time_ms_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// GmAdvanceTournamentStageRequest
+
+// uint32 season_id = 1;
+inline void GmAdvanceTournamentStageRequest::clear_season_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+}
+inline ::uint32_t GmAdvanceTournamentStageRequest::season_id() const {
+  // @@protoc_insertion_point(field_get:match.GmAdvanceTournamentStageRequest.season_id)
+  return _internal_season_id();
+}
+inline void GmAdvanceTournamentStageRequest::set_season_id(::uint32_t value) {
+  _internal_set_season_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  // @@protoc_insertion_point(field_set:match.GmAdvanceTournamentStageRequest.season_id)
+}
+inline ::uint32_t GmAdvanceTournamentStageRequest::_internal_season_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.season_id_;
+}
+inline void GmAdvanceTournamentStageRequest::_internal_set_season_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.season_id_ = value;
+}
+
+// .match.TournamentStage expected_stage = 2;
+inline void GmAdvanceTournamentStageRequest::clear_expected_stage() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_stage_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::match::TournamentStage GmAdvanceTournamentStageRequest::expected_stage() const {
+  // @@protoc_insertion_point(field_get:match.GmAdvanceTournamentStageRequest.expected_stage)
+  return _internal_expected_stage();
+}
+inline void GmAdvanceTournamentStageRequest::set_expected_stage(::match::TournamentStage value) {
+  _internal_set_expected_stage(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_set:match.GmAdvanceTournamentStageRequest.expected_stage)
+}
+inline ::match::TournamentStage GmAdvanceTournamentStageRequest::_internal_expected_stage() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return static_cast<::match::TournamentStage>(_impl_.expected_stage_);
+}
+inline void GmAdvanceTournamentStageRequest::_internal_set_expected_stage(::match::TournamentStage value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.expected_stage_ = value;
+}
+
+// -------------------------------------------------------------------
+
+// GmAdvanceTournamentStageResponse
+
+// .TipInfoMessage error_message = 1;
+inline bool GmAdvanceTournamentStageResponse::has_error_message() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000001U);
+  PROTOBUF_ASSUME(!value || _impl_.error_message_ != nullptr);
+  return value;
+}
+inline const ::TipInfoMessage& GmAdvanceTournamentStageResponse::_internal_error_message() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::TipInfoMessage* p = _impl_.error_message_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::TipInfoMessage>(&::TipInfoMessage_globals_);
+}
+inline const ::TipInfoMessage& GmAdvanceTournamentStageResponse::error_message() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.GmAdvanceTournamentStageResponse.error_message)
+  return _internal_error_message();
+}
+inline void GmAdvanceTournamentStageResponse::unsafe_arena_set_allocated_error_message(
+    ::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:match.GmAdvanceTournamentStageResponse.error_message)
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE GmAdvanceTournamentStageResponse::release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* released = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::TipInfoMessage* PROTOBUF_NULLABLE GmAdvanceTournamentStageResponse::unsafe_arena_release_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:match.GmAdvanceTournamentStageResponse.error_message)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* temp = _impl_.error_message_;
+  _impl_.error_message_ = nullptr;
+  return temp;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::_internal_mutable_error_message() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.error_message_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::TipInfoMessage>(GetArena());
+    _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(p);
+  }
+  return _impl_.error_message_;
+}
+inline ::TipInfoMessage* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::mutable_error_message()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ::TipInfoMessage* _msg = _internal_mutable_error_message();
+  // @@protoc_insertion_point(field_mutable:match.GmAdvanceTournamentStageResponse.error_message)
+  return _msg;
+}
+inline void GmAdvanceTournamentStageResponse::set_allocated_error_message(::TipInfoMessage* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.error_message_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = reinterpret_cast<::google::protobuf::Message*>(value)->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  }
+
+  _impl_.error_message_ = reinterpret_cast<::TipInfoMessage*>(value);
+  // @@protoc_insertion_point(field_set_allocated:match.GmAdvanceTournamentStageResponse.error_message)
+}
+
+// .match.TournamentSeasonView season = 2;
+inline bool GmAdvanceTournamentStageResponse::has_season() const {
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000002U);
+  PROTOBUF_ASSUME(!value || _impl_.season_ != nullptr);
+  return value;
+}
+inline void GmAdvanceTournamentStageResponse::clear_season() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.season_ != nullptr) _impl_.season_->Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline const ::match::TournamentSeasonView& GmAdvanceTournamentStageResponse::_internal_season() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  const ::match::TournamentSeasonView* p = _impl_.season_;
+  return p != nullptr ? *p : *::google::protobuf::internal::MessageGlobalsBase::ToDefaultInstance<::match::TournamentSeasonView>(&::match::TournamentSeasonView_globals_);
+}
+inline const ::match::TournamentSeasonView& GmAdvanceTournamentStageResponse::season() const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:match.GmAdvanceTournamentStageResponse.season)
+  return _internal_season();
+}
+inline void GmAdvanceTournamentStageResponse::unsafe_arena_set_allocated_season(
+    ::match::TournamentSeasonView* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (GetArena() == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.season_);
+  }
+  _impl_.season_ = reinterpret_cast<::match::TournamentSeasonView*>(value);
+  if (value != nullptr) {
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+  // @@protoc_insertion_point(field_unsafe_arena_set_allocated:match.GmAdvanceTournamentStageResponse.season)
+}
+inline ::match::TournamentSeasonView* PROTOBUF_NULLABLE GmAdvanceTournamentStageResponse::release_season() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::match::TournamentSeasonView* released = _impl_.season_;
+  _impl_.season_ = nullptr;
+  if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
+    auto* old = reinterpret_cast<::google::protobuf::MessageLite*>(released);
+    released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    if (GetArena() == nullptr) {
+      delete old;
+    }
+  } else {
+    if (GetArena() != nullptr) {
+      released = ::google::protobuf::internal::DuplicateIfNonNull(released);
+    }
+  }
+  return released;
+}
+inline ::match::TournamentSeasonView* PROTOBUF_NULLABLE GmAdvanceTournamentStageResponse::unsafe_arena_release_season() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  // @@protoc_insertion_point(field_release:match.GmAdvanceTournamentStageResponse.season)
+
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::match::TournamentSeasonView* temp = _impl_.season_;
+  _impl_.season_ = nullptr;
+  return temp;
+}
+inline ::match::TournamentSeasonView* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::_internal_mutable_season() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (_impl_.season_ == nullptr) {
+    auto* p = ::google::protobuf::Message::DefaultConstruct<::match::TournamentSeasonView>(GetArena());
+    _impl_.season_ = reinterpret_cast<::match::TournamentSeasonView*>(p);
+  }
+  return _impl_.season_;
+}
+inline ::match::TournamentSeasonView* PROTOBUF_NONNULL GmAdvanceTournamentStageResponse::mutable_season()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ::match::TournamentSeasonView* _msg = _internal_mutable_season();
+  // @@protoc_insertion_point(field_mutable:match.GmAdvanceTournamentStageResponse.season)
+  return _msg;
+}
+inline void GmAdvanceTournamentStageResponse::set_allocated_season(::match::TournamentSeasonView* PROTOBUF_NULLABLE value) {
+  ::google::protobuf::Arena* message_arena = GetArena();
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  if (message_arena == nullptr) {
+    delete reinterpret_cast<::google::protobuf::MessageLite*>(_impl_.season_);
+  }
+
+  if (value != nullptr) {
+    ::google::protobuf::Arena* submessage_arena = value->GetArena();
+    if (message_arena != submessage_arena) {
+      value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
+    }
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  } else {
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  }
+
+  _impl_.season_ = reinterpret_cast<::match::TournamentSeasonView*>(value);
+  // @@protoc_insertion_point(field_set_allocated:match.GmAdvanceTournamentStageResponse.season)
 }
 
 // -------------------------------------------------------------------

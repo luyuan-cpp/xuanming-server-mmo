@@ -35,43 +35,21 @@ enum login_error {
 
   kLoginAccountNameEmpty = 2012;
 
-  kLoginCreateConnectionAccountEmpty = 2013;
-
-  kLoginEnterGameConnectionAccountEmpty = 2014;
-
   kLoginUnknownError = 2015;
-
-  kLoginSessionDisconnect = 2016;
 
   kLoginBeKickByAnOtherAccount = 2017;
 
   kLoginSessionIdNotFound = 2018;
 
-  kLoginFsmFailed = 2019;
-
-  kLoginDataSerializeFailed = 2020;
-
   kLoginRedisError = 2021;
-
-  kLoginDataParseFailed = 2022;
 
   kLoginRedisSetFailed = 2023;
 
   kTooManyDevices = 2024;
 
-  kLoginFSMLoadFailed = 2025;
-
-  kLoginFSMEventFailed = 2026;
-
-  kLoginAccountDataLoadFaile = 2027;
-
   kLoginSessionNotFound = 2028;
 
   kLoginAccountDataLoadFailed = 2029;
-
-  kLoginFsmInvalidEvent = 2030;
-
-  kLoginTimeout = 2031;
 
   kRoleNameInvalid = 2032;
 
@@ -128,5 +106,9 @@ enum login_error {
   kLoginEnterGameBusy = 2058;
 
   kLoginPassportCredentialChanged = 2059;
+
+  kLoginCreatePlayerBusy = 2060;
+
+  kLoginAccountDeletionBusy = 2061;
 
 };

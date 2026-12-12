@@ -44,6 +44,9 @@ namespace MmorpgClient.Localization
         /// <summary>当前语言：{0}</summary>
         public const uint COMMON_LANGUAGE_SWITCHED_FMT = 100010u;
 
+        /// <summary>、</summary>
+        public const uint COMMON_LIST_SEPARATOR = 100011u;
+
 
         // ── Currency ──
 
@@ -896,6 +899,9 @@ namespace MmorpgClient.Localization
         /// <summary>当前状态暂不可前往试炼</summary>
         public const uint SERVER_TRIAL_JOURNAL_ENTER_UNAVAILABLE = 202213u;
 
+        /// <summary>{0} · {1}</summary>
+        public const uint SERVER_SUPPORT_SOURCE_EQUIP_AFFIX_FMT = 202214u;
+
 
         // ── Game_AfkPass ──
 
@@ -1154,7 +1160,7 @@ namespace MmorpgClient.Localization
         /// <summary>竹弓少女</summary>
         public const uint GAME_APPEARANCE_0044 = 300084u;
 
-        /// <summary>月汐湾竹器人家的女儿，想去八景岛画潮汐鸟谱。家里早备好行李，她却把船票让给了别人。竹筒里还留着旧票角，和一张没落过笔的纸。</summary>
+        /// <summary>月汐湾竹器人家的女儿，想去沧澜港画潮汐鸟谱。家里早备好行李，她却把船票让给了别人。竹筒里还留着旧票角，和一张没落过笔的纸。</summary>
         public const uint GAME_APPEARANCE_0045 = 300085u;
 
         /// <summary>没有画的那一页</summary>
@@ -1205,13 +1211,13 @@ namespace MmorpgClient.Localization
         /// <summary>水龙书生</summary>
         public const uint GAME_APPEARANCE_0061 = 300101u;
 
-        /// <summary>常驻八景岛与归元城之间的沧澜院书生，一柄素面折扇能引水势也能记战局。待人温和有礼，爱把各家招式的破绽抄进袖珍册页，却最怕别人在茶凉前催他下棋。</summary>
+        /// <summary>常驻沧澜港与归元城之间的沧澜院书生，一柄素面折扇能引水势也能记战局。待人温和有礼，爱把各家招式的破绽抄进袖珍册页，却最怕别人在茶凉前催他下棋。</summary>
         public const uint GAME_APPEARANCE_0062 = 300102u;
 
         /// <summary>半盏未凉</summary>
         public const uint GAME_APPEARANCE_0063 = 300103u;
 
-        /// <summary>八景岛石亭风大，沈澄拿镇纸压住刚画好的阵势图，顺手替对面续了半盏清茶。  </summary>
+        /// <summary>沧澜港石亭风大，沈澄拿镇纸压住刚画好的阵势图，顺手替对面续了半盏清茶。  </summary>
         public const uint GAME_APPEARANCE_0064 = 300104u;
 
         /// <summary>霜见雪瞄了一眼图上密密麻麻的批注：“你连许炽收势慢半息都记下来了？”  </summary>
@@ -2744,7 +2750,7 @@ namespace MmorpgClient.Localization
         /// <summary>残局切磋，胜负都记进败局册</summary>
         public const uint GAME_CITYNPC_0027 = 303435u;
 
-        /// <summary>灵潮将起，结伴往八景岛寻宠</summary>
+        /// <summary>灵潮将起，结伴往沧澜港寻宠</summary>
         public const uint GAME_CITYNPC_0028 = 303436u;
 
         /// <summary>茶凉莫催，先看这一手五行相生</summary>
@@ -2840,7 +2846,7 @@ namespace MmorpgClient.Localization
         /// <summary>林姑娘来了，铺子里刚收了两轴松木琴弦，您抽空试个音。</summary>
         public const uint GAME_CITYNPC_0059 = 303467u;
 
-        /// <summary>听雨姑娘，去八景岛的渡船时刻我贴在铺门外了，这回可别再把船票让出去。</summary>
+        /// <summary>听雨姑娘，去沧澜港的渡船时刻我贴在铺门外了，这回可别再把船票让出去。</summary>
         public const uint GAME_CITYNPC_0060 = 303468u;
 
         /// <summary>停云姑娘，听说你正攒银两修渡船？把闲置可交易装挂万象阁，省心又防骗。</summary>
@@ -3053,7 +3059,7 @@ namespace MmorpgClient.Localization
         /// <summary>南门通衢</summary>
         public const uint GAME_CITYNPC_0130 = 303538u;
 
-        /// <summary>归元城通八景岛、月汐湾与青岚镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        /// <summary>归元城通沧澜港、月汐湾与青岚镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
         public const uint GAME_CITYNPC_0131 = 303539u;
 
         /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
@@ -3077,16 +3083,16 @@ namespace MmorpgClient.Localization
         /// <summary>苏大夫寄往青岚镇茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
         public const uint GAME_CITYNPC_0138 = 303546u;
 
-        /// <summary>林姑娘乘舟听潮最惬意，八景岛风清，正宜抚琴。</summary>
+        /// <summary>林姑娘乘舟听潮最惬意，沧澜港风清，正宜抚琴。</summary>
         public const uint GAME_CITYNPC_0139 = 303547u;
 
-        /// <summary>听雨！这班去八景岛的渡船靠岸了，靠舷这一侧风最小、最适合画岸鸟，真不上去看看？</summary>
+        /// <summary>听雨！这班去沧澜港的渡船靠岸了，靠舷这一侧风最小、最适合画岸鸟，真不上去看看？</summary>
         public const uint GAME_CITYNPC_0140 = 303548u;
 
         /// <summary>停云，月汐湾潮汐快退了，你爹托我捎的旧渡船新麻缆就搁渡口，顺道带回去吧！</summary>
         public const uint GAME_CITYNPC_0141 = 303549u;
 
-        /// <summary>沈书生往返八景岛与归元城比船夫还勤，今天顺风，半盏茶工夫就能靠岸。</summary>
+        /// <summary>沈书生往返沧澜港与归元城比船夫还勤，今天顺风，半盏茶工夫就能靠岸。</summary>
         public const uint GAME_CITYNPC_0142 = 303550u;
 
         /// <summary>星璇宗师出行无需看潮候，渡口舟楫随时听候调遣。</summary>
@@ -3125,7 +3131,7 @@ namespace MmorpgClient.Localization
         /// <summary>林姑娘若肯在茶亭拨两声散音，我这说书醒木怕是要失业咯。</summary>
         public const uint GAME_CITYNPC_0154 = 303562u;
 
-        /// <summary>听雨姑娘，你画册里《没有画的那一页》，今天要不要添上第一笔八景岛的青羽？</summary>
+        /// <summary>听雨姑娘，你画册里《没有画的那一页》，今天要不要添上第一笔沧澜港的青羽？</summary>
         public const uint GAME_CITYNPC_0155 = 303563u;
 
         /// <summary>停云姑娘！那句「今天纸赢了，你讲」如今全城武夫都爱挂在嘴边。</summary>
@@ -3254,19 +3260,19 @@ namespace MmorpgClient.Localization
         /// <summary>隐藏续篇 ·《第一根缆绳》</summary>
         public const uint GAME_CITYNPC_0197 = 303605u;
 
-        /// <summary>渡船稳稳泊进码头，停云把湿透的船绳重新系上桩头，回头看见听雨正坐在船舷边画下第一只青脚岸鸟。『明日去八景岛的票，我这回自己买了。』听雨把竹筒合紧，笑着朝归元城方向挥了挥手。</summary>
+        /// <summary>渡船稳稳泊进码头，停云把湿透的船绳重新系上桩头，回头看见听雨正坐在船舷边画下第一只青脚岸鸟。『明日去沧澜港的票，我这回自己买了。』听雨把竹筒合紧，笑着朝归元城方向挥了挥手。</summary>
         public const uint GAME_CITYNPC_0198 = 303606u;
 
         /// <summary>见闻 · 月汐归舟</summary>
         public const uint GAME_CITYNPC_0199 = 303607u;
 
-        /// <summary>八景岛 · 鸟谱青墨</summary>
+        /// <summary>沧澜港 · 鸟谱青墨</summary>
         public const uint GAME_CITYNPC_0200 = 303608u;
 
-        /// <summary>替桑听雨捎一盒调好的青松墨去八景岛，不限时，顺路登岛抓宠或打本即可送达。</summary>
+        /// <summary>替桑听雨捎一盒调好的青松墨去沧澜港，不限时，顺路登岛抓宠或打本即可送达。</summary>
         public const uint GAME_CITYNPC_0201 = 303609u;
 
-        /// <summary>青松墨已稳稳留在八景岛亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
+        /// <summary>青松墨已稳稳留在沧澜港亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
         public const uint GAME_CITYNPC_0202 = 303610u;
 
         /// <summary>月汐湾 · 渡船麻缆</summary>
@@ -3488,7 +3494,7 @@ namespace MmorpgClient.Localization
         /// <summary>首领第 2/5/8 回合末未受控且未断疗时回 4% 血</summary>
         public const uint GAME_CORELOOP_0020 = 300594u;
 
-        /// <summary>驱散 A34 / 断脉 A35 方案 + 净化灵宠</summary>
+        /// <summary>驱散 / 断脉方案 + 净化灵宠</summary>
         public const uint GAME_CORELOOP_0021 = 300595u;
 
         /// <summary>周常【木·灵脉涤尘】驱散回蓝12%/全伤+10% · 首领周期回血</summary>
@@ -3506,7 +3512,7 @@ namespace MmorpgClient.Localization
         /// <summary>首领偶数回合末未被控锁时额外 +1 层蓄势</summary>
         public const uint GAME_CORELOOP_0026 = 300600u;
 
-        /// <summary>蓄力爆发(E01/E02)/毒火方案 + 驱散副手</summary>
+        /// <summary>蓄力爆发 / 毒火方案 + 驱散副手</summary>
         public const uint GAME_CORELOOP_0027 = 300601u;
 
         /// <summary>周常【水·蓄势聚灵】蓄力/毒火+20%省蓝20% · 首领偶回蓄势</summary>
@@ -3674,7 +3680,7 @@ namespace MmorpgClient.Localization
         /// <summary>救援目标：8 回合内击败首领并保全友方护卫存活（阵亡即失败）</summary>
         public const uint GAME_CORELOOP_0082 = 300656u;
 
-        /// <summary>八景岛 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）</summary>
+        /// <summary>沧澜港 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）</summary>
         public const uint GAME_CORELOOP_0083 = 300657u;
 
         /// <summary>风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印</summary>
@@ -3887,7 +3893,7 @@ namespace MmorpgClient.Localization
         /// <summary>调整装备词条、灵宠技能或赛季印后可随时重开，无次数惩罚。</summary>
         public const uint GAME_CORELOOP_0153 = 300727u;
 
-        /// <summary>卷四明雷 · 八景岛</summary>
+        /// <summary>卷四明雷 · 沧澜港</summary>
         public const uint GAME_CORELOOP_0154 = 300728u;
 
         /// <summary>卷四明雷 · 青岚镇</summary>
@@ -3899,7 +3905,7 @@ namespace MmorpgClient.Localization
         /// <summary>稳健化解风眼强袭，无人未防护倒地过关</summary>
         public const uint GAME_CORELOOP_0157 = 300731u;
 
-        /// <summary>历时 {0} 回合攻克八景岛明雷</summary>
+        /// <summary>历时 {0} 回合攻克沧澜港明雷</summary>
         public const uint GAME_CORELOOP_0158 = 300732u;
 
         /// <summary>阳钟物理与阴鼓法术双系应律破阵</summary>
@@ -3971,7 +3977,7 @@ namespace MmorpgClient.Localization
         /// <summary>未能及时破除护势联防阵，伤害被高额减免</summary>
         public const uint GAME_CORELOOP_0181 = 300755u;
 
-        /// <summary>携带驱散技（A34）或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。</summary>
+        /// <summary>携带驱散技或留控打断护卫蓄力，崩势瞬间触发全队破绽窗口。</summary>
         public const uint GAME_CORELOOP_0182 = 300756u;
 
         /// <summary>灵障护盾未能及时击破，压血节奏受阻</summary>
@@ -6107,7 +6113,7 @@ namespace MmorpgClient.Localization
         /// <summary>网络通信异常：</summary>
         public const uint GAME_GUILD_0245 = 301450u;
 
-        /// <summary>八景岛 · 灵脉</summary>
+        /// <summary>沧澜港 · 灵脉</summary>
         public const uint GAME_GUILD_0246 = 301451u;
 
         /// <summary>青岚镇 · 灵脉</summary>
@@ -6122,7 +6128,7 @@ namespace MmorpgClient.Localization
         /// <summary>归元城（安全区）</summary>
         public const uint GAME_GUILD_0250 = 301455u;
 
-        /// <summary>八景岛</summary>
+        /// <summary>沧澜港</summary>
         public const uint GAME_GUILD_0251 = 301456u;
 
         /// <summary>月汐湾</summary>
@@ -6322,6 +6328,39 @@ namespace MmorpgClient.Localization
 
         /// <summary>帮会资产恢复记录损坏，无法安全重发；原请求可能已经到账。请先核对背包、捐献页与商店页；确认不再追查后，再点一次「恢复原请求」作废本机记录。</summary>
         public const uint GAME_GUILD_0317 = 303664u;
+
+        /// <summary>帮会 · {0}</summary>
+        public const uint GAME_GUILD_0318 = 303951u;
+
+        /// <summary>灵脉守卫</summary>
+        public const uint GAME_GUILD_0319 = 303952u;
+
+        /// <summary>奖励发放异常，未能全部到账，请联系客服处理。</summary>
+        public const uint GAME_GUILD_0320 = 303953u;
+
+        /// <summary>【{0}】击溃了【{1}】镇守的【{2}】大旗，灵脉回归无主！</summary>
+        public const uint GAME_GUILD_0321 = 303954u;
+
+        /// <summary>【{0}】{1} 追杀【{2}】{3} 得手，追杀令销单，赏金 {4} 银两归追兵！</summary>
+        public const uint GAME_GUILD_0322 = 303955u;
+
+        /// <summary>【{0}】{1} 连续反杀追兵，撕毁追杀令，夺走一半赏金 {2} 银两！</summary>
+        public const uint GAME_GUILD_0323 = 303956u;
+
+        /// <summary>【{0}】{1} 反杀了【{2}】的追兵 {3}！不同追兵反杀 {4}/{5}，满数即撕毁追杀令。</summary>
+        public const uint GAME_GUILD_0324 = 303957u;
+
+        /// <summary>约战大捷：{0} {1}:{2} 胜 {3}</summary>
+        public const uint GAME_GUILD_0325 = 303958u;
+
+        /// <summary>势均力敌：{0} {1}:{2} 平 {3}</summary>
+        public const uint GAME_GUILD_0326 = 303959u;
+
+        /// <summary>帮会徽记买断未成交，灵石未扣除，可重新买断。</summary>
+        public const uint GAME_GUILD_0327 = 303960u;
+
+        /// <summary>追杀令赏金扣款未成功，追杀令已作废。</summary>
+        public const uint GAME_GUILD_0328 = 303961u;
 
 
         // ── Game_Jianghu ──
@@ -12464,7 +12503,7 @@ namespace MmorpgClient.Localization
         /// <summary>单人 / 组队均可挑战（仅困难 · 需先通任意普通试炼）</summary>
         public const uint GAME_TRIALJOURNAL_0064 = 303323u;
 
-        /// <summary>需前往八景岛挑战明雷首领（1–5人）</summary>
+        /// <summary>需前往沧澜港挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0065 = 303324u;
 
         /// <summary>需前往青岚镇挑战明雷首领（1–5人）</summary>
@@ -12788,7 +12827,7 @@ namespace MmorpgClient.Localization
         /// <summary>灵潮休歇</summary>
         public const uint GAME_WORLDTRAVEL_0047 = 303870u;
 
-        /// <summary>八景岛 · 灵宠栖息地</summary>
+        /// <summary>沧澜港 · 灵宠栖息地</summary>
         public const uint GAME_WORLDTRAVEL_0048 = 303871u;
 
         /// <summary>仙风灵禽</summary>
@@ -14942,7 +14981,7 @@ namespace MmorpgClient.Localization
         /// <summary>二阶段 · 破釜决战</summary>
         public const uint UI_CORELOOP_0009 = 400624u;
 
-        /// <summary>八景岛 · 明雷</summary>
+        /// <summary>沧澜港 · 明雷</summary>
         public const uint UI_CORELOOP_0010 = 400625u;
 
         /// <summary>青岚镇 · 明雷</summary>
@@ -19481,9 +19520,6 @@ namespace MmorpgClient.Localization
         /// <summary>归元主城四门通衢、清渠四桥环抱太极广场，贯通通天塔、钱庄、武库、大比武擂台与道观，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1126 = 405165u;
 
-        /// <summary>八景仙岛四桥贯通中央太极广场与各色亭台。</summary>
-        public const uint UI_GAMEPLAY_1127 = 405166u;
-
         /// <summary>月汐湾码头停舟，渔舍临海，石阶与海湾相连。</summary>
         public const uint UI_GAMEPLAY_1128 = 405167u;
 
@@ -20024,7 +20060,7 @@ namespace MmorpgClient.Localization
         /// <summary>暂无帮战战况快照</summary>
         public const uint UI_GUILD_0068 = 402182u;
 
-        /// <summary>无匹配池 0 秒直打 · 八景岛 / 青岚镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 青岚镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
         public const uint UI_GUILD_0069 = 402183u;
 
         /// <summary>重新同步战况</summary>
@@ -20336,10 +20372,10 @@ namespace MmorpgClient.Localization
         /// <summary>帮战限定</summary>
         public const uint UI_GUILD_0172 = 402286u;
 
-        /// <summary>野外三图（八景岛 / 青岚镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        /// <summary>野外三图（沧澜港 / 青岚镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
         public const uint UI_GUILD_0173 = 402287u;
 
-        /// <summary>当前视野内暂无扫描到的异帮玩家（进入八景岛 / 青岚镇 / 月汐湾后由场景自动巡检同步）。</summary>
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 青岚镇 / 月汐湾后由场景自动巡检同步）。</summary>
         public const uint UI_GUILD_0174 = 402288u;
 
         /// <summary> · 和平免战</summary>
@@ -27611,7 +27647,7 @@ namespace MmorpgClient.Localization
         /// <summary>召集同道，共赴问道之约</summary>
         public const uint UI_TOURNAMENT_0073 = 404627u;
 
-        /// <summary>{0} 人首发 + {1} 名替补，全服跨区自由组队。海选 7 天宽窗，打满 {2} 场即得参赛保底。</summary>
+        /// <summary>{0} 人首发 + {1} 名替补，全服跨区自由组队。海选 7 天宽窗，打满 {2} 场即得参赛保底与淘汰赛资格。</summary>
         public const uint UI_TOURNAMENT_0074 = 404628u;
 
         /// <summary>同道集结</summary>
@@ -27674,7 +27710,7 @@ namespace MmorpgClient.Localization
         /// <summary>本季共 {0} 强晋级单败淘汰，所有焦点局均开放全服 L2 观战。</summary>
         public const uint UI_TOURNAMENT_0094 = 404648u;
 
-        /// <summary>本季有效报名战队不足 2 支，未开启淘汰赛；完赛战队将按保底档发奖。</summary>
+        /// <summary>本季海选达标战队不足 2 支，未开启淘汰赛；完赛战队将按保底档发奖。</summary>
         public const uint UI_TOURNAMENT_0095 = 404649u;
 
         /// <summary>查看淘汰对阵树</summary>
@@ -27917,10 +27953,10 @@ namespace MmorpgClient.Localization
         /// <summary>本季未开启淘汰赛</summary>
         public const uint UI_TOURNAMENT_0175 = 404729u;
 
-        /// <summary>海选积分赛结束后将按实际有效报名队数自动生成 2 / 4 / 8 / 16 强单败淘汰签表。</summary>
+        /// <summary>海选积分赛结束后将按海选达标（打满保底场次）的战队数自动生成 2 / 4 / 8 / 16 强单败淘汰签表。</summary>
         public const uint UI_TOURNAMENT_0176 = 404730u;
 
-        /// <summary>本赛季有效报名战队不足 2 支，未开启淘汰赛；已完赛战队将直接按保底档发放赛季奖励。</summary>
+        /// <summary>本赛季海选达标战队不足 2 支，未开启淘汰赛；已完赛战队将直接按保底档发放赛季奖励。</summary>
         public const uint UI_TOURNAMENT_0177 = 404731u;
 
         /// <summary>{0} / 季军战</summary>

@@ -398,6 +398,8 @@ struct PlayerStoreTransport
     PlayerStoreClient::SendFn send;
     PlayerStoreClient::ScheduleFn schedule;
     PlayerStoreClient::SendClaimFn sendClaim;
+    // 可选:空 = 单调时钟。单测用它把认领推过重试预算。
+    std::function<PlayerStoreClient::Clock::time_point()> now;
 };
 
 // 无状态释放的这个结局能不能让调用方写释放标记。调用方这时已经没有实体,也没有未落定的存盘,这个实例不会再写了,

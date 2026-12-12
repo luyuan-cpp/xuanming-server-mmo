@@ -2218,29 +2218,28 @@ TEST_F(PlayerEquipTest, UnnamedSlotsAreListedOnlyWhileOccupied)
 		ASSERT_TRUE(row->name().empty()) << "fixture slot " << slot << " is expected to have no part name";
 	}
 
-	// 下发的槽位定义:槽号 -> 名称。
+	// 下发了定义的槽号。
 	const auto listedSlots = [this]()
 	{
 		BagInfo equipment;
 		EXPECT_EQ(kSuccess, PlayerBagSystem::BuildSnapshot(player, kEquipment, equipment));
-		std::map<uint32_t, std::string> listed;
+		std::set<uint32_t> listed;
 		for (const auto &slot : equipment.layout().equip_slots())
 		{
-			listed[slot.slot()] = slot.name();
+			listed.insert(slot.slot());
 		}
 		return listed;
 	};
 
-	const std::map<uint32_t, std::string> emptyBar = listedSlots();
+	const std::set<uint32_t> emptyBar = listedSlots();
 	EXPECT_EQ(0u, emptyBar.count(kOldSlotFirst));
 	EXPECT_EQ(0u, emptyBar.count(kOldSlotSecond));
 	EXPECT_EQ(1u, emptyBar.count(kWeaponSlot)) << "named slots are listed even when empty";
 
-	// 夹具装备(部位 1)穿在 0 号槽:这个槽现在必须下发,名称仍为空。
+	// 夹具装备(部位 1)穿在 0 号槽:这个槽现在必须下发。
 	ASSERT_EQ(kSuccess, Equipment().PutInstance(MakeInstance(kGuidA, kOldEquipA), kOldSlotFirst));
-	const std::map<uint32_t, std::string> worn = listedSlots();
+	const std::set<uint32_t> worn = listedSlots();
 	ASSERT_EQ(1u, worn.count(kOldSlotFirst)) << "an occupied slot is always listed, named or not";
-	EXPECT_TRUE(worn.at(kOldSlotFirst).empty());
 	EXPECT_EQ(0u, worn.count(kOldSlotSecond)) << "the other unnamed slot is still empty";
 	EXPECT_EQ(emptyBar.size() + 1, worn.size());
 
@@ -4378,14 +4377,11 @@ TEST_F(PlayerEquipTest, UnforgedEquipmentKeepsItsPhaseOneBonusAndTooltip)
 	info.clear_gem_sockets();
 	info.mutable_base_attrs(0)->clear_enhance_next_value();
 	BagItemInfo phaseOne;
-	phaseOne.set_name(row->name());
-	phaseOne.set_description(row->description());
 	phaseOne.set_icon_key(row->icon_key());
 	phaseOne.set_equip_level(row->equip_level());
 	phaseOne.set_equip_class(row->equip_class());
 	auto *line = phaseOne.add_base_attrs();
 	line->set_attr_id(kAttrDamage);
-	line->set_name(damageAttr->name());
 	line->set_value(damage);
 	line->set_percent(damageAttr->percent() != 0);
 	EXPECT_EQ(phaseOne.SerializeAsString(), info.SerializeAsString());
@@ -4575,8 +4571,6 @@ TEST_F(PlayerEquipTest, FillItemDisplayWritesNothingNewForItemsThatAreNeitherEqu
 		PlayerEquipSystem::FillItemDisplay(MakeInstance(kGuidA, configId), info);
 
 		BagItemInfo phaseOne;
-		phaseOne.set_name(row->name());
-		phaseOne.set_description(row->description());
 		phaseOne.set_icon_key(row->icon_key());
 		EXPECT_EQ(phaseOne.SerializeAsString(), info.SerializeAsString()) << "config " << configId;
 	}

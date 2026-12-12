@@ -956,6 +956,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 #### 结论
 
 1. **规则**:表的主键一律聚簇(TiDB 的默认)。只有主键第一列单调递增、又没法改键的表,才用 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`。本仓现在没有这样的表。
+   - 范围(同日补):游戏的逻辑库。GM 后台独立的管理库 `gm_admin`(`deploy/k8s/manifests/java-svc/gm-admin.yaml`)不在此列:表由 JeecgBoot 自己建,数据量小,换布局导出重建就行,不是上线后改不了的参数。
 2. **范围**:proto 里声明了 `OptionTiDBNonclusteredPK` 的 72 张表(其中 8 张的建表语句是手写的),加上只有手写建表语句的 `role_fence`,共 73 张。
    - proto:去掉 `OptionTiDBNonclusteredPK`、`OptionTiDBShardRowIDBits`、`OptionTiDBPreSplitRegions` 三个选项(214 行)。
    - 手写建表语句 9 条(`account_role*` 6 张、`player_name`、`player_name_owner`、`role_fence`):`NONCLUSTERED` 换成显式的 `/*T![clustered_index] CLUSTERED */`,去掉表尾的 `SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4`。
@@ -968,7 +969,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 
 - **官方页的原话**(`pingcap/docs` master 的 `clustered-indexes.md`,2026-12-11 读):
   - 「TiDB does not support adding or dropping clustered indexes after tables are created. Nor does it support the mutual conversion between clustered indexes and non-clustered indexes.」所以必须上线前定。
-  - 不写关键字时由 `@@global.tidb_enable_clustered_index` 决定,「The default value … is `ON`」。聚簇是 TiDB 的默认。
+  - 不写关键字时由 `@@global.tidb_enable_clustered_index` 决定,「The default value … is `ON`」。聚簇是 TiDB 的默认。(准确说是由会话变量决定,会话从全局继承;本仓的建表连接在会话上钉成 ON,见下面守卫第 6 条。)
   - 「When data is inserted, the clustered index reduces one write of the index data from the network.」「When a query with an equivalent condition only involves the primary key, the clustered index reduces one read of index data from the network.」
   - 代价只有两条:主键值挨得近时写热点;主键比 64 位宽、二级索引又多时更占空间。
 - **这批表当初为什么非聚簇**:[TiDB 架构决策](./global-data-layer-tidb-decision.md) D3 定在 ID 还是 snowflake、单调递增的时候。聚簇加单调主键是官方点名的写热点,所以用 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS` 把行数据打散。
@@ -1039,7 +1040,7 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 1. **迁移时核真实布局**。`go/schemamigrate` 的漂移检查多了一项:连的是 TiDB 时读 `information_schema.TABLES.TIDB_PK_TYPE`,和 proto 声明的对不上就记成要人工处理的一项(`FindingPrimaryKeyLayoutMismatch`,阻断)。MySQL 上不读、不比。
    - 谁跑:八个用它的服务(好友、帮会、邮件、匹配、支付、收件箱、排行、交易)的 `-migrate` 和启动时的结构核对,每次部署都跑。
    - 红了:这张表是按旧布局建的。上线前清库重建;上线后不会新出现(布局改不了),真出现说明有人手工重建过表。
-   - 它同时拦住「集群把 `tidb_enable_clustered_index` 关了」:proto 表不写关键字,靠的是默认值。
+   - 它同时拦住「集群把 `tidb_enable_clustered_index` 关了」:proto 表不写关键字,靠的是默认值。(同日补:建表已经不看集群的默认值,见第 6 条;这一条照旧核真实布局,拦的是按旧布局建的、不经本仓迁移建的表。)
 2. **预切函数自己核**(`PresplitResidentTable`):表不是聚簇就报错。手写建表的 `role_fence` 走这里,七个参与库和流水库的迁移都会经过它。
 3. **不起服的检查**:`tools/scripts/check_launch_irreversible_parameters.py` 的 1.11 行:扫整棵 `proto/`,`OptionTiDBNonclusteredPK` 的选项语句一次都不许出现;8 个手写建表语句的文件里 `NONCLUSTERED` 关键字登记为 0 次。谁跑:CI(`.github/workflows/launch-irreversible-parameters.yml`,每次推 main、每个 PR;pre-commit 不跑它)。红了:要么去掉这个选项,要么在本节写明这张表的主键为什么是单调的,再在脚本的 REGISTRY 给那个文件登记次数。
    - (同日补)起初只给改过的 8 个 proto 各登记 0 次。那样新加一个 proto 表声明非聚簇不会红,第 1 条的漂移检查也不报(它拿 proto 声明比真实布局,两边都是非聚簇);而上线后这张表改不回聚簇。所以改成扫整棵,这是 proto 表这条路上唯一能在建表前拦住的地方。原文的「谁跑:pre-commit 和 CI」也不对:`.githooks/pre-commit` 只跑两个 C++ 检查,已改。
@@ -1047,7 +1048,19 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 
 5. **data_service 自己的迁移也核**。目录库和流水库不走 `go/schemamigrate`,`data_service -migrate` 在建完表、和跳过一个表齐全的库时,各调一次 `authoritysql.RequireClusteredPrimaryKeys`(`go/data_service/internal/store/schema.go`):这个库的表有一张不是聚簇就失败,什么都不改。谁跑、红了怎么办同第 1 条。
 
-没有守卫的只有一张:存档库里的 `player_centre_database`。go/db 的迁移不核它的布局;它没有代码写入、等着随旧表删除,按旧布局留在已有环境里不影响任何读写。
+6. **建表连接在会话上钉住聚簇**(同日补)。
+   - 为什么要:proto 生成的建表语句不写关键字,原来靠集群的全局默认 `tidb_enable_clustered_index=ON`。聊天库的表、各库的闸门目录表(`writer_slot` 等)、迁移台账这些手写建表语句也没写。全局默认一旦被关,或者集群是从旧版本升上来的,这些表会悄悄建成非聚簇,上线后改不了。第 1、2、5 条只核得到其中一部分:聊天库、各参与库的闸门目录表、go/db 的存档库没人核。
+   - 怎么做:`go/shared/authoritysql/pool.go` 的 `tidbSettings` 加一条 `SET SESSION tidb_enable_clustered_index=ON`。经它建连的迁移都管得到:8 个参与服务、聊天、data_service、`writer_authority`。go/db 的迁移连接不经它,在 `go/db/cmd/migrate/main.go` 的 `migrationMysqlConfig` 里 TiDB 档自己带上。
+   - 只影响建表,运行池不建表,设了也不起作用。MySQL 档不设:没有这个变量,InnoDB 本来就按主键聚簇。
+   - 谁跑:每条 TiDB 物理连接建立时执行,设不上就建连失败。单测 `TestTiDBPinKeepsSettingsAndSkipsMySQLProbe` 逐条核 `tidbSettings` 都发了;go/db 两条:`TestMigrationConfigCanReadLedgerTimesWithoutChangingSharedSettings`、`TestMigrationConfigSkipsClusteredIndexPinOnMySQL`。第 3 条的静态检查给这两处设置各登记 1 次,被删就红。
+   - 红了:不要删这条设置。主键单调的例外表在建表语句里显式写 `NONCLUSTERED`,走第 3 条的例外登记。
+7. **owner 权威三张表**(同日补;`go/shared/ownerauthority` 的 `owner_record`、`owner_instance_lease`、`owner_transition_log`)。
+   - 为什么单独列:这份 `DDLTiDB` 由运维重放,不经第 6 条那两处连接。原来只有 `owner_record` 显式写了聚簇,另两张靠集群的默认值;scene_manager 启动时的 `VerifySchema` 也只核表和列、不核布局。12-11 之前按旧语句建的 `owner_record` 是非聚簇的,重放新语句也改不过来(`CREATE TABLE IF NOT EXISTS` 跳过已有的表),没有任何检查会发现。
+   - 怎么做:三张表的主键都显式写 `/*T![clustered_index] CLUSTERED */`;`VerifySchema` 在 TiDB 上再调 `authoritysql.RequireClusteredPrimaryKeys` 核这三张表,MySQL 上不核。
+   - 谁跑:scene_manager 开了 owner 权威时每次启动都核。第 3 条的静态检查登记了三处显式聚簇和这次调用。
+   - 红了:scene_manager 起不来,报错点名那张表。上线前清掉这三张表、重放 `DDLTiDB`。
+
+没有守卫的只有一张:存档库里的 `player_centre_database`。go/db 的迁移不核它的布局;它没有代码写入、等着随旧表删除,按旧布局留在已有环境里不影响任何读写。(新建的由第 6 条保证是聚簇。同日更正:原来这句之外,owner 权威三张表也没人核布局,第 7 条已补。)
 
 #### 改动清单
 
@@ -1062,7 +1075,9 @@ data_service 按 `storage_id` 持有存档库连接池(`Directory.StoragePools`,
 #### 没采用的做法
 
 - **保持非聚簇不动**。能跑,真库的死锁用例也是在这个布局上过的。但它违背本仓自己写下的规则,每次按主键的写和读都多一个键,插入摊不开,还带着一类同行两键反序的死锁,而且上线之后再也改不了。
-- **给 proto2mysql 加一个显式 `CLUSTERED` 选项**。要跨仓发版、所有模块抬依赖;迁移时核真实布局已经把「默认值被改」拦住了。手写建表语句直接写显式关键字。
+- **给 proto2mysql 加一个显式 `CLUSTERED` 选项**。要跨仓发版、所有模块抬依赖;迁移时核真实布局已经把「默认值被改」拦住了。手写建表语句直接写显式关键字。(同日更正:「已经拦住了」不准,第 1、2、5 条只核得到一部分表。现在靠守卫第 6 条在建表连接上钉住会话变量,建表不再看默认值;核真实布局退成第二道。)
+- **每条手写建表语句都写显式 `CLUSTERED`**。proto 生成的语句写不进去(要改 proto2mysql),只改手写的覆盖不全,以后新加的手写语句还得每次记着写;钉会话一处一行就全管到。
+- **迁移开始前核 `@@global.tidb_enable_clustered_index`**。十几个迁移入口要各加一处,而且只能拦下、不能让建出来的表是对的;钉会话是同一处一行,建出来就对。
 - **全部表一律预切**。标准做法是只切开服流量下确实热的表,其余看 KeyViz;每多切一张就多 16 个禁止合并的 Region。
 - **按索引分别设禁止合并**。TiDB 的表属性只到表和分区这一级。
 - **把迁移账号白名单里的非聚簇写法删掉**。规则留了「主键单调的表可以例外」这条路,白名单里的 `NONCLUSTERED`、`SHARD_ROW_ID_BITS=4` 留着给它用;没有表在发,留着不增加风险面。

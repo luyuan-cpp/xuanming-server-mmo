@@ -156,11 +156,10 @@ type MallConf struct {
 }
 
 type CommerceConf struct {
-	ItemConfigs    []uint32          `json:",optional"`
-	ItemTitles     map[string]string `json:",optional"`
-	PetConfigs     []uint32          `json:",optional"`
-	CurrencyTypes  []uint32          `json:",optional"`
-	AllowInstances bool              `json:",optional"`
+	ItemConfigs    []uint32 `json:",optional"`
+	PetConfigs     []uint32 `json:",optional"`
+	CurrencyTypes  []uint32 `json:",optional"`
+	AllowInstances bool     `json:",optional"`
 	// PlayerTrade 控制游戏内当面交易防骗策略（docs/design/equipment-economy-charter.md §2.3）。
 	// Mode 为空表示未启用额外收紧；"strict_consumables"(方案 A) 仅放开低价耗材与小额银两互助；
 	// "acquaintance_locked"(方案 B) 强制熟人好友时长与近 7 日参考价偏离保护。
@@ -489,12 +488,12 @@ type MySQLConf struct {
 
 // SchemaConf 建表策略(D-14 第 4 条)。
 type SchemaConf struct {
-	// AutoMigrate 为 nil(没写)或 false 时常驻启动仅核对；显式迁移才跑 schemamigrate.Up;false:启动时只跑只读 Plan,
-	// 发现待执行语句或需人工项即拒绝启动。
+	// AutoMigrate 不写(nil)或 false:常驻启动只跑只读 Plan,发现待执行语句或需人工项即拒绝启动;
+	// true:常驻启动直接拒启(常驻进程不发 DDL)。建表只走 `trade -f <yaml> -migrate`(schemamigrate.Up)。
 	//
-	// 用 *bool 而不是 `bool json:",default=true"`:go-zero 不下钻一个整段 optional 且未出现的
-	// 嵌套结构,default 标签不回填,裸 bool 会让"没写 Schema 段"变成 false(与 data_service 同一个坑)。
-	// K8s 非 dev 档由 ConfigMap 显式写 false。
+	// 仍是 *bool:当初没写 = 启动期建表,要与显式 false 区分(go-zero 不给未出现的 optional 段回填 default 标签,
+	// 裸 bool 分不出来);现在两者同为只读核对,指针只用来认出显式 true。
+	// K8s ConfigMap:dev 档镜像本服务 yaml(false),其余档固定 false。
 	AutoMigrate *bool `json:",optional"`
 }
 
@@ -532,8 +531,8 @@ func (c Config) RequestBudget() time.Duration {
 	return time.Duration(c.Timeout)*time.Millisecond - InBandReplyReserve
 }
 
-// ShouldAutoMigrate 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
-func (c Config) ShouldAutoMigrate() bool {
+// AutoMigrateRequested 识别显式自动迁移请求；常驻入口会拒绝true，没写默认只读核对。
+func (c Config) AutoMigrateRequested() bool {
 	return c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate
 }
 
@@ -678,8 +677,8 @@ func (c *Config) Validate() error {
 			return errors.New("the trade write path must use the global market, per-zone matching is forbidden")
 		}
 		for _, id := range c.Commerce.ItemConfigs {
-			if id == 0 || strings.TrimSpace(c.Commerce.ItemTitles[strconv.FormatUint(uint64(id), 10)]) == "" {
-				return errors.New("tradable items must have a server-side title and a valid config ID")
+			if id == 0 {
+				return errors.New("Commerce.ItemConfigs must not contain item config ID 0")
 			}
 		}
 		for _, currency := range c.Commerce.CurrencyTypes {

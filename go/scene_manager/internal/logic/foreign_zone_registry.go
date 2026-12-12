@@ -116,6 +116,14 @@ func (o *absenceObservations) observe(key string, present bool) (time.Time, bool
 	return since, true
 }
 
+// recordedAt 只读该键已登记的首次缺席时刻,没登记过返回 ok=false,不登记新的。
+func (o *absenceObservations) recordedAt(key string) (time.Time, bool) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	since, ok := o.at[key]
+	return since, ok
+}
+
 var (
 	// foreignNodeAbsence 的键是 "<zone>/<node>",foreignZoneAbsence 的键是 "<zone>"。
 	foreignNodeAbsence = newAbsenceObservations()
@@ -124,8 +132,7 @@ var (
 
 // barrierElapsedSince:从 since 起是否已满一个再入屏障。墙钟回拨导致的负时长按「刚消失」处理。
 func barrierElapsedSince(svcCtx *svc.ServiceContext, since time.Time, now time.Time) bool {
-	elapsed := now.Sub(since)
-	return elapsed >= 0 && elapsed >= sceneReentryBarrier(svcCtx)
+	return barrierLeftSince(svcCtx, since, now) <= 0
 }
 
 // foreignOwnerDead 判定别的 zone 的 (zone,node) 是否已不可能再写这名玩家:etcd 里它不在册,且本副本第一次看到它

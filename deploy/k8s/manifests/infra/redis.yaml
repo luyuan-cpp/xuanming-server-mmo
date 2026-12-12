@@ -94,7 +94,10 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: redis
-          image: redis:7.2
+          # 与 staging / prod 的 Redis Cluster(redis-cluster.yaml、redis-match-cluster.yaml)同一个镜像摘要:这个单实例只在 dev 部署,
+          # 顶替线上那几套集群,版本跟着线上走(2026-12-11 前是浮动的 7.2;升级方向,PVC 里旧版本写的 AOF 新版本照读)。
+          # 换版本时与集群清单、两份 compose 同批改,tools/scripts/tests/infra_image_pin_contract.tests.ps1 逐字核对。
+          image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
           # 密码来自**可选**的 Secret redis-auth:dev 档不注入密码(k8s_deploy.ps1 的 MMORPG_REDIS_PASSWORD
           # 回落值是空串,客户端配置里的 Password 也是空),Secret 不存在则无密码启动;release 档脚本在
           # apply 本文件之前创建该 Secret。原清单没有 requirepass,而 release 档的客户端配置一律带密码,

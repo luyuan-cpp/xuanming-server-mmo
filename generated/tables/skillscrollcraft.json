@@ -1,7 +1,7 @@
 {
  "data": [
   {
-   "description": "首发 56 项永久常规自由技能卷宗，池子永久冻结不稀释，支持随机可交易拓印与定向保底。",
+   "description": "收录攻击、控制、治疗、辅助各类常规技能。可随机拓印一项，也可多花残页定向拓印指定技能。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -19,7 +19,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "首发 6 项永久稀世绝学（占比 <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。",
+   "description": "收录首发的各项稀世绝学。消耗绝学残卷与天工秘墨，必定合成所选绝学。",
    "dismantle_fragment_count": 0,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -37,7 +37,7 @@
    "targeted_gold_cost": 0
   },
   {
-   "description": "率土式 5 层封顶回合叠加常青被动卷宗（愈战愈勇 / 深谋远虑 / 步步为营），永久保值不淘汰老被动。",
+   "description": "收录愈战愈勇、深谋远虑、步步为营三项成长被动：每回合开始提升自身，逐层叠加至战斗结束。可随机拓印，也可定向拓印。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -55,7 +55,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "策略定向 16 项永久常规技能卷宗（S01–S14 与宝宝 SP01–SP02），不稀释旧池，支持随机拓印与定向保底。",
+   "description": "收录策略战法：指定主目标后，其余目标按攻击、防御、气血或速度自动选取。可随机拓印，也可定向拓印。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -73,7 +73,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "率土式构筑 6 项常规战法卷宗（蓄力爆发、纯物/纯法专精与追击封控），支持随机拓印与定向保底。",
+   "description": "收录蓄力群攻、物法专修与封锁追击类战法。可随机拓印，也可定向拓印。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -91,7 +91,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "率土式构筑 2 项稀世开场绝学（连击破绽 / 净心护阵，占比 8.3%），消耗绝学残卷与天工秘墨 100% 定向合成。",
+   "description": "收录开场绝学连击破绽与净心护阵。消耗绝学残卷与天工秘墨，必定合成所选绝学。",
    "dismantle_fragment_count": 0,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -109,7 +109,7 @@
    "targeted_gold_cost": 0
   },
   {
-   "description": "率土式全交互事件触发 5 层封顶成长战法卷宗（承锋蓄势 / 循隙破甲 / 蚀骨愈深 / 磐石道心 / 厚泽蓄灵 / 兽威渐盛），零站桩白嫖、不稀释旧池，支持随机拓印与定向保底。",
+   "description": "收录六项成长被动：在受击、攻击、毒火结算、遭受控制或治疗护持时叠层，效果持续至战斗结束。可随机拓印，也可定向拓印。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -127,7 +127,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "横向协作与反制常规战法卷宗（10 项：断盾/降速/回蓝/群净/联防/毒爆/反震/破防追击/承伤回蓝/灵宠反击），0 纯倍率上位替代、不稀释老卷宗，支持随机拓印与定向保底。",
+   "description": "收录驱散增益、降速、回蓝、群体净化、护盾、引爆毒火、反震、破防追击与灵宠反击等战法。可随机拓印，也可定向拓印。",
    "dismantle_fragment_count": 16,
    "enabled": 1,
    "fragment_item_id": 3406,
@@ -145,7 +145,7 @@
    "targeted_gold_cost": 100
   },
   {
-   "description": "横向合纵开场稀世绝学卷宗（合纵星阵，本批稀世占比 9.1% <= 10%），消耗玩法绝学残卷与绑定天工秘墨 100% 定向合成。",
+   "description": "收录开场绝学合纵星阵。消耗绝学残卷与天工秘墨，必定合成。",
    "dismantle_fragment_count": 0,
    "enabled": 1,
    "fragment_item_id": 3406,

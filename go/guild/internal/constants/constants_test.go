@@ -111,14 +111,14 @@ func tipCodes() map[string]uint32 {
 		"ErrWarTrackCooldown":            ErrWarTrackCooldown,
 		"ErrWarServiceBusy":              ErrWarServiceBusy,
 		// 帮会全天帮战 V2.5 · 宿敌约战战书新增 4 个。
-		"ErrWarFeudCooldown":             ErrWarFeudCooldown,
-		"ErrWarFeudAlreadyActive":        ErrWarFeudAlreadyActive,
-		"ErrWarFeudNotFound":             ErrWarFeudNotFound,
-		"ErrWarFeudInvalidTarget":        ErrWarFeudInvalidTarget,
-		"ErrEmblemInvalid":               ErrEmblemInvalid,
-		"ErrEmblemAlreadyUnlocked":       ErrEmblemAlreadyUnlocked,
-		"ErrEmblemNotUnlocked":           ErrEmblemNotUnlocked,
-		"ErrEmblemPriceChanged":          ErrEmblemPriceChanged,
+		"ErrWarFeudCooldown":       ErrWarFeudCooldown,
+		"ErrWarFeudAlreadyActive":  ErrWarFeudAlreadyActive,
+		"ErrWarFeudNotFound":       ErrWarFeudNotFound,
+		"ErrWarFeudInvalidTarget":  ErrWarFeudInvalidTarget,
+		"ErrEmblemInvalid":         ErrEmblemInvalid,
+		"ErrEmblemAlreadyUnlocked": ErrEmblemAlreadyUnlocked,
+		"ErrEmblemNotUnlocked":     ErrEmblemNotUnlocked,
+		"ErrEmblemPriceChanged":    ErrEmblemPriceChanged,
 	}
 }
 

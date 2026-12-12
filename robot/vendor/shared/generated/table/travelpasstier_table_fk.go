@@ -1,7 +1,7 @@
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ---------------------------------------------------------------------------
@@ -10,16 +10,16 @@ import (
 
 // GetTravelPassTierPassIdRow resolves TravelPassTier.pass_id -> TravelPassSeason row.
 func GetTravelPassTierPassIdRow(row *pb.TravelPassTierTable) (*pb.TravelPassSeasonTable, bool) {
-    return TravelPassSeasonTableManagerInstance.FindById(row.PassId)
+	return TravelPassSeasonTableManagerInstance.FindById(row.PassId)
 }
 
 // GetTravelPassTierPassIdRowById resolves TravelPassTier.pass_id -> TravelPassSeason row (by TravelPassTier id).
 func GetTravelPassTierPassIdRowById(tableId uint32) (*pb.TravelPassSeasonTable, bool) {
-    row, ok := TravelPassTierTableManagerInstance.FindById(tableId)
-    if !ok {
-        return nil, false
-    }
-    return GetTravelPassTierPassIdRow(row)
+	row, ok := TravelPassTierTableManagerInstance.FindById(tableId)
+	if !ok {
+		return nil, false
+	}
+	return GetTravelPassTierPassIdRow(row)
 }
 
 // ---------------------------------------------------------------------------
@@ -28,5 +28,5 @@ func GetTravelPassTierPassIdRowById(tableId uint32) (*pb.TravelPassSeasonTable, 
 
 // FindTravelPassTierRowsByPassId returns all TravelPassTier rows whose pass_id == key.
 func FindTravelPassTierRowsByPassId(key uint32) []*pb.TravelPassTierTable {
-    return TravelPassTierTableManagerInstance.GetByPassId(key)
+	return TravelPassTierTableManagerInstance.GetByPassId(key)
 }

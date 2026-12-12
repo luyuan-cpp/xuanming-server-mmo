@@ -144,12 +144,14 @@ func releaseDeadPlayerStoreHolderOnce(ctx context.Context, svcCtx *svc.ServiceCo
 // holderElsewhereReleasable 判在别的节点上仍在册的上一任现在能不能围(上面第 2 步第三种):这份 location 的等待计时走过无资格撤销
 // 的宽限之后,同一刻读到 location 原文没变、也没有比 location 这一代旧的交接标记(写坏的标记按还在算)。论证见文件头。
 // 能围回 ("", nil);不能围回结果标签与 FailedPrecondition;读 Redis 失败回 Unavailable。
+// 宽限没走完时带重试提示:宽限还剩多久就多久之后再来(钳在上下限之间,见 leave_release.go 的 holderReleaseRetryMin)。
 func holderElsewhereReleasable(svcCtx *svc.ServiceContext, playerID uint64, judged judgedDeadLocation, holder, holderNode string) (string, error) {
 	grace := svcCtx.Config.EffectiveUnqualifiedHolderRevokeGrace()
 	if waited := judged.waited(); waited < grace {
-		return metrics.DeadHolderReleaseHolderElsewhereWaiting, status.Errorf(codes.FailedPrecondition,
+		return metrics.DeadHolderReleaseHolderElsewhereWaiting, withRetryDelay(status.Newf(codes.FailedPrecondition,
 			"%s: player=%d holder instance %s is registered on node %s, not on the judged-dead node %s; its player store claim is released only after the %s grace (waited %s, location_epoch=%d)",
-			holderReleasePendingMessage, playerID, holder, holderNode, judged.nodeID, grace, waited.Truncate(time.Second), judged.epoch)
+			holderReleasePendingMessage, playerID, holder, holderNode, judged.nodeID, grace, waited.Truncate(time.Second), judged.epoch),
+			clampHolderReleaseRetry(grace-waited))
 	}
 	// 两个键都在玩家自己的 slot 上,一条 MGET 就是同一刻的读。
 	values, err := svcCtx.PlayerRedis.MGet(context.Background(), getPlayerLocationKey(playerID), ownerepoch.HandoffKey(playerID)).Result()

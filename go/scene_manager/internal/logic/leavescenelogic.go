@@ -359,6 +359,7 @@ type holderReleaseJudgement struct {
 	zoneID        uint32        // 持有节点所在 zone(派发释放用);拿不到为 0
 	waited        time.Duration // 仅等待诊断，不参与授权删除
 	budget        time.Duration
+	barrierLeft   time.Duration // 持有进程已不在册、只差再入屏障时屏障还剩多久,0 = 不是这种情形;只用来给重试提示
 }
 
 // pendingVerdictFor:没拿到证据时按离场身份选 pending(可证明属于离场会话,发释放)或 pending_unproven(只等不发,R3)。
@@ -407,8 +408,13 @@ func (l *LeaveSceneLogic) judgeHolderRelease(in *scene_manager.LeaveSceneRequest
 			// 持有进程被同号新进程顶替(GO-3)与节点判死是同一种证据:持有这一代的进程已从注册表消失、屏障已过。
 			// 不认它的话,顶替后这名玩家的清理任务永远拿不到释放证据。已经拿到判死或标记证据时不再多读一次资格。
 			if !facts.ownerDead && !facts.markerReleased {
-				facts.ownerDead = owner.playerLocationOwnerReplaced(in.PlayerId, loc, j.zoneID, observedEpoch,
-					barrierSiteReplacedOwnerLeaveRelease) == ownerReplacedTakeover
+				var replaced ownerReplacedVerdict
+				replaced, j.barrierLeft = owner.playerLocationOwnerReplaced(in.PlayerId, loc, j.zoneID, observedEpoch,
+					barrierSiteReplacedOwnerLeaveRelease)
+				facts.ownerDead = replaced == ownerReplacedTakeover
+				if replaced == ownerNotReplaced {
+					j.barrierLeft = deadOwnerBarrierLeft(l.svcCtx, j.zoneID, loc.GetNodeId())
+				}
 			}
 			// 判死的证据(从 etcd 消失)证明不了持有进程已经停写:它还在续存活租约、又没有为这一代写出落盘标记时,
 			// 不按判死删 location、不释放它的写权(holder_lease.go)。照没拿到证据处理:保留、请释放、清理任务重试,
@@ -440,5 +446,5 @@ func (l *LeaveSceneLogic) keepLocationUntilReleased(in *scene_manager.LeaveScene
 	l.Logger.Infof("[LeaveRelease] keeping location until the holder releases: player=%d scene=%d node=%s owner_epoch=%d verdict=%s waited=%s budget=%s release_requested=%v",
 		in.PlayerId, in.SceneId, loc.GetNodeId(), j.epoch, j.verdict, j.waited.Truncate(time.Second), j.budget,
 		j.verdict == leaveReleasePending)
-	return nil, newHolderReleasePendingError(in.PlayerId, in.SceneId, loc.GetNodeId(), j.epoch, j.verdict, j.waited)
+	return nil, newHolderReleasePendingError(in.PlayerId, in.SceneId, loc.GetNodeId(), j.epoch, j.verdict, j.waited, j.barrierLeft)
 }

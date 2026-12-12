@@ -29,6 +29,24 @@ func grudgeDuelEvent(battleID, finishedMs uint64) *kafkapb.BattleResultEvent {
 	}
 }
 
+// 某一局没查到对手昵称(空串)时,恩怨录保留之前记下的名字;真改了名照常更新。
+func TestGrudgeRelation_MissingPeerNameKeepsKnownName(t *testing.T) {
+	s := testStore(t)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	for i, step := range []struct{ sent, want string }{{"MoYuan", "MoYuan"}, {"", "MoYuan"}, {"MoYuanNew", "MoYuanNew"}} {
+		event := grudgeDuelEvent(990101+uint64(i), 1_000+uint64(i))
+		event.JianghuDuelContext.TargetCaptainName = step.sent
+		_, applied, err := s.ApplyJianghuDuelBattleResult(ctx, event, map[uint64]uint64{1001: 1, 2001: 1})
+		require.NoError(t, err)
+		require.True(t, applied)
+		var stored string
+		require.NoError(t, s.DB.QueryRowContext(ctx,
+			"SELECT peer_name FROM match_grudge_relation WHERE player_id=1001 AND owner_revision=1 AND peer_player_id=2001").Scan(&stored))
+		require.Equal(t, step.want, stored, "battle %d sent %q", i, step.sent)
+	}
+}
+
 // 恩怨录的去重键不能是会被裁掉、还带处理时刻 owner_revision 的战报行(数据覆写审计 r2 第 4 轮 r2-jh#3):
 // 一局入账之后同一对宿敌又打了 20 场以上,那一局的战报行被裁掉;它的结果再被重投时,不论这次查到的 owner_revision 是多少
 // (原值、过户后的新值、查不到时的 0),胜负与连胜都不能再算一次。

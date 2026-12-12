@@ -22,7 +22,6 @@
 #include "engine/core/time/system/time.h"
 #include "engine/infra/storage/redis_cluster/redis_slot.h"
 #include "infra/storage/redis_cluster/redis_cluster_client.h"
-#include "localization/server_text_ids.h"
 #include "modules/bag/bag_service.h"
 #include "modules/bag/comp/player_bags_comp.h"
 #include "modules/currency/comp/player_currency_comp.h"
@@ -96,13 +95,10 @@ uint64_t SaturatingAddU64(uint64_t a, uint64_t b) {
     return a + b;
 }
 
-std::string BuyerDisplayNameOf(entt::entity player, uint64_t playerId) {
-    if (const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
-        profile != nullptr && !profile->name().empty()) {
-        return profile->name();
-    }
-    const std::string idStr = std::to_string(playerId);
-    return localization::Encode(localization::kServerPlayerFallbackNameFmt, {idStr});
+// 取不到名字返回空串:存盘与下发都带玩家 ID,显示时由客户端出本地化占位(如「宗师#ID」)。
+std::string PlayerNameOf(entt::entity player) {
+    const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
+    return profile != nullptr ? profile->name() : std::string();
 }
 
 bool ShareActiveTeam(entt::entity a, entt::entity b) {
@@ -155,15 +151,6 @@ bool ValidStackableMaterial(uint32_t id, uint32_t count) {
         row->equip_kind() == 0 && row->battle_usable() == 0;
 }
 
-std::string DisplayNameOf(entt::entity player, uint64_t playerId) {
-    if (const auto* profile = tlsEcs.actorRegistry.try_get<PlayerProfileComp>(player);
-        profile != nullptr && !profile->name().empty()) {
-        return profile->name();
-    }
-    const std::string idStr = std::to_string(playerId);
-    return localization::Encode(localization::kServerMasterFallbackNameFmt, {idStr});
-}
-
 std::vector<uint32_t> CollectScrollSkillIds(uint32_t scrollId) {
     std::vector<uint32_t> ids;
     for (const auto& skill : SkillTableManager::Instance().FindAll().data()) {
@@ -209,7 +196,7 @@ bool BuildLocalStallSnapshot(entt::entity entity, uint64_t pid, CraftProxyStallI
         equipcraft::ValidProxyFee(craft->proxy_scroll_fee_gold());
     if (!forgeOk && !scrollOk) return false;
     out.set_master_player_id(pid);
-    out.set_master_name(DisplayNameOf(entity, pid));
+    out.set_master_name(PlayerNameOf(entity));
     out.set_forge_mastery_tier(forgeTier);
     out.set_scroll_mastery_tier(scrollTier);
     out.set_top_quality_rate_bps(equipcraft::ForgeTopQualityRateBps(forgeTier));
@@ -1006,6 +993,7 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
     uint64_t proxyMasterId = request.proxy_master_player_id();
     uint64_t proxyFeeGold = 0;
     uint64_t proxyNetGold = 0;
+    uint32_t proxyMasterTitleId = 0;
     std::string proxyMasterName;
     uint32_t effectiveScrollTier = equipcraft::MasteryTierForExp(craft.scroll_mastery_exp());
     PlayerMailOutboxSystem::PreparedProxyFeeMail preparedProxyMail;
@@ -1025,7 +1013,8 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
             fail(kEquipProxyMasterUnavailable);
             return;
         }
-        proxyMasterName = equipcraft::FormatMasterSignature(stall.equipped_craft_title_id(), stall.master_name());
+        proxyMasterTitleId = stall.equipped_craft_title_id();
+        proxyMasterName = stall.master_name();
         effectiveScrollTier = equipcraft::kMasteryMaster;
     }
 
@@ -1052,7 +1041,7 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
     if (proxyMasterId != 0 && proxyNetGold > 0) {
         const auto payoutErr = PlayerMailOutboxSystem::PrepareProxyFeePayout(
             player, proxyMasterId, proxyNetGold, request.client_request_id(),
-            DisplayNameOf(player, buyerId), preparedProxyMail);
+            PlayerNameOf(player), preparedProxyMail);
         if (payoutErr != kSuccess) {
             fail(payoutErr);
             return;
@@ -1128,9 +1117,8 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
             if (effectiveScrollTier == equipcraft::kMasteryMaster) {
                 const uint64_t signerId = proxyMasterId != 0 ? proxyMasterId : buyerId;
                 newBook.set_crafter_player_id(signerId);
-                newBook.set_crafter_name(proxyMasterId != 0
-                    ? proxyMasterName
-                    : equipcraft::FormatMasterSignature(ActiveCraftTitleId(craft), DisplayNameOf(player, signerId)));
+                newBook.set_crafter_title_id(proxyMasterId != 0 ? proxyMasterTitleId : ActiveCraftTitleId(craft));
+                newBook.set_crafter_name(proxyMasterId != 0 ? proxyMasterName : PlayerNameOf(player));
             }
 
             ClientRequestResult applied;
@@ -1179,7 +1167,7 @@ void PlayerCraftSystem::CraftSkillBook(entt::entity player, const CraftSkillBook
     if (proxyMasterId != 0) {
         PlayerCraftSystem::RecordProxyOrderReputation(
             proxyMasterId, 0u, mode == CraftSkillBookRequest::TARGETED_RARE ? 1u : 0u,
-            proxyNetGold, BuyerDisplayNameOf(player, buyerId));
+            proxyNetGold, PlayerNameOf(player));
     }
     PlayerLifecycleSystem::RequestKeyProgressSave(player, "skill_scroll_craft");
     *response.mutable_crafted_book() = newBook;
@@ -1530,6 +1518,7 @@ void PlayerCraftSystem::SealSkillBook(entt::entity player, const SealSkillBookRe
     sealedData->set_rarity_tier(0);
     if (!book.crafter_name().empty()) sealedData->set_crafter_name(book.crafter_name());
     if (book.crafter_player_id() != 0) sealedData->set_crafter_player_id(book.crafter_player_id());
+    if (book.crafter_title_id() != 0) sealedData->set_crafter_title_id(book.crafter_title_id());
 
     const auto ledgerBefore = ledger.SerializeAsString();
     const uint64_t revBefore = craft.scroll_craft_revision();
@@ -1678,6 +1667,7 @@ void PlayerCraftSystem::UnsealSkillBook(entt::entity player, const UnsealSkillBo
     newBook.set_bound(item->bound());
     if (!sealed.crafter_name().empty()) newBook.set_crafter_name(sealed.crafter_name());
     if (sealed.crafter_player_id() != 0) newBook.set_crafter_player_id(sealed.crafter_player_id());
+    if (sealed.crafter_title_id() != 0) newBook.set_crafter_title_id(sealed.crafter_title_id());
 
     ClientRequestResult applied;
     applied.craftedSkillBookId = bookId;
@@ -1981,6 +1971,7 @@ void PlayerCraftSystem::RecordProxyOrderReputation(uint64_t masterPlayerId, uint
     pending.netGold = SaturatingAddU64(pending.netGold, netGoldEarned);
     if (!buyerName.empty()) {
         pending.lastBuyer = buyerName;
+        Ledger().setLastBuyer(masterPlayerId, buyerName);
     }
     Ledger().add(masterPlayerId, ":o", 1);
     if (supremeDelta > 0) Ledger().add(masterPlayerId, ":s", static_cast<int64_t>(supremeDelta));
@@ -1988,7 +1979,6 @@ void PlayerCraftSystem::RecordProxyOrderReputation(uint64_t masterPlayerId, uint
     if (netGoldEarned > 0 && netGoldEarned <= kMaxPayableGold) {
         Ledger().add(masterPlayerId, ":g", static_cast<int64_t>(netGoldEarned));
     }
-    Ledger().setLastBuyer(masterPlayerId, buyerName);
 }
 
 bool PlayerCraftSystem::DrainPendingProxyReputation(entt::entity player) {

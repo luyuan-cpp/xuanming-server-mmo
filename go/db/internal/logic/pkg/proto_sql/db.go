@@ -48,9 +48,9 @@ var boot *storeBoot
 
 // DDL 开关的环境变量覆盖名。
 //
-// 为什么要有 env 覆盖:业务服务的 yaml 在 K8s 里是 ConfigMap,改它要重新
-// 渲染+apply;而「回退到旧的启动期自动建表」是一个必须能在事故中一分钟内
-// 做到的动作。env 放在 Deployment 上,改一行即可。取值 1/true/yes 开启,
+// 当初加 env 覆盖,是为了能在事故中一分钟内「回退到旧的启动期自动建表」(改 Deployment 一行,
+// 不用重新渲染 ConfigMap)。现在常驻进程见到任一开关为 true 就拒启(InitDBWithWriters),这条回退路已不存在:
+// env 打开只会让进程拒启,关上能压住 yaml 里误写的 true。取值 1/true/yes 开启,
 // 0/false/no 关闭,两个方向都能覆盖 yaml。
 const (
 	EnvAutoCreateDatabase = "DB_AUTO_CREATE_DATABASE"
@@ -215,8 +215,8 @@ func RelaxEmptyAllowlist() bool {
 		strings.TrimSpace(config.AppConfig.ServerConfig.Database.AllowlistEnforcement), "warn")
 }
 
-// CreateDatabase 建库。**这不是启动路径该做的事**,只保留给迁移入口与
-// 显式开了 AutoCreateDatabase 的 dev 环境。
+// CreateDatabase 建库。**这不是启动路径该做的事**,只保留给迁移入口(cmd/migrate -create-database);
+// 常驻进程开了 AutoCreateDatabase 会直接拒启,走不到这里。
 //
 // 库名由迁移入口的 -storage-id 经 placement.StoreDBName 派生,编号是最容易填错的参数:
 // 填错一位就会在生产实例上静默建出一个没人认领的新库并建全套表。所以
@@ -318,16 +318,16 @@ const migrateRemedyCommand = "go run ./cmd/migrate -f <db config of this process
 // 解不出来时原样带上整条语句 —— 报错难看一点可以,漏报不行。
 var addColumnStmtRe = regexp.MustCompile("^ALTER TABLE `([^`]+)` ADD COLUMN `([^`]+)`")
 
-// assertSchemaUpToDate 是启动期 DDL 关闭时的只读 schema 闸:库里缺 proto 声明的列,或缺表且
-// `cmd/migrate -command up` 能建出来时,就拒启。
+// assertSchemaUpToDate 是按需打开存档库时的只读 schema 闸(常驻进程不做 DDL,这道闸总在):库里缺 proto 声明的列,
+// 或缺表且 `cmd/migrate -command up` 能建出来时,就拒绝打开这个库(store_registry.go 的按需打开)。
 //
-// 为什么缺列必须拒启:库里少一列,存盘和认领的语句都是 Error 1054,玩家存不了盘,也进不了场。
+// 为什么缺列必须拦下:库里少一列,存盘和认领的语句都是 Error 1054,玩家存不了盘,也进不了场。
 // 2026-09-22 zone 库缺 profile_component / asset_op_ledger 就是这样:进程照常打印
 // STARTED SUCCESSFULLY,故障拖到玩家登录时才以 EnterGame preload failed 暴露。
 //
 // 缺表(Error 1146,后果同上)按台账分两种:
 //   - 台账里没有干净的基线(空库、历史 AutoMigrate 建出来的库、基线跑到一半留了 dirty):
-//     up 会先跑基线(全是 CREATE TABLE IF NOT EXISTS,幂等)再补列,所以拒启并给补救命令。
+//     up 会先跑基线(全是 CREATE TABLE IF NOT EXISTS,幂等)再补列,所以拦下并给补救命令。
 //     存档库由部署阶段预建成**空库**,迁移 Job 没跑或跑漏一个库时,这是最可能的真实故障;
 //   - 基线已干净应用:runner 不重跑基线(基线 checksum 只算表名集合,表清单变了也只告警),
 //     up 建不出这张表,拦下来给不出能执行的补救命令,所以只打 SCHEMA-DRIFT 错误日志、不阻断。
@@ -337,7 +337,7 @@ var addColumnStmtRe = regexp.MustCompile("^ALTER TABLE `([^`]+)` ADD COLUMN `([^
 //   - Drift 只对缺列生成语句,up 不处理这几类,拦下来同样给不出能执行的补救命令。
 //
 // 全程只读:只跑 information_schema 的 SELECT 与一条台账计数 SELECT,不 SET SESSION、不取 GET_LOCK、
-// 不建台账,所以不需要 Migration 段的锁超时配置,多副本同时启动也互不影响。
+// 不建台账,所以不需要 Migration 段的锁超时配置,多副本同时打开同一个库也互不影响。
 func assertSchemaUpToDate(ctx context.Context, q migrate.Queryer, model *proto2mysql.DB, database string, tables []proto.Message) error {
 	if err := assertDriftKeysArePhysicalNames(tables); err != nil {
 		return err

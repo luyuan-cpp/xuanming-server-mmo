@@ -20,7 +20,7 @@ import (
 
 func equipTestLine(attrId, tier, seq uint32, value, limit uint64) *scene.EquipAttrLineInfo {
 	return &scene.EquipAttrLineInfo{
-		AttrId: attrId, Name: fmt.Sprintf("attr-%d", attrId), Tier: tier, Seq: seq, Value: value, Cap: limit,
+		AttrId: attrId, Tier: tier, Seq: seq, Value: value, Cap: limit,
 	}
 }
 
@@ -36,8 +36,7 @@ func equipTestAffixes() []*scene.EquipAttrLineInfo {
 
 func equipTestWeapon(itemId uint64) *scene.BagItemInfo {
 	return &scene.BagItemInfo{
-		ItemId: itemId, ConfigId: equipSmokeWeaponL1, Count: 1, MaxStack: 1, EquipKind: 11,
-		Name: "wooden sword", EquipLevel: 1,
+		ItemId: itemId, ConfigId: equipSmokeWeaponL1, Count: 1, MaxStack: 1, EquipKind: 11, EquipLevel: 1,
 		BaseAttrs: []*scene.EquipAttrLineInfo{equipTestLine(equipAttrDamage, equipTierBase, 0, 40, 0)},
 		Affixes:   equipTestAffixes(),
 	}
@@ -45,8 +44,7 @@ func equipTestWeapon(itemId uint64) *scene.BagItemInfo {
 
 func equipTestShoes(itemId uint64) *scene.BagItemInfo {
 	return &scene.BagItemInfo{
-		ItemId: itemId, ConfigId: equipSmokeShoesL1, Count: 1, MaxStack: 1, EquipKind: 14,
-		Name: "straw shoes", EquipLevel: 1,
+		ItemId: itemId, ConfigId: equipSmokeShoesL1, Count: 1, MaxStack: 1, EquipKind: 14, EquipLevel: 1,
 		BaseAttrs: []*scene.EquipAttrLineInfo{
 			equipTestLine(equipAttrDefense, equipTierBase, 0, 12, 0),
 			equipTestLine(equipAttrSpeed, equipTierBase, 1, 12, 0),
@@ -66,7 +64,7 @@ func equipTestBag(bagType, capacity uint32, placed map[uint32]*scene.BagItemInfo
 	if bagType == equipSmokeBagEquipment {
 		for _, slot := range equipSmokeSlots {
 			bag.Layout.EquipSlots = append(bag.Layout.EquipSlots,
-				&scene.EquipSlotInfo{Slot: slot, EquipKind: slot + 8, Name: fmt.Sprintf("slot-%d", slot)})
+				&scene.EquipSlotInfo{Slot: slot, EquipKind: slot + 8})
 		}
 	}
 	return bag
@@ -110,7 +108,7 @@ func equipTestPanel() *scene.AttributePanelInfo {
 	}
 	for id := uint32(1); id <= equipSmokeCombatRows; id++ {
 		panel.Combat = append(panel.Combat, &scene.CombatAttributeInfo{
-			CombatId: id, Name: fmt.Sprintf("combat-%d", id), Percent: id != 6, Sort: id * 10,
+			CombatId: id, AttributeId: 100 + id, Percent: id != 6, Sort: id * 10,
 		})
 	}
 	return panel
@@ -166,10 +164,6 @@ func TestEquipAffixLinesRejectMalformedRows(t *testing.T) {
 		}},
 		{"value above cap", func(lines []*scene.EquipAttrLineInfo) []*scene.EquipAttrLineInfo {
 			lines[1].Value = 3
-			return lines
-		}},
-		{"missing name", func(lines []*scene.EquipAttrLineInfo) []*scene.EquipAttrLineInfo {
-			lines[0].Name = ""
 			return lines
 		}},
 		{"missing attr id", func(lines []*scene.EquipAttrLineInfo) []*scene.EquipAttrLineInfo {
@@ -251,8 +245,8 @@ func TestEquipBaseLinesMustMirrorTableRowsInOrder(t *testing.T) {
 			lines[1].Seq = 0
 			return lines
 		}},
-		{"missing name", func(lines []*scene.EquipAttrLineInfo) []*scene.EquipAttrLineInfo {
-			lines[1].Name = ""
+		{"missing attr id", func(lines []*scene.EquipAttrLineInfo) []*scene.EquipAttrLineInfo {
+			lines[1].AttrId = 0
 			return lines
 		}},
 	} {
@@ -274,7 +268,6 @@ func TestEquipItemDisplayRequiresNameKindLevelAndSingleStack(t *testing.T) {
 		name   string
 		mutate func(item *scene.BagItemInfo)
 	}{
-		{"missing name", func(item *scene.BagItemInfo) { item.Name = "" }},
 		{"not equipment", func(item *scene.BagItemInfo) { item.EquipKind = 0 }},
 		{"stackable", func(item *scene.BagItemInfo) { item.MaxStack = 99 }},
 		{"stacked", func(item *scene.BagItemInfo) { item.Count = 2 }},
@@ -304,7 +297,6 @@ func TestEquipSlotDefsRequireNamedAscendingUniqueSlots(t *testing.T) {
 		mutate func(layout *scene.BagLayoutInfo)
 	}{
 		{"missing slot", func(layout *scene.BagLayoutInfo) { layout.EquipSlots = layout.EquipSlots[:3] }},
-		{"missing name", func(layout *scene.BagLayoutInfo) { layout.EquipSlots[1].Name = "" }},
 		{"missing kind", func(layout *scene.BagLayoutInfo) { layout.EquipSlots[2].EquipKind = 0 }},
 		{"not ascending", func(layout *scene.BagLayoutInfo) {
 			layout.EquipSlots[0], layout.EquipSlots[1] = layout.EquipSlots[1], layout.EquipSlots[0]
@@ -473,7 +465,7 @@ func TestEquipPanelShapeRequiresFullNamedSortedCombatRows(t *testing.T) {
 		{"no combat rows", func(panel *scene.AttributePanelInfo) { panel.Combat = nil }},
 		{"duplicate id", func(panel *scene.AttributePanelInfo) { panel.Combat[3].CombatId = panel.Combat[2].CombatId }},
 		{"zero id", func(panel *scene.AttributePanelInfo) { panel.Combat[0].CombatId = 0 }},
-		{"missing name", func(panel *scene.AttributePanelInfo) { panel.Combat[7].Name = "" }},
+		{"missing attribute id", func(panel *scene.AttributePanelInfo) { panel.Combat[7].AttributeId = 0 }},
 		{"not sorted", func(panel *scene.AttributePanelInfo) { panel.Combat[5].Sort = 1 }},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -486,13 +478,12 @@ func TestEquipPanelShapeRequiresFullNamedSortedCombatRows(t *testing.T) {
 	}
 }
 
-// 加成下界:基础 + 随机的「伤害 / 防御 / 速度」都要算进去;同名战斗属性行要涨;任何一项下降都不行。
-func TestEquipGainRequiresFlatAttrsSameNameCombatRowsAndNoDrops(t *testing.T) {
+// 加成下界:基础 + 随机的「伤害 / 防御 / 速度」都要算进去;同一个 EquipAttribute 行的战斗属性要涨;任何一项下降都不行。
+func TestEquipGainRequiresFlatAttrsSameAttributeCombatRowsAndNoDrops(t *testing.T) {
 	bare := equipTestPanel()
 	weapon := equipTestWeapon(1)
-	// 蓝:伤害 +6;蓝:与面板 combat-1 同名的战斗属性 +2
-	combatLine := equipTestLine(12, 1, 1, 2, 2)
-	combatLine.Name = "combat-1"
+	// 蓝:伤害 +6;蓝:与面板 combat_id=1 那一行同一个 EquipAttribute 行(101)的战斗属性 +2
+	combatLine := equipTestLine(101, 1, 1, 2, 2)
 	weapon.Affixes = []*scene.EquipAttrLineInfo{equipTestLine(equipAttrDamage, 1, 0, 6, 20), combatLine}
 	shoes := equipTestShoes(2) // 基础 防御 12 / 速度 12,蓝:防御 +3
 

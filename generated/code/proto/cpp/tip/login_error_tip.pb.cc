@@ -35,7 +35,7 @@ static constexpr ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const* PROTOBUF_NU
     file_message_globals = nullptr;
 const char descriptor_table_protodef_login_5ferror_5ftip_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
-    "\n\025login_error_tip.proto*\217\016\n\013login_error\022"
+    "\n\025login_error_tip.proto*\201\014\n\013login_error\022"
     "\022\n\016kLogin_errorOK\020\000\022\032\n\025kLoginAccountNotF"
     "ound\020\320\017\022\034\n\027kLoginAccountPlayerFull\020\321\017\022$\n"
     "\037kLoginCreatePlayerUnLoadAccount\020\322\017\022.\n)k"
@@ -45,49 +45,43 @@ const char descriptor_table_protodef_login_5ferror_5ftip_2eproto[] ABSL_ATTRIBUT
     "oginEnteringGame\020\327\017\022\022\n\rkLoginPlaying\020\330\017\022"
     "\031\n\024kLoginCreatingPlayer\020\331\017\022\033\n\026kLoginWait"
     "ingEnterGame\020\332\017\022\030\n\023kLoginEnterGameGuid\020\333"
-    "\017\022\033\n\026kLoginAccountNameEmpty\020\334\017\022\'\n\"kLogin"
-    "CreateConnectionAccountEmpty\020\335\017\022*\n%kLogi"
-    "nEnterGameConnectionAccountEmpty\020\336\017\022\027\n\022k"
-    "LoginUnknownError\020\337\017\022\034\n\027kLoginSessionDis"
-    "connect\020\340\017\022!\n\034kLoginBeKickByAnOtherAccou"
-    "nt\020\341\017\022\034\n\027kLoginSessionIdNotFound\020\342\017\022\024\n\017k"
-    "LoginFsmFailed\020\343\017\022\036\n\031kLoginDataSerialize"
-    "Failed\020\344\017\022\025\n\020kLoginRedisError\020\345\017\022\032\n\025kLog"
-    "inDataParseFailed\020\346\017\022\031\n\024kLoginRedisSetFa"
-    "iled\020\347\017\022\024\n\017kTooManyDevices\020\350\017\022\030\n\023kLoginF"
-    "SMLoadFailed\020\351\017\022\031\n\024kLoginFSMEventFailed\020"
-    "\352\017\022\037\n\032kLoginAccountDataLoadFaile\020\353\017\022\032\n\025k"
-    "LoginSessionNotFound\020\354\017\022 \n\033kLoginAccount"
-    "DataLoadFailed\020\355\017\022\032\n\025kLoginFsmInvalidEve"
-    "nt\020\356\017\022\022\n\rkLoginTimeout\020\357\017\022\025\n\020kRoleNameIn"
-    "valid\020\360\017\022\023\n\016kRoleNameTaken\020\361\017\022\027\n\022kRoleNa"
-    "meSensitive\020\362\017\022\"\n\035kLoginAuthProviderUnav"
-    "ailable\020\363\017\022\033\n\026kLoginTokenIssueFailed\020\364\017\022"
-    "\037\n\032kLoginZoneCreateRoleClosed\020\365\017\022!\n\034kLog"
-    "inAccountDeletionPending\020\366\017\022!\n\034kLoginAcc"
-    "ountDeletionBlocked\020\367\017\022$\n\037kLoginAccountD"
-    "eletionInProgress\020\370\017\022(\n#kLoginAccountDel"
-    "etionReauthRequired\020\371\017\022\033\n\026kLoginRealName"
-    "Required\020\372\017\022\032\n\025kLoginRealNameInvalid\020\373\017\022"
-    "\032\n\025kLoginRealNamePending\020\374\017\022\"\n\035kLoginRea"
-    "lNameTooManyAttempts\020\375\017\022\037\n\032kLoginRealNam"
-    "eAlreadyBound\020\376\017\022%\n kLoginRealNameServic"
-    "eUnavailable\020\377\017\022\035\n\030kLoginMinorNotInPlayT"
-    "ime\020\200\020\022\034\n\027kLoginMinorPlayTimeOver\020\201\020\022\036\n\031"
-    "kRoleNameCheckUnavailable\020\202\020\022\030\n\023kRoleRen"
-    "ameCooldown\020\203\020\022\026\n\021kRoleRenameNoCard\020\204\020\022\032"
-    "\n\025kRoleRenameInProgress\020\205\020\022\026\n\021kRoleRenam"
-    "eFrozen\020\206\020\022\030\n\023kRoleRenameSameName\020\207\020\022\027\n\022"
-    "kRoleRenameExpired\020\210\020\022\032\n\025kLoginRoleTrade"
-    "Frozen\020\211\020\022\030\n\023kLoginEnterGameBusy\020\212\020\022$\n\037k"
-    "LoginPassportCredentialChanged\020\213\020B$\n\016com"
-    ".game.tableZ\022generated/pb/tableb\006proto3"
+    "\017\022\033\n\026kLoginAccountNameEmpty\020\334\017\022\027\n\022kLogin"
+    "UnknownError\020\337\017\022!\n\034kLoginBeKickByAnOther"
+    "Account\020\341\017\022\034\n\027kLoginSessionIdNotFound\020\342\017"
+    "\022\025\n\020kLoginRedisError\020\345\017\022\031\n\024kLoginRedisSe"
+    "tFailed\020\347\017\022\024\n\017kTooManyDevices\020\350\017\022\032\n\025kLog"
+    "inSessionNotFound\020\354\017\022 \n\033kLoginAccountDat"
+    "aLoadFailed\020\355\017\022\025\n\020kRoleNameInvalid\020\360\017\022\023\n"
+    "\016kRoleNameTaken\020\361\017\022\027\n\022kRoleNameSensitive"
+    "\020\362\017\022\"\n\035kLoginAuthProviderUnavailable\020\363\017\022"
+    "\033\n\026kLoginTokenIssueFailed\020\364\017\022\037\n\032kLoginZo"
+    "neCreateRoleClosed\020\365\017\022!\n\034kLoginAccountDe"
+    "letionPending\020\366\017\022!\n\034kLoginAccountDeletio"
+    "nBlocked\020\367\017\022$\n\037kLoginAccountDeletionInPr"
+    "ogress\020\370\017\022(\n#kLoginAccountDeletionReauth"
+    "Required\020\371\017\022\033\n\026kLoginRealNameRequired\020\372\017"
+    "\022\032\n\025kLoginRealNameInvalid\020\373\017\022\032\n\025kLoginRe"
+    "alNamePending\020\374\017\022\"\n\035kLoginRealNameTooMan"
+    "yAttempts\020\375\017\022\037\n\032kLoginRealNameAlreadyBou"
+    "nd\020\376\017\022%\n kLoginRealNameServiceUnavailabl"
+    "e\020\377\017\022\035\n\030kLoginMinorNotInPlayTime\020\200\020\022\034\n\027k"
+    "LoginMinorPlayTimeOver\020\201\020\022\036\n\031kRoleNameCh"
+    "eckUnavailable\020\202\020\022\030\n\023kRoleRenameCooldown"
+    "\020\203\020\022\026\n\021kRoleRenameNoCard\020\204\020\022\032\n\025kRoleRena"
+    "meInProgress\020\205\020\022\026\n\021kRoleRenameFrozen\020\206\020\022"
+    "\030\n\023kRoleRenameSameName\020\207\020\022\027\n\022kRoleRename"
+    "Expired\020\210\020\022\032\n\025kLoginRoleTradeFrozen\020\211\020\022\030"
+    "\n\023kLoginEnterGameBusy\020\212\020\022$\n\037kLoginPasspo"
+    "rtCredentialChanged\020\213\020\022\033\n\026kLoginCreatePl"
+    "ayerBusy\020\214\020\022\036\n\031kLoginAccountDeletionBusy"
+    "\020\215\020B$\n\016com.game.tableZ\022generated/pb/tabl"
+    "eb\006proto3"
 };
 static ::absl::once_flag descriptor_table_login_5ferror_5ftip_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_login_5ferror_5ftip_2eproto = {
     false,
     false,
-    1879,
+    1609,
     descriptor_table_protodef_login_5ferror_5ftip_2eproto,
     "login_error_tip.proto",
     &descriptor_table_login_5ferror_5ftip_2eproto_once,
@@ -106,7 +100,7 @@ login_error_descriptor() {
   return file_level_enum_descriptors_login_5ferror_5ftip_2eproto[0];
 }
 PROTOBUF_CONSTINIT const uint32_t login_error_internal_data_[] = {
-    65536u, 3932160u, 2031u, 2015u, 2047u, 2007u, 2023u, 2039u, 2055u, 2003u, 2011u, 2019u, 2027u, 2035u, 2043u, 2051u, 2058u, 2001u, 2005u, 2009u, 2013u, 2017u, 2021u, 2025u, 2029u, 2033u, 2037u, 2041u, 2045u, 2049u, 2053u, 2057u, 2059u, 2000u, 2002u, 2004u, 2006u, 2008u, 2010u, 2012u, 2014u, 2016u, 2018u, 2020u, 2022u, 2024u, 2026u, 2028u, 2030u, 2032u, 2034u, 2036u, 2038u, 2040u, 2042u, 2044u, 2046u, 2048u, 2050u, 2052u, 2054u, 2056u, };
+    65536u, 3342336u, 2042u, 2018u, 2054u, 2007u, 2034u, 2050u, 2058u, 2003u, 2011u, 2028u, 2038u, 2046u, 2052u, 2056u, 2060u, 2001u, 2005u, 2009u, 2015u, 2023u, 2032u, 2036u, 2040u, 2044u, 2048u, 2051u, 2053u, 2055u, 2057u, 2059u, 2061u, 2000u, 2002u, 2004u, 2006u, 2008u, 2010u, 2012u, 2017u, 2021u, 2024u, 2029u, 2033u, 2035u, 2037u, 2039u, 2041u, 2043u, 2045u, 2047u, 2049u, };
 // @@protoc_insertion_point(namespace_scope)
 namespace google {
 namespace protobuf {

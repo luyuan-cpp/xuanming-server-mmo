@@ -440,7 +440,7 @@ void SceneNodeGrpcImpl::SealAccountRoleTrade(const std::shared_ptr<SealAccountRo
     [[maybe_unused]] const ::SealAccountRoleTradeRequest* request = &call->Request();
     ///<<< BEGIN WRITING YOUR CODE: grpc.SealAccountRoleTrade.guard
     if (!RoleAdmissionSystem::AcceptSeal(*request)) {
-        call->Reject(muduo_grpc::Status(muduo_grpc::StatusCode::kPermissionDenied, "角色封存原件或内部证明无效"));
+        call->Reject(muduo_grpc::Status(muduo_grpc::StatusCode::kPermissionDenied, "character seal original or internal proof is invalid"));
         return;
     }
     ///<<< END WRITING YOUR CODE

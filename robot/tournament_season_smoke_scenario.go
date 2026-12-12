@@ -17,7 +17,9 @@ package main
 //	   六人直连、锁定战前变阵、自动战斗打到终局,再等 match 把这一场记进两队战绩。
 //	S8 GM 推进到淘汰赛:两强决赛(规则表开了四强起 BO3,决赛是 BO3)。
 //	S9 观众预测甲队赢决赛。
-//	S10 逐局打决赛,局间两队队长重新备战,直到决出胜负。
+//	S10 逐局打决赛,直到决出胜负。开局的路径各走一遍:第 1 局两队队长就绪开打;第 2 局谁都不点,等局间换阵
+//	    (规则表 intermission_seconds,默认 60 秒)到点由 match 的赛季驱动自动开(TakeDueIntermissionLaunches),
+//	    期间全员续地域探测;打到第 3 局时两队队长在局间就绪,提前开打。
 //	S11 等 match 的赛季驱动(5 秒一拍)结算:冠军队名次 1、亚军队名次 2。
 //	S12 队员与观众领奖:冠军队领冠军档、亚军队领亚军档、观众领助威档,带附件的都发成邮件(mail_id 非 0)。
 //	S13 观众读神机问道榜:决赛那条预测已按冠军结算。只有一场可猜,到不了竞猜纪念礼的命中门槛(规则表 2 场),所以不断言这一档。
@@ -30,27 +32,20 @@ package main
 //	全过 → 日志一行 `TOURNAMENT_SEASON_SMOKE_OK season=… champion_squad=… …`,退出码 0;
 //	任一步失败 → `TOURNAMENT_SEASON_SMOKE_FAIL step=… reason=…`,退出码 1。
 //
-// 每步通过另有一行 `[tournament-season-smoke] PASS step=… elapsed=…s`,门禁超时(每个场景 600 秒)时看它停在哪一步。
+// 每步通过另有一行 `[tournament-season-smoke] PASS step=… elapsed=…s`,门禁超时(这个场景 1200 秒,
+// 见 tools/scripts/lib/smoke_gate.ps1 的 Get-SmokeGateScenarioTimeoutSeconds)时看它停在哪一步。
 // 前置条件见 etc/tournament_season_smoke.yaml 文件头。
 
 import (
-	"errors"
 	"fmt"
-	"os"
-	"strings"
-	"sync"
 	"time"
 
 	"go.uber.org/zap"
-	"google.golang.org/protobuf/proto"
 
 	"proto/battle"
 	"proto/match"
-	"proto/scene"
 	"robot/config"
 	"robot/generated/pb/game"
-	"robot/logic/gameobject"
-	"robot/metrics"
 	tiptable "shared/generated/pb/table"
 )
 
@@ -66,6 +61,10 @@ const (
 	tournamentSeasonSmokePrepBudget = 40 * time.Second
 	// 两队只能和对方交手,同一对至多交手两场(报名 4 队及以下时),所以保底完赛场次超过 2 场,两队凑不齐,场景要跟着改。
 	tournamentSeasonSmokeMaxQualifierMatches = 2
+	// 等 BO3 局间换阵到点自动开局的余量(在局间剩余时间之外):赛季驱动 5 秒一拍,建房失败回退局间、15 秒后重试。
+	tournamentSeasonSmokeAutoLaunchSlack = 60 * time.Second
+	// 等自动开局期间全员续地域探测的间隔。成局要全员探测没过期(match 默认 120 秒有效,最短可配 30 秒)。
+	tournamentSeasonSmokeProbeRefresh = 20 * time.Second
 )
 
 var (
@@ -96,6 +95,12 @@ func tournamentSmokeGmOutcome(from *match.TournamentSeasonView, tip uint32, now 
 	case tip == tipTournamentGmRefused:
 		return nil, fmt.Errorf("GmAdvanceTournamentStage was refused with tip=%d: match runs GM client RPCs only when MATCH_RUN_MODE is dev or test "+
 			"(tools/scripts/start_game.ps1 sets it; the match log has a \"[match] GM client RPCs allowed=\" line at startup)", tip)
+	case tip == tipTournamentMatchNotReady:
+		// GM 不越过还在打或在 BO3 局间换阵的淘汰赛对局(CountLiveTournamentKnockoutGames)。打到淘汰赛中途失败的那一轮会留下一局。
+		return nil, fmt.Errorf("GmAdvanceTournamentStage(season=%d stage=%s) returned tip=%d: a knockout game of this season is still in battle "+
+			"or in a BO3 intermission and the GM does not skip past a live game; an earlier run that stopped mid-knockout leaves one behind. "+
+			"Wait for that battle to end or wipe the local database (the game is not live), then rerun",
+			from.GetSeasonId(), from.GetStage(), tip)
 	default:
 		return nil, fmt.Errorf("GmAdvanceTournamentStage(season=%d stage=%s) returned tip=%d with season=%d stage=%s; "+
 			"the match log has the cause in a \"[tournament] GmAdvanceTournamentStage\" line",
@@ -124,13 +129,13 @@ func tournamentSmokeRollToRegistration(season *match.TournamentSeasonView, fresh
 	}
 }
 
-// tournamentSeasonSmokeFight 让 bot 打完 battleId 这一局:等开战 → 建直连 → 锁定战前变阵 → 等亮牌开打 → 自动战斗到终局。
+// tournamentSmokeFight 让 bot 打完 battleId 这一局:等开战 → 建直连 → 锁定战前变阵 → 等亮牌开打 → 自动战斗到终局。
 // since 是发起开战之前的留底下标。只在驱动 bot 的那一个 goroutine 上调用。
 //
 // 锦标赛开了技能禁选(规则表 skill_ban_slots_per_team),开局先进战前变阵期:BattleStart 带 prep_state.active,
 // 变阵期里 SetAutoBattle 会被 battle 拒绝(kFeatureUnavailable)。全员锁定(UpdateBattlePrep ready)就亮牌开打,
 // battle 再推一次 BattleStart;没锁齐就等满变阵时限。所以先锁定、等到第二次 BattleStart,再开自动战斗。
-func tournamentSeasonSmokeFight(bot *teamSmokeBot, since int, battleId uint64) error {
+func tournamentSmokeFight(bot *teamSmokeBot, since int, battleId uint64) error {
 	newStart := func() *battle.BattleStartS2C { return &battle.BattleStartS2C{} }
 	start, err := teamSmokeWaitPush(bot, since, game.BattleClientPlayerNotifyBattleStartMessageId, teamSmokeBattleStartTimeout, newStart,
 		func(s *battle.BattleStartS2C) bool { return s.GetBattleId() == battleId })
@@ -158,166 +163,79 @@ func tournamentSeasonSmokeFight(bot *teamSmokeBot, since int, battleId uint64) e
 	return err
 }
 
-// tournamentSeasonSmokeClaimError 核对一次领奖的回包(纯函数):恰好领到一条本季 want 档的奖励,状态已领取;
+// tournamentSmokeClaimError 核对一次领奖的回包(纯函数):恰好领到本季 want 这几档各一条,状态已领取;
 // 带附件(银两或物品)的必须发成了邮件,mail_id 非 0。
-func tournamentSeasonSmokeClaimError(rewards []*match.TournamentPlayerRewardView, seasonID uint32, want match.TournamentRewardTierKind) error {
-	if len(rewards) != 1 {
-		return fmt.Errorf("claimed %d rewards, want exactly one %s", len(rewards), want)
+func tournamentSmokeClaimError(rewards []*match.TournamentPlayerRewardView, seasonID uint32, want ...match.TournamentRewardTierKind) error {
+	if len(rewards) != len(want) {
+		return fmt.Errorf("claimed %d rewards, want exactly %v", len(rewards), want)
 	}
-	reward := rewards[0]
-	if reward.GetSeasonId() != seasonID || reward.GetTierKind() != want {
-		return fmt.Errorf("claimed season %d tier %s, want season %d tier %s", reward.GetSeasonId(), reward.GetTierKind(), seasonID, want)
+	unclaimed := make(map[match.TournamentRewardTierKind]int, len(want))
+	for _, tier := range want {
+		unclaimed[tier]++
 	}
-	if reward.GetDeliveryState() != match.TournamentRewardDeliveryState_TOURNAMENT_REWARD_DELIVERY_CLAIMED {
-		return fmt.Errorf("reward %d is %s after the claim, want %s", reward.GetRewardId(), reward.GetDeliveryState(),
-			match.TournamentRewardDeliveryState_TOURNAMENT_REWARD_DELIVERY_CLAIMED)
-	}
-	if (reward.GetGoldAmount() > 0 || len(reward.GetItems()) > 0) && reward.GetMailId() == 0 {
-		return fmt.Errorf("reward %d carries gold=%d and %d items but mail_id=0; attachments are only delivered by mail",
-			reward.GetRewardId(), reward.GetGoldAmount(), len(reward.GetItems()))
+	for _, reward := range rewards {
+		if reward.GetSeasonId() != seasonID || unclaimed[reward.GetTierKind()] == 0 {
+			return fmt.Errorf("claimed season %d tier %s, want season %d tiers %v", reward.GetSeasonId(), reward.GetTierKind(), seasonID, want)
+		}
+		unclaimed[reward.GetTierKind()]--
+		if reward.GetDeliveryState() != match.TournamentRewardDeliveryState_TOURNAMENT_REWARD_DELIVERY_CLAIMED {
+			return fmt.Errorf("reward %d is %s after the claim, want %s", reward.GetRewardId(), reward.GetDeliveryState(),
+				match.TournamentRewardDeliveryState_TOURNAMENT_REWARD_DELIVERY_CLAIMED)
+		}
+		if (reward.GetGoldAmount() > 0 || len(reward.GetItems()) > 0) && reward.GetMailId() == 0 {
+			return fmt.Errorf("reward %d carries gold=%d and %d items but mail_id=0; attachments are only delivered by mail",
+				reward.GetRewardId(), reward.GetGoldAmount(), len(reward.GetItems()))
+		}
 	}
 	return nil
 }
 
-// tournamentSeasonSmokePredictionError 核对观众的神机问道榜(纯函数):matchID 那条预测已按冠军结算(命中 1、未中 2),
-// 命中场数与之一致。
-func tournamentSeasonSmokePredictionError(board *match.GetTournamentPredictionBoardResponse, matchID, predicted, champion uint64) error {
-	wantState, wantHits := uint32(2), uint32(0)
-	if predicted == champion {
-		wantState, wantHits = 1, 1
-	}
-	for _, entry := range board.GetMyPredictions() {
-		if entry.GetMatchId() != matchID {
-			continue
+// tournamentSmokePrediction 是观众押的一场:押 predicted 赢 matchID,实际胜者是 winner。
+type tournamentSmokePrediction struct {
+	matchID, predicted, winner uint64
+}
+
+// tournamentSmokePredictionError 核对观众的神机问道榜(纯函数):每条预测都已按实际胜者结算(命中 1、未中 2),
+// 命中场数与之一致(观众只押了这几场)。
+func tournamentSmokePredictionError(board *match.GetTournamentPredictionBoardResponse, predictions ...tournamentSmokePrediction) error {
+	wantHits := uint32(0)
+	for _, want := range predictions {
+		wantState := uint32(2)
+		if want.predicted == want.winner {
+			wantState = 1
+			wantHits++
 		}
-		if entry.GetPredictedSquadId() != predicted || entry.GetWinnerSquadId() != champion || entry.GetResultState() != wantState {
+		var entry *match.TournamentPredictionEntryView
+		for _, candidate := range board.GetMyPredictions() {
+			if candidate.GetMatchId() == want.matchID {
+				entry = candidate
+				break
+			}
+		}
+		if entry == nil {
+			return fmt.Errorf("the prediction board has no entry for match %d (%d entries)", want.matchID, len(board.GetMyPredictions()))
+		}
+		if entry.GetPredictedSquadId() != want.predicted || entry.GetWinnerSquadId() != want.winner || entry.GetResultState() != wantState {
 			return fmt.Errorf("prediction on match %d: predicted=%d winner=%d result_state=%d, want predicted=%d winner=%d result_state=%d",
-				matchID, entry.GetPredictedSquadId(), entry.GetWinnerSquadId(), entry.GetResultState(), predicted, champion, wantState)
+				want.matchID, entry.GetPredictedSquadId(), entry.GetWinnerSquadId(), entry.GetResultState(), want.predicted, want.winner, wantState)
 		}
-		if board.GetMyHitCount() != wantHits {
-			return fmt.Errorf("my_hit_count=%d, want %d", board.GetMyHitCount(), wantHits)
-		}
-		return nil
 	}
-	return fmt.Errorf("the prediction board has no entry for match %d (%d entries)", matchID, len(board.GetMyPredictions()))
+	if board.GetMyHitCount() != wantHits {
+		return fmt.Errorf("my_hit_count=%d, want %d", board.GetMyHitCount(), wantHits)
+	}
+	return nil
 }
 
 // RunTournamentSeasonSmoke 是 main.go `mode: tournament-season-smoke` 的入口。任一步失败以退出码 1 结束进程。
 func RunTournamentSeasonSmoke(cfg *config.Config) {
-	// loginAndEnterScenario 从这个包级变量读认证方式(password / satoken)
-	loginTestCfg = cfg
-
-	stats := robotStatsRef
-	if stats == nil {
-		stats = metrics.NewStats()
-	}
-	startedAt := time.Now()
-
-	var bots []*teamSmokeBot
-	cleanup := func() {
-		for _, bot := range bots {
-			_ = leaveGame(bot.gc, stats)
-			gameobject.PlayerList.Delete(bot.gc.PlayerId)
-			bot.gc.Close()
-		}
-	}
-	fail := func(step, format string, args ...any) {
-		zap.L().Error(fmt.Sprintf("TOURNAMENT_SEASON_SMOKE_FAIL step=%s reason=%s", step, fmt.Sprintf(format, args...)))
-		cleanup()
-		_ = zap.L().Sync()
-		os.Exit(1)
-	}
-	pass := func(step, format string, args ...any) {
-		zap.L().Info(fmt.Sprintf("[tournament-season-smoke] PASS step=%s elapsed=%ds %s", step, int(time.Since(startedAt).Seconds()), fmt.Sprintf(format, args...)))
-	}
-
-	// 账号前缀必须是 robot_ 才会命中 login 侧 DevPasswordAuth;96 段不与其它冒烟重叠(报名冒烟是 95 段)。
-	runStamp := time.Now().UnixMilli()
-	// loginAll 并发登录 names 这几个账号(序号从 firstIndex 起)。先收齐已登录的会话再判错,否则某人失败时其他人的会话不会被 cleanup 收尾。
-	loginAll := func(step string, names []string, firstIndex int) []*teamSmokeBot {
-		logged := make([]*teamSmokeBot, len(names))
-		errs := make([]error, len(names))
-		var wg sync.WaitGroup
-		for i, name := range names {
-			wg.Add(1)
-			go func(i int, name string) {
-				defer wg.Done()
-				logged[i], errs[i] = teamSmokeLogin(cfg, name, fmt.Sprintf("robot_96%d%d", runStamp, firstIndex+i), stats)
-			}(i, name)
-		}
-		wg.Wait()
-		for _, bot := range logged {
-			if bot != nil {
-				bots = append(bots, bot)
-			}
-		}
-		for i, err := range errs {
-			if err != nil {
-				fail(step, "%s (account robot_96%d%d): %v", names[i], runStamp, firstIndex+i, err)
-			}
-		}
-		return logged
-	}
-	// request 发一个锦标赛请求并返回业务码。传输错误与信封拒绝(gate / 路由服没把请求送到 match)在这里失败。
-	// 同一账号相邻请求至少隔 tournamentRegistrationSmokeRequestGap:锦标赛的消息号吃 gate 默认限流档(3 次 / 窗口)。
-	request := func(step string, bot *teamSmokeBot, method string, messageId uint32, req proto.Message, resp tournamentSmokeResponse) uint32 {
-		if wait := tournamentRegistrationSmokeRequestGap - time.Since(bot.lastRequestAt); wait > 0 {
-			time.Sleep(wait)
-		}
-		envelopeTip, err := bot.call(messageId, req, resp)
-		if err != nil {
-			fail(step, "%s %s: %v", bot.account, method, err)
-		}
-		if envelopeTip != 0 {
-			fail(step, "%s %s was rejected by gate or client_rpc_router with envelope tip=%d", bot.account, method, envelopeTip)
-		}
-		return resp.GetErrorMessage().GetId()
-	}
-	expectSuccess := func(step string, bot *teamSmokeBot, method string, messageId uint32, req proto.Message, resp tournamentSmokeResponse) {
-		if tip := request(step, bot, method, messageId, req, resp); tip != 0 {
-			fail(step, "%s %s returned tip=%d; the match log has the cause in a \"[tournament] %s failed\" line", bot.account, method, tip, method)
-		}
-	}
-	overview := func(step string, bot *teamSmokeBot) *match.GetTournamentOverviewResponse {
-		resp := &match.GetTournamentOverviewResponse{}
-		expectSuccess(step, bot, "GetTournamentOverview", game.MatchServiceGetTournamentOverviewMessageId, &match.GetTournamentOverviewRequest{}, resp)
-		return resp
-	}
-	gmSend := func(step string, bot *teamSmokeBot) tournamentSmokeGmSend {
-		return func(req *match.GmAdvanceTournamentStageRequest, resp *match.GmAdvanceTournamentStageResponse) uint32 {
-			return request(step, bot, "GmAdvanceTournamentStage", game.MatchServiceGmAdvanceTournamentStageMessageId, req, resp)
-		}
-	}
-	// untilLevelPersisted 重发 send,直到它不再回等级不足,返回最后一次的业务码。match 看的是 scene 已落盘的等级,
-	// GM 改等级当场请求存盘,正常几秒内落盘;等级不足时服务端什么都不写,重发是安全的。
-	untilLevelPersisted := func(step string, bot *teamSmokeBot, send func() uint32) uint32 {
-		deadline := time.Now().Add(tournamentRegistrationSmokeLevelPersistBudget)
-		for {
-			tip := send()
-			if tip != tipTournamentLevelTooLow {
-				return tip
-			}
-			if time.Now().After(deadline) {
-				fail(step, "%s still gets level-too-low %s after the GM level-up; match reads the level scene last saved, "+
-					"so look for failed [player_store] saves of this player in the scene log", bot.account, tournamentRegistrationSmokeLevelPersistBudget)
-			}
-			time.Sleep(tournamentRegistrationSmokeLevelRetryGap)
-		}
-	}
+	run := newTournamentSmokeRun(cfg, "tournament-season-smoke", "TOURNAMENT_SEASON_SMOKE", "robot_96")
+	fail, pass, loginAll, expectSuccess, overview, gmSend := run.fail, run.pass, run.loginAll, run.expectSuccess, run.overview, run.gmSend
+	runStamp, startedAt := run.runStamp, run.startedAt
 
 	// ---- S1:观众登录,推到一个全新赛季的报名期 ----
 	fan := loginAll("S1-login", []string{"F"}, 0)[0]
-	// advance 用 GM 把赛季推进一个阶段,断言推进后仍是本赛季、到了 want 阶段。
 	advance := func(step string, from *match.TournamentSeasonView, want match.TournamentStage) *match.TournamentSeasonView {
-		next, err := tournamentSmokeGmAdvance(from, gmSend(step, fan))
-		if err != nil {
-			fail(step, "%v", err)
-		}
-		if next.GetSeasonId() != from.GetSeasonId() || next.GetStage() != want {
-			fail(step, "after GmAdvanceTournamentStage the season is %d in stage %s, want season %d in stage %s",
-				next.GetSeasonId(), next.GetStage(), from.GetSeasonId(), want)
-		}
-		return next
+		return run.advance(step, fan, from, want)
 	}
 	startSeason := overview("S1-overview", fan).GetCurrentSeason()
 	season, gmSteps, err := tournamentSmokeRollToRegistration(startSeason, true, gmSend("S1-roll", fan))
@@ -351,63 +269,11 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 
 	// ---- S3:队员升到参赛等级 ----
 	minLevel := season.GetMinLevel()
-	if minLevel > 1 {
-		for _, bot := range fighters {
-			panel, _, err := requestAttributePanel(bot.caller, game.SceneAttributeClientPlayerGmSetPlayerLevelMessageId,
-				&scene.GmSetPlayerLevelRequest{Level: minLevel}, &scene.GmSetPlayerLevelResponse{})
-			if err != nil {
-				fail("S3-gm-level", "%s GmSetPlayerLevel(%d): %v (scene must run in dev mode with GM client messages allowed)", bot.account, minLevel, err)
-			}
-			if panel.GetLevel() != minLevel {
-				fail("S3-gm-level", "%s is level %d after GmSetPlayerLevel(%d)", bot.account, panel.GetLevel(), minLevel)
-			}
-		}
-	}
+	run.raiseToLevel("S3-gm-level", fighters, minLevel)
 	pass("S3-gm-level", "%d fighters are level %d", len(fighters), minLevel)
 
 	// ---- S4:两队建队、入队、排阵、锁定报名 ----
-	buildSquad := func(step, squadName string, members []*teamSmokeBot) uint64 {
-		captain := members[0]
-		created := &match.CreateTournamentSquadResponse{}
-		tip := untilLevelPersisted(step, captain, func() uint32 {
-			created = &match.CreateTournamentSquadResponse{}
-			return request(step, captain, "CreateTournamentSquad", game.MatchServiceCreateTournamentSquadMessageId,
-				&match.CreateTournamentSquadRequest{SquadName: squadName}, created)
-		})
-		squadID := created.GetSquad().GetSquadId()
-		if tip != 0 || squadID == 0 {
-			fail(step, "%s CreateTournamentSquad returned tip=%d squad_id=%d; the match log has the cause in a \"[tournament] CreateTournamentSquad failed\" line",
-				captain.account, tip, squadID)
-		}
-		for _, member := range members[1:] {
-			expectSuccess(step, captain, "InviteTournamentMember", game.MatchServiceInviteTournamentMemberMessageId,
-				&match.InviteTournamentMemberRequest{TargetPlayerId: member.gc.PlayerId}, &match.InviteTournamentMemberResponse{})
-			tip = untilLevelPersisted(step, member, func() uint32 {
-				return request(step, member, "RespondTournamentInvite", game.MatchServiceRespondTournamentInviteMessageId,
-					&match.RespondTournamentInviteRequest{SquadId: squadID, Accept: true}, &match.RespondTournamentInviteResponse{})
-			})
-			if tip != 0 {
-				fail(step, "%s RespondTournamentInvite returned tip=%d; the match log has the cause in a \"[tournament] RespondTournamentInvite failed\" line",
-					member.account, tip)
-			}
-		}
-		starters := make([]uint64, 0, len(members))
-		for _, member := range members {
-			starters = append(starters, member.gc.PlayerId)
-		}
-		expectSuccess(step, captain, "UpdateTournamentLineup", game.MatchServiceUpdateTournamentLineupMessageId,
-			&match.UpdateTournamentLineupRequest{StarterPlayerIds: starters}, &match.UpdateTournamentLineupResponse{})
-		registered := &match.RegisterTournamentSquadResponse{}
-		expectSuccess(step, captain, "RegisterTournamentSquad", game.MatchServiceRegisterTournamentSquadMessageId,
-			&match.RegisterTournamentSquadRequest{}, registered)
-		if registered.GetSquad().GetState() != match.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED ||
-			registered.GetSquad().GetMemberCount() != uint32(len(members)) {
-			fail(step, "squad %d state=%s member_count=%d after RegisterTournamentSquad, want %s and %d", squadID,
-				registered.GetSquad().GetState(), registered.GetSquad().GetMemberCount(),
-				match.TournamentSquadState_TOURNAMENT_SQUAD_STATE_REGISTERED, len(members))
-		}
-		return squadID
-	}
+	buildSquad := run.buildSquad
 	// 队名 2..12 个字,同季不重名:前缀 3 个字加时间戳低 9 位。
 	nameSuffix := runStamp % 1_000_000_000
 	squadAID := buildSquad("S4-squad-a", fmt.Sprintf("问道甲%d", nameSuffix), squadA)
@@ -428,60 +294,49 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	season = advance("S6-qualifier", season, match.TournamentStage_TOURNAMENT_STAGE_QUALIFIER)
 	pass("S6-qualifier", "season %d is in %s", seasonID, season.GetStage())
 
-	// launch 两队队长先后发 StartTournamentMatch,返回成局的 battle_id 与发起前每名参战者的留底下标(下标与 fighters 对齐)。
-	// 先发的只挂单或备战,后发的凑齐双方即成局。成局失败时服务端把对局退回可重开的状态、回 kMatchTournamentMatchNotReady
-	// (多半是上一局的战斗锁还没释放),在 teamSmokeSettleTimeout 内两人整轮重发;其它结局立即失败。
+	// launch 两队队长先后发 StartTournamentMatch(甲队先),返回成局的 battle_id 与留底下标(见 tournamentSmokeRun.launch)。
 	launch := func(step string, matchID uint64) (uint64, []int) {
-		deadline := time.Now().Add(teamSmokeSettleTimeout)
+		return run.launch(step, matchID, captainA, captainB, fighters)
+	}
+	// awaitAutoLaunch 谁都不点就绪,等 BO3 局间换阵到点由 match 自动开下一局,返回成局的 battle_id 与留底下标。
+	// 成局要全员的地域探测没过期:机器人等的时候定期续探测;真客户端在有战队时由 TournamentUiRoot 在后台续探测。
+	awaitAutoLaunch := func(step string, matchID uint64) (uint64, []int) {
+		if err := teamSmokeEnsureNetworkProbes(fighters...); err != nil {
+			fail(step, "network probe: %v", err)
+		}
+		// mark 必须在自动开局之前:成局后的推送可能先于下面的总览轮询看到 battle_id。
+		marks := make([]int, len(fighters))
+		for i, bot := range fighters {
+			marks[i] = bot.mark()
+		}
+		first := overview(step, captainA)
+		budget := tournamentSeasonSmokeAutoLaunchSlack
+		if waitMs := first.GetMyActiveMatch().GetIntermissionDeadlineMs(); waitMs > first.GetServerTimeMs() {
+			budget += time.Duration(waitMs-first.GetServerTimeMs()) * time.Millisecond
+		}
+		deadline := time.Now().Add(budget)
+		nextProbe := time.Now().Add(tournamentSeasonSmokeProbeRefresh)
 		for {
-			// 成局读的是每名成员自己存在服务端的地域探测结果,发起之前全员都要探测过。
-			if err := teamSmokeEnsureNetworkProbes(fighters...); err != nil {
-				fail(step, "network probe: %v", err)
+			active := overview(step, captainA).GetMyActiveMatch()
+			if active.GetMatchId() == matchID && active.GetState() == match.TournamentMatchState_TOURNAMENT_MATCH_STATE_IN_BATTLE && active.GetBattleId() != 0 {
+				return active.GetBattleId(), marks
 			}
-			// mark 必须在发起之前:成局后的 BattleAssigned / BattleStart 推送可能先于回包到达。
-			marks := make([]int, len(fighters))
-			for i, bot := range fighters {
-				marks[i] = bot.mark()
+			if time.Now().After(deadline) {
+				fail(step, "match %d is still state=%s game=%d %s after the intermission was due; match auto-launches it on the 5-second "+
+					"season tick, look for \"[tournament] auto-launch BO3 game failed\" in the match log", matchID, active.GetState(),
+					active.GetCurrentGameIndex(), budget)
 			}
-			replies := make([]string, 0, 2)
-			lastTip := uint32(0)
-			for _, captain := range []*teamSmokeBot{captainA, captainB} {
-				resp := &match.StartTournamentMatchResponse{}
-				lastTip = request(step, captain, "StartTournamentMatch", game.MatchServiceStartTournamentMatchMessageId,
-					&match.StartTournamentMatchRequest{MatchId: matchID}, resp)
-				replies = append(replies, fmt.Sprintf("%s tip=%d match_id=%d state=%s battle_id=%d",
-					captain.name, lastTip, resp.GetMatch().GetMatchId(), resp.GetMatch().GetState(), resp.GetBattleId()))
-				if lastTip == 0 && resp.GetBattleId() != 0 {
-					return resp.GetBattleId(), marks
+			if time.Now().After(nextProbe) {
+				if err := teamSmokeEnsureNetworkProbes(fighters...); err != nil {
+					fail(step, "network probe: %v", err)
 				}
-				if lastTip != 0 {
-					break
-				}
+				nextProbe = time.Now().Add(tournamentSeasonSmokeProbeRefresh)
 			}
-			if lastTip != tipTournamentMatchNotReady || !time.Now().Before(deadline) {
-				fail(step, "no battle formed for match_id=%d: %s; match logs launch failures as \"[tournament] launchTournamentSpec failed\"",
-					matchID, strings.Join(replies, "; "))
-			}
-			zap.L().Info("[tournament-season-smoke] battle not formed yet, retrying (the previous battle may still be settling)",
-				zap.String("step", step), zap.Strings("replies", replies))
-			time.Sleep(teamSmokeSettleRetryInterval)
 		}
 	}
-	// fight 让两队全员打完 battleID 这一局,每人一个 goroutine,只驱动自己那个机器人。
+	// fight 让两队全员打完 battleID 这一局。
 	fight := func(step string, battleID uint64, marks []int) {
-		errs := make([]error, len(fighters))
-		var wg sync.WaitGroup
-		for i, bot := range fighters {
-			wg.Add(1)
-			go func(i int, bot *teamSmokeBot) {
-				defer wg.Done()
-				errs[i] = tournamentSeasonSmokeFight(bot, marks[i], battleID)
-			}(i, bot)
-		}
-		wg.Wait()
-		if err := errors.Join(errs...); err != nil {
-			fail(step, "battle_id=%d: %v", battleID, err)
-		}
+		run.fight(step, battleID, fighters, marks)
 	}
 
 	// ---- S7:海选 ----
@@ -535,11 +390,18 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	pass("S9-predict", "fan predicted squad %d on match %d (votes %d:%d)", squadAID, final.GetMatchId(), predicted.GetPredictCountA(), predicted.GetPredictCountB())
 
 	// ---- S10:逐局打决赛 ----
-	finalGames := uint32(0)
+	finalGames, autoLaunchedGames := uint32(0), 0
 	decided := false
 	for gameNo := uint32(1); gameNo <= bestOf && !decided; gameNo++ {
 		step := fmt.Sprintf("S10-final-game-%d", gameNo)
-		battleID, marks := launch(step, final.GetMatchId())
+		var battleID uint64
+		var marks []int
+		if gameNo == 2 {
+			battleID, marks = awaitAutoLaunch(step, final.GetMatchId())
+			autoLaunchedGames++
+		} else {
+			battleID, marks = launch(step, final.GetMatchId())
+		}
 		fight(step, battleID, marks)
 		finalGames = gameNo
 		// 这一局记进比分后,对局要么进入局间换阵(下一局序号 gameNo+1),要么决出胜负、不再是活跃对局。
@@ -600,12 +462,7 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	// ---- S12:领奖 ----
 	claimed := 0
 	claim := func(bot *teamSmokeBot, want match.TournamentRewardTierKind) {
-		resp := &match.ClaimTournamentRewardResponse{}
-		expectSuccess("S12-claim", bot, "ClaimTournamentReward", game.MatchServiceClaimTournamentRewardMessageId,
-			&match.ClaimTournamentRewardRequest{SeasonId: seasonID}, resp)
-		if err := tournamentSeasonSmokeClaimError(resp.GetClaimedRewards(), seasonID, want); err != nil {
-			fail("S12-claim", "%s: %v", bot.account, err)
-		}
+		run.claimRewards("S12-claim", bot, seasonID, want)
 		claimed++
 	}
 	for _, side := range squadSides {
@@ -624,7 +481,7 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	board := &match.GetTournamentPredictionBoardResponse{}
 	expectSuccess("S13-prediction-board", fan, "GetTournamentPredictionBoard", game.MatchServiceGetTournamentPredictionBoardMessageId,
 		&match.GetTournamentPredictionBoardRequest{SeasonId: seasonID}, board)
-	if err := tournamentSeasonSmokePredictionError(board, final.GetMatchId(), squadAID, champion); err != nil {
+	if err := tournamentSmokePredictionError(board, tournamentSmokePrediction{matchID: final.GetMatchId(), predicted: squadAID, winner: champion}); err != nil {
 		fail("S13-prediction-board", "%v", err)
 	}
 	pass("S13-prediction-board", "prediction on match %d settled, hits=%d", final.GetMatchId(), board.GetMyHitCount())
@@ -641,8 +498,8 @@ func RunTournamentSeasonSmoke(cfg *config.Config) {
 	pass("S14-next-season", "season %d is in %s", next.GetSeasonId(), next.GetStage())
 
 	// ---- 全部断言通过 ----
-	zap.L().Info(fmt.Sprintf("TOURNAMENT_SEASON_SMOKE_OK season=%d champion_squad=%d qualifier_battles=%d final_games=%d rewards_claimed=%d next_season=%d elapsed=%ds",
-		seasonID, champion, qualifierMatches, finalGames, claimed, next.GetSeasonId(), int(time.Since(startedAt).Seconds())))
-	cleanup()
+	zap.L().Info(fmt.Sprintf("TOURNAMENT_SEASON_SMOKE_OK season=%d champion_squad=%d qualifier_battles=%d final_games=%d auto_launched_games=%d rewards_claimed=%d next_season=%d elapsed=%ds",
+		seasonID, champion, qualifierMatches, finalGames, autoLaunchedGames, claimed, next.GetSeasonId(), int(time.Since(startedAt).Seconds())))
+	run.cleanup()
 	// 正常返回,main 里该分支 return 后进程退出码为 0。
 }

@@ -426,8 +426,9 @@ func (f *fakeSchemaRunner) run(_ context.Context, _ *sql.DB, opts schemamigrate.
 	return f.report, f.err
 }
 
-// TestEnsureSchema 钉住启动期建表策略(D-14 第 4 条):AutoMigrate 省略 / false 只跑只读 Plan，true 在任何 I/O 前拒绝；原有 Plan;
-// 出错、需人工项、(Plan 下)有待执行语句都拒绝启动,Plan 拒绝时带补救命令。
+// TestEnsureSchema 钉住常驻启动的查表策略(D-14 第 4 条):AutoMigrate 显式 true 在任何 I/O 前拒启;
+// 省略 / false 只跑只读 Plan,Plan 出错、需人工项、有待执行语句都拒绝启动,Plan 拒绝时带补救命令。
+// ensureSchema 的参数里没有 Up,常驻路径发不出 DDL 由签名保证,这里不另测。
 func TestEnsureSchema(t *testing.T) {
 	logtest.Discard(t)
 	yes, no := true, false
@@ -436,15 +437,11 @@ func TestEnsureSchema(t *testing.T) {
 		autoMigrate *bool
 		report      schemamigrate.Report
 		err         error
-		wantUp      bool
 		wantErr     bool
 		wantRemedy  bool
 	}{
+		{name: "显式 true 在任何 I/O 前拒启", autoMigrate: &yes, wantErr: true},
 		{name: "省略 Schema 时只读核对，缺表拒启", report: schemamigrate.Report{Statements: []string{"CREATE TABLE trade_listing ..."}}, wantErr: true, wantRemedy: true},
-		{name: "显式 true,库已是最新", autoMigrate: &yes, wantUp: true},
-		{name: "Up 只有告警照常启动", autoMigrate: &yes, report: schemamigrate.Report{Warnings: []string{"extra column"}}, wantUp: true},
-		{name: "Up 出错拒绝启动", autoMigrate: &yes, err: schemamigrate.ErrLockBusy, wantUp: true, wantErr: true},
-		{name: "Up 有需人工项拒绝启动", autoMigrate: &yes, report: schemamigrate.Report{Manual: []string{"type drift"}}, wantUp: true, wantErr: true},
 		{name: "false + 库干净", autoMigrate: &no},
 		{name: "false + 只有告警", autoMigrate: &no, report: schemamigrate.Report{Warnings: []string{"extra column"}}},
 		{name: "false + 有待执行语句", autoMigrate: &no, report: schemamigrate.Report{Statements: []string{"CREATE TABLE trade_favorite ..."}},
@@ -460,37 +457,28 @@ func TestEnsureSchema(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			up := &fakeSchemaRunner{}
-			plan := &fakeSchemaRunner{}
-			active := plan
-			if tc.wantUp {
-				active = up
-			}
-			active.report, active.err = tc.report, tc.err
+			plan := &fakeSchemaRunner{report: tc.report, err: tc.err}
 			c := config.Config{Schema: config.SchemaConf{AutoMigrate: tc.autoMigrate}}
 
-			err := ensureSchema(context.Background(), nil, c, up.run, plan.run)
-			if c.ShouldAutoMigrate() {
-				if err == nil || up.calls != 0 || plan.calls != 0 {
-					t.Fatalf("常驻启动不得申请 DDL: err=%v up=%d plan=%d", err, up.calls, plan.calls)
+			err := ensureSchema(context.Background(), nil, c, plan.run)
+			if c.AutoMigrateRequested() {
+				if err == nil || plan.calls != 0 {
+					t.Fatalf("显式 AutoMigrate=true 应在任何 I/O 前拒启: err=%v plan=%d", err, plan.calls)
 				}
 				return
 			}
 
-			if tc.wantUp && (up.calls != 1 || plan.calls != 0) {
-				t.Fatalf("应只跑 Up:up=%d plan=%d", up.calls, plan.calls)
+			if plan.calls != 1 {
+				t.Fatalf("应恰好跑一次只读 Plan,实际 %d 次", plan.calls)
 			}
-			if !tc.wantUp && (plan.calls != 1 || up.calls != 0) {
-				t.Fatalf("AutoMigrate=false 应只跑只读 Plan:up=%d plan=%d", up.calls, plan.calls)
+			if plan.opts.Database != data.DatabaseName {
+				t.Errorf("库名断言应为 %q,实际 %q", data.DatabaseName, plan.opts.Database)
 			}
-			if active.opts.Database != data.DatabaseName {
-				t.Errorf("库名断言应为 %q,实际 %q", data.DatabaseName, active.opts.Database)
+			if len(plan.opts.Tables) != len(data.Tables()) {
+				t.Errorf("表清单应来自 data.Tables()(%d 张),实际 %d 张", len(data.Tables()), len(plan.opts.Tables))
 			}
-			if len(active.opts.Tables) != len(data.Tables()) {
-				t.Errorf("表清单应来自 data.Tables()(%d 张),实际 %d 张", len(data.Tables()), len(active.opts.Tables))
-			}
-			if active.opts.AllowModifyColumn {
-				t.Error("常驻启动的 Up / Plan 不得获得 MODIFY COLUMN 授权")
+			if plan.opts.AllowModifyColumn {
+				t.Error("常驻启动的 Plan 不得获得 MODIFY COLUMN 授权")
 			}
 			if tc.wantErr != (err != nil) {
 				t.Fatalf("wantErr=%v,实际 err=%v", tc.wantErr, err)

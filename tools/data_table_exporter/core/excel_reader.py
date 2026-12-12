@@ -24,7 +24,6 @@ import openpyxl
 from openpyxl.worksheet.worksheet import Worksheet
 
 from core.config_loader import ExporterConfig
-from core.file_utils import list_xlsx
 from core.schema import (
     ArrayField,
     ColumnDef,
@@ -35,10 +34,6 @@ from core.schema import (
 )
 
 logger = logging.getLogger(__name__)
-
-
-class TableReadError(RuntimeError):
-    """至少一张输入表无法解析；继续生成会把旧产物伪装成最新结果。"""
 
 
 # ---------------------------------------------------------------------------
@@ -94,28 +89,6 @@ def read_table(file_path: Path, cfg: ExporterConfig) -> Optional[TableSchema]:
         return None
     finally:
         wb.close()
-
-
-def read_all_tables(cfg: ExporterConfig) -> list[TableSchema]:
-    """Read every input workbook, failing closed if any table is omitted."""
-    files = list_xlsx(cfg.data_dir)
-    if not files:
-        raise TableReadError(f"数据目录没有可导出的 xlsx: {cfg.data_dir}")
-
-    tables: list[TableSchema] = []
-    failed: list[Path] = []
-    for xlsx in files:
-        schema = read_table(xlsx, cfg)
-        if schema is None:
-            failed.append(xlsx)
-            continue
-        tables.append(schema)
-    if failed:
-        names = ", ".join(path.name for path in failed)
-        raise TableReadError(
-            f"{len(failed)} 张输入表无法解析，拒绝继续沿用旧产物: {names}"
-        )
-    return tables
 
 
 # ---------------------------------------------------------------------------

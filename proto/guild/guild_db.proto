@@ -6,7 +6,7 @@ option go_package = "guild/proto/guild";
 import "proto/db/proto_option.proto";
 
 // 帮会独占库 mmorpg_guild 的表结构,唯一事实源(port-decisions D-14,§8 已修订)。
-// - 建表 / 加列只经 go/schemamigrate(go/guild 的 -migrate 与启动期 Schema.AutoMigrate);业务 SQL 手写。
+// - 建表 / 加列只经 go/schemamigrate,入口只有 go/guild 的 -migrate(常驻启动只读核对,不发 DDL);业务 SQL 手写。
 // - D-14 §2:主键只用整数 / 枚举列;每表至多一个唯一键。string 列的建法(proto2mysql v0.2.0 起):进唯一键的列建成
 //   **整列** VARCHAR(191)(utf8mb4_0900_bin、NOT NULL DEFAULT ''),唯一键覆盖整列(STATISTICS.SUB_PART = NULL,不再是 191 前缀);
 //   其余 string 列仍是可空的 MEDIUMTEXT。依据见 docs/design/guild-phase2/01-storage.md 的 2026-09-28 落码修正。

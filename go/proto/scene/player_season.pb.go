@@ -26,8 +26,6 @@ const (
 type SeasonSealOption struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	SealId             uint32                 `protobuf:"varint,1,opt,name=seal_id,json=sealId,proto3" json:"seal_id,omitempty"`
-	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description        string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey            string                 `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	EffectId           uint32                 `protobuf:"varint,5,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
 	BonusBps           uint32                 `protobuf:"varint,6,opt,name=bonus_bps,json=bonusBps,proto3" json:"bonus_bps,omitempty"`
@@ -40,7 +38,6 @@ type SeasonSealOption struct {
 	ResonanceSkillId   uint32                 `protobuf:"varint,13,opt,name=resonance_skill_id,json=resonanceSkillId,proto3" json:"resonance_skill_id,omitempty"`
 	ResonanceKind      uint32                 `protobuf:"varint,14,opt,name=resonance_kind,json=resonanceKind,proto3" json:"resonance_kind,omitempty"`
 	ResonanceParam     uint32                 `protobuf:"varint,15,opt,name=resonance_param,json=resonanceParam,proto3" json:"resonance_param,omitempty"`
-	ResonanceDesc      string                 `protobuf:"bytes,16,opt,name=resonance_desc,json=resonanceDesc,proto3" json:"resonance_desc,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -80,20 +77,6 @@ func (x *SeasonSealOption) GetSealId() uint32 {
 		return x.SealId
 	}
 	return 0
-}
-
-func (x *SeasonSealOption) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SeasonSealOption) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *SeasonSealOption) GetIconKey() string {
@@ -180,20 +163,10 @@ func (x *SeasonSealOption) GetResonanceParam() uint32 {
 	return 0
 }
 
-func (x *SeasonSealOption) GetResonanceDesc() string {
-	if x != nil {
-		return x.ResonanceDesc
-	}
-	return ""
-}
-
 type SeasonSkillSummary struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	SkillTableId   uint32                 `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`
-	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description    string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey        string                 `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	Category       string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"`
 	TargetTeam     uint32                 `protobuf:"varint,6,opt,name=target_team,json=targetTeam,proto3" json:"target_team,omitempty"`
 	MaxTargets     uint32                 `protobuf:"varint,7,opt,name=max_targets,json=maxTargets,proto3" json:"max_targets,omitempty"`
 	ManaPercent    float64                `protobuf:"fixed64,8,opt,name=mana_percent,json=manaPercent,proto3" json:"mana_percent,omitempty"`
@@ -246,30 +219,9 @@ func (x *SeasonSkillSummary) GetSkillTableId() uint32 {
 	return 0
 }
 
-func (x *SeasonSkillSummary) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SeasonSkillSummary) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *SeasonSkillSummary) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *SeasonSkillSummary) GetCategory() string {
-	if x != nil {
-		return x.Category
 	}
 	return ""
 }
@@ -355,8 +307,6 @@ func (x *SeasonSkillSummary) GetActionTags() uint32 {
 type SeasonHonorView struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonName          string                 `protobuf:"bytes,2,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
-	HonorTitleName      string                 `protobuf:"bytes,3,opt,name=honor_title_name,json=honorTitleName,proto3" json:"honor_title_name,omitempty"`
 	HonorBadgeIconKey   string                 `protobuf:"bytes,4,opt,name=honor_badge_icon_key,json=honorBadgeIconKey,proto3" json:"honor_badge_icon_key,omitempty"`
 	ProgressPoints      uint32                 `protobuf:"varint,5,opt,name=progress_points,json=progressPoints,proto3" json:"progress_points,omitempty"`
 	MaxPoints           uint32                 `protobuf:"varint,6,opt,name=max_points,json=maxPoints,proto3" json:"max_points,omitempty"`
@@ -403,20 +353,6 @@ func (x *SeasonHonorView) GetSeasonId() uint32 {
 		return x.SeasonId
 	}
 	return 0
-}
-
-func (x *SeasonHonorView) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
-	}
-	return ""
-}
-
-func (x *SeasonHonorView) GetHonorTitleName() string {
-	if x != nil {
-		return x.HonorTitleName
-	}
-	return ""
 }
 
 func (x *SeasonHonorView) GetHonorBadgeIconKey() string {
@@ -558,8 +494,6 @@ type SeasonStateSnapshot struct {
 	Available         bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
 	UnavailableReason string                 `protobuf:"bytes,2,opt,name=unavailable_reason,json=unavailableReason,proto3" json:"unavailable_reason,omitempty"`
 	SeasonId          uint32                 `protobuf:"varint,3,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonName        string                 `protobuf:"bytes,4,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
-	SeasonDesc        string                 `protobuf:"bytes,5,opt,name=season_desc,json=seasonDesc,proto3" json:"season_desc,omitempty"`
 	StartsAtMs        uint64                 `protobuf:"varint,6,opt,name=starts_at_ms,json=startsAtMs,proto3" json:"starts_at_ms,omitempty"`
 	EndsAtMs          uint64                 `protobuf:"varint,7,opt,name=ends_at_ms,json=endsAtMs,proto3" json:"ends_at_ms,omitempty"`
 	ServerNowMs       uint64                 `protobuf:"varint,8,opt,name=server_now_ms,json=serverNowMs,proto3" json:"server_now_ms,omitempty"`
@@ -656,20 +590,6 @@ func (x *SeasonStateSnapshot) GetSeasonId() uint32 {
 		return x.SeasonId
 	}
 	return 0
-}
-
-func (x *SeasonStateSnapshot) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
-	}
-	return ""
-}
-
-func (x *SeasonStateSnapshot) GetSeasonDesc() string {
-	if x != nil {
-		return x.SeasonDesc
-	}
-	return ""
 }
 
 func (x *SeasonStateSnapshot) GetStartsAtMs() uint64 {
@@ -2987,11 +2907,9 @@ var File_proto_scene_player_season_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/scene/player_season.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xb2\x04\n" +
+	"\x1fproto/scene/player_season.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\x8a\x04\n" +
 	"\x10SeasonSealOption\x12\x17\n" +
-	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
+	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12\x19\n" +
 	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1b\n" +
 	"\teffect_id\x18\x05 \x01(\rR\beffectId\x12\x1b\n" +
 	"\tbonus_bps\x18\x06 \x01(\rR\bbonusBps\x12\x17\n" +
@@ -3004,14 +2922,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\bequipped\x18\f \x01(\bR\bequipped\x12,\n" +
 	"\x12resonance_skill_id\x18\r \x01(\rR\x10resonanceSkillId\x12%\n" +
 	"\x0eresonance_kind\x18\x0e \x01(\rR\rresonanceKind\x12'\n" +
-	"\x0fresonance_param\x18\x0f \x01(\rR\x0eresonanceParam\x12%\n" +
-	"\x0eresonance_desc\x18\x10 \x01(\tR\rresonanceDesc\"\x9b\x04\n" +
+	"\x0fresonance_param\x18\x0f \x01(\rR\x0eresonanceParamJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x10\x10\x11R\x04nameR\vdescriptionR\x0eresonance_desc\"\xf8\x03\n" +
 	"\x12SeasonSkillSummary\x12$\n" +
-	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
-	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1a\n" +
-	"\bcategory\x18\x05 \x01(\tR\bcategory\x12\x1f\n" +
+	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x19\n" +
+	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1f\n" +
 	"\vtarget_team\x18\x06 \x01(\rR\n" +
 	"targetTeam\x12\x1f\n" +
 	"\vmax_targets\x18\a \x01(\rR\n" +
@@ -3027,12 +2941,9 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\vcaster_mask\x18\x0f \x01(\rR\n" +
 	"casterMask\x12\x1f\n" +
 	"\vaction_tags\x18\x10 \x01(\rR\n" +
-	"actionTags\"\x96\x03\n" +
+	"actionTagsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\bcategory\"\xf6\x02\n" +
 	"\x0fSeasonHonorView\x12\x1b\n" +
-	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1f\n" +
-	"\vseason_name\x18\x02 \x01(\tR\n" +
-	"seasonName\x12(\n" +
-	"\x10honor_title_name\x18\x03 \x01(\tR\x0ehonorTitleName\x12/\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12/\n" +
 	"\x14honor_badge_icon_key\x18\x04 \x01(\tR\x11honorBadgeIconKey\x12'\n" +
 	"\x0fprogress_points\x18\x05 \x01(\rR\x0eprogressPoints\x12\x1d\n" +
 	"\n" +
@@ -3041,7 +2952,7 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x11is_current_season\x18\b \x01(\bR\x0fisCurrentSeason\x12&\n" +
 	"\x0fis_retro_target\x18\t \x01(\bR\risRetroTarget\x122\n" +
 	"\x15retro_progress_points\x18\n" +
-	" \x01(\rR\x13retroProgressPoints\"\xdc\x01\n" +
+	" \x01(\rR\x13retroProgressPointsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\vseason_nameR\x10honor_title_name\"\xdc\x01\n" +
 	"\x15SeasonWeeklyAffixView\x12\x1d\n" +
 	"\n" +
 	"week_index\x18\x01 \x01(\rR\tweekIndex\x12\x19\n" +
@@ -3049,15 +2960,11 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12!\n" +
 	"\fstrategy_tip\x18\x05 \x01(\tR\vstrategyTip\x120\n" +
-	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIds\"\xf0\x0e\n" +
+	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIds\"\xd4\x0e\n" +
 	"\x13SeasonStateSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\x1b\n" +
-	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12\x1f\n" +
-	"\vseason_name\x18\x04 \x01(\tR\n" +
-	"seasonName\x12\x1f\n" +
-	"\vseason_desc\x18\x05 \x01(\tR\n" +
-	"seasonDesc\x12 \n" +
+	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12 \n" +
 	"\fstarts_at_ms\x18\x06 \x01(\x04R\n" +
 	"startsAtMs\x12\x1c\n" +
 	"\n" +
@@ -3101,7 +3008,7 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x1bretro_honor_target_explicit\x18' \x01(\bR\x18retroHonorTargetExplicit\x120\n" +
 	"\x14saved_build_capacity\x18( \x01(\rR\x12savedBuildCapacity\x127\n" +
 	"\x18max_saved_build_capacity\x18) \x01(\rR\x15maxSavedBuildCapacity\x12O\n" +
-	"%next_saved_build_expand_price_diamond\x18* \x01(\x04R nextSavedBuildExpandPriceDiamond\"\xa3\x04\n" +
+	"%next_saved_build_expand_price_diamond\x18* \x01(\x04R nextSavedBuildExpandPriceDiamondJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\vseason_nameR\vseason_desc\"\xa3\x04\n" +
 	"\x1cSavedBattleBuildBookmarkView\x12\x1f\n" +
 	"\vbookmark_id\x18\x01 \x01(\x04R\n" +
 	"bookmarkId\x12\x14\n" +

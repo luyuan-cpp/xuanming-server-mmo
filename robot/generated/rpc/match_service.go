@@ -930,6 +930,29 @@ func (matchServiceRpc) decodeGetTournamentHighlights(reply *base.MessageContent,
 	return resp, nil
 }
 
+// GmAdvanceTournamentStage 异步调用 MatchService.GmAdvanceTournamentStage(REQUEST),done 的契约见 MatchService。
+func (r matchServiceRpc) GmAdvanceTournamentStage(c *pkg.GameClient, req *match.GmAdvanceTournamentStageRequest, timeout time.Duration, done func(*match.GmAdvanceTournamentStageResponse, error)) {
+	c.Call(game.MatchServiceGmAdvanceTournamentStageMessageId, req, timeout, func(reply *base.MessageContent, err error) {
+		done(r.decodeGmAdvanceTournamentStage(reply, err))
+	})
+}
+
+// GmAdvanceTournamentStageSync 同步调用 MatchService.GmAdvanceTournamentStage(REQUEST);禁止在 RecvLoop goroutine 上调用。
+func (r matchServiceRpc) GmAdvanceTournamentStageSync(ctx context.Context, c *pkg.GameClient, req *match.GmAdvanceTournamentStageRequest, timeout time.Duration) (*match.GmAdvanceTournamentStageResponse, error) {
+	return r.decodeGmAdvanceTournamentStage(c.CallSync(ctx, game.MatchServiceGmAdvanceTournamentStageMessageId, req, timeout))
+}
+
+func (matchServiceRpc) decodeGmAdvanceTournamentStage(reply *base.MessageContent, err error) (*match.GmAdvanceTournamentStageResponse, error) {
+	if err != nil {
+		return nil, err
+	}
+	resp := &match.GmAdvanceTournamentStageResponse{}
+	if err = proto.Unmarshal(reply.GetSerializedMessage(), resp); err != nil {
+		return nil, fmt.Errorf("rpc: decode MatchService.GmAdvanceTournamentStage reply: %w", err)
+	}
+	return resp, nil
+}
+
 // CreateJianghuDuelInvite 异步调用 MatchService.CreateJianghuDuelInvite(REQUEST),done 的契约见 MatchService。
 func (r matchServiceRpc) CreateJianghuDuelInvite(c *pkg.GameClient, req *match.CreateJianghuDuelInviteRequest, timeout time.Duration, done func(*match.CreateJianghuDuelInviteResponse, error)) {
 	c.Call(game.MatchServiceCreateJianghuDuelInviteMessageId, req, timeout, func(reply *base.MessageContent, err error) {

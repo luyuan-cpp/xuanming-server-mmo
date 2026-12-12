@@ -37,7 +37,8 @@ func TestTournamentSmokeGmOutcome(t *testing.T) {
 		{name: "success without moving", tip: 0, now: tournamentTestSeason(3, tournamentTestKnockout), wantErr: "returned tip=0"},
 		{name: "success without a season", tip: 0, now: nil, wantErr: "returned tip=0"},
 		{name: "refused outside dev", tip: tipTournamentGmRefused, now: nil, wantErr: "MATCH_RUN_MODE"},
-		{name: "other failure", tip: tipTournamentMatchNotReady, now: tournamentTestSeason(3, tournamentTestSettled), wantErr: "returned tip="},
+		{name: "live knockout game", tip: tipTournamentMatchNotReady, now: tournamentTestSeason(3, tournamentTestKnockout), wantErr: "still in battle"},
+		{name: "other failure", tip: 424242, now: tournamentTestSeason(3, tournamentTestSettled), wantErr: "returned tip="},
 	}
 	for _, c := range cases {
 		got, err := tournamentSmokeGmOutcome(from, c.tip, c.now)
@@ -137,7 +138,7 @@ func TestTournamentSmokeRollToRegistrationStopsWhenStuck(t *testing.T) {
 	}
 }
 
-func TestTournamentSeasonSmokeClaimError(t *testing.T) {
+func TestTournamentSmokeClaimError(t *testing.T) {
 	champion := match.TournamentRewardTierKind_TOURNAMENT_REWARD_TIER_CHAMPION
 	claimedState := match.TournamentRewardDeliveryState_TOURNAMENT_REWARD_DELIVERY_CLAIMED
 	mailed := func() *match.TournamentPlayerRewardView {
@@ -146,11 +147,11 @@ func TestTournamentSeasonSmokeClaimError(t *testing.T) {
 			Items: []*match.TournamentRewardItem{{}}, DeliveryState: claimedState, MailId: 99,
 		}
 	}
-	if err := tournamentSeasonSmokeClaimError([]*match.TournamentPlayerRewardView{mailed()}, 4, champion); err != nil {
+	if err := tournamentSmokeClaimError([]*match.TournamentPlayerRewardView{mailed()}, 4, champion); err != nil {
 		t.Fatalf("a mailed champion reward was rejected: %v", err)
 	}
 	honorOnly := &match.TournamentPlayerRewardView{RewardId: 8, SeasonId: 4, TierKind: champion, DeliveryState: claimedState}
-	if err := tournamentSeasonSmokeClaimError([]*match.TournamentPlayerRewardView{honorOnly}, 4, champion); err != nil {
+	if err := tournamentSmokeClaimError([]*match.TournamentPlayerRewardView{honorOnly}, 4, champion); err != nil {
 		t.Fatalf("a reward without attachments needs no mail, got %v", err)
 	}
 
@@ -188,13 +189,35 @@ func TestTournamentSeasonSmokeClaimError(t *testing.T) {
 		},
 	}
 	for name, rewards := range bad {
-		if err := tournamentSeasonSmokeClaimError(rewards(), 4, champion); err == nil {
+		if err := tournamentSmokeClaimError(rewards(), 4, champion); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+
+	// 观众一次领两档:助威与竞猜纪念礼,顺序不限,每档恰好一条。
+	cheer := match.TournamentRewardTierKind_TOURNAMENT_REWARD_TIER_CHEER
+	prediction := match.TournamentRewardTierKind_TOURNAMENT_REWARD_TIER_PREDICTION
+	tier := func(kind match.TournamentRewardTierKind) *match.TournamentPlayerRewardView {
+		r := mailed()
+		r.TierKind = kind
+		return r
+	}
+	if err := tournamentSmokeClaimError([]*match.TournamentPlayerRewardView{tier(prediction), tier(cheer)}, 4, cheer, prediction); err != nil {
+		t.Fatalf("cheer and prediction rewards were rejected: %v", err)
+	}
+	for name, rewards := range map[string][]*match.TournamentPlayerRewardView{
+		"one of two":       {tier(cheer)},
+		"same tier twice":  {tier(cheer), tier(cheer)},
+		"one wrong of two": {tier(cheer), tier(champion)},
+		"three rewards":    {tier(cheer), tier(prediction), tier(champion)},
+	} {
+		if err := tournamentSmokeClaimError(rewards, 4, cheer, prediction); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}
 }
 
-func TestTournamentSeasonSmokePredictionError(t *testing.T) {
+func TestTournamentSmokePredictionError(t *testing.T) {
 	const finalMatch, squadA, squadB = uint64(500), uint64(11), uint64(22)
 	board := func(predicted, winner uint64, state, hits uint32) *match.GetTournamentPredictionBoardResponse {
 		return &match.GetTournamentPredictionBoardResponse{
@@ -205,28 +228,39 @@ func TestTournamentSeasonSmokePredictionError(t *testing.T) {
 			},
 		}
 	}
-	if err := tournamentSeasonSmokePredictionError(board(squadA, squadA, 1, 1), finalMatch, squadA, squadA); err != nil {
+	onFinal := func(winner uint64) tournamentSmokePrediction {
+		return tournamentSmokePrediction{matchID: finalMatch, predicted: squadA, winner: winner}
+	}
+	if err := tournamentSmokePredictionError(board(squadA, squadA, 1, 1), onFinal(squadA)); err != nil {
 		t.Fatalf("a hit was rejected: %v", err)
 	}
-	if err := tournamentSeasonSmokePredictionError(board(squadA, squadB, 2, 0), finalMatch, squadA, squadB); err != nil {
+	if err := tournamentSmokePredictionError(board(squadA, squadB, 2, 0), onFinal(squadB)); err != nil {
 		t.Fatalf("a miss was rejected: %v", err)
+	}
+	// 押两场都中:命中场数是 2。
+	both := []tournamentSmokePrediction{{matchID: 499, predicted: squadB, winner: squadB}, onFinal(squadA)}
+	if err := tournamentSmokePredictionError(board(squadA, squadA, 1, 2), both...); err != nil {
+		t.Fatalf("two hits were rejected: %v", err)
+	}
+	if err := tournamentSmokePredictionError(board(squadA, squadA, 1, 1), both...); err == nil {
+		t.Errorf("two hits with my_hit_count=1: accepted")
 	}
 
 	bad := []struct {
-		name     string
-		board    *match.GetTournamentPredictionBoardResponse
-		champion uint64
+		name   string
+		board  *match.GetTournamentPredictionBoardResponse
+		winner uint64
 	}{
 		{"not settled", board(squadA, 0, 0, 0), squadA},
 		{"hit marked as a miss", board(squadA, squadA, 2, 0), squadA},
 		{"miss marked as a hit", board(squadA, squadB, 1, 1), squadB},
-		{"winner differs from the champion", board(squadA, squadB, 2, 0), squadA},
+		{"winner differs from the actual winner", board(squadA, squadB, 2, 0), squadA},
 		{"hit count not updated", board(squadA, squadA, 1, 0), squadA},
 		{"predicted the other squad", board(squadB, squadA, 2, 0), squadA},
-		{"no entry for the final", &match.GetTournamentPredictionBoardResponse{}, squadA},
+		{"no entry for the match", &match.GetTournamentPredictionBoardResponse{}, squadA},
 	}
 	for _, c := range bad {
-		if err := tournamentSeasonSmokePredictionError(c.board, finalMatch, squadA, c.champion); err == nil {
+		if err := tournamentSmokePredictionError(c.board, onFinal(c.winner)); err == nil {
 			t.Errorf("%s: accepted", c.name)
 		}
 	}

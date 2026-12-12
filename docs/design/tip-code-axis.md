@@ -177,7 +177,7 @@ ServiceUnavailable        服务不可用      1
 | 组 | 故障码 |
 |---|---|
 | common（9） | InvalidTableData, ServiceUnavailable, EntityIsNull, IndexOutOfRange, ThisEntityIsInvalid, SessionNotFound, PlayerNotFoundInSession, ResponseMessageParseError, FailedToRegisterTheNode |
-| login（14） | LoginUnknownError, LoginSessionIdNotFound, LoginSessionNotFound, LoginFsmFailed, LoginFSMLoadFailed, LoginFSMEventFailed, LoginFsmInvalidEvent, LoginDataSerializeFailed, LoginDataParseFailed, LoginRedisError, LoginRedisSetFailed, LoginAccountDataLoadFaile（拼写错的历史码，数值真实存在）, LoginAccountDataLoadFailed, LoginTimeout |
+| login（14） | LoginUnknownError, LoginSessionIdNotFound, LoginSessionNotFound, LoginFsmFailed, LoginFSMLoadFailed, LoginFSMEventFailed, LoginFsmInvalidEvent, LoginDataSerializeFailed, LoginDataParseFailed, LoginRedisError, LoginRedisSetFailed, LoginAccountDataLoadFaile（拼写错的历史码，数值真实存在；**2026-12-11 已退役**：删行，号 2027 留在 state 当墓碑不复用，见 §5 第 2 条）, LoginAccountDataLoadFailed, LoginTimeout |
 | scene（7） | EnterNodeUnavailable, EnterSceneGsInfoNull, EnterSceneYourSceneIsNull, ChangeScenePlayerQueueNotFound, ChangeScenePlayerQueueComponentGsNull, ChangeScenePlayerQueueComponentEmpty, EnterSceneFailed |
 | mission / bag / entity（各 1） | PlayerMissionComponentNotFound, BagAddItemHasNotBaseComponent, EntityTransformNotFound |
 | guild（1） | GuildIdGenUnavailable（原 guild 本地 map 迁入） |
@@ -294,7 +294,7 @@ message 的取法没有变：上游只填 tip 码、没有参数文案时，通�
 按「不假装做完」的口径列出来：
 
 1. ~~**故障分类还是散的。**~~ **已收口（2026-09-05，见 §2.9）**：`Tip.xlsx` 加了 `fault` 列，`serverbase.tipFaultCodes`（33 条手写）与 guild 本地 map 删除，改消费生成产物 `tip.Faults`（34 条 = 33 + 1，迁移保真）。`kMatchInternal` 一码两用，刻意不标（§2.9；2026-10-24 起已标 fault）。只动了 Go 产物，没动三语言 proto。**仍散着的是消费侧**：match 没挂 in-band 拦截器，它的码没有运行时定性消费者（§2.9 末条）。
-2. **79 个码没有中文文案**（165 个里有 86 个有）。导表时会告警列出。这是策划的活——直接打开 `Tip.xlsx` 填 B 列的空格即可，代码侧通道已经通了。按组分布：
+2. ~~**79 个码没有中文文案**~~ **已收口（2026-12-11）**：team 组 18 个此前已补齐；剩下的 60 个由 `tools/scripts/tip_missing_text_xlsx_patch.py` 一次补齐，逐码依据（在哪返回、玩家何时看到、两版都没有产生方的死码为什么也给通用文案）见 [PROGRESS.md](../PROGRESS.md) 同日「Tip.xlsx 补齐 60 个码的中文文案」条目。拼错的重复码 2027 `LoginAccountDataLoadFaile`（与 2029 `LoginAccountDataLoadFailed` 同义，四个仓都没有产生方）按 §2.3 删行退役，号留在 state 当墓碑、永不复用。导表不再有「no Chinese text」告警。以下是 2026-09-05 的原记录，留作历史：**79 个码没有中文文案**（165 个里有 86 个有）。导表时会告警列出。这是策划的活——直接打开 `Tip.xlsx` 填 B 列的空格即可，代码侧通道已经通了。按组分布：
 
    | 组 | 缺 / 共 | 例 |
    |---|---|---|

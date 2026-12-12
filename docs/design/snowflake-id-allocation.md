@@ -72,6 +72,6 @@ player_id、guild_id、物品 guid、流水号、battle_id 等永久 ID 从 `dat
 
 ## Scene 领段预取的单次协程（2026-11-05）
 
-本节只涉及已迁移到 DataService 号段的永久 ID 客户端，不改变本文其余 ID 位布局规则。`IdSegmentTransport` 将一次 AllocateIdSegment 请求放入原 Scene EventLoop 的任务作用域，回复复制为自有值。`GuidSegmentClient` 的双缓冲、预取阈值、退避与超时继续负责分配策略；请求认领表保留跨种类单飞和原 10 秒迟到窗口，旧序号不能被新种类的请求认领。
+本节只涉及已迁移到 DataService 号段的永久 ID 客户端，不改变本文其余 ID 位布局规则。`IdSegmentTransport` 将一次 AllocateIdSegment 请求放入原 Scene EventLoop 的任务作用域，回复复制为自有值。`GuidSegmentClient` 的双缓冲、预取阈值、退避与超时继续负责分配策略；请求认领表每种一张（2026-12-11 修订：原先跨种类单飞，改为种类之间并发，见 [grpc-muduo-transport.md](grpc-muduo-transport.md) §19.1），保留原 10 秒迟到窗口；完成回调按（种类, 请求编号）认领，旧编号不能被新的请求认领。
 
 普通停机先 `CloseGuidSegmentTransport` 禁止新增，再关闭原客户端预取；已发请求仍可在退出存盘期间交付。最终拆除调用 `StopGuidSegmentTransport`，取消本地续跑并清空认领表，晚回复不再交付。`SceneRuntimeContext` 析构覆盖启动异常时的停止，保证任务所有者先于局部 EventLoop 释放。没有新增线程、阻塞等待或分配重试层。Java 发号契约和可观察行为不变。

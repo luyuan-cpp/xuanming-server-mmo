@@ -876,8 +876,8 @@ Test-Case '托管内部密钥的门禁:DryRun 只打一行、不连集群;真跑
         $fresh = $script:ManagedDomainServiceSecretPlan
         Assert-Equal -Expected 'mmorpg-infra,mmorpg-zone-alpha' -Actual (@($fresh.Writes.Keys | Sort-Object) -join ',') -Because '写 infra 与本次部署的 zone'
         $generated = @($allKeys | ForEach-Object { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($fresh.Writes['mmorpg-infra'][$_])) })
-        Assert-Equal -Expected 16 -Actual @($generated | Where-Object { $_ -cmatch '^[0-9a-f]{64}$' }).Count -Because '生成的是 32 字节随机数的 64 位小写十六进制'
-        Assert-Equal -Expected 16 -Actual @($generated | Select-Object -Unique).Count -Because '每把各不相同'
+        Assert-Equal -Expected $allKeys.Count -Actual @($generated | Where-Object { $_ -cmatch '^[0-9a-f]{64}$' }).Count -Because '每把都生成了,且是 32 字节随机数的 64 位小写十六进制(把数见上面钉住的清单)'
+        Assert-Equal -Expected $allKeys.Count -Actual @($generated | Select-Object -Unique).Count -Because '每把各不相同'
         Assert-True -Condition (-not $fresh.Exists['mmorpg-infra'] -and -not $fresh.Exists['mmorpg-zone-alpha']) -Because '没有这个 Secret:写入时 create'
     }
     finally {

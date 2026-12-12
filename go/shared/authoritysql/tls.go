@@ -2,10 +2,10 @@
 // （移植自 xuanming-server/pkg/mysqlx/mysqlx.go）。
 //
 // 四条安全不变量：
-//   1. 拒绝 DSN 中降级/跳过验签的 TLS 参数（skip-verify / preferred / AllowFallbackToPlaintext / TLS < 1.2）；
-//   2. 私有 CA 包仅加载进新建 x509.NewCertPool()，绝不混入 SystemCertPool，防任意公共 CA 冒签内部库证书；
-//   3. 严格逐块解析 CA PEM 文件（常规文件、上限 1 MiB、每块必须是合法 CERTIFICATE，拒绝损坏块或尾随垃圾）；
-//   4. 校验 TCP DSN 主机名严格等于 tls_server_name（防证书名错配），并在 NewConnector 后立刻注销临时 TLS key。
+//  1. 拒绝 DSN 中降级/跳过验签的 TLS 参数（skip-verify / preferred / AllowFallbackToPlaintext / TLS < 1.2）；
+//  2. 私有 CA 包仅加载进新建 x509.NewCertPool()，绝不混入 SystemCertPool，防任意公共 CA 冒签内部库证书；
+//  3. 严格逐块解析 CA PEM 文件（常规文件、上限 1 MiB、每块必须是合法 CERTIFICATE，拒绝损坏块或尾随垃圾）；
+//  4. 校验 TCP DSN 主机名严格等于 tls_server_name（防证书名错配），并在 NewConnector 后立刻注销临时 TLS key。
 package authoritysql
 
 import (

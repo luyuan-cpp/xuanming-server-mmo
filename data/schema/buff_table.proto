@@ -13,6 +13,8 @@ message BuffTable {
   option (cfg_sheet)       = "Buff";
   option (cfg_source_file) = "Buff.xlsx";
   option (cfg_primary_key) = "id";
+  // 行 id 只增不删:配了 keep_on_logout 的 Buff 随玩家存档保留,按 Buff id 引用。退役号记在台账里,永不给新效果用。
+  option (cfg_ids_permanent) = true;
   option (cfg_hot_reload)  = true;
 
   uint32 id = 1;
@@ -126,6 +128,8 @@ message BuffTable {
   double application_chance = 38;
   // 如Poison/Burn/Break/Slow/Sleep;consume/extend操作按此筛选。
   string required_tag = 39;
+  // 第二个状态标签。催动(battle_op=14)两格都填=目标须同时带有两种状态才催动;要「带有哪种就催动哪种」,拆成两条效果各填一格(如160061/160062)。
+  // 延长(battle_op=15)与触发类效果两格都填=带有其中一种即可。
   string second_required_tag = 40;
   double conditional_bonus = 41;
   // 额外参数:复活生命比例、法力盾换算比例、反弹比例等由操作定义。

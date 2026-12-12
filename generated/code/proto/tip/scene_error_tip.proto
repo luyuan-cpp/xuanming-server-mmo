@@ -11,8 +11,6 @@ enum scene_error {
 
   kEnterSceneNotFound = 3000;
 
-  kEnterSceneNotFull = 3001;
-
   kEnterSceneMainFull = 3002;
 
   kEnterNodeUnavailable = 3003;
@@ -27,33 +25,7 @@ enum scene_error {
 
   kEnterSceneYouInCurrentScene = 3008;
 
-  kEnterSceneEnterCrossRoomScene = 3009;
-
-  kEnterSceneGsInfoNull = 3010;
-
-  kEnterSceneGsFull = 3011;
-
-  kEnterSceneYourSceneIsNull = 3012;
-
-  kEnterSceneChangeSceneOffLine = 3013;
-
   kEnterSceneChangingScene = 3014;
-
-  kEnterSceneChangingGs = 3015;
-
-  kChangeScenePlayerQueueNotFound = 3016;
-
-  kChangeScenePlayerQueueFull = 3017;
-
-  kChangeScenePlayerQueueComponentGsNull = 3018;
-
-  kChangeScenePlayerQueueComponentEmpty = 3019;
-
-  kChangeSceneEnQueueNotSameGs = 3020;
-
-  kInvalidEnterSceneParameters = 3021;
-
-  kCheckEnterSceneCreator = 3022;
 
   kEnterSceneFailed = 3023;
 
@@ -66,5 +38,9 @@ enum scene_error {
   kZoneTravelTargetBusy = 3027;
 
   kEnterSceneServerBusy = 3028;
+
+  kSceneChannelUnavailable = 3029;
+
+  kSceneChannelSwitchCooldown = 3030;
 
 };

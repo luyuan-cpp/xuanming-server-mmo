@@ -265,7 +265,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealEffect final : public ::g
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 10,
     kSeasonIdFieldNumber = 1,
     kSealIdFieldNumber = 2,
     kEffectIdFieldNumber = 3,
@@ -279,21 +278,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealEffect final : public ::g
     kResonanceKindFieldNumber = 12,
     kResonanceParamFieldNumber = 13,
   };
-  // string name = 10;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint32 season_id = 1;
   void clear_season_id() ;
   [[nodiscard]] ::uint32_t season_id() const;
@@ -418,8 +402,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealEffect final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 13,
-                          0, 37,
+      ::google::protobuf::internal::TcParseTable<4, 12,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -447,7 +431,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonSealEffect final : public ::g
         const SeasonSealEffect& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint32_t season_id_;
     ::uint32_t seal_id_;
     ::uint32_t effect_id_;
@@ -762,7 +745,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentArtifactSource final : pub
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 9,
     kItemIdFieldNumber = 1,
     kEffectIdFieldNumber = 2,
     kBonusBpsFieldNumber = 3,
@@ -772,21 +754,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentArtifactSource final : pub
     kActiveRoundsFieldNumber = 7,
     kHealthThresholdBpsFieldNumber = 8,
   };
-  // string name = 9;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
   // uint64 item_id = 1;
   void clear_item_id() ;
   [[nodiscard]] ::uint64_t item_id() const;
@@ -871,8 +838,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentArtifactSource final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
-                          0, 44,
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -900,7 +867,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipmentArtifactSource final : pub
         const EquipmentArtifactSource& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
     ::uint64_t item_id_;
     ::uint32_t effect_id_;
     ::uint32_t bonus_bps_;
@@ -2016,7 +1982,7 @@ inline void EquipmentEffects::_internal_set_season_defense_bps(::uint32_t value)
 inline void SeasonSealEffect::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t SeasonSealEffect::season_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.season_id)
@@ -2024,7 +1990,7 @@ inline ::uint32_t SeasonSealEffect::season_id() const {
 }
 inline void SeasonSealEffect::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.season_id)
 }
 inline ::uint32_t SeasonSealEffect::_internal_season_id() const {
@@ -2040,7 +2006,7 @@ inline void SeasonSealEffect::_internal_set_season_id(::uint32_t value) {
 inline void SeasonSealEffect::clear_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SeasonSealEffect::seal_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.seal_id)
@@ -2048,7 +2014,7 @@ inline ::uint32_t SeasonSealEffect::seal_id() const {
 }
 inline void SeasonSealEffect::set_seal_id(::uint32_t value) {
   _internal_set_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.seal_id)
 }
 inline ::uint32_t SeasonSealEffect::_internal_seal_id() const {
@@ -2064,7 +2030,7 @@ inline void SeasonSealEffect::_internal_set_seal_id(::uint32_t value) {
 inline void SeasonSealEffect::clear_effect_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SeasonSealEffect::effect_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.effect_id)
@@ -2072,7 +2038,7 @@ inline ::uint32_t SeasonSealEffect::effect_id() const {
 }
 inline void SeasonSealEffect::set_effect_id(::uint32_t value) {
   _internal_set_effect_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.effect_id)
 }
 inline ::uint32_t SeasonSealEffect::_internal_effect_id() const {
@@ -2088,7 +2054,7 @@ inline void SeasonSealEffect::_internal_set_effect_id(::uint32_t value) {
 inline void SeasonSealEffect::clear_bonus_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SeasonSealEffect::bonus_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.bonus_bps)
@@ -2096,7 +2062,7 @@ inline ::uint32_t SeasonSealEffect::bonus_bps() const {
 }
 inline void SeasonSealEffect::set_bonus_bps(::uint32_t value) {
   _internal_set_bonus_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.bonus_bps)
 }
 inline ::uint32_t SeasonSealEffect::_internal_bonus_bps() const {
@@ -2112,7 +2078,7 @@ inline void SeasonSealEffect::_internal_set_bonus_bps(::uint32_t value) {
 inline void SeasonSealEffect::clear_cap_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t SeasonSealEffect::cap_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.cap_bps)
@@ -2120,7 +2086,7 @@ inline ::uint32_t SeasonSealEffect::cap_bps() const {
 }
 inline void SeasonSealEffect::set_cap_bps(::uint32_t value) {
   _internal_set_cap_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.cap_bps)
 }
 inline ::uint32_t SeasonSealEffect::_internal_cap_bps() const {
@@ -2136,7 +2102,7 @@ inline void SeasonSealEffect::_internal_set_cap_bps(::uint32_t value) {
 inline void SeasonSealEffect::clear_per_round_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.per_round_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t SeasonSealEffect::per_round_limit() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.per_round_limit)
@@ -2144,7 +2110,7 @@ inline ::uint32_t SeasonSealEffect::per_round_limit() const {
 }
 inline void SeasonSealEffect::set_per_round_limit(::uint32_t value) {
   _internal_set_per_round_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.per_round_limit)
 }
 inline ::uint32_t SeasonSealEffect::_internal_per_round_limit() const {
@@ -2160,7 +2126,7 @@ inline void SeasonSealEffect::_internal_set_per_round_limit(::uint32_t value) {
 inline void SeasonSealEffect::clear_battle_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t SeasonSealEffect::battle_limit() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.battle_limit)
@@ -2168,7 +2134,7 @@ inline ::uint32_t SeasonSealEffect::battle_limit() const {
 }
 inline void SeasonSealEffect::set_battle_limit(::uint32_t value) {
   _internal_set_battle_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.battle_limit)
 }
 inline ::uint32_t SeasonSealEffect::_internal_battle_limit() const {
@@ -2184,7 +2150,7 @@ inline void SeasonSealEffect::_internal_set_battle_limit(::uint32_t value) {
 inline void SeasonSealEffect::clear_active_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t SeasonSealEffect::active_rounds() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.active_rounds)
@@ -2192,7 +2158,7 @@ inline ::uint32_t SeasonSealEffect::active_rounds() const {
 }
 inline void SeasonSealEffect::set_active_rounds(::uint32_t value) {
   _internal_set_active_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.active_rounds)
 }
 inline ::uint32_t SeasonSealEffect::_internal_active_rounds() const {
@@ -2208,7 +2174,7 @@ inline void SeasonSealEffect::_internal_set_active_rounds(::uint32_t value) {
 inline void SeasonSealEffect::clear_health_threshold_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.health_threshold_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t SeasonSealEffect::health_threshold_bps() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.health_threshold_bps)
@@ -2216,7 +2182,7 @@ inline ::uint32_t SeasonSealEffect::health_threshold_bps() const {
 }
 inline void SeasonSealEffect::set_health_threshold_bps(::uint32_t value) {
   _internal_set_health_threshold_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.health_threshold_bps)
 }
 inline ::uint32_t SeasonSealEffect::_internal_health_threshold_bps() const {
@@ -2228,75 +2194,11 @@ inline void SeasonSealEffect::_internal_set_health_threshold_bps(::uint32_t valu
   _impl_.health_threshold_bps_ = value;
 }
 
-// string name = 10;
-inline void SeasonSealEffect::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SeasonSealEffect::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonSealEffect.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonSealEffect::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonSealEffect.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealEffect::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SeasonSealEffect.name)
-  return _s;
-}
-inline const ::std::string& SeasonSealEffect::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SeasonSealEffect::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonSealEffect::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonSealEffect::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonSealEffect.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonSealEffect::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonSealEffect.name)
-}
-
 // uint32 resonance_skill_id = 11;
 inline void SeasonSealEffect::clear_resonance_skill_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_skill_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t SeasonSealEffect::resonance_skill_id() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.resonance_skill_id)
@@ -2304,7 +2206,7 @@ inline ::uint32_t SeasonSealEffect::resonance_skill_id() const {
 }
 inline void SeasonSealEffect::set_resonance_skill_id(::uint32_t value) {
   _internal_set_resonance_skill_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.resonance_skill_id)
 }
 inline ::uint32_t SeasonSealEffect::_internal_resonance_skill_id() const {
@@ -2320,7 +2222,7 @@ inline void SeasonSealEffect::_internal_set_resonance_skill_id(::uint32_t value)
 inline void SeasonSealEffect::clear_resonance_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t SeasonSealEffect::resonance_kind() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.resonance_kind)
@@ -2328,7 +2230,7 @@ inline ::uint32_t SeasonSealEffect::resonance_kind() const {
 }
 inline void SeasonSealEffect::set_resonance_kind(::uint32_t value) {
   _internal_set_resonance_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.resonance_kind)
 }
 inline ::uint32_t SeasonSealEffect::_internal_resonance_kind() const {
@@ -2344,7 +2246,7 @@ inline void SeasonSealEffect::_internal_set_resonance_kind(::uint32_t value) {
 inline void SeasonSealEffect::clear_resonance_param() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.resonance_param_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t SeasonSealEffect::resonance_param() const {
   // @@protoc_insertion_point(field_get:SeasonSealEffect.resonance_param)
@@ -2352,7 +2254,7 @@ inline ::uint32_t SeasonSealEffect::resonance_param() const {
 }
 inline void SeasonSealEffect::set_resonance_param(::uint32_t value) {
   _internal_set_resonance_param(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:SeasonSealEffect.resonance_param)
 }
 inline ::uint32_t SeasonSealEffect::_internal_resonance_param() const {
@@ -2372,7 +2274,7 @@ inline void SeasonSealEffect::_internal_set_resonance_param(::uint32_t value) {
 inline void EquipmentArtifactSource::clear_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint64_t EquipmentArtifactSource::item_id() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.item_id)
@@ -2380,7 +2282,7 @@ inline ::uint64_t EquipmentArtifactSource::item_id() const {
 }
 inline void EquipmentArtifactSource::set_item_id(::uint64_t value) {
   _internal_set_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.item_id)
 }
 inline ::uint64_t EquipmentArtifactSource::_internal_item_id() const {
@@ -2396,7 +2298,7 @@ inline void EquipmentArtifactSource::_internal_set_item_id(::uint64_t value) {
 inline void EquipmentArtifactSource::clear_effect_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t EquipmentArtifactSource::effect_id() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.effect_id)
@@ -2404,7 +2306,7 @@ inline ::uint32_t EquipmentArtifactSource::effect_id() const {
 }
 inline void EquipmentArtifactSource::set_effect_id(::uint32_t value) {
   _internal_set_effect_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.effect_id)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_effect_id() const {
@@ -2420,7 +2322,7 @@ inline void EquipmentArtifactSource::_internal_set_effect_id(::uint32_t value) {
 inline void EquipmentArtifactSource::clear_bonus_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t EquipmentArtifactSource::bonus_bps() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.bonus_bps)
@@ -2428,7 +2330,7 @@ inline ::uint32_t EquipmentArtifactSource::bonus_bps() const {
 }
 inline void EquipmentArtifactSource::set_bonus_bps(::uint32_t value) {
   _internal_set_bonus_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.bonus_bps)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_bonus_bps() const {
@@ -2444,7 +2346,7 @@ inline void EquipmentArtifactSource::_internal_set_bonus_bps(::uint32_t value) {
 inline void EquipmentArtifactSource::clear_cap_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t EquipmentArtifactSource::cap_bps() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.cap_bps)
@@ -2452,7 +2354,7 @@ inline ::uint32_t EquipmentArtifactSource::cap_bps() const {
 }
 inline void EquipmentArtifactSource::set_cap_bps(::uint32_t value) {
   _internal_set_cap_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.cap_bps)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_cap_bps() const {
@@ -2468,7 +2370,7 @@ inline void EquipmentArtifactSource::_internal_set_cap_bps(::uint32_t value) {
 inline void EquipmentArtifactSource::clear_per_round_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.per_round_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t EquipmentArtifactSource::per_round_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.per_round_limit)
@@ -2476,7 +2378,7 @@ inline ::uint32_t EquipmentArtifactSource::per_round_limit() const {
 }
 inline void EquipmentArtifactSource::set_per_round_limit(::uint32_t value) {
   _internal_set_per_round_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.per_round_limit)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_per_round_limit() const {
@@ -2492,7 +2394,7 @@ inline void EquipmentArtifactSource::_internal_set_per_round_limit(::uint32_t va
 inline void EquipmentArtifactSource::clear_battle_limit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.battle_limit_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t EquipmentArtifactSource::battle_limit() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.battle_limit)
@@ -2500,7 +2402,7 @@ inline ::uint32_t EquipmentArtifactSource::battle_limit() const {
 }
 inline void EquipmentArtifactSource::set_battle_limit(::uint32_t value) {
   _internal_set_battle_limit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.battle_limit)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_battle_limit() const {
@@ -2516,7 +2418,7 @@ inline void EquipmentArtifactSource::_internal_set_battle_limit(::uint32_t value
 inline void EquipmentArtifactSource::clear_active_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.active_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t EquipmentArtifactSource::active_rounds() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.active_rounds)
@@ -2524,7 +2426,7 @@ inline ::uint32_t EquipmentArtifactSource::active_rounds() const {
 }
 inline void EquipmentArtifactSource::set_active_rounds(::uint32_t value) {
   _internal_set_active_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.active_rounds)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_active_rounds() const {
@@ -2540,7 +2442,7 @@ inline void EquipmentArtifactSource::_internal_set_active_rounds(::uint32_t valu
 inline void EquipmentArtifactSource::clear_health_threshold_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.health_threshold_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t EquipmentArtifactSource::health_threshold_bps() const {
   // @@protoc_insertion_point(field_get:EquipmentArtifactSource.health_threshold_bps)
@@ -2548,7 +2450,7 @@ inline ::uint32_t EquipmentArtifactSource::health_threshold_bps() const {
 }
 inline void EquipmentArtifactSource::set_health_threshold_bps(::uint32_t value) {
   _internal_set_health_threshold_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:EquipmentArtifactSource.health_threshold_bps)
 }
 inline ::uint32_t EquipmentArtifactSource::_internal_health_threshold_bps() const {
@@ -2558,70 +2460,6 @@ inline ::uint32_t EquipmentArtifactSource::_internal_health_threshold_bps() cons
 inline void EquipmentArtifactSource::_internal_set_health_threshold_bps(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.health_threshold_bps_ = value;
-}
-
-// string name = 9;
-inline void EquipmentArtifactSource::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& EquipmentArtifactSource::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:EquipmentArtifactSource.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void EquipmentArtifactSource::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:EquipmentArtifactSource.name)
-}
-inline ::std::string* PROTOBUF_NONNULL EquipmentArtifactSource::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:EquipmentArtifactSource.name)
-  return _s;
-}
-inline const ::std::string& EquipmentArtifactSource::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void EquipmentArtifactSource::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL EquipmentArtifactSource::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE EquipmentArtifactSource::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:EquipmentArtifactSource.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void EquipmentArtifactSource::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:EquipmentArtifactSource.name)
 }
 
 #ifdef __GNUC__

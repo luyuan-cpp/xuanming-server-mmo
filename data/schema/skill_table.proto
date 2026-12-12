@@ -28,6 +28,8 @@ message SkillTable {
   option (cfg_sheet)       = "Skill";
   option (cfg_source_file) = "Skill.xlsx";
   option (cfg_primary_key) = "id";
+  // 行 id 只增不删:人物与宝宝的技能存档、技能书与赛季记录按技能 id 引用。退役号记在台账里,永不给新技能用。
+  option (cfg_ids_permanent) = true;
   option (cfg_hot_reload)  = true;
 
   uint32 id = 1;

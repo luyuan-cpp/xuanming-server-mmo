@@ -9,7 +9,7 @@ replace proto => ../proto
 replace shared => ../shared
 
 // rank 的表以本域proto为唯一事实源,由本地的 go/schemamigrate 建表
-// (启动期 AutoMigrate 或 `friend -f etc/friend.yaml -migrate`),所以是路径 replace 而非发布版本。
+// (`rank -f etc/rank.yaml -migrate`;常驻启动只读核对、不建表),所以是路径 replace 而非发布版本。
 replace schemamigrate => ../schemamigrate
 
 // 直接依赖块按 go/trade/go.mod 的版本对齐(同一条 go-zero / grpc / protobuf 线):

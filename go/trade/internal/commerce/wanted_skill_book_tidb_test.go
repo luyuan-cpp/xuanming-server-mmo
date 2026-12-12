@@ -22,11 +22,11 @@ import (
 // testWantedSkills 是只认技能 501 的假配表。
 type testWantedSkills struct{}
 
-func (testWantedSkills) WantedSkill(id uint32) (WantedSkill, bool) {
+func (testWantedSkills) WantedSkillScroll(id uint32) (uint32, bool) {
 	if id == 501 {
-		return WantedSkill{ScrollID: 41, SkillName: "疾风剑", ScrollName: "剑宗卷"}, true
+		return 41, true
 	}
-	return WantedSkill{}, false
+	return 0, false
 }
 
 // sealedBookSnapshot 是 scene 扣出一枚封卷道籍时交回的快照。

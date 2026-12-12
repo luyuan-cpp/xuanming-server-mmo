@@ -30,8 +30,6 @@ type TrialJournalSealView struct {
 	SealSlotKind   uint32                 `protobuf:"varint,2,opt,name=seal_slot_kind,json=sealSlotKind,proto3" json:"seal_slot_kind,omitempty"` // 1=通，2=守，3=巧，4=速
 	ConditionType  uint32                 `protobuf:"varint,3,opt,name=condition_type,json=conditionType,proto3" json:"condition_type,omitempty"`
 	ConditionParam uint32                 `protobuf:"varint,4,opt,name=condition_param,json=conditionParam,proto3" json:"condition_param,omitempty"`
-	Title          string                 `protobuf:"bytes,5,opt,name=title,proto3" json:"title,omitempty"`
-	Desc           string                 `protobuf:"bytes,6,opt,name=desc,proto3" json:"desc,omitempty"`
 	Lit            bool                   `protobuf:"varint,7,opt,name=lit,proto3" json:"lit,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -95,20 +93,6 @@ func (x *TrialJournalSealView) GetConditionParam() uint32 {
 	return 0
 }
 
-func (x *TrialJournalSealView) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *TrialJournalSealView) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
-}
-
 func (x *TrialJournalSealView) GetLit() bool {
 	if x != nil {
 		return x.Lit
@@ -125,11 +109,8 @@ type TrialJournalEntryView struct {
 	Difficulty          uint32                            `protobuf:"varint,5,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
 	VariantKey          string                            `protobuf:"bytes,6,opt,name=variant_key,json=variantKey,proto3" json:"variant_key,omitempty"`
 	RuleVersion         uint32                            `protobuf:"varint,7,opt,name=rule_version,json=ruleVersion,proto3" json:"rule_version,omitempty"`
-	RuleVersionName     string                            `protobuf:"bytes,8,opt,name=rule_version_name,json=ruleVersionName,proto3" json:"rule_version_name,omitempty"`
 	SortOrder           uint32                            `protobuf:"varint,9,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
-	DisplayName         string                            `protobuf:"bytes,10,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	IconKey             string                            `protobuf:"bytes,11,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	Desc                string                            `protobuf:"bytes,12,opt,name=desc,proto3" json:"desc,omitempty"`
 	Seals               []*TrialJournalSealView           `protobuf:"bytes,13,rep,name=seals,proto3" json:"seals,omitempty"`
 	LitSealCount        uint32                            `protobuf:"varint,14,opt,name=lit_seal_count,json=litSealCount,proto3" json:"lit_seal_count,omitempty"`
 	TotalSealCount      uint32                            `protobuf:"varint,15,opt,name=total_seal_count,json=totalSealCount,proto3" json:"total_seal_count,omitempty"`
@@ -229,13 +210,6 @@ func (x *TrialJournalEntryView) GetRuleVersion() uint32 {
 	return 0
 }
 
-func (x *TrialJournalEntryView) GetRuleVersionName() string {
-	if x != nil {
-		return x.RuleVersionName
-	}
-	return ""
-}
-
 func (x *TrialJournalEntryView) GetSortOrder() uint32 {
 	if x != nil {
 		return x.SortOrder
@@ -243,23 +217,9 @@ func (x *TrialJournalEntryView) GetSortOrder() uint32 {
 	return 0
 }
 
-func (x *TrialJournalEntryView) GetDisplayName() string {
-	if x != nil {
-		return x.DisplayName
-	}
-	return ""
-}
-
 func (x *TrialJournalEntryView) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *TrialJournalEntryView) GetDesc() string {
-	if x != nil {
-		return x.Desc
 	}
 	return ""
 }
@@ -380,7 +340,6 @@ type TrialJournalChapterView struct {
 	state          protoimpl.MessageState   `protogen:"open.v1"`
 	ChapterId      uint32                   `protobuf:"varint,1,opt,name=chapter_id,json=chapterId,proto3" json:"chapter_id,omitempty"`
 	SeasonId       uint32                   `protobuf:"varint,2,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	ChapterName    string                   `protobuf:"bytes,3,opt,name=chapter_name,json=chapterName,proto3" json:"chapter_name,omitempty"`
 	LitSealCount   uint32                   `protobuf:"varint,4,opt,name=lit_seal_count,json=litSealCount,proto3" json:"lit_seal_count,omitempty"`
 	TotalSealCount uint32                   `protobuf:"varint,5,opt,name=total_seal_count,json=totalSealCount,proto3" json:"total_seal_count,omitempty"`
 	Entries        []*TrialJournalEntryView `protobuf:"bytes,6,rep,name=entries,proto3" json:"entries,omitempty"`
@@ -432,13 +391,6 @@ func (x *TrialJournalChapterView) GetSeasonId() uint32 {
 	return 0
 }
 
-func (x *TrialJournalChapterView) GetChapterName() string {
-	if x != nil {
-		return x.ChapterName
-	}
-	return ""
-}
-
 func (x *TrialJournalChapterView) GetLitSealCount() uint32 {
 	if x != nil {
 		return x.LitSealCount
@@ -467,24 +419,16 @@ type TrialJournalMilestoneView struct {
 	SeasonId                  uint32                 `protobuf:"varint,3,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
 	RequiredSeals             uint32                 `protobuf:"varint,4,opt,name=required_seals,json=requiredSeals,proto3" json:"required_seals,omitempty"`
 	CurrentSeals              uint32                 `protobuf:"varint,5,opt,name=current_seals,json=currentSeals,proto3" json:"current_seals,omitempty"`
-	Title                     string                 `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`
-	Desc                      string                 `protobuf:"bytes,7,opt,name=desc,proto3" json:"desc,omitempty"`
 	BoundSandCount            uint32                 `protobuf:"varint,8,opt,name=bound_sand_count,json=boundSandCount,proto3" json:"bound_sand_count,omitempty"`
 	BoundArtifactVoucherCount uint32                 `protobuf:"varint,9,opt,name=bound_artifact_voucher_count,json=boundArtifactVoucherCount,proto3" json:"bound_artifact_voucher_count,omitempty"`
 	BadgeKey                  string                 `protobuf:"bytes,10,opt,name=badge_key,json=badgeKey,proto3" json:"badge_key,omitempty"`
-	BadgeName                 string                 `protobuf:"bytes,11,opt,name=badge_name,json=badgeName,proto3" json:"badge_name,omitempty"`
 	CommentaryKey             string                 `protobuf:"bytes,12,opt,name=commentary_key,json=commentaryKey,proto3" json:"commentary_key,omitempty"`
-	CommentaryTitle           string                 `protobuf:"bytes,13,opt,name=commentary_title,json=commentaryTitle,proto3" json:"commentary_title,omitempty"`
-	CommentaryBody            string                 `protobuf:"bytes,14,opt,name=commentary_body,json=commentaryBody,proto3" json:"commentary_body,omitempty"`
 	GrantAppearanceId         string                 `protobuf:"bytes,15,opt,name=grant_appearance_id,json=grantAppearanceId,proto3" json:"grant_appearance_id,omitempty"`
-	GrantAppearanceName       string                 `protobuf:"bytes,16,opt,name=grant_appearance_name,json=grantAppearanceName,proto3" json:"grant_appearance_name,omitempty"`
 	Reached                   bool                   `protobuf:"varint,17,opt,name=reached,proto3" json:"reached,omitempty"`
 	Claimed                   bool                   `protobuf:"varint,18,opt,name=claimed,proto3" json:"claimed,omitempty"`
 	Claimable                 bool                   `protobuf:"varint,19,opt,name=claimable,proto3" json:"claimable,omitempty"` // reached && !claimed && 当前角色可操作
 	GrantPetCosmeticId        uint32                 `protobuf:"varint,20,opt,name=grant_pet_cosmetic_id,json=grantPetCosmeticId,proto3" json:"grant_pet_cosmetic_id,omitempty"`
-	GrantPetCosmeticName      string                 `protobuf:"bytes,21,opt,name=grant_pet_cosmetic_name,json=grantPetCosmeticName,proto3" json:"grant_pet_cosmetic_name,omitempty"`
 	GrantSkillVfxId           uint32                 `protobuf:"varint,22,opt,name=grant_skill_vfx_id,json=grantSkillVfxId,proto3" json:"grant_skill_vfx_id,omitempty"`
-	GrantSkillVfxName         string                 `protobuf:"bytes,23,opt,name=grant_skill_vfx_name,json=grantSkillVfxName,proto3" json:"grant_skill_vfx_name,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -554,20 +498,6 @@ func (x *TrialJournalMilestoneView) GetCurrentSeals() uint32 {
 	return 0
 }
 
-func (x *TrialJournalMilestoneView) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *TrialJournalMilestoneView) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
-}
-
 func (x *TrialJournalMilestoneView) GetBoundSandCount() uint32 {
 	if x != nil {
 		return x.BoundSandCount
@@ -589,13 +519,6 @@ func (x *TrialJournalMilestoneView) GetBadgeKey() string {
 	return ""
 }
 
-func (x *TrialJournalMilestoneView) GetBadgeName() string {
-	if x != nil {
-		return x.BadgeName
-	}
-	return ""
-}
-
 func (x *TrialJournalMilestoneView) GetCommentaryKey() string {
 	if x != nil {
 		return x.CommentaryKey
@@ -603,30 +526,9 @@ func (x *TrialJournalMilestoneView) GetCommentaryKey() string {
 	return ""
 }
 
-func (x *TrialJournalMilestoneView) GetCommentaryTitle() string {
-	if x != nil {
-		return x.CommentaryTitle
-	}
-	return ""
-}
-
-func (x *TrialJournalMilestoneView) GetCommentaryBody() string {
-	if x != nil {
-		return x.CommentaryBody
-	}
-	return ""
-}
-
 func (x *TrialJournalMilestoneView) GetGrantAppearanceId() string {
 	if x != nil {
 		return x.GrantAppearanceId
-	}
-	return ""
-}
-
-func (x *TrialJournalMilestoneView) GetGrantAppearanceName() string {
-	if x != nil {
-		return x.GrantAppearanceName
 	}
 	return ""
 }
@@ -659,13 +561,6 @@ func (x *TrialJournalMilestoneView) GetGrantPetCosmeticId() uint32 {
 	return 0
 }
 
-func (x *TrialJournalMilestoneView) GetGrantPetCosmeticName() string {
-	if x != nil {
-		return x.GrantPetCosmeticName
-	}
-	return ""
-}
-
 func (x *TrialJournalMilestoneView) GetGrantSkillVfxId() uint32 {
 	if x != nil {
 		return x.GrantSkillVfxId
@@ -673,19 +568,10 @@ func (x *TrialJournalMilestoneView) GetGrantSkillVfxId() uint32 {
 	return 0
 }
 
-func (x *TrialJournalMilestoneView) GetGrantSkillVfxName() string {
-	if x != nil {
-		return x.GrantSkillVfxName
-	}
-	return ""
-}
-
 type TrialRedeemableArtifactOption struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	ItemConfigId     uint32                 `protobuf:"varint,1,opt,name=item_config_id,json=itemConfigId,proto3" json:"item_config_id,omitempty"`             // Item.id（3301..3308）
 	ArtifactEffectId uint32                 `protobuf:"varint,2,opt,name=artifact_effect_id,json=artifactEffectId,proto3" json:"artifact_effect_id,omitempty"` // EquipArtifact.id（1..8）
-	Name             string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description      string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey          string                 `protobuf:"bytes,5,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	OwnedCount       uint32                 `protobuf:"varint,6,opt,name=owned_count,json=ownedCount,proto3" json:"owned_count,omitempty"` // 背包 + 装备栏合计持有数量（允许同名双件）
 	unknownFields    protoimpl.UnknownFields
@@ -734,20 +620,6 @@ func (x *TrialRedeemableArtifactOption) GetArtifactEffectId() uint32 {
 		return x.ArtifactEffectId
 	}
 	return 0
-}
-
-func (x *TrialRedeemableArtifactOption) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *TrialRedeemableArtifactOption) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *TrialRedeemableArtifactOption) GetIconKey() string {
@@ -1287,15 +1159,13 @@ var File_proto_scene_player_trial_journal_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_trial_journal_proto_rawDesc = "" +
 	"\n" +
-	"&proto/scene/player_trial_journal.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a6proto/common/component/player_trial_journal_comp.proto\"\xe1\x01\n" +
+	"&proto/scene/player_trial_journal.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a6proto/common/component/player_trial_journal_comp.proto\"\xd0\x01\n" +
 	"\x14TrialJournalSealView\x12\x17\n" +
 	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12$\n" +
 	"\x0eseal_slot_kind\x18\x02 \x01(\rR\fsealSlotKind\x12%\n" +
 	"\x0econdition_type\x18\x03 \x01(\rR\rconditionType\x12'\n" +
-	"\x0fcondition_param\x18\x04 \x01(\rR\x0econditionParam\x12\x14\n" +
-	"\x05title\x18\x05 \x01(\tR\x05title\x12\x12\n" +
-	"\x04desc\x18\x06 \x01(\tR\x04desc\x12\x10\n" +
-	"\x03lit\x18\a \x01(\bR\x03lit\"\xac\b\n" +
+	"\x0fcondition_param\x18\x04 \x01(\rR\x0econditionParam\x12\x10\n" +
+	"\x03lit\x18\a \x01(\bR\x03litJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x05titleR\x04desc\"\x82\b\n" +
 	"\x15TrialJournalEntryView\x12\x19\n" +
 	"\bentry_id\x18\x01 \x01(\rR\aentryId\x12\x1d\n" +
 	"\n" +
@@ -1308,14 +1178,10 @@ const file_proto_scene_player_trial_journal_proto_rawDesc = "" +
 	"difficulty\x12\x1f\n" +
 	"\vvariant_key\x18\x06 \x01(\tR\n" +
 	"variantKey\x12!\n" +
-	"\frule_version\x18\a \x01(\rR\vruleVersion\x12*\n" +
-	"\x11rule_version_name\x18\b \x01(\tR\x0fruleVersionName\x12\x1d\n" +
+	"\frule_version\x18\a \x01(\rR\vruleVersion\x12\x1d\n" +
 	"\n" +
-	"sort_order\x18\t \x01(\rR\tsortOrder\x12!\n" +
-	"\fdisplay_name\x18\n" +
-	" \x01(\tR\vdisplayName\x12\x19\n" +
-	"\bicon_key\x18\v \x01(\tR\aiconKey\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\x12+\n" +
+	"sort_order\x18\t \x01(\rR\tsortOrder\x12\x19\n" +
+	"\bicon_key\x18\v \x01(\tR\aiconKey\x12+\n" +
 	"\x05seals\x18\r \x03(\v2\x15.TrialJournalSealViewR\x05seals\x12$\n" +
 	"\x0elit_seal_count\x18\x0e \x01(\rR\flitSealCount\x12(\n" +
 	"\x10total_seal_count\x18\x0f \x01(\rR\x0etotalSealCount\x12#\n" +
@@ -1332,49 +1198,39 @@ const file_proto_scene_player_trial_journal_proto_rawDesc = "" +
 	"\rbest_vow_mask\x18\x19 \x01(\rR\vbestVowMask\x12$\n" +
 	"\x0ebest_vow_count\x18\x1a \x01(\rR\fbestVowCount\x12&\n" +
 	"\x0fbest_vow_rounds\x18\x1b \x01(\rR\rbestVowRounds\x12+\n" +
-	"\x12best_vow_battle_id\x18\x1c \x01(\x04R\x0fbestVowBattleId\"\xfa\x01\n" +
+	"\x12best_vow_battle_id\x18\x1c \x01(\x04R\x0fbestVowBattleIdJ\x04\b\b\x10\tJ\x04\b\n" +
+	"\x10\vJ\x04\b\f\x10\rR\x11rule_version_nameR\fdisplay_nameR\x04desc\"\xeb\x01\n" +
 	"\x17TrialJournalChapterView\x12\x1d\n" +
 	"\n" +
 	"chapter_id\x18\x01 \x01(\rR\tchapterId\x12\x1b\n" +
-	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12!\n" +
-	"\fchapter_name\x18\x03 \x01(\tR\vchapterName\x12$\n" +
+	"\tseason_id\x18\x02 \x01(\rR\bseasonId\x12$\n" +
 	"\x0elit_seal_count\x18\x04 \x01(\rR\flitSealCount\x12(\n" +
 	"\x10total_seal_count\x18\x05 \x01(\rR\x0etotalSealCount\x120\n" +
-	"\aentries\x18\x06 \x03(\v2\x16.TrialJournalEntryViewR\aentries\"\x9b\a\n" +
+	"\aentries\x18\x06 \x03(\v2\x16.TrialJournalEntryViewR\aentriesJ\x04\b\x03\x10\x04R\fchapter_name\"\x94\x06\n" +
 	"\x19TrialJournalMilestoneView\x12!\n" +
 	"\fmilestone_id\x18\x01 \x01(\rR\vmilestoneId\x12(\n" +
 	"\x10scope_chapter_id\x18\x02 \x01(\rR\x0escopeChapterId\x12\x1b\n" +
 	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12%\n" +
 	"\x0erequired_seals\x18\x04 \x01(\rR\rrequiredSeals\x12#\n" +
-	"\rcurrent_seals\x18\x05 \x01(\rR\fcurrentSeals\x12\x14\n" +
-	"\x05title\x18\x06 \x01(\tR\x05title\x12\x12\n" +
-	"\x04desc\x18\a \x01(\tR\x04desc\x12(\n" +
+	"\rcurrent_seals\x18\x05 \x01(\rR\fcurrentSeals\x12(\n" +
 	"\x10bound_sand_count\x18\b \x01(\rR\x0eboundSandCount\x12?\n" +
 	"\x1cbound_artifact_voucher_count\x18\t \x01(\rR\x19boundArtifactVoucherCount\x12\x1b\n" +
 	"\tbadge_key\x18\n" +
-	" \x01(\tR\bbadgeKey\x12\x1d\n" +
-	"\n" +
-	"badge_name\x18\v \x01(\tR\tbadgeName\x12%\n" +
-	"\x0ecommentary_key\x18\f \x01(\tR\rcommentaryKey\x12)\n" +
-	"\x10commentary_title\x18\r \x01(\tR\x0fcommentaryTitle\x12'\n" +
-	"\x0fcommentary_body\x18\x0e \x01(\tR\x0ecommentaryBody\x12.\n" +
-	"\x13grant_appearance_id\x18\x0f \x01(\tR\x11grantAppearanceId\x122\n" +
-	"\x15grant_appearance_name\x18\x10 \x01(\tR\x13grantAppearanceName\x12\x18\n" +
+	" \x01(\tR\bbadgeKey\x12%\n" +
+	"\x0ecommentary_key\x18\f \x01(\tR\rcommentaryKey\x12.\n" +
+	"\x13grant_appearance_id\x18\x0f \x01(\tR\x11grantAppearanceId\x12\x18\n" +
 	"\areached\x18\x11 \x01(\bR\areached\x12\x18\n" +
 	"\aclaimed\x18\x12 \x01(\bR\aclaimed\x12\x1c\n" +
 	"\tclaimable\x18\x13 \x01(\bR\tclaimable\x121\n" +
-	"\x15grant_pet_cosmetic_id\x18\x14 \x01(\rR\x12grantPetCosmeticId\x125\n" +
-	"\x17grant_pet_cosmetic_name\x18\x15 \x01(\tR\x14grantPetCosmeticName\x12+\n" +
-	"\x12grant_skill_vfx_id\x18\x16 \x01(\rR\x0fgrantSkillVfxId\x12/\n" +
-	"\x14grant_skill_vfx_name\x18\x17 \x01(\tR\x11grantSkillVfxName\"\xe5\x01\n" +
+	"\x15grant_pet_cosmetic_id\x18\x14 \x01(\rR\x12grantPetCosmeticId\x12+\n" +
+	"\x12grant_skill_vfx_id\x18\x16 \x01(\rR\x0fgrantSkillVfxIdJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\v\x10\fJ\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fJ\x04\b\x10\x10\x11J\x04\b\x15\x10\x16J\x04\b\x17\x10\x18R\x05titleR\x04descR\n" +
+	"badge_nameR\x10commentary_titleR\x0fcommentary_bodyR\x15grant_appearance_nameR\x17grant_pet_cosmetic_nameR\x14grant_skill_vfx_name\"\xce\x01\n" +
 	"\x1dTrialRedeemableArtifactOption\x12$\n" +
 	"\x0eitem_config_id\x18\x01 \x01(\rR\fitemConfigId\x12,\n" +
-	"\x12artifact_effect_id\x18\x02 \x01(\rR\x10artifactEffectId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x19\n" +
+	"\x12artifact_effect_id\x18\x02 \x01(\rR\x10artifactEffectId\x12\x19\n" +
 	"\bicon_key\x18\x05 \x01(\tR\aiconKey\x12\x1f\n" +
 	"\vowned_count\x18\x06 \x01(\rR\n" +
-	"ownedCount\"\xcf\x05\n" +
+	"ownedCountJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x04nameR\vdescription\"\xcf\x05\n" +
 	"\x14TrialJournalSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12%\n" +

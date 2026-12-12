@@ -334,11 +334,11 @@ var File_proto_friend_friend_table_proto protoreflect.FileDescriptor
 
 const file_proto_friend_friend_table_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/friend/friend_table.proto\x12\bfriendpb\x1a\x1bproto/db/proto_option.proto\"\xc4\x01\n" +
+	"\x1fproto/friend/friend_table.proto\x12\bfriendpb\x1a\x1bproto/db/proto_option.proto\"\xb5\x01\n" +
 	"\x10FriendEdgeRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12(\n" +
 	"\x10friend_player_id\x18\x02 \x01(\x04R\x0efriendPlayerId\x12\x19\n" +
-	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:N\x8a\x92\xf4\x01\x06friend\x92\x92\xf4\x01\x1aplayer_id,friend_player_idڒ\xf4\x01\x10friend_player_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd4\x02\n" +
+	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:?\x8a\x92\xf4\x01\x06friend\x92\x92\xf4\x01\x1aplayer_id,friend_player_idڒ\xf4\x01\x10friend_player_id\"\xc5\x02\n" +
 	"\x13FriendRequestRecord\x12$\n" +
 	"\x0efrom_player_id\x18\x01 \x01(\x04R\ffromPlayerId\x12 \n" +
 	"\fto_player_id\x18\x02 \x01(\x04R\n" +
@@ -348,16 +348,16 @@ const file_proto_friend_friend_table_proto_rawDesc = "" +
 	"\n" +
 	"updated_ms\x18\x05 \x01(\x04R\tupdatedMs\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x06 \x01(\x04R\trequestId:w\x8a\x92\xf4\x01\x0efriend_request\x92\x92\xf4\x01\x1bfrom_player_id,to_player_idڒ\xf4\x010to_player_id,status;status,updated_ms;request_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xc4\x01\n" +
+	"request_id\x18\x06 \x01(\x04R\trequestId:h\x8a\x92\xf4\x01\x0efriend_request\x92\x92\xf4\x01\x1bfrom_player_id,to_player_idڒ\xf4\x010to_player_id,status;status,updated_ms;request_id\"\xb5\x01\n" +
 	"\x14FriendCapacityRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12!\n" +
 	"\ffriend_count\x18\x02 \x01(\rR\vfriendCount\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:M\x8a\x92\xf4\x01\x0ffriend_capacity\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x17friend_count,created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xcf\x01\n" +
+	"created_ms\x18\x03 \x01(\x04R\tcreatedMs:>\x8a\x92\xf4\x01\x0ffriend_capacity\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x17friend_count,created_ms\"\xc0\x01\n" +
 	"\x11FriendBlockRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12*\n" +
 	"\x11blocked_player_id\x18\x02 \x01(\x04R\x0fblockedPlayerId\x12\x19\n" +
-	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:V\x8a\x92\xf4\x01\ffriend_block\x92\x92\xf4\x01\x1bplayer_id,blocked_player_idڒ\xf4\x01\x11blocked_player_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04B\x0eZ\fproto/friendb\x06proto3"
+	"\bsince_ms\x18\x03 \x01(\x04R\asinceMs:G\x8a\x92\xf4\x01\ffriend_block\x92\x92\xf4\x01\x1bplayer_id,blocked_player_idڒ\xf4\x01\x11blocked_player_idB\x0eZ\fproto/friendb\x06proto3"
 
 var (
 	file_proto_friend_friend_table_proto_rawDescOnce sync.Once

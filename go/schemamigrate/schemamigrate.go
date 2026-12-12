@@ -3,8 +3,8 @@
 // # 来源
 //
 // 按 docs/design/xuanming-port-decisions-20260910.md D-14 第 3 条,从 go/db/internal/migrate
-// (plan.go 的 ProtoSource + runner.go)抽成独立 module,供 trade、mail 等全局服务的
-// `-migrate` 入口与 dev 档启动期 AutoMigrate 共用。go/db 本轮不切换,两份代码暂时并存;
+// (plan.go 的 ProtoSource + runner.go)抽成独立 module,供 trade、mail 等全局服务共用:`-migrate` 入口跑 Up,
+// 常驻启动只跑只读 Plan 做门禁(常驻进程一律不发 DDL,AutoMigrate=true 直接拒启)。go/db 本轮不切换,两份代码暂时并存;
 // 台账表形状与锁名前缀刻意与 go/db 保持一致,方便 go/db 日后直接换用本包。
 //
 // 为什么不直接 import go/db:internal 包跨 module 导入不了;为什么不放 go/shared:
@@ -16,7 +16,7 @@
 //     checksum / dirty。任何一行 dirty 就拒绝继续(ErrDirty),逼人工核对,而不是在
 //     未知结构上继续叠加 DDL。
 //  2. 跨实例互斥:GET_LOCK("mmorpg_db_migrate:<库名>")。前缀与 go/db 相同,同一个库上
-//     两个工具也互斥;多副本并发启动时只有一个实例在改结构。
+//     两个工具也互斥;几个迁移进程同时跑时只有一个在改结构。
 //  3. 有超时:会话级 lock_wait_timeout / innodb_lock_wait_timeout(DDL 撞上长事务时秒级
 //     失败,不把整张表的 MDL 队列堵死),外加每条 DDL 的硬超时与旁路 KILL QUERY。
 //     GET_LOCK、SET SESSION、全部 DDL 与台账写入都在同一条 *sql.Conn 上。
@@ -41,6 +41,8 @@
 //     回退),进 Manual,既不重跑也不静默跳过(go/db 会静默跳过)。
 //   - 主键列不符、缺唯一键同样进 Manual(去重语义失效,补建前要先去重,只能人工做);
 //     缺普通索引只进 Warnings(只影响性能,也不自动建)。go/db 只查主键是否存在,不看列、不看索引。
+//   - 热表可以在 TiDB 上按主键里的一列哈希分区(Options.HashPartitions)。分区和主键的聚簇属性一样是建表时定下的,
+//     库里的和声明的对不上就进 Manual。
 //   - 库里有、表清单里没有的表只进 Warnings(多余表),与多余列同一口径:新版本加的表 / 列在
 //     回滚到旧版本二进制之后就是「多余」的,当成阻断项会让回滚后的副本起不来。本包永不删表、删列。
 //   - 超时 KILL 不止在硬超时触发:调用方 ctx 被取消时同样旁路 KILL QUERY,因为驱动断开
@@ -117,11 +119,19 @@ const (
 type Options struct {
 	Database          string                           // 必填;连接后 SELECT DATABASE() 必须等于它,否则 ErrDatabaseMismatch
 	Tables            []proto.Message                  // 必填、非空;每个 message 必须带 OptionTableName,表名不许重复
+	HashPartitions    map[string]HashPartition         // 表名 → TiDB 上的哈希分区;不在里面的表不分区。proto2mysql 表达不了分区,由服务在这里给
 	AllowModifyColumn bool                             // 默认 false:类型漂移只进 Manual
 	AdvisoryLockWait  time.Duration                    // GET_LOCK 等待,0 → 10s
 	SessionLockWait   time.Duration                    // SET SESSION lock_wait_timeout / innodb_lock_wait_timeout,0 → 5s
 	StatementTimeout  time.Duration                    // 每条 DDL 硬超时(超时旁路 KILL QUERY),0 → 60s
 	Logf              func(format string, args ...any) // nil → 不打日志
+}
+
+// HashPartition 是一张表在 TiDB 上的哈希分区:Column 的值对 Count 取余就是分区号,分区名 p0…p(Count-1)。MySQL 上不分区。
+// Column 必须是主键里的一列,而且表不能有唯一键(TiDB 要求每个唯一键都含分区列)。
+type HashPartition struct {
+	Column string
+	Count  int
 }
 
 // withDefaults 把零值与非法负值补成默认值,不修改调用方的副本。
@@ -151,7 +161,7 @@ type Report struct {
 	Statements []string
 	// Warnings 只报告不阻断(如多余列,本包永不删列)。每项是给人看的英文文案。
 	Warnings []string
-	// Manual 需人工处理,非空时 ExitCode=4:列类型漂移、缺主键或主键列不符、缺唯一键,
+	// Manual 需人工处理,非空时 ExitCode=4:列类型漂移、缺主键或主键列不符、缺唯一键、TiDB 上主键的聚簇属性或哈希分区不符,
 	// 以及表清单异常 —— 台账记着某条漂移(建表 / 加列)已完成,库里却又缺了(表或列被人工删除 / 回退)。
 	// 表清单本身写错(缺表名、重名、非整数主键等)不在这里,是 Plan / Up 直接返回错误(ExitCode=1)。
 	// 本包写入的项是给人看的英文文案;调用方可以再追加自己的需人工项(如 match 迁移后的候选索引核对)。
@@ -235,6 +245,9 @@ const (
 	// FindingPrimaryKeyLayoutMismatch TiDB 上主键的聚簇属性(TIDB_PK_TYPE)与 proto 声明的不符。进 Manual:
 	// 聚簇与非聚簇建表后不能互转,只能重建表。MySQL 上不会出现。
 	FindingPrimaryKeyLayoutMismatch
+	// FindingPartitionLayoutMismatch TiDB 上的分区与 Options.HashPartitions 声明的不符(该分没分、不该分却分了、列或分区数不同)。进 Manual:
+	// 改分区要把整张表拷一遍,不自动做。MySQL 上不会出现。
+	FindingPartitionLayoutMismatch
 )
 
 // needsManual 报告这一类项进 Manual(ExitCode=4)还是 Warnings。只点名不阻断的三类,
@@ -262,7 +275,7 @@ var (
 // 不建台账、不执行DDL、不写台账，也不SET SESSION或获取advisory锁。
 // 同一连接前后复核台账与结构；发现变化拒绝，台账有dirty行返回ErrDirty。
 // schema迁移由独立预启动流程完成；本只读核对不能代替迁移owner的排他准入。
-// 服务在 Schema.AutoMigrate=false 时用它做启动门禁:!Clean() 就拒绝启动。
+// 常驻服务启动时用它做门禁(常驻进程不跑 Up):!Clean() 就拒绝启动。
 func Plan(ctx context.Context, db *sql.DB, opts Options) (Report, error) {
 	return run(ctx, db, opts, false)
 }
@@ -274,6 +287,18 @@ func Plan(ctx context.Context, db *sql.DB, opts Options) (Report, error) {
 // 出错时返回的 Report 里是出错前已成功执行的语句。
 func Up(ctx context.Context, db *sql.DB, opts Options) (Report, error) {
 	return run(ctx, db, opts, true)
+}
+
+// UpThen 跑 Up;没有出错、也没有需人工项时再跑 then:本逻辑库自带、不归 proto 表清单管的闸门表、角色护栏表与预切。
+//
+// 有需人工项就停在这里,退出码是 4。需人工项不是 error,接着往下跑的话,then 在已知结构不对的库上再报错,
+// 就把 4 盖成 1,看上去像迁移失败。停下不漏东西:有需人工项时常驻进程本来就拒启,处理完要重跑 -migrate,then 那时再跑。
+func UpThen(ctx context.Context, db *sql.DB, opts Options, then func() error) (Report, error) {
+	report, err := Up(ctx, db, opts)
+	if err != nil || len(report.Manual) > 0 {
+		return report, err
+	}
+	return report, then()
 }
 
 // ExitCode 按 D-14:err==nil 且 len(Manual)==0 → 0;errors.Is(err, ErrLockBusy) → 3;其他 err → 1;len(Manual)>0 → 4。
@@ -303,6 +328,9 @@ func run(ctx context.Context, db *sql.DB, opts Options, apply bool) (Report, err
 	// 表清单校验是纯内存动作,放在碰库之前:清单写错不应该先拿锁、建台账。
 	sch, err := buildSchema(opts.Tables)
 	if err != nil {
+		return report, err
+	}
+	if err := sch.setHashPartitions(opts.HashPartitions); err != nil {
 		return report, err
 	}
 	// 连接池只允许 1 条连接时,超时后的 KILL QUERY 拿不到旁路连接,只能等到 killTimeout 放弃,

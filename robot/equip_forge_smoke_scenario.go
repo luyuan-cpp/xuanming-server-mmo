@@ -299,11 +299,11 @@ func RunEquipForgeSmoke(cfg *config.Config) {
 	}
 	gemValue := gems[0].GetGemAttr().GetValue()
 	zap.L().Info("[equip-forge-smoke] step 1: display ok",
-		zap.String("target_name", target.GetName()), zap.Uint32("enhance_level", startLevel),
+		zap.Uint32("target_config_id", target.GetConfigId()), zap.Uint32("enhance_level", startLevel),
 		zap.Uint32("enhance_max_level", target.GetEnhanceMaxLevel()),
 		zap.String("sockets", equipForgeSocketsText(target)),
 		zap.String("base_attrs", equipLinesText(target.GetBaseAttrs())),
-		zap.String("gem_name", gems[0].GetName()), zap.Uint64("gem_value", gemValue))
+		zap.Uint32("gem_config_id", gems[0].GetConfigId()), zap.Uint64("gem_value", gemValue))
 
 	// ---- 步骤 2:拒绝码 ----
 	// 每条之后都重新读两个包并要求原样不变(含金币:每份 BagInfo 都带 currency)。
@@ -1015,10 +1015,10 @@ func checkEquipForgeNoEmptyStacks(bag *scene.BagInfo) error {
 }
 
 // checkEquipForgeGemAttr 校验一条宝石属性行(孔位上的 attr / 宝石物品的 gem_attr,设计文档 §3.3):
-// 有属性 id 与名称、value > 0;tier / cap / seq 恒 0(宝石不分颜色档、没有上限、不排序)。
+// 有属性 id(名字由客户端按它查 EquipAttribute 表)、value > 0;tier / cap / seq 恒 0(宝石不分颜色档、没有上限、不排序)。
 func checkEquipForgeGemAttr(attr *scene.EquipAttrLineInfo) error {
-	if attr.GetAttrId() == 0 || attr.GetName() == "" {
-		return fmt.Errorf("attr_id=%d name=%q: neither the id nor the name may be empty", attr.GetAttrId(), attr.GetName())
+	if attr.GetAttrId() == 0 {
+		return fmt.Errorf("attr_id is 0")
 	}
 	if attr.GetValue() == 0 {
 		return fmt.Errorf("attr_id=%d has value = 0", attr.GetAttrId())
@@ -1030,14 +1030,11 @@ func checkEquipForgeGemAttr(attr *scene.EquipAttrLineInfo) error {
 	return nil
 }
 
-// checkEquipForgeGemItem 校验人物背包里的一堆宝石物品:可叠加的非装备、有名称、gem_type 对、带 gem_attr,
+// checkEquipForgeGemItem 校验人物背包里的一堆宝石物品:可叠加的非装备(Item 表缺行时 max_stack 为 0)、gem_type 对、带 gem_attr,
 // 且不带任何装备才有的强化 / 孔位字段。
 func checkEquipForgeGemItem(item *scene.BagItemInfo, wantType uint32) error {
 	if item.GetEquipKind() != 0 || item.GetMaxStack() <= 1 {
 		return fmt.Errorf("a gem must be a stackable non-equipment item: equip_kind=%d max_stack=%d", item.GetEquipKind(), item.GetMaxStack())
-	}
-	if item.GetName() == "" {
-		return fmt.Errorf("name is empty (the gem row of the Item table has no data; export the tables first)")
 	}
 	if item.GetGemType() != wantType {
 		return fmt.Errorf("gem_type=%d, want %d (0 = the server does not treat it as a gem: EquipGem table not exported?)", item.GetGemType(), wantType)
@@ -1069,12 +1066,12 @@ func checkEquipForgeSockets(sockets []*scene.EquipGemSocketInfo, want []equipFor
 			return fmt.Errorf("socket index %d is socket=%d gem_type=%d, want socket=%d gem_type=%d (sent in ascending socket order)",
 				index, socket.GetSocket(), socket.GetGemType(), def.socket, def.gemType)
 		}
-		if socket.GetName() == "" {
-			return fmt.Errorf("socket %d has an empty name (the name column of the EquipGemSocket table has no data?)", socket.GetSocket())
+		if socket.GetSocketConfigId() == 0 {
+			return fmt.Errorf("socket %d has socket_config_id = 0 (the client cannot look up its name in EquipGemSocket)", socket.GetSocket())
 		}
 		if socket.GetGemConfigId() == 0 {
-			if socket.GetAttr() != nil || socket.GetGemName() != "" {
-				return fmt.Errorf("socket %d is empty (gem_config_id = 0) but carries gem name %q or an attribute", socket.GetSocket(), socket.GetGemName())
+			if socket.GetAttr() != nil || socket.GetGemIconKey() != "" {
+				return fmt.Errorf("socket %d is empty (gem_config_id = 0) but carries gem icon %q or an attribute", socket.GetSocket(), socket.GetGemIconKey())
 			}
 			continue
 		}
@@ -1104,9 +1101,9 @@ func checkEquipForgeBaseLines(item *scene.BagItemInfo, want []equipBaseAttr) err
 		if line.GetAttrId() != expected.attrId {
 			return fmt.Errorf("line %d should be attr_id=%d, got attr_id=%d", index, expected.attrId, line.GetAttrId())
 		}
-		if line.GetTier() != equipTierBase || line.GetCap() != 0 || line.GetSeq() != uint32(index) || line.GetName() == "" {
-			return fmt.Errorf("line %d tier=%d cap=%d seq=%d name=%q, a base attribute must have tier=0 cap=0, seq increasing from 0 and a non-empty name",
-				index, line.GetTier(), line.GetCap(), line.GetSeq(), line.GetName())
+		if line.GetTier() != equipTierBase || line.GetCap() != 0 || line.GetSeq() != uint32(index) {
+			return fmt.Errorf("line %d tier=%d cap=%d seq=%d, a base attribute must have tier=0 cap=0 and seq increasing from 0",
+				index, line.GetTier(), line.GetCap(), line.GetSeq())
 		}
 		if line.GetValue() < line.GetEnhanceBonus() || line.GetValue()-line.GetEnhanceBonus() != expected.value {
 			return fmt.Errorf("line %d value=%d enhance_bonus=%d, value - enhance_bonus should equal the table value %d",
@@ -1370,12 +1367,9 @@ func checkEquipForgeInlay(before, after equipForgeBags, itemId uint64, socket, g
 	if filled == nil || filled.GetGemConfigId() != gemConfigId {
 		return fmt.Errorf("after inlaying socket %d should be gem_config_id=%d, actual sockets %s", socket, gemConfigId, equipForgeSocketsText(now))
 	}
-	if filled.GetGemType() != hole.GetGemType() || filled.GetName() != hole.GetName() {
-		return fmt.Errorf("inlay changed the definition of socket %d: gem_type %d -> %d, name %q -> %q",
-			socket, hole.GetGemType(), filled.GetGemType(), hole.GetName(), filled.GetName())
-	}
-	if filled.GetGemName() == "" {
-		return fmt.Errorf("after inlaying socket %d has an empty gem_name (the gem's Item row not found?)", socket)
+	if filled.GetGemType() != hole.GetGemType() || filled.GetSocketConfigId() != hole.GetSocketConfigId() {
+		return fmt.Errorf("inlay changed the definition of socket %d: gem_type %d -> %d, socket_config_id %d -> %d",
+			socket, hole.GetGemType(), filled.GetGemType(), hole.GetSocketConfigId(), filled.GetSocketConfigId())
 	}
 	attr := filled.GetAttr()
 	if attr == nil {
@@ -1422,13 +1416,13 @@ func checkEquipForgeRemove(before, after equipForgeBags, itemId uint64, socket u
 	if emptied == nil {
 		return fmt.Errorf("after removal socket %d is gone (it is still in the socket definitions and must keep being sent as an empty socket): sockets %s", socket, equipForgeSocketsText(now))
 	}
-	if emptied.GetGemConfigId() != 0 || emptied.GetAttr() != nil || emptied.GetGemName() != "" {
-		return fmt.Errorf("after removal socket %d should be empty, got gem_config_id=%d gem_name=%q has_attr=%t",
-			socket, emptied.GetGemConfigId(), emptied.GetGemName(), emptied.GetAttr() != nil)
+	if emptied.GetGemConfigId() != 0 || emptied.GetAttr() != nil || emptied.GetGemIconKey() != "" {
+		return fmt.Errorf("after removal socket %d should be empty, got gem_config_id=%d gem_icon_key=%q has_attr=%t",
+			socket, emptied.GetGemConfigId(), emptied.GetGemIconKey(), emptied.GetAttr() != nil)
 	}
-	if emptied.GetGemType() != hole.GetGemType() || emptied.GetName() != hole.GetName() {
-		return fmt.Errorf("removal changed the definition of socket %d: gem_type %d -> %d, name %q -> %q",
-			socket, hole.GetGemType(), emptied.GetGemType(), hole.GetName(), emptied.GetName())
+	if emptied.GetGemType() != hole.GetGemType() || emptied.GetSocketConfigId() != hole.GetSocketConfigId() {
+		return fmt.Errorf("removal changed the definition of socket %d: gem_type %d -> %d, socket_config_id %d -> %d",
+			socket, hole.GetGemType(), emptied.GetGemType(), hole.GetSocketConfigId(), emptied.GetSocketConfigId())
 	}
 	if !proto.Equal(equipForgeSocketBlind(was, socket), equipForgeSocketBlind(now, socket)) {
 		return fmt.Errorf("removal changed fields outside socket %d (enhance level / base attributes / affixes / other sockets): sockets before %s, now %s; base_attrs before %s, now %s",

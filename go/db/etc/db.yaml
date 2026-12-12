@@ -49,7 +49,7 @@ ServerConfig:
     # 按需打开的每个存档库都用这组值;迁移入口(cmd/migrate)与建库不用(DDL 可能合法地跑几分钟)。
     # 不写或写 0 取默认值(即下面这几个数);写负数表示不设。K8s 的 ConfigMap 不写这几项,走默认值。
     # 会话级锁等待必须短于读超时:客户端读超时撤不回已经发出的语句,让服务端先以 1205 中止排队中的语句,
-    # 超时之后才不会留下事后生效的在途写。本地打开 AutoMigrateSchema 时启动期建表 / 补列也走这个池,大表上可能撞读超时。
+    # 超时之后才不会留下事后生效的在途写。(常驻进程不做 DDL,AutoMigrateSchema 打开直接拒启,不会有启动期建表走这个池。)
     DialTimeoutSeconds: 5
     ReadTimeoutSeconds: 30
     WriteTimeoutSeconds: 30

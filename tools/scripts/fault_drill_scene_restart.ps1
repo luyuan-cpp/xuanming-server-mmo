@@ -1,7 +1,7 @@
 #requires -Version 7
 <#
 .SYNOPSIS
-    故障演练 1:机器人在线时强杀场景服与 scene_manager,重启后第一次进场就成功。
+    故障演练 1:机器人在线时强杀场景服与 scene_manager,重启完立刻进场,第一次就成功。
 .DESCRIPTION
     对应 2026-12-09 的事故(docs/ops/incident-local-restart-enter-scene-reentry-barrier-2026-12-09.md):整服重启后,
     玩家的位置还记在旧场景服实例名下,新场景服拿回了同一个节点号,scene_manager 的再入屏障把进场挡了多次。
@@ -10,13 +10,13 @@
       1. hold 腿登录进场并留在线上;
       2. 强杀场景服与 scene_manager;
       3. 等旧场景服的注册从注册中心过期(新进程才会拿回原节点号),重跑 start_game.ps1 补起;
-      4. 再等 BarrierWaitSeconds:再入屏障 20 秒,从「scene_manager 起来」与「新场景服注册」两者中晚的那个起算;
-      5. enter-once 腿用同一账号登录,只发一次 EnterGame;
-      6. 按机器人的结果文件与 login / scene_manager 的日志判定。
+      4. 补起完立刻由 enter-once 腿用同一账号登录,只发一次 EnterGame。再入屏障 20 秒,从「scene_manager 起来」与
+         「新场景服注册」两者中晚的那个起算,这时还没过:login 在服务端等到能进为止,玩家只点一次;
+      5. 按机器人的结果文件与 login / scene_manager 的日志判定。
 
-    退出码:0 = 一次进场成功、没有再入屏障拒绝、scene_manager 走的是「原节点号被新进程顶替」的放行;
+    退出码:0 = 一次进场成功、login 替玩家等过、scene_manager 走的是「原节点号被新进程顶替」的放行;
             1 = 期望被违反、等待超时或环境没备好;
-            2 = 没走到那条路径(结果行的 path= 不是 owner-replaced),不算通过。
+            2 = 没走到那条路径(结果行的 path= 不是 owner-replaced,或 login_waited=False),不算通过。
     前置:这套服已经用 tools/scripts/start_game.ps1 起好。只面向本机回环环境,全程约 5~6 分钟。
 .EXAMPLE
     pwsh -NoProfile -File tools/scripts/fault_drill_scene_restart.ps1
@@ -27,8 +27,6 @@ param(
     [string]$Account = 'robot_9961',
     # 演练哪个区;0 = 这套服开着的第一个区。
     [int]$Zone = 0,
-    # 重启完成后再等多久才进场。
-    [int]$BarrierWaitSeconds = 25,
     # 现场目录;默认 run/logs/fault-drill/scene-restart-<时刻>。
     [string]$OutDir = '',
     # 不重新编译 robot.exe(它必须已经认识 fault-drill 模式)。
@@ -66,12 +64,8 @@ try {
     $restart = Start-FaultDrillServerRestart $context 'restart'
     Wait-FaultDrillServerRestart -Restart $restart
 
-    # 4. 屏障没过时进场被挡是设计如此(事故报告里登记的残余);要验的是屏障过了以后第一次就放行。
-    #    修复之前屏障从第一次有人进场才起算,等多久第一次都会被挡。
-    Write-Host "[fault-drill] waiting ${BarrierWaitSeconds}s for the reentry barrier to elapse..."
-    Start-Sleep -Seconds $BarrierWaitSeconds
-
-    # 5. 同一账号重登,只发一次 EnterGame。hold 腿那条连接还在,这次登录会顶掉它。
+    # 4. 同一账号立刻重登,只发一次 EnterGame(hold 腿那条连接还在,这次登录会顶掉它)。不等屏障过去:
+    #    玩家就是服一起来就点进入的,屏障剩下的时间由 login 替他等。
     $enterAt = [DateTimeOffset]::Now
     $enter = Start-FaultDrillRobotLeg $context -Label 'enter' -Leg 'enter-once' -Account $Account -DeadlineSeconds 60
     $legs += $enter
@@ -80,9 +74,9 @@ try {
     Set-FaultDrillSignal -Leg $hold -Name 'hold.stop'
     $null = Wait-FaultDrillRobotLeg -Leg $hold -TimeoutSeconds 15
 
-    # 6. 判定。
+    # 5. 判定。
     $verdict = Get-FaultDrillSceneRestartVerdict -PlayerId $playerId -EnterResult $enterResult -EnterExitCode $enterExit `
-        -LoginEvents (Get-FaultDrillLogEvent $context -Name login -Since $enterAt -Contains 'EnterGame', 'reentry barrier') `
+        -LoginEvents (Get-FaultDrillLogEvent $context -Name login -Since $enterAt -Contains 'EnterGame', '[enter-scene]') `
         -SceneManagerEvents (Get-FaultDrillLogEvent $context -Name scene_manager -Since $enterAt -Contains 'reentry barrier', 'treating as unowned')
     $red = Get-FaultDrillServiceRed -Context $context -Names 'login', 'scene_manager', 'player_locator', 'scene', 'gate' -Since $context.StartedAt
     $verdict = Add-FaultDrillFailure -Verdict $verdict -Failures $red

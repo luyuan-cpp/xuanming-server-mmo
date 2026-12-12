@@ -271,18 +271,6 @@ inline constexpr uint64_t HotRankScore(uint32_t recent24hOrders, uint32_t recent
     return uint64_t{recent24hSupreme} * 3ull + uint64_t{recent24hOrders};
 }
 
-inline std::string FormatMasterSignature(uint32_t equippedTitleId, std::string_view displayName) {
-    switch (equippedTitleId) {
-    case 1: return localization::Encode(localization::kServerCraftSignatureTitle1Fmt, {displayName});
-    case 2: return localization::Encode(localization::kServerCraftSignatureTitle2Fmt, {displayName});
-    case 3: return localization::Encode(localization::kServerCraftSignatureTitle3Fmt, {displayName});
-    case 4: return localization::Encode(localization::kServerCraftSignatureTitle4Fmt, {displayName});
-    case 5: return localization::Encode(localization::kServerCraftSignatureTitle5Fmt, {displayName});
-    case 6: return localization::Encode(localization::kServerCraftSignatureTitle6Fmt, {displayName});
-    default: return std::string(displayName);
-    }
-}
-
 // ── V3 工坊智能定档连磨 ──
 inline constexpr uint32_t kMaxBatchPolishAttempts = kPolishPityLimit;
 

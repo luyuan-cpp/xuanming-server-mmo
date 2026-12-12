@@ -50,13 +50,13 @@ type Deps struct {
 	Zones      *placement.MergedZoneCache
 	ListingIDs idsegment.Source
 	// Now 是时间源,生产为 time.Now;单测注入固定时钟验证公示 / 寄售边界与 server_now_ms。
-	Now         func() time.Time
+	Now             func() time.Time
 	Commerce        *commerce.Engine
 	Credits         *commerce.SellerCreditService
 	ReferencePrices commerce.ReferencePriceReader
 	Mall            *commerce.Mall
-	Rmb         *commerce.RmbConsignments
-	RmbIdentity RmbIdentityResolver
+	Rmb             *commerce.RmbConsignments
+	RmbIdentity     RmbIdentityResolver
 	// ManualOps 是转人工合同的人工处置入口(TradeAdmin.ListManualContracts / ResolveManualContract);nil = 入口关闭。
 	ManualOps    *ManualContractOps
 	ContentGuard contentguard.Checker
@@ -75,19 +75,19 @@ func NewDeps(svcCtx *svc.ServiceContext) Deps {
 		manualOps = nil
 	}
 	return Deps{
-		ManualOps:   manualOps,
-		Config:      svcCtx.Config,
-		Store:       data.NewListingRepo(svcCtx.DB, constants.StoreOpTimeout),
-		HomeZones:   NewDataServiceHomeZone(svcCtx.DataServiceClient, constants.HomeZoneLookupTimeout),
-		Zones:       svcCtx.MergedZones,
-		ListingIDs:  ids,
-		Now:         time.Now,
+		ManualOps:       manualOps,
+		Config:          svcCtx.Config,
+		Store:           data.NewListingRepo(svcCtx.DB, constants.StoreOpTimeout),
+		HomeZones:       NewDataServiceHomeZone(svcCtx.DataServiceClient, constants.HomeZoneLookupTimeout),
+		Zones:           svcCtx.MergedZones,
+		ListingIDs:      ids,
+		Now:             time.Now,
 		Commerce:        svcCtx.Commerce,
 		Credits:         svcCtx.Credits,
 		ReferencePrices: &commerce.SQLReferencePriceReader{DB: svcCtx.DB},
 		Mall:            svcCtx.Mall,
-		Rmb:         svcCtx.Rmb,
-		RmbIdentity: svcCtx.RmbIdentity,
+		Rmb:             svcCtx.Rmb,
+		RmbIdentity:     svcCtx.RmbIdentity,
 	}
 }
 

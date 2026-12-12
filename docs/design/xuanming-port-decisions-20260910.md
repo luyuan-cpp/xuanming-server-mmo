@@ -376,14 +376,14 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 4. **入口与执行时机**
    - 入口是服务自己二进制上的 `-migrate` flag,形状照 data_service,和服务同一个镜像。
    - `-migrate` 调用 `go/schemamigrate`,退出码:0 成功(含「多余列」WARN);1 失败;3 锁忙;4 需人工(类型漂移、缺主键、表清单异常)。
-   - dev 档:启动期允许 `Schema.AutoMigrate=true`,有锁保护,多副本并发安全。
+   - dev 档:启动期允许 `Schema.AutoMigrate=true`,有锁保护,多副本并发安全。〔2026-12-11 更正:已不成立。常驻进程一律不发 DDL,`Schema.AutoMigrate=true` 直接拒启;dev 档 ConfigMap 里同样是 false,表同样由 `<svc>-migrate` Job 建,只是 dev 默认不等 Job 完成(带 `-WaitReady` 才等,match 恒等)。〕
    - staging/prod 档:
      - 固定 `false`;
      - 每个服务一个 `<svc>-migrate` Job,照 `kafka-topic-init`:同一镜像和 ConfigMap,args 为 `-f <yaml> -migrate`;
      - `k8s_deploy.ps1` 在 infra 阶段、服务 Deployment 之前,先确认旧 Job 及其 UID 所属 Pod 均终态,再 delete / apply;在途或状态未知时等待,超时拒删(ACTIVE=0 仍可能有 terminating Pod);
      - staging/prod 必须等迁移 Job Complete 后才 apply 服务 Deployment;失败或超时中断发布,此门禁不受 `-WaitReady` 控制;
      - 退出码 3 由 Job 的 backoff 重试;1 或 4 直接中断发布。
-   - `AutoMigrate=false` 时,启动路径只跑一次 plan(只读)。发现待执行语句或需人工项就拒绝启动(fail-closed),并打印补救命令。
+   - `AutoMigrate=false` 时,启动路径只跑一次 plan(只读)。发现待执行语句或需人工项就拒绝启动(fail-closed),并打印补救命令。〔2026-12-11 补:这次只读核对整体限时 30 秒,`ensureSchema` 签名里不再有 `Up`,取值依据与改动见文末「D-14 修订(2026-12-11)」。〕
 5. **建库**
    - `CREATE DATABASE IF NOT EXISTS mmorpg_<svc>` 加 `GRANT ... TO 'appuser'@'%'` **只登记一处**:`deploy/mysql-init/00_init_zone_dbs.sql`。K8s ConfigMap 会原样带入这份文件,不要再在 `k8s_deploy.ps1` 里生成第二份。`02_k8s_global_db.sql` 是因为本地和 K8s 库名不同才单独生成的,不是范式。
    - initdb 只在空数据卷执行。已初始化的本地卷和已有数据的 PVC,要在 `deploy/k8s/README.md` 写手工步骤,照 `mmorpg_global` 的写法。库不存在时,migrate Job 以 1 退出并点名库名。
@@ -415,7 +415,7 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
 8. **存量不动,guild 除外**(2026-09-17 修订,帮会二期 B1,用户决策)
    - friend 表与 gateway 的 `zone_config` 表留在 `mmorpg`,不变量按 D-10 保留。
    - **guild 例外**:项目未上线、无存量数据,`guild` / `guild_member` 与帮会二期新表迁入独占库 `mmorpg_guild`,
-     以 `proto/guild/guild_db.proto` 为源,由 `go/schemamigrate` 迁移(`-migrate` + dev 档 `Schema.AutoMigrate`,照 trade);
+     以 `proto/guild/guild_db.proto` 为源,由 `go/schemamigrate` 迁移(`-migrate` + dev 档 `Schema.AutoMigrate`,照 trade〔2026-12-11 更正:dev 档也只走 `-migrate`,见第 4 条 dev 档的更正〕);
      后续表由各批次在同一 proto 里追加。
    - `guild_friend_tables.sql` 删除帮会表与遗留迁移过程;`guild_schema_migration` 门表、`MigrateLegacyRankScores`、
      friend 的 `friend_capacity_backfill_v1` 门一并删除。friend 缺容量行时按 friend 表的权威边重算。
@@ -808,3 +808,66 @@ A 的 `pkg/` 里有四件**文件头自陈「抽自 mmorpg」**,它们是 B 的�
   - 本机 mock 阶段与真钱上线前：挂单订单到期由商城直接关单、释放库存，关单后才到的付款只退款、不复活订单。
   - 真钱阶段（计划第 13 步）：改为先向渠道查单或关单，再释放库存。
 - **仍不放宽的部分**：D-17.2 第 4 条的全局强一致边界、真实渠道与合规门禁不变；本节不代表人民币寄售可以上线。
+
+## D-14 修订(2026-12-11)常驻启动查表:**只读、限时 30 秒、签名里没有 `Up`;`-migrate` 是唯一建表入口且不限时**
+
+(来源:常驻建表注释收口的第二轮,7 项按发起会话转述的负责人定法执行。D-14 第 4 条原文不改,冲突处以本段为准。相关代码**未编译、未运行**,行为以 Gemini 验证结果为准。)
+
+**问题(改前的现状)**
+
+1. 样例 `go/data_service/etc/data_service.yaml` 写着 `Schema.AutoMigrate: true`,拿它直接起常驻 data_service 会 panic 拒启;只因本机启动器与 K8s 都写死 false 才没暴露。其余七个建表服务的样例 yaml 本来就是 false。
+2. friend / trade / guild / player_inbox 的 `ensureSchema` 仍收 `up` 参数,常驻路径从不调用它;单测靠「up 调用 0 次」守着一个按结构本就不该存在的能力。
+3. 显式 true 的判据叫 `ShouldAutoMigrate`,字面是「该自动迁移」,实际只在显式 true 时为真、而且是拿来拒启的,属于 AGENTS.md §8 说的误导性历史名。data_service 另有一份旧语义(没配 = 建表)的 `ShouldAutoMigrate`,只剩单测调用;`autoMigrateTimeout` 没有引用。guild 有一个从未被调用的 `ensureStartupSchema`,以及只服务它的 `svc.OpenReadOnlyMySQL`。
+4. 常驻只读核对不限时:friend / trade / guild / player_inbox 传 `context.Background()`,mail / rank / payment 只接退出信号。限了时的只有 match(30 秒,覆盖连库加 Plan)和 chat(5 秒,只做 `LIMIT 0` 探测)。friend / trade 注释里「不设整体超时,怕中途取消 DDL 留下 dirty 台账」是启动期还跑 `Up` 时的理由。
+5. 日志、proto 注释、部署脚本注释里还留着「启动路径 5 分钟」「启动期 Schema.AutoMigrate」「dev = 启动期 schemamigrate.Up」之类过时说法。
+
+**决定**
+
+- **常驻进程不发任何 DDL;`-migrate` 是唯一建表 / 改列入口,不设时限。** 存量大表上的 ALTER 要跑多久就跑多久。data_service `warnIfLegacyTable` 的日志改成指向这条路,不再提「启动路径 5 分钟」。
+- **常驻只读核对整体限时 30 秒,统一在各服务的调用处 `context.WithTimeout`。**
+  - 七个服务(friend、trade、guild、player_inbox、mail、rank、payment)各在 main 包里定义一份 `startupSchemaCheckTimeout = 30 * time.Second`。
+  - 根 ctx 用各自已接退出信号的那个,SIGTERM 会直接打断核对;guild 的 main 没有这样的 ctx,用 `context.Background()`。
+  - mail 启动时的 role_fence 表核对另起一个同样 30 秒的窗口;trade 的同类核对原本就有 5 秒上限,friend 的在 5 秒的索引核对窗口里。
+  - 取值依据:
+    1. 与 match 的启动查表同值(`go/match/internal/svc/servicecontext.go`),全仓一个口径;
+    2. Plan 只读 `information_schema`,每个服务几张到几十张表,正常远低于 1 秒,30 秒给负载高峰和 TiDB 元数据慢读留足余量,超出它基本可以断定库或网络卡住了;
+    3. 与 friend / trade / player_inbox 启动流程里的 `listenProbeTimeout`(30 秒)、`registerTimeout`(45 秒)同量级;
+    4. 小于 trade 的 startupProbe 窗口(5 秒 × 30 = 150 秒):进程先带着查表失败的原因自己退出(例如 `schemamigrate: query information_schema.COLUMNS … context deadline exceeded`),再由编排按退出重启,而不是被探针静默杀掉。
+  - player_inbox 原先在 Plan 之后还有一道整表的行布局核对(`inbox.CheckRowShards`),同日已删除,启动与 `-migrate` 都不再跑。
+    - 原因:每场战斗结算都会入箱,终态行永久保留,表只增不减;整表扫描放进这 30 秒窗口,数据涨上去后启动会拒启;不放进去,每次起 Pod 都要扫几分钟。启动代价不该随数据量增长。
+    - 它防的旧公式行在 TiDB 上会先被主键布局守卫拦下,MySQL 开发库按运维手册清表。
+    - 完整理由、剩下的保障与没采用的做法见 `player-inbox-service.md` §4.2 的 2026-12-11 修订。这 30 秒窗口里现在只有读表结构的查询。
+  - 原理由为什么不再成立:Plan 不取迁移锁、不写台账、不改表,中途取消没有副作用。反过来不限时的话,卡住的库会把进程挂在注册之前,既不报错也不退出。
+- **`ensureSchema` 签名里去掉 `up`**(friend / trade / guild / player_inbox):常驻路径手里没有 `Up`,「常驻启动不发 DDL」由签名保证。
+  - 单测删掉「up 调用 0 次」的断言,拒启断言与 plan 调用次数断言保留。
+  - 原先「显式 true + Up 的各种结果」那几条用例合成一条「显式 true 在任何 I/O 前拒启」。需人工、出错、缺索引这些场景改到只读核对路径上测。
+- **判据改名 `AutoMigrateRequested`**:friend / trade / guild / player_inbox / data_service 同名同义,只认显式 true。
+  - data_service 旧的 `ShouldAutoMigrate` 与 `autoMigrateTimeout` 删除,`NewServiceContext` 改调 `AutoMigrateRequested`。
+  - guild 的 `ensureStartupSchema` 与 `svc.OpenReadOnlyMySQL` 删除。
+- **`*bool` 的语义**:没写(nil)与 false 一样只读核对,常驻进程只拒绝显式 true。指针只为认出显式 true:go-zero 不给整段缺失的可选嵌套结构回填 default。data_service 的 `config_test.go` 改成断言这条现行语义。
+- **样例配置**:`go/data_service/etc/data_service.yaml` 改为 `AutoMigrate: false`,拿样例就能直接起常驻进程(表须先由 `-migrate` 建好)。
+  - 已核对两条部署路径都不依赖样例里的值:本机 SQL 写者必须用写者启动目录生成的私有配置(`sql_boot_catalog_local.ps1` 写死 false);K8s data-service 各档 ConfigMap 写死 false。
+  - `TestShippedYamlLoads` 钉住样例不得写回 true。
+
+**步骤(已落盘,未编译)**
+
+1. data_service:
+   - 样例 yaml 改 false;
+   - `config.go` 删 `ShouldAutoMigrate`、加 `AutoMigrateRequested`;
+   - `config_test.go` 重写 Schema 那组用例,并在 `TestShippedYamlLoads` 加一条;
+   - `svc/servicecontext.go` 删 `autoMigrateTimeout`,改调判据;
+   - `store/schema.go` 改 `warnIfLegacyTable` 的日志;
+   - 两个集成测试文件的三处注释改到 `-migrate` 口径。
+2. 四个 D-14 服务:
+   - `ensureSchema` 去 `up`,调用处加限时;
+   - 判据改名,连同 config 与各自单测;
+   - guild 删两个死函数;
+   - friend.go / trade.go 的 import 顺序改到 `gofmt -l` 不再列出。
+3. mail / rank / payment:常驻 Plan 加同样的限时;mail 的 role_fence 表核对也限时。
+4. 注释:
+   - `proto/guild/guild_db.proto` 与 `proto/common/database/rollback_database_table.proto` 只改注释,交 Gemini 跑一次 `proto-gen-run`(与当天其它待跑的合成一次即可),生成物不手改;
+   - `tools/scripts/k8s_deploy.ps1`(纯 CRLF,按字节核对);
+   - `tools/scripts/lib/sql_boot_catalog_local.ps1`。
+5. 编译与单测交 Gemini,命令与「红了怎么办」见 `docs/PROGRESS.md` 同日条目。
+
+**Java 版**:Java 的 data、friend、guild、inbox、mail、match、rank、team、trade 九个模块仍在常驻启动时建表或同步表结构;收件箱还在启动时整表核对行分片。对齐 D-14 的待办记在 Java 仓 `PARITY.md` 同日两条与本仓 `docs/notes/todo_zh.md` 第 299 条。(同日更正:最初只列了 trade、guild、match。)

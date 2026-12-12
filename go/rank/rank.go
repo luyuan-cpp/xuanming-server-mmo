@@ -67,6 +67,10 @@ func (c config) Validate() error {
 
 var errManualSchema = errors.New("rank schema needs manual action")
 
+// startupSchemaCheckTimeout 是常驻启动只读查表(schemamigrate.Plan)的整体上限,与 match 启动查表同值,
+// 各常驻服务统一(取值依据见 docs/design/xuanming-port-decisions-20260910.md D-14 第 4 条)。-migrate 的 Up 不限时。
+const startupSchemaCheckTimeout = 30 * time.Second
+
 var maintenancePlan = flag.String("maintenance-drain-plan", "", "正式 typed 排空 runtime 原件")
 var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原件目录")
 var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
@@ -189,7 +193,10 @@ func run(c config, migrate bool) (runErr error) {
 			err = authoritysql.EnsureCatalogSchema(ctx, db, data.DatabaseName)
 		}
 	} else {
-		report, err = schemamigrate.Plan(ctx, db, options)
+		// 常驻只读查表整体限时并接退出信号:Plan 只读,中途取消没有副作用;库或网络卡住时报错退出交给编排重启。
+		schemaCtx, schemaCancel := context.WithTimeout(ctx, startupSchemaCheckTimeout)
+		report, err = schemamigrate.Plan(schemaCtx, db, options)
+		schemaCancel()
 	}
 	if err != nil {
 		return err

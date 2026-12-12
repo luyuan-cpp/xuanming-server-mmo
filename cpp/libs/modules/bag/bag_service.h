@@ -18,7 +18,7 @@
 //   - Anomaly detection                       (AnomalyDetector)
 //
 // 封禁的返回口径(四个入包入口一致):任一项被封禁 → 整批回 kAssetBlocked(27005「该资产当前被禁止获取」),
-// 在容器做任何规划之前,一件不发、不记流水。它是确定性的业务拒绝,与背包满(kBagItemNotStacked 等)是两回事:
+// 在容器做任何规划之前,一件不发、不记流水。它是确定性的业务拒绝,与背包满(kBagInsufficientBagSpace 等)是两回事:
 // 调用方不得把它当成容量不足改投临时格,也不得当成可重试。存档还原(Bag::InsertItemForRestore / RestoreItems)
 // 与同一所有者内部搬运(Bag::TakeInstance / PutInstance、MergeAndCompact)不经过本类的入包入口,不受封禁影响。
 //

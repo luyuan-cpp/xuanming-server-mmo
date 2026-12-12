@@ -16,8 +16,9 @@ message TrialJournalSealView {
   uint32 seal_slot_kind = 2;   // 1=通，2=守，3=巧，4=速
   uint32 condition_type = 3;
   uint32 condition_param = 4;
-  string title = 5;
-  string desc = 6;
+  // 原 title/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TrialJournalSeal 表，按 seal_id）。
+  reserved 5, 6;
+  reserved "title", "desc";
   bool lit = 7;
 }
 
@@ -29,11 +30,11 @@ message TrialJournalEntryView {
   uint32 difficulty = 5;
   string variant_key = 6;
   uint32 rule_version = 7;
-  string rule_version_name = 8;
+  // 原 rule_version_name/display_name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TrialJournalEntry 表，按 entry_id）。
+  reserved 8, 10, 12;
+  reserved "rule_version_name", "display_name", "desc";
   uint32 sort_order = 9;
-  string display_name = 10;
   string icon_key = 11;
-  string desc = 12;
 
   repeated TrialJournalSealView seals = 13;
   uint32 lit_seal_count = 14;
@@ -58,7 +59,9 @@ message TrialJournalEntryView {
 message TrialJournalChapterView {
   uint32 chapter_id = 1;
   uint32 season_id = 2;
-  string chapter_name = 3;
+  // 原 chapter_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（章名在 TrialJournalEntry 表每行的 chapter_name 上，客户端取 entries 第一项的行）。
+  reserved 3;
+  reserved "chapter_name";
   uint32 lit_seal_count = 4;
   uint32 total_seal_count = 5;
   repeated TrialJournalEntryView entries = 6;
@@ -70,31 +73,29 @@ message TrialJournalMilestoneView {
   uint32 season_id = 3;
   uint32 required_seals = 4;
   uint32 current_seals = 5;
-  string title = 6;
-  string desc = 7;
+  // 原 title/desc/badge_name/commentary_title/commentary_body：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TrialJournalMilestone 表，按 milestone_id）；
+  // 原 grant_*_name：按 grant_appearance_id / grant_pet_cosmetic_id / grant_skill_vfx_id 查 CharacterAppearance、PetCosmetic、SkillVfxCosmetic 表。
+  reserved 6, 7, 11, 13, 14, 16, 21, 23;
+  reserved "title", "desc", "badge_name", "commentary_title", "commentary_body";
+  reserved "grant_appearance_name", "grant_pet_cosmetic_name", "grant_skill_vfx_name";
   uint32 bound_sand_count = 8;
   uint32 bound_artifact_voucher_count = 9;
   string badge_key = 10;
-  string badge_name = 11;
   string commentary_key = 12;
-  string commentary_title = 13;
-  string commentary_body = 14;
   string grant_appearance_id = 15;
-  string grant_appearance_name = 16;
   bool reached = 17;
   bool claimed = 18;
   bool claimable = 19; // reached && !claimed && 当前角色可操作
   uint32 grant_pet_cosmetic_id = 20;
-  string grant_pet_cosmetic_name = 21;
   uint32 grant_skill_vfx_id = 22;
-  string grant_skill_vfx_name = 23;
 }
 
 message TrialRedeemableArtifactOption {
   uint32 item_config_id = 1; // Item.id（3301..3308）
   uint32 artifact_effect_id = 2; // EquipArtifact.id（1..8）
-  string name = 3;
-  string description = 4;
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipArtifact 表，按 artifact_effect_id）。
+  reserved 3, 4;
+  reserved "name", "description";
   string icon_key = 5;
   uint32 owned_count = 6; // 背包 + 装备栏合计持有数量（允许同名双件）
 }

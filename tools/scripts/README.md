@@ -53,6 +53,20 @@ HTTP 默认映射宿主 8081 与 18081。已有其他本机服务器占用时，
 
 预先用当前源码构建镜像后，运行 `docker compose --env-file build/docker-debug-current/.env -f deploy/debug/compose.game.yml -f deploy/debug/compose.debug.yml up -d`。镜像构建沿用 `deploy/k8s/Dockerfile.cpp`、`Dockerfile.go-svc`（上下文 `go/`、命名上下文 `tables=generated/tables`）及 `Dockerfile.java-svc`；C++ 调试层见 `deploy/debug/Dockerfile`。Compose 禁止自动拉取，初始化任务成功后才启动 17 个常驻容器。
 
+**基础设施镜像**（2026-12-11 起）：mysql、redis、etcd、kafka 的缺省镜像与本机 `deploy/docker-compose.yml`、K8s 清单逐字相同，一律写成「补丁版本@sha256:摘要」，换版本时与 K8s 同批改；redis 与线上的 Redis Cluster 同一个镜像。etcd 由 `tests/etcd_maintenance_contract.tests.ps1` 守，其余三个由 `tests/infra_image_pin_contract.tests.ps1` 守。首次建栈或换了版本之后，先把第三方镜像拉到本机（`local/` 开头的是本仓构建的，不拉）：
+
+```powershell
+docker --context desktop-linux compose --env-file build/docker-debug-current/.env -f deploy/debug/compose.game.yml -f deploy/debug/compose.debug.yml config --images | Where-Object { $_ -notlike 'local/*' } | Sort-Object -Unique | ForEach-Object { docker --context desktop-linux pull $_ }
+```
+
+已建过的栈换了基础设施镜像（例如 12-11 mysql 从 `latest` 改成 8.0.46 钉摘要、redis 从 7.2 改成 8.10.2、kafka 从 `latest` 改成钉版），日常启动报 `Current image differs from container: <服务>`，重编报 `Unsupported infrastructure identity or lifecycle: <服务>`；镜像还没拉时，两个脚本更早在查本机镜像那一步就失败。这是有意的：基础设施容器建好以后脚本不替换它。换镜像等于换数据的主人，MySQL 不许从新版本降回 8.0，Kafka 的 KRaft 元数据只升不降，原来的卷未必还能用。项目未上线，整栈重来：
+
+```powershell
+docker --context desktop-linux compose --env-file build/docker-debug-current/.env -f deploy/debug/compose.game.yml -f deploy/debug/compose.debug.yml down -v
+```
+
+之后先拉镜像，再按上面 `up -d` 初始化。`down -v` 把这个栈的 MySQL、Redis、Kafka、etcd 一起清空，没有哪个库还留着旧号，所以发号器的水位不用保留。主栈只清数据库时，etcd 里 `/id_issuer/`、`/id_registry/` 两组键必须留着（`docs/rules/stress-testing.md` 第 6 条），两者不矛盾。
+
 写者注册步骤用单独的镜像（pwsh、mysql 客户端、`writer_authority`），首次要构建。基础镜像只构建一次，`writer_authority` 变了只跑第二行：
 
 ```powershell
@@ -486,10 +500,13 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible
 本机能编过、Linux 上的 CI 却缺文件的三类情况，不用编译就查出来：被 import 的本仓 Go 包目录里没有会被提交的文件
 （例如被 `.gitignore` 忽略的生成目录）；`vendor` 里本仓模块的副本与源目录不同；索引里的路径大小写与磁盘上不一致
 （第三条只在不分大小写的文件系统上查得出，所以交付 Go 或生成物改动之前在本机也跑一次）。有发现就以退出码 1 失败；
-CI 由 `.github/workflows/commit-completeness.yml` 在每次提交上运行。规则和红了怎么改都只写在脚本头注释里。
+CI 由 `.github/workflows/commit-completeness.yml` 在每次提交上运行。带 `--staged` 时只查暂存区（文件表和内容都取自索引），
+提交前钩子 `.githooks/pre-commit` 在暂存区改到 `go/`、`robot/`、`generated/` 或 `.gitignore` 时这样跑它
+（每个检出启用一次 `git config core.hooksPath .githooks`）。规则和红了怎么改都只写在脚本头注释里。
 
 ```bash
 python3 tools/scripts/check_commit_completeness.py
+python3 tools/scripts/check_commit_completeness.py --staged
 python3 -m unittest discover -s tools/scripts/tests -p 'test_commit_completeness*' -v
 ```
 

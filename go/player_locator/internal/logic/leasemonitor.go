@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/proc"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -180,11 +182,16 @@ func (m *leaseMonitor) processSlots(ctx context.Context, slots []uint16) (resume
 			break
 		}
 	}
-	stopHeartbeat := startLeaseClaimHeartbeat(ctx, m.svcCtx, claims, leaseClaimHeartbeatInterval, leaseClaimTTL)
-	defer stopHeartbeat()
+	heartbeat := startLeaseClaimHeartbeat(ctx, m.svcCtx, claims, leaseClaimHeartbeatInterval, leaseClaimTTL)
+	defer heartbeat.stop()
 
 	for _, claim := range claims {
-		handleLeaseExpiry(ctx, m.svcCtx, claim)
+		retryAfter := handleLeaseExpiry(ctx, m.svcCtx, claim)
+		// 先从心跳交还再排重试:交还之后心跳不再续它,排定的截止不会被这一批后面的处理续回认领超时。
+		heartbeat.release(claim)
+		if retryAfter > 0 {
+			scheduleHolderReleaseRetry(ctx, m.svcCtx, claim, retryAfter)
+		}
 	}
 	return resumeAt, budgetUsed
 }
@@ -228,8 +235,8 @@ func probeDueLeaseSlots(ctx context.Context, rdb redis.UniversalClient, slots []
 	return due, nil
 }
 
-// wakeLeaseMonitorAt 让本进程的 LeaseMonitor 到点处理这名玩家的 slot,不等常规轮转。给登出清理的首拍与租约到期清理的
-// 第一次重试(hastenFirstHolderReleaseRetry)用:清理在途期间同账号首次登录被拒(replaceSessionCleanupPending),
+// wakeLeaseMonitorAt 让本进程的 LeaseMonitor 到点处理这名玩家的 slot,不等常规轮转。给登出清理的首拍与「等持有者释放」的
+// 重试(scheduleHolderReleaseRetry)用:清理在途期间同账号首次登录被拒(replaceSessionCleanupPending),
 // 这段时间不该再加上一个探测周期。叫不醒(通道满了)也无妨,常规轮转兜底。
 func wakeLeaseMonitorAt(svcCtx *svc.ServiceContext, playerID uint64, readyAt time.Time) {
 	wake := svcCtx.LeaseCleanupWake
@@ -245,15 +252,55 @@ func wakeLeaseMonitorAt(svcCtx *svc.ServiceContext, playerID uint64, readyAt tim
 	})
 }
 
+// leaseClaimHeartbeat 在一批 claim 处理期间按节拍给还没处理完的那些续 deadline,免得处理得久的 claim 被别的 worker
+// 当成超时领走。处理完一条就交还(release):之后不再续它,它的截止就是处理时排定的那一刻(scene_manager 的重试提示,
+// 或认领超时),不会被这一批后面的处理拖着一续再续。nil 表示这一批没有 claim,方法都什么都不做。
+type leaseClaimHeartbeat struct {
+	// mu 保护 pending,并在一轮续期的整个 Redis 调用期间持有:release 因此会等在途的那一轮做完才返回,
+	// 否则那一轮的 ZADD 可能落在调用方排定截止之后,把截止续回认领超时。
+	mu      sync.Mutex
+	pending map[uint64]leaseClaim // 还在处理、要续的 claim,按玩家(同一批里一名玩家至多一条)
+	cancel  context.CancelFunc
+	done    chan struct{}
+}
+
+// release 交还处理完的 claim:返回之后心跳不会再碰它。
+func (h *leaseClaimHeartbeat) release(claim leaseClaim) {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.pending, claim.playerID)
+}
+
+// stop 停掉心跳并等它退出。
+func (h *leaseClaimHeartbeat) stop() {
+	if h == nil {
+		return
+	}
+	h.cancel()
+	<-h.done
+}
+
+// pendingClaims 是这一轮要续的 claim。调用方持有 h.mu。
+func (h *leaseClaimHeartbeat) pendingClaims() []leaseClaim {
+	claims := make([]leaseClaim, 0, len(h.pending))
+	for _, claim := range h.pending {
+		claims = append(claims, claim)
+	}
+	return claims
+}
+
 func startLeaseClaimHeartbeat(
 	ctx context.Context,
 	svcCtx *svc.ServiceContext,
 	claims []leaseClaim,
 	interval time.Duration,
 	claimTTL time.Duration,
-) func() {
+) *leaseClaimHeartbeat {
 	if len(claims) == 0 {
-		return func() {}
+		return nil
 	}
 	if interval <= 0 {
 		interval = leaseClaimHeartbeatInterval
@@ -263,15 +310,18 @@ func startLeaseClaimHeartbeat(
 	}
 
 	heartbeatCtx, cancel := context.WithCancel(ctx)
-	done := make(chan struct{})
+	h := &leaseClaimHeartbeat{pending: make(map[uint64]leaseClaim, len(claims)), cancel: cancel, done: make(chan struct{})}
+	for _, claim := range claims {
+		h.pending[claim.playerID] = claim
+	}
 	// 用 safego.Go 而不是裸 `go func`:这条续期循环一旦 panic,裸写法会把整个
 	// player_locator 进程打死 —— 而它跑在"已经领了 claim、副作用做到一半"的窗口里,
 	// 正是最不该整进程消失的时刻。外层兜住 panic 保住进程,内层 safego.Run 把
 	// recover 的作用域收到**一轮**:某一次续期炸掉只丢这一轮,循环继续按节拍跑,
 	// 否则 claim 会在无人续期的情况下静默过期、被别的 worker 重复领走。
-	// defer close(done) 在 panic 展开时照样执行,所以下面返回的 stop 函数不会挂死。
+	// defer close(done) 在 panic 展开时照样执行,所以 stop 不会挂死;一轮 panic 时 h.mu 由 defer 解开。
 	safego.Go("player_locator.lease_claim_heartbeat", func() {
-		defer close(done)
+		defer close(h.done)
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for {
@@ -280,21 +330,21 @@ func startLeaseClaimHeartbeat(
 				return
 			case now := <-ticker.C:
 				safego.Run("player_locator.lease_claim_heartbeat.round", func() {
-					if _, err := renewLeaseClaims(heartbeatCtx, svcCtx, claims, now.Add(claimTTL)); err != nil && heartbeatCtx.Err() == nil {
+					h.mu.Lock()
+					defer h.mu.Unlock()
+					if _, err := renewLeaseClaims(heartbeatCtx, svcCtx, h.pendingClaims(), now.Add(claimTTL)); err != nil && heartbeatCtx.Err() == nil {
 						logx.Errorf("LeaseMonitor: renew processing claims failed: %v", err)
 					}
 				})
 			}
 		}
 	})
-
-	return func() {
-		cancel()
-		<-done
-	}
+	return h
 }
 
-func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim leaseClaim) {
+// handleLeaseExpiry 处理一条到期的 claim。返回值是「等持有者释放」时下一次重试的间隔,由调用方排(scheduleHolderReleaseRetry);
+// 其余情况为 0:claim 已收尾,或保留着按认领超时节拍重试。
+func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim leaseClaim) time.Duration {
 	session := &pb.PlayerSession{}
 	if len(claim.payload) == 0 || proto.Unmarshal(claim.payload, session) != nil {
 		// 无法解析的载荷不可能构造安全通知。claim payload 仍保留了原字节，先按
@@ -302,7 +352,7 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 		result, err := commitLeaseExpiry(ctx, svcCtx, claim)
 		if err != nil {
 			logx.Errorf("LeaseMonitor: commit malformed session claim player=%d failed: %v", claim.playerID, err)
-			return
+			return 0
 		}
 		if result == 1 {
 			logx.Errorf("LeaseMonitor: malformed/missing session payload for player %d; notifications unavailable", claim.playerID)
@@ -310,7 +360,7 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 		if err := ackLeaseClaim(ctx, svcCtx, claim); err != nil {
 			logx.Errorf("LeaseMonitor: ack malformed claim player=%d failed: %v", claim.playerID, err)
 		}
-		return
+		return 0
 	}
 	if session.PlayerId != claim.playerID {
 		// payload 身份不可信时既不能拿它通知另一个玩家，也不能 ACK 后丢掉唯一
@@ -319,7 +369,7 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 		// 会话却对外伪装成已经完成清理。
 		logx.Errorf("LeaseMonitor: claim player_id mismatch member=%d payload=%d; claim retained for retry",
 			claim.playerID, session.PlayerId)
-		return
+		return 0
 	}
 	if session.State != pb.PlayerSessionState_SESSION_STATE_DISCONNECTING {
 		// 兼容历史残留 ready 条目。新路径的 Reconnect/SetSession 会原子撤销 claim。
@@ -328,7 +378,7 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 		if err := ackLeaseClaim(ctx, svcCtx, claim); err != nil {
 			logx.Errorf("LeaseMonitor: ack stale claim player=%d failed: %v", claim.playerID, err)
 		}
-		return
+		return 0
 	}
 
 	// AFK 判断必须在确认 claim 对应同一 DISCONNECTING session 后执行；rearm Lua
@@ -352,32 +402,32 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 		case afkPassActive:
 			if err := rearmLeaseClaim(ctx, svcCtx, claim, hostedSeconds); err != nil {
 				logx.Errorf("LeaseMonitor: re-arm AFK lease player=%d failed: %v", claim.playerID, err)
-				return
+				return 0
 			}
 			logx.Infof("LeaseMonitor: player %d has active AFK pass, lease extended by %ds", claim.playerID, hostedSeconds)
 			// 续上之后对一次账:离线托管中的角色此刻有没有 scene 节点对他负责,没有就替他归位(hosted_resume.go)。
 			// 只在续租成功之后做:续不上说明会话已换代 / 被接回,这条 claim 已不代表这次断线。
 			resumeHostedIfLost(ctx, svcCtx, session, time.Now())
-			return
+			return 0
 		case afkPassUnknown:
 			if err := rearmLeaseClaim(ctx, svcCtx, claim, afkPassProbeRetrySeconds); err != nil {
 				logx.Errorf("LeaseMonitor: defer AFK probe player=%d failed: %v", claim.playerID, err)
-				return
+				return 0
 			}
 			logx.Errorf("LeaseMonitor: AFK pass probe failed for player %d, deferring cleanup by %ds",
 				claim.playerID, afkPassProbeRetrySeconds)
-			return
+			return 0
 		}
 	}
 
 	result, err := commitLeaseExpiry(ctx, svcCtx, claim)
 	if err != nil {
 		logx.Errorf("LeaseMonitor: commit expiry player=%d failed: %v", claim.playerID, err)
-		return
+		return 0
 	}
 	if result != 1 {
 		// 0=claim 被 Reconnect/别的 worker 撤销；2=session 已换代。两者都不能发旧通知。
-		return
+		return 0
 	}
 
 	// processing payload 在 ack 前一直保留。任一外部副作用失败或进程此刻崩溃，
@@ -392,42 +442,48 @@ func handleLeaseExpiry(ctx context.Context, svcCtx *svc.ServiceContext, claim le
 	if sideEffectErr != nil {
 		if isOnlyHolderReleasePending(sideEffectErr) {
 			// 不是故障:location 的持有节点还没释放(docs/design/location-release-binding.md §3.4),scene_manager 已请它
-			// 释放。claim 照旧保留:第一次处理时把重试提前(hastenFirstHolderReleaseRetry),之后按 claim 超时节拍重试;
-			// 等不到时由 scene_manager 的上限兜底。
-			logx.Infof("LeaseMonitor: waiting for location holder to release player=%d; claim retained for retry: %v",
-				claim.playerID, sideEffectErr)
-			if sessionKeyPresent {
-				hastenFirstHolderReleaseRetry(ctx, svcCtx, claim)
+			// 释放。claim 照旧保留,下一次重试按 scene_manager 随错误给的提示排(RetryInfo:刚开始等时 2 秒,之后已等多久再等多久,
+			// 封顶认领超时,§19.8)。没有提示时只有第一次处理(会话键还在)提前到 holderReleaseFirstRetryDelay,之后按认领超时。
+			retryAfter := holderReleaseRetryAfter(sideEffectErr)
+			if retryAfter == 0 && sessionKeyPresent {
+				retryAfter = holderReleaseFirstRetryDelay
 			}
-			return
+			when := "on the claim timeout"
+			if retryAfter > 0 {
+				when = "in " + retryAfter.String()
+			}
+			logx.Infof("LeaseMonitor: waiting for location holder to release player=%d; claim retained for retry %s: %v",
+				claim.playerID, when, sideEffectErr)
+			return retryAfter
 		}
 		logx.Errorf("LeaseMonitor: cleanup side effects player=%d failed; claim retained for retry: %v",
 			claim.playerID, sideEffectErr)
-		return
+		return 0
 	}
 	if err := ackLeaseClaim(ctx, svcCtx, claim); err != nil {
 		logx.Errorf("LeaseMonitor: ack expiry player=%d failed: %v", claim.playerID, err)
-		return
+		return 0
 	}
 
 	logx.Infof("LeaseMonitor: lease expired player=%d session=%d version=%d gate=%s scene=%d",
 		claim.playerID, session.SessionId, session.SessionVersion, session.GateId, session.SceneId)
+	return 0
 }
 
-// hastenFirstHolderReleaseRetry 把这条 claim 的第一次重试从「等满 claim 超时(30s)再等轮转探到这个 slot(最多一个 ScanRound)」
-// 提前到 holderReleaseFirstRetryDelay 之后,与 MarkOffline 入队的首拍同口径。
+// scheduleHolderReleaseRetry 把这条 claim 的下一次重试排在 retryAfter 之后:截止续到那一刻,并到点叫醒本进程处理它的 slot,
+// 不等「认领超时(30s)+ 轮转探到这个 slot(最多一个 ScanRound)」。调用方先把 claim 从心跳交还,免得排好的截止被续回认领超时。
 //
 // gate 进程崩溃时没有人替玩家发 ExitGame,持有节点上的实体要等这里第一次 LeaveScene 才被请求释放(释放通常几十毫秒落地)。
-// 不提前的话,从会话被 commit 删掉到 claim ack 的「清理中」会持续 30~46s,login 的等待只有 5s
-// (docs/design/location-release-binding.md §19),这段时间重登的玩家仍会收到进场失败提示(§19.8)。
-//
-// 只提前第一次(调用方按「会话键还在」判定):持有节点卡住时后续重试仍按 claim 超时节拍,不会变成每 2s 一轮。
-// 续期失败、叫不醒、或这一批处理得久到被 claim 心跳把截止续了回去,都只是退回原节拍。
-func hastenFirstHolderReleaseRetry(ctx context.Context, svcCtx *svc.ServiceContext, claim leaseClaim) {
-	readyAt := time.Now().Add(holderReleaseFirstRetryDelay)
+// 不提前的话,从会话被 commit 删掉到 claim ack 的「清理中」会持续 30~46s,login 至多等 25s
+// (docs/design/location-release-binding.md §19.9),这段时间重登的玩家仍会收到进场失败提示(§19.8)。
+// 间隔由 scene_manager 给:持有进程已不在册、只差再入屏障的,等到屏障结束;其余按这份 location 已等多久指数退避,
+// 持有节点卡住时不会变成每 2s 一轮。
+// 续期失败或叫不醒只是退回原节拍。
+func scheduleHolderReleaseRetry(ctx context.Context, svcCtx *svc.ServiceContext, claim leaseClaim, retryAfter time.Duration) {
+	readyAt := time.Now().Add(retryAfter)
 	if _, err := renewLeaseClaims(ctx, svcCtx, []leaseClaim{claim}, readyAt); err != nil {
-		logx.Errorf("LeaseMonitor: bringing the first holder release retry forward failed for player=%d; retrying on the claim timeout instead: %v",
-			claim.playerID, err)
+		logx.Errorf("LeaseMonitor: scheduling the holder release retry in %s failed for player=%d; retrying on the claim timeout instead: %v",
+			retryAfter, claim.playerID, err)
 		return
 	}
 	wakeLeaseMonitorAt(svcCtx, claim.playerID, readyAt)
@@ -535,9 +591,12 @@ func notifySceneManagerLeave(ctx context.Context, svcCtx *svc.ServiceContext, se
 	if err != nil {
 		if status.Code(err) == codes.FailedPrecondition {
 			// scene_manager 拿不到「持有者已释放」证据,保留了 location(docs/design/location-release-binding.md §3.2)。
-			// 照样回错误让调用方保留清理任务,但包成 errHolderReleasePending,调用方据此不按故障记录。
-			return fmt.Errorf("%w: SceneManager.LeaveScene player=%d scene=%d session=%d login_generation=%d: %v",
-				errHolderReleasePending, session.PlayerId, sceneID, session.SessionId, session.LoginGeneration, err)
+			// 照样回错误让调用方保留清理任务,但包成 errHolderReleasePending,调用方据此不按故障记录,并按它带回的提示排重试。
+			return &holderReleasePendingError{
+				retryAfter: holderReleaseRetryHint(err),
+				err: fmt.Errorf("%w: SceneManager.LeaveScene player=%d scene=%d session=%d login_generation=%d: %v",
+					errHolderReleasePending, session.PlayerId, sceneID, session.SessionId, session.LoginGeneration, err),
+			}
 		}
 		return fmt.Errorf("SceneManager.LeaveScene player=%d scene=%d session=%d login_generation=%d: %w",
 			session.PlayerId, sceneID, session.SessionId, session.LoginGeneration, err)
@@ -549,11 +608,53 @@ func notifySceneManagerLeave(ctx context.Context, svcCtx *svc.ServiceContext, se
 
 // errHolderReleasePending:scene_manager 的 LeaveScene 回 FailedPrecondition —— location 的持有节点还没把当前代状态
 // 落盘释放,location 被保留(docs/design/location-release-binding.md §3.2 / §3.4)。它和 RPC 失败一样要求保留清理任务
-// 重试,区别只在日志级别与 MarkOffline 入队的首拍延后。
+// 重试,区别只在日志级别与重试节拍(按 scene_manager 随错误给的提示排,§19.8)。
 var errHolderReleasePending = errors.New("location holder release pending")
 
-// holderReleaseFirstRetryDelay:MarkOffline 因等持有者释放而入队时,首拍延后的时长。gate 收到 LeaveGame 时已代发 ExitGame,
-// 退出存盘与 A1′ 标记通常在几十毫秒内落地;延后 2s 让第一次重试大概率就拿到标记,不必等满 claim 超时。
+// holderReleasePendingError 是 errHolderReleasePending 带上 scene_manager 建议的重试间隔(没给为 0)。
+// errors.Is(err, errHolderReleasePending) 照样成立;errors.Join 之后用 holderReleaseRetryAfter 取间隔。
+type holderReleasePendingError struct {
+	retryAfter time.Duration
+	err        error // 包着 errHolderReleasePending
+}
+
+func (e *holderReleasePendingError) Error() string { return e.err.Error() }
+func (e *holderReleasePendingError) Unwrap() error { return e.err }
+
+// holderReleaseRetryHint 读 scene_manager 随「等持有者释放」附上的 google.rpc.RetryInfo(gRPC 富错误模型)。它来自另一个服务,
+// 在信任边界上钳住:没有、读不出或不大于 0 都为 0(调用方按自己的默认节拍),超过认领超时按认领超时
+// (更长没有意义:认领超时之后任务本来也会被重新领走)。
+func holderReleaseRetryHint(err error) time.Duration {
+	st, ok := status.FromError(err)
+	if !ok {
+		return 0
+	}
+	for _, detail := range st.Details() {
+		info, ok := detail.(*errdetails.RetryInfo)
+		if !ok {
+			continue
+		}
+		delay := info.GetRetryDelay()
+		if delay == nil || delay.CheckValid() != nil || delay.AsDuration() <= 0 {
+			return 0
+		}
+		return min(delay.AsDuration(), leaseClaimTTL)
+	}
+	return 0
+}
+
+// holderReleaseRetryAfter 取清理副作用错误里 scene_manager 建议的重试间隔;不是「等持有者释放」或没有提示时为 0。
+func holderReleaseRetryAfter(err error) time.Duration {
+	var pending *holderReleasePendingError
+	if errors.As(err, &pending) {
+		return pending.retryAfter
+	}
+	return 0
+}
+
+// holderReleaseFirstRetryDelay:scene_manager 没给重试提示时,第一次重试延后的时长(MarkOffline 入队的首拍、租约到期清理
+// 第一次处理)。gate 收到 LeaveGame 时已代发 ExitGame,退出存盘与 A1′ 标记通常在几十毫秒内落地;延后 2s 让第一次重试
+// 大概率就拿到标记,不必等满 claim 超时。与 scene_manager 给提示时的下限同值(scene_manager 的 holderReleaseRetryMin)。
 const holderReleaseFirstRetryDelay = 2 * time.Second
 
 // isOnlyHolderReleasePending:清理副作用里唯一的失败是「等持有者释放」(LeaseExpired 投递等其它失败一律按故障记录)。

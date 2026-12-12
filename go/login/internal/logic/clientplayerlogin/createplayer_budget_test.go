@@ -62,7 +62,7 @@ func TestCreatePlayer_ShortHandlerBudgetSendsNoWrites(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if n.segment.calls != 0 {
 		t.Fatalf("minted %d id(s) although the handler budget could not fit the later hops", n.segment.calls)
 	}
@@ -100,7 +100,7 @@ func TestCreatePlayer_RegisterSkippedWhenNameHopOverran(t *testing.T) {
 
 	resp := n.create(t, "云中君")
 
-	requireTip(t, resp, table.LoginError_kLoginDataSerializeFailed)
+	requireTip(t, resp, table.LoginError_kLoginCreatePlayerBusy)
 	if ctx.Err() != nil {
 		t.Fatal("the real handler ctx ended; the scenario must give up on budget, not on the deadline")
 	}

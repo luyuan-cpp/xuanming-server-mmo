@@ -220,70 +220,12 @@ func scanItem(sc rowScanner) (*inboxpb.PlayerInboxItemRow, error) {
 // checkRowShard 是读出时的断言(设计 §4.2:TiDB 不执行 CHECK,shard 一致性靠唯一计算函数 + 读出断言 + 单测)。
 //
 // 它只拦得住**按分片扫描**读出来的行(DueNotifications 等)。按玩家的读写一律带 WHERE `shard` = RowShard(player_id),
-// shard 写错的行根本查不出来,走不到这里 —— 那种行是静默不可见,不是 fail-closed(评审 R3);整库核对见 CheckRowShards。
+// shard 写错的行根本查不出来,走不到这里 —— 那种行是静默不可见,不是 fail-closed(评审 R3)。
+// 原先启动与 -migrate 时另有整表核对 CheckRowShards,2026-12-11 删除:每次启动都扫全表,代价随行数线性增长;
+// 它防的旧公式存量行也已不会再出现(理由与剩下的保障见设计 §4.2 的 2026-12-11 修订)。
 func checkRowShard(shard uint32, playerID uint64) error {
 	if want := RowShard(playerID); shard != want {
 		return fmt.Errorf("inbox: corrupt row shard=%d for player_id=%d (want %d)", shard, playerID, want)
-	}
-	return nil
-}
-
-// rowShardTables 是 shard 列由 RowShard(player_id) 决定的全部表(收件箱三张表)。
-var rowShardTables = []string{streamTable, itemTable, auditTable}
-
-// CheckRowShards 逐表核对 (shard, player_id):只要有一行 shard ≠ RowShard(player_id) 就返回 error,
-// 错误里给出表名、行数、第一行与处置(评审 R3)。
-//
-// 为什么要整库核对:shard 写错的行(典型是 L5 改公式之前按 player_id % 64 写出的开发库存量)对按玩家的读写静默不可见 ——
-// 锁内判重读不到旧行,同一 request_id 重试会再入箱一次(IB-2 失效);旧的 PENDING 行再也拉不到;旧流行只要挂着
-// notify_due_ms,DueNotifications 每轮都在 checkRowShard 上整片报错,该片的提醒补发全停。
-// 所以应在接请求之前跑一次,发现不一致即拒绝启动(装配入口:player_inbox.go 的建表 / 查表之后与 -migrate)。
-//
-// 只读、不加锁;每张表一条 DISTINCT (shard, player_id) 扫描(两列是主键前缀,走主键有序读)。收件箱只承载 GM 域,
-// 三张表是千到十万行的量级(设计 §4.2 量级假设),每次部署跑一次的代价可以接受。ctx 结束返回 ctx 的错误。
-func CheckRowShards(ctx context.Context, db sqlRunner) error {
-	for _, table := range rowShardTables {
-		if err := checkTableRowShards(ctx, db, table); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// checkTableRowShards 核对一张表;返回的 error 已带表名。
-func checkTableRowShards(ctx context.Context, db sqlRunner, table string) error {
-	rows, err := db.QueryContext(ctx, "SELECT DISTINCT `shard`, `player_id` FROM "+table)
-	if err != nil {
-		return fmt.Errorf("inbox: scan %s for shard layout: %w", table, err)
-	}
-	defer rows.Close()
-	bad := 0
-	var firstShard uint32
-	var firstPlayer uint64
-	for rows.Next() {
-		var shard uint32
-		var playerID uint64
-		if err := rows.Scan(&shard, &playerID); err != nil {
-			return fmt.Errorf("inbox: scan %s for shard layout: %w", table, err)
-		}
-		if checkRowShard(shard, playerID) == nil {
-			continue
-		}
-		if bad == 0 {
-			firstShard, firstPlayer = shard, playerID
-		}
-		bad++
-	}
-	if err := rows.Err(); err != nil {
-		return fmt.Errorf("inbox: scan %s for shard layout: %w", table, err)
-	}
-	if bad > 0 {
-		return fmt.Errorf("inbox: %s has %d (shard, player_id) pair(s) whose shard is not RowShard(player_id) "+
-			"(first: shard=%d player_id=%d, want %d); such rows are invisible to every per-player read and break idempotency. "+
-			"Rows written by a build older than the 2026-10-16 shard formula change (player_id %% 64) cannot be carried over: "+
-			"on a disposable dev/test database, empty player_inbox_stream / player_inbox_item / player_inbox_audit and start again; "+
-			"anywhere else stop and escalate, do not delete rows (design §4.2, review L5)",
-			table, bad, firstShard, firstPlayer, RowShard(firstPlayer))
 	}
 	return nil
 }

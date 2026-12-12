@@ -288,16 +288,15 @@ func (UnlockEquipLoadoutResponse_Outcome) EnumDescriptor() ([]byte, []int) {
 }
 
 // 装备 tooltip 的一行属性(设计文档 docs/design/equipment-attributes.md §3.2)。
-// 客户端零配表:名称、上限、是否百分比全部由服务器下发。
+// 数值、上限、是否百分比由服务器下发;名称由客户端按 attr_id 查自己的配置表。
 type EquipAttrLineInfo struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	AttrId  uint32                 `protobuf:"varint,1,opt,name=attr_id,json=attrId,proto3" json:"attr_id,omitempty"` // EquipAttribute 表 id
-	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Tier    uint32                 `protobuf:"varint,3,opt,name=tier,proto3" json:"tier,omitempty"`       // 0 基础属性 / 1 蓝 / 2 粉 / 3 黄 / 4 绿(预留)
-	Value   uint64                 `protobuf:"varint,4,opt,name=value,proto3" json:"value,omitempty"`     // 当前值(已按当前表上限夹取)
-	Cap     uint64                 `protobuf:"varint,5,opt,name=cap,proto3" json:"cap,omitempty"`         // 上限;基础属性行为 0,客户端不显示「/上限」
-	Percent bool                   `protobuf:"varint,6,opt,name=percent,proto3" json:"percent,omitempty"` // true = 显示成 N%
-	Seq     uint32                 `protobuf:"varint,7,opt,name=seq,proto3" json:"seq,omitempty"`         // 档内序号;显示顺序 = (tier, seq)
+	Tier    uint32                 `protobuf:"varint,3,opt,name=tier,proto3" json:"tier,omitempty"`                   // 0 基础属性 / 1 蓝 / 2 粉 / 3 黄 / 4 绿(预留)
+	Value   uint64                 `protobuf:"varint,4,opt,name=value,proto3" json:"value,omitempty"`                 // 当前值(已按当前表上限夹取)
+	Cap     uint64                 `protobuf:"varint,5,opt,name=cap,proto3" json:"cap,omitempty"`                     // 上限;基础属性行为 0,客户端不显示「/上限」
+	Percent bool                   `protobuf:"varint,6,opt,name=percent,proto3" json:"percent,omitempty"`             // true = 显示成 N%
+	Seq     uint32                 `protobuf:"varint,7,opt,name=seq,proto3" json:"seq,omitempty"`                     // 档内序号;显示顺序 = (tier, seq)
 	// ── 以下两项只在装备的基础属性行(BagItemInfo.base_attrs)上有意义(docs/design/equipment-enhance-inlay.md §3.3)──
 	EnhanceBonus     uint64 `protobuf:"varint,8,opt,name=enhance_bonus,json=enhanceBonus,proto3" json:"enhance_bonus,omitempty"`               // 强化带来的增量,**已含在 value 内**(value − enhance_bonus = 表值);未强化为 0
 	EnhanceNextValue uint64 `protobuf:"varint,9,opt,name=enhance_next_value,json=enhanceNextValue,proto3" json:"enhance_next_value,omitempty"` // 仅该装备带 enhance_next 时:强化到下一级后这一行的 value(预览);否则为 0
@@ -340,13 +339,6 @@ func (x *EquipAttrLineInfo) GetAttrId() uint32 {
 		return x.AttrId
 	}
 	return 0
-}
-
-func (x *EquipAttrLineInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *EquipAttrLineInfo) GetTier() uint32 {
@@ -403,7 +395,6 @@ type EquipSlotInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          uint32                 `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`
 	EquipKind     uint32                 `protobuf:"varint,2,opt,name=equip_kind,json=equipKind,proto3" json:"equip_kind,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // 部位名(武器 / 帽子 …);只有「没配名字却被占着」的槽才会为空
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -452,13 +443,6 @@ func (x *EquipSlotInfo) GetEquipKind() uint32 {
 	return 0
 }
 
-func (x *EquipSlotInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 // 装备上的一个宝石孔(设计文档 docs/design/equipment-enhance-inlay.md §3.3)。
 // 「占用」与「生效」是两件事:占用只看 gem_config_id(与服务器判「该孔已镶」同口径),
 // 生效看带不带 attr(与属性加成同口径)。
@@ -467,14 +451,13 @@ type EquipGemSocketInfo struct {
 	Socket      uint32                 `protobuf:"varint,1,opt,name=socket,proto3" json:"socket,omitempty"`                                // 孔位号(0 起)
 	GemType     uint32                 `protobuf:"varint,2,opt,name=gem_type,json=gemType,proto3" json:"gem_type,omitempty"`               // 该孔接纳的宝石类型,0 = 任意
 	GemConfigId uint32                 `protobuf:"varint,3,opt,name=gem_config_id,json=gemConfigId,proto3" json:"gem_config_id,omitempty"` // 占着这个孔的宝石 config;0 = 空孔。**「是否占用」只看它**
-	GemName     string                 `protobuf:"bytes,4,opt,name=gem_name,json=gemName,proto3" json:"gem_name,omitempty"`                // 宝石名(空孔为空;宝石的 Item 行查不到时也为空)
-	GemIconKey  string                 `protobuf:"bytes,5,opt,name=gem_icon_key,json=gemIconKey,proto3" json:"gem_icon_key,omitempty"`     // 宝石图标(规则同 gem_name)
+	GemIconKey  string                 `protobuf:"bytes,5,opt,name=gem_icon_key,json=gemIconKey,proto3" json:"gem_icon_key,omitempty"`     // 宝石图标(空孔为空;宝石的 Item 行查不到时也为空)
 	// 宝石**当前生效**的属性。gem_config_id != 0 却不带 attr = 已镶但当前不生效(仍可取下)。
 	// tier 恒 0、cap 恒 0、seq 恒 0。
-	Attr          *EquipAttrLineInfo `protobuf:"bytes,6,opt,name=attr,proto3" json:"attr,omitempty"`
-	Name          string             `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"` // 孔位显示名(可为空,客户端空名时显示「孔位 N」)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Attr           *EquipAttrLineInfo `protobuf:"bytes,6,opt,name=attr,proto3" json:"attr,omitempty"`
+	SocketConfigId uint32             `protobuf:"varint,8,opt,name=socket_config_id,json=socketConfigId,proto3" json:"socket_config_id,omitempty"` // 本孔的 EquipGemSocket 行 id;客户端按它取孔位名,名字为空时显示「孔位 N」
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *EquipGemSocketInfo) Reset() {
@@ -528,13 +511,6 @@ func (x *EquipGemSocketInfo) GetGemConfigId() uint32 {
 	return 0
 }
 
-func (x *EquipGemSocketInfo) GetGemName() string {
-	if x != nil {
-		return x.GemName
-	}
-	return ""
-}
-
 func (x *EquipGemSocketInfo) GetGemIconKey() string {
 	if x != nil {
 		return x.GemIconKey
@@ -549,21 +525,20 @@ func (x *EquipGemSocketInfo) GetAttr() *EquipAttrLineInfo {
 	return nil
 }
 
-func (x *EquipGemSocketInfo) GetName() string {
+func (x *EquipGemSocketInfo) GetSocketConfigId() uint32 {
 	if x != nil {
-		return x.Name
+		return x.SocketConfigId
 	}
-	return ""
+	return 0
 }
 
-// 下一次强化的预览(客户端零配表)。金币 / 材料成败都扣。
+// 下一次强化的预览。金币 / 材料成败都扣;材料名由客户端按 config_id 查自己的配置表。
 type EquipEnhancePreview struct {
 	state                          protoimpl.MessageState `protogen:"open.v1"`
 	NextLevel                      uint32                 `protobuf:"varint,1,opt,name=next_level,json=nextLevel,proto3" json:"next_level,omitempty"`       // 强化成功后的等级(= 当前等级 + 1)
 	SuccessRate                    uint32                 `protobuf:"varint,2,opt,name=success_rate,json=successRate,proto3" json:"success_rate,omitempty"` // 万分比
 	CostGold                       uint64                 `protobuf:"varint,3,opt,name=cost_gold,json=costGold,proto3" json:"cost_gold,omitempty"`
 	MaterialConfigId               uint32                 `protobuf:"varint,4,opt,name=material_config_id,json=materialConfigId,proto3" json:"material_config_id,omitempty"` // 0 = 不要材料
-	MaterialName                   string                 `protobuf:"bytes,5,opt,name=material_name,json=materialName,proto3" json:"material_name,omitempty"`                // 材料的 Item 行查不到时为空
 	MaterialCount                  uint32                 `protobuf:"varint,6,opt,name=material_count,json=materialCount,proto3" json:"material_count,omitempty"`
 	BonusPermyriad                 uint32                 `protobuf:"varint,7,opt,name=bonus_permyriad,json=bonusPermyriad,proto3" json:"bonus_permyriad,omitempty"` // 升到 next_level 后基础属性的总加成(万分比)
 	FailLevelLoss                  uint32                 `protobuf:"varint,8,opt,name=fail_level_loss,json=failLevelLoss,proto3" json:"fail_level_loss,omitempty"`  // 失败时掉几级,0 = 不掉
@@ -574,7 +549,6 @@ type EquipEnhancePreview struct {
 	WillBindOnEnhance              bool                   `protobuf:"varint,13,opt,name=will_bind_on_enhance,json=willBindOnEnhance,proto3" json:"will_bind_on_enhance,omitempty"`                                        // true = 当前装备可交易但存在需消耗绑定材料（如绑定百炼石或永久绑定天工淬灵符），需长按确认混用并转为绑定
 	TradableMaterialAvailable      uint64                 `protobuf:"varint,14,opt,name=tradable_material_available,json=tradableMaterialAvailable,proto3" json:"tradable_material_available,omitempty"`                  // 当前背包中可用的可交易主强化材料数量（不含战斗预留）
 	ExtraMaterialConfigId          uint32                 `protobuf:"varint,15,opt,name=extra_material_config_id,json=extraMaterialConfigId,proto3" json:"extra_material_config_id,omitempty"`                            // 0 = 无需第二配套材料；+11..+15 官方 7:3 双轨为 3421 天工淬灵符
-	ExtraMaterialName              string                 `protobuf:"bytes,16,opt,name=extra_material_name,json=extraMaterialName,proto3" json:"extra_material_name,omitempty"`                                           // 第二配套材料名（查不到为空）
 	ExtraMaterialCount             uint32                 `protobuf:"varint,17,opt,name=extra_material_count,json=extraMaterialCount,proto3" json:"extra_material_count,omitempty"`                                       // 第二配套材料单次消耗数量（成败都扣）
 	ExtraMaterialIconKey           string                 `protobuf:"bytes,18,opt,name=extra_material_icon_key,json=extraMaterialIconKey,proto3" json:"extra_material_icon_key,omitempty"`                                // 第二配套材料图标
 	TradableExtraMaterialAvailable uint64                 `protobuf:"varint,19,opt,name=tradable_extra_material_available,json=tradableExtraMaterialAvailable,proto3" json:"tradable_extra_material_available,omitempty"` // 当前背包中可用的可交易第二配套材料数量（永久绑定道具恒为 0）
@@ -638,13 +612,6 @@ func (x *EquipEnhancePreview) GetMaterialConfigId() uint32 {
 		return x.MaterialConfigId
 	}
 	return 0
-}
-
-func (x *EquipEnhancePreview) GetMaterialName() string {
-	if x != nil {
-		return x.MaterialName
-	}
-	return ""
 }
 
 func (x *EquipEnhancePreview) GetMaterialCount() uint32 {
@@ -717,13 +684,6 @@ func (x *EquipEnhancePreview) GetExtraMaterialConfigId() uint32 {
 	return 0
 }
 
-func (x *EquipEnhancePreview) GetExtraMaterialName() string {
-	if x != nil {
-		return x.ExtraMaterialName
-	}
-	return ""
-}
-
 func (x *EquipEnhancePreview) GetExtraMaterialCount() uint32 {
 	if x != nil {
 		return x.ExtraMaterialCount
@@ -749,12 +709,11 @@ func (x *EquipEnhancePreview) GetTradableExtraMaterialAvailable() uint64 {
 type SealedSkillBookInfo struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	SkillTableId    uint32                 `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`
-	SkillName       string                 `protobuf:"bytes,2,opt,name=skill_name,json=skillName,proto3" json:"skill_name,omitempty"`
 	ScrollId        uint32                 `protobuf:"varint,3,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`
-	ScrollName      string                 `protobuf:"bytes,4,opt,name=scroll_name,json=scrollName,proto3" json:"scroll_name,omitempty"`
 	RarityTier      uint32                 `protobuf:"varint,5,opt,name=rarity_tier,json=rarityTier,proto3" json:"rarity_tier,omitempty"`
-	CrafterName     string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`
-	CrafterPlayerId uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`
+	CrafterName     string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                // 宗师玩家名（可能取不到而为空）
+	CrafterPlayerId uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"` // 非 0 = 有署名
+	CrafterTitleId  uint32                 `protobuf:"varint,8,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`    // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -796,25 +755,11 @@ func (x *SealedSkillBookInfo) GetSkillTableId() uint32 {
 	return 0
 }
 
-func (x *SealedSkillBookInfo) GetSkillName() string {
-	if x != nil {
-		return x.SkillName
-	}
-	return ""
-}
-
 func (x *SealedSkillBookInfo) GetScrollId() uint32 {
 	if x != nil {
 		return x.ScrollId
 	}
 	return 0
-}
-
-func (x *SealedSkillBookInfo) GetScrollName() string {
-	if x != nil {
-		return x.ScrollName
-	}
-	return ""
 }
 
 func (x *SealedSkillBookInfo) GetRarityTier() uint32 {
@@ -838,22 +783,26 @@ func (x *SealedSkillBookInfo) GetCrafterPlayerId() uint64 {
 	return 0
 }
 
+func (x *SealedSkillBookInfo) GetCrafterTitleId() uint32 {
+	if x != nil {
+		return x.CrafterTitleId
+	}
+	return 0
+}
+
 type BagItemInfo struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	ItemId      uint64                 `protobuf:"varint,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
-	ConfigId    uint32                 `protobuf:"varint,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
-	Count       uint32                 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
-	MaxStack    uint32                 `protobuf:"varint,4,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
-	EquipKind   uint32                 `protobuf:"varint,5,opt,name=equip_kind,json=equipKind,proto3" json:"equip_kind,omitempty"`
-	Name        string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"` // 来自物品表;缺配时为空,客户端不许编造。
-	Description string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
-	IconKey     string                 `protobuf:"bytes,8,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	ItemId    uint64                 `protobuf:"varint,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	ConfigId  uint32                 `protobuf:"varint,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
+	Count     uint32                 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
+	MaxStack  uint32                 `protobuf:"varint,4,opt,name=max_stack,json=maxStack,proto3" json:"max_stack,omitempty"`
+	EquipKind uint32                 `protobuf:"varint,5,opt,name=equip_kind,json=equipKind,proto3" json:"equip_kind,omitempty"`
+	IconKey   string                 `protobuf:"bytes,8,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	// ── 以下仅装备(equip_kind != 0)有意义 ──
-	EquipLevel     uint32               `protobuf:"varint,9,opt,name=equip_level,json=equipLevel,proto3" json:"equip_level,omitempty"`               // 佩戴等级
-	EquipClass     uint32               `protobuf:"varint,10,opt,name=equip_class,json=equipClass,proto3" json:"equip_class,omitempty"`              // 职业要求,0 = 不限
-	EquipClassName string               `protobuf:"bytes,11,opt,name=equip_class_name,json=equipClassName,proto3" json:"equip_class_name,omitempty"` // 职业名;职业表无名称列时为空
-	BaseAttrs      []*EquipAttrLineInfo `protobuf:"bytes,12,rep,name=base_attrs,json=baseAttrs,proto3" json:"base_attrs,omitempty"`                  // 基础属性,seq 升序
-	Affixes        []*EquipAttrLineInfo `protobuf:"bytes,13,rep,name=affixes,proto3" json:"affixes,omitempty"`                                       // 随机属性,已按 (tier, seq) 排好
+	EquipLevel uint32               `protobuf:"varint,9,opt,name=equip_level,json=equipLevel,proto3" json:"equip_level,omitempty"`  // 佩戴等级
+	EquipClass uint32               `protobuf:"varint,10,opt,name=equip_class,json=equipClass,proto3" json:"equip_class,omitempty"` // 职业要求,0 = 不限
+	BaseAttrs  []*EquipAttrLineInfo `protobuf:"bytes,12,rep,name=base_attrs,json=baseAttrs,proto3" json:"base_attrs,omitempty"`     // 基础属性,seq 升序
+	Affixes    []*EquipAttrLineInfo `protobuf:"bytes,13,rep,name=affixes,proto3" json:"affixes,omitempty"`                          // 随机属性,已按 (tier, seq) 排好
 	// ── 强化与镶嵌(docs/design/equipment-enhance-inlay.md §3.3)。14–17、20 仅装备;18、19 仅宝石物品 ──
 	EnhanceLevel          uint32                     `protobuf:"varint,14,opt,name=enhance_level,json=enhanceLevel,proto3" json:"enhance_level,omitempty"`                              // 装备:当前强化等级(已按表上限夹取)
 	EnhanceMaxLevel       uint32                     `protobuf:"varint,15,opt,name=enhance_max_level,json=enhanceMaxLevel,proto3" json:"enhance_max_level,omitempty"`                   // 装备:强化上限;0 = 强化未开放
@@ -867,9 +816,10 @@ type BagItemInfo struct {
 	Artifact              *EquipArtifactInfo         `protobuf:"bytes,23,opt,name=artifact,proto3" json:"artifact,omitempty"`
 	EnhancePityCount      uint32                     `protobuf:"varint,24,opt,name=enhance_pity_count,json=enhancePityCount,proto3" json:"enhance_pity_count,omitempty"` // 装备：当前目标强化等级的失败保底累计次数
 	Bound                 bool                       `protobuf:"varint,25,opt,name=bound,proto3" json:"bound,omitempty"`                                                 // true = 仅自用绑定（不可交易/上架/赠送）
-	CrafterName           string                     `protobuf:"bytes,26,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                   // 宗师打造/打磨极品永久署名（空 = 无署名）
-	CrafterPlayerId       uint64                     `protobuf:"varint,27,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID（仅追溯）
+	CrafterName           string                     `protobuf:"bytes,26,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                   // 宗师打造/打磨极品永久署名的玩家名（可能取不到而为空）
+	CrafterPlayerId       uint64                     `protobuf:"varint,27,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID；非 0 = 有署名
 	SealedSkillBook       *SealedSkillBookInfo       `protobuf:"bytes,28,opt,name=sealed_skill_book,json=sealedSkillBook,proto3" json:"sealed_skill_book,omitempty"`     // 3414 封卷道籍：封存的技能书展示数据（非封卷为空）
+	CrafterTitleId        uint32                     `protobuf:"varint,29,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`       // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -939,20 +889,6 @@ func (x *BagItemInfo) GetEquipKind() uint32 {
 	return 0
 }
 
-func (x *BagItemInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *BagItemInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *BagItemInfo) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
@@ -972,13 +908,6 @@ func (x *BagItemInfo) GetEquipClass() uint32 {
 		return x.EquipClass
 	}
 	return 0
-}
-
-func (x *BagItemInfo) GetEquipClassName() string {
-	if x != nil {
-		return x.EquipClassName
-	}
-	return ""
 }
 
 func (x *BagItemInfo) GetBaseAttrs() []*EquipAttrLineInfo {
@@ -1098,6 +1027,13 @@ func (x *BagItemInfo) GetSealedSkillBook() *SealedSkillBookInfo {
 		return x.SealedSkillBook
 	}
 	return nil
+}
+
+func (x *BagItemInfo) GetCrafterTitleId() uint32 {
+	if x != nil {
+		return x.CrafterTitleId
+	}
+	return 0
 }
 
 type BagSlotInfo struct {
@@ -2458,8 +2394,6 @@ type EquipFixedAffixInfo struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	AffixId                 uint32                 `protobuf:"varint,1,opt,name=affix_id,json=affixId,proto3" json:"affix_id,omitempty"`
 	Pool                    uint32                 `protobuf:"varint,2,opt,name=pool,proto3" json:"pool,omitempty"` // 1方向、2效能、3通用。
-	Name                    string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description             string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	ValueBps                uint32                 `protobuf:"varint,5,opt,name=value_bps,json=valueBps,proto3" json:"value_bps,omitempty"`
 	SourceCapBps            uint32                 `protobuf:"varint,6,opt,name=source_cap_bps,json=sourceCapBps,proto3" json:"source_cap_bps,omitempty"`
 	Effect                  uint32                 `protobuf:"varint,7,opt,name=effect,proto3" json:"effect,omitempty"`
@@ -2468,7 +2402,6 @@ type EquipFixedAffixInfo struct {
 	MaterialConfigId        uint32                 `protobuf:"varint,10,opt,name=material_config_id,json=materialConfigId,proto3" json:"material_config_id,omitempty"`
 	MaterialCount           uint32                 `protobuf:"varint,11,opt,name=material_count,json=materialCount,proto3" json:"material_count,omitempty"`
 	QualityTier             uint32                 `protobuf:"varint,12,opt,name=quality_tier,json=qualityTier,proto3" json:"quality_tier,omitempty"`                                         // 5 档品相（1凡品..5极品，0 = 规则目录展示满值）。
-	QualityName             string                 `protobuf:"bytes,13,opt,name=quality_name,json=qualityName,proto3" json:"quality_name,omitempty"`                                          // 品相展示名（凡品/良品/上品/珍品/极品）。
 	QualityRatioPct         uint32                 `protobuf:"varint,14,opt,name=quality_ratio_pct,json=qualityRatioPct,proto3" json:"quality_ratio_pct,omitempty"`                           // 占满值百分比（80/85/90/95/100）。
 	MaxValueBps             uint32                 `protobuf:"varint,15,opt,name=max_value_bps,json=maxValueBps,proto3" json:"max_value_bps,omitempty"`                                       // 该词条满值万分比（与表 value_permyriad 一致）。
 	PolishPityCount         uint32                 `protobuf:"varint,16,opt,name=polish_pity_count,json=polishPityCount,proto3" json:"polish_pity_count,omitempty"`                           // 当前累计未出极品次数（0..7）。
@@ -2528,20 +2461,6 @@ func (x *EquipFixedAffixInfo) GetPool() uint32 {
 	return 0
 }
 
-func (x *EquipFixedAffixInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *EquipFixedAffixInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *EquipFixedAffixInfo) GetValueBps() uint32 {
 	if x != nil {
 		return x.ValueBps
@@ -2596,13 +2515,6 @@ func (x *EquipFixedAffixInfo) GetQualityTier() uint32 {
 		return x.QualityTier
 	}
 	return 0
-}
-
-func (x *EquipFixedAffixInfo) GetQualityName() string {
-	if x != nil {
-		return x.QualityName
-	}
-	return ""
 }
 
 func (x *EquipFixedAffixInfo) GetQualityRatioPct() uint32 {
@@ -2685,7 +2597,6 @@ func (x *EquipFixedAffixInfo) GetReforgeGoldCost() uint64 {
 type EquipAffixQualityInfo struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	QualityTier       uint32                 `protobuf:"varint,1,opt,name=quality_tier,json=qualityTier,proto3" json:"quality_tier,omitempty"`
-	Name              string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	RatioPct          uint32                 `protobuf:"varint,3,opt,name=ratio_pct,json=ratioPct,proto3" json:"ratio_pct,omitempty"`
 	ApprenticeRateBps uint32                 `protobuf:"varint,4,opt,name=apprentice_rate_bps,json=apprenticeRateBps,proto3" json:"apprentice_rate_bps,omitempty"`
 	ArtisanRateBps    uint32                 `protobuf:"varint,5,opt,name=artisan_rate_bps,json=artisanRateBps,proto3" json:"artisan_rate_bps,omitempty"`
@@ -2729,13 +2640,6 @@ func (x *EquipAffixQualityInfo) GetQualityTier() uint32 {
 		return x.QualityTier
 	}
 	return 0
-}
-
-func (x *EquipAffixQualityInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *EquipAffixQualityInfo) GetRatioPct() uint32 {
@@ -2905,8 +2809,6 @@ func (x *EquipFixedAffixSlotInfo) GetSelected() *EquipFixedAffixInfo {
 type EquipArtifactInfo struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	EffectId           uint32                 `protobuf:"varint,1,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
-	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description        string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	BonusBps           uint32                 `protobuf:"varint,4,opt,name=bonus_bps,json=bonusBps,proto3" json:"bonus_bps,omitempty"`
 	CapBps             uint32                 `protobuf:"varint,5,opt,name=cap_bps,json=capBps,proto3" json:"cap_bps,omitempty"`
 	PerRoundLimit      uint32                 `protobuf:"varint,6,opt,name=per_round_limit,json=perRoundLimit,proto3" json:"per_round_limit,omitempty"`
@@ -2952,20 +2854,6 @@ func (x *EquipArtifactInfo) GetEffectId() uint32 {
 		return x.EffectId
 	}
 	return 0
-}
-
-func (x *EquipArtifactInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *EquipArtifactInfo) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *EquipArtifactInfo) GetBonusBps() uint32 {
@@ -3221,7 +3109,6 @@ func (x *PolishStepTrace) GetGuaranteedByPity() bool {
 type EquipmentCraftMaterial struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ConfigId      uint32                 `protobuf:"varint,1,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	IconKey       string                 `protobuf:"bytes,3,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	Count         uint32                 `protobuf:"varint,4,opt,name=count,proto3" json:"count,omitempty"`
 	Owned         uint64                 `protobuf:"varint,5,opt,name=owned,proto3" json:"owned,omitempty"`
@@ -3265,13 +3152,6 @@ func (x *EquipmentCraftMaterial) GetConfigId() uint32 {
 		return x.ConfigId
 	}
 	return 0
-}
-
-func (x *EquipmentCraftMaterial) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *EquipmentCraftMaterial) GetIconKey() string {
@@ -3502,12 +3382,14 @@ type EquipmentCraftPreview struct {
 	GoldCost              uint64                  `protobuf:"varint,8,opt,name=gold_cost,json=goldCost,proto3" json:"gold_cost,omitempty"`
 	ExtraMaterial         *EquipmentCraftMaterial `protobuf:"bytes,9,opt,name=extra_material,json=extraMaterial,proto3" json:"extra_material,omitempty"`                            // 定星保底符等可选附加材料展示。
 	ProxyFeeGold          uint64                  `protobuf:"varint,10,opt,name=proxy_fee_gold,json=proxyFeeGold,proto3" json:"proxy_fee_gold,omitempty"`                           // 主城宗师代打手工费（银两）。
-	ProxyMasterName       string                  `protobuf:"bytes,11,opt,name=proxy_master_name,json=proxyMasterName,proto3" json:"proxy_master_name,omitempty"`                   // 代打宗师名。
+	ProxyMasterName       string                  `protobuf:"bytes,11,opt,name=proxy_master_name,json=proxyMasterName,proto3" json:"proxy_master_name,omitempty"`                   // 代打宗师的玩家名（可能取不到而为空）。
 	WillBindItem          bool                    `protobuf:"varint,12,opt,name=will_bind_item,json=willBindItem,proto3" json:"will_bind_item,omitempty"`                           // true = 本次混用绑定材料将使原可交易装备变为仅自用。
 	MaxPolishAttempts     uint32                  `protobuf:"varint,13,opt,name=max_polish_attempts,json=maxPolishAttempts,proto3" json:"max_polish_attempts,omitempty"`            // V3 智能连磨预计最多手数（受保底余量与当前材料上限封顶）。
 	MaxPolishSandCost     uint32                  `protobuf:"varint,14,opt,name=max_polish_sand_cost,json=maxPolishSandCost,proto3" json:"max_polish_sand_cost,omitempty"`          // V3 智能连磨最坏情况下消耗的重铸砂总数。
 	MaxPolishGoldCost     uint64                  `protobuf:"varint,15,opt,name=max_polish_gold_cost,json=maxPolishGoldCost,proto3" json:"max_polish_gold_cost,omitempty"`          // V3 智能连磨最坏情况下消耗的总银两（基础+代打费）。
 	TeamFreeProxyApplied  bool                    `protobuf:"varint,16,opt,name=team_free_proxy_applied,json=teamFreeProxyApplied,proto3" json:"team_free_proxy_applied,omitempty"` // V5 true = 同队情义零费原子代打生效（代打费为 0）。
+	ProxyMasterPlayerId   uint64                  `protobuf:"varint,17,opt,name=proxy_master_player_id,json=proxyMasterPlayerId,proto3" json:"proxy_master_player_id,omitempty"`    // 代打宗师玩家 ID；0 = 本人打造。
+	ProxyMasterTitleId    uint32                  `protobuf:"varint,18,opt,name=proxy_master_title_id,json=proxyMasterTitleId,proto3" json:"proxy_master_title_id,omitempty"`       // 代打宗师佩戴的雅号 ID（0 = 没戴），客户端与名字拼成署名。
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -3652,6 +3534,20 @@ func (x *EquipmentCraftPreview) GetTeamFreeProxyApplied() bool {
 		return x.TeamFreeProxyApplied
 	}
 	return false
+}
+
+func (x *EquipmentCraftPreview) GetProxyMasterPlayerId() uint64 {
+	if x != nil {
+		return x.ProxyMasterPlayerId
+	}
+	return 0
+}
+
+func (x *EquipmentCraftPreview) GetProxyMasterTitleId() uint32 {
+	if x != nil {
+		return x.ProxyMasterTitleId
+	}
+	return 0
 }
 
 type PreviewEquipmentCraftRequest struct {
@@ -4497,7 +4393,6 @@ func (x *ClaimEquipmentMaterialRewardResponse) GetSnapshot() *EquipmentMaterialR
 type EquipLoadoutSlotView struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Slot          uint32                 `protobuf:"varint,1,opt,name=slot,proto3" json:"slot,omitempty"`                                 // EquipSlot.xlsx 正式槽位号（3..10）
-	SlotName      string                 `protobuf:"bytes,2,opt,name=slot_name,json=slotName,proto3" json:"slot_name,omitempty"`          // 部位显示名（武器/帽子/衣服/鞋子/首饰一/首饰二/法宝一/法宝二）
 	EquipKind     uint32                 `protobuf:"varint,3,opt,name=equip_kind,json=equipKind,proto3" json:"equip_kind,omitempty"`      // 该槽位接受的 equip_kind
 	ItemGuid      uint64                 `protobuf:"varint,4,opt,name=item_guid,json=itemGuid,proto3" json:"item_guid,omitempty"`         // 方案绑定的装备永久 guid（0 表示留空）
 	Status        EquipLoadoutSlotStatus `protobuf:"varint,5,opt,name=status,proto3,enum=EquipLoadoutSlotStatus" json:"status,omitempty"` // 实时状态
@@ -4541,13 +4436,6 @@ func (x *EquipLoadoutSlotView) GetSlot() uint32 {
 		return x.Slot
 	}
 	return 0
-}
-
-func (x *EquipLoadoutSlotView) GetSlotName() string {
-	if x != nil {
-		return x.SlotName
-	}
-	return ""
 }
 
 func (x *EquipLoadoutSlotView) GetEquipKind() uint32 {
@@ -4758,7 +4646,7 @@ type EquipLoadoutLinkedPetOption struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PetId         uint64                 `protobuf:"varint,1,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`                  // 永久灵宠实例 ID
 	PetTableId    uint32                 `protobuf:"varint,2,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"` // 灵宠种类表 ID
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                  // 展示名（自定义名优先，否则 PetTable.name）
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                  // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
 	Active        bool                   `protobuf:"varint,4,opt,name=active,proto3" json:"active,omitempty"`                             // 当前是否为首发灵宠
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5849,38 +5737,34 @@ var File_proto_scene_player_bag_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/scene/player_bag.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a*proto/common/component/currency_comp.proto\x1a6proto/common/component/player_equip_loadout_comp.proto\"\xfb\x01\n" +
+	"\x1cproto/scene/player_bag.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a*proto/common/component/currency_comp.proto\x1a6proto/common/component/player_equip_loadout_comp.proto\"\xf3\x01\n" +
 	"\x11EquipAttrLineInfo\x12\x17\n" +
 	"\aattr_id\x18\x01 \x01(\rR\x06attrId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04tier\x18\x03 \x01(\rR\x04tier\x12\x14\n" +
 	"\x05value\x18\x04 \x01(\x04R\x05value\x12\x10\n" +
 	"\x03cap\x18\x05 \x01(\x04R\x03cap\x12\x18\n" +
 	"\apercent\x18\x06 \x01(\bR\apercent\x12\x10\n" +
 	"\x03seq\x18\a \x01(\rR\x03seq\x12#\n" +
 	"\renhance_bonus\x18\b \x01(\x04R\fenhanceBonus\x12,\n" +
-	"\x12enhance_next_value\x18\t \x01(\x04R\x10enhanceNextValue\"V\n" +
+	"\x12enhance_next_value\x18\t \x01(\x04R\x10enhanceNextValueJ\x04\b\x02\x10\x03R\x04name\"N\n" +
 	"\rEquipSlotInfo\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x1d\n" +
 	"\n" +
-	"equip_kind\x18\x02 \x01(\rR\tequipKind\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"\xe4\x01\n" +
+	"equip_kind\x18\x02 \x01(\rR\tequipKindJ\x04\b\x03\x10\x04R\x04name\"\xfb\x01\n" +
 	"\x12EquipGemSocketInfo\x12\x16\n" +
 	"\x06socket\x18\x01 \x01(\rR\x06socket\x12\x19\n" +
 	"\bgem_type\x18\x02 \x01(\rR\agemType\x12\"\n" +
-	"\rgem_config_id\x18\x03 \x01(\rR\vgemConfigId\x12\x19\n" +
-	"\bgem_name\x18\x04 \x01(\tR\agemName\x12 \n" +
+	"\rgem_config_id\x18\x03 \x01(\rR\vgemConfigId\x12 \n" +
 	"\fgem_icon_key\x18\x05 \x01(\tR\n" +
 	"gemIconKey\x12&\n" +
-	"\x04attr\x18\x06 \x01(\v2\x12.EquipAttrLineInfoR\x04attr\x12\x12\n" +
-	"\x04name\x18\a \x01(\tR\x04name\"\xf8\x06\n" +
+	"\x04attr\x18\x06 \x01(\v2\x12.EquipAttrLineInfoR\x04attr\x12(\n" +
+	"\x10socket_config_id\x18\b \x01(\rR\x0esocketConfigIdJ\x04\b\x04\x10\x05J\x04\b\a\x10\bR\bgem_nameR\x04name\"\xd3\x06\n" +
 	"\x13EquipEnhancePreview\x12\x1d\n" +
 	"\n" +
 	"next_level\x18\x01 \x01(\rR\tnextLevel\x12!\n" +
 	"\fsuccess_rate\x18\x02 \x01(\rR\vsuccessRate\x12\x1b\n" +
 	"\tcost_gold\x18\x03 \x01(\x04R\bcostGold\x12,\n" +
-	"\x12material_config_id\x18\x04 \x01(\rR\x10materialConfigId\x12#\n" +
-	"\rmaterial_name\x18\x05 \x01(\tR\fmaterialName\x12%\n" +
+	"\x12material_config_id\x18\x04 \x01(\rR\x10materialConfigId\x12%\n" +
 	"\x0ematerial_count\x18\x06 \x01(\rR\rmaterialCount\x12'\n" +
 	"\x0fbonus_permyriad\x18\a \x01(\rR\x0ebonusPermyriad\x12&\n" +
 	"\x0ffail_level_loss\x18\b \x01(\rR\rfailLevelLoss\x12*\n" +
@@ -5892,38 +5776,32 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x14pity_guaranteed_next\x18\f \x01(\bR\x12pityGuaranteedNext\x12/\n" +
 	"\x14will_bind_on_enhance\x18\r \x01(\bR\x11willBindOnEnhance\x12>\n" +
 	"\x1btradable_material_available\x18\x0e \x01(\x04R\x19tradableMaterialAvailable\x127\n" +
-	"\x18extra_material_config_id\x18\x0f \x01(\rR\x15extraMaterialConfigId\x12.\n" +
-	"\x13extra_material_name\x18\x10 \x01(\tR\x11extraMaterialName\x120\n" +
+	"\x18extra_material_config_id\x18\x0f \x01(\rR\x15extraMaterialConfigId\x120\n" +
 	"\x14extra_material_count\x18\x11 \x01(\rR\x12extraMaterialCount\x125\n" +
 	"\x17extra_material_icon_key\x18\x12 \x01(\tR\x14extraMaterialIconKey\x12I\n" +
-	"!tradable_extra_material_available\x18\x13 \x01(\x04R\x1etradableExtraMaterialAvailable\"\x88\x02\n" +
+	"!tradable_extra_material_available\x18\x13 \x01(\x04R\x1etradableExtraMaterialAvailableJ\x04\b\x05\x10\x06J\x04\b\x10\x10\x11R\rmaterial_nameR\x13extra_material_name\"\x97\x02\n" +
 	"\x13SealedSkillBookInfo\x12$\n" +
-	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1d\n" +
-	"\n" +
-	"skill_name\x18\x02 \x01(\tR\tskillName\x12\x1b\n" +
+	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1b\n" +
 	"\tscroll_id\x18\x03 \x01(\rR\bscrollId\x12\x1f\n" +
-	"\vscroll_name\x18\x04 \x01(\tR\n" +
-	"scrollName\x12\x1f\n" +
 	"\vrarity_tier\x18\x05 \x01(\rR\n" +
 	"rarityTier\x12!\n" +
 	"\fcrafter_name\x18\x06 \x01(\tR\vcrafterName\x12*\n" +
-	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\"\xe5\b\n" +
+	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
+	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleIdJ\x04\b\x02\x10\x03J\x04\b\x04\x10\x05R\n" +
+	"skill_nameR\vscroll_name\"\xe6\b\n" +
 	"\vBagItemInfo\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\x04R\x06itemId\x12\x1b\n" +
 	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x14\n" +
 	"\x05count\x18\x03 \x01(\rR\x05count\x12\x1b\n" +
 	"\tmax_stack\x18\x04 \x01(\rR\bmaxStack\x12\x1d\n" +
 	"\n" +
-	"equip_kind\x18\x05 \x01(\rR\tequipKind\x12\x12\n" +
-	"\x04name\x18\x06 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\a \x01(\tR\vdescription\x12\x19\n" +
+	"equip_kind\x18\x05 \x01(\rR\tequipKind\x12\x19\n" +
 	"\bicon_key\x18\b \x01(\tR\aiconKey\x12\x1f\n" +
 	"\vequip_level\x18\t \x01(\rR\n" +
 	"equipLevel\x12\x1f\n" +
 	"\vequip_class\x18\n" +
 	" \x01(\rR\n" +
-	"equipClass\x12(\n" +
-	"\x10equip_class_name\x18\v \x01(\tR\x0eequipClassName\x121\n" +
+	"equipClass\x121\n" +
 	"\n" +
 	"base_attrs\x18\f \x03(\v2\x12.EquipAttrLineInfoR\tbaseAttrs\x12,\n" +
 	"\aaffixes\x18\r \x03(\v2\x12.EquipAttrLineInfoR\aaffixes\x12#\n" +
@@ -5942,7 +5820,8 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x05bound\x18\x19 \x01(\bR\x05bound\x12!\n" +
 	"\fcrafter_name\x18\x1a \x01(\tR\vcrafterName\x12*\n" +
 	"\x11crafter_player_id\x18\x1b \x01(\x04R\x0fcrafterPlayerId\x12@\n" +
-	"\x11sealed_skill_book\x18\x1c \x01(\v2\x14.SealedSkillBookInfoR\x0fsealedSkillBook\"h\n" +
+	"\x11sealed_skill_book\x18\x1c \x01(\v2\x14.SealedSkillBookInfoR\x0fsealedSkillBook\x12(\n" +
+	"\x10crafter_title_id\x18\x1d \x01(\rR\x0ecrafterTitleIdJ\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\v\x10\fR\x04nameR\vdescriptionR\x10equip_class_name\"h\n" +
 	"\vBagSlotInfo\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\x04R\x06itemId\x12\x14\n" +
@@ -6033,12 +5912,10 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x1eRetrieveTemporaryItemsResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12\x1a\n" +
 	"\x03bag\x18\x02 \x01(\v2\b.BagInfoR\x03bag\x12&\n" +
-	"\ttemporary\x18\x03 \x01(\v2\b.BagInfoR\ttemporary\"\xac\a\n" +
+	"\ttemporary\x18\x03 \x01(\v2\b.BagInfoR\ttemporary\"\x86\a\n" +
 	"\x13EquipFixedAffixInfo\x12\x19\n" +
 	"\baffix_id\x18\x01 \x01(\rR\aaffixId\x12\x12\n" +
-	"\x04pool\x18\x02 \x01(\rR\x04pool\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x1b\n" +
+	"\x04pool\x18\x02 \x01(\rR\x04pool\x12\x1b\n" +
 	"\tvalue_bps\x18\x05 \x01(\rR\bvalueBps\x12$\n" +
 	"\x0esource_cap_bps\x18\x06 \x01(\rR\fsourceCapBps\x12\x16\n" +
 	"\x06effect\x18\a \x01(\rR\x06effect\x12!\n" +
@@ -6047,8 +5924,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x12material_config_id\x18\n" +
 	" \x01(\rR\x10materialConfigId\x12%\n" +
 	"\x0ematerial_count\x18\v \x01(\rR\rmaterialCount\x12!\n" +
-	"\fquality_tier\x18\f \x01(\rR\vqualityTier\x12!\n" +
-	"\fquality_name\x18\r \x01(\tR\vqualityName\x12*\n" +
+	"\fquality_tier\x18\f \x01(\rR\vqualityTier\x12*\n" +
 	"\x11quality_ratio_pct\x18\x0e \x01(\rR\x0fqualityRatioPct\x12\"\n" +
 	"\rmax_value_bps\x18\x0f \x01(\rR\vmaxValueBps\x12*\n" +
 	"\x11polish_pity_count\x18\x10 \x01(\rR\x0fpolishPityCount\x12*\n" +
@@ -6059,14 +5935,13 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x10polish_gold_cost\x18\x15 \x01(\x04R\x0epolishGoldCost\x12;\n" +
 	"\x1areforge_material_config_id\x18\x16 \x01(\rR\x17reforgeMaterialConfigId\x124\n" +
 	"\x16reforge_material_count\x18\x17 \x01(\rR\x14reforgeMaterialCount\x12*\n" +
-	"\x11reforge_gold_cost\x18\x18 \x01(\x04R\x0freforgeGoldCost\"\xed\x01\n" +
+	"\x11reforge_gold_cost\x18\x18 \x01(\x04R\x0freforgeGoldCostJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\r\x10\x0eR\x04nameR\vdescriptionR\fquality_name\"\xe5\x01\n" +
 	"\x15EquipAffixQualityInfo\x12!\n" +
-	"\fquality_tier\x18\x01 \x01(\rR\vqualityTier\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
+	"\fquality_tier\x18\x01 \x01(\rR\vqualityTier\x12\x1b\n" +
 	"\tratio_pct\x18\x03 \x01(\rR\bratioPct\x12.\n" +
 	"\x13apprentice_rate_bps\x18\x04 \x01(\rR\x11apprenticeRateBps\x12(\n" +
 	"\x10artisan_rate_bps\x18\x05 \x01(\rR\x0eartisanRateBps\x12&\n" +
-	"\x0fmaster_rate_bps\x18\x06 \x01(\rR\rmasterRateBps\"\xaa\x01\n" +
+	"\x0fmaster_rate_bps\x18\x06 \x01(\rR\rmasterRateBpsJ\x04\b\x02\x10\x03R\x04name\"\xaa\x01\n" +
 	"\x10CraftMasteryInfo\x12\x12\n" +
 	"\x04tier\x18\x01 \x01(\rR\x04tier\x12\x1b\n" +
 	"\ttier_name\x18\x02 \x01(\tR\btierName\x12\x10\n" +
@@ -6076,17 +5951,15 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x17EquipFixedAffixSlotInfo\x12\x12\n" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x12\n" +
 	"\x04pool\x18\x02 \x01(\rR\x04pool\x120\n" +
-	"\bselected\x18\x03 \x01(\v2\x14.EquipFixedAffixInfoR\bselected\"\xbe\x02\n" +
+	"\bselected\x18\x03 \x01(\v2\x14.EquipFixedAffixInfoR\bselected\"\xa7\x02\n" +
 	"\x11EquipArtifactInfo\x12\x1b\n" +
-	"\teffect_id\x18\x01 \x01(\rR\beffectId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1b\n" +
+	"\teffect_id\x18\x01 \x01(\rR\beffectId\x12\x1b\n" +
 	"\tbonus_bps\x18\x04 \x01(\rR\bbonusBps\x12\x17\n" +
 	"\acap_bps\x18\x05 \x01(\rR\x06capBps\x12&\n" +
 	"\x0fper_round_limit\x18\x06 \x01(\rR\rperRoundLimit\x12!\n" +
 	"\fbattle_limit\x18\a \x01(\rR\vbattleLimit\x12#\n" +
 	"\ractive_rounds\x18\b \x01(\rR\factiveRounds\x120\n" +
-	"\x14health_threshold_bps\x18\t \x01(\rR\x12healthThresholdBps\"\xec\x05\n" +
+	"\x14health_threshold_bps\x18\t \x01(\rR\x12healthThresholdBpsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x04nameR\vdescription\"\xec\x05\n" +
 	"\x14EquipmentCraftChoice\x12=\n" +
 	"\toperation\x18\x01 \x01(\x0e2\x1f.EquipmentCraftChoice.OperationR\toperation\x12\x1b\n" +
 	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x17\n" +
@@ -6120,14 +5993,13 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"tierBefore\x12\x1d\n" +
 	"\n" +
 	"tier_after\x18\x04 \x01(\rR\ttierAfter\x12,\n" +
-	"\x12guaranteed_by_pity\x18\x05 \x01(\bR\x10guaranteedByPity\"\xae\x01\n" +
+	"\x12guaranteed_by_pity\x18\x05 \x01(\bR\x10guaranteedByPity\"\xa6\x01\n" +
 	"\x16EquipmentCraftMaterial\x12\x1b\n" +
-	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
+	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12\x19\n" +
 	"\bicon_key\x18\x03 \x01(\tR\aiconKey\x12\x14\n" +
 	"\x05count\x18\x04 \x01(\rR\x05count\x12\x14\n" +
 	"\x05owned\x18\x05 \x01(\x04R\x05owned\x12\x1c\n" +
-	"\tavailable\x18\x06 \x01(\x04R\tavailable\"\x93\x01\n" +
+	"\tavailable\x18\x06 \x01(\x04R\tavailableJ\x04\b\x02\x10\x03R\x04name\"\x93\x01\n" +
 	"\x14EquipmentCraftRecipe\x12&\n" +
 	"\aproduct\x18\x01 \x01(\v2\f.BagItemInfoR\aproduct\x12,\n" +
 	"\x12material_config_id\x18\x02 \x01(\rR\x10materialConfigId\x12%\n" +
@@ -6140,7 +6012,7 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\arecipes\x18\x04 \x03(\v2\x15.EquipmentCraftRecipeR\arecipes\x12.\n" +
 	"\aaffixes\x18\x05 \x03(\v2\x14.EquipFixedAffixInfoR\aaffixes\x12;\n" +
 	"\rquality_tiers\x18\x06 \x03(\v2\x16.EquipAffixQualityInfoR\fqualityTiers\x126\n" +
-	"\rforge_mastery\x18\a \x01(\v2\x11.CraftMasteryInfoR\fforgeMastery\"\xeb\x05\n" +
+	"\rforge_mastery\x18\a \x01(\v2\x11.CraftMasteryInfoR\fforgeMastery\"\xd3\x06\n" +
 	"\x15EquipmentCraftPreview\x12-\n" +
 	"\x06choice\x18\x01 \x01(\v2\x15.EquipmentCraftChoiceR\x06choice\x12+\n" +
 	"\x11rules_fingerprint\x18\x02 \x01(\fR\x10rulesFingerprint\x126\n" +
@@ -6158,7 +6030,9 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\x13max_polish_attempts\x18\r \x01(\rR\x11maxPolishAttempts\x12/\n" +
 	"\x14max_polish_sand_cost\x18\x0e \x01(\rR\x11maxPolishSandCost\x12/\n" +
 	"\x14max_polish_gold_cost\x18\x0f \x01(\x04R\x11maxPolishGoldCost\x125\n" +
-	"\x17team_free_proxy_applied\x18\x10 \x01(\bR\x14teamFreeProxyApplied\"M\n" +
+	"\x17team_free_proxy_applied\x18\x10 \x01(\bR\x14teamFreeProxyApplied\x123\n" +
+	"\x16proxy_master_player_id\x18\x11 \x01(\x04R\x13proxyMasterPlayerId\x121\n" +
+	"\x15proxy_master_title_id\x18\x12 \x01(\rR\x12proxyMasterTitleId\"M\n" +
 	"\x1cPreviewEquipmentCraftRequest\x12-\n" +
 	"\x06choice\x18\x01 \x01(\v2\x15.EquipmentCraftChoiceR\x06choice\"\x87\x01\n" +
 	"\x1dPreviewEquipmentCraftResponse\x124\n" +
@@ -6243,15 +6117,14 @@ const file_proto_scene_player_bag_proto_rawDesc = "" +
 	"\aOutcome\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\f\n" +
 	"\bREJECTED\x10\x01\x12\v\n" +
-	"\aAPPLIED\x10\x02\"\xd6\x01\n" +
+	"\aAPPLIED\x10\x02\"\xca\x01\n" +
 	"\x14EquipLoadoutSlotView\x12\x12\n" +
-	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x1b\n" +
-	"\tslot_name\x18\x02 \x01(\tR\bslotName\x12\x1d\n" +
+	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x1d\n" +
 	"\n" +
 	"equip_kind\x18\x03 \x01(\rR\tequipKind\x12\x1b\n" +
 	"\titem_guid\x18\x04 \x01(\x04R\bitemGuid\x12/\n" +
 	"\x06status\x18\x05 \x01(\x0e2\x17.EquipLoadoutSlotStatusR\x06status\x12 \n" +
-	"\x04item\x18\x06 \x01(\v2\f.BagItemInfoR\x04item\"\x98\x03\n" +
+	"\x04item\x18\x06 \x01(\v2\f.BagItemInfoR\x04itemJ\x04\b\x02\x10\x03R\tslot_name\"\x98\x03\n" +
 	"\x16EquipLoadoutSchemeInfo\x12\x1b\n" +
 	"\tscheme_id\x18\x01 \x01(\rR\bschemeId\x12\x1a\n" +
 	"\bunlocked\x18\x02 \x01(\bR\bunlocked\x12\x12\n" +

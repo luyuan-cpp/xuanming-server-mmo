@@ -306,7 +306,7 @@ public:
 	//   取的是一颗当前不计入加成的宝石时照常放行,提交成功之后另打一条 WARN。
 	// 提交顺序(先发物、成功后才抹宝石:任何失败都不会凭空少宝石):
 	//   BagService::AddItems(TX_EQUIP_GEM_REMOVE,correlation = itemId,extra = {"socket":<N>};过发放封禁闸、
-	//   写获得流水、计入异常获得统计)—— 返回 kBagItemNotStacked / kBagAddItemBagFull → kEquipGemBagFull;
+	//   写获得流水、计入异常获得统计)—— 返回 kBagInsufficientBagSpace / kBagAddItemBagFull → kEquipGemBagFull;
 	//   其余失败(发放封禁、Item 行被删等)→ 打 ERROR,kEquipInternalError,宝石仍在装备上
 	//   → 重新按 guid 取实例,删掉该 socket 的**全部**记录(退回的是第一条 gem_config_id != 0 的;脏数据里
 	//   同孔的其余记录每删一条打一条 ERROR,它们被无偿清掉了)→ 装备穿着 → 重算属性并推面板。
@@ -341,19 +341,19 @@ public:
 	// 每次重算都调它(属性同步路径,禁 get_or_emplace)。
 	static void CollectBonus(entt::entity player, equiprules::EquipBonus& out);
 
-	// 填一件物品的显示字段(客户端零配表,名称 / 上限 / 强化预览 / 孔位全靠这里下发)。只写 BagItemInfo 的
-	// 6–20 号字段:
-	//   所有物品:name / description / icon_key(来自 Item 表;缺配为空串,不编造);
+	// 填一件物品的显示字段(上限 / 强化预览 / 孔位全靠这里下发;名称与说明由客户端按 ID 查表)。只写 BagItemInfo 的
+	// 8–20 号字段:
+	//   所有物品:icon_key(来自 Item 表;缺配为空串,不编造);
 	//   仅宝石物品(IsGem;不是装备):gem_type(18);属性行存在且被规则层接受时 gem_attr(19,只写
-	//            attr_id / name / value / percent,tier / cap / seq 恒 0)。不是宝石的非装备与一期逐位一致;
-	//   仅装备:  equip_level / equip_class / equip_class_name(职业表没有名称列或查不到时为空)、
+	//            attr_id / value / percent,tier / cap / seq 恒 0)。不是宝石的非装备与一期逐位一致;
+	//   仅装备:  equip_level / equip_class、
 	//            base_attrs(顺序 = 表里的基础属性顺序,tier = 0,seq 从 0 递增,cap = 0;value = 表值按有效
 	//            强化等级放大后的值,enhance_bonus = value − 表值;带 enhance_next 时另写
 	//            enhance_next_value = 表值按下一级放大后的值)、
 	//            affixes(按 (tier, seq) 升序排好;value 按当前表上限夹取,cap = 当前表上限)、
 	//            enhance_level(14,有效等级)/ enhance_max_level(15)/ enhance_bonus_permyriad(20)、
 	//            enhance_next(16):仅当实例已初始化、有效等级 < 上限、且下一级的行存在并 success_rate > 0
-	//            (与 Enhance 的判据相同)时写;材料名 / 图标取材料的 Item 行(查不到留空),不要材料时
+	//            (与 Enhance 的判据相同)时写;材料图标取材料的 Item 行(查不到留空),不要材料时
 	//            material_config_id / material_count 为 0、
 	//            gem_sockets(17):仅实例已初始化时写。按该部位的孔位定义逐孔下发(含空孔),socket 升序、
 	//            同号去重。**「占用」按原始记录**:实例上有该 socket 的记录(取第一条)→ gem_config_id =

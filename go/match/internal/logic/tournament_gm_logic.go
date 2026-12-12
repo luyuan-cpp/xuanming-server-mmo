@@ -31,9 +31,10 @@ import (
 // tipGmClientRpcRefused 与 gate、scene 拒 GM 客户端指令回的是同一个码。
 var tipGmClientRpcRefused = uint32(table.CommonError_kFeatureUnavailable)
 
-// tournamentStageStore 是 GM 推进用到的两个权威入口(*authority.Store 实现),单测换成内存替身。
+// tournamentStageStore 是 GM 推进用到的三个权威入口(*authority.Store 实现),单测换成内存替身。
 type tournamentStageStore interface {
 	LoadTournamentOverview(ctx context.Context, playerID uint64, includeHistory bool) (*matchpb.GetTournamentOverviewResponse, error)
+	CountLiveTournamentKnockoutGames(ctx context.Context, seasonID uint32) (int, error)
 	AdvanceTournamentSeason(ctx context.Context, nowOverrideMs uint64, idAlloc func(count int) ([]uint64, error)) error
 }
 
@@ -65,6 +66,20 @@ func advanceTournamentStageByGm(ctx context.Context, store tournamentStageStore,
 	stageEndMs := tournamentStageEndMs(season)
 	if season.GetSeasonId() != in.GetSeasonId() || season.GetStage() != in.GetExpectedStage() || stageEndMs == 0 {
 		return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrTournamentStageClosed), Season: season}
+	}
+	if season.GetStage() == matchpb.TournamentStage_TOURNAMENT_STAGE_KNOCKOUT {
+		// 淘汰赛还有对局在打或在局间换阵就不拨钟,回「对局未就绪」,打完再推(原因见 CountLiveTournamentKnockoutGames)。
+		// 这道检查和推进不在同一事务:两步之间双方队长恰好都就绪开打的窗口是毫秒级,而且只在开发环境。
+		// 没有让结算等在打的对局来关掉它:锦标赛对局没有卡死回收,一场丢了结果的战斗会拖住整季(设计文档第 7 节 B 第三轮)。
+		live, err := store.CountLiveTournamentKnockoutGames(ctx, season.GetSeasonId())
+		if err != nil {
+			logger.Errorf("[tournament] GmAdvanceTournamentStage live knockout game count failed player=%d season=%d: %v",
+				playerID, season.GetSeasonId(), err)
+			return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrInternal), Season: season}
+		}
+		if live > 0 {
+			return &matchpb.GmAdvanceTournamentStageResponse{ErrorMessage: tournamentTip(constants.ErrTournamentMatchNotReady), Season: season}
+		}
 	}
 	if err = store.AdvanceTournamentSeason(ctx, stageEndMs, idAlloc); err != nil {
 		logger.Errorf("[tournament] GmAdvanceTournamentStage advance failed player=%d season=%d stage=%s: %v",

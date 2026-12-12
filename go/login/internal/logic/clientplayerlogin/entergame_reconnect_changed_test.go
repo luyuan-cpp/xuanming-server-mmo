@@ -32,7 +32,7 @@ func locatorReconnectAborted() error {
 // 断线租约在读与 Reconnect 之间到期:重读时记录已被清理删掉,改按首次登录写;清理还没 ack,等一轮之后提交。
 // 全程一条链,不给客户端推 3023。
 func TestEnterGame_ShortReconnectInterruptedByLeaseExpiryRedoesAsFirstLoginAfterCleanup(t *testing.T) {
-	useSessionCleanupWaits(t, time.Millisecond, time.Millisecond)
+	useEnterGameWaitTiming(t, time.Minute, time.Millisecond, time.Millisecond)
 	disconnecting := kickDisconnectingRecord(kickExistingRecord(kickOldSessionID, kickOldInstance))
 	h := newKickHarness(t, disconnecting, kickChainInstance)
 	h.locator.getSessionReplies = []kickGetSessionReply{{session: disconnecting}, {}} // 第二遍起读不到记录

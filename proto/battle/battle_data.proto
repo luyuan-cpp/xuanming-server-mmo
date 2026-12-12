@@ -397,7 +397,7 @@ message BattlePrepPlayerState {
   uint32 selected_seal_id = 3;
   uint64 selected_pet_id = 4;
   uint32 selected_pet_table_id = 5;
-  string selected_pet_name = 6;
+  string selected_pet_name = 6;  // 玩家给灵宠起的名;没起过为空,客户端按 selected_pet_table_id 查 Pet 表
   bool ready = 7;
   // 本人当前提名的本局禁用技能有序列表（0..3，下标 0 为最高优先级；仅向同队下发）。
   repeated uint32 nominated_ban_skill_ids = 8;
@@ -852,7 +852,7 @@ message BattleActorBuildSummary {
   uint32 wuxing_element = 7;                       // 1金/2木/3水/4火/5土
   uint32 season_seal_id = 8;
   uint32 active_pet_table_id = 9;
-  string active_pet_name = 10;
+  string active_pet_name = 10;  // 玩家给灵宠起的名;没起过为空,客户端按 active_pet_table_id 查 Pet 表
   uint32 active_pet_element = 11;                  // 1金/2木/3水/4火/5土
   repeated uint32 skill_table_ids = 12;
   repeated uint32 wuxing_sigil_ids = 13;

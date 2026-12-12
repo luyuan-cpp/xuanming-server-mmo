@@ -79,7 +79,7 @@ type Config struct {
 
 	// Schema 控制目录各片和流水库各表的建表/补列路径:proto 驱动的流水表 + 走手写 DDL、proto 只作列漂移守卫的目录表和路由表,
 	// 见 internal/store/schema.go。
-	// 整段可缺失,缺失语义见 SchemaConfig.AutoMigrate 与 ShouldAutoMigrate。
+	// 整段可缺失,缺失语义见 SchemaConfig.AutoMigrate 与 AutoMigrateRequested。
 	Schema SchemaConfig `json:",optional"`
 
 	// Store 见 StoreConfig。
@@ -566,37 +566,28 @@ func (r RouteStoreConfig) Validate() error {
 
 // SchemaConfig 建表策略。
 type SchemaConfig struct {
-	// AutoMigrate 缺省(nil)= true:启动时用 proto2mysql 按 proto 定义对四张表逐张
-	// CreateOrUpdateTable(建表 / 补列 / 补主键)。
+	// 常驻 data_service 不跑任何 DDL:AutoMigrate 显式写 true 直接 panic 拒启(internal/svc/servicecontext.go 的
+	// NewServiceContext),不写或 false 只读核对表结构。建表只走部署阶段单进程的 `data_service -f <yaml> -migrate`
+	// (store.MigrateSchema,库级命名锁 store.acquireMigrateLock 串行):存量大表上的 ALTER 会持有 MDL,
+	// 阻塞期间所有 GM 回滚 / 流水查询停摆,这种事不该发生在某个副本的启动路径上。
 	// 其中 player_name 走 schema.go 的手写 bootstrap DDL
 	// (proto2mysql 把 string 渲染成 MEDIUMTEXT,TEXT 列上建不了唯一键),
 	// 迁移对它们只做列漂移校验。
 	// 另有路由表(player_route / zone_merged_into / route_meta)同样走手写 DDL,
 	// 迁移按各自的 proto 只守列名与主键,并种 route_meta(id=1)。
 	//
-	// 生产必须显式设 false:存量大表上的 ALTER 会持有 MDL,阻塞期间所有 GM 回滚/流水查询停摆,
-	// 这种事不该发生在某个副本的启动路径上;改为部署阶段显式跑一次 `data_service -f <yaml> -migrate`
-	// (同一段代码、单进程、跑完即退)。设 false 时启动路径不碰任何 DDL。
-	// 多副本同时启动本身是安全的:迁移由库级命名锁串行(store.acquireMigrateLock),后到的等先到的跑完。
-	//
-	// 为什么是 *bool 而不是 `bool json:",default=true"`:go-zero 的 mapping **不下钻**
-	// 一个"整段 optional 且未出现"的嵌套结构,里面的 default 标签一个都不会回填
-	// (与 go/db 的 BlobGuardConfig、login 的 IdSegment.Enabled 同一个坑)。用裸 bool
-	// 时,一份没有 `Schema:` 段的 yaml 会得到 AutoMigrate=false —— 启动路径一条 DDL 都
-	// 不跑,三个 store 打在一个没有表的库上,快照 / txlog / AllocateIdSegment 每一次
-	// 调用都在运行期炸;而在收口手写 DDL 之前,store 自带的 CREATE TABLE IF NOT EXISTS
-	// 还兜着这一层。指针把"没写"与"显式写了 false"区分开:nil = 用安全默认。
-	//
-	// 键名保持 AutoMigrate(不改成反向的 SkipAutoMigrate):
-	// tools/scripts/k8s_deploy.ps1 的 data-service ConfigMap 会写死
-	// `Schema: AutoMigrate: <dev 取服务 yaml / staging|prod 固定 false>`,改名会让那份
-	// 生产配置变成一个被静默忽略的未知键,反而把生产切回启动期 DDL。
+	// 仍是 *bool:启动期建表年代 nil = 建表(安全默认),要与显式 false 区分(go-zero 的 mapping 不下钻
+	// "整段 optional 且未出现"的嵌套结构,default 标签不回填;与 go/db 的 BlobGuardConfig、login 的
+	// IdSegment.Enabled 同一个坑)。现在 nil 与 false 同为只读核对,指针只用来认出显式 true。
+	// 键名也没改:tools/scripts/k8s_deploy.ps1 的 data-service ConfigMap(所有档位)和本机启动器
+	// (tools/scripts/lib/sql_boot_catalog_local.ps1)都按这个键名写 `AutoMigrate: false`。
 	AutoMigrate *bool `json:",optional"`
 }
 
-// ShouldAutoMigrate 是启动路径是否跑 DDL 的唯一判据:没配 = 建表(安全默认)。
-func (c Config) ShouldAutoMigrate() bool {
-	return c.Schema.AutoMigrate == nil || *c.Schema.AutoMigrate
+// AutoMigrateRequested 报告配置是否显式写了 Schema.AutoMigrate: true。常驻 data_service 见到它就拒启
+// (internal/svc 的 NewServiceContext);没写与 false 都不算请求,常驻进程照常只读核对。
+func (c Config) AutoMigrateRequested() bool {
+	return c.Schema.AutoMigrate != nil && *c.Schema.AutoMigrate
 }
 
 // KafkaConfig 两条落库消费者的参数。分区数 transaction_log 6、snapshot 3 起步;(2026-11-06 起)两个审计 topic

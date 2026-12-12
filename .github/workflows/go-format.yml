@@ -1,0 +1,38 @@
+name: Go 排版守卫
+
+# 2026-12-11 全仓 `gofmt -l` 点名了 311 个已跟踪的 .go(vendor/ 除外),提交前钩子与 CI 里都没有这道检查。
+# tools/scripts/check_go_format.py 查「入库的 *.go 必须与 gofmt 的输出逐字节相同」;查哪些文件、排除什么、红了怎么办
+# 都只写在该脚本的头注释里,这里不重复。设计与否决的做法见 docs/design/go-format-gate.md。
+# 谁看:红了就看「全仓扫描」一步的日志 —— 手写文件按提示 gofmt -w;生成物不手改,修生成器后重新生成。
+# Go 版本跟各模块 go.mod 的 go 指令走(全仓同一个版本),与「Go 全模块门禁」用的 gofmt 一致。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  go-format:
+    name: 入库的 Go 是 gofmt 排版
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go/shared/go.mod
+          # 只用 gofmt,不下载模块,没有要缓存的东西
+          cache: false
+
+      - name: 守卫自身的单元测试
+        run: python3 -m unittest discover -s tools/scripts/tests -p 'test_check_go_format.py' -v
+
+      - name: 全仓扫描
+        run: python3 tools/scripts/check_go_format.py

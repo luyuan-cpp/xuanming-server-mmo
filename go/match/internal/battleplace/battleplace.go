@@ -3,10 +3,11 @@
 //
 // 原先每个机房固定选 NodeId 最小的一台，同机房其它节点拿不到排队成局的流量，那一台满了或排空时
 // 整个机房的成局都失败。现在用"随机两选一取较闲"（power of two choices）：从机房里可选的节点中随机挑两台，
-// 取负载较低的那台；节点拒绝分配（battle_not_allocatable）或连不上时本地熔断一段时间。
+// 取负载较低的那台；节点拒绝分配（battle_not_allocatable）、连不上或预检不过时本地熔断一段时间，连续出事按次数递增
+// （MarkUnavailable）；登记的地址上应答的已是另一个实例时，本副本从此不再选它（MarkGone）。
 //
-// 可选 = 注册完整（机房、实例 UUID、gRPC 地址）、注册信息里的可分配状态（NodeInfo.admission）不是 CLOSED、
-// 未被本副本熔断。battle 只在可分配状态变化时写 etcd（开闸、Agones 排空与解除、停机关闸），不周期写。
+// 可选 = 注册完整（机房、实例 UUID、gRPC 地址）、本副本没认定它已不在、注册信息里的可分配状态（NodeInfo.admission）
+// 不是 CLOSED、未被本副本熔断。battle 只在可分配状态变化时写 etcd（开闸、Agones 排空与解除、停机关闸），不周期写。
 // UNSPECIFIED 视为可选，这是有意的 fail-open：新版 battle 在 etcd 首次发布前就填 CLOSED、开闸后才改 OPEN，
 // UNSPECIFIED 只来自不认识该字段的旧版本；滚动升级时把旧节点判成不可选，会让整个机房没有节点、排队成局全部失败。
 // 误选的代价有界：不接房间的节点在任何副作用之前就以 battle_not_allocatable 拒绝（建房预检或 CreateBattle），
@@ -33,8 +34,14 @@ import (
 	base "proto/common/base"
 )
 
-// DefaultCooldown 是节点被判不可分配后的本地熔断时长。
+// DefaultCooldown 是节点第一次被判不可用后的本地熔断时长；连续再出事时按次数递增，见 MaxCooldown。
 const DefaultCooldown = 30 * time.Second
+
+// MaxCooldown 是连续熔断递增的封顶时长：第 n 次连续熔断 = min(cooldown × n, MaxCooldown)。
+// 做法同 Envoy 的离群摘除（摘除时长 = base_ejection_time × 连续摘除次数，封顶 max_ejection_time，其默认值也是 300 秒）。
+// 不递增时，一台问不到的节点（主机断网、Pod 已删而注册还没过期）每过 30 秒就被选中一次、坏掉一局；递增之后前 3 分钟
+// 至多 3 局（0、30、90 秒各一次），封顶之后每 5 分钟至多一局。代价是恢复了的节点最多多等一个封顶时长（建房一成功就清零，见 Observe）。
+const MaxCooldown = 300 * time.Second
 
 // DefaultReportTTL 是节点房间数读数的有效期；更早的读数按未知处理（只看在途）。
 const DefaultReportTTL = 60 * time.Second
@@ -42,6 +49,7 @@ const DefaultReportTTL = 60 * time.Second
 // 节点的选点状态，也是 match_battle_nodes{state} 指标的取值（低基数）。每台节点只归入一种，按下列顺序判定。
 const (
 	StateInvalid     = "invalid"     // 注册不完整（缺机房、实例 UUID 或 gRPC 地址），不可选
+	StateGone        = "gone"        // 登记的地址上应答的已是另一个实例（进程崩溃重启、旧注册还没过期），本副本不再选
 	StateClosed      = "closed"      // 节点自报不接新房间（启动未完成、Agones 排空或未就绪、停机或维护），不可选
 	StateCooldown    = "cooldown"    // 本副本熔断中（拒绝分配或连不上之后的熔断期内），不可选
 	StateOpen        = "open"        // 节点自报接新房间，可选
@@ -54,12 +62,15 @@ type roomReport struct {
 	at    time.Time
 }
 
-// Picker 记录本副本对各 battle 节点（按实例 UUID）的在途成局数、熔断截止时刻与最近一次房间数读数。并发安全。
-// 已下线实例的熔断与读数条目不主动清理（每个实例至多各一条）；读数过期后在下一次比较时删掉。
+// Picker 记录本副本对各 battle 节点（按实例 UUID）的在途成局数、熔断截止时刻与连续熔断次数、已认定不在的实例，
+// 以及最近一次房间数读数。并发安全。
+// 已下线实例的熔断、计次、不在与读数条目不主动清理（每个实例至多各一条，只在出过事或建过房时才有）；读数过期后在下一次比较时删掉。
 type Picker struct {
 	mu          sync.Mutex
 	inflight    map[string]int
 	brokenUntil map[string]time.Time
+	failures    map[string]int      // 连续熔断次数，决定下一次熔断多久（MarkUnavailable）
+	gone        map[string]struct{} // 本副本认定已不在登记地址上的实例，永不再选（MarkGone）
 	reports     map[string]roomReport
 	now         func() time.Time
 	intn        func(n int) int
@@ -73,14 +84,17 @@ func New() *Picker {
 
 // NewWith 用于单测注入时钟与随机数。
 func NewWith(now func() time.Time, intn func(n int) int, cooldown time.Duration) *Picker {
-	return &Picker{inflight: map[string]int{}, brokenUntil: map[string]time.Time{}, reports: map[string]roomReport{},
-		now: now, intn: intn, cooldown: cooldown}
+	return &Picker{inflight: map[string]int{}, brokenUntil: map[string]time.Time{}, failures: map[string]int{},
+		gone: map[string]struct{}{}, reports: map[string]roomReport{}, now: now, intn: intn, cooldown: cooldown}
 }
 
 // stateLocked 给出 node 此刻的选点状态（取值与判定顺序见 State* 常量）。调用方持有 p.mu。
 func (p *Picker) stateLocked(node discovery.NodeEntry, at time.Time) string {
 	if node.PhysicalRegion == 0 || node.NodeUuid == "" || node.Endpoint == "" {
 		return StateInvalid
+	}
+	if _, gone := p.gone[node.NodeUuid]; gone {
+		return StateGone
 	}
 	if node.Admission == base.NodeAdmission_NODE_ADMISSION_CLOSED {
 		return StateClosed
@@ -182,25 +196,53 @@ func (p *Picker) Finished(instance string) {
 	p.inflight[instance]--
 }
 
-// MarkUnavailable 在节点拒绝分配或连不上时本地熔断它 cooldown 时长；到期后自动恢复参与选点。
+// MarkUnavailable 在节点拒绝分配、连不上或预检不过时本地熔断它；到期后自动恢复参与选点。
+// 连续熔断按次数递增：第 n 次 = min(cooldown × n, MaxCooldown)。还在熔断期内又报上来的（熔断之前就已选中它的并发备战）
+// 算同一次，不加次数也不延长。上一次熔断结束之后满 MaxCooldown 才又出事的，当作新的一次、从 1 计。
 func (p *Picker) MarkUnavailable(instance string) {
 	if instance == "" {
 		return
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.brokenUntil[instance] = p.now().Add(p.cooldown)
+	at := p.now()
+	until, broken := p.brokenUntil[instance]
+	if broken && at.Before(until) {
+		return
+	}
+	if broken && at.Sub(until) >= MaxCooldown {
+		delete(p.failures, instance)
+	}
+	p.failures[instance]++
+	p.brokenUntil[instance] = at.Add(min(p.cooldown*time.Duration(p.failures[instance]), MaxCooldown))
 }
 
-// Observe 记下 instance 随 CreateBattle 成功应答捎回的房间数（含刚建成的这一间，R6）。
-// 所有 CreateBattle 成功应答处都要调（logic/gather.go 的开局与 logic/global_match.go 的恢复重放）。
-// rooms 为 0 表示节点没上报（旧版本），不记：不能当成"空闲"写进去，也不覆盖之前的读数。
-func (p *Picker) Observe(instance string, rooms uint32) {
-	if instance == "" || rooms == 0 {
+// MarkGone 记下 instance 已不在它登记的地址上：那个地址上应答的是另一个实例（进程崩溃后在同一端口重启，旧注册还没过期）。
+// 实例号每个进程生成一次、不复用，它不会再回来，所以本副本从此不再选它，不像熔断那样到期后再撞一次。
+// 一次观察就作数：认错的代价只是本副本少一台可选节点（注册过期后它本来也会从镜像里消失），不涉及对局的正确性；
+// 据此作废对局则要过复核（logic/global_instance_loss.go），那是另一回事。
+func (p *Picker) MarkGone(instance string) {
+	if instance == "" {
 		return
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.gone[instance] = struct{}{}
+}
+
+// Observe 记下 instance 随 CreateBattle 成功应答捎回的房间数（含刚建成的这一间，R6），并把它的连续熔断次数清零。
+// 所有 CreateBattle 成功应答处都要调（logic/gather.go 的开局与 logic/global_match.go 的恢复重放）。
+// rooms 为 0 表示节点没上报（旧版本），不记读数：不能当成"空闲"写进去，也不覆盖之前的读数。
+func (p *Picker) Observe(instance string, rooms uint32) {
+	if instance == "" {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	delete(p.failures, instance)
+	if rooms == 0 {
+		return
+	}
 	p.reports[instance] = roomReport{rooms: rooms, at: p.now()}
 }
 
@@ -210,7 +252,7 @@ func (p *Picker) Census(nodes []discovery.NodeEntry) map[string]int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	at := p.now()
-	counts := map[string]int{StateInvalid: 0, StateClosed: 0, StateCooldown: 0, StateOpen: 0, StateUnspecified: 0}
+	counts := map[string]int{StateInvalid: 0, StateGone: 0, StateClosed: 0, StateCooldown: 0, StateOpen: 0, StateUnspecified: 0}
 	for _, node := range nodes {
 		counts[p.stateLocked(node, at)]++
 	}

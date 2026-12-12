@@ -44,7 +44,7 @@ type Store struct {
 	catalog           atomic.Pointer[catalog.Catalog]
 	rankedCatalog     atomic.Pointer[ranked.Catalog]
 	tournamentCatalog atomic.Pointer[tournament.Catalog]
-	schedule      scope.Schedule
+	schedule          scope.Schedule
 	// zones 是合服映射缓存，BindMergedZones 启动时写一次，之后只读（见 merged_zones.go）。
 	zones *placement.MergedZoneCache
 	// ratingCurve 是组内评分极差的容差曲线，EnsureGlobalPolicy 与 TeamConfig 一起装配（同一份策略指纹准入），

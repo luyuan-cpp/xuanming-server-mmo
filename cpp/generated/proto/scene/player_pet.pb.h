@@ -2217,7 +2217,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTierAscensionInfo final : public
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNextTierNameFieldNumber = 2,
     kNextArtKeyFieldNumber = 3,
     kNextTierFieldNumber = 1,
     kMinPetLevelFieldNumber = 4,
@@ -2229,21 +2228,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTierAscensionInfo final : public
     kCanAscendFieldNumber = 10,
     kBlockTipIdFieldNumber = 11,
   };
-  // string next_tier_name = 2;
-  void clear_next_tier_name() ;
-  [[nodiscard]] const ::std::string& next_tier_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_next_tier_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_next_tier_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_next_tier_name();
-  void set_allocated_next_tier_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_next_tier_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_next_tier_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_next_tier_name();
-
-  public:
   // string next_art_key = 3;
   void clear_next_art_key() ;
   [[nodiscard]] const ::std::string& next_art_key() const;
@@ -2353,8 +2337,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTierAscensionInfo final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
-                          0, 63,
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          0, 49,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2382,7 +2366,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetTierAscensionInfo final : public
         const PetTierAscensionInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr next_tier_name_;
     ::google::protobuf::internal::ArenaStringPtr next_art_key_;
     ::uint32_t next_tier_;
     ::uint32_t min_pet_level_;
@@ -2784,43 +2767,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetShopOffer final : public ::googl
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
-    kDescFieldNumber = 6,
     kPetTableIdFieldNumber = 1,
     kModelIdFieldNumber = 3,
     kPriceGoldFieldNumber = 5,
     kUnlockLevelFieldNumber = 4,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string desc = 6;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // uint32 pet_table_id = 1;
   void clear_pet_table_id() ;
   [[nodiscard]] ::uint32_t pet_table_id() const;
@@ -2865,8 +2816,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetShopOffer final : public ::googl
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          0, 29,
+      ::google::protobuf::internal::TcParseTable<3, 4,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2894,8 +2845,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetShopOffer final : public ::googl
         const PetShopOffer& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t pet_table_id_;
     ::uint32_t model_id_;
     ::uint64_t price_gold_;
@@ -3104,8 +3053,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetEntryInfo final : public ::googl
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 2,
-    kDescFieldNumber = 3,
     kIconFieldNumber = 12,
     kIdFieldNumber = 1,
     kCategoryFieldNumber = 4,
@@ -3117,36 +3064,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetEntryInfo final : public ::googl
     kEffectiveBpsFieldNumber = 10,
     kSortFieldNumber = 11,
   };
-  // string name = 2;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string desc = 3;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // string icon = 12;
   void clear_icon() ;
   [[nodiscard]] const ::std::string& icon() const;
@@ -3256,8 +3173,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetEntryInfo final : public ::googl
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
-                          0, 41,
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          0, 33,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3285,8 +3202,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetEntryInfo final : public ::googl
         const PetEntryInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::google::protobuf::internal::ArenaStringPtr icon_;
     ::uint32_t id_;
     ::uint32_t category_;
@@ -3452,8 +3367,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetDimensionInfo final : public ::g
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 3,
-    kDescFieldNumber = 4,
     kDimensionIdFieldNumber = 1,
     kPoolIdFieldNumber = 2,
     kValueFieldNumber = 6,
@@ -3462,36 +3375,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetDimensionInfo final : public ::g
     kSortFieldNumber = 8,
     kAptitudeFieldNumber = 9,
   };
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string desc = 4;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // uint32 dimension_id = 1;
   void clear_dimension_id() ;
   [[nodiscard]] ::uint32_t dimension_id() const;
@@ -3566,8 +3449,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetDimensionInfo final : public ::g
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 9,
-                          0, 41,
+      ::google::protobuf::internal::TcParseTable<3, 7,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -3595,8 +3478,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetDimensionInfo final : public ::g
         const PetDimensionInfo& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t dimension_id_;
     ::uint32_t pool_id_;
     ::uint64_t value_;
@@ -8041,8 +7922,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetInfo final : public ::google::pr
     kDimensionsFieldNumber = 13,
     kSkillTableIdsFieldNumber = 15,
     kNameFieldNumber = 3,
-    kDescFieldNumber = 16,
-    kCultivationTierNameFieldNumber = 18,
     kCultivationArtKeyFieldNumber = 19,
     kCosmeticArtKeyFieldNumber = 23,
     kDerivedFieldNumber = 14,
@@ -8116,36 +7995,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetInfo final : public ::google::pr
   const ::std::string& _internal_name() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string desc = 16;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
-  // string cultivation_tier_name = 18;
-  void clear_cultivation_tier_name() ;
-  [[nodiscard]] const ::std::string& cultivation_tier_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_cultivation_tier_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_cultivation_tier_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_cultivation_tier_name();
-  void set_allocated_cultivation_tier_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_cultivation_tier_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_cultivation_tier_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_cultivation_tier_name();
 
   public:
   // string cultivation_art_key = 19;
@@ -8360,8 +8209,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetInfo final : public ::google::pr
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 23,
-                          4, 96,
+      ::google::protobuf::internal::TcParseTable<5, 21,
+                          4, 71,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -8393,8 +8242,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED PetInfo final : public ::google::pr
     ::google::protobuf::RepeatedField<::uint32_t> skill_table_ids_;
     ::google::protobuf::internal::CachedSize _skill_table_ids_cached_byte_size_;
     ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
-    ::google::protobuf::internal::ArenaStringPtr cultivation_tier_name_;
     ::google::protobuf::internal::ArenaStringPtr cultivation_art_key_;
     ::google::protobuf::internal::ArenaStringPtr cosmetic_art_key_;
     ::PetDerivedInfo* PROTOBUF_NULLABLE derived_;
@@ -12008,7 +11855,7 @@ class ScenePetClientPlayer_Stub final : public ScenePetClientPlayer {
 inline void PetDimensionInfo::clear_dimension_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.dimension_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t PetDimensionInfo::dimension_id() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.dimension_id)
@@ -12016,7 +11863,7 @@ inline ::uint32_t PetDimensionInfo::dimension_id() const {
 }
 inline void PetDimensionInfo::set_dimension_id(::uint32_t value) {
   _internal_set_dimension_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.dimension_id)
 }
 inline ::uint32_t PetDimensionInfo::_internal_dimension_id() const {
@@ -12032,7 +11879,7 @@ inline void PetDimensionInfo::_internal_set_dimension_id(::uint32_t value) {
 inline void PetDimensionInfo::clear_pool_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pool_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t PetDimensionInfo::pool_id() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.pool_id)
@@ -12040,7 +11887,7 @@ inline ::uint32_t PetDimensionInfo::pool_id() const {
 }
 inline void PetDimensionInfo::set_pool_id(::uint32_t value) {
   _internal_set_pool_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.pool_id)
 }
 inline ::uint32_t PetDimensionInfo::_internal_pool_id() const {
@@ -12052,139 +11899,11 @@ inline void PetDimensionInfo::_internal_set_pool_id(::uint32_t value) {
   _impl_.pool_id_ = value;
 }
 
-// string name = 3;
-inline void PetDimensionInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& PetDimensionInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetDimensionInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetDimensionInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetDimensionInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetDimensionInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PetDimensionInfo.name)
-  return _s;
-}
-inline const ::std::string& PetDimensionInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PetDimensionInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetDimensionInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetDimensionInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetDimensionInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetDimensionInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetDimensionInfo.name)
-}
-
-// string desc = 4;
-inline void PetDimensionInfo::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& PetDimensionInfo::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetDimensionInfo.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetDimensionInfo::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetDimensionInfo.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL PetDimensionInfo::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:PetDimensionInfo.desc)
-  return _s;
-}
-inline const ::std::string& PetDimensionInfo::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void PetDimensionInfo::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetDimensionInfo::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetDimensionInfo::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetDimensionInfo.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetDimensionInfo::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetDimensionInfo.desc)
-}
-
 // uint32 allocated = 5;
 inline void PetDimensionInfo::clear_allocated() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allocated_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PetDimensionInfo::allocated() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.allocated)
@@ -12192,7 +11911,7 @@ inline ::uint32_t PetDimensionInfo::allocated() const {
 }
 inline void PetDimensionInfo::set_allocated(::uint32_t value) {
   _internal_set_allocated(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.allocated)
 }
 inline ::uint32_t PetDimensionInfo::_internal_allocated() const {
@@ -12208,7 +11927,7 @@ inline void PetDimensionInfo::_internal_set_allocated(::uint32_t value) {
 inline void PetDimensionInfo::clear_value() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.value_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t PetDimensionInfo::value() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.value)
@@ -12216,7 +11935,7 @@ inline ::uint64_t PetDimensionInfo::value() const {
 }
 inline void PetDimensionInfo::set_value(::uint64_t value) {
   _internal_set_value(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.value)
 }
 inline ::uint64_t PetDimensionInfo::_internal_value() const {
@@ -12232,7 +11951,7 @@ inline void PetDimensionInfo::_internal_set_value(::uint64_t value) {
 inline void PetDimensionInfo::clear_cap() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t PetDimensionInfo::cap() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.cap)
@@ -12240,7 +11959,7 @@ inline ::uint32_t PetDimensionInfo::cap() const {
 }
 inline void PetDimensionInfo::set_cap(::uint32_t value) {
   _internal_set_cap(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.cap)
 }
 inline ::uint32_t PetDimensionInfo::_internal_cap() const {
@@ -12256,7 +11975,7 @@ inline void PetDimensionInfo::_internal_set_cap(::uint32_t value) {
 inline void PetDimensionInfo::clear_sort() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t PetDimensionInfo::sort() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.sort)
@@ -12264,7 +11983,7 @@ inline ::uint32_t PetDimensionInfo::sort() const {
 }
 inline void PetDimensionInfo::set_sort(::uint32_t value) {
   _internal_set_sort(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.sort)
 }
 inline ::uint32_t PetDimensionInfo::_internal_sort() const {
@@ -12280,7 +11999,7 @@ inline void PetDimensionInfo::_internal_set_sort(::uint32_t value) {
 inline void PetDimensionInfo::clear_aptitude() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.aptitude_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t PetDimensionInfo::aptitude() const {
   // @@protoc_insertion_point(field_get:PetDimensionInfo.aptitude)
@@ -12288,7 +12007,7 @@ inline ::uint32_t PetDimensionInfo::aptitude() const {
 }
 inline void PetDimensionInfo::set_aptitude(::uint32_t value) {
   _internal_set_aptitude(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PetDimensionInfo.aptitude)
 }
 inline ::uint32_t PetDimensionInfo::_internal_aptitude() const {
@@ -12504,7 +12223,7 @@ inline void PetDerivedInfo::_internal_set_mana(::uint64_t value) {
 inline void PetTierAscensionInfo::clear_next_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t PetTierAscensionInfo::next_tier() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.next_tier)
@@ -12512,7 +12231,7 @@ inline ::uint32_t PetTierAscensionInfo::next_tier() const {
 }
 inline void PetTierAscensionInfo::set_next_tier(::uint32_t value) {
   _internal_set_next_tier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.next_tier)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_next_tier() const {
@@ -12524,75 +12243,11 @@ inline void PetTierAscensionInfo::_internal_set_next_tier(::uint32_t value) {
   _impl_.next_tier_ = value;
 }
 
-// string next_tier_name = 2;
-inline void PetTierAscensionInfo::clear_next_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.next_tier_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& PetTierAscensionInfo::next_tier_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetTierAscensionInfo.next_tier_name)
-  return _internal_next_tier_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetTierAscensionInfo::set_next_tier_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.next_tier_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetTierAscensionInfo.next_tier_name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetTierAscensionInfo::mutable_next_tier_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_next_tier_name();
-  // @@protoc_insertion_point(field_mutable:PetTierAscensionInfo.next_tier_name)
-  return _s;
-}
-inline const ::std::string& PetTierAscensionInfo::_internal_next_tier_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.next_tier_name_.Get();
-}
-inline void PetTierAscensionInfo::_internal_set_next_tier_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.next_tier_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetTierAscensionInfo::_internal_mutable_next_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.next_tier_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetTierAscensionInfo::release_next_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetTierAscensionInfo.next_tier_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.next_tier_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.next_tier_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetTierAscensionInfo::set_allocated_next_tier_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.next_tier_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.next_tier_name_.IsDefault()) {
-    _impl_.next_tier_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetTierAscensionInfo.next_tier_name)
-}
-
 // string next_art_key = 3;
 inline void PetTierAscensionInfo::clear_next_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.next_art_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& PetTierAscensionInfo::next_art_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -12602,13 +12257,13 @@ inline const ::std::string& PetTierAscensionInfo::next_art_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PetTierAscensionInfo::set_next_art_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.next_art_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.next_art_key)
 }
 inline ::std::string* PROTOBUF_NONNULL PetTierAscensionInfo::mutable_next_art_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_next_art_key();
   // @@protoc_insertion_point(field_mutable:PetTierAscensionInfo.next_art_key)
   return _s;
@@ -12628,10 +12283,10 @@ inline ::std::string* PROTOBUF_NONNULL PetTierAscensionInfo::_internal_mutable_n
 inline ::std::string* PROTOBUF_NULLABLE PetTierAscensionInfo::release_next_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetTierAscensionInfo.next_art_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.next_art_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.next_art_key_.Set("", GetArena());
@@ -12641,9 +12296,9 @@ inline ::std::string* PROTOBUF_NULLABLE PetTierAscensionInfo::release_next_art_k
 inline void PetTierAscensionInfo::set_allocated_next_art_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.next_art_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.next_art_key_.IsDefault()) {
@@ -12656,7 +12311,7 @@ inline void PetTierAscensionInfo::set_allocated_next_art_key(::std::string* PROT
 inline void PetTierAscensionInfo::clear_min_pet_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.min_pet_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t PetTierAscensionInfo::min_pet_level() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.min_pet_level)
@@ -12664,7 +12319,7 @@ inline ::uint32_t PetTierAscensionInfo::min_pet_level() const {
 }
 inline void PetTierAscensionInfo::set_min_pet_level(::uint32_t value) {
   _internal_set_min_pet_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.min_pet_level)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_min_pet_level() const {
@@ -12680,7 +12335,7 @@ inline void PetTierAscensionInfo::_internal_set_min_pet_level(::uint32_t value) 
 inline void PetTierAscensionInfo::clear_cost_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cost_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PetTierAscensionInfo::cost_item_id() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.cost_item_id)
@@ -12688,7 +12343,7 @@ inline ::uint32_t PetTierAscensionInfo::cost_item_id() const {
 }
 inline void PetTierAscensionInfo::set_cost_item_id(::uint32_t value) {
   _internal_set_cost_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.cost_item_id)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_cost_item_id() const {
@@ -12704,7 +12359,7 @@ inline void PetTierAscensionInfo::_internal_set_cost_item_id(::uint32_t value) {
 inline void PetTierAscensionInfo::clear_cost_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cost_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t PetTierAscensionInfo::cost_item_count() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.cost_item_count)
@@ -12712,7 +12367,7 @@ inline ::uint32_t PetTierAscensionInfo::cost_item_count() const {
 }
 inline void PetTierAscensionInfo::set_cost_item_count(::uint32_t value) {
   _internal_set_cost_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.cost_item_count)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_cost_item_count() const {
@@ -12728,7 +12383,7 @@ inline void PetTierAscensionInfo::_internal_set_cost_item_count(::uint32_t value
 inline void PetTierAscensionInfo::clear_cost_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cost_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t PetTierAscensionInfo::cost_gold() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.cost_gold)
@@ -12736,7 +12391,7 @@ inline ::uint64_t PetTierAscensionInfo::cost_gold() const {
 }
 inline void PetTierAscensionInfo::set_cost_gold(::uint64_t value) {
   _internal_set_cost_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.cost_gold)
 }
 inline ::uint64_t PetTierAscensionInfo::_internal_cost_gold() const {
@@ -12752,7 +12407,7 @@ inline void PetTierAscensionInfo::_internal_set_cost_gold(::uint64_t value) {
 inline void PetTierAscensionInfo::clear_bonus_entry_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_entry_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t PetTierAscensionInfo::bonus_entry_points() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.bonus_entry_points)
@@ -12760,7 +12415,7 @@ inline ::uint32_t PetTierAscensionInfo::bonus_entry_points() const {
 }
 inline void PetTierAscensionInfo::set_bonus_entry_points(::uint32_t value) {
   _internal_set_bonus_entry_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.bonus_entry_points)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_bonus_entry_points() const {
@@ -12776,7 +12431,7 @@ inline void PetTierAscensionInfo::_internal_set_bonus_entry_points(::uint32_t va
 inline void PetTierAscensionInfo::clear_owned_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_item_count_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t PetTierAscensionInfo::owned_item_count() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.owned_item_count)
@@ -12784,7 +12439,7 @@ inline ::uint64_t PetTierAscensionInfo::owned_item_count() const {
 }
 inline void PetTierAscensionInfo::set_owned_item_count(::uint64_t value) {
   _internal_set_owned_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.owned_item_count)
 }
 inline ::uint64_t PetTierAscensionInfo::_internal_owned_item_count() const {
@@ -12800,7 +12455,7 @@ inline void PetTierAscensionInfo::_internal_set_owned_item_count(::uint64_t valu
 inline void PetTierAscensionInfo::clear_can_ascend() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_ascend_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline bool PetTierAscensionInfo::can_ascend() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.can_ascend)
@@ -12808,7 +12463,7 @@ inline bool PetTierAscensionInfo::can_ascend() const {
 }
 inline void PetTierAscensionInfo::set_can_ascend(bool value) {
   _internal_set_can_ascend(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.can_ascend)
 }
 inline bool PetTierAscensionInfo::_internal_can_ascend() const {
@@ -12824,7 +12479,7 @@ inline void PetTierAscensionInfo::_internal_set_can_ascend(bool value) {
 inline void PetTierAscensionInfo::clear_block_tip_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.block_tip_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t PetTierAscensionInfo::block_tip_id() const {
   // @@protoc_insertion_point(field_get:PetTierAscensionInfo.block_tip_id)
@@ -12832,7 +12487,7 @@ inline ::uint32_t PetTierAscensionInfo::block_tip_id() const {
 }
 inline void PetTierAscensionInfo::set_block_tip_id(::uint32_t value) {
   _internal_set_block_tip_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:PetTierAscensionInfo.block_tip_id)
 }
 inline ::uint32_t PetTierAscensionInfo::_internal_block_tip_id() const {
@@ -12852,7 +12507,7 @@ inline void PetTierAscensionInfo::_internal_set_block_tip_id(::uint32_t value) {
 inline void PetInfo::clear_pet_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t PetInfo::pet_id() const {
   // @@protoc_insertion_point(field_get:PetInfo.pet_id)
@@ -12860,7 +12515,7 @@ inline ::uint64_t PetInfo::pet_id() const {
 }
 inline void PetInfo::set_pet_id(::uint64_t value) {
   _internal_set_pet_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:PetInfo.pet_id)
 }
 inline ::uint64_t PetInfo::_internal_pet_id() const {
@@ -12876,7 +12531,7 @@ inline void PetInfo::_internal_set_pet_id(::uint64_t value) {
 inline void PetInfo::clear_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t PetInfo::pet_table_id() const {
   // @@protoc_insertion_point(field_get:PetInfo.pet_table_id)
@@ -12884,7 +12539,7 @@ inline ::uint32_t PetInfo::pet_table_id() const {
 }
 inline void PetInfo::set_pet_table_id(::uint32_t value) {
   _internal_set_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:PetInfo.pet_table_id)
 }
 inline ::uint32_t PetInfo::_internal_pet_table_id() const {
@@ -12964,7 +12619,7 @@ inline void PetInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) 
 inline void PetInfo::clear_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t PetInfo::level() const {
   // @@protoc_insertion_point(field_get:PetInfo.level)
@@ -12972,7 +12627,7 @@ inline ::uint32_t PetInfo::level() const {
 }
 inline void PetInfo::set_level(::uint32_t value) {
   _internal_set_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:PetInfo.level)
 }
 inline ::uint32_t PetInfo::_internal_level() const {
@@ -12988,7 +12643,7 @@ inline void PetInfo::_internal_set_level(::uint32_t value) {
 inline void PetInfo::clear_quality() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.quality_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t PetInfo::quality() const {
   // @@protoc_insertion_point(field_get:PetInfo.quality)
@@ -12996,7 +12651,7 @@ inline ::uint32_t PetInfo::quality() const {
 }
 inline void PetInfo::set_quality(::uint32_t value) {
   _internal_set_quality(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:PetInfo.quality)
 }
 inline ::uint32_t PetInfo::_internal_quality() const {
@@ -13012,7 +12667,7 @@ inline void PetInfo::_internal_set_quality(::uint32_t value) {
 inline void PetInfo::clear_model_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.model_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t PetInfo::model_id() const {
   // @@protoc_insertion_point(field_get:PetInfo.model_id)
@@ -13020,7 +12675,7 @@ inline ::uint32_t PetInfo::model_id() const {
 }
 inline void PetInfo::set_model_id(::uint32_t value) {
   _internal_set_model_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:PetInfo.model_id)
 }
 inline ::uint32_t PetInfo::_internal_model_id() const {
@@ -13036,7 +12691,7 @@ inline void PetInfo::_internal_set_model_id(::uint32_t value) {
 inline void PetInfo::clear_is_active() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.is_active_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool PetInfo::is_active() const {
   // @@protoc_insertion_point(field_get:PetInfo.is_active)
@@ -13044,7 +12699,7 @@ inline bool PetInfo::is_active() const {
 }
 inline void PetInfo::set_is_active(bool value) {
   _internal_set_is_active(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:PetInfo.is_active)
 }
 inline bool PetInfo::_internal_is_active() const {
@@ -13060,7 +12715,7 @@ inline void PetInfo::_internal_set_is_active(bool value) {
 inline void PetInfo::clear_total_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.total_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t PetInfo::total_points() const {
   // @@protoc_insertion_point(field_get:PetInfo.total_points)
@@ -13068,7 +12723,7 @@ inline ::uint32_t PetInfo::total_points() const {
 }
 inline void PetInfo::set_total_points(::uint32_t value) {
   _internal_set_total_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:PetInfo.total_points)
 }
 inline ::uint32_t PetInfo::_internal_total_points() const {
@@ -13084,7 +12739,7 @@ inline void PetInfo::_internal_set_total_points(::uint32_t value) {
 inline void PetInfo::clear_remaining_points() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.remaining_points_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t PetInfo::remaining_points() const {
   // @@protoc_insertion_point(field_get:PetInfo.remaining_points)
@@ -13092,7 +12747,7 @@ inline ::uint32_t PetInfo::remaining_points() const {
 }
 inline void PetInfo::set_remaining_points(::uint32_t value) {
   _internal_set_remaining_points(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:PetInfo.remaining_points)
 }
 inline ::uint32_t PetInfo::_internal_remaining_points() const {
@@ -13108,7 +12763,7 @@ inline void PetInfo::_internal_set_remaining_points(::uint32_t value) {
 inline void PetInfo::clear_pool_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pool_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline ::uint32_t PetInfo::pool_id() const {
   // @@protoc_insertion_point(field_get:PetInfo.pool_id)
@@ -13116,7 +12771,7 @@ inline ::uint32_t PetInfo::pool_id() const {
 }
 inline void PetInfo::set_pool_id(::uint32_t value) {
   _internal_set_pool_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:PetInfo.pool_id)
 }
 inline ::uint32_t PetInfo::_internal_pool_id() const {
@@ -13132,7 +12787,7 @@ inline void PetInfo::_internal_set_pool_id(::uint32_t value) {
 inline void PetInfo::clear_reset_cost_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reset_cost_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline ::uint64_t PetInfo::reset_cost_gold() const {
   // @@protoc_insertion_point(field_get:PetInfo.reset_cost_gold)
@@ -13140,7 +12795,7 @@ inline ::uint64_t PetInfo::reset_cost_gold() const {
 }
 inline void PetInfo::set_reset_cost_gold(::uint64_t value) {
   _internal_set_reset_cost_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:PetInfo.reset_cost_gold)
 }
 inline ::uint64_t PetInfo::_internal_reset_cost_gold() const {
@@ -13156,7 +12811,7 @@ inline void PetInfo::_internal_set_reset_cost_gold(::uint64_t value) {
 inline void PetInfo::clear_growth() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.growth_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline ::uint32_t PetInfo::growth() const {
   // @@protoc_insertion_point(field_get:PetInfo.growth)
@@ -13164,7 +12819,7 @@ inline ::uint32_t PetInfo::growth() const {
 }
 inline void PetInfo::set_growth(::uint32_t value) {
   _internal_set_growth(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:PetInfo.growth)
 }
 inline ::uint32_t PetInfo::_internal_growth() const {
@@ -13233,14 +12888,14 @@ PetInfo::_internal_mutable_dimensions() {
 
 // .PetDerivedInfo derived = 14;
 inline bool PetInfo::has_derived() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000080U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000020U);
   PROTOBUF_ASSUME(!value || _impl_.derived_ != nullptr);
   return value;
 }
 inline void PetInfo::clear_derived() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.derived_ != nullptr) _impl_.derived_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline const ::PetDerivedInfo& PetInfo::_internal_derived() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -13259,16 +12914,16 @@ inline void PetInfo::unsafe_arena_set_allocated_derived(
   }
   _impl_.derived_ = reinterpret_cast<::PetDerivedInfo*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:PetInfo.derived)
 }
 inline ::PetDerivedInfo* PROTOBUF_NULLABLE PetInfo::release_derived() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::PetDerivedInfo* released = _impl_.derived_;
   _impl_.derived_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -13288,7 +12943,7 @@ inline ::PetDerivedInfo* PROTOBUF_NULLABLE PetInfo::unsafe_arena_release_derived
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetInfo.derived)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::PetDerivedInfo* temp = _impl_.derived_;
   _impl_.derived_ = nullptr;
   return temp;
@@ -13303,7 +12958,7 @@ inline ::PetDerivedInfo* PROTOBUF_NONNULL PetInfo::_internal_mutable_derived() {
 }
 inline ::PetDerivedInfo* PROTOBUF_NONNULL PetInfo::mutable_derived()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::PetDerivedInfo* _msg = _internal_mutable_derived();
   // @@protoc_insertion_point(field_mutable:PetInfo.derived)
   return _msg;
@@ -13320,9 +12975,9 @@ inline void PetInfo::set_allocated_derived(::PetDerivedInfo* PROTOBUF_NULLABLE v
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
 
   _impl_.derived_ = reinterpret_cast<::PetDerivedInfo*>(value);
@@ -13384,7 +13039,7 @@ PetInfo::_internal_mutable_skill_table_ids() {
 inline void PetInfo::clear_cultivation_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cultivation_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline ::uint32_t PetInfo::cultivation_tier() const {
   // @@protoc_insertion_point(field_get:PetInfo.cultivation_tier)
@@ -13392,7 +13047,7 @@ inline ::uint32_t PetInfo::cultivation_tier() const {
 }
 inline void PetInfo::set_cultivation_tier(::uint32_t value) {
   _internal_set_cultivation_tier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:PetInfo.cultivation_tier)
 }
 inline ::uint32_t PetInfo::_internal_cultivation_tier() const {
@@ -13404,75 +13059,11 @@ inline void PetInfo::_internal_set_cultivation_tier(::uint32_t value) {
   _impl_.cultivation_tier_ = value;
 }
 
-// string cultivation_tier_name = 18;
-inline void PetInfo::clear_cultivation_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.cultivation_tier_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline const ::std::string& PetInfo::cultivation_tier_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetInfo.cultivation_tier_name)
-  return _internal_cultivation_tier_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetInfo::set_cultivation_tier_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  _impl_.cultivation_tier_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetInfo.cultivation_tier_name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetInfo::mutable_cultivation_tier_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  ::std::string* _s = _internal_mutable_cultivation_tier_name();
-  // @@protoc_insertion_point(field_mutable:PetInfo.cultivation_tier_name)
-  return _s;
-}
-inline const ::std::string& PetInfo::_internal_cultivation_tier_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.cultivation_tier_name_.Get();
-}
-inline void PetInfo::_internal_set_cultivation_tier_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.cultivation_tier_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetInfo::_internal_mutable_cultivation_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.cultivation_tier_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_cultivation_tier_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetInfo.cultivation_tier_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  auto* released = _impl_.cultivation_tier_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.cultivation_tier_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetInfo::set_allocated_cultivation_tier_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-  }
-  _impl_.cultivation_tier_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.cultivation_tier_name_.IsDefault()) {
-    _impl_.cultivation_tier_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetInfo.cultivation_tier_name)
-}
-
 // string cultivation_art_key = 19;
 inline void PetInfo::clear_cultivation_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cultivation_art_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& PetInfo::cultivation_art_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13482,13 +13073,13 @@ inline const ::std::string& PetInfo::cultivation_art_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PetInfo::set_cultivation_art_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.cultivation_art_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PetInfo.cultivation_art_key)
 }
 inline ::std::string* PROTOBUF_NONNULL PetInfo::mutable_cultivation_art_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_cultivation_art_key();
   // @@protoc_insertion_point(field_mutable:PetInfo.cultivation_art_key)
   return _s;
@@ -13508,10 +13099,10 @@ inline ::std::string* PROTOBUF_NONNULL PetInfo::_internal_mutable_cultivation_ar
 inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_cultivation_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetInfo.cultivation_art_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.cultivation_art_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.cultivation_art_key_.Set("", GetArena());
@@ -13521,9 +13112,9 @@ inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_cultivation_art_key() {
 inline void PetInfo::set_allocated_cultivation_art_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.cultivation_art_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.cultivation_art_key_.IsDefault()) {
@@ -13534,14 +13125,14 @@ inline void PetInfo::set_allocated_cultivation_art_key(::std::string* PROTOBUF_N
 
 // .PetEntriesInfo entries = 20;
 inline bool PetInfo::has_entries() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000100U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000040U);
   PROTOBUF_ASSUME(!value || _impl_.entries_ != nullptr);
   return value;
 }
 inline void PetInfo::clear_entries() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.entries_ != nullptr) _impl_.entries_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline const ::PetEntriesInfo& PetInfo::_internal_entries() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -13560,16 +13151,16 @@ inline void PetInfo::unsafe_arena_set_allocated_entries(
   }
   _impl_.entries_ = reinterpret_cast<::PetEntriesInfo*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:PetInfo.entries)
 }
 inline ::PetEntriesInfo* PROTOBUF_NULLABLE PetInfo::release_entries() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::PetEntriesInfo* released = _impl_.entries_;
   _impl_.entries_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -13589,7 +13180,7 @@ inline ::PetEntriesInfo* PROTOBUF_NULLABLE PetInfo::unsafe_arena_release_entries
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetInfo.entries)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::PetEntriesInfo* temp = _impl_.entries_;
   _impl_.entries_ = nullptr;
   return temp;
@@ -13604,7 +13195,7 @@ inline ::PetEntriesInfo* PROTOBUF_NONNULL PetInfo::_internal_mutable_entries() {
 }
 inline ::PetEntriesInfo* PROTOBUF_NONNULL PetInfo::mutable_entries()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::PetEntriesInfo* _msg = _internal_mutable_entries();
   // @@protoc_insertion_point(field_mutable:PetInfo.entries)
   return _msg;
@@ -13621,9 +13212,9 @@ inline void PetInfo::set_allocated_entries(::PetEntriesInfo* PROTOBUF_NULLABLE v
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
 
   _impl_.entries_ = reinterpret_cast<::PetEntriesInfo*>(value);
@@ -13632,14 +13223,14 @@ inline void PetInfo::set_allocated_entries(::PetEntriesInfo* PROTOBUF_NULLABLE v
 
 // .PetTierAscensionInfo next_tier = 21;
 inline bool PetInfo::has_next_tier() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000200U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000080U);
   PROTOBUF_ASSUME(!value || _impl_.next_tier_ != nullptr);
   return value;
 }
 inline void PetInfo::clear_next_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.next_tier_ != nullptr) _impl_.next_tier_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline const ::PetTierAscensionInfo& PetInfo::_internal_next_tier() const {
   ::google::protobuf::internal::TSanRead(&_impl_);
@@ -13658,16 +13249,16 @@ inline void PetInfo::unsafe_arena_set_allocated_next_tier(
   }
   _impl_.next_tier_ = reinterpret_cast<::PetTierAscensionInfo*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:PetInfo.next_tier)
 }
 inline ::PetTierAscensionInfo* PROTOBUF_NULLABLE PetInfo::release_next_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   ::PetTierAscensionInfo* released = _impl_.next_tier_;
   _impl_.next_tier_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -13687,7 +13278,7 @@ inline ::PetTierAscensionInfo* PROTOBUF_NULLABLE PetInfo::unsafe_arena_release_n
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetInfo.next_tier)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   ::PetTierAscensionInfo* temp = _impl_.next_tier_;
   _impl_.next_tier_ = nullptr;
   return temp;
@@ -13702,7 +13293,7 @@ inline ::PetTierAscensionInfo* PROTOBUF_NONNULL PetInfo::_internal_mutable_next_
 }
 inline ::PetTierAscensionInfo* PROTOBUF_NONNULL PetInfo::mutable_next_tier()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   ::PetTierAscensionInfo* _msg = _internal_mutable_next_tier();
   // @@protoc_insertion_point(field_mutable:PetInfo.next_tier)
   return _msg;
@@ -13719,84 +13310,20 @@ inline void PetInfo::set_allocated_next_tier(::PetTierAscensionInfo* PROTOBUF_NU
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
   }
 
   _impl_.next_tier_ = reinterpret_cast<::PetTierAscensionInfo*>(value);
   // @@protoc_insertion_point(field_set_allocated:PetInfo.next_tier)
 }
 
-// string desc = 16;
-inline void PetInfo::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& PetInfo::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetInfo.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetInfo::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetInfo.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL PetInfo::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:PetInfo.desc)
-  return _s;
-}
-inline const ::std::string& PetInfo::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void PetInfo::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetInfo::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetInfo.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetInfo::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetInfo.desc)
-}
-
 // uint32 cosmetic_id = 22;
 inline void PetInfo::clear_cosmetic_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline ::uint32_t PetInfo::cosmetic_id() const {
   // @@protoc_insertion_point(field_get:PetInfo.cosmetic_id)
@@ -13804,7 +13331,7 @@ inline ::uint32_t PetInfo::cosmetic_id() const {
 }
 inline void PetInfo::set_cosmetic_id(::uint32_t value) {
   _internal_set_cosmetic_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:PetInfo.cosmetic_id)
 }
 inline ::uint32_t PetInfo::_internal_cosmetic_id() const {
@@ -13820,7 +13347,7 @@ inline void PetInfo::_internal_set_cosmetic_id(::uint32_t value) {
 inline void PetInfo::clear_cosmetic_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cosmetic_art_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& PetInfo::cosmetic_art_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -13830,13 +13357,13 @@ inline const ::std::string& PetInfo::cosmetic_art_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PetInfo::set_cosmetic_art_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.cosmetic_art_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PetInfo.cosmetic_art_key)
 }
 inline ::std::string* PROTOBUF_NONNULL PetInfo::mutable_cosmetic_art_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_cosmetic_art_key();
   // @@protoc_insertion_point(field_mutable:PetInfo.cosmetic_art_key)
   return _s;
@@ -13856,10 +13383,10 @@ inline ::std::string* PROTOBUF_NONNULL PetInfo::_internal_mutable_cosmetic_art_k
 inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_cosmetic_art_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetInfo.cosmetic_art_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.cosmetic_art_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.cosmetic_art_key_.Set("", GetArena());
@@ -13869,9 +13396,9 @@ inline ::std::string* PROTOBUF_NULLABLE PetInfo::release_cosmetic_art_key() {
 inline void PetInfo::set_allocated_cosmetic_art_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.cosmetic_art_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.cosmetic_art_key_.IsDefault()) {
@@ -16191,7 +15718,7 @@ inline void GmGrantPetResponse::_internal_set_pet_id(::uint64_t value) {
 inline void PetShopOffer::clear_pet_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.pet_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t PetShopOffer::pet_table_id() const {
   // @@protoc_insertion_point(field_get:PetShopOffer.pet_table_id)
@@ -16199,7 +15726,7 @@ inline ::uint32_t PetShopOffer::pet_table_id() const {
 }
 inline void PetShopOffer::set_pet_table_id(::uint32_t value) {
   _internal_set_pet_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:PetShopOffer.pet_table_id)
 }
 inline ::uint32_t PetShopOffer::_internal_pet_table_id() const {
@@ -16211,75 +15738,11 @@ inline void PetShopOffer::_internal_set_pet_table_id(::uint32_t value) {
   _impl_.pet_table_id_ = value;
 }
 
-// string name = 2;
-inline void PetShopOffer::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& PetShopOffer::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetShopOffer.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetShopOffer::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetShopOffer.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetShopOffer::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PetShopOffer.name)
-  return _s;
-}
-inline const ::std::string& PetShopOffer::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PetShopOffer::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetShopOffer::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetShopOffer::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetShopOffer.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetShopOffer::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetShopOffer.name)
-}
-
 // uint32 model_id = 3;
 inline void PetShopOffer::clear_model_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.model_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t PetShopOffer::model_id() const {
   // @@protoc_insertion_point(field_get:PetShopOffer.model_id)
@@ -16287,7 +15750,7 @@ inline ::uint32_t PetShopOffer::model_id() const {
 }
 inline void PetShopOffer::set_model_id(::uint32_t value) {
   _internal_set_model_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:PetShopOffer.model_id)
 }
 inline ::uint32_t PetShopOffer::_internal_model_id() const {
@@ -16303,7 +15766,7 @@ inline void PetShopOffer::_internal_set_model_id(::uint32_t value) {
 inline void PetShopOffer::clear_unlock_level() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.unlock_level_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PetShopOffer::unlock_level() const {
   // @@protoc_insertion_point(field_get:PetShopOffer.unlock_level)
@@ -16311,7 +15774,7 @@ inline ::uint32_t PetShopOffer::unlock_level() const {
 }
 inline void PetShopOffer::set_unlock_level(::uint32_t value) {
   _internal_set_unlock_level(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PetShopOffer.unlock_level)
 }
 inline ::uint32_t PetShopOffer::_internal_unlock_level() const {
@@ -16327,7 +15790,7 @@ inline void PetShopOffer::_internal_set_unlock_level(::uint32_t value) {
 inline void PetShopOffer::clear_price_gold() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_gold_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint64_t PetShopOffer::price_gold() const {
   // @@protoc_insertion_point(field_get:PetShopOffer.price_gold)
@@ -16335,7 +15798,7 @@ inline ::uint64_t PetShopOffer::price_gold() const {
 }
 inline void PetShopOffer::set_price_gold(::uint64_t value) {
   _internal_set_price_gold(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PetShopOffer.price_gold)
 }
 inline ::uint64_t PetShopOffer::_internal_price_gold() const {
@@ -16345,70 +15808,6 @@ inline ::uint64_t PetShopOffer::_internal_price_gold() const {
 inline void PetShopOffer::_internal_set_price_gold(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_gold_ = value;
-}
-
-// string desc = 6;
-inline void PetShopOffer::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& PetShopOffer::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetShopOffer.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetShopOffer::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetShopOffer.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL PetShopOffer::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:PetShopOffer.desc)
-  return _s;
-}
-inline const ::std::string& PetShopOffer::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void PetShopOffer::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetShopOffer::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetShopOffer::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetShopOffer.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetShopOffer::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetShopOffer.desc)
 }
 
 // -------------------------------------------------------------------
@@ -16966,7 +16365,7 @@ inline void BuyPetResponse::_internal_set_next_purchase_sequence(::uint64_t valu
 inline void PetEntryInfo::clear_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t PetEntryInfo::id() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.id)
@@ -16974,7 +16373,7 @@ inline ::uint32_t PetEntryInfo::id() const {
 }
 inline void PetEntryInfo::set_id(::uint32_t value) {
   _internal_set_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.id)
 }
 inline ::uint32_t PetEntryInfo::_internal_id() const {
@@ -16986,139 +16385,11 @@ inline void PetEntryInfo::_internal_set_id(::uint32_t value) {
   _impl_.id_ = value;
 }
 
-// string name = 2;
-inline void PetEntryInfo::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& PetEntryInfo::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetEntryInfo.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetEntryInfo::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetEntryInfo.name)
-}
-inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:PetEntryInfo.name)
-  return _s;
-}
-inline const ::std::string& PetEntryInfo::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void PetEntryInfo::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetEntryInfo::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetEntryInfo.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetEntryInfo::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetEntryInfo.name)
-}
-
-// string desc = 3;
-inline void PetEntryInfo::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& PetEntryInfo::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:PetEntryInfo.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void PetEntryInfo::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:PetEntryInfo.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:PetEntryInfo.desc)
-  return _s;
-}
-inline const ::std::string& PetEntryInfo::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void PetEntryInfo::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE PetEntryInfo::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:PetEntryInfo.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void PetEntryInfo::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:PetEntryInfo.desc)
-}
-
 // uint32 category = 4;
 inline void PetEntryInfo::clear_category() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.category_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t PetEntryInfo::category() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.category)
@@ -17126,7 +16397,7 @@ inline ::uint32_t PetEntryInfo::category() const {
 }
 inline void PetEntryInfo::set_category(::uint32_t value) {
   _internal_set_category(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.category)
 }
 inline ::uint32_t PetEntryInfo::_internal_category() const {
@@ -17142,7 +16413,7 @@ inline void PetEntryInfo::_internal_set_category(::uint32_t value) {
 inline void PetEntryInfo::clear_channel() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.channel_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t PetEntryInfo::channel() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.channel)
@@ -17150,7 +16421,7 @@ inline ::uint32_t PetEntryInfo::channel() const {
 }
 inline void PetEntryInfo::set_channel(::uint32_t value) {
   _internal_set_channel(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.channel)
 }
 inline ::uint32_t PetEntryInfo::_internal_channel() const {
@@ -17166,7 +16437,7 @@ inline void PetEntryInfo::_internal_set_channel(::uint32_t value) {
 inline void PetEntryInfo::clear_state_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.state_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t PetEntryInfo::state_kind() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.state_kind)
@@ -17174,7 +16445,7 @@ inline ::uint32_t PetEntryInfo::state_kind() const {
 }
 inline void PetEntryInfo::set_state_kind(::uint32_t value) {
   _internal_set_state_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.state_kind)
 }
 inline ::uint32_t PetEntryInfo::_internal_state_kind() const {
@@ -17190,7 +16461,7 @@ inline void PetEntryInfo::_internal_set_state_kind(::uint32_t value) {
 inline void PetEntryInfo::clear_cap() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.cap_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t PetEntryInfo::cap() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.cap)
@@ -17198,7 +16469,7 @@ inline ::uint32_t PetEntryInfo::cap() const {
 }
 inline void PetEntryInfo::set_cap(::uint32_t value) {
   _internal_set_cap(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.cap)
 }
 inline ::uint32_t PetEntryInfo::_internal_cap() const {
@@ -17214,7 +16485,7 @@ inline void PetEntryInfo::_internal_set_cap(::uint32_t value) {
 inline void PetEntryInfo::clear_per_point_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.per_point_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t PetEntryInfo::per_point_bps() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.per_point_bps)
@@ -17222,7 +16493,7 @@ inline ::uint32_t PetEntryInfo::per_point_bps() const {
 }
 inline void PetEntryInfo::set_per_point_bps(::uint32_t value) {
   _internal_set_per_point_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.per_point_bps)
 }
 inline ::uint32_t PetEntryInfo::_internal_per_point_bps() const {
@@ -17238,7 +16509,7 @@ inline void PetEntryInfo::_internal_set_per_point_bps(::uint32_t value) {
 inline void PetEntryInfo::clear_allocated() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.allocated_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t PetEntryInfo::allocated() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.allocated)
@@ -17246,7 +16517,7 @@ inline ::uint32_t PetEntryInfo::allocated() const {
 }
 inline void PetEntryInfo::set_allocated(::uint32_t value) {
   _internal_set_allocated(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.allocated)
 }
 inline ::uint32_t PetEntryInfo::_internal_allocated() const {
@@ -17262,7 +16533,7 @@ inline void PetEntryInfo::_internal_set_allocated(::uint32_t value) {
 inline void PetEntryInfo::clear_effective_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effective_bps_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t PetEntryInfo::effective_bps() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.effective_bps)
@@ -17270,7 +16541,7 @@ inline ::uint32_t PetEntryInfo::effective_bps() const {
 }
 inline void PetEntryInfo::set_effective_bps(::uint32_t value) {
   _internal_set_effective_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.effective_bps)
 }
 inline ::uint32_t PetEntryInfo::_internal_effective_bps() const {
@@ -17286,7 +16557,7 @@ inline void PetEntryInfo::_internal_set_effective_bps(::uint32_t value) {
 inline void PetEntryInfo::clear_sort() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t PetEntryInfo::sort() const {
   // @@protoc_insertion_point(field_get:PetEntryInfo.sort)
@@ -17294,7 +16565,7 @@ inline ::uint32_t PetEntryInfo::sort() const {
 }
 inline void PetEntryInfo::set_sort(::uint32_t value) {
   _internal_set_sort(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:PetEntryInfo.sort)
 }
 inline ::uint32_t PetEntryInfo::_internal_sort() const {
@@ -17310,7 +16581,7 @@ inline void PetEntryInfo::_internal_set_sort(::uint32_t value) {
 inline void PetEntryInfo::clear_icon() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& PetEntryInfo::icon() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -17320,13 +16591,13 @@ inline const ::std::string& PetEntryInfo::icon() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void PetEntryInfo::set_icon(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:PetEntryInfo.icon)
 }
 inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::mutable_icon()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon();
   // @@protoc_insertion_point(field_mutable:PetEntryInfo.icon)
   return _s;
@@ -17346,10 +16617,10 @@ inline ::std::string* PROTOBUF_NONNULL PetEntryInfo::_internal_mutable_icon() {
 inline ::std::string* PROTOBUF_NULLABLE PetEntryInfo::release_icon() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:PetEntryInfo.icon)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_.Set("", GetArena());
@@ -17359,9 +16630,9 @@ inline ::std::string* PROTOBUF_NULLABLE PetEntryInfo::release_icon() {
 inline void PetEntryInfo::set_allocated_icon(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_.IsDefault()) {

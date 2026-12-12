@@ -121,7 +121,7 @@ Commit
 | `go/friend/internal/metrics/`(新) | `friend_push_total` / `friend_rate_quota_total` / `friend_online_lookup_total` / `friend_sweep_pending_rows`;label 全是有限枚举、**不含 player_id**;`Start` 里预建全部 label 组合的 0 值序列 |
 | `go/friend/internal/data/tables.go`(新) | 库名常量 + 表清单(顺序固定 边 → 申请 → 配额 → 拉黑) |
 | `go/friend/internal/svc/servicecontext.go` | 双 Redis 句柄(`SharedRedis` 契约 key 唯一句柄 / `FriendRedis` 私有 key);MySQL DSN 带 `sql_mode=STRICT_TRANS_TABLES`;删掉 `LoadTables`(friend 不读运行时配表) |
-| `go/friend/friend.go`(+ 测试) | 照 `go/trade/trade.go` 逐段移植:`-migrate` / `-allow-modify` 与 D-14 退出码、`ensureSchema` 的 Up/Plan 两态、先起服再注册、`advertisedHost` 按 `POD_IP` 回落、拦截器四层顺序 |
+| `go/friend/friend.go`(+ 测试) | 照 `go/trade/trade.go` 逐段移植:`-migrate` / `-allow-modify` 与 D-14 退出码、`ensureSchema` 的 Up/Plan 两态〔2026-12-11 更正:现在只剩只读 Plan 一态,`ensureSchema` 不再收 `up`,见 port-decisions「D-14 修订(2026-12-11)」〕、先起服再注册、`advertisedHost` 按 `POD_IP` 回落、拦截器四层顺序 |
 | 删除 `go/friend/internal/node/` | 改用 `shared/noderegistry`(D-11 / 契约 §2) |
 | `docs/design/xuanming-port-decisions-20260910.md` | **追加** D-10 修订(2026-09-18):就绪闸退役 |
 

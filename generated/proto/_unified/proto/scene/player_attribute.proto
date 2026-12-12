@@ -12,15 +12,16 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 
 // 角色属性加点客户端协议(设计文档 docs/design/player-attribute-allocation.md §4)。
 //
-// 面板全量下发(AttributePanelInfo):客户端零配表,维度名/说明/上限/剩余点全部来自服务器;
+// 面板全量下发(AttributePanelInfo):数值、上限、剩余点全部来自服务器;维度名 / 说明由客户端按 ID 查自己的配置表;
 // 每个写操作成功后都回全量面板,客户端直接覆盖本地状态,不做增量合并。
 
 // 维度(角色属性点池:体质 / 灵力 / 力量 / 敏捷;2026-09-14 删相性 / 仙魔两池)
 message AttributeDimensionInfo {
   uint32 dimension_id = 1;
   uint32 pool_id = 2;
-  string name = 3;
-  string desc = 4;         // 悬浮说明,如"体质:提高气血上限和防御。"
+  // 原 name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（AttributeDimension 表，按 dimension_id）。
+  reserved 3, 4;
+  reserved "name", "desc";
   uint32 allocated = 5;    // 当前方案已分配点
   uint64 value = 6;        // 面板显示值 = 自然成长 + 生效的已分配 + 外部加成。只是**点数**,不能反推收益:
                            // 2026-09-13 起角色属性点的已分配部分按百分比公式换算,与自然成长的每点系数差几十倍。
@@ -34,8 +35,10 @@ message AttributeDimensionInfo {
 
 // 点数池(角色目前只有属性点池;2026-09-14 删相性点 / 仙魔点池)
 message AttributePoolInfo {
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（AttributePool 表，按 pool_id）。
+  reserved 2;
+  reserved "name";
   uint32 pool_id = 1;
-  string name = 2;
   uint32 total = 3;        // 总点数(等级换算 + 额外点)
   uint32 remaining = 4;    // 剩余可分配 = 池生效 ? max(0, total − 本池已分配 − 本版本解释不了的维度上的点) : 0(设计文档 §3.3)
   uint32 dimension_cap = 5;
@@ -65,10 +68,13 @@ message DerivedAttributeInfo {
 // 服务器下发终值:必杀率含角色基础暴击率,抗物理 / 抗法术含基础抗性。
 message CombatAttributeInfo {
   uint32 combat_id = 1;    // 与 CombatAttributes 的字段号一致
-  string name = 2;
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用；改发 attribute_id，客户端查 EquipAttribute 表取名字。
+  reserved 2;
+  reserved "name";
   uint64 value = 3;
   bool percent = 4;        // true = 显示成 N%
   uint32 sort = 5;
+  uint32 attribute_id = 6; // 提供本行名字 / 百分比 / 排序的 EquipAttribute 行 id(effect = 5 且 effect_param = combat_id 的行)
 }
 
 message AttributePanelInfo {

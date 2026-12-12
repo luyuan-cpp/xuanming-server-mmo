@@ -18,6 +18,7 @@
 #include "client/network_probe_security.h"
 #include "battle_admission_advertise.h"
 #include "node/system/node/node_admission_publisher.h"
+#include "battle_fault_point.h"
 #include "battle_security.h"
 #include "node_config_manager.h"
 #include "time/comp/timer_task_comp.h"
@@ -234,6 +235,34 @@ namespace
         }
     }
 
+    // 启动:故障演练用的故障点(battle_fault_point.h)。只在 dev / test 运行模式下点名开启;生产模式或认不出的名字一律不开、打 ERROR,
+    // 照常启动(只是演练开关,开不了不影响服务)。开启时另往 stderr 直写一行 armed,演练脚本认它(tools/scripts/lib/fault_drill_common.ps1)。
+    void ConfigureFaultPoint()
+    {
+        const char *raw = std::getenv(battle_fault_point::kEnv);
+        const auto resolution =
+            battle_fault_point::Resolve(raw != nullptr ? std::string_view(raw) : std::string_view{}, battle_security::CurrentRunMode());
+        switch (resolution.verdict)
+        {
+        case battle_fault_point::Verdict::kNotRequested:
+            break;
+        case battle_fault_point::Verdict::kArmed:
+            LOG_WARN << "[FaultPoint] armed: " << battle_fault_point::Name(resolution.point)
+                     << " -- this process exits on purpose when the point is reached (fault drill only)";
+            battle_fault_point::AnnounceArmed(resolution.point);
+            break;
+        case battle_fault_point::Verdict::kRefusedInProd:
+            LOG_ERROR << "[FaultPoint] " << battle_fault_point::kEnv << " is set but " << battle_security::kRunModeEnv
+                      << " is not dev or test; fault points stay disabled";
+            break;
+        case battle_fault_point::Verdict::kUnknownName:
+            LOG_ERROR << "[FaultPoint] unknown fault point name in " << battle_fault_point::kEnv
+                      << "; fault points stay disabled";
+            break;
+        }
+        BattleRoomManager::Instance().SetFaultPoint(resolution.point);
+    }
+
     // 启动:客户端直连的准入参数(client/battle_connection_admission.h,与 gate 的 ConfigureConnectionAdmissionOrDie 同一做法)。
     // 总量上限就是 battle_max_connections(0 只在 dev/test,取硬上限);新建连接速率闸缺省由它推导,
     // BATTLE_ACCEPT_RATE_PER_SECOND / BATTLE_ACCEPT_BURST 可覆盖。两个变量写错就拒绝启动:带着一个没人知道的速率上限
@@ -439,6 +468,7 @@ int main(int argc, char *argv[])
 
             // 客户端直连面(设计文档 §18):先过安全门禁,再装配。
             ValidateBattleClientEdgeConfigOrDie();
+            ConfigureFaultPoint();
             context.clientEdge = std::make_shared<BattleClientEdge>();
             ConfigureClientAdmissionOrDie(*context.clientEdge);
             BattleRoomManager::Instance().SetClientEdge(context.clientEdge.get());

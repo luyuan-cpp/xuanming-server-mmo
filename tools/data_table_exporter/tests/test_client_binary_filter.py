@@ -15,10 +15,10 @@ from pathlib import Path
 import pytest
 
 from conftest import Field, TableSpec, write_xlsx
-from core.excel_reader import read_all_tables
 from core.generators.binary_gen import generate_binary, generate_client_binary
 from core.generators.json_gen import generate_json
 from core.generators.proto_gen import compile_proto_python, generate_proto_files
+from core.table_source import read_all_tables
 
 
 def _repo_protoc() -> str | None:

@@ -498,10 +498,6 @@ type PlayerProfileComp struct {
 	ShowcaseCosmeticOwnedBits []byte `protobuf:"bytes,18,opt,name=showcase_cosmetic_owned_bits,json=showcaseCosmeticOwnedBits,proto3" json:"showcase_cosmetic_owned_bits,omitempty"`
 	// 当前穿戴的排面外观映射（slot_kind 1..5 -> CosmeticShowcase.id；0 或缺键表示默认）。
 	EquippedShowcaseCosmetics map[uint32]uint32 `protobuf:"bytes,19,rep,name=equipped_showcase_cosmetics,json=equippedShowcaseCosmetics,proto3" json:"equipped_showcase_cosmetics,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	// 全城同乐绑定银两周上限账本（UTC+8 周一 05:00 毫秒，抗时钟回拨）。
-	CelebrationWeekStartMs uint64 `protobuf:"varint,20,opt,name=celebration_week_start_ms,json=celebrationWeekStartMs,proto3" json:"celebration_week_start_ms,omitempty"`
-	// 本周通过全城同乐已领取的绑定银两累计（硬封顶 3000，仅 CURRENCY_TYPE_BIND_GOLD=3）。
-	CelebrationBindGoldClaimed uint32 `protobuf:"varint,21,opt,name=celebration_bind_gold_claimed,json=celebrationBindGoldClaimed,proto3" json:"celebration_bind_gold_claimed,omitempty"`
 	// 好友纯外观/手记赠礼周频控账本（UTC+8 周一 05:00 毫秒，抗时钟回拨）。
 	CosmeticGiftWeekStartMs uint64 `protobuf:"varint,22,opt,name=cosmetic_gift_week_start_ms,json=cosmeticGiftWeekStartMs,proto3" json:"cosmetic_gift_week_start_ms,omitempty"`
 	// 本周已送出的外观/手记赠礼笔数（每周至多 5 笔）。
@@ -681,20 +677,6 @@ func (x *PlayerProfileComp) GetEquippedShowcaseCosmetics() map[uint32]uint32 {
 	return nil
 }
 
-func (x *PlayerProfileComp) GetCelebrationWeekStartMs() uint64 {
-	if x != nil {
-		return x.CelebrationWeekStartMs
-	}
-	return 0
-}
-
-func (x *PlayerProfileComp) GetCelebrationBindGoldClaimed() uint32 {
-	if x != nil {
-		return x.CelebrationBindGoldClaimed
-	}
-	return 0
-}
-
 func (x *PlayerProfileComp) GetCosmeticGiftWeekStartMs() uint64 {
 	if x != nil {
 		return x.CosmeticGiftWeekStartMs
@@ -742,7 +724,6 @@ type PlayerRenameOp struct {
 	// 占住的改名卡:配置号与数量(发起时配表 RoleNameRule 的值,之后配表改了也按这一份结算)。
 	CardItemId    uint32 `protobuf:"varint,4,opt,name=card_item_id,json=cardItemId,proto3" json:"card_item_id,omitempty"`
 	CardCount     uint32 `protobuf:"varint,5,opt,name=card_count,json=cardCount,proto3" json:"card_count,omitempty"`
-	StartedMs     uint64 `protobuf:"varint,6,opt,name=started_ms,json=startedMs,proto3" json:"started_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -808,13 +789,6 @@ func (x *PlayerRenameOp) GetCardItemId() uint32 {
 func (x *PlayerRenameOp) GetCardCount() uint32 {
 	if x != nil {
 		return x.CardCount
-	}
-	return 0
-}
-
-func (x *PlayerRenameOp) GetStartedMs() uint64 {
-	if x != nil {
-		return x.StartedMs
 	}
 	return 0
 }
@@ -1020,7 +994,7 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	" \x01(\rR\x14hostedRecapItemCount\x127\n" +
 	"\x18hosted_recap_pending_ack\x18\v \x01(\bR\x15hostedRecapPendingAck\"(\n" +
 	"\x10PlayerUint32Comp\x12\x14\n" +
-	"\x05class\x18\x01 \x01(\rR\x05class\"\x91\r\n" +
+	"\x05class\x18\x01 \x01(\rR\x05class\"\xd9\f\n" +
 	"\x11PlayerProfileComp\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x12\x16\n" +
@@ -1043,9 +1017,7 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	"\x1elight_card_trial_week_start_ms\x18\x10 \x01(\x04R\x19lightCardTrialWeekStartMs\x121\n" +
 	"\x15light_card_trial_used\x18\x11 \x01(\rR\x12lightCardTrialUsed\x12?\n" +
 	"\x1cshowcase_cosmetic_owned_bits\x18\x12 \x01(\fR\x19showcaseCosmeticOwnedBits\x12q\n" +
-	"\x1bequipped_showcase_cosmetics\x18\x13 \x03(\v21.PlayerProfileComp.EquippedShowcaseCosmeticsEntryR\x19equippedShowcaseCosmetics\x129\n" +
-	"\x19celebration_week_start_ms\x18\x14 \x01(\x04R\x16celebrationWeekStartMs\x12A\n" +
-	"\x1dcelebration_bind_gold_claimed\x18\x15 \x01(\rR\x1acelebrationBindGoldClaimed\x12<\n" +
+	"\x1bequipped_showcase_cosmetics\x18\x13 \x03(\v21.PlayerProfileComp.EquippedShowcaseCosmeticsEntryR\x19equippedShowcaseCosmetics\x12<\n" +
 	"\x1bcosmetic_gift_week_start_ms\x18\x16 \x01(\x04R\x17cosmeticGiftWeekStartMs\x127\n" +
 	"\x18cosmetic_gift_sent_count\x18\x17 \x01(\rR\x15cosmeticGiftSentCount\x12e\n" +
 	" cosmetic_gift_pending_deliveries\x18\x18 \x03(\v2\x1c.CosmeticGiftPendingDeliveryR\x1dcosmeticGiftPendingDeliveries\x12<\n" +
@@ -1056,7 +1028,7 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aL\n" +
 	"\x1eEquippedShowcaseCosmeticsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01J\x04\b\x19\x10\x1aR\x1dcosmetic_gift_pending_refunds\"\xaf\x01\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01J\x04\b\x14\x10\x15J\x04\b\x15\x10\x16J\x04\b\x19\x10\x1aR\x19celebration_week_start_msR\x1dcelebration_bind_gold_claimedR\x1dcosmetic_gift_pending_refunds\"\xa2\x01\n" +
 	"\x0ePlayerRenameOp\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x04R\x03seq\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
@@ -1064,9 +1036,8 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	"\fcard_item_id\x18\x04 \x01(\rR\n" +
 	"cardItemId\x12\x1d\n" +
 	"\n" +
-	"card_count\x18\x05 \x01(\rR\tcardCount\x12\x1d\n" +
-	"\n" +
-	"started_ms\x18\x06 \x01(\x04R\tstartedMs\"\xba\x02\n" +
+	"card_count\x18\x05 \x01(\rR\tcardCountJ\x04\b\x06\x10\aR\n" +
+	"started_ms\"\xba\x02\n" +
 	"\x1bCosmeticGiftPendingDelivery\x12\"\n" +
 	"\rgift_order_id\x18\x01 \x01(\x04R\vgiftOrderId\x12(\n" +
 	"\x10target_player_id\x18\x02 \x01(\x04R\x0etargetPlayerId\x12\x1f\n" +

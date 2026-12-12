@@ -66,7 +66,7 @@
   - 照 `id_segment`、`player_name` 的先例，走手写 DDL，放进 `bootstrapTables`（`schema.go:47-68`、`:153-161`）。原因是需要 VARCHAR 的 run_id、可空列、二级索引和 CHECK，而 proto2mysql 会把 string 渲染成 MEDIUMTEXT（`schema.go:47-49`）。
   - 同时在 `proto/common/database/rollback_database_table.proto` 追加对应 message，加进 `TableMessages()`（`schema.go:1195-1206`），只用来做列漂移守卫。
   - 这份 proto 也编进 C++（`cpp/generated/proto/CMakeLists.txt:81`），所以要按 AGENTS.md §4 重新生成，并重编 C++ 的 proto 库。
-- **建表时机**：dev 启动时 `AutoMigrate` 自动建（`data_service.yaml:173`）；prod 由 data-service-migrate Job 建。
+- **建表时机**：dev 启动时 `AutoMigrate` 自动建（`data_service.yaml:173`）；prod 由 data-service-migrate Job 建。〔2026-12-11 更正：「dev 启动时自动建」已不成立：常驻 data_service 不建表，显式 `Schema.AutoMigrate=true` 直接拒启；各环境都只由 `data_service -f <yaml> -migrate` 建（本机由 start_game.ps1 的写者启动目录生成器代跑，K8s 是 data-service-migrate Job）。〕
 - **TiDB 适配**：
   - 沿用 `NONCLUSTERED` 加 `SHARD_ROW_ID_BITS`（`schema.go:65-68`）；（2026-10-12 G1a 起 `player_route` 改为聚簇 `(route_shard, player_id)`、不再用 SHARD_ROW_ID_BITS，见 §11.2「第 1a 批热点修复」）
   - 锁定读以 `tidb_txn_mode=pessimistic` 为前提，同 A15（`player-storage-placement.md:405`、`:428`）；

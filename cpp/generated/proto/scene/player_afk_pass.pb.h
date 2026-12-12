@@ -1395,12 +1395,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AfkPassPlanView final : public ::go
 
   // accessors -------------------------------------------------------
   enum : int {
-    kPlanNameFieldNumber = 2,
-    kBonusItemNameFieldNumber = 8,
     kBonusItemIconKeyFieldNumber = 9,
     kBonusFrameKeyFieldNumber = 10,
     kIconKeyFieldNumber = 11,
-    kDescFieldNumber = 12,
     kPlanIdFieldNumber = 1,
     kPeriodDaysFieldNumber = 3,
     kPriceFieldNumber = 5,
@@ -1408,36 +1405,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AfkPassPlanView final : public ::go
     kBonusItemIdFieldNumber = 6,
     kBonusItemCountFieldNumber = 7,
   };
-  // string plan_name = 2;
-  void clear_plan_name() ;
-  [[nodiscard]] const ::std::string& plan_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_plan_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_plan_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_plan_name();
-  void set_allocated_plan_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_plan_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_plan_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_plan_name();
-
-  public:
-  // string bonus_item_name = 8;
-  void clear_bonus_item_name() ;
-  [[nodiscard]] const ::std::string& bonus_item_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_bonus_item_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_bonus_item_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_bonus_item_name();
-  void set_allocated_bonus_item_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_bonus_item_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_bonus_item_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_bonus_item_name();
-
-  public:
   // string bonus_item_icon_key = 9;
   void clear_bonus_item_icon_key() ;
   [[nodiscard]] const ::std::string& bonus_item_icon_key() const;
@@ -1481,21 +1448,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AfkPassPlanView final : public ::go
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string desc = 12;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
 
   public:
   // uint32 plan_id = 1;
@@ -1562,8 +1514,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AfkPassPlanView final : public ::go
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
-                          0, 102,
+      ::google::protobuf::internal::TcParseTable<4, 9,
+                          0, 74,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1591,12 +1543,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED AfkPassPlanView final : public ::go
         const AfkPassPlanView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr plan_name_;
-    ::google::protobuf::internal::ArenaStringPtr bonus_item_name_;
     ::google::protobuf::internal::ArenaStringPtr bonus_item_icon_key_;
     ::google::protobuf::internal::ArenaStringPtr bonus_frame_key_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t plan_id_;
     ::uint32_t period_days_;
     ::uint64_t price_;
@@ -3686,7 +3635,7 @@ inline void HostedRecapSummary::_internal_set_pending_ack(bool value) {
 inline void AfkPassPlanView::clear_plan_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.plan_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t AfkPassPlanView::plan_id() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.plan_id)
@@ -3694,7 +3643,7 @@ inline ::uint32_t AfkPassPlanView::plan_id() const {
 }
 inline void AfkPassPlanView::set_plan_id(::uint32_t value) {
   _internal_set_plan_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.plan_id)
 }
 inline ::uint32_t AfkPassPlanView::_internal_plan_id() const {
@@ -3706,75 +3655,11 @@ inline void AfkPassPlanView::_internal_set_plan_id(::uint32_t value) {
   _impl_.plan_id_ = value;
 }
 
-// string plan_name = 2;
-inline void AfkPassPlanView::clear_plan_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.plan_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& AfkPassPlanView::plan_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AfkPassPlanView.plan_name)
-  return _internal_plan_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_plan_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.plan_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AfkPassPlanView.plan_name)
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_plan_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_plan_name();
-  // @@protoc_insertion_point(field_mutable:AfkPassPlanView.plan_name)
-  return _s;
-}
-inline const ::std::string& AfkPassPlanView::_internal_plan_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.plan_name_.Get();
-}
-inline void AfkPassPlanView::_internal_set_plan_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.plan_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_plan_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.plan_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_plan_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AfkPassPlanView.plan_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.plan_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.plan_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AfkPassPlanView::set_allocated_plan_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.plan_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.plan_name_.IsDefault()) {
-    _impl_.plan_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AfkPassPlanView.plan_name)
-}
-
 // uint32 period_days = 3;
 inline void AfkPassPlanView::clear_period_days() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.period_days_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t AfkPassPlanView::period_days() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.period_days)
@@ -3782,7 +3667,7 @@ inline ::uint32_t AfkPassPlanView::period_days() const {
 }
 inline void AfkPassPlanView::set_period_days(::uint32_t value) {
   _internal_set_period_days(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.period_days)
 }
 inline ::uint32_t AfkPassPlanView::_internal_period_days() const {
@@ -3798,7 +3683,7 @@ inline void AfkPassPlanView::_internal_set_period_days(::uint32_t value) {
 inline void AfkPassPlanView::clear_price_currency_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_currency_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t AfkPassPlanView::price_currency_type() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.price_currency_type)
@@ -3806,7 +3691,7 @@ inline ::uint32_t AfkPassPlanView::price_currency_type() const {
 }
 inline void AfkPassPlanView::set_price_currency_type(::uint32_t value) {
   _internal_set_price_currency_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.price_currency_type)
 }
 inline ::uint32_t AfkPassPlanView::_internal_price_currency_type() const {
@@ -3822,7 +3707,7 @@ inline void AfkPassPlanView::_internal_set_price_currency_type(::uint32_t value)
 inline void AfkPassPlanView::clear_price() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.price_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t AfkPassPlanView::price() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.price)
@@ -3830,7 +3715,7 @@ inline ::uint64_t AfkPassPlanView::price() const {
 }
 inline void AfkPassPlanView::set_price(::uint64_t value) {
   _internal_set_price(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.price)
 }
 inline ::uint64_t AfkPassPlanView::_internal_price() const {
@@ -3846,7 +3731,7 @@ inline void AfkPassPlanView::_internal_set_price(::uint64_t value) {
 inline void AfkPassPlanView::clear_bonus_item_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_item_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t AfkPassPlanView::bonus_item_id() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.bonus_item_id)
@@ -3854,7 +3739,7 @@ inline ::uint32_t AfkPassPlanView::bonus_item_id() const {
 }
 inline void AfkPassPlanView::set_bonus_item_id(::uint32_t value) {
   _internal_set_bonus_item_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.bonus_item_id)
 }
 inline ::uint32_t AfkPassPlanView::_internal_bonus_item_id() const {
@@ -3870,7 +3755,7 @@ inline void AfkPassPlanView::_internal_set_bonus_item_id(::uint32_t value) {
 inline void AfkPassPlanView::clear_bonus_item_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_item_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t AfkPassPlanView::bonus_item_count() const {
   // @@protoc_insertion_point(field_get:AfkPassPlanView.bonus_item_count)
@@ -3878,7 +3763,7 @@ inline ::uint32_t AfkPassPlanView::bonus_item_count() const {
 }
 inline void AfkPassPlanView::set_bonus_item_count(::uint32_t value) {
   _internal_set_bonus_item_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:AfkPassPlanView.bonus_item_count)
 }
 inline ::uint32_t AfkPassPlanView::_internal_bonus_item_count() const {
@@ -3890,75 +3775,11 @@ inline void AfkPassPlanView::_internal_set_bonus_item_count(::uint32_t value) {
   _impl_.bonus_item_count_ = value;
 }
 
-// string bonus_item_name = 8;
-inline void AfkPassPlanView::clear_bonus_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.bonus_item_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& AfkPassPlanView::bonus_item_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AfkPassPlanView.bonus_item_name)
-  return _internal_bonus_item_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_bonus_item_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.bonus_item_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AfkPassPlanView.bonus_item_name)
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_bonus_item_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_bonus_item_name();
-  // @@protoc_insertion_point(field_mutable:AfkPassPlanView.bonus_item_name)
-  return _s;
-}
-inline const ::std::string& AfkPassPlanView::_internal_bonus_item_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.bonus_item_name_.Get();
-}
-inline void AfkPassPlanView::_internal_set_bonus_item_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.bonus_item_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_bonus_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.bonus_item_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_bonus_item_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AfkPassPlanView.bonus_item_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.bonus_item_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.bonus_item_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AfkPassPlanView::set_allocated_bonus_item_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.bonus_item_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.bonus_item_name_.IsDefault()) {
-    _impl_.bonus_item_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AfkPassPlanView.bonus_item_name)
-}
-
 // string bonus_item_icon_key = 9;
 inline void AfkPassPlanView::clear_bonus_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_item_icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& AfkPassPlanView::bonus_item_icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -3968,13 +3789,13 @@ inline const ::std::string& AfkPassPlanView::bonus_item_icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_bonus_item_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.bonus_item_icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:AfkPassPlanView.bonus_item_icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_bonus_item_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_bonus_item_icon_key();
   // @@protoc_insertion_point(field_mutable:AfkPassPlanView.bonus_item_icon_key)
   return _s;
@@ -3994,10 +3815,10 @@ inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_bonus_
 inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_bonus_item_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:AfkPassPlanView.bonus_item_icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.bonus_item_icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.bonus_item_icon_key_.Set("", GetArena());
@@ -4007,9 +3828,9 @@ inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_bonus_item_icon
 inline void AfkPassPlanView::set_allocated_bonus_item_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.bonus_item_icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.bonus_item_icon_key_.IsDefault()) {
@@ -4022,7 +3843,7 @@ inline void AfkPassPlanView::set_allocated_bonus_item_icon_key(::std::string* PR
 inline void AfkPassPlanView::clear_bonus_frame_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bonus_frame_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& AfkPassPlanView::bonus_frame_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4032,13 +3853,13 @@ inline const ::std::string& AfkPassPlanView::bonus_frame_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_bonus_frame_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.bonus_frame_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:AfkPassPlanView.bonus_frame_key)
 }
 inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_bonus_frame_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_bonus_frame_key();
   // @@protoc_insertion_point(field_mutable:AfkPassPlanView.bonus_frame_key)
   return _s;
@@ -4058,10 +3879,10 @@ inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_bonus_
 inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_bonus_frame_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:AfkPassPlanView.bonus_frame_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.bonus_frame_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.bonus_frame_key_.Set("", GetArena());
@@ -4071,9 +3892,9 @@ inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_bonus_frame_key
 inline void AfkPassPlanView::set_allocated_bonus_frame_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.bonus_frame_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.bonus_frame_key_.IsDefault()) {
@@ -4086,7 +3907,7 @@ inline void AfkPassPlanView::set_allocated_bonus_frame_key(::std::string* PROTOB
 inline void AfkPassPlanView::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& AfkPassPlanView::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4096,13 +3917,13 @@ inline const ::std::string& AfkPassPlanView::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:AfkPassPlanView.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:AfkPassPlanView.icon_key)
   return _s;
@@ -4122,10 +3943,10 @@ inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_icon_k
 inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:AfkPassPlanView.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -4135,79 +3956,15 @@ inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_icon_key() {
 inline void AfkPassPlanView::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
     _impl_.icon_key_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:AfkPassPlanView.icon_key)
-}
-
-// string desc = 12;
-inline void AfkPassPlanView::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline const ::std::string& AfkPassPlanView::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:AfkPassPlanView.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void AfkPassPlanView::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:AfkPassPlanView.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:AfkPassPlanView.desc)
-  return _s;
-}
-inline const ::std::string& AfkPassPlanView::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void AfkPassPlanView::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL AfkPassPlanView::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE AfkPassPlanView::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:AfkPassPlanView.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void AfkPassPlanView::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:AfkPassPlanView.desc)
 }
 
 // -------------------------------------------------------------------

@@ -637,7 +637,7 @@ function Invoke-Stop {
         $pids.PSObject.Properties.Remove($instanceKey)
     }
 
-    # 第二段:按同一个截止时间逐个等。
+    # 第二段:按同一个截止时间逐个等,从信号全部发完时起算(每发一个要起一个辅助进程,先发的节点只会多等、不会少等)。
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     foreach ($entry in $pending) {
         $remainingMs = [int]([Math]::Max(0, $StopTimeoutSeconds * 1000 - $clock.ElapsedMilliseconds))

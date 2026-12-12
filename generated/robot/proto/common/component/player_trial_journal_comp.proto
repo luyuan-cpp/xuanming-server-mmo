@@ -20,7 +20,9 @@ message TrialJournalLoadoutSnapshot {
 // 单人最佳回合纪录（仅入场恰好 1 名真人，一人队亦同）。
 message TrialJournalSoloRecord {
   uint32 best_rounds = 1;
-  uint64 achieved_at_ms = 2;
+  // 2 是刷新纪录的时刻 achieved_at_ms:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 2;
+  reserved "achieved_at_ms";
   TrialJournalLoadoutSnapshot loadout = 3;
   uint64 battle_id = 4; // 刷新该单人最佳回合时的权威 battle_id（供回放与约战帖引用）
 }
@@ -29,7 +31,9 @@ message TrialJournalSoloRecord {
 message TrialJournalCoopRecord {
   uint32 best_rounds = 1;
   uint32 party_size = 2;
-  uint64 achieved_at_ms = 3;
+  // 3 是刷新纪录的时刻 achieved_at_ms:只写不读,2026-12-11 删除(docs/design/player-data-capacity-and-slimming-audit.md §9.5)。
+  reserved 3;
+  reserved "achieved_at_ms";
   uint32 pet_table_id = 4;
   repeated string teammate_names = 5; // 开局冻结的同队其他成员展示名（至多 4 名，已脱敏）
   uint64 battle_id = 6; // 刷新该合战最快回合时的权威 battle_id（供回放与约战帖引用）

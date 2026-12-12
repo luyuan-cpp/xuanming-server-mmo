@@ -690,6 +690,7 @@ protected:
         craftBook->set_bound(true);
         craftBook->set_crafter_name("宗师测试");
         craftBook->set_crafter_player_id(db.player_id());
+        craftBook->set_crafter_title_id(6);
 
         // 瑞兽迎春限时活动持久状态：覆盖 PlayerFestivalBeastComp 全部子消息。
         auto &festival = *db.mutable_festival_beast_component();

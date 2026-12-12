@@ -21,6 +21,57 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// 玩家个人「局外人观战交流」偏好(docs/planning/battle-spectate-chat-v1.md §3.2)。
+// 关闭仅禁止观战期间局外人发言交流，绝不影响该场战斗的观战可见性（spectate_visibility）。
+type ESpectateChatPreference int32
+
+const (
+	ESpectateChatPreference_SPECTATE_CHAT_PREF_UNSPECIFIED ESpectateChatPreference = 0 // 未手动设置：沿用服务端全局默认策略（当前默认允许）
+	ESpectateChatPreference_SPECTATE_CHAT_PREF_ALLOW       ESpectateChatPreference = 1 // 显式开启：允许局外人观战交流
+	ESpectateChatPreference_SPECTATE_CHAT_PREF_FORBID      ESpectateChatPreference = 2 // 显式关闭：禁止局外人观战交流（仍允许正常观战）
+)
+
+// Enum value maps for ESpectateChatPreference.
+var (
+	ESpectateChatPreference_name = map[int32]string{
+		0: "SPECTATE_CHAT_PREF_UNSPECIFIED",
+		1: "SPECTATE_CHAT_PREF_ALLOW",
+		2: "SPECTATE_CHAT_PREF_FORBID",
+	}
+	ESpectateChatPreference_value = map[string]int32{
+		"SPECTATE_CHAT_PREF_UNSPECIFIED": 0,
+		"SPECTATE_CHAT_PREF_ALLOW":       1,
+		"SPECTATE_CHAT_PREF_FORBID":      2,
+	}
+)
+
+func (x ESpectateChatPreference) Enum() *ESpectateChatPreference {
+	p := new(ESpectateChatPreference)
+	*p = x
+	return p
+}
+
+func (x ESpectateChatPreference) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ESpectateChatPreference) Descriptor() protoreflect.EnumDescriptor {
+	return file_proto_common_component_player_comp_proto_enumTypes[0].Descriptor()
+}
+
+func (ESpectateChatPreference) Type() protoreflect.EnumType {
+	return &file_proto_common_component_player_comp_proto_enumTypes[0]
+}
+
+func (x ESpectateChatPreference) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ESpectateChatPreference.Descriptor instead.
+func (ESpectateChatPreference) EnumDescriptor() ([]byte, []int) {
+	return file_proto_common_component_player_comp_proto_rawDescGZIP(), []int{0}
+}
+
 // Normal login
 type NormalLogin struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -437,8 +488,30 @@ type PlayerProfileComp struct {
 	SkillVfxOwnedBits []byte `protobuf:"bytes,13,opt,name=skill_vfx_owned_bits,json=skillVfxOwnedBits,proto3" json:"skill_vfx_owned_bits,omitempty"`
 	// 玩家已启用的技能特效覆盖(skill_table_id -> SkillVfxCosmetic.id;缺键或 0 表示默认表现,纯战斗画面表现零数值)。
 	EquippedSkillVfx map[uint32]uint32 `protobuf:"bytes,14,rep,name=equipped_skill_vfx,json=equippedSkillVfx,proto3" json:"equipped_skill_vfx,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// 玩家个人「允许局外人观战交流」偏好(仅控制观战期间能否交流，不禁止观战)。
+	SpectateChatPref ESpectateChatPreference `protobuf:"varint,15,opt,name=spectate_chat_pref,json=spectateChatPref,proto3,enum=ESpectateChatPreference" json:"spectate_chat_pref,omitempty"`
+	// 仙途轻享卡「衣柜随心试穿」当前自然周起点（UTC+8 周一 05:00 毫秒，抗时钟回拨）。
+	LightCardTrialWeekStartMs uint64 `protobuf:"varint,16,opt,name=light_card_trial_week_start_ms,json=lightCardTrialWeekStartMs,proto3" json:"light_card_trial_week_start_ms,omitempty"`
+	// 仙途轻享卡本周已消耗的随心试穿次数（每周至多 3 次，纯临时试穿不授永久权）。
+	LightCardTrialUsed uint32 `protobuf:"varint,17,opt,name=light_card_trial_used,json=lightCardTrialUsed,proto3" json:"light_card_trial_used,omitempty"`
+	// 已永久拥有的战斗排面与社交外观位图（CosmeticShowcase.id 经 cfg_bit_index 映射，低位在前，未知高位原样透传）。
+	ShowcaseCosmeticOwnedBits []byte `protobuf:"bytes,18,opt,name=showcase_cosmetic_owned_bits,json=showcaseCosmeticOwnedBits,proto3" json:"showcase_cosmetic_owned_bits,omitempty"`
+	// 当前穿戴的排面外观映射（slot_kind 1..5 -> CosmeticShowcase.id；0 或缺键表示默认）。
+	EquippedShowcaseCosmetics map[uint32]uint32 `protobuf:"bytes,19,rep,name=equipped_showcase_cosmetics,json=equippedShowcaseCosmetics,proto3" json:"equipped_showcase_cosmetics,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	// 好友纯外观/手记赠礼周频控账本（UTC+8 周一 05:00 毫秒，抗时钟回拨）。
+	CosmeticGiftWeekStartMs uint64 `protobuf:"varint,22,opt,name=cosmetic_gift_week_start_ms,json=cosmeticGiftWeekStartMs,proto3" json:"cosmetic_gift_week_start_ms,omitempty"`
+	// 本周已送出的外观/手记赠礼笔数（每周至多 5 笔）。
+	CosmeticGiftSentCount uint32 `protobuf:"varint,23,opt,name=cosmetic_gift_sent_count,json=cosmeticGiftSentCount,proto3" json:"cosmetic_gift_sent_count,omitempty"`
+	// 好友赠礼发件箱（docs/design/fair-monetization-v2-asset-seams.md §2.3）：送礼方灵石已扣、还没被受赠方收件箱确认收下的赠礼。
+	// 只由 PlayerAppearanceSystem 写，条目和扣款在同一帧里改、随同一次存盘提交；提交之后 scene 才向对方的收件箱投递，
+	// 对方确认收下后删掉条目。
+	CosmeticGiftPendingDeliveries []*CosmeticGiftPendingDelivery `protobuf:"bytes,24,rep,name=cosmetic_gift_pending_deliveries,json=cosmeticGiftPendingDeliveries,proto3" json:"cosmetic_gift_pending_deliveries,omitempty"`
+	// 主城庆典（烟花/醒狮/灵灯/仙茶）永久累计福气值（只增不减、永不清零，达 10/100/300 自动解锁纯外观）。
+	CelebrationFortunePoints uint64 `protobuf:"varint,26,opt,name=celebration_fortune_points,json=celebrationFortunePoints,proto3" json:"celebration_fortune_points,omitempty"`
+	// 主城庆典累计收获的全城路人「抱拳贺岁/摸狮头」点赞次数（纯荣誉统计）。
+	CelebrationCheerReceived uint32 `protobuf:"varint,27,opt,name=celebration_cheer_received,json=celebrationCheerReceived,proto3" json:"celebration_cheer_received,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *PlayerProfileComp) Reset() {
@@ -569,6 +642,76 @@ func (x *PlayerProfileComp) GetEquippedSkillVfx() map[uint32]uint32 {
 	return nil
 }
 
+func (x *PlayerProfileComp) GetSpectateChatPref() ESpectateChatPreference {
+	if x != nil {
+		return x.SpectateChatPref
+	}
+	return ESpectateChatPreference_SPECTATE_CHAT_PREF_UNSPECIFIED
+}
+
+func (x *PlayerProfileComp) GetLightCardTrialWeekStartMs() uint64 {
+	if x != nil {
+		return x.LightCardTrialWeekStartMs
+	}
+	return 0
+}
+
+func (x *PlayerProfileComp) GetLightCardTrialUsed() uint32 {
+	if x != nil {
+		return x.LightCardTrialUsed
+	}
+	return 0
+}
+
+func (x *PlayerProfileComp) GetShowcaseCosmeticOwnedBits() []byte {
+	if x != nil {
+		return x.ShowcaseCosmeticOwnedBits
+	}
+	return nil
+}
+
+func (x *PlayerProfileComp) GetEquippedShowcaseCosmetics() map[uint32]uint32 {
+	if x != nil {
+		return x.EquippedShowcaseCosmetics
+	}
+	return nil
+}
+
+func (x *PlayerProfileComp) GetCosmeticGiftWeekStartMs() uint64 {
+	if x != nil {
+		return x.CosmeticGiftWeekStartMs
+	}
+	return 0
+}
+
+func (x *PlayerProfileComp) GetCosmeticGiftSentCount() uint32 {
+	if x != nil {
+		return x.CosmeticGiftSentCount
+	}
+	return 0
+}
+
+func (x *PlayerProfileComp) GetCosmeticGiftPendingDeliveries() []*CosmeticGiftPendingDelivery {
+	if x != nil {
+		return x.CosmeticGiftPendingDeliveries
+	}
+	return nil
+}
+
+func (x *PlayerProfileComp) GetCelebrationFortunePoints() uint64 {
+	if x != nil {
+		return x.CelebrationFortunePoints
+	}
+	return 0
+}
+
+func (x *PlayerProfileComp) GetCelebrationCheerReceived() uint32 {
+	if x != nil {
+		return x.CelebrationCheerReceived
+	}
+	return 0
+}
+
 // 一次进行中的改名(scene 写,随存档落库)。落库之后 scene 才向 data_service 发 RenameRole,所以任何一步断掉都能从存档接着做:
 // 下次入场按同一个 seq 重发,拿到结局再扣卡、改名或解除占用。
 type PlayerRenameOp struct {
@@ -581,7 +724,6 @@ type PlayerRenameOp struct {
 	// 占住的改名卡:配置号与数量(发起时配表 RoleNameRule 的值,之后配表改了也按这一份结算)。
 	CardItemId    uint32 `protobuf:"varint,4,opt,name=card_item_id,json=cardItemId,proto3" json:"card_item_id,omitempty"`
 	CardCount     uint32 `protobuf:"varint,5,opt,name=card_count,json=cardCount,proto3" json:"card_count,omitempty"`
-	StartedMs     uint64 `protobuf:"varint,6,opt,name=started_ms,json=startedMs,proto3" json:"started_ms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -651,9 +793,110 @@ func (x *PlayerRenameOp) GetCardCount() uint32 {
 	return 0
 }
 
-func (x *PlayerRenameOp) GetStartedMs() uint64 {
+// 送礼方发件箱里的一笔赠礼(scene 写,随存档落库)。它和扣灵石、周计数加一在同一帧里写下、同一次存盘提交;
+// 提交之后 scene 才向受赠方的收件箱投入账消息。收件箱确认收下 -> 删掉条目;收件箱明确的终局拒绝(受赠方角色不存在,
+// 或这一次签发已过收件箱的签发时间窗而它从没收过) -> 原数退回灵石并删掉条目,两件事同一次存盘;其余结局一律留着重投。
+// 入账消息由下面的字段逐字段确定性重建,所以每次重投的内容完全相同(收件箱把签发时刻和载荷一起算进内容摘要)。
+type CosmeticGiftPendingDelivery struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 礼单号:发号器永久 ID(txlog 种类)。收件箱、退回、撤回都按它认单。不是 SnowFlake,不能按大小判断先后。
+	GiftOrderId    uint64 `protobuf:"varint,1,opt,name=gift_order_id,json=giftOrderId,proto3" json:"gift_order_id,omitempty"`
+	TargetPlayerId uint64 `protobuf:"varint,2,opt,name=target_player_id,json=targetPlayerId,proto3" json:"target_player_id,omitempty"` // 受赠方
+	TargetKind     uint32 `protobuf:"varint,3,opt,name=target_kind,json=targetKind,proto3" json:"target_kind,omitempty"`               // CosmeticGiftTargetKind 的数值
+	TargetIdU32    uint32 `protobuf:"varint,4,opt,name=target_id_u32,json=targetIdU32,proto3" json:"target_id_u32,omitempty"`
+	TargetIdStr    string `protobuf:"bytes,5,opt,name=target_id_str,json=targetIdStr,proto3" json:"target_id_str,omitempty"`
+	// 已经扣掉的真实灵石;终局拒绝时原数退回。
+	PaidDiamond uint64 `protobuf:"varint,6,opt,name=paid_diamond,json=paidDiamond,proto3" json:"paid_diamond,omitempty"`
+	// 送礼那一刻的送礼方名字。之后改了名,重投仍用这一份。
+	SenderName string `protobuf:"bytes,7,opt,name=sender_name,json=senderName,proto3" json:"sender_name,omitempty"`
+	// 签发时刻 Unix 毫秒。只在送礼那一刻生成一次,重投原样带回。
+	IssuedAtMs    uint64 `protobuf:"varint,8,opt,name=issued_at_ms,json=issuedAtMs,proto3" json:"issued_at_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CosmeticGiftPendingDelivery) Reset() {
+	*x = CosmeticGiftPendingDelivery{}
+	mi := &file_proto_common_component_player_comp_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CosmeticGiftPendingDelivery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CosmeticGiftPendingDelivery) ProtoMessage() {}
+
+func (x *CosmeticGiftPendingDelivery) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_common_component_player_comp_proto_msgTypes[9]
 	if x != nil {
-		return x.StartedMs
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CosmeticGiftPendingDelivery.ProtoReflect.Descriptor instead.
+func (*CosmeticGiftPendingDelivery) Descriptor() ([]byte, []int) {
+	return file_proto_common_component_player_comp_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CosmeticGiftPendingDelivery) GetGiftOrderId() uint64 {
+	if x != nil {
+		return x.GiftOrderId
+	}
+	return 0
+}
+
+func (x *CosmeticGiftPendingDelivery) GetTargetPlayerId() uint64 {
+	if x != nil {
+		return x.TargetPlayerId
+	}
+	return 0
+}
+
+func (x *CosmeticGiftPendingDelivery) GetTargetKind() uint32 {
+	if x != nil {
+		return x.TargetKind
+	}
+	return 0
+}
+
+func (x *CosmeticGiftPendingDelivery) GetTargetIdU32() uint32 {
+	if x != nil {
+		return x.TargetIdU32
+	}
+	return 0
+}
+
+func (x *CosmeticGiftPendingDelivery) GetTargetIdStr() string {
+	if x != nil {
+		return x.TargetIdStr
+	}
+	return ""
+}
+
+func (x *CosmeticGiftPendingDelivery) GetPaidDiamond() uint64 {
+	if x != nil {
+		return x.PaidDiamond
+	}
+	return 0
+}
+
+func (x *CosmeticGiftPendingDelivery) GetSenderName() string {
+	if x != nil {
+		return x.SenderName
+	}
+	return ""
+}
+
+func (x *CosmeticGiftPendingDelivery) GetIssuedAtMs() uint64 {
+	if x != nil {
+		return x.IssuedAtMs
 	}
 	return 0
 }
@@ -682,7 +925,7 @@ type PlayerStressTestProbe struct {
 
 func (x *PlayerStressTestProbe) Reset() {
 	*x = PlayerStressTestProbe{}
-	mi := &file_proto_common_component_player_comp_proto_msgTypes[9]
+	mi := &file_proto_common_component_player_comp_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -694,7 +937,7 @@ func (x *PlayerStressTestProbe) String() string {
 func (*PlayerStressTestProbe) ProtoMessage() {}
 
 func (x *PlayerStressTestProbe) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_common_component_player_comp_proto_msgTypes[9]
+	mi := &file_proto_common_component_player_comp_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -707,7 +950,7 @@ func (x *PlayerStressTestProbe) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerStressTestProbe.ProtoReflect.Descriptor instead.
 func (*PlayerStressTestProbe) Descriptor() ([]byte, []int) {
-	return file_proto_common_component_player_comp_proto_rawDescGZIP(), []int{9}
+	return file_proto_common_component_player_comp_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *PlayerStressTestProbe) GetTestSeq() uint64 {
@@ -751,7 +994,7 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	" \x01(\rR\x14hostedRecapItemCount\x127\n" +
 	"\x18hosted_recap_pending_ack\x18\v \x01(\bR\x15hostedRecapPendingAck\"(\n" +
 	"\x10PlayerUint32Comp\x12\x14\n" +
-	"\x05class\x18\x01 \x01(\rR\x05class\"\xd4\x05\n" +
+	"\x05class\x18\x01 \x01(\rR\x05class\"\xd9\f\n" +
 	"\x11PlayerProfileComp\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x12\x16\n" +
@@ -769,10 +1012,23 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	"\x15appearance_owned_bits\x18\v \x01(\fR\x13appearanceOwnedBits\x125\n" +
 	"\x17pet_cosmetic_owned_bits\x18\f \x01(\fR\x14petCosmeticOwnedBits\x12/\n" +
 	"\x14skill_vfx_owned_bits\x18\r \x01(\fR\x11skillVfxOwnedBits\x12V\n" +
-	"\x12equipped_skill_vfx\x18\x0e \x03(\v2(.PlayerProfileComp.EquippedSkillVfxEntryR\x10equippedSkillVfx\x1aC\n" +
+	"\x12equipped_skill_vfx\x18\x0e \x03(\v2(.PlayerProfileComp.EquippedSkillVfxEntryR\x10equippedSkillVfx\x12F\n" +
+	"\x12spectate_chat_pref\x18\x0f \x01(\x0e2\x18.eSpectateChatPreferenceR\x10spectateChatPref\x12A\n" +
+	"\x1elight_card_trial_week_start_ms\x18\x10 \x01(\x04R\x19lightCardTrialWeekStartMs\x121\n" +
+	"\x15light_card_trial_used\x18\x11 \x01(\rR\x12lightCardTrialUsed\x12?\n" +
+	"\x1cshowcase_cosmetic_owned_bits\x18\x12 \x01(\fR\x19showcaseCosmeticOwnedBits\x12q\n" +
+	"\x1bequipped_showcase_cosmetics\x18\x13 \x03(\v21.PlayerProfileComp.EquippedShowcaseCosmeticsEntryR\x19equippedShowcaseCosmetics\x12<\n" +
+	"\x1bcosmetic_gift_week_start_ms\x18\x16 \x01(\x04R\x17cosmeticGiftWeekStartMs\x127\n" +
+	"\x18cosmetic_gift_sent_count\x18\x17 \x01(\rR\x15cosmeticGiftSentCount\x12e\n" +
+	" cosmetic_gift_pending_deliveries\x18\x18 \x03(\v2\x1c.CosmeticGiftPendingDeliveryR\x1dcosmeticGiftPendingDeliveries\x12<\n" +
+	"\x1acelebration_fortune_points\x18\x1a \x01(\x04R\x18celebrationFortunePoints\x12<\n" +
+	"\x1acelebration_cheer_received\x18\x1b \x01(\rR\x18celebrationCheerReceived\x1aC\n" +
 	"\x15EquippedSkillVfxEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xaf\x01\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aL\n" +
+	"\x1eEquippedShowcaseCosmeticsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01J\x04\b\x14\x10\x15J\x04\b\x15\x10\x16J\x04\b\x19\x10\x1aR\x19celebration_week_start_msR\x1dcelebration_bind_gold_claimedR\x1dcosmetic_gift_pending_refunds\"\xa2\x01\n" +
 	"\x0ePlayerRenameOp\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x04R\x03seq\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x17\n" +
@@ -780,12 +1036,27 @@ const file_proto_common_component_player_comp_proto_rawDesc = "" +
 	"\fcard_item_id\x18\x04 \x01(\rR\n" +
 	"cardItemId\x12\x1d\n" +
 	"\n" +
-	"card_count\x18\x05 \x01(\rR\tcardCount\x12\x1d\n" +
-	"\n" +
-	"started_ms\x18\x06 \x01(\x04R\tstartedMs\"M\n" +
+	"card_count\x18\x05 \x01(\rR\tcardCountJ\x04\b\x06\x10\aR\n" +
+	"started_ms\"\xba\x02\n" +
+	"\x1bCosmeticGiftPendingDelivery\x12\"\n" +
+	"\rgift_order_id\x18\x01 \x01(\x04R\vgiftOrderId\x12(\n" +
+	"\x10target_player_id\x18\x02 \x01(\x04R\x0etargetPlayerId\x12\x1f\n" +
+	"\vtarget_kind\x18\x03 \x01(\rR\n" +
+	"targetKind\x12\"\n" +
+	"\rtarget_id_u32\x18\x04 \x01(\rR\vtargetIdU32\x12\"\n" +
+	"\rtarget_id_str\x18\x05 \x01(\tR\vtargetIdStr\x12!\n" +
+	"\fpaid_diamond\x18\x06 \x01(\x04R\vpaidDiamond\x12\x1f\n" +
+	"\vsender_name\x18\a \x01(\tR\n" +
+	"senderName\x12 \n" +
+	"\fissued_at_ms\x18\b \x01(\x04R\n" +
+	"issuedAtMs\"M\n" +
 	"\x15PlayerStressTestProbe\x12\x19\n" +
 	"\btest_seq\x18\x01 \x01(\x04R\atestSeq\x12\x19\n" +
-	"\btest_sig\x18\x02 \x01(\fR\atestSigB\x18Z\x16proto/common/componentb\x06proto3"
+	"\btest_sig\x18\x02 \x01(\fR\atestSig*z\n" +
+	"\x17eSpectateChatPreference\x12\"\n" +
+	"\x1eSPECTATE_CHAT_PREF_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18SPECTATE_CHAT_PREF_ALLOW\x10\x01\x12\x1d\n" +
+	"\x19SPECTATE_CHAT_PREF_FORBID\x10\x02B\x18Z\x16proto/common/componentb\x06proto3"
 
 var (
 	file_proto_common_component_player_comp_proto_rawDescOnce sync.Once
@@ -799,28 +1070,35 @@ func file_proto_common_component_player_comp_proto_rawDescGZIP() []byte {
 	return file_proto_common_component_player_comp_proto_rawDescData
 }
 
-var file_proto_common_component_player_comp_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_proto_common_component_player_comp_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_proto_common_component_player_comp_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_proto_common_component_player_comp_proto_goTypes = []any{
-	(*NormalLogin)(nil),           // 0: NormalLogin
-	(*CoverLogin)(nil),            // 1: CoverLogin
-	(*Player)(nil),                // 2: Player
-	(*Account)(nil),               // 3: Account
-	(*UnregisterPlayer)(nil),      // 4: UnregisterPlayer
-	(*PlayerUint64Comp)(nil),      // 5: PlayerUint64Comp
-	(*PlayerUint32Comp)(nil),      // 6: PlayerUint32Comp
-	(*PlayerProfileComp)(nil),     // 7: PlayerProfileComp
-	(*PlayerRenameOp)(nil),        // 8: PlayerRenameOp
-	(*PlayerStressTestProbe)(nil), // 9: PlayerStressTestProbe
-	nil,                           // 10: PlayerProfileComp.EquippedSkillVfxEntry
+	(ESpectateChatPreference)(0),        // 0: eSpectateChatPreference
+	(*NormalLogin)(nil),                 // 1: NormalLogin
+	(*CoverLogin)(nil),                  // 2: CoverLogin
+	(*Player)(nil),                      // 3: Player
+	(*Account)(nil),                     // 4: Account
+	(*UnregisterPlayer)(nil),            // 5: UnregisterPlayer
+	(*PlayerUint64Comp)(nil),            // 6: PlayerUint64Comp
+	(*PlayerUint32Comp)(nil),            // 7: PlayerUint32Comp
+	(*PlayerProfileComp)(nil),           // 8: PlayerProfileComp
+	(*PlayerRenameOp)(nil),              // 9: PlayerRenameOp
+	(*CosmeticGiftPendingDelivery)(nil), // 10: CosmeticGiftPendingDelivery
+	(*PlayerStressTestProbe)(nil),       // 11: PlayerStressTestProbe
+	nil,                                 // 12: PlayerProfileComp.EquippedSkillVfxEntry
+	nil,                                 // 13: PlayerProfileComp.EquippedShowcaseCosmeticsEntry
 }
 var file_proto_common_component_player_comp_proto_depIdxs = []int32{
-	8,  // 0: PlayerProfileComp.rename_op:type_name -> PlayerRenameOp
-	10, // 1: PlayerProfileComp.equipped_skill_vfx:type_name -> PlayerProfileComp.EquippedSkillVfxEntry
-	2,  // [2:2] is the sub-list for method output_type
-	2,  // [2:2] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	9,  // 0: PlayerProfileComp.rename_op:type_name -> PlayerRenameOp
+	12, // 1: PlayerProfileComp.equipped_skill_vfx:type_name -> PlayerProfileComp.EquippedSkillVfxEntry
+	0,  // 2: PlayerProfileComp.spectate_chat_pref:type_name -> eSpectateChatPreference
+	13, // 3: PlayerProfileComp.equipped_showcase_cosmetics:type_name -> PlayerProfileComp.EquippedShowcaseCosmeticsEntry
+	10, // 4: PlayerProfileComp.cosmetic_gift_pending_deliveries:type_name -> CosmeticGiftPendingDelivery
+	5,  // [5:5] is the sub-list for method output_type
+	5,  // [5:5] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_proto_common_component_player_comp_proto_init() }
@@ -833,13 +1111,14 @@ func file_proto_common_component_player_comp_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_common_component_player_comp_proto_rawDesc), len(file_proto_common_component_player_comp_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   11,
+			NumEnums:      1,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_proto_common_component_player_comp_proto_goTypes,
 		DependencyIndexes: file_proto_common_component_player_comp_proto_depIdxs,
+		EnumInfos:         file_proto_common_component_player_comp_proto_enumTypes,
 		MessageInfos:      file_proto_common_component_player_comp_proto_msgTypes,
 	}.Build()
 	File_proto_common_component_player_comp_proto = out.File

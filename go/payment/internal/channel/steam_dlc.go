@@ -1,13 +1,13 @@
 // Batch B5: Steam DLC 权益核验与发行渠道功能门禁（docs/planning/fair-monetization-expansion-v2.md §2.5, M-8）。
 //
-// 1. SteamDlcVerifier：调用 Steam Partner Web API `ISteamUser/CheckAppOwnership/v3/`
-//    核验玩家对「留灯院创始支持者典藏包」等透明 DLC 的归属权与退款撤回状态；
-//    单次发放完全复用既有 90 天仙途季享卡 + 3×3402 形象卡 + CosmeticShowcase#13 阵纹 + 称谓（0 战力加成），
-//    并由 (steam_id, dlc_app_id) 确定性交易号保证幂等发放与退款撤销。
-// 2. DistributionPolicy（M-8 红线）：
-//    - 国内无版号小游戏（wechat_minigame_unlicensed / douyin_minigame_unlicensed）：物理关闭全部 IAP/赠礼/DLC，仅留流量主 IAA 开关；
-//    - Steam PC（steam_pc）：允许 Steam IAP / 赠礼 / 透明 DLC，物理禁用全部激励广告；
-//    - 海外 iOS / Android（global_ios / global_android）：允许官方 IAP / 赠礼，禁用 Steam DLC 与国内切支付。
+//  1. SteamDlcVerifier：调用 Steam Partner Web API `ISteamUser/CheckAppOwnership/v3/`
+//     核验玩家对「留灯院创始支持者典藏包」等透明 DLC 的归属权与退款撤回状态；
+//     单次发放完全复用既有 90 天仙途季享卡 + 3×3402 形象卡 + CosmeticShowcase#13 阵纹 + 称谓（0 战力加成），
+//     并由 (steam_id, dlc_app_id) 确定性交易号保证幂等发放与退款撤销。
+//  2. DistributionPolicy（M-8 红线）：
+//     - 国内无版号小游戏（wechat_minigame_unlicensed / douyin_minigame_unlicensed）：物理关闭全部 IAP/赠礼/DLC，仅留流量主 IAA 开关；
+//     - Steam PC（steam_pc）：允许 Steam IAP / 赠礼 / 透明 DLC，物理禁用全部激励广告；
+//     - 海外 iOS / Android（global_ios / global_android）：允许官方 IAP / 赠礼，禁用 Steam DLC 与国内切支付。
 package channel
 
 import (
@@ -31,15 +31,15 @@ const (
 
 // SteamDlcGrantBundle 描述单个透明 DLC 的固定绑定发放清单（纯外观/便利，0 数值加成）。
 type SteamDlcGrantBundle struct {
-	SKU                   string
-	DlcAppID              uint32
-	LightCardSeasonDays   uint32 // 90 天仙途季享卡（遵守 180 天叠加上限）
-	AppearanceCardItemID  uint32 // 3402 绑定角色形象卡
-	AppearanceCardCount   uint32 // 3 张
-	ShowcaseCosmeticID    uint32 // CosmeticShowcase#13「星河初启」限定阵纹
-	FounderTitleKey       string // 限定称谓「初灯同道」（0 战力）
-	PriceMinorCNY         uint64 // 参考价 4800 分（¥48）
-	PriceMinorUSD         uint64 // 参考价 699 分（$6.99）
+	SKU                  string
+	DlcAppID             uint32
+	LightCardSeasonDays  uint32 // 90 天仙途季享卡（遵守 180 天叠加上限）
+	AppearanceCardItemID uint32 // 3402 绑定角色形象卡
+	AppearanceCardCount  uint32 // 3 张
+	ShowcaseCosmeticID   uint32 // CosmeticShowcase#13「星河初启」限定阵纹
+	FounderTitleKey      string // 限定称谓「初灯同道」（0 战力）
+	PriceMinorCNY        uint64 // 参考价 4800 分（¥48）
+	PriceMinorUSD        uint64 // 参考价 699 分（$6.99）
 }
 
 // DefaultSteamDlcCatalog 返回现役 Steam 透明 DLC 清单。
@@ -229,12 +229,12 @@ const (
 )
 
 type DistributionPolicy struct {
-	Channel                 DistributionChannel
-	IapEnabled              bool
-	GiftingEnabled          bool
-	SteamDlcEnabled         bool
-	RewardedAdAllowed       bool
-	ExternalPaymentAllowed  bool // 永远为 false（零外链切支付/收款码红线）
+	Channel                DistributionChannel
+	IapEnabled             bool
+	GiftingEnabled         bool
+	SteamDlcEnabled        bool
+	RewardedAdAllowed      bool
+	ExternalPaymentAllowed bool // 永远为 false（零外链切支付/收款码红线）
 }
 
 // ResolveDistributionPolicy 返回各发行形态的权威功能开关；未知渠道 fail-closed 全部关闭。

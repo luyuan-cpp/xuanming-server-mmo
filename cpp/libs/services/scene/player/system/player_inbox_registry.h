@@ -38,7 +38,7 @@ struct PlayerInboxExecResult
 	PlayerInboxExecKind kind{PlayerInboxExecKind::kDefer};
 	// kRejected 时为 tip id;kVersionSkew 时只进日志;kApplied 时为 0。
 	// kDefer 时进日志,并记在本域状态上(PlayerInboxDomainState::executorDeferReason),只给定向唤醒用、不改退避与判定:
-	// 带 kBagItemNotStacked = 背包放不下,玩家腾位后 PlayerInboxSystem::OnBagSpaceFreed 把这一域的下一次尝试提前(2026-11-06)。
+	// 带 kBagInsufficientBagSpace = 背包放不下,玩家腾位后 PlayerInboxSystem::OnBagSpaceFreed 把这一域的下一次尝试提前(2026-11-06)。
 	uint32_t reason{0};
 };
 

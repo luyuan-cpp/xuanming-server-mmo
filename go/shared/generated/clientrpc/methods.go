@@ -105,6 +105,7 @@ var callable = map[string]struct{}{
 	"/match.MatchService/GetTournamentPredictionBoard":         {},
 	"/match.MatchService/GetTournamentSpectateCheer":           {},
 	"/match.MatchService/GetTrialChallengeCard":                {},
+	"/match.MatchService/GmAdvanceTournamentStage":             {},
 	"/match.MatchService/InviteTournamentMember":               {},
 	"/match.MatchService/JoinQueue":                            {},
 	"/match.MatchService/LeaveTournamentSquad":                 {},

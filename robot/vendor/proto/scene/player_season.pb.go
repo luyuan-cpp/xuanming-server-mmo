@@ -26,8 +26,6 @@ const (
 type SeasonSealOption struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	SealId             uint32                 `protobuf:"varint,1,opt,name=seal_id,json=sealId,proto3" json:"seal_id,omitempty"`
-	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description        string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey            string                 `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
 	EffectId           uint32                 `protobuf:"varint,5,opt,name=effect_id,json=effectId,proto3" json:"effect_id,omitempty"`
 	BonusBps           uint32                 `protobuf:"varint,6,opt,name=bonus_bps,json=bonusBps,proto3" json:"bonus_bps,omitempty"`
@@ -40,7 +38,6 @@ type SeasonSealOption struct {
 	ResonanceSkillId   uint32                 `protobuf:"varint,13,opt,name=resonance_skill_id,json=resonanceSkillId,proto3" json:"resonance_skill_id,omitempty"`
 	ResonanceKind      uint32                 `protobuf:"varint,14,opt,name=resonance_kind,json=resonanceKind,proto3" json:"resonance_kind,omitempty"`
 	ResonanceParam     uint32                 `protobuf:"varint,15,opt,name=resonance_param,json=resonanceParam,proto3" json:"resonance_param,omitempty"`
-	ResonanceDesc      string                 `protobuf:"bytes,16,opt,name=resonance_desc,json=resonanceDesc,proto3" json:"resonance_desc,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -80,20 +77,6 @@ func (x *SeasonSealOption) GetSealId() uint32 {
 		return x.SealId
 	}
 	return 0
-}
-
-func (x *SeasonSealOption) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SeasonSealOption) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
 }
 
 func (x *SeasonSealOption) GetIconKey() string {
@@ -180,20 +163,10 @@ func (x *SeasonSealOption) GetResonanceParam() uint32 {
 	return 0
 }
 
-func (x *SeasonSealOption) GetResonanceDesc() string {
-	if x != nil {
-		return x.ResonanceDesc
-	}
-	return ""
-}
-
 type SeasonSkillSummary struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	SkillTableId   uint32                 `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`
-	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description    string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	IconKey        string                 `protobuf:"bytes,4,opt,name=icon_key,json=iconKey,proto3" json:"icon_key,omitempty"`
-	Category       string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"`
 	TargetTeam     uint32                 `protobuf:"varint,6,opt,name=target_team,json=targetTeam,proto3" json:"target_team,omitempty"`
 	MaxTargets     uint32                 `protobuf:"varint,7,opt,name=max_targets,json=maxTargets,proto3" json:"max_targets,omitempty"`
 	ManaPercent    float64                `protobuf:"fixed64,8,opt,name=mana_percent,json=manaPercent,proto3" json:"mana_percent,omitempty"`
@@ -246,30 +219,9 @@ func (x *SeasonSkillSummary) GetSkillTableId() uint32 {
 	return 0
 }
 
-func (x *SeasonSkillSummary) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SeasonSkillSummary) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
 func (x *SeasonSkillSummary) GetIconKey() string {
 	if x != nil {
 		return x.IconKey
-	}
-	return ""
-}
-
-func (x *SeasonSkillSummary) GetCategory() string {
-	if x != nil {
-		return x.Category
 	}
 	return ""
 }
@@ -355,8 +307,6 @@ func (x *SeasonSkillSummary) GetActionTags() uint32 {
 type SeasonHonorView struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	SeasonId            uint32                 `protobuf:"varint,1,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonName          string                 `protobuf:"bytes,2,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
-	HonorTitleName      string                 `protobuf:"bytes,3,opt,name=honor_title_name,json=honorTitleName,proto3" json:"honor_title_name,omitempty"`
 	HonorBadgeIconKey   string                 `protobuf:"bytes,4,opt,name=honor_badge_icon_key,json=honorBadgeIconKey,proto3" json:"honor_badge_icon_key,omitempty"`
 	ProgressPoints      uint32                 `protobuf:"varint,5,opt,name=progress_points,json=progressPoints,proto3" json:"progress_points,omitempty"`
 	MaxPoints           uint32                 `protobuf:"varint,6,opt,name=max_points,json=maxPoints,proto3" json:"max_points,omitempty"`
@@ -403,20 +353,6 @@ func (x *SeasonHonorView) GetSeasonId() uint32 {
 		return x.SeasonId
 	}
 	return 0
-}
-
-func (x *SeasonHonorView) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
-	}
-	return ""
-}
-
-func (x *SeasonHonorView) GetHonorTitleName() string {
-	if x != nil {
-		return x.HonorTitleName
-	}
-	return ""
 }
 
 func (x *SeasonHonorView) GetHonorBadgeIconKey() string {
@@ -558,8 +494,6 @@ type SeasonStateSnapshot struct {
 	Available         bool                   `protobuf:"varint,1,opt,name=available,proto3" json:"available,omitempty"`
 	UnavailableReason string                 `protobuf:"bytes,2,opt,name=unavailable_reason,json=unavailableReason,proto3" json:"unavailable_reason,omitempty"`
 	SeasonId          uint32                 `protobuf:"varint,3,opt,name=season_id,json=seasonId,proto3" json:"season_id,omitempty"`
-	SeasonName        string                 `protobuf:"bytes,4,opt,name=season_name,json=seasonName,proto3" json:"season_name,omitempty"`
-	SeasonDesc        string                 `protobuf:"bytes,5,opt,name=season_desc,json=seasonDesc,proto3" json:"season_desc,omitempty"`
 	StartsAtMs        uint64                 `protobuf:"varint,6,opt,name=starts_at_ms,json=startsAtMs,proto3" json:"starts_at_ms,omitempty"`
 	EndsAtMs          uint64                 `protobuf:"varint,7,opt,name=ends_at_ms,json=endsAtMs,proto3" json:"ends_at_ms,omitempty"`
 	ServerNowMs       uint64                 `protobuf:"varint,8,opt,name=server_now_ms,json=serverNowMs,proto3" json:"server_now_ms,omitempty"`
@@ -594,14 +528,17 @@ type SeasonStateSnapshot struct {
 	// 历季与当季零数值永久纪念印记与称谓（休赛期亦返回已达成历史荣誉）。
 	Honors []*SeasonHonorView `protobuf:"bytes,33,rep,name=honors,proto3" json:"honors,omitempty"`
 	// 本周全员对称环境词缀（无活跃赛季时为空）。
-	WeeklyAffix              *SeasonWeeklyAffixView `protobuf:"bytes,34,opt,name=weekly_affix,json=weeklyAffix,proto3" json:"weekly_affix,omitempty"`
-	SeasonTerm               uint32                 `protobuf:"varint,35,opt,name=season_term,json=seasonTerm,proto3" json:"season_term,omitempty"`                                                 // 全局无限递增届号（第 1 届、第 2 届 …；固定窗为 1）
-	CycleIndex               uint32                 `protobuf:"varint,36,opt,name=cycle_index,json=cycleIndex,proto3" json:"cycle_index,omitempty"`                                                 // 循环轮次（第 1 轮、第 2 轮 …；固定窗为 1）
-	CyclePoolSize            uint32                 `protobuf:"varint,37,opt,name=cycle_pool_size,json=cyclePoolSize,proto3" json:"cycle_pool_size,omitempty"`                                      // 自动循环主题池大小（0 = 固定单季模式，>0 = 循环池季数）
-	RetroHonorTargetSeasonId uint32                 `protobuf:"varint,38,opt,name=retro_honor_target_season_id,json=retroHonorTargetSeasonId,proto3" json:"retro_honor_target_season_id,omitempty"` // 当前生效的往季徽章追忆目标赛季 ID（0 = 全部已解锁或无可用往季）
-	RetroHonorTargetExplicit bool                   `protobuf:"varint,39,opt,name=retro_honor_target_explicit,json=retroHonorTargetExplicit,proto3" json:"retro_honor_target_explicit,omitempty"`   // true = 玩家手动选定；false = 自动顺延首个未解锁往季
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	WeeklyAffix                      *SeasonWeeklyAffixView `protobuf:"bytes,34,opt,name=weekly_affix,json=weeklyAffix,proto3" json:"weekly_affix,omitempty"`
+	SeasonTerm                       uint32                 `protobuf:"varint,35,opt,name=season_term,json=seasonTerm,proto3" json:"season_term,omitempty"`                                                                           // 全局无限递增届号（第 1 届、第 2 届 …；固定窗为 1）
+	CycleIndex                       uint32                 `protobuf:"varint,36,opt,name=cycle_index,json=cycleIndex,proto3" json:"cycle_index,omitempty"`                                                                           // 循环轮次（第 1 轮、第 2 轮 …；固定窗为 1）
+	CyclePoolSize                    uint32                 `protobuf:"varint,37,opt,name=cycle_pool_size,json=cyclePoolSize,proto3" json:"cycle_pool_size,omitempty"`                                                                // 自动循环主题池大小（0 = 固定单季模式，>0 = 循环池季数）
+	RetroHonorTargetSeasonId         uint32                 `protobuf:"varint,38,opt,name=retro_honor_target_season_id,json=retroHonorTargetSeasonId,proto3" json:"retro_honor_target_season_id,omitempty"`                           // 当前生效的往季徽章追忆目标赛季 ID（0 = 全部已解锁或无可用往季）
+	RetroHonorTargetExplicit         bool                   `protobuf:"varint,39,opt,name=retro_honor_target_explicit,json=retroHonorTargetExplicit,proto3" json:"retro_honor_target_explicit,omitempty"`                             // true = 玩家手动选定；false = 自动顺延首个未解锁往季
+	SavedBuildCapacity               uint32                 `protobuf:"varint,40,opt,name=saved_build_capacity,json=savedBuildCapacity,proto3" json:"saved_build_capacity,omitempty"`                                                 // 战报配装收藏夹当前容量（默认 12，每次 +12 封顶 48）
+	MaxSavedBuildCapacity            uint32                 `protobuf:"varint,41,opt,name=max_saved_build_capacity,json=maxSavedBuildCapacity,proto3" json:"max_saved_build_capacity,omitempty"`                                      // 战报配装收藏夹最大容量（48）
+	NextSavedBuildExpandPriceDiamond uint64                 `protobuf:"varint,42,opt,name=next_saved_build_expand_price_diamond,json=nextSavedBuildExpandPriceDiamond,proto3" json:"next_saved_build_expand_price_diamond,omitempty"` // 下一次扩容 +12 位报价（真实灵石 60；已满为 0）
+	unknownFields                    protoimpl.UnknownFields
+	sizeCache                        protoimpl.SizeCache
 }
 
 func (x *SeasonStateSnapshot) Reset() {
@@ -653,20 +590,6 @@ func (x *SeasonStateSnapshot) GetSeasonId() uint32 {
 		return x.SeasonId
 	}
 	return 0
-}
-
-func (x *SeasonStateSnapshot) GetSeasonName() string {
-	if x != nil {
-		return x.SeasonName
-	}
-	return ""
-}
-
-func (x *SeasonStateSnapshot) GetSeasonDesc() string {
-	if x != nil {
-		return x.SeasonDesc
-	}
-	return ""
 }
 
 func (x *SeasonStateSnapshot) GetStartsAtMs() uint64 {
@@ -907,6 +830,27 @@ func (x *SeasonStateSnapshot) GetRetroHonorTargetExplicit() bool {
 	return false
 }
 
+func (x *SeasonStateSnapshot) GetSavedBuildCapacity() uint32 {
+	if x != nil {
+		return x.SavedBuildCapacity
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetMaxSavedBuildCapacity() uint32 {
+	if x != nil {
+		return x.MaxSavedBuildCapacity
+	}
+	return 0
+}
+
+func (x *SeasonStateSnapshot) GetNextSavedBuildExpandPriceDiamond() uint64 {
+	if x != nil {
+		return x.NextSavedBuildExpandPriceDiamond
+	}
+	return 0
+}
+
 type SavedBattleBuildBookmarkView struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	BookmarkId       uint64                 `protobuf:"varint,1,opt,name=bookmark_id,json=bookmarkId,proto3" json:"bookmark_id,omitempty"`
@@ -922,6 +866,7 @@ type SavedBattleBuildBookmarkView struct {
 	SkillTableIds    []uint32               `protobuf:"varint,11,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
 	WuxingSigilIds   []uint32               `protobuf:"varint,12,rep,packed,name=wuxing_sigil_ids,json=wuxingSigilIds,proto3" json:"wuxing_sigil_ids,omitempty"`
 	SavedAtMs        uint64                 `protobuf:"varint,13,opt,name=saved_at_ms,json=savedAtMs,proto3" json:"saved_at_ms,omitempty"`
+	PinReplay        bool                   `protobuf:"varint,14,opt,name=pin_replay,json=pinReplay,proto3" json:"pin_replay,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1047,6 +992,13 @@ func (x *SavedBattleBuildBookmarkView) GetSavedAtMs() uint64 {
 	return 0
 }
 
+func (x *SavedBattleBuildBookmarkView) GetPinReplay() bool {
+	if x != nil {
+		return x.PinReplay
+	}
+	return false
+}
+
 type EquipWuxingFormationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FormationId   uint32                 `protobuf:"varint,1,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"` // 0..5，免费切换
@@ -1152,16 +1104,18 @@ func (x *EquipWuxingFormationResponse) GetState() *SeasonStateSnapshot {
 }
 
 type WuxingTowerLeaderboardEntry struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Rank          uint32                 `protobuf:"varint,1,opt,name=rank,proto3" json:"rank,omitempty"`
-	PlayerId      uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	PlayerName    string                 `protobuf:"bytes,3,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
-	BestFloor     uint32                 `protobuf:"varint,4,opt,name=best_floor,json=bestFloor,proto3" json:"best_floor,omitempty"`
-	BestRounds    uint32                 `protobuf:"varint,5,opt,name=best_rounds,json=bestRounds,proto3" json:"best_rounds,omitempty"`
-	FormationId   uint32                 `protobuf:"varint,6,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
-	SigilIds      []uint32               `protobuf:"varint,7,rep,packed,name=sigil_ids,json=sigilIds,proto3" json:"sigil_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Rank             uint32                 `protobuf:"varint,1,opt,name=rank,proto3" json:"rank,omitempty"`
+	PlayerId         uint64                 `protobuf:"varint,2,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
+	PlayerName       string                 `protobuf:"bytes,3,opt,name=player_name,json=playerName,proto3" json:"player_name,omitempty"`
+	BestFloor        uint32                 `protobuf:"varint,4,opt,name=best_floor,json=bestFloor,proto3" json:"best_floor,omitempty"`
+	BestRounds       uint32                 `protobuf:"varint,5,opt,name=best_rounds,json=bestRounds,proto3" json:"best_rounds,omitempty"`
+	FormationId      uint32                 `protobuf:"varint,6,opt,name=formation_id,json=formationId,proto3" json:"formation_id,omitempty"`
+	SigilIds         []uint32               `protobuf:"varint,7,rep,packed,name=sigil_ids,json=sigilIds,proto3" json:"sigil_ids,omitempty"`
+	UseFreePreset    bool                   `protobuf:"varint,8,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`
+	ResonanceElement uint32                 `protobuf:"varint,9,opt,name=resonance_element,json=resonanceElement,proto3" json:"resonance_element,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *WuxingTowerLeaderboardEntry) Reset() {
@@ -1243,15 +1197,29 @@ func (x *WuxingTowerLeaderboardEntry) GetSigilIds() []uint32 {
 	return nil
 }
 
+func (x *WuxingTowerLeaderboardEntry) GetUseFreePreset() bool {
+	if x != nil {
+		return x.UseFreePreset
+	}
+	return false
+}
+
+func (x *WuxingTowerLeaderboardEntry) GetResonanceElement() uint32 {
+	if x != nil {
+		return x.ResonanceElement
+	}
+	return 0
+}
+
 type WuxingTowerStateSnapshot struct {
 	state                      protoimpl.MessageState         `protogen:"open.v1"`
 	WeekKey                    uint32                         `protobuf:"varint,1,opt,name=week_key,json=weekKey,proto3" json:"week_key,omitempty"`
 	RunActive                  bool                           `protobuf:"varint,2,opt,name=run_active,json=runActive,proto3" json:"run_active,omitempty"`
 	RunId                      uint64                         `protobuf:"varint,3,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
-	CurrentFloor               uint32                         `protobuf:"varint,4,opt,name=current_floor,json=currentFloor,proto3" json:"current_floor,omitempty"`                                               // 当前待挑战层（1..10）
-	MaxFloors                  uint32                         `protobuf:"varint,5,opt,name=max_floors,json=maxFloors,proto3" json:"max_floors,omitempty"`                                                        // 固定 10 层
-	CurrentFloorDungeonId      uint32                         `protobuf:"varint,6,opt,name=current_floor_dungeon_id,json=currentFloorDungeonId,proto3" json:"current_floor_dungeon_id,omitempty"`                // 当前层开战应传入的 PVE_SOLO battle_config_id
-	CurrentFloorLeylineElement uint32                         `protobuf:"varint,7,opt,name=current_floor_leyline_element,json=currentFloorLeylineElement,proto3" json:"current_floor_leyline_element,omitempty"` // 本层环境五行灵脉（1..5）
+	CurrentFloor               uint32                         `protobuf:"varint,4,opt,name=current_floor,json=currentFloor,proto3" json:"current_floor,omitempty"`                                               // 当前待推进关（V2 为 1..6）
+	MaxFloors                  uint32                         `protobuf:"varint,5,opt,name=max_floors,json=maxFloors,proto3" json:"max_floors,omitempty"`                                                        // V2 为 6 关
+	CurrentFloorDungeonId      uint32                         `protobuf:"varint,6,opt,name=current_floor_dungeon_id,json=currentFloorDungeonId,proto3" json:"current_floor_dungeon_id,omitempty"`                // 当前战斗节点开战应传入的 PVE_SOLO battle_config_id
+	CurrentFloorLeylineElement uint32                         `protobuf:"varint,7,opt,name=current_floor_leyline_element,json=currentFloorLeylineElement,proto3" json:"current_floor_leyline_element,omitempty"` // 本关环境五行灵脉（1..5）
 	RunTotalRounds             uint32                         `protobuf:"varint,8,opt,name=run_total_rounds,json=runTotalRounds,proto3" json:"run_total_rounds,omitempty"`
 	ActiveSigilIds             []uint32                       `protobuf:"varint,9,rep,packed,name=active_sigil_ids,json=activeSigilIds,proto3" json:"active_sigil_ids,omitempty"`
 	PendingOfferSigilIds       []uint32                       `protobuf:"varint,10,rep,packed,name=pending_offer_sigil_ids,json=pendingOfferSigilIds,proto3" json:"pending_offer_sigil_ids,omitempty"`
@@ -1260,6 +1228,20 @@ type WuxingTowerStateSnapshot struct {
 	WeeklyBestRounds           uint32                         `protobuf:"varint,13,opt,name=weekly_best_rounds,json=weeklyBestRounds,proto3" json:"weekly_best_rounds,omitempty"`
 	Revision                   uint64                         `protobuf:"varint,14,opt,name=revision,proto3" json:"revision,omitempty"`
 	WeeklyLeaderboard          []*WuxingTowerLeaderboardEntry `protobuf:"bytes,15,rep,name=weekly_leaderboard,json=weeklyLeaderboard,proto3" json:"weekly_leaderboard,omitempty"`
+	RunWeekKey                 uint32                         `protobuf:"varint,16,opt,name=run_week_key,json=runWeekKey,proto3" json:"run_week_key,omitempty"`                                       // 本轮开局周键（跨周保留在途轮次不清空）
+	RealmVersion               uint32                         `protobuf:"varint,17,opt,name=realm_version,json=realmVersion,proto3" json:"realm_version,omitempty"`                                   // 2=V2 6 关奇策秘境
+	UseFreePreset              bool                           `protobuf:"varint,18,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`                              // true=公平 3x3 试炼模式
+	CharacterPresetId          uint32                         `protobuf:"varint,19,opt,name=character_preset_id,json=characterPresetId,proto3" json:"character_preset_id,omitempty"`                  // 公平模式人物预设（101..103）
+	PetPresetId                uint32                         `protobuf:"varint,20,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`                                    // 公平模式灵宠预设（201..203）
+	CurrentNodeKind            uint32                         `protobuf:"varint,21,opt,name=current_node_kind,json=currentNodeKind,proto3" json:"current_node_kind,omitempty"`                        // 当前节点类型（0=待选分岔,1=普通,2=精英,3=首领,4=奇遇,5=休整）
+	PendingEventKind           uint32                         `protobuf:"varint,22,opt,name=pending_event_kind,json=pendingEventKind,proto3" json:"pending_event_kind,omitempty"`                     // 待抉择非战斗事件（0=无,1=第2关奇遇,2=第4关休整）
+	ActiveResonanceElement     uint32                         `protobuf:"varint,23,opt,name=active_resonance_element,json=activeResonanceElement,proto3" json:"active_resonance_element,omitempty"`   // 当前激活的 3 同系五行奇策共鸣（0=无,1..5）
+	RouteChoiceMask            uint32                         `protobuf:"varint,24,opt,name=route_choice_mask,json=routeChoiceMask,proto3" json:"route_choice_mask,omitempty"`                        // 本轮分岔轨迹位图（bit0=第2关右路,bit1=第4关右路）
+	BestRoundsSelf             uint32                         `protobuf:"varint,25,opt,name=best_rounds_self,json=bestRoundsSelf,proto3" json:"best_rounds_self,omitempty"`                           // 个人历史最速全通回合（本人流派）
+	BestRoundsPreset           uint32                         `protobuf:"varint,26,opt,name=best_rounds_preset,json=bestRoundsPreset,proto3" json:"best_rounds_preset,omitempty"`                     // 个人历史最速全通回合（公平试炼）
+	WeeklyBestFloorPreset      uint32                         `protobuf:"varint,27,opt,name=weekly_best_floor_preset,json=weeklyBestFloorPreset,proto3" json:"weekly_best_floor_preset,omitempty"`    // 本周公平试炼最高通关关数
+	WeeklyBestRoundsPreset     uint32                         `protobuf:"varint,28,opt,name=weekly_best_rounds_preset,json=weeklyBestRoundsPreset,proto3" json:"weekly_best_rounds_preset,omitempty"` // 本周公平试炼全通最速回合
+	WeeklyLeaderboardPreset    []*WuxingTowerLeaderboardEntry `protobuf:"bytes,29,rep,name=weekly_leaderboard_preset,json=weeklyLeaderboardPreset,proto3" json:"weekly_leaderboard_preset,omitempty"` // 本周公平试炼分榜 Top 20
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -1399,6 +1381,104 @@ func (x *WuxingTowerStateSnapshot) GetWeeklyLeaderboard() []*WuxingTowerLeaderbo
 	return nil
 }
 
+func (x *WuxingTowerStateSnapshot) GetRunWeekKey() uint32 {
+	if x != nil {
+		return x.RunWeekKey
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetRealmVersion() uint32 {
+	if x != nil {
+		return x.RealmVersion
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetUseFreePreset() bool {
+	if x != nil {
+		return x.UseFreePreset
+	}
+	return false
+}
+
+func (x *WuxingTowerStateSnapshot) GetCharacterPresetId() uint32 {
+	if x != nil {
+		return x.CharacterPresetId
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetPetPresetId() uint32 {
+	if x != nil {
+		return x.PetPresetId
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetCurrentNodeKind() uint32 {
+	if x != nil {
+		return x.CurrentNodeKind
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetPendingEventKind() uint32 {
+	if x != nil {
+		return x.PendingEventKind
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetActiveResonanceElement() uint32 {
+	if x != nil {
+		return x.ActiveResonanceElement
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetRouteChoiceMask() uint32 {
+	if x != nil {
+		return x.RouteChoiceMask
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetBestRoundsSelf() uint32 {
+	if x != nil {
+		return x.BestRoundsSelf
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetBestRoundsPreset() uint32 {
+	if x != nil {
+		return x.BestRoundsPreset
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetWeeklyBestFloorPreset() uint32 {
+	if x != nil {
+		return x.WeeklyBestFloorPreset
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetWeeklyBestRoundsPreset() uint32 {
+	if x != nil {
+		return x.WeeklyBestRoundsPreset
+	}
+	return 0
+}
+
+func (x *WuxingTowerStateSnapshot) GetWeeklyLeaderboardPreset() []*WuxingTowerLeaderboardEntry {
+	if x != nil {
+		return x.WeeklyLeaderboardPreset
+	}
+	return nil
+}
+
 type GetWuxingTowerStateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1488,9 +1568,12 @@ func (x *GetWuxingTowerStateResponse) GetState() *WuxingTowerStateSnapshot {
 }
 
 type StartWuxingTowerRunRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	UseFreePreset     bool                   `protobuf:"varint,1,opt,name=use_free_preset,json=useFreePreset,proto3" json:"use_free_preset,omitempty"`             // true=公平 3x3 免费试炼；false=本人流派
+	CharacterPresetId uint32                 `protobuf:"varint,2,opt,name=character_preset_id,json=characterPresetId,proto3" json:"character_preset_id,omitempty"` // 公平模式人物预设（0=默认 101，白名单 101..103）
+	PetPresetId       uint32                 `protobuf:"varint,3,opt,name=pet_preset_id,json=petPresetId,proto3" json:"pet_preset_id,omitempty"`                   // 公平模式灵宠预设（0=默认 201，白名单 201..203）
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *StartWuxingTowerRunRequest) Reset() {
@@ -1521,6 +1604,27 @@ func (x *StartWuxingTowerRunRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use StartWuxingTowerRunRequest.ProtoReflect.Descriptor instead.
 func (*StartWuxingTowerRunRequest) Descriptor() ([]byte, []int) {
 	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *StartWuxingTowerRunRequest) GetUseFreePreset() bool {
+	if x != nil {
+		return x.UseFreePreset
+	}
+	return false
+}
+
+func (x *StartWuxingTowerRunRequest) GetCharacterPresetId() uint32 {
+	if x != nil {
+		return x.CharacterPresetId
+	}
+	return 0
+}
+
+func (x *StartWuxingTowerRunRequest) GetPetPresetId() uint32 {
+	if x != nil {
+		return x.PetPresetId
+	}
+	return 0
 }
 
 type StartWuxingTowerRunResponse struct {
@@ -1775,6 +1879,233 @@ func (x *AbandonWuxingTowerRunResponse) GetState() *WuxingTowerStateSnapshot {
 	return nil
 }
 
+// 五行幻境 V2：在第 2/4 关二选一分岔节点选择行进路线（1=左路精英强敌，2=右路奇遇事件/秘境休整）。
+type ChooseWuxingRealmBranchRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExpectedRunId uint64                 `protobuf:"varint,1,opt,name=expected_run_id,json=expectedRunId,proto3" json:"expected_run_id,omitempty"`
+	Branch        uint32                 `protobuf:"varint,2,opt,name=branch,proto3" json:"branch,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChooseWuxingRealmBranchRequest) Reset() {
+	*x = ChooseWuxingRealmBranchRequest{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChooseWuxingRealmBranchRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChooseWuxingRealmBranchRequest) ProtoMessage() {}
+
+func (x *ChooseWuxingRealmBranchRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChooseWuxingRealmBranchRequest.ProtoReflect.Descriptor instead.
+func (*ChooseWuxingRealmBranchRequest) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ChooseWuxingRealmBranchRequest) GetExpectedRunId() uint64 {
+	if x != nil {
+		return x.ExpectedRunId
+	}
+	return 0
+}
+
+func (x *ChooseWuxingRealmBranchRequest) GetBranch() uint32 {
+	if x != nil {
+		return x.Branch
+	}
+	return 0
+}
+
+type ChooseWuxingRealmBranchResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage      `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	State         *WuxingTowerStateSnapshot `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChooseWuxingRealmBranchResponse) Reset() {
+	*x = ChooseWuxingRealmBranchResponse{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChooseWuxingRealmBranchResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChooseWuxingRealmBranchResponse) ProtoMessage() {}
+
+func (x *ChooseWuxingRealmBranchResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChooseWuxingRealmBranchResponse.ProtoReflect.Descriptor instead.
+func (*ChooseWuxingRealmBranchResponse) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ChooseWuxingRealmBranchResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *ChooseWuxingRealmBranchResponse) GetState() *WuxingTowerStateSnapshot {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
+// 五行幻境 V2：在奇遇事件（第2关右路）或秘境休整（第4关右路）节点执行二选一抉择。
+// option_index: 奇遇(1=道缘寻策直接领灵品奇策, 2=五行悟道三选一); 休整(1=奇策淬炼升品, 2=同源寻策偏向共鸣三选一)。
+type ResolveWuxingRealmEventRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExpectedRunId uint64                 `protobuf:"varint,1,opt,name=expected_run_id,json=expectedRunId,proto3" json:"expected_run_id,omitempty"`
+	OptionIndex   uint32                 `protobuf:"varint,2,opt,name=option_index,json=optionIndex,proto3" json:"option_index,omitempty"`
+	TargetBoonId  uint32                 `protobuf:"varint,3,opt,name=target_boon_id,json=targetBoonId,proto3" json:"target_boon_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveWuxingRealmEventRequest) Reset() {
+	*x = ResolveWuxingRealmEventRequest{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveWuxingRealmEventRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveWuxingRealmEventRequest) ProtoMessage() {}
+
+func (x *ResolveWuxingRealmEventRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveWuxingRealmEventRequest.ProtoReflect.Descriptor instead.
+func (*ResolveWuxingRealmEventRequest) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ResolveWuxingRealmEventRequest) GetExpectedRunId() uint64 {
+	if x != nil {
+		return x.ExpectedRunId
+	}
+	return 0
+}
+
+func (x *ResolveWuxingRealmEventRequest) GetOptionIndex() uint32 {
+	if x != nil {
+		return x.OptionIndex
+	}
+	return 0
+}
+
+func (x *ResolveWuxingRealmEventRequest) GetTargetBoonId() uint32 {
+	if x != nil {
+		return x.TargetBoonId
+	}
+	return 0
+}
+
+type ResolveWuxingRealmEventResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ErrorMessage  *base.TipInfoMessage      `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	State         *WuxingTowerStateSnapshot `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
+	GrantedBoonId uint32                    `protobuf:"varint,3,opt,name=granted_boon_id,json=grantedBoonId,proto3" json:"granted_boon_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolveWuxingRealmEventResponse) Reset() {
+	*x = ResolveWuxingRealmEventResponse{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolveWuxingRealmEventResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolveWuxingRealmEventResponse) ProtoMessage() {}
+
+func (x *ResolveWuxingRealmEventResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolveWuxingRealmEventResponse.ProtoReflect.Descriptor instead.
+func (*ResolveWuxingRealmEventResponse) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ResolveWuxingRealmEventResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *ResolveWuxingRealmEventResponse) GetState() *WuxingTowerStateSnapshot {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
+func (x *ResolveWuxingRealmEventResponse) GetGrantedBoonId() uint32 {
+	if x != nil {
+		return x.GrantedBoonId
+	}
+	return 0
+}
+
 type SaveBattleBuildBookmarkRequest struct {
 	state         protoimpl.MessageState        `protogen:"open.v1"`
 	Bookmark      *SavedBattleBuildBookmarkView `protobuf:"bytes,1,opt,name=bookmark,proto3" json:"bookmark,omitempty"`
@@ -1784,7 +2115,7 @@ type SaveBattleBuildBookmarkRequest struct {
 
 func (x *SaveBattleBuildBookmarkRequest) Reset() {
 	*x = SaveBattleBuildBookmarkRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[18]
+	mi := &file_proto_scene_player_season_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +2127,7 @@ func (x *SaveBattleBuildBookmarkRequest) String() string {
 func (*SaveBattleBuildBookmarkRequest) ProtoMessage() {}
 
 func (x *SaveBattleBuildBookmarkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[18]
+	mi := &file_proto_scene_player_season_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1809,7 +2140,7 @@ func (x *SaveBattleBuildBookmarkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveBattleBuildBookmarkRequest.ProtoReflect.Descriptor instead.
 func (*SaveBattleBuildBookmarkRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{18}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SaveBattleBuildBookmarkRequest) GetBookmark() *SavedBattleBuildBookmarkView {
@@ -1830,7 +2161,7 @@ type SaveBattleBuildBookmarkResponse struct {
 
 func (x *SaveBattleBuildBookmarkResponse) Reset() {
 	*x = SaveBattleBuildBookmarkResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[19]
+	mi := &file_proto_scene_player_season_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1842,7 +2173,7 @@ func (x *SaveBattleBuildBookmarkResponse) String() string {
 func (*SaveBattleBuildBookmarkResponse) ProtoMessage() {}
 
 func (x *SaveBattleBuildBookmarkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[19]
+	mi := &file_proto_scene_player_season_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1855,7 +2186,7 @@ func (x *SaveBattleBuildBookmarkResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveBattleBuildBookmarkResponse.ProtoReflect.Descriptor instead.
 func (*SaveBattleBuildBookmarkResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{19}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SaveBattleBuildBookmarkResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1888,7 +2219,7 @@ type DeleteBattleBuildBookmarkRequest struct {
 
 func (x *DeleteBattleBuildBookmarkRequest) Reset() {
 	*x = DeleteBattleBuildBookmarkRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[20]
+	mi := &file_proto_scene_player_season_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1900,7 +2231,7 @@ func (x *DeleteBattleBuildBookmarkRequest) String() string {
 func (*DeleteBattleBuildBookmarkRequest) ProtoMessage() {}
 
 func (x *DeleteBattleBuildBookmarkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[20]
+	mi := &file_proto_scene_player_season_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1913,7 +2244,7 @@ func (x *DeleteBattleBuildBookmarkRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBattleBuildBookmarkRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBattleBuildBookmarkRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{20}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeleteBattleBuildBookmarkRequest) GetBookmarkId() uint64 {
@@ -1933,7 +2264,7 @@ type DeleteBattleBuildBookmarkResponse struct {
 
 func (x *DeleteBattleBuildBookmarkResponse) Reset() {
 	*x = DeleteBattleBuildBookmarkResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[21]
+	mi := &file_proto_scene_player_season_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1945,7 +2276,7 @@ func (x *DeleteBattleBuildBookmarkResponse) String() string {
 func (*DeleteBattleBuildBookmarkResponse) ProtoMessage() {}
 
 func (x *DeleteBattleBuildBookmarkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[21]
+	mi := &file_proto_scene_player_season_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2289,7 @@ func (x *DeleteBattleBuildBookmarkResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use DeleteBattleBuildBookmarkResponse.ProtoReflect.Descriptor instead.
 func (*DeleteBattleBuildBookmarkResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{21}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeleteBattleBuildBookmarkResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -1983,7 +2314,7 @@ type GetSeasonStateRequest struct {
 
 func (x *GetSeasonStateRequest) Reset() {
 	*x = GetSeasonStateRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[22]
+	mi := &file_proto_scene_player_season_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1995,7 +2326,7 @@ func (x *GetSeasonStateRequest) String() string {
 func (*GetSeasonStateRequest) ProtoMessage() {}
 
 func (x *GetSeasonStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[22]
+	mi := &file_proto_scene_player_season_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2008,7 +2339,7 @@ func (x *GetSeasonStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSeasonStateRequest.ProtoReflect.Descriptor instead.
 func (*GetSeasonStateRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{22}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{26}
 }
 
 type GetSeasonStateResponse struct {
@@ -2021,7 +2352,7 @@ type GetSeasonStateResponse struct {
 
 func (x *GetSeasonStateResponse) Reset() {
 	*x = GetSeasonStateResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[23]
+	mi := &file_proto_scene_player_season_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2033,7 +2364,7 @@ func (x *GetSeasonStateResponse) String() string {
 func (*GetSeasonStateResponse) ProtoMessage() {}
 
 func (x *GetSeasonStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[23]
+	mi := &file_proto_scene_player_season_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2046,7 +2377,7 @@ func (x *GetSeasonStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSeasonStateResponse.ProtoReflect.Descriptor instead.
 func (*GetSeasonStateResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{23}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetSeasonStateResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2074,7 +2405,7 @@ type EquipSeasonSealRequest struct {
 
 func (x *EquipSeasonSealRequest) Reset() {
 	*x = EquipSeasonSealRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[24]
+	mi := &file_proto_scene_player_season_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2086,7 +2417,7 @@ func (x *EquipSeasonSealRequest) String() string {
 func (*EquipSeasonSealRequest) ProtoMessage() {}
 
 func (x *EquipSeasonSealRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[24]
+	mi := &file_proto_scene_player_season_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2099,7 +2430,7 @@ func (x *EquipSeasonSealRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EquipSeasonSealRequest.ProtoReflect.Descriptor instead.
 func (*EquipSeasonSealRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{24}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *EquipSeasonSealRequest) GetSeasonId() uint32 {
@@ -2126,7 +2457,7 @@ type EquipSeasonSealResponse struct {
 
 func (x *EquipSeasonSealResponse) Reset() {
 	*x = EquipSeasonSealResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[25]
+	mi := &file_proto_scene_player_season_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2138,7 +2469,7 @@ func (x *EquipSeasonSealResponse) String() string {
 func (*EquipSeasonSealResponse) ProtoMessage() {}
 
 func (x *EquipSeasonSealResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[25]
+	mi := &file_proto_scene_player_season_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2151,7 +2482,7 @@ func (x *EquipSeasonSealResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EquipSeasonSealResponse.ProtoReflect.Descriptor instead.
 func (*EquipSeasonSealResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{25}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *EquipSeasonSealResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2183,7 +2514,7 @@ type CatchupSeasonSealRequest struct {
 
 func (x *CatchupSeasonSealRequest) Reset() {
 	*x = CatchupSeasonSealRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[26]
+	mi := &file_proto_scene_player_season_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2195,7 +2526,7 @@ func (x *CatchupSeasonSealRequest) String() string {
 func (*CatchupSeasonSealRequest) ProtoMessage() {}
 
 func (x *CatchupSeasonSealRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[26]
+	mi := &file_proto_scene_player_season_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2208,7 +2539,7 @@ func (x *CatchupSeasonSealRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatchupSeasonSealRequest.ProtoReflect.Descriptor instead.
 func (*CatchupSeasonSealRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{26}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CatchupSeasonSealRequest) GetClientRequestId() uint64 {
@@ -2259,7 +2590,7 @@ type CatchupSeasonSealResponse struct {
 
 func (x *CatchupSeasonSealResponse) Reset() {
 	*x = CatchupSeasonSealResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[27]
+	mi := &file_proto_scene_player_season_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2271,7 +2602,7 @@ func (x *CatchupSeasonSealResponse) String() string {
 func (*CatchupSeasonSealResponse) ProtoMessage() {}
 
 func (x *CatchupSeasonSealResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[27]
+	mi := &file_proto_scene_player_season_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2284,7 +2615,7 @@ func (x *CatchupSeasonSealResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatchupSeasonSealResponse.ProtoReflect.Descriptor instead.
 func (*CatchupSeasonSealResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{27}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CatchupSeasonSealResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2332,7 +2663,7 @@ type SetRetroHonorTargetRequest struct {
 
 func (x *SetRetroHonorTargetRequest) Reset() {
 	*x = SetRetroHonorTargetRequest{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[28]
+	mi := &file_proto_scene_player_season_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2344,7 +2675,7 @@ func (x *SetRetroHonorTargetRequest) String() string {
 func (*SetRetroHonorTargetRequest) ProtoMessage() {}
 
 func (x *SetRetroHonorTargetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[28]
+	mi := &file_proto_scene_player_season_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2357,7 +2688,7 @@ func (x *SetRetroHonorTargetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRetroHonorTargetRequest.ProtoReflect.Descriptor instead.
 func (*SetRetroHonorTargetRequest) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{28}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SetRetroHonorTargetRequest) GetSeasonId() uint32 {
@@ -2377,7 +2708,7 @@ type SetRetroHonorTargetResponse struct {
 
 func (x *SetRetroHonorTargetResponse) Reset() {
 	*x = SetRetroHonorTargetResponse{}
-	mi := &file_proto_scene_player_season_proto_msgTypes[29]
+	mi := &file_proto_scene_player_season_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2389,7 +2720,7 @@ func (x *SetRetroHonorTargetResponse) String() string {
 func (*SetRetroHonorTargetResponse) ProtoMessage() {}
 
 func (x *SetRetroHonorTargetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_scene_player_season_proto_msgTypes[29]
+	mi := &file_proto_scene_player_season_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2733,7 @@ func (x *SetRetroHonorTargetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRetroHonorTargetResponse.ProtoReflect.Descriptor instead.
 func (*SetRetroHonorTargetResponse) Descriptor() ([]byte, []int) {
-	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{29}
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SetRetroHonorTargetResponse) GetErrorMessage() *base.TipInfoMessage {
@@ -2419,15 +2750,166 @@ func (x *SetRetroHonorTargetResponse) GetState() *SeasonStateSnapshot {
 	return nil
 }
 
+// 扩容战报与配装收藏夹容量（12 -> 24 -> 36 -> 48，每次 +12 条、60 真实灵石，零战力纯收藏便利）。
+type ExpandSavedBuildSlotsRequest struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	ClientRequestId      uint64                 `protobuf:"varint,1,opt,name=client_request_id,json=clientRequestId,proto3" json:"client_request_id,omitempty"`
+	ExpectedCapacity     uint32                 `protobuf:"varint,2,opt,name=expected_capacity,json=expectedCapacity,proto3" json:"expected_capacity,omitempty"`
+	ExpectedPriceDiamond uint64                 `protobuf:"varint,3,opt,name=expected_price_diamond,json=expectedPriceDiamond,proto3" json:"expected_price_diamond,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *ExpandSavedBuildSlotsRequest) Reset() {
+	*x = ExpandSavedBuildSlotsRequest{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExpandSavedBuildSlotsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExpandSavedBuildSlotsRequest) ProtoMessage() {}
+
+func (x *ExpandSavedBuildSlotsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExpandSavedBuildSlotsRequest.ProtoReflect.Descriptor instead.
+func (*ExpandSavedBuildSlotsRequest) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *ExpandSavedBuildSlotsRequest) GetClientRequestId() uint64 {
+	if x != nil {
+		return x.ClientRequestId
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsRequest) GetExpectedCapacity() uint32 {
+	if x != nil {
+		return x.ExpectedCapacity
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsRequest) GetExpectedPriceDiamond() uint64 {
+	if x != nil {
+		return x.ExpectedPriceDiamond
+	}
+	return 0
+}
+
+type ExpandSavedBuildSlotsResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ErrorMessage   *base.TipInfoMessage   `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	Replayed       bool                   `protobuf:"varint,2,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	NewCapacity    uint32                 `protobuf:"varint,3,opt,name=new_capacity,json=newCapacity,proto3" json:"new_capacity,omitempty"`
+	MaxCapacity    uint32                 `protobuf:"varint,4,opt,name=max_capacity,json=maxCapacity,proto3" json:"max_capacity,omitempty"`
+	SpentDiamond   uint64                 `protobuf:"varint,5,opt,name=spent_diamond,json=spentDiamond,proto3" json:"spent_diamond,omitempty"`
+	DiamondBalance uint64                 `protobuf:"varint,6,opt,name=diamond_balance,json=diamondBalance,proto3" json:"diamond_balance,omitempty"`
+	State          *SeasonStateSnapshot   `protobuf:"bytes,7,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ExpandSavedBuildSlotsResponse) Reset() {
+	*x = ExpandSavedBuildSlotsResponse{}
+	mi := &file_proto_scene_player_season_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExpandSavedBuildSlotsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExpandSavedBuildSlotsResponse) ProtoMessage() {}
+
+func (x *ExpandSavedBuildSlotsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_scene_player_season_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExpandSavedBuildSlotsResponse.ProtoReflect.Descriptor instead.
+func (*ExpandSavedBuildSlotsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_scene_player_season_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetErrorMessage() *base.TipInfoMessage {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return nil
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetNewCapacity() uint32 {
+	if x != nil {
+		return x.NewCapacity
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetMaxCapacity() uint32 {
+	if x != nil {
+		return x.MaxCapacity
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetSpentDiamond() uint64 {
+	if x != nil {
+		return x.SpentDiamond
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetDiamondBalance() uint64 {
+	if x != nil {
+		return x.DiamondBalance
+	}
+	return 0
+}
+
+func (x *ExpandSavedBuildSlotsResponse) GetState() *SeasonStateSnapshot {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
 var File_proto_scene_player_season_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\n" +
-	"\x1fproto/scene/player_season.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\xb2\x04\n" +
+	"\x1fproto/scene/player_season.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\"\x8a\x04\n" +
 	"\x10SeasonSealOption\x12\x17\n" +
-	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
+	"\aseal_id\x18\x01 \x01(\rR\x06sealId\x12\x19\n" +
 	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1b\n" +
 	"\teffect_id\x18\x05 \x01(\rR\beffectId\x12\x1b\n" +
 	"\tbonus_bps\x18\x06 \x01(\rR\bbonusBps\x12\x17\n" +
@@ -2440,14 +2922,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\bequipped\x18\f \x01(\bR\bequipped\x12,\n" +
 	"\x12resonance_skill_id\x18\r \x01(\rR\x10resonanceSkillId\x12%\n" +
 	"\x0eresonance_kind\x18\x0e \x01(\rR\rresonanceKind\x12'\n" +
-	"\x0fresonance_param\x18\x0f \x01(\rR\x0eresonanceParam\x12%\n" +
-	"\x0eresonance_desc\x18\x10 \x01(\tR\rresonanceDesc\"\x9b\x04\n" +
+	"\x0fresonance_param\x18\x0f \x01(\rR\x0eresonanceParamJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x10\x10\x11R\x04nameR\vdescriptionR\x0eresonance_desc\"\xf8\x03\n" +
 	"\x12SeasonSkillSummary\x12$\n" +
-	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x19\n" +
-	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1a\n" +
-	"\bcategory\x18\x05 \x01(\tR\bcategory\x12\x1f\n" +
+	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x19\n" +
+	"\bicon_key\x18\x04 \x01(\tR\aiconKey\x12\x1f\n" +
 	"\vtarget_team\x18\x06 \x01(\rR\n" +
 	"targetTeam\x12\x1f\n" +
 	"\vmax_targets\x18\a \x01(\rR\n" +
@@ -2463,12 +2941,9 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\vcaster_mask\x18\x0f \x01(\rR\n" +
 	"casterMask\x12\x1f\n" +
 	"\vaction_tags\x18\x10 \x01(\rR\n" +
-	"actionTags\"\x96\x03\n" +
+	"actionTagsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\bcategory\"\xf6\x02\n" +
 	"\x0fSeasonHonorView\x12\x1b\n" +
-	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12\x1f\n" +
-	"\vseason_name\x18\x02 \x01(\tR\n" +
-	"seasonName\x12(\n" +
-	"\x10honor_title_name\x18\x03 \x01(\tR\x0ehonorTitleName\x12/\n" +
+	"\tseason_id\x18\x01 \x01(\rR\bseasonId\x12/\n" +
 	"\x14honor_badge_icon_key\x18\x04 \x01(\tR\x11honorBadgeIconKey\x12'\n" +
 	"\x0fprogress_points\x18\x05 \x01(\rR\x0eprogressPoints\x12\x1d\n" +
 	"\n" +
@@ -2477,7 +2952,7 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x11is_current_season\x18\b \x01(\bR\x0fisCurrentSeason\x12&\n" +
 	"\x0fis_retro_target\x18\t \x01(\bR\risRetroTarget\x122\n" +
 	"\x15retro_progress_points\x18\n" +
-	" \x01(\rR\x13retroProgressPoints\"\xdc\x01\n" +
+	" \x01(\rR\x13retroProgressPointsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\vseason_nameR\x10honor_title_name\"\xdc\x01\n" +
 	"\x15SeasonWeeklyAffixView\x12\x1d\n" +
 	"\n" +
 	"week_index\x18\x01 \x01(\rR\tweekIndex\x12\x19\n" +
@@ -2485,15 +2960,11 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12!\n" +
 	"\fstrategy_tip\x18\x05 \x01(\tR\vstrategyTip\x120\n" +
-	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIds\"\xb4\r\n" +
+	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIds\"\xd4\x0e\n" +
 	"\x13SeasonStateSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\x1b\n" +
-	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12\x1f\n" +
-	"\vseason_name\x18\x04 \x01(\tR\n" +
-	"seasonName\x12\x1f\n" +
-	"\vseason_desc\x18\x05 \x01(\tR\n" +
-	"seasonDesc\x12 \n" +
+	"\tseason_id\x18\x03 \x01(\rR\bseasonId\x12 \n" +
 	"\fstarts_at_ms\x18\x06 \x01(\x04R\n" +
 	"startsAtMs\x12\x1c\n" +
 	"\n" +
@@ -2534,7 +3005,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"cycleIndex\x12&\n" +
 	"\x0fcycle_pool_size\x18% \x01(\rR\rcyclePoolSize\x12>\n" +
 	"\x1cretro_honor_target_season_id\x18& \x01(\rR\x18retroHonorTargetSeasonId\x12=\n" +
-	"\x1bretro_honor_target_explicit\x18' \x01(\bR\x18retroHonorTargetExplicit\"\x84\x04\n" +
+	"\x1bretro_honor_target_explicit\x18' \x01(\bR\x18retroHonorTargetExplicit\x120\n" +
+	"\x14saved_build_capacity\x18( \x01(\rR\x12savedBuildCapacity\x127\n" +
+	"\x18max_saved_build_capacity\x18) \x01(\rR\x15maxSavedBuildCapacity\x12O\n" +
+	"%next_saved_build_expand_price_diamond\x18* \x01(\x04R nextSavedBuildExpandPriceDiamondJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\vseason_nameR\vseason_desc\"\xa3\x04\n" +
 	"\x1cSavedBattleBuildBookmarkView\x12\x1f\n" +
 	"\vbookmark_id\x18\x01 \x01(\x04R\n" +
 	"bookmarkId\x12\x14\n" +
@@ -2550,13 +3024,15 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	" \x01(\tR\ractivePetName\x12&\n" +
 	"\x0fskill_table_ids\x18\v \x03(\rR\rskillTableIds\x12(\n" +
 	"\x10wuxing_sigil_ids\x18\f \x03(\rR\x0ewuxingSigilIds\x12\x1e\n" +
-	"\vsaved_at_ms\x18\r \x01(\x04R\tsavedAtMs\"@\n" +
+	"\vsaved_at_ms\x18\r \x01(\x04R\tsavedAtMs\x12\x1d\n" +
+	"\n" +
+	"pin_replay\x18\x0e \x01(\bR\tpinReplay\"@\n" +
 	"\x1bEquipWuxingFormationRequest\x12!\n" +
 	"\fformation_id\x18\x01 \x01(\rR\vformationId\"\xb4\x01\n" +
 	"\x1cEquipWuxingFormationResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x122\n" +
 	"\x15equipped_formation_id\x18\x02 \x01(\rR\x13equippedFormationId\x12*\n" +
-	"\x05state\x18\x03 \x01(\v2\x14.SeasonStateSnapshotR\x05state\"\xef\x01\n" +
+	"\x05state\x18\x03 \x01(\v2\x14.SeasonStateSnapshotR\x05state\"\xc4\x02\n" +
 	"\x1bWuxingTowerLeaderboardEntry\x12\x12\n" +
 	"\x04rank\x18\x01 \x01(\rR\x04rank\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x1f\n" +
@@ -2567,7 +3043,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\vbest_rounds\x18\x05 \x01(\rR\n" +
 	"bestRounds\x12!\n" +
 	"\fformation_id\x18\x06 \x01(\rR\vformationId\x12\x1b\n" +
-	"\tsigil_ids\x18\a \x03(\rR\bsigilIds\"\xa9\x05\n" +
+	"\tsigil_ids\x18\a \x03(\rR\bsigilIds\x12&\n" +
+	"\x0fuse_free_preset\x18\b \x01(\bR\ruseFreePreset\x12+\n" +
+	"\x11resonance_element\x18\t \x01(\rR\x10resonanceElement\"\xd2\n" +
+	"\n" +
 	"\x18WuxingTowerStateSnapshot\x12\x19\n" +
 	"\bweek_key\x18\x01 \x01(\rR\aweekKey\x12\x1d\n" +
 	"\n" +
@@ -2586,12 +3065,30 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x11weekly_best_floor\x18\f \x01(\rR\x0fweeklyBestFloor\x12,\n" +
 	"\x12weekly_best_rounds\x18\r \x01(\rR\x10weeklyBestRounds\x12\x1a\n" +
 	"\brevision\x18\x0e \x01(\x04R\brevision\x12K\n" +
-	"\x12weekly_leaderboard\x18\x0f \x03(\v2\x1c.WuxingTowerLeaderboardEntryR\x11weeklyLeaderboard\"\x1c\n" +
+	"\x12weekly_leaderboard\x18\x0f \x03(\v2\x1c.WuxingTowerLeaderboardEntryR\x11weeklyLeaderboard\x12 \n" +
+	"\frun_week_key\x18\x10 \x01(\rR\n" +
+	"runWeekKey\x12#\n" +
+	"\rrealm_version\x18\x11 \x01(\rR\frealmVersion\x12&\n" +
+	"\x0fuse_free_preset\x18\x12 \x01(\bR\ruseFreePreset\x12.\n" +
+	"\x13character_preset_id\x18\x13 \x01(\rR\x11characterPresetId\x12\"\n" +
+	"\rpet_preset_id\x18\x14 \x01(\rR\vpetPresetId\x12*\n" +
+	"\x11current_node_kind\x18\x15 \x01(\rR\x0fcurrentNodeKind\x12,\n" +
+	"\x12pending_event_kind\x18\x16 \x01(\rR\x10pendingEventKind\x128\n" +
+	"\x18active_resonance_element\x18\x17 \x01(\rR\x16activeResonanceElement\x12*\n" +
+	"\x11route_choice_mask\x18\x18 \x01(\rR\x0frouteChoiceMask\x12(\n" +
+	"\x10best_rounds_self\x18\x19 \x01(\rR\x0ebestRoundsSelf\x12,\n" +
+	"\x12best_rounds_preset\x18\x1a \x01(\rR\x10bestRoundsPreset\x127\n" +
+	"\x18weekly_best_floor_preset\x18\x1b \x01(\rR\x15weeklyBestFloorPreset\x129\n" +
+	"\x19weekly_best_rounds_preset\x18\x1c \x01(\rR\x16weeklyBestRoundsPreset\x12X\n" +
+	"\x19weekly_leaderboard_preset\x18\x1d \x03(\v2\x1c.WuxingTowerLeaderboardEntryR\x17weeklyLeaderboardPreset\"\x1c\n" +
 	"\x1aGetWuxingTowerStateRequest\"\x84\x01\n" +
 	"\x1bGetWuxingTowerStateResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
-	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"\x1c\n" +
-	"\x1aStartWuxingTowerRunRequest\"\x84\x01\n" +
+	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"\x98\x01\n" +
+	"\x1aStartWuxingTowerRunRequest\x12&\n" +
+	"\x0fuse_free_preset\x18\x01 \x01(\bR\ruseFreePreset\x12.\n" +
+	"\x13character_preset_id\x18\x02 \x01(\rR\x11characterPresetId\x12\"\n" +
+	"\rpet_preset_id\x18\x03 \x01(\rR\vpetPresetId\"\x84\x01\n" +
 	"\x1bStartWuxingTowerRunResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
 	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"`\n" +
@@ -2605,7 +3102,21 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x0fexpected_run_id\x18\x01 \x01(\x04R\rexpectedRunId\"\x86\x01\n" +
 	"\x1dAbandonWuxingTowerRunResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
-	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"[\n" +
+	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"`\n" +
+	"\x1eChooseWuxingRealmBranchRequest\x12&\n" +
+	"\x0fexpected_run_id\x18\x01 \x01(\x04R\rexpectedRunId\x12\x16\n" +
+	"\x06branch\x18\x02 \x01(\rR\x06branch\"\x88\x01\n" +
+	"\x1fChooseWuxingRealmBranchResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
+	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\"\x91\x01\n" +
+	"\x1eResolveWuxingRealmEventRequest\x12&\n" +
+	"\x0fexpected_run_id\x18\x01 \x01(\x04R\rexpectedRunId\x12!\n" +
+	"\foption_index\x18\x02 \x01(\rR\voptionIndex\x12$\n" +
+	"\x0etarget_boon_id\x18\x03 \x01(\rR\ftargetBoonId\"\xb0\x01\n" +
+	"\x1fResolveWuxingRealmEventResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12/\n" +
+	"\x05state\x18\x02 \x01(\v2\x19.WuxingTowerStateSnapshotR\x05state\x12&\n" +
+	"\x0fgranted_boon_id\x18\x03 \x01(\rR\rgrantedBoonId\"[\n" +
 	"\x1eSaveBattleBuildBookmarkRequest\x129\n" +
 	"\bbookmark\x18\x01 \x01(\v2\x1d.SavedBattleBuildBookmarkViewR\bbookmark\"\xd0\x01\n" +
 	"\x1fSaveBattleBuildBookmarkResponse\x124\n" +
@@ -2644,7 +3155,19 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\tseason_id\x18\x01 \x01(\rR\bseasonId\"\x7f\n" +
 	"\x1bSetRetroHonorTargetResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12*\n" +
-	"\x05state\x18\x02 \x01(\v2\x14.SeasonStateSnapshotR\x05state2\xb4\a\n" +
+	"\x05state\x18\x02 \x01(\v2\x14.SeasonStateSnapshotR\x05state\"\xad\x01\n" +
+	"\x1cExpandSavedBuildSlotsRequest\x12*\n" +
+	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12+\n" +
+	"\x11expected_capacity\x18\x02 \x01(\rR\x10expectedCapacity\x124\n" +
+	"\x16expected_price_diamond\x18\x03 \x01(\x04R\x14expectedPriceDiamond\"\xb1\x02\n" +
+	"\x1dExpandSavedBuildSlotsResponse\x124\n" +
+	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12\x1a\n" +
+	"\breplayed\x18\x02 \x01(\bR\breplayed\x12!\n" +
+	"\fnew_capacity\x18\x03 \x01(\rR\vnewCapacity\x12!\n" +
+	"\fmax_capacity\x18\x04 \x01(\rR\vmaxCapacity\x12#\n" +
+	"\rspent_diamond\x18\x05 \x01(\x04R\fspentDiamond\x12'\n" +
+	"\x0fdiamond_balance\x18\x06 \x01(\x04R\x0ediamondBalance\x12*\n" +
+	"\x05state\x18\a \x01(\v2\x14.SeasonStateSnapshotR\x05state2\xc8\t\n" +
 	"\x17SceneSeasonClientPlayer\x12A\n" +
 	"\x0eGetSeasonState\x12\x16.GetSeasonStateRequest\x1a\x17.GetSeasonStateResponse\x12D\n" +
 	"\x0fEquipSeasonSeal\x12\x17.EquipSeasonSealRequest\x1a\x18.EquipSeasonSealResponse\x12J\n" +
@@ -2656,7 +3179,10 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x15AbandonWuxingTowerRun\x12\x1d.AbandonWuxingTowerRunRequest\x1a\x1e.AbandonWuxingTowerRunResponse\x12\\\n" +
 	"\x17SaveBattleBuildBookmark\x12\x1f.SaveBattleBuildBookmarkRequest\x1a .SaveBattleBuildBookmarkResponse\x12b\n" +
 	"\x19DeleteBattleBuildBookmark\x12!.DeleteBattleBuildBookmarkRequest\x1a\".DeleteBattleBuildBookmarkResponse\x12P\n" +
-	"\x13SetRetroHonorTarget\x12\x1b.SetRetroHonorTargetRequest\x1a\x1c.SetRetroHonorTargetResponse\x1a\n" +
+	"\x13SetRetroHonorTarget\x12\x1b.SetRetroHonorTargetRequest\x1a\x1c.SetRetroHonorTargetResponse\x12\\\n" +
+	"\x17ChooseWuxingRealmBranch\x12\x1f.ChooseWuxingRealmBranchRequest\x1a .ChooseWuxingRealmBranchResponse\x12\\\n" +
+	"\x17ResolveWuxingRealmEvent\x12\x1f.ResolveWuxingRealmEventRequest\x1a .ResolveWuxingRealmEventResponse\x12V\n" +
+	"\x15ExpandSavedBuildSlots\x12\x1d.ExpandSavedBuildSlotsRequest\x1a\x1e.ExpandSavedBuildSlotsResponse\x1a\n" +
 	"\x80\xa8\xc3\x01\x01\x88\xa8\xc3\x01\x01B\x14\x98\xd4a\x03Z\vproto/scene\x80\x01\x01b\x06proto3"
 
 var (
@@ -2671,7 +3197,7 @@ func file_proto_scene_player_season_proto_rawDescGZIP() []byte {
 	return file_proto_scene_player_season_proto_rawDescData
 }
 
-var file_proto_scene_player_season_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_proto_scene_player_season_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_proto_scene_player_season_proto_goTypes = []any{
 	(*SeasonSealOption)(nil),                  // 0: SeasonSealOption
 	(*SeasonSkillSummary)(nil),                // 1: SeasonSkillSummary
@@ -2691,19 +3217,25 @@ var file_proto_scene_player_season_proto_goTypes = []any{
 	(*PickWuxingTowerSigilResponse)(nil),      // 15: PickWuxingTowerSigilResponse
 	(*AbandonWuxingTowerRunRequest)(nil),      // 16: AbandonWuxingTowerRunRequest
 	(*AbandonWuxingTowerRunResponse)(nil),     // 17: AbandonWuxingTowerRunResponse
-	(*SaveBattleBuildBookmarkRequest)(nil),    // 18: SaveBattleBuildBookmarkRequest
-	(*SaveBattleBuildBookmarkResponse)(nil),   // 19: SaveBattleBuildBookmarkResponse
-	(*DeleteBattleBuildBookmarkRequest)(nil),  // 20: DeleteBattleBuildBookmarkRequest
-	(*DeleteBattleBuildBookmarkResponse)(nil), // 21: DeleteBattleBuildBookmarkResponse
-	(*GetSeasonStateRequest)(nil),             // 22: GetSeasonStateRequest
-	(*GetSeasonStateResponse)(nil),            // 23: GetSeasonStateResponse
-	(*EquipSeasonSealRequest)(nil),            // 24: EquipSeasonSealRequest
-	(*EquipSeasonSealResponse)(nil),           // 25: EquipSeasonSealResponse
-	(*CatchupSeasonSealRequest)(nil),          // 26: CatchupSeasonSealRequest
-	(*CatchupSeasonSealResponse)(nil),         // 27: CatchupSeasonSealResponse
-	(*SetRetroHonorTargetRequest)(nil),        // 28: SetRetroHonorTargetRequest
-	(*SetRetroHonorTargetResponse)(nil),       // 29: SetRetroHonorTargetResponse
-	(*base.TipInfoMessage)(nil),               // 30: TipInfoMessage
+	(*ChooseWuxingRealmBranchRequest)(nil),    // 18: ChooseWuxingRealmBranchRequest
+	(*ChooseWuxingRealmBranchResponse)(nil),   // 19: ChooseWuxingRealmBranchResponse
+	(*ResolveWuxingRealmEventRequest)(nil),    // 20: ResolveWuxingRealmEventRequest
+	(*ResolveWuxingRealmEventResponse)(nil),   // 21: ResolveWuxingRealmEventResponse
+	(*SaveBattleBuildBookmarkRequest)(nil),    // 22: SaveBattleBuildBookmarkRequest
+	(*SaveBattleBuildBookmarkResponse)(nil),   // 23: SaveBattleBuildBookmarkResponse
+	(*DeleteBattleBuildBookmarkRequest)(nil),  // 24: DeleteBattleBuildBookmarkRequest
+	(*DeleteBattleBuildBookmarkResponse)(nil), // 25: DeleteBattleBuildBookmarkResponse
+	(*GetSeasonStateRequest)(nil),             // 26: GetSeasonStateRequest
+	(*GetSeasonStateResponse)(nil),            // 27: GetSeasonStateResponse
+	(*EquipSeasonSealRequest)(nil),            // 28: EquipSeasonSealRequest
+	(*EquipSeasonSealResponse)(nil),           // 29: EquipSeasonSealResponse
+	(*CatchupSeasonSealRequest)(nil),          // 30: CatchupSeasonSealRequest
+	(*CatchupSeasonSealResponse)(nil),         // 31: CatchupSeasonSealResponse
+	(*SetRetroHonorTargetRequest)(nil),        // 32: SetRetroHonorTargetRequest
+	(*SetRetroHonorTargetResponse)(nil),       // 33: SetRetroHonorTargetResponse
+	(*ExpandSavedBuildSlotsRequest)(nil),      // 34: ExpandSavedBuildSlotsRequest
+	(*ExpandSavedBuildSlotsResponse)(nil),     // 35: ExpandSavedBuildSlotsResponse
+	(*base.TipInfoMessage)(nil),               // 36: TipInfoMessage
 }
 var file_proto_scene_player_season_proto_depIdxs = []int32{
 	0,  // 0: SeasonStateSnapshot.seals:type_name -> SeasonSealOption
@@ -2711,58 +3243,71 @@ var file_proto_scene_player_season_proto_depIdxs = []int32{
 	5,  // 2: SeasonStateSnapshot.saved_builds:type_name -> SavedBattleBuildBookmarkView
 	2,  // 3: SeasonStateSnapshot.honors:type_name -> SeasonHonorView
 	3,  // 4: SeasonStateSnapshot.weekly_affix:type_name -> SeasonWeeklyAffixView
-	30, // 5: EquipWuxingFormationResponse.error_message:type_name -> TipInfoMessage
+	36, // 5: EquipWuxingFormationResponse.error_message:type_name -> TipInfoMessage
 	4,  // 6: EquipWuxingFormationResponse.state:type_name -> SeasonStateSnapshot
 	8,  // 7: WuxingTowerStateSnapshot.weekly_leaderboard:type_name -> WuxingTowerLeaderboardEntry
-	30, // 8: GetWuxingTowerStateResponse.error_message:type_name -> TipInfoMessage
-	9,  // 9: GetWuxingTowerStateResponse.state:type_name -> WuxingTowerStateSnapshot
-	30, // 10: StartWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
-	9,  // 11: StartWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
-	30, // 12: PickWuxingTowerSigilResponse.error_message:type_name -> TipInfoMessage
-	9,  // 13: PickWuxingTowerSigilResponse.state:type_name -> WuxingTowerStateSnapshot
-	30, // 14: AbandonWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
-	9,  // 15: AbandonWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
-	5,  // 16: SaveBattleBuildBookmarkRequest.bookmark:type_name -> SavedBattleBuildBookmarkView
-	30, // 17: SaveBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
-	5,  // 18: SaveBattleBuildBookmarkResponse.saved:type_name -> SavedBattleBuildBookmarkView
-	5,  // 19: SaveBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
-	30, // 20: DeleteBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
-	5,  // 21: DeleteBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
-	30, // 22: GetSeasonStateResponse.error_message:type_name -> TipInfoMessage
-	4,  // 23: GetSeasonStateResponse.state:type_name -> SeasonStateSnapshot
-	30, // 24: EquipSeasonSealResponse.error_message:type_name -> TipInfoMessage
-	4,  // 25: EquipSeasonSealResponse.state:type_name -> SeasonStateSnapshot
-	30, // 26: CatchupSeasonSealResponse.error_message:type_name -> TipInfoMessage
-	4,  // 27: CatchupSeasonSealResponse.state:type_name -> SeasonStateSnapshot
-	30, // 28: SetRetroHonorTargetResponse.error_message:type_name -> TipInfoMessage
-	4,  // 29: SetRetroHonorTargetResponse.state:type_name -> SeasonStateSnapshot
-	22, // 30: SceneSeasonClientPlayer.GetSeasonState:input_type -> GetSeasonStateRequest
-	24, // 31: SceneSeasonClientPlayer.EquipSeasonSeal:input_type -> EquipSeasonSealRequest
-	26, // 32: SceneSeasonClientPlayer.CatchupSeasonSeal:input_type -> CatchupSeasonSealRequest
-	6,  // 33: SceneSeasonClientPlayer.EquipWuxingFormation:input_type -> EquipWuxingFormationRequest
-	10, // 34: SceneSeasonClientPlayer.GetWuxingTowerState:input_type -> GetWuxingTowerStateRequest
-	12, // 35: SceneSeasonClientPlayer.StartWuxingTowerRun:input_type -> StartWuxingTowerRunRequest
-	14, // 36: SceneSeasonClientPlayer.PickWuxingTowerSigil:input_type -> PickWuxingTowerSigilRequest
-	16, // 37: SceneSeasonClientPlayer.AbandonWuxingTowerRun:input_type -> AbandonWuxingTowerRunRequest
-	18, // 38: SceneSeasonClientPlayer.SaveBattleBuildBookmark:input_type -> SaveBattleBuildBookmarkRequest
-	20, // 39: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:input_type -> DeleteBattleBuildBookmarkRequest
-	28, // 40: SceneSeasonClientPlayer.SetRetroHonorTarget:input_type -> SetRetroHonorTargetRequest
-	23, // 41: SceneSeasonClientPlayer.GetSeasonState:output_type -> GetSeasonStateResponse
-	25, // 42: SceneSeasonClientPlayer.EquipSeasonSeal:output_type -> EquipSeasonSealResponse
-	27, // 43: SceneSeasonClientPlayer.CatchupSeasonSeal:output_type -> CatchupSeasonSealResponse
-	7,  // 44: SceneSeasonClientPlayer.EquipWuxingFormation:output_type -> EquipWuxingFormationResponse
-	11, // 45: SceneSeasonClientPlayer.GetWuxingTowerState:output_type -> GetWuxingTowerStateResponse
-	13, // 46: SceneSeasonClientPlayer.StartWuxingTowerRun:output_type -> StartWuxingTowerRunResponse
-	15, // 47: SceneSeasonClientPlayer.PickWuxingTowerSigil:output_type -> PickWuxingTowerSigilResponse
-	17, // 48: SceneSeasonClientPlayer.AbandonWuxingTowerRun:output_type -> AbandonWuxingTowerRunResponse
-	19, // 49: SceneSeasonClientPlayer.SaveBattleBuildBookmark:output_type -> SaveBattleBuildBookmarkResponse
-	21, // 50: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:output_type -> DeleteBattleBuildBookmarkResponse
-	29, // 51: SceneSeasonClientPlayer.SetRetroHonorTarget:output_type -> SetRetroHonorTargetResponse
-	41, // [41:52] is the sub-list for method output_type
-	30, // [30:41] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	8,  // 8: WuxingTowerStateSnapshot.weekly_leaderboard_preset:type_name -> WuxingTowerLeaderboardEntry
+	36, // 9: GetWuxingTowerStateResponse.error_message:type_name -> TipInfoMessage
+	9,  // 10: GetWuxingTowerStateResponse.state:type_name -> WuxingTowerStateSnapshot
+	36, // 11: StartWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
+	9,  // 12: StartWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
+	36, // 13: PickWuxingTowerSigilResponse.error_message:type_name -> TipInfoMessage
+	9,  // 14: PickWuxingTowerSigilResponse.state:type_name -> WuxingTowerStateSnapshot
+	36, // 15: AbandonWuxingTowerRunResponse.error_message:type_name -> TipInfoMessage
+	9,  // 16: AbandonWuxingTowerRunResponse.state:type_name -> WuxingTowerStateSnapshot
+	36, // 17: ChooseWuxingRealmBranchResponse.error_message:type_name -> TipInfoMessage
+	9,  // 18: ChooseWuxingRealmBranchResponse.state:type_name -> WuxingTowerStateSnapshot
+	36, // 19: ResolveWuxingRealmEventResponse.error_message:type_name -> TipInfoMessage
+	9,  // 20: ResolveWuxingRealmEventResponse.state:type_name -> WuxingTowerStateSnapshot
+	5,  // 21: SaveBattleBuildBookmarkRequest.bookmark:type_name -> SavedBattleBuildBookmarkView
+	36, // 22: SaveBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
+	5,  // 23: SaveBattleBuildBookmarkResponse.saved:type_name -> SavedBattleBuildBookmarkView
+	5,  // 24: SaveBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
+	36, // 25: DeleteBattleBuildBookmarkResponse.error_message:type_name -> TipInfoMessage
+	5,  // 26: DeleteBattleBuildBookmarkResponse.all_bookmarks:type_name -> SavedBattleBuildBookmarkView
+	36, // 27: GetSeasonStateResponse.error_message:type_name -> TipInfoMessage
+	4,  // 28: GetSeasonStateResponse.state:type_name -> SeasonStateSnapshot
+	36, // 29: EquipSeasonSealResponse.error_message:type_name -> TipInfoMessage
+	4,  // 30: EquipSeasonSealResponse.state:type_name -> SeasonStateSnapshot
+	36, // 31: CatchupSeasonSealResponse.error_message:type_name -> TipInfoMessage
+	4,  // 32: CatchupSeasonSealResponse.state:type_name -> SeasonStateSnapshot
+	36, // 33: SetRetroHonorTargetResponse.error_message:type_name -> TipInfoMessage
+	4,  // 34: SetRetroHonorTargetResponse.state:type_name -> SeasonStateSnapshot
+	36, // 35: ExpandSavedBuildSlotsResponse.error_message:type_name -> TipInfoMessage
+	4,  // 36: ExpandSavedBuildSlotsResponse.state:type_name -> SeasonStateSnapshot
+	26, // 37: SceneSeasonClientPlayer.GetSeasonState:input_type -> GetSeasonStateRequest
+	28, // 38: SceneSeasonClientPlayer.EquipSeasonSeal:input_type -> EquipSeasonSealRequest
+	30, // 39: SceneSeasonClientPlayer.CatchupSeasonSeal:input_type -> CatchupSeasonSealRequest
+	6,  // 40: SceneSeasonClientPlayer.EquipWuxingFormation:input_type -> EquipWuxingFormationRequest
+	10, // 41: SceneSeasonClientPlayer.GetWuxingTowerState:input_type -> GetWuxingTowerStateRequest
+	12, // 42: SceneSeasonClientPlayer.StartWuxingTowerRun:input_type -> StartWuxingTowerRunRequest
+	14, // 43: SceneSeasonClientPlayer.PickWuxingTowerSigil:input_type -> PickWuxingTowerSigilRequest
+	16, // 44: SceneSeasonClientPlayer.AbandonWuxingTowerRun:input_type -> AbandonWuxingTowerRunRequest
+	22, // 45: SceneSeasonClientPlayer.SaveBattleBuildBookmark:input_type -> SaveBattleBuildBookmarkRequest
+	24, // 46: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:input_type -> DeleteBattleBuildBookmarkRequest
+	32, // 47: SceneSeasonClientPlayer.SetRetroHonorTarget:input_type -> SetRetroHonorTargetRequest
+	18, // 48: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:input_type -> ChooseWuxingRealmBranchRequest
+	20, // 49: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:input_type -> ResolveWuxingRealmEventRequest
+	34, // 50: SceneSeasonClientPlayer.ExpandSavedBuildSlots:input_type -> ExpandSavedBuildSlotsRequest
+	27, // 51: SceneSeasonClientPlayer.GetSeasonState:output_type -> GetSeasonStateResponse
+	29, // 52: SceneSeasonClientPlayer.EquipSeasonSeal:output_type -> EquipSeasonSealResponse
+	31, // 53: SceneSeasonClientPlayer.CatchupSeasonSeal:output_type -> CatchupSeasonSealResponse
+	7,  // 54: SceneSeasonClientPlayer.EquipWuxingFormation:output_type -> EquipWuxingFormationResponse
+	11, // 55: SceneSeasonClientPlayer.GetWuxingTowerState:output_type -> GetWuxingTowerStateResponse
+	13, // 56: SceneSeasonClientPlayer.StartWuxingTowerRun:output_type -> StartWuxingTowerRunResponse
+	15, // 57: SceneSeasonClientPlayer.PickWuxingTowerSigil:output_type -> PickWuxingTowerSigilResponse
+	17, // 58: SceneSeasonClientPlayer.AbandonWuxingTowerRun:output_type -> AbandonWuxingTowerRunResponse
+	23, // 59: SceneSeasonClientPlayer.SaveBattleBuildBookmark:output_type -> SaveBattleBuildBookmarkResponse
+	25, // 60: SceneSeasonClientPlayer.DeleteBattleBuildBookmark:output_type -> DeleteBattleBuildBookmarkResponse
+	33, // 61: SceneSeasonClientPlayer.SetRetroHonorTarget:output_type -> SetRetroHonorTargetResponse
+	19, // 62: SceneSeasonClientPlayer.ChooseWuxingRealmBranch:output_type -> ChooseWuxingRealmBranchResponse
+	21, // 63: SceneSeasonClientPlayer.ResolveWuxingRealmEvent:output_type -> ResolveWuxingRealmEventResponse
+	35, // 64: SceneSeasonClientPlayer.ExpandSavedBuildSlots:output_type -> ExpandSavedBuildSlotsResponse
+	51, // [51:65] is the sub-list for method output_type
+	37, // [37:51] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_proto_scene_player_season_proto_init() }
@@ -2776,7 +3321,7 @@ func file_proto_scene_player_season_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_scene_player_season_proto_rawDesc), len(file_proto_scene_player_season_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   30,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

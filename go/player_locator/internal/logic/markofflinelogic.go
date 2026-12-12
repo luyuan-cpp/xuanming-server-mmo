@@ -127,11 +127,16 @@ func (l *MarkOfflineLogic) notifySceneManagerLeaveOrEnqueue(
 	readyAt := time.Now()
 	if errors.Is(leaveErr, errHolderReleasePending) {
 		// 不是故障:location 的持有节点还没把当前代状态落盘释放(docs/design/location-release-binding.md §3.4)。
-		// gate 收到 LeaveGame 时已代发 ExitGame、scene_manager 也已请持有节点释放;首拍延后一点,让 A1′ 标记先落地,
-		// 第一次重试大概率就能删掉 location。之后按 claim 超时节拍重试。
-		readyAt = readyAt.Add(holderReleaseFirstRetryDelay)
+		// gate 收到 LeaveGame 时已代发 ExitGame、scene_manager 也已请持有节点释放;首拍按 scene_manager 随错误给的重试提示排
+		// (刚开始等时是 2 秒),让 A1′ 标记先落地,第一次重试大概率就能删掉 location;没有提示时延后 holderReleaseFirstRetryDelay。
+		// 之后每一次都按 scene_manager 的提示(leasemonitor.go 的 scheduleHolderReleaseRetry)。
+		delay := holderReleaseRetryAfter(leaveErr)
+		if delay == 0 {
+			delay = holderReleaseFirstRetryDelay
+		}
+		readyAt = readyAt.Add(delay)
 		l.Infof("MarkOffline: location holder has not released player %d yet, enqueueing cleanup retry in %s: %v",
-			playerID, holderReleaseFirstRetryDelay, leaveErr)
+			playerID, delay, leaveErr)
 	} else {
 		l.Errorf("MarkOffline: LeaveScene failed for player %d, enqueueing for lease-monitor retry: %v",
 			playerID, leaveErr)

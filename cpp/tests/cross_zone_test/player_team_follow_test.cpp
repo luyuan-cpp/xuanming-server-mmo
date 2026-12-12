@@ -21,6 +21,7 @@
 #include "engine/core/type_define/player_guid_comp.h"
 #include "frame/manager/frame_time.h"
 #include "grpc_client/scene_manager/scene_manager_service_grpc_client.h"
+#include "grpc_client/team/team_authority_grpc_client.h"
 #include "modules/scene/comp/scene_comp.h"
 #include "muduo/net/EventLoop.h"
 #include "muduo_grpc/channel.h"
@@ -36,10 +37,12 @@
 #include "player/comp/team_follow_comp.h"
 #include "player/system/connection_lost_hold.h"
 #include "player/system/enter_fence.h"
+#include "player/system/player_lifecycle.h" // RequestZoneTravel:按缓存的队伍拒绝时立刻对账
 #include "player/system/player_team.h"
 #include "player/system/player_team_follow_scope.h"
 #include "player/system/team_follow_system.h"
 #include "proto/common/component/team_comp.pb.h"
+#include "core/security/service_call_auth.h" // 假组队权威给回复签名
 #include "core/system/scene_task_scope.h"
 #include "player/system/role_admission_system.h"
 #include "proto/common/component/actor_comp.pb.h"
@@ -49,6 +52,7 @@
 #include "proto/scene/scene_info.pb.h"
 #include "proto/scene_manager/storage.pb.h"
 #include "spatial/comp/teleport_settle_comp.h"
+#include "table/proto/tip/scene_error_tip.pb.h"
 #include "thread_context/ecs_context.h"
 #include "thread_context/node_context_manager.h"
 #include "time/system/time.h"
@@ -84,14 +88,22 @@ public:
         PlayerTeamSystem::RefreshAndFollow(player);
     }
 
-    static uint32_t MembershipRetries(entt::entity player)
+    static uint32_t MembershipReadFailures(entt::entity player)
     {
-        return PlayerTeamSystem::MembershipRetriesForTest(player);
+        return PlayerTeamSystem::MembershipReadFailuresForTest(player);
     }
 
-    static void SettleMembershipRetry(entt::entity player, uint64_t readSeq)
+    static bool HasScheduledMembershipRead(entt::entity player)
     {
-        PlayerTeamSystem::SettleMembershipRetry(player, readSeq);
+        return PlayerTeamSystem::HasScheduledMembershipReadForTest(player);
+    }
+
+    // 一次只对账的读(发出序号 readSeq)读成了。返回它要不要替早先没读成的读补做「跟随队长」。
+    static bool SettleReconcileRead(entt::entity player, uint64_t playerId, uint64_t readSeq)
+    {
+        using FollowMode = PlayerTeamSystem::FollowMode;
+        return PlayerTeamSystem::SettleMembershipRead({player, playerId, FollowMode::kRefreshOnly, readSeq})
+            != FollowMode::kRefreshOnly;
     }
 };
 
@@ -217,6 +229,29 @@ public:
         std::make_shared<std::vector<scene_manager::EnterSceneRequest>>();
 };
 
+// 在本线程的 loop 上起一个进程内 gRPC 服务,并把连到它的通道登记成 nodeType 的唯一节点。
+void StartInProcessNode(muduo::net::EventLoop& loop, muduo_grpc::Service& service, uint32_t nodeType,
+                        std::shared_ptr<muduo_grpc::Server>& server)
+{
+    const auto port = muduo_grpc_test::FindFreeLoopbackPort();
+    ASSERT_NE(port, 0);
+    muduo_grpc::ServerOptions serverOptions;
+    serverOptions.statsLogInterval = 0s;
+    server = muduo_grpc::Server::Create(loop, "127.0.0.1", port, std::move(serverOptions));
+    ASSERT_NE(server, nullptr);
+    ASSERT_TRUE(server->RegisterService(service));
+    server->Start();
+
+    muduo_grpc::ChannelOptions channelOptions;
+    channelOptions.maintenance = std::make_shared<muduo_grpc::MaintenanceState>();
+    auto channel = muduo_grpc::Channel::Create(loop, "127.0.0.1", port, std::move(channelOptions));
+    ASSERT_NE(channel, nullptr);
+    auto& registry = tlsNodeContextManager.GetRegistry(nodeType);
+    const auto entity = registry.create();
+    registry.emplace<NodeInfo>(entity);
+    registry.emplace<MuduoGrpcChannelPtr>(entity, std::move(channel));
+}
+
 class PlayerTeamFollowTest : public ::testing::Test
 {
 protected:
@@ -297,23 +332,7 @@ protected:
 
     void StartSceneManager()
     {
-        const auto port = muduo_grpc_test::FindFreeLoopbackPort();
-        ASSERT_NE(port, 0);
-        muduo_grpc::ServerOptions serverOptions;
-        serverOptions.statsLogInterval = 0s;
-        server = muduo_grpc::Server::Create(loop, "127.0.0.1", port, std::move(serverOptions));
-        ASSERT_NE(server, nullptr);
-        ASSERT_TRUE(server->RegisterService(sceneManager));
-        server->Start();
-
-        muduo_grpc::ChannelOptions channelOptions;
-        channelOptions.maintenance = std::make_shared<muduo_grpc::MaintenanceState>();
-        auto channel = muduo_grpc::Channel::Create(loop, "127.0.0.1", port, std::move(channelOptions));
-        ASSERT_NE(channel, nullptr);
-        auto& registry = tlsNodeContextManager.GetRegistry(eNodeType::SceneManagerNodeService);
-        const auto entity = registry.create();
-        registry.emplace<NodeInfo>(entity);
-        registry.emplace<MuduoGrpcChannelPtr>(entity, std::move(channel));
+        StartInProcessNode(loop, sceneManager, eNodeType::SceneManagerNodeService, server);
     }
 
     muduo::net::EventLoop loop;
@@ -1387,12 +1406,15 @@ TEST_F(PlayerTeamFollowTest, SkippedChecksAreCountedByReason)
     ExpectNoRegroup(player);
 }
 
-// ── 组队读没读成时的有界重试(team-system.md §F.2 末「读没读成」,2026-12-11)─────────────────────────────
-// 注册表里一个 team 节点都没有 = 读发不出去。2026-12-11 之前这里直接返回,不记日志、不重试,组队事件就静默丢了。
-// 不起服:读在挑节点这一步就失败,用不到签名回包。
+// ── 组队读什么时候再读(team-system.md §F.2 末「组队读什么时候再读」,2026-12-11)──────────────────────────
+// 组队事件只发一次、会丢。没读成按退避再读、不放弃;读成了隔几分钟再对一次账;按缓存的队伍拒绝跨区传送时立刻对账。
 
-constexpr uint64_t kRetryPlayerId = 950200201;
+constexpr uint64_t kMembershipPlayerId = 950200201;
+constexpr uint64_t kMembershipLeaderId = 950200202;
+constexpr uint64_t kMembershipTeamId = 950200300;
+constexpr uint64_t kMembershipEpoch = 7;
 constexpr const char* kSceneSecretName = "MMORPG_ACCOUNT_DIRECTORY_SECRET_SCENE";
+constexpr const char* kSceneSecret = "team-membership-read-scheduling-test-secret"; // 签名密钥至少 32 个字符
 
 // value 为空 = 删掉这个环境变量。
 void SetSceneSecret(const char* value)
@@ -1411,7 +1433,55 @@ void SetSceneSecret(const char* value)
 #endif
 }
 
-class PlayerTeamMembershipRetryTest : public testing::Test
+// 进程内的假组队权威:照 State 作答,回复带真签名,场景侧走完整的核验。
+class FakeTeamAuthority final : public muduo_grpc::Service
+{
+public:
+    struct State
+    {
+        bool unavailable{false};                  // 整次调用回 UNAVAILABLE
+        bool forgeProof{false};                   // 用别的密钥签回复
+        teampb::ReadTeamMembershipResponse reply; // 请求摘要与签名由 handler 补
+    };
+
+    void RegisterMethods(muduo_grpc::MethodTable& methods) override
+    {
+        methods.AddUnary(std::string(teampb::kTeamAuthorityReadMembershipGrpcPath),
+            [weak = std::weak_ptr(state)](muduo_grpc::ServerCall call, std::string_view bytes)
+            {
+                const auto scripted = weak.lock();
+                if (!scripted || !call.TryStartBusiness())
+                {
+                    return;
+                }
+                teampb::ReadTeamMembershipRequest request;
+                if (!request.ParseFromArray(bytes.data(), static_cast<int>(bytes.size())))
+                {
+                    call.FinishError({muduo_grpc::StatusCode::kInvalidArgument, "invalid request"});
+                    return;
+                }
+                if (scripted->unavailable)
+                {
+                    call.FinishError({muduo_grpc::StatusCode::kUnavailable, "scripted outage"});
+                    return;
+                }
+                auto reply = scripted->reply;
+                reply.set_request_digest(service_call_auth::Digest(request));
+                const std::string secret = scripted->forgeProof ? std::string(40, 'x') : std::string(kSceneSecret);
+                if (!service_call_auth::Sign(std::string(teampb::kTeamAuthorityReadMembershipGrpcPath) + "/reply", reply,
+                                             *reply.mutable_auth(), "team", secret, TimeSystem::NowMillisecondsUTC()))
+                {
+                    call.FinishError({muduo_grpc::StatusCode::kInternal, "reply signing failed"});
+                    return;
+                }
+                call.FinishOk(reply.SerializeAsString());
+            });
+    }
+
+    std::shared_ptr<State> state = std::make_shared<State>();
+};
+
+class PlayerTeamMembershipReadTest : public testing::Test
 {
 protected:
     void SetUp() override
@@ -1421,57 +1491,179 @@ protected:
         {
             savedSecret = previous;
         }
-        SetSceneSecret("team-membership-retry-test-secret");
+        SetSceneSecret(kSceneSecret);
         RoleAdmissionSystem::Dependencies dependencies;
         common::base::RoleAdmissionIdentity identity;
-        identity.set_player_id(kRetryPlayerId);
+        identity.set_player_id(kMembershipPlayerId);
         identity.set_generation(1);
         identity.set_owner_revision(1);
         dependencies.confirmedAdmissions.push_back(identity);
         admission = std::make_unique<RoleAdmissionSystem::ScopedDependencies>(std::move(dependencies));
+        TestLocalNodeInfo().set_zone_id(kZoneId);
         player = tlsEcs.actorRegistry.create();
-        tlsEcs.actorRegistry.emplace<PlayerGuidComp>(player, kRetryPlayerId);
+        tlsEcs.actorRegistry.emplace<PlayerGuidComp>(player, kMembershipPlayerId);
+        AnswerWithTeam();
     }
 
     void TearDown() override
     {
-        tlsEcs.actorRegistry.destroy(player); // 重试的定时器随组件取消,先于 loop 析构
+        tlsEcs.actorRegistry.destroy(player); // 排着的读随组件取消,先于 loop 析构
         admission.reset();
+        tlsNodeContextManager.GetRegistry(eNodeType::TeamNodeService).clear();
+        server.reset();
+        muduo_grpc_test::RunLoopFor(loop, 20ms); // 通道与服务端排队的连接拆除在这里跑完
         SetSceneSecret(savedSecret ? savedSecret->c_str() : nullptr);
     }
 
-    muduo::net::EventLoop loop; // 重试的定时器排在本线程的 loop 上
+    void StartTeamAuthority()
+    {
+        StartInProcessNode(loop, teamAuthority, eNodeType::TeamNodeService, server);
+    }
+
+    // 权威的回答:玩家在 kMembershipTeamId 里,是队员。同时清掉之前的故障设定。
+    void AnswerWithTeam()
+    {
+        auto& scripted = *teamAuthority.state;
+        scripted.unavailable = false;
+        scripted.forgeProof = false;
+        auto& reply = scripted.reply;
+        reply.Clear();
+        reply.set_team_id(kMembershipTeamId);
+        reply.set_membership_epoch(kMembershipEpoch);
+        reply.set_version(1);
+        auto& record = *reply.mutable_record();
+        record.set_team_id(kMembershipTeamId);
+        record.set_leader_id(kMembershipLeaderId);
+        record.add_members()->set_player_id(kMembershipLeaderId);
+        record.add_members()->set_player_id(kMembershipPlayerId);
+    }
+
+    uint64_t CachedTeamId() const
+    {
+        const auto* team = tlsEcs.actorRegistry.try_get<TeamId>(player);
+        return team != nullptr ? team->team_id() : 0;
+    }
+
+    uint32_t Failures() const { return PlayerTeamFollowTestAccess::MembershipReadFailures(player); }
+    bool HasScheduledRead() const { return PlayerTeamFollowTestAccess::HasScheduledMembershipRead(player); }
+    bool RunUntil(const std::function<bool()>& done) { return muduo_grpc_test::RunLoopUntil(loop, done, 5s); }
+
+    muduo::net::EventLoop loop; // 排着的读挂在本线程的 loop 上
     std::optional<std::string> savedSecret;
     std::unique_ptr<RoleAdmissionSystem::ScopedDependencies> admission;
+    FakeTeamAuthority teamAuthority;
+    std::shared_ptr<muduo_grpc::Server> server;
     entt::entity player{entt::null};
 };
 
-TEST_F(PlayerTeamMembershipRetryTest, NoSendableTeamNodeSchedulesABoundedRetryInsteadOfDroppingTheRead)
+TEST(PlayerTeamMembershipReadDelayTest, RetriesLevelOffAtThirtySecondsAndReconcilesAreSpreadByPlayer)
+{
+    const std::vector<uint32_t> expected{1, 2, 4, 8, 16, 30, 30, 30};
+    for (uint32_t failures = 1; failures <= expected.size(); ++failures)
+    {
+        EXPECT_EQ(expected[failures - 1], PlayerTeamSystem::MembershipRetryDelaySeconds(failures)) << "failures=" << failures;
+    }
+    EXPECT_EQ(30u, PlayerTeamSystem::MembershipRetryDelaySeconds(std::numeric_limits<uint32_t>::max()));
+    EXPECT_EQ(300u, PlayerTeamSystem::MembershipReconcileDelaySeconds(600));
+    EXPECT_EQ(359u, PlayerTeamSystem::MembershipReconcileDelaySeconds(659));
+}
+
+// 注册表里一个 team 节点都没有 = 读发不出去。2026-12-11 之前这里直接返回,不记日志、不重试,组队事件就静默丢了。
+TEST_F(PlayerTeamMembershipReadTest, NoSendableTeamNodeSchedulesARetryInsteadOfDroppingTheRead)
 {
     PlayerTeamFollowTestAccess::RefreshAndFollow(player);
-    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player)) << "a read that could not be sent must be retried";
+    EXPECT_EQ(1u, Failures()) << "a read that could not be sent must be retried";
+    EXPECT_TRUE(HasScheduledRead());
 
     // 已排着一次:又失败一次不多排,到点读的就是那时的权威。
     PlayerTeamFollowTestAccess::RefreshAndFollow(player);
-    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+    EXPECT_EQ(1u, Failures());
 
     // 第一次重试 1 秒后到点,照样挑不到节点,接着排第二次(2 秒)。
-    EXPECT_TRUE(muduo_grpc_test::RunLoopUntil(loop, [player = player] {
-        return PlayerTeamFollowTestAccess::MembershipRetries(player) == 2;
-    }, 3s));
+    EXPECT_TRUE(RunUntil([this] { return Failures() == 2; }));
+    EXPECT_TRUE(HasScheduledRead());
 }
 
-TEST_F(PlayerTeamMembershipRetryTest, OnlyAReadIssuedAfterTheFailureSettlesTheRetry)
+TEST_F(PlayerTeamMembershipReadTest, OnlyAReadIssuedAfterTheFailureSettlesItAndFinishesItsFollow)
 {
-    PlayerTeamFollowTestAccess::RefreshAndFollow(player);
-    ASSERT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+    PlayerTeamFollowTestAccess::RefreshAndFollow(player); // 没读成,本来要做到「跟随队长」
+    ASSERT_EQ(1u, Failures());
 
-    // 比失败那次更早发出的读成功了:它看到的权威可能比失败那次该看到的旧,重试照排。
-    PlayerTeamFollowTestAccess::SettleMembershipRetry(player, 0);
-    EXPECT_EQ(1u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+    // 比没读成的那次更早发出的对账读成了:它看到的权威可能更旧,重试照排,也不替那次补做。
+    EXPECT_FALSE(PlayerTeamFollowTestAccess::SettleReconcileRead(player, kMembershipPlayerId, 0));
+    EXPECT_EQ(1u, Failures());
 
-    // 失败之后才发出的读成功了:重试结清,定时器随组件取消。
-    PlayerTeamFollowTestAccess::SettleMembershipRetry(player, std::numeric_limits<uint64_t>::max());
-    EXPECT_EQ(0u, PlayerTeamFollowTestAccess::MembershipRetries(player));
+    // 之后才发出的对账读成了:结清,并补做那次没做成的跟随;下一次对账接着排上。
+    constexpr uint64_t kLaterRead = std::numeric_limits<uint64_t>::max();
+    EXPECT_TRUE(PlayerTeamFollowTestAccess::SettleReconcileRead(player, kMembershipPlayerId, kLaterRead));
+    EXPECT_EQ(0u, Failures());
+    EXPECT_TRUE(HasScheduledRead());
+    EXPECT_FALSE(PlayerTeamFollowTestAccess::SettleReconcileRead(player, kMembershipPlayerId, kLaterRead))
+        << "the unfinished follow must be handed over exactly once";
+}
+
+// 没有任何新触发,排着的重试自己把队伍读回来;读成之后下一次对账排着。
+TEST_F(PlayerTeamMembershipReadTest, AFailedReadRecoversWithoutAnyNewTrigger)
+{
+    ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
+    teamAuthority.state->unavailable = true;
+    PlayerTeamSystem::ReconcileMembership(player);
+    ASSERT_TRUE(RunUntil([this] { return Failures() == 1; }));
+    EXPECT_EQ(0u, CachedTeamId());
+
+    teamAuthority.state->unavailable = false;
+    EXPECT_TRUE(RunUntil([this] { return CachedTeamId() == kMembershipTeamId; }));
+    EXPECT_EQ(0u, Failures());
+    EXPECT_TRUE(HasScheduledRead()) << "a successful read must schedule the next reconcile";
+}
+
+// 用不了的回答一律按没读成处理:缓存的队伍不动、排上重试。以前除了调用失败与带内 retry,其余几种都是静默返回。
+TEST_F(PlayerTeamMembershipReadTest, EveryUnusableAnswerKeepsTheCachedTeamAndIsReadAgain)
+{
+    ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
+    PlayerTeamSystem::ReconcileMembership(player);
+    ASSERT_TRUE(RunUntil([this] { return CachedTeamId() == kMembershipTeamId; }));
+
+    using State = FakeTeamAuthority::State;
+    const std::vector<std::pair<std::string, std::function<void(State&)>>> unusableAnswers{
+        {"call failed", [](State& scripted) { scripted.unavailable = true; }},
+        {"in-band retry", [](State& scripted) { scripted.reply.Clear(); scripted.reply.set_retry(true); }},
+        {"forged proof", [](State& scripted) { scripted.forgeProof = true; }},
+        {"no leader", [](State& scripted) { scripted.reply.mutable_record()->clear_leader_id(); }},
+        {"roster without the player", [](State& scripted) { scripted.reply.mutable_record()->mutable_members()->RemoveLast(); }},
+        {"record attached to no team", [](State& scripted) { scripted.reply.set_team_id(0); }},
+        {"same epoch names another team", [](State& scripted) {
+             scripted.reply.set_team_id(kMembershipTeamId + 1);
+             scripted.reply.mutable_record()->set_team_id(kMembershipTeamId + 1);
+         }},
+        {"older than the applied snapshot", [](State& scripted) { scripted.reply.set_membership_epoch(kMembershipEpoch - 1); }},
+    };
+    for (const auto& [name, spoil] : unusableAnswers)
+    {
+        SCOPED_TRACE(name);
+        spoil(*teamAuthority.state);
+        PlayerTeamSystem::ReconcileMembership(player);
+        EXPECT_TRUE(RunUntil([this] { return Failures() != 0; }));
+        EXPECT_EQ(kMembershipTeamId, CachedTeamId());
+
+        AnswerWithTeam();
+        PlayerTeamSystem::ReconcileMembership(player);
+        EXPECT_TRUE(RunUntil([this] { return Failures() == 0; }));
+    }
+}
+
+// 离队 / 被踢的刷新事件丢了,缓存里还是旧队伍:跨区传送按缓存拒绝这一次,同时把缓存改对,玩家再点就不会再因为组队被拒。
+TEST_F(PlayerTeamMembershipReadTest, RefusingZoneTravelForTheCachedTeamRereadsTheAuthority)
+{
+    ASSERT_NO_FATAL_FAILURE(StartTeamAuthority());
+    PlayerTeamSystem::ReconcileMembership(player);
+    ASSERT_TRUE(RunUntil([this] { return CachedTeamId() == kMembershipTeamId; }));
+
+    auto& reply = teamAuthority.state->reply; // 权威上已经没有队伍
+    reply.Clear();
+    reply.set_membership_epoch(kMembershipEpoch + 1);
+    EXPECT_EQ(PlayerLifecycleSystem::RequestZoneTravel(player, kZoneId + 1, /*sceneConfigId=*/0),
+              static_cast<uint32_t>(kZoneTravelInTeam));
+    EXPECT_TRUE(RunUntil([this] { return CachedTeamId() == 0; }));
 }
 } // namespace

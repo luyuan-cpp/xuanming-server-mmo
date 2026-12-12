@@ -31,17 +31,17 @@ message HostedRecapSummary
 message AfkPassPlanView
 {
 	uint32 plan_id = 1;             // AfkPassRule.id（1 = 30天月享卡，2 = 90天季享卡）
-	string plan_name = 2;           // 套餐展示名
+	// 原 plan_name/bonus_item_name/desc：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（套餐查 AfkPassRule 表，道具查 Item 表）。
+	reserved 2, 8, 12;
+	reserved "plan_name", "bonus_item_name", "desc";
 	uint32 period_days = 3;         // 单次开通增加天数
 	uint32 price_currency_type = 4; // 结算货币（CurrencyType）
 	uint64 price = 5;               // 价格
 	uint32 bonus_item_id = 6;       // 开卡一次性直赠绑定道具 ID（0 = 无）
 	uint32 bonus_item_count = 7;    // 开卡一次性直赠绑定道具数量
-	string bonus_item_name = 8;     // 道具展示名
 	string bonus_item_icon_key = 9; // 道具图标资源键
 	string bonus_frame_key = 10;    // 开卡一次性附赠的零战力纪念头像框键（空 = 无）
 	string icon_key = 11;           // 套餐令牌图标资源键
-	string desc = 12;               // 套餐说明
 }
 
 // 月卡此刻的状态与售价。所有时间都是服务器墙钟的 Unix 秒。

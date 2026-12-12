@@ -235,15 +235,6 @@ func OpenMySQL(ctx context.Context, c config.MySQLConf) (*sql.DB, error) {
 	return openMySQL(ctx, c, authoritysql.Writer(writer))
 }
 
-// OpenReadOnlyMySQL只用于常驻启动期的只读schema核对。
-func OpenReadOnlyMySQL(ctx context.Context, c config.MySQLConf) (*sql.DB, error) {
-	options, err := dbplacement.ForOneShot(ctx, c.DbPlacement, data.DatabaseName)
-	if err != nil {
-		return nil, err
-	}
-	return openMySQL(ctx, c, authoritysql.Reader(), options...)
-}
-
 func openMySQL(ctx context.Context, c config.MySQLConf, permission authoritysql.Permission, options ...authoritysql.OpenOption) (*sql.DB, error) {
 	dsn, err := data.WithLockWaitTimeout(c.DataSource)
 	if err != nil {

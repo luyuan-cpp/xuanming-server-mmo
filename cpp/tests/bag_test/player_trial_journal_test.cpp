@@ -237,17 +237,14 @@ TEST_F(PlayerTrialJournalSystemTest, RealExportedTablesValidateAndPopulateInitia
     EXPECT_EQ(m901->scope_chapter_id(), trialjournal::kScopeAllPermanent);
     EXPECT_EQ(m901->required_seals(), 18u);
     EXPECT_EQ(m901->grant_appearance_id(), "20_star_formation_master_girl");
-    EXPECT_EQ(m901->grant_appearance_name(), "星阵宗师");
 
     const auto* m105 = FindMilestoneView(snap, 105);
     ASSERT_NE(m105, nullptr);
     EXPECT_EQ(m105->grant_skill_vfx_id(), 3u);
-    EXPECT_EQ(m105->grant_skill_vfx_name(), "寒星流华");
 
     const auto* m302 = FindMilestoneView(snap, 302);
     ASSERT_NE(m302, nullptr);
     EXPECT_EQ(m302->grant_pet_cosmetic_id(), 3u);
-    EXPECT_EQ(m302->grant_pet_cosmetic_name(), "月弦师");
 }
 
 TEST_F(PlayerTrialJournalSystemTest, RejectsMilestoneGrantingCardUnlockableAppearance) {

@@ -23,7 +23,7 @@ tip 码是**客户端可见的契约**：客户端拿 ``TipInfoMessage.id`` 去�
 * 发号只在本组段内找空位，段满即 ``SystemExit`` 并点名是哪个组；
 * ``state`` 里的号 **只增不减**：删掉 xlsx 里的一行不回收它的号，
   避免号被复用后老客户端把新含义当成旧含义；
-* 生成期自检：段不重叠、码不越界、已发号不变、枚举名全局唯一。
+* 生成期自检：段不重叠、码不越界、已发号不变、枚举名全局唯一、每个码都有中文文案。
 
 枚举名为什么必须全局唯一:生成的 tip proto **没有 package 声明**，
 protobuf 的 enum 值是 enum 的兄弟而不是子成员，于是所有 tip proto 的
@@ -38,7 +38,8 @@ protobuf 的 enum 值是 enum 的兄弟而不是子成员，于是所有 tip pro
 现在 ``Tip.xlsx`` 有一列 ``fault``（按第 1 行表头名定位，不按列位）：
 标 ``1`` 的码是故障，空的不是。产物是 Go 侧的 ``faults.go``（``tip.IsFault``），
 ``serverbase.TipVerdict`` 只消费它；以及同一份数据的 Java 侧 ``tip/TipFaults.java``
-（2026-10-18 起），Java 网关据此把 login 的 in-band 故障码回 500 而不是 401。
+（2026-10-18 起），Java 网关据此把 login 的 in-band 故障码回 500 而不是 401；
+以及 ``generated/tables/tip_axis.json``（2026-12-11 起），Python 版随整目录同步后读它。
 
 * 表头 ``fault`` **必须存在**：列被删/改名不能静默变成「全部不是故障」，
   那会让所有 in-band 故障告警一起消失且零报错；
@@ -175,9 +176,12 @@ def generate_tip_enums(cfg: ExporterConfig) -> None:
                     group_name, g["base"], len(group_data))
 
     _write_tip_state(id_file, groups, state)
-    _generate_tip_segments(cfg, env, groups)
-    _generate_tip_faults(cfg, env, groups)
+    segments = _generate_tip_segments(cfg, env, groups)
+    faults = _generate_tip_faults(cfg, env, groups)
     _generate_tip_text(cfg, groups)
+    # Python 版整目录同步 generated/tables，读这一份；与 Go / Java 产物同一份 rows，不可能分叉。
+    write_file(Path(cfg.json_dir) / "tip_axis.json",
+               json.dumps({"segments": segments, "faults": faults}, indent=2, ensure_ascii=False))
 
 
 def validate_tip_references(tables: list[TableSchema], cfg: ExporterConfig) -> None:
@@ -470,7 +474,7 @@ def _assign_tip_ids(groups: dict[str, dict], state: dict) -> None:
 # ---------------------------------------------------------------- checks
 
 def _check_tip_axis(groups: dict[str, dict]) -> None:
-    """段不重叠 / 码不越界 / 枚举名全局唯一。"""
+    """段不重叠 / 码不越界 / 枚举名全局唯一 / 每个码都有中文文案。"""
     errors: list[str] = []
 
     # 1) 段两两不重叠
@@ -504,6 +508,13 @@ def _check_tip_axis(groups: dict[str, dict]) -> None:
             if code in by_code:
                 errors.append(f"码 {code} 被 {by_code[code]} 与 {name}.{enum_name} 同时占用")
             by_code[code] = f"{name}.{enum_name}"
+
+    # 5) 每个码都有中文文案:没有的到了客户端只能显示裸编号。以前只告警,没人看,攒到过 61 个。
+    #    英文缺了会回退中文(TipText.xlsx),所以不在这里拦。
+    for name, g in groups.items():
+        for enum_name, text in g["entries"]:
+            if not text:
+                errors.append(f"{name}.{enum_name} 没有中文文案(Tip.xlsx 的 B 列);没有产生方的码请整行删掉")
 
     if errors:
         raise TipAxisError("tip 码轴自检失败:\n  " + "\n  ".join(errors))
@@ -630,14 +641,12 @@ def _write_tip_state(path: Path, groups: dict[str, dict], state: dict) -> None:
 
 # ---------------------------------------------------------------- extra outputs
 
-def _generate_tip_segments(cfg: ExporterConfig, env: Environment, groups: dict[str, dict]) -> None:
-    """生成 Go 侧段表。
+def _generate_tip_segments(cfg: ExporterConfig, env: Environment, groups: dict[str, dict]) -> list[dict]:
+    """生成 Go 侧段表，返回段的行。
 
     取代 go/shared/serverbase/tipcode.go 里那张手抄的 tipDomains ——
     手抄的镜像是这套机制上一次失效的根因。
     """
-    if not cfg.go.enabled:
-        return
     rows = []
     for name, g in sorted(groups.items(), key=lambda kv: kv[1]["base"]):
         codes = sorted(g["ids"].values())
@@ -650,15 +659,17 @@ def _generate_tip_segments(cfg: ExporterConfig, env: Environment, groups: dict[s
             "hi": codes[-1] if codes else g["base"],
             "count": len(codes),
         })
-    out_dir = Path(cfg.go.code_dir).parent / "tip"
-    ensure_dirs(out_dir)
-    tpl = env.get_template("tip_segments.go.j2")
-    write_file(out_dir / "segments.go", tpl.render(rows=rows))
-    logger.info("Generated tip segment table: %d segments", len(rows))
+    if cfg.go.enabled:
+        out_dir = Path(cfg.go.code_dir).parent / "tip"
+        ensure_dirs(out_dir)
+        tpl = env.get_template("tip_segments.go.j2")
+        write_file(out_dir / "segments.go", tpl.render(rows=rows))
+        logger.info("Generated tip segment table: %d segments", len(rows))
+    return rows
 
 
-def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str, dict]) -> None:
-    """生成故障码表:Go 侧 ``tip.Faults`` / ``tip.IsFault``,Java 侧 ``TipFaults``。
+def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str, dict]) -> list[dict]:
+    """生成故障码表:Go 侧 ``tip.Faults`` / ``tip.IsFault``,Java 侧 ``TipFaults``;返回故障码的行。
 
     取代 go/shared/serverbase/tipcode.go 里那张手写的 tipFaultCodes 与
     guild 的本地 faultCodes —— 「码算不算故障」是码的属性,和码定义放在一起
@@ -668,8 +679,6 @@ def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str
 
     只收当前活动的 entry:墓碑虽然占着号,但已经没有定义,也就没有分类。
     """
-    if not cfg.go.enabled and not cfg.java.enabled:
-        return
     rows = []
     for name, g in groups.items():
         for enum_name, _text in g["entries"]:
@@ -693,6 +702,7 @@ def _generate_tip_faults(cfg: ExporterConfig, env: Environment, groups: dict[str
         # 合法但极可疑:一整张码表里没有一个服务端故障,多半是列被清空了。
         # 表头还在所以不中止,但要让跑导表的人看见。
         logger.warning("The fault column in Tip.xlsx marks no fault codes; serverbase will not detect any in-band faults")
+    return rows
 
 
 def _generate_tip_faults_java(cfg: ExporterConfig, env: Environment, rows: list[dict]) -> None:
@@ -718,27 +728,12 @@ def _generate_tip_text(cfg: ExporterConfig, groups: dict[str, dict]) -> None:
     Tip.xlsx 的 B 列(design 拥有的中文文案)在此之前**没有任何出口** ——
     只有 A 列被读来生成枚举，于是「客户端按 id 查文案」这条链一直是断的。
     """
-    payload: dict[str, str] = {}
-    missing: list[str] = []
-    for name, g in groups.items():
-        for enum_name, text in g["entries"]:
-            code = g["ids"][enum_name]
-            if text:
-                payload[str(code)] = text
-            else:
-                missing.append(f"{name}.{enum_name}({code})")
+    payload = {str(g["ids"][enum_name]): text for g in groups.values() for enum_name, text in g["entries"]}
 
     ensure_dirs(cfg.json_dir)
     out = Path(cfg.json_dir) / "tip_text.json"
     write_file(out, json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True))
-    logger.info("Generated tip text table: %d/%d codes have text",
-                len(payload), len(payload) + len(missing))
-    if missing:
-        logger.warning("The following tip codes have no Chinese text (the client can only use its existing fallback): %d codes", len(missing))
-        for m in missing[:20]:
-            logger.warning("  Missing text: %s", m)
-        if len(missing) > 20:
-            logger.warning("  ...and %d more", len(missing) - 20)
+    logger.info("Generated tip text table: %d codes", len(payload))
 
 
 # ===================================================================

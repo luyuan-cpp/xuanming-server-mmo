@@ -29,8 +29,6 @@ type PetDimensionInfo struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	DimensionId uint32                 `protobuf:"varint,1,opt,name=dimension_id,json=dimensionId,proto3" json:"dimension_id,omitempty"`
 	PoolId      uint32                 `protobuf:"varint,2,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`
-	Name        string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // 体质 / 灵力 / 力量 / 敏捷
-	Desc        string                 `protobuf:"bytes,4,opt,name=desc,proto3" json:"desc,omitempty"`
 	Allocated   uint32                 `protobuf:"varint,5,opt,name=allocated,proto3" json:"allocated,omitempty"` // 已分配点
 	Value       uint64                 `protobuf:"varint,6,opt,name=value,proto3" json:"value,omitempty"`         // 面板显示值 = 自然成长 + 生效的已分配。加点不生效(已分配超过本版本总量或单项上限)时
 	// 已分配部分按 0 计,allocated 仍是存储值(docs/design/player-pet.md §3.3)
@@ -83,20 +81,6 @@ func (x *PetDimensionInfo) GetPoolId() uint32 {
 		return x.PoolId
 	}
 	return 0
-}
-
-func (x *PetDimensionInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *PetDimensionInfo) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 func (x *PetDimensionInfo) GetAllocated() uint32 {
@@ -235,11 +219,10 @@ func (x *PetDerivedInfo) GetMana() uint64 {
 	return 0
 }
 
-// 宝宝灵阶突破（五阶养成闭环）下一阶预览，客户端零配表直接渲染。
+// 宝宝灵阶突破（五阶养成闭环）下一阶预览；阶名由客户端按 next_tier 查 PetTier 表。
 type PetTierAscensionInfo struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	NextTier         uint32                 `protobuf:"varint,1,opt,name=next_tier,json=nextTier,proto3" json:"next_tier,omitempty"` // 下一灵阶（2..5）；已满阶为 0
-	NextTierName     string                 `protobuf:"bytes,2,opt,name=next_tier_name,json=nextTierName,proto3" json:"next_tier_name,omitempty"`
 	NextArtKey       string                 `protobuf:"bytes,3,opt,name=next_art_key,json=nextArtKey,proto3" json:"next_art_key,omitempty"`
 	MinPetLevel      uint32                 `protobuf:"varint,4,opt,name=min_pet_level,json=minPetLevel,proto3" json:"min_pet_level,omitempty"`
 	CostItemId       uint32                 `protobuf:"varint,5,opt,name=cost_item_id,json=costItemId,proto3" json:"cost_item_id,omitempty"`
@@ -288,13 +271,6 @@ func (x *PetTierAscensionInfo) GetNextTier() uint32 {
 		return x.NextTier
 	}
 	return 0
-}
-
-func (x *PetTierAscensionInfo) GetNextTierName() string {
-	if x != nil {
-		return x.NextTierName
-	}
-	return ""
 }
 
 func (x *PetTierAscensionInfo) GetNextArtKey() string {
@@ -361,32 +337,30 @@ func (x *PetTierAscensionInfo) GetBlockTipId() uint32 {
 }
 
 type PetInfo struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	PetId               uint64                 `protobuf:"varint,1,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`
-	PetTableId          uint32                 `protobuf:"varint,2,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
-	Name                string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // 展示名(玩家未改名时是 PetTable.name)
-	Level               uint32                 `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
-	Quality             uint32                 `protobuf:"varint,5,opt,name=quality,proto3" json:"quality,omitempty"`                                        // 品质(PetTable.quality)
-	ModelId             uint32                 `protobuf:"varint,6,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`                         // 客户端模型
-	IsActive            bool                   `protobuf:"varint,7,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`                      // 是否出战中
-	TotalPoints         uint32                 `protobuf:"varint,8,opt,name=total_points,json=totalPoints,proto3" json:"total_points,omitempty"`             // 宝宝属性点总量(按宝宝等级换算)
-	RemainingPoints     uint32                 `protobuf:"varint,9,opt,name=remaining_points,json=remainingPoints,proto3" json:"remaining_points,omitempty"` // 剩余可分配 = 加点生效 ? max(0, 总量 − 宝宝池已分配 − 本版本解释不了的维度上的点) : 0
-	PoolId              uint32                 `protobuf:"varint,10,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`                           // 宝宝属性点池 id(加点/洗点请求要带)
-	ResetCostGold       uint64                 `protobuf:"varint,11,opt,name=reset_cost_gold,json=resetCostGold,proto3" json:"reset_cost_gold,omitempty"`    // 当前等级下洗点金币(0 = 免费)
-	Growth              uint32                 `protobuf:"varint,12,opt,name=growth,proto3" json:"growth,omitempty"`                                         // 成长率(万分比):四维资质均值,服务器算好给,纯展示
-	Dimensions          []*PetDimensionInfo    `protobuf:"bytes,13,rep,name=dimensions,proto3" json:"dimensions,omitempty"`
-	Derived             *PetDerivedInfo        `protobuf:"bytes,14,opt,name=derived,proto3" json:"derived,omitempty"`
-	SkillTableIds       []uint32               `protobuf:"varint,15,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
-	CultivationTier     uint32                 `protobuf:"varint,17,opt,name=cultivation_tier,json=cultivationTier,proto3" json:"cultivation_tier,omitempty"`
-	CultivationTierName string                 `protobuf:"bytes,18,opt,name=cultivation_tier_name,json=cultivationTierName,proto3" json:"cultivation_tier_name,omitempty"`
-	CultivationArtKey   string                 `protobuf:"bytes,19,opt,name=cultivation_art_key,json=cultivationArtKey,proto3" json:"cultivation_art_key,omitempty"`
-	Entries             *PetEntriesInfo        `protobuf:"bytes,20,opt,name=entries,proto3" json:"entries,omitempty"`
-	NextTier            *PetTierAscensionInfo  `protobuf:"bytes,21,opt,name=next_tier,json=nextTier,proto3" json:"next_tier,omitempty"`                     // 下一灵阶突破预览（已满阶时 next_tier == 0）
-	Desc                string                 `protobuf:"bytes,16,opt,name=desc,proto3" json:"desc,omitempty"`                                             // 种类说明(PetTable.desc),客户端 tooltip 用
-	CosmeticId          uint32                 `protobuf:"varint,22,opt,name=cosmetic_id,json=cosmeticId,proto3" json:"cosmetic_id,omitempty"`              // 当前生效的灵宠幻化 ID（PetCosmetic.id；0 = 原形）
-	CosmeticArtKey      string                 `protobuf:"bytes,23,opt,name=cosmetic_art_key,json=cosmeticArtKey,proto3" json:"cosmetic_art_key,omitempty"` // 当前生效的灵宠幻化客户端资源键（空串 = 原形；缺图回退原形）
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	PetId             uint64                 `protobuf:"varint,1,opt,name=pet_id,json=petId,proto3" json:"pet_id,omitempty"`
+	PetTableId        uint32                 `protobuf:"varint,2,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
+	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // 玩家给灵宠起的名;没起过为空,客户端按灵宠种类 ID 查 Pet 表显示物种名。玩家写的字,客户端不解析 @@i18n 令牌
+	Level             uint32                 `protobuf:"varint,4,opt,name=level,proto3" json:"level,omitempty"`
+	Quality           uint32                 `protobuf:"varint,5,opt,name=quality,proto3" json:"quality,omitempty"`                                        // 品质(PetTable.quality)
+	ModelId           uint32                 `protobuf:"varint,6,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`                         // 客户端模型
+	IsActive          bool                   `protobuf:"varint,7,opt,name=is_active,json=isActive,proto3" json:"is_active,omitempty"`                      // 是否出战中
+	TotalPoints       uint32                 `protobuf:"varint,8,opt,name=total_points,json=totalPoints,proto3" json:"total_points,omitempty"`             // 宝宝属性点总量(按宝宝等级换算)
+	RemainingPoints   uint32                 `protobuf:"varint,9,opt,name=remaining_points,json=remainingPoints,proto3" json:"remaining_points,omitempty"` // 剩余可分配 = 加点生效 ? max(0, 总量 − 宝宝池已分配 − 本版本解释不了的维度上的点) : 0
+	PoolId            uint32                 `protobuf:"varint,10,opt,name=pool_id,json=poolId,proto3" json:"pool_id,omitempty"`                           // 宝宝属性点池 id(加点/洗点请求要带)
+	ResetCostGold     uint64                 `protobuf:"varint,11,opt,name=reset_cost_gold,json=resetCostGold,proto3" json:"reset_cost_gold,omitempty"`    // 当前等级下洗点金币(0 = 免费)
+	Growth            uint32                 `protobuf:"varint,12,opt,name=growth,proto3" json:"growth,omitempty"`                                         // 成长率(万分比):四维资质均值,服务器算好给,纯展示
+	Dimensions        []*PetDimensionInfo    `protobuf:"bytes,13,rep,name=dimensions,proto3" json:"dimensions,omitempty"`
+	Derived           *PetDerivedInfo        `protobuf:"bytes,14,opt,name=derived,proto3" json:"derived,omitempty"`
+	SkillTableIds     []uint32               `protobuf:"varint,15,rep,packed,name=skill_table_ids,json=skillTableIds,proto3" json:"skill_table_ids,omitempty"`
+	CultivationTier   uint32                 `protobuf:"varint,17,opt,name=cultivation_tier,json=cultivationTier,proto3" json:"cultivation_tier,omitempty"`
+	CultivationArtKey string                 `protobuf:"bytes,19,opt,name=cultivation_art_key,json=cultivationArtKey,proto3" json:"cultivation_art_key,omitempty"`
+	Entries           *PetEntriesInfo        `protobuf:"bytes,20,opt,name=entries,proto3" json:"entries,omitempty"`
+	NextTier          *PetTierAscensionInfo  `protobuf:"bytes,21,opt,name=next_tier,json=nextTier,proto3" json:"next_tier,omitempty"`                     // 下一灵阶突破预览（已满阶时 next_tier == 0）
+	CosmeticId        uint32                 `protobuf:"varint,22,opt,name=cosmetic_id,json=cosmeticId,proto3" json:"cosmetic_id,omitempty"`              // 当前生效的灵宠幻化 ID（PetCosmetic.id；0 = 原形）
+	CosmeticArtKey    string                 `protobuf:"bytes,23,opt,name=cosmetic_art_key,json=cosmeticArtKey,proto3" json:"cosmetic_art_key,omitempty"` // 当前生效的灵宠幻化客户端资源键（空串 = 原形；缺图回退原形）
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *PetInfo) Reset() {
@@ -531,13 +505,6 @@ func (x *PetInfo) GetCultivationTier() uint32 {
 	return 0
 }
 
-func (x *PetInfo) GetCultivationTierName() string {
-	if x != nil {
-		return x.CultivationTierName
-	}
-	return ""
-}
-
 func (x *PetInfo) GetCultivationArtKey() string {
 	if x != nil {
 		return x.CultivationArtKey
@@ -557,13 +524,6 @@ func (x *PetInfo) GetNextTier() *PetTierAscensionInfo {
 		return x.NextTier
 	}
 	return nil
-}
-
-func (x *PetInfo) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 func (x *PetInfo) GetCosmeticId() uint32 {
@@ -1589,11 +1549,9 @@ func (x *GmGrantPetResponse) GetPetId() uint64 {
 type PetShopOffer struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PetTableId    uint32                 `protobuf:"varint,1,opt,name=pet_table_id,json=petTableId,proto3" json:"pet_table_id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	ModelId       uint32                 `protobuf:"varint,3,opt,name=model_id,json=modelId,proto3" json:"model_id,omitempty"`
 	UnlockLevel   uint32                 `protobuf:"varint,4,opt,name=unlock_level,json=unlockLevel,proto3" json:"unlock_level,omitempty"`
 	PriceGold     uint64                 `protobuf:"varint,5,opt,name=price_gold,json=priceGold,proto3" json:"price_gold,omitempty"`
-	Desc          string                 `protobuf:"bytes,6,opt,name=desc,proto3" json:"desc,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1635,13 +1593,6 @@ func (x *PetShopOffer) GetPetTableId() uint32 {
 	return 0
 }
 
-func (x *PetShopOffer) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *PetShopOffer) GetModelId() uint32 {
 	if x != nil {
 		return x.ModelId
@@ -1661,13 +1612,6 @@ func (x *PetShopOffer) GetPriceGold() uint64 {
 		return x.PriceGold
 	}
 	return 0
-}
-
-func (x *PetShopOffer) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 type GetPetShopRequest struct {
@@ -1914,8 +1858,6 @@ func (x *BuyPetResponse) GetNextPurchaseSequence() uint64 {
 type PetEntryInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Desc          string                 `protobuf:"bytes,3,opt,name=desc,proto3" json:"desc,omitempty"`
 	Category      uint32                 `protobuf:"varint,4,opt,name=category,proto3" json:"category,omitempty"`
 	Channel       uint32                 `protobuf:"varint,5,opt,name=channel,proto3" json:"channel,omitempty"`
 	StateKind     uint32                 `protobuf:"varint,6,opt,name=state_kind,json=stateKind,proto3" json:"state_kind,omitempty"`
@@ -1964,20 +1906,6 @@ func (x *PetEntryInfo) GetId() uint32 {
 		return x.Id
 	}
 	return 0
-}
-
-func (x *PetEntryInfo) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *PetEntryInfo) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 func (x *PetEntryInfo) GetCategory() uint32 {
@@ -3180,17 +3108,15 @@ var File_proto_scene_player_pet_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"\n" +
-	"\x1cproto/scene/player_pet.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\x1a4proto/common/component/pet_cultivation_effects.proto\"\xec\x01\n" +
+	"\x1cproto/scene/player_pet.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\x1a4proto/common/component/pet_cultivation_effects.proto\"\xdc\x01\n" +
 	"\x10PetDimensionInfo\x12!\n" +
 	"\fdimension_id\x18\x01 \x01(\rR\vdimensionId\x12\x17\n" +
-	"\apool_id\x18\x02 \x01(\rR\x06poolId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
-	"\x04desc\x18\x04 \x01(\tR\x04desc\x12\x1c\n" +
+	"\apool_id\x18\x02 \x01(\rR\x06poolId\x12\x1c\n" +
 	"\tallocated\x18\x05 \x01(\rR\tallocated\x12\x14\n" +
 	"\x05value\x18\x06 \x01(\x04R\x05value\x12\x10\n" +
 	"\x03cap\x18\a \x01(\rR\x03cap\x12\x12\n" +
 	"\x04sort\x18\b \x01(\rR\x04sort\x12\x1a\n" +
-	"\baptitude\x18\t \x01(\rR\baptitude\"\xf2\x01\n" +
+	"\baptitude\x18\t \x01(\rR\baptitudeJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05R\x04nameR\x04desc\"\xf2\x01\n" +
 	"\x0ePetDerivedInfo\x12\x1d\n" +
 	"\n" +
 	"max_health\x18\x01 \x01(\x04R\tmaxHealth\x12\x19\n" +
@@ -3200,10 +3126,9 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"\x05speed\x18\x05 \x01(\x04R\x05speed\x12\x18\n" +
 	"\adefense\x18\x06 \x01(\x04R\adefense\x12\x16\n" +
 	"\x06health\x18\a \x01(\x04R\x06health\x12\x12\n" +
-	"\x04mana\x18\b \x01(\x04R\x04mana\"\x9f\x03\n" +
+	"\x04mana\x18\b \x01(\x04R\x04mana\"\x8f\x03\n" +
 	"\x14PetTierAscensionInfo\x12\x1b\n" +
-	"\tnext_tier\x18\x01 \x01(\rR\bnextTier\x12$\n" +
-	"\x0enext_tier_name\x18\x02 \x01(\tR\fnextTierName\x12 \n" +
+	"\tnext_tier\x18\x01 \x01(\rR\bnextTier\x12 \n" +
 	"\fnext_art_key\x18\x03 \x01(\tR\n" +
 	"nextArtKey\x12\"\n" +
 	"\rmin_pet_level\x18\x04 \x01(\rR\vminPetLevel\x12 \n" +
@@ -3217,7 +3142,7 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"can_ascend\x18\n" +
 	" \x01(\bR\tcanAscend\x12 \n" +
 	"\fblock_tip_id\x18\v \x01(\rR\n" +
-	"blockTipId\"\xb8\x06\n" +
+	"blockTipIdJ\x04\b\x02\x10\x03R\x0enext_tier_name\"\x99\x06\n" +
 	"\aPetInfo\x12\x15\n" +
 	"\x06pet_id\x18\x01 \x01(\x04R\x05petId\x12 \n" +
 	"\fpet_table_id\x18\x02 \x01(\rR\n" +
@@ -3238,15 +3163,13 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"dimensions\x12)\n" +
 	"\aderived\x18\x0e \x01(\v2\x0f.PetDerivedInfoR\aderived\x12&\n" +
 	"\x0fskill_table_ids\x18\x0f \x03(\rR\rskillTableIds\x12)\n" +
-	"\x10cultivation_tier\x18\x11 \x01(\rR\x0fcultivationTier\x122\n" +
-	"\x15cultivation_tier_name\x18\x12 \x01(\tR\x13cultivationTierName\x12.\n" +
+	"\x10cultivation_tier\x18\x11 \x01(\rR\x0fcultivationTier\x12.\n" +
 	"\x13cultivation_art_key\x18\x13 \x01(\tR\x11cultivationArtKey\x12)\n" +
 	"\aentries\x18\x14 \x01(\v2\x0f.PetEntriesInfoR\aentries\x122\n" +
-	"\tnext_tier\x18\x15 \x01(\v2\x15.PetTierAscensionInfoR\bnextTier\x12\x12\n" +
-	"\x04desc\x18\x10 \x01(\tR\x04desc\x12\x1f\n" +
+	"\tnext_tier\x18\x15 \x01(\v2\x15.PetTierAscensionInfoR\bnextTier\x12\x1f\n" +
 	"\vcosmetic_id\x18\x16 \x01(\rR\n" +
 	"cosmeticId\x12(\n" +
-	"\x10cosmetic_art_key\x18\x17 \x01(\tR\x0ecosmeticArtKey\"X\n" +
+	"\x10cosmetic_art_key\x18\x17 \x01(\tR\x0ecosmeticArtKeyJ\x04\b\x10\x10\x11J\x04\b\x12\x10\x13R\x15cultivation_tier_nameR\x04desc\"X\n" +
 	"\x12PetSquadPresetInfo\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\rR\x06slotId\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\rR\x03tag\x12\x17\n" +
@@ -3311,16 +3234,14 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"\x12GmGrantPetResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12 \n" +
 	"\x04pets\x18\x02 \x01(\v2\f.PetListInfoR\x04pets\x12\x15\n" +
-	"\x06pet_id\x18\x03 \x01(\x04R\x05petId\"\xb5\x01\n" +
+	"\x06pet_id\x18\x03 \x01(\x04R\x05petId\"\xa5\x01\n" +
 	"\fPetShopOffer\x12 \n" +
 	"\fpet_table_id\x18\x01 \x01(\rR\n" +
-	"petTableId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
+	"petTableId\x12\x19\n" +
 	"\bmodel_id\x18\x03 \x01(\rR\amodelId\x12!\n" +
 	"\funlock_level\x18\x04 \x01(\rR\vunlockLevel\x12\x1d\n" +
 	"\n" +
-	"price_gold\x18\x05 \x01(\x04R\tpriceGold\x12\x12\n" +
-	"\x04desc\x18\x06 \x01(\tR\x04desc\"\x13\n" +
+	"price_gold\x18\x05 \x01(\x04R\tpriceGoldJ\x04\b\x02\x10\x03J\x04\b\x06\x10\aR\x04nameR\x04desc\"\x13\n" +
 	"\x11GetPetShopRequest\"\xbb\x01\n" +
 	"\x12GetPetShopResponse\x124\n" +
 	"\rerror_message\x18\x01 \x01(\v2\x0f.TipInfoMessageR\ferrorMessage\x12%\n" +
@@ -3338,11 +3259,9 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"\x04pets\x18\x02 \x01(\v2\f.PetListInfoR\x04pets\x12\x15\n" +
 	"\x06pet_id\x18\x03 \x01(\x04R\x05petId\x12\x12\n" +
 	"\x04gold\x18\x04 \x01(\x04R\x04gold\x124\n" +
-	"\x16next_purchase_sequence\x18\x05 \x01(\x04R\x14nextPurchaseSequence\"\xbc\x02\n" +
+	"\x16next_purchase_sequence\x18\x05 \x01(\x04R\x14nextPurchaseSequence\"\xac\x02\n" +
 	"\fPetEntryInfo\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\rR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04desc\x18\x03 \x01(\tR\x04desc\x12\x1a\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12\x1a\n" +
 	"\bcategory\x18\x04 \x01(\rR\bcategory\x12\x18\n" +
 	"\achannel\x18\x05 \x01(\rR\achannel\x12\x1d\n" +
 	"\n" +
@@ -3353,7 +3272,7 @@ const file_proto_scene_player_pet_proto_rawDesc = "" +
 	"\reffective_bps\x18\n" +
 	" \x01(\rR\feffectiveBps\x12\x12\n" +
 	"\x04sort\x18\v \x01(\rR\x04sort\x12\x12\n" +
-	"\x04icon\x18\f \x01(\tR\x04icon\"\xe6\x01\n" +
+	"\x04icon\x18\f \x01(\tR\x04iconJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x04nameR\x04desc\"\xe6\x01\n" +
 	"\x15PetEntryPresetSummary\x12\x17\n" +
 	"\aslot_id\x18\x01 \x01(\rR\x06slotId\x12\x10\n" +
 	"\x03tag\x18\x02 \x01(\rR\x03tag\x12\x1f\n" +

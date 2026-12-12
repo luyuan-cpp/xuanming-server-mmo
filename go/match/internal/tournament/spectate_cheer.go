@@ -182,11 +182,9 @@ func cloneCheerItem(it *matchpb.TournamentSpectateCheerItem) *matchpb.Tournament
 	}
 }
 
+// sanitizeCheerSenderName 截断喝彩者公开展示名。缺名字就下发空串,客户端显示本地化占位。
 func sanitizeCheerSenderName(raw string) string {
 	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		return "观战道友"
-	}
 	runes := []rune(trimmed)
 	if len(runes) > maxSenderNameRunes {
 		return string(runes[:maxSenderNameRunes])

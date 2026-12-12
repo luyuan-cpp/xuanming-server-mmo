@@ -335,6 +335,14 @@ void SendMatchServiceGetTournamentHighlights(entt::registry& registry, entt::ent
 // 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
 void SendMatchServiceGetTournamentHighlightsErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
 #pragma endregion
+#pragma region MatchServiceGmAdvanceTournamentStage
+// gRPC :path(线上契约,与 Go 侧一致)。
+inline constexpr std::string_view kMatchServiceGmAdvanceTournamentStageGrpcPath = "/match.MatchService/GmAdvanceTournamentStage";
+// done 必填且恰好调用一次,从不在 Send 栈内同步调用;为空 LOG_FATAL。响应只在回调期间有效。
+void SendMatchServiceGmAdvanceTournamentStage(entt::registry& registry, entt::entity nodeEntity, const ::match::GmAdvanceTournamentStageRequest& request, GrpcDone<::match::GmAdvanceTournamentStageResponse> done, const GrpcCallOptions& options = {});
+// 类型擦除版只供元数据 sender 使用;动态类型不匹配时异步回 INTERNAL,不发出请求。
+void SendMatchServiceGmAdvanceTournamentStageErased(entt::registry& registry, entt::entity nodeEntity, const google::protobuf::Message& message, GrpcMessageDone done, const GrpcCallOptions& options);
+#pragma endregion
 #pragma region MatchServiceCreateJianghuDuelInvite
 // gRPC :path(线上契约,与 Go 侧一致)。
 inline constexpr std::string_view kMatchServiceCreateJianghuDuelInviteGrpcPath = "/match.MatchService/CreateJianghuDuelInvite";

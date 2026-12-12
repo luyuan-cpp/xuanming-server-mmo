@@ -29,6 +29,7 @@ function Get-SmokeGateScenarioConfigs {
         'tactical_puzzle_smoke.yaml'
         'tournament_registration_smoke.yaml'
         'tournament_season_smoke.yaml'
+        'tournament_bracket_smoke.yaml'
         'battle_smoke.yaml'
         'battle_smoke_cross_zone.yaml'
         'battle_smoke_lobby.yaml'
@@ -44,6 +45,24 @@ function Get-SmokeGateScenarioConfigs {
         'rank_smoke.yaml'
         'guild_smoke.yaml'
     )
+}
+
+function Get-SmokeGateScenarioTimeoutSeconds {
+    <#
+    .SYNOPSIS
+        单个场景跑多久算卡死(秒),到点门禁杀掉它、判 TIMEOUT。默认 600。
+    .DESCRIPTION
+        超时只为不让卡死的场景挂住门禁,是最后一道:场景每一步有自己的等待预算(一局战斗是开战 30 秒、变阵 40 秒、终局 120 秒),
+        卡在某一步时多半先以 *_FAIL step=… 失败、说清卡在哪;被门禁杀掉时看场景输出里最后一行 PASS step=… 停在哪一步。
+        锦标赛两个场景要真打 5 局战斗,整季冒烟还要等一次 60 秒的 BO3 局间换阵,正常 5~8 分钟,给 1200 秒:
+        是正常时长的两倍以上,容得下几局打满回合上限、等级落盘慢这类慢而健康的情形。其余场景沿用原来的 600 秒。
+    #>
+    param([Parameter(Mandatory = $true)][string]$Config)
+    switch ($Config) {
+        'tournament_season_smoke.yaml' { return 1200 }
+        'tournament_bracket_smoke.yaml' { return 1200 }
+        default { return 600 }
+    }
 }
 
 function Get-SmokeGateExcludedScenarioConfigs {

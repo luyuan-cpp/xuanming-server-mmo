@@ -44,24 +44,24 @@ func equipForgeTestWeapon(itemId uint64, level uint32) *scene.BagItemInfo {
 	if level < equipForgeMaxEnhanceLevel {
 		item.EnhanceNext = &scene.EquipEnhancePreview{
 			NextLevel: level + 1, SuccessRate: equipForgePermyriadBase, CostGold: equipForgeTestCostGold,
-			MaterialConfigId: equipForgeStone, MaterialName: "stone", MaterialCount: equipForgeTestMaterialCount,
+			MaterialConfigId: equipForgeStone, MaterialCount: equipForgeTestMaterialCount,
 			BonusPermyriad: equipForgeTestBonus(level + 1),
 		}
 		line.EnhanceNextValue = equipForgeScale(equipForgeWeaponBaseDamage, equipForgeTestBonus(level+1))
 	}
 	item.GemSockets = []*scene.EquipGemSocketInfo{
-		{Socket: 0, GemType: 1, Name: "attack socket"},
-		{Socket: 1, GemType: 0, Name: "any socket"},
+		{Socket: 0, GemType: 1, SocketConfigId: 1},
+		{Socket: 1, GemType: 0, SocketConfigId: 2},
 	}
 	return item
 }
 
 func equipForgeTestStack(itemId uint64, configId, count uint32) *scene.BagItemInfo {
-	return &scene.BagItemInfo{ItemId: itemId, ConfigId: configId, Count: count, MaxStack: 999, Name: "stack"}
+	return &scene.BagItemInfo{ItemId: itemId, ConfigId: configId, Count: count, MaxStack: 999}
 }
 
 func equipForgeTestGemAttr() *scene.EquipAttrLineInfo {
-	return &scene.EquipAttrLineInfo{AttrId: equipAttrDamage, Name: "attr-1", Value: equipForgeTestGemValue}
+	return &scene.EquipAttrLineInfo{AttrId: equipAttrDamage, Value: equipForgeTestGemValue}
 }
 
 func equipForgeTestGem(itemId uint64, count uint32) *scene.BagItemInfo {
@@ -155,7 +155,7 @@ func equipForgeTestInlaid(before equipForgeBags) equipForgeBags {
 	after := equipForgeTestClone(before)
 	socket := equipForgeTestTarget(after).GemSockets[0]
 	socket.GemConfigId = equipForgeGemAttackL1
-	socket.GemName = "attack gem"
+	socket.GemIconKey = "attack gem"
 	socket.Attr = equipForgeTestGemAttr()
 	gems := uint32(equipForgeConfigCount(before.inventory, equipForgeGemAttackL1))
 	equipForgeTestSetCount(after, equipForgeTestGemId, gems-1)
@@ -303,17 +303,15 @@ func TestEquipForgeGemItemRequiresTypeAttrAndNoEquipFields(t *testing.T) {
 		{"no attr", func(gem *scene.BagItemInfo) { gem.GemAttr = nil }},
 		{"zero value", func(gem *scene.BagItemInfo) { gem.GemAttr.Value = 0 }},
 		{"attr without id", func(gem *scene.BagItemInfo) { gem.GemAttr.AttrId = 0 }},
-		{"attr without name", func(gem *scene.BagItemInfo) { gem.GemAttr.Name = "" }},
 		{"attr with tier", func(gem *scene.BagItemInfo) { gem.GemAttr.Tier = equipTierBlue }},
 		{"attr with cap", func(gem *scene.BagItemInfo) { gem.GemAttr.Cap = 30 }},
 		{"attr with seq", func(gem *scene.BagItemInfo) { gem.GemAttr.Seq = 1 }},
-		{"missing name", func(gem *scene.BagItemInfo) { gem.Name = "" }},
 		{"not stackable", func(gem *scene.BagItemInfo) { gem.MaxStack = 1 }},
 		{"is equipment", func(gem *scene.BagItemInfo) { gem.EquipKind = 11 }},
 		{"carries enhance level", func(gem *scene.BagItemInfo) { gem.EnhanceLevel = 1 }},
 		{"carries max level", func(gem *scene.BagItemInfo) { gem.EnhanceMaxLevel = equipForgeMaxEnhanceLevel }},
 		{"carries sockets", func(gem *scene.BagItemInfo) {
-			gem.GemSockets = []*scene.EquipGemSocketInfo{{Socket: 0, Name: "socket"}}
+			gem.GemSockets = []*scene.EquipGemSocketInfo{{Socket: 0, SocketConfigId: 1}}
 		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -335,7 +333,7 @@ func TestEquipForgeSocketsMustMirrorTheDefinitions(t *testing.T) {
 		t.Fatalf("two empty sockets rejected: %v", err)
 	}
 	inlaid := build()
-	inlaid[0].GemConfigId, inlaid[0].GemName, inlaid[0].Attr = equipForgeGemAttackL1, "attack gem", equipForgeTestGemAttr()
+	inlaid[0].GemConfigId, inlaid[0].GemIconKey, inlaid[0].Attr = equipForgeGemAttackL1, "attack gem", equipForgeTestGemAttr()
 	if err := checkEquipForgeSockets(inlaid, equipForgeWeaponSockets); err != nil {
 		t.Fatalf("inlaid socket rejected: %v", err)
 	}
@@ -350,7 +348,7 @@ func TestEquipForgeSocketsMustMirrorTheDefinitions(t *testing.T) {
 		{"no sockets", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo { return nil }},
 		{"missing socket", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo { return sockets[:1] }},
 		{"extra socket", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
-			return append(sockets, &scene.EquipGemSocketInfo{Socket: 2, Name: "extra"})
+			return append(sockets, &scene.EquipGemSocketInfo{Socket: 2, SocketConfigId: 3})
 		}},
 		{"not ascending", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
 			sockets[0], sockets[1] = sockets[1], sockets[0]
@@ -360,20 +358,20 @@ func TestEquipForgeSocketsMustMirrorTheDefinitions(t *testing.T) {
 			sockets[0].GemType = 2
 			return sockets
 		}},
-		{"missing name", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
-			sockets[1].Name = ""
+		{"missing socket config id", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
+			sockets[1].SocketConfigId = 0
 			return sockets
 		}},
 		{"empty socket with attr", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
 			sockets[1].Attr = equipForgeTestGemAttr()
 			return sockets
 		}},
-		{"empty socket with gem name", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
-			sockets[1].GemName = "ghost"
+		{"empty socket with gem icon", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
+			sockets[1].GemIconKey = "ghost"
 			return sockets
 		}},
 		{"inlaid with broken attr", func(sockets []*scene.EquipGemSocketInfo) []*scene.EquipGemSocketInfo {
-			sockets[0].GemConfigId, sockets[0].Attr = equipForgeGemAttackL1, &scene.EquipAttrLineInfo{AttrId: 1, Name: "attr-1"}
+			sockets[0].GemConfigId, sockets[0].Attr = equipForgeGemAttackL1, &scene.EquipAttrLineInfo{AttrId: 1}
 			return sockets
 		}},
 	} {
@@ -436,7 +434,7 @@ func TestEquipForgeTargetDisplayAcceptsEveryLevelAndRejectsBrokenFields(t *testi
 		{"no base attrs", 3, func(item *scene.BagItemInfo) { item.BaseAttrs = nil }},
 		{"colored base tier", 3, func(item *scene.BagItemInfo) { item.BaseAttrs[0].Tier = equipTierBlue }},
 		{"base cap shown", 3, func(item *scene.BagItemInfo) { item.BaseAttrs[0].Cap = 40 }},
-		{"base name missing", 3, func(item *scene.BagItemInfo) { item.BaseAttrs[0].Name = "" }},
+		{"base attr id missing", 3, func(item *scene.BagItemInfo) { item.BaseAttrs[0].AttrId = 0 }},
 		{"uninitialized instance has no sockets", 3, func(item *scene.BagItemInfo) { item.GemSockets = nil }},
 		{"socket type wrong", 3, func(item *scene.BagItemInfo) { item.GemSockets[1].GemType = 3 }},
 	} {
@@ -524,7 +522,7 @@ func TestEquipForgeEnhanceRejectsEveryBrokenLedger(t *testing.T) {
 		{"socket touched", true, 1, func(before, after equipForgeBags) {
 			equipForgeTestTarget(after).GemSockets[0].GemConfigId = equipForgeGemAttackL1
 		}},
-		{"name changed", true, 1, func(before, after equipForgeBags) { equipForgeTestTarget(after).Name = "other" }},
+		{"icon changed", true, 1, func(before, after equipForgeBags) { equipForgeTestTarget(after).IconKey = "other" }},
 		{"table value drifted", true, 1, func(before, after equipForgeBags) { equipForgeTestTarget(after).BaseAttrs[0].Value++ }},
 		{"bonus does not follow permyriad", true, 1, func(before, after equipForgeBags) {
 			line := equipForgeTestTarget(after).BaseAttrs[0]
@@ -721,9 +719,8 @@ func TestEquipForgeInlayRejectsEveryBrokenMove(t *testing.T) {
 		{"attr carries a tier", func(before, after equipForgeBags) {
 			equipForgeTestTarget(after).GemSockets[0].Attr.Tier = equipTierBlue
 		}},
-		{"gem name missing", func(before, after equipForgeBags) { equipForgeTestTarget(after).GemSockets[0].GemName = "" }},
 		{"socket type rewritten", func(before, after equipForgeBags) { equipForgeTestTarget(after).GemSockets[0].GemType = 0 }},
-		{"socket renamed", func(before, after equipForgeBags) { equipForgeTestTarget(after).GemSockets[0].Name = "other" }},
+		{"socket definition replaced", func(before, after equipForgeBags) { equipForgeTestTarget(after).GemSockets[0].SocketConfigId = 99 }},
 		{"other socket touched", func(before, after equipForgeBags) {
 			equipForgeTestTarget(after).GemSockets[1].GemConfigId = equipForgeGemAttackL1
 		}},
@@ -773,7 +770,9 @@ func TestEquipForgeRemoveRejectsEveryBrokenMove(t *testing.T) {
 		{"attr left behind", func(before, after equipForgeBags) {
 			equipForgeTestTarget(after).GemSockets[0].Attr = equipForgeTestGemAttr()
 		}},
-		{"gem name left behind", func(before, after equipForgeBags) { equipForgeTestTarget(after).GemSockets[0].GemName = "attack gem" }},
+		{"gem icon left behind", func(before, after equipForgeBags) {
+			equipForgeTestTarget(after).GemSockets[0].GemIconKey = "attack gem"
+		}},
 		{"socket dropped from the list", func(before, after equipForgeBags) {
 			target := equipForgeTestTarget(after)
 			target.GemSockets = target.GemSockets[1:]
@@ -790,7 +789,7 @@ func TestEquipForgeRemoveRejectsEveryBrokenMove(t *testing.T) {
 		}},
 		{"socket empty before", func(before, after equipForgeBags) {
 			socket := equipForgeTestTarget(before).GemSockets[0]
-			socket.GemConfigId, socket.GemName, socket.Attr = 0, "", nil
+			socket.GemConfigId, socket.GemIconKey, socket.Attr = 0, "", nil
 		}},
 		{"target absent before", func(before, after equipForgeBags) { equipTestRemove(before.equipment, equipForgeTestTargetId) }},
 	} {
@@ -832,7 +831,7 @@ func TestEquipForgeRestoredRequiresSameTargetGoldCountsAndEquipment(t *testing.T
 		}},
 		{"gem lost", func(before, after equipForgeBags) {
 			socket := equipForgeTestTarget(after).GemSockets[0]
-			socket.GemConfigId, socket.GemName, socket.Attr = 0, "", nil
+			socket.GemConfigId, socket.GemIconKey, socket.Attr = 0, "", nil
 		}},
 		{"affix lost", func(before, after equipForgeBags) { equipForgeTestTarget(after).Affixes = nil }},
 		{"back in the bag", func(before, after equipForgeBags) {

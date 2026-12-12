@@ -11,7 +11,7 @@ package main
 //	A2 清理遗留:翻完本账号在商城的订单,同一 SKU 还没付款的单逐个取消(商城每人最多 5 张未付单);
 //	   已付款还在发货中的单等它发完再继续,否则它的到账会混进本轮的背包增量;
 //	A3 记下背包里 item_config_id 的数量;
-//	A4 ListOfficialSkus 查到 sku_id:标题非空、单价 > 0、可售 ≥ 份数;
+//	A4 ListOfficialSkus 查到 sku_id:每份发放的物品与件数和本场景配置一致、单价 > 0、可售 ≥ 份数;
 //	A5 CreateOfficialOrder:待付款、官方单、买家是自己、金额 = 单价 × 份数、币种与商品一致;
 //	   同一 client_request_id 再发一次,必须拿回同一张单(下单幂等);
 //	A6 GetCommerceOrder:仍是待付款;
@@ -388,12 +388,15 @@ func RunMallArrivalSmoke(cfg *config.Config) {
 	switch {
 	case sku == nil:
 		fail("A4-sku", "the mall has no sku_id=%d on sale (etc/mall_arrival_smoke_seed.sql not run / delisted / sold out)", sc.SkuID)
-	case sku.GetTitle() == "" || sku.GetPriceMinor() == 0 || sku.GetCurrency() == "":
+	case sku.GetPriceMinor() == 0 || sku.GetCurrency() == "":
 		fail("A4-sku", "incomplete SKU view: %v", sku)
+	case sku.GetGrantItemConfigId() != sc.ItemConfigID || sku.GetGrantItemCount() != sc.CountPerUnit || sku.GetGrantCurrencyAmount() != 0:
+		fail("A4-sku", "the SKU grants item %d x%d and currency amount %d, want item %d x%d: check etc/mall_arrival_smoke_seed.sql and the scenario config",
+			sku.GetGrantItemConfigId(), sku.GetGrantItemCount(), sku.GetGrantCurrencyAmount(), sc.ItemConfigID, sc.CountPerUnit)
 	case sku.GetAvailable() < uint64(sc.Quantity):
 		fail("A4-sku", "available %d < quantity %d: restock with the seed script", sku.GetAvailable(), sc.Quantity)
 	}
-	pass("A4-sku", "sku_id=%d title=%q price_minor=%d currency=%s available=%d", sku.GetSkuId(), sku.GetTitle(), sku.GetPriceMinor(), sku.GetCurrency(), sku.GetAvailable())
+	pass("A4-sku", "sku_id=%d grant_item=%d x%d price_minor=%d currency=%s available=%d", sku.GetSkuId(), sku.GetGrantItemConfigId(), sku.GetGrantItemCount(), sku.GetPriceMinor(), sku.GetCurrency(), sku.GetAvailable())
 
 	// ---- A5:下单 + 同号重发 ----
 	suffix := make([]byte, 4)

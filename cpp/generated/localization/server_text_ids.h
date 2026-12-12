@@ -708,6 +708,9 @@ namespace localization
 	// 当前状态暂不可前往试炼
 	inline constexpr uint32_t kServerTrialJournalEnterUnavailable = 202213u;
 
+	// {0} · {1}
+	inline constexpr uint32_t kServerSupportSourceEquipAffixFmt = 202214u;
+
 
 	inline std::string EscapeArg(std::string_view raw)
 	{

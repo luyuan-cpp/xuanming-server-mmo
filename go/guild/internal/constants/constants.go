@@ -209,15 +209,15 @@ const (
 	ErrWarTrackCooldown            = uint32(table.GuildError_kGuildWarTrackCooldown)
 	ErrWarServiceBusy              = uint32(table.GuildError_kGuildWarServiceBusy)
 	// 帮会全天帮战 V2.5 · 宿敌约战战书新增 4 个业务提示码。
-	ErrWarFeudCooldown             = uint32(table.GuildError_kGuildWarFeudCooldown)
-	ErrWarFeudAlreadyActive        = uint32(table.GuildError_kGuildWarFeudAlreadyActive)
-	ErrWarFeudNotFound             = uint32(table.GuildError_kGuildWarFeudNotFound)
-	ErrWarFeudInvalidTarget        = uint32(table.GuildError_kGuildWarFeudInvalidTarget)
+	ErrWarFeudCooldown      = uint32(table.GuildError_kGuildWarFeudCooldown)
+	ErrWarFeudAlreadyActive = uint32(table.GuildError_kGuildWarFeudAlreadyActive)
+	ErrWarFeudNotFound      = uint32(table.GuildError_kGuildWarFeudNotFound)
+	ErrWarFeudInvalidTarget = uint32(table.GuildError_kGuildWarFeudInvalidTarget)
 	// 帮会徽记/旗帜定制外观新增 4 个业务提示码（仅帮主个人真实灵石买断，绝不扣帮会资金）。
-	ErrEmblemInvalid               = uint32(table.GuildError_kGuildEmblemInvalid)
-	ErrEmblemAlreadyUnlocked       = uint32(table.GuildError_kGuildEmblemAlreadyUnlocked)
-	ErrEmblemNotUnlocked           = uint32(table.GuildError_kGuildEmblemNotUnlocked)
-	ErrEmblemPriceChanged          = uint32(table.GuildError_kGuildEmblemPriceChanged)
+	ErrEmblemInvalid         = uint32(table.GuildError_kGuildEmblemInvalid)
+	ErrEmblemAlreadyUnlocked = uint32(table.GuildError_kGuildEmblemAlreadyUnlocked)
+	ErrEmblemNotUnlocked     = uint32(table.GuildError_kGuildEmblemNotUnlocked)
+	ErrEmblemPriceChanged    = uint32(table.GuildError_kGuildEmblemPriceChanged)
 )
 
 const MaxGuildEmblemID uint32 = 6

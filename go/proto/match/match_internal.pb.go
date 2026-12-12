@@ -2304,12 +2304,13 @@ type StartGuildWarBattleRequest struct {
 	MatchMode           uint32                         `protobuf:"varint,2,opt,name=match_mode,json=matchMode,proto3" json:"match_mode,omitempty"`                                  // MatchMode: 9=GUILD_WAR_PVP / 10=GUILD_WAR_SIEGE
 	AttackerPlayerIds   []uint64                       `protobuf:"varint,3,rep,packed,name=attacker_player_ids,json=attackerPlayerIds,proto3" json:"attacker_player_ids,omitempty"` // team_index=0 真人角色 ID(1..5)
 	DefenderPlayerIds   []uint64                       `protobuf:"varint,4,rep,packed,name=defender_player_ids,json=defenderPlayerIds,proto3" json:"defender_player_ids,omitempty"` // team_index=1 真人角色 ID(LIVE_PVP 时 1..5;SIEGE 时为空)
-	AiDefenderSnapshots []*battle.BattlePlayerSnapshot `protobuf:"bytes,5,rep,name=ai_defender_snapshots,json=aiDefenderSnapshots,proto3" json:"ai_defender_snapshots,omitempty"`   // SIEGE 守旗阵快照(强制置 team_index=1, ai_controlled=true)
-	ActivityContext     *battle.BattleActivityContext  `protobuf:"bytes,6,opt,name=activity_context,json=activityContext,proto3" json:"activity_context,omitempty"`                 // kind 必须为 BATTLE_ACTIVITY_KIND_GUILD_WAR
-	RequestId           uint64                         `protobuf:"varint,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`                                  // 调用方幂等请求号
-	Auth                *base.ServiceCallAuth          `protobuf:"bytes,8,opt,name=auth,proto3" json:"auth,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	AiDefenderSnapshots []*battle.BattlePlayerSnapshot `protobuf:"bytes,5,rep,name=ai_defender_snapshots,json=aiDefenderSnapshots,proto3" json:"ai_defender_snapshots,omitempty"`   // SIEGE 守旗阵快照(强制置 team_index=1, ai_controlled=true;0..5 个,
+	// 为空 = 守方由 battle_config_id 的灵脉守卫副本模板出镇守使怪物)
+	ActivityContext *battle.BattleActivityContext `protobuf:"bytes,6,opt,name=activity_context,json=activityContext,proto3" json:"activity_context,omitempty"` // kind 必须为 BATTLE_ACTIVITY_KIND_GUILD_WAR
+	RequestId       uint64                        `protobuf:"varint,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`                  // 调用方幂等请求号
+	Auth            *base.ServiceCallAuth         `protobuf:"bytes,8,opt,name=auth,proto3" json:"auth,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *StartGuildWarBattleRequest) Reset() {

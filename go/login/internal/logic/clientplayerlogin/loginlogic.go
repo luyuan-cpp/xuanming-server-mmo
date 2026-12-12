@@ -392,19 +392,6 @@ func fillMissingRoleNames(ctx context.Context, names roleNameLookup,
 	}
 }
 
-// errAccountDirectoryCorrupt 标记账号目录记录存在但解析不了(数据损坏)，与 SQL/RPC 依赖故障区分开。
-var errAccountDirectoryCorrupt = errors.New("account character directory is corrupt")
-
-// accountDirectoryFailureTip 把账号目录读取失败映射成 in-band 故障码(Tip.xlsx 的 fault 列,serverbase 据此告警)。
-// 以前直接 return err:gRPC 层变成 UNKNOWN,Java 网关把它当鉴权拒绝回 401,玩家被要求重走 OAuth,
-// 而 serverbase 看不到这条 in-band 故障。
-func accountDirectoryFailureTip(err error) uint32 {
-	if errors.Is(err, errAccountDirectoryCorrupt) {
-		return uint32(table.LoginError_kLoginDataParseFailed)
-	}
-	return uint32(table.LoginError_kLoginDataSerializeFailed)
-}
-
 // authFailureTip 把认证失败映射成回给客户端的码:渠道或本服务渠道配置侧的故障(auth.ErrProviderUnavailable:
 // 网络 / 超时、渠道非 2xx、AppSecret 无效、拿不到必需的 unionid 等)回故障码 kLoginAuthProviderUnavailable;
 // 其余(凭证无效、未知 auth_type、口令认证关闭)仍回 kLoginAccountNotFound,不向调用方区分原因。

@@ -11,7 +11,7 @@
 按 const_name 定位：已是目标文案就跳过（幂等）；常量或 ID 已被别的文案占用、或旧文案被人改过，报错退出，不覆盖。
 写法同 guild_war_reward_text_xlsx_patch.py：从磁盘载入 → 改 → 保存 → 读回核对。
 多个窗口会同时写这两张表，整表写回会抹掉别人的改动：保存前核对文件在载入后没被改过（同 mail_xlsx_patch.py），改过就中止、什么都不写，重跑即可。
-patch_additions 也给 jubaozhai_pay_launch_text_xlsx_patch.py 用。
+patch_additions 也给 jubaozhai_pay_launch_text_xlsx_patch.py 用，patch_updates 也给 guild_war_text_wording_xlsx_patch.py 用。
 
 用法（仓库根目录）：python tools/scripts/trade_status_text_xlsx_patch.py [--dry-run]
 之后照常导表，客户端 UiTextIds 与多语言包随之更新。
@@ -154,8 +154,8 @@ def patch_additions(ledger: dict[str, str], additions: list[tuple[int, str, str,
     print(f"{path.name}: added {added}")
 
 
-def patch_updates(dry_run: bool) -> None:
-    path = LOC_DIR / "UiText_Ui.xlsx"
+def patch_updates(dry_run: bool, updates: dict[str, tuple[str, str, str]] = UPDATES, filename: str = "UiText_Ui.xlsx") -> None:
+    path = LOC_DIR / filename
     loaded_digest = file_digest(path)
     wb = openpyxl.load_workbook(path)
     ws = wb.worksheets[0]
@@ -163,14 +163,14 @@ def patch_updates(dry_run: bool) -> None:
     rows: dict[str, int] = {}
     for r in range(3, ws.max_row + 1):
         name = ws.cell(r, cols["const_name"]).value
-        if isinstance(name, str) and name.strip() in UPDATES:
+        if isinstance(name, str) and name.strip() in updates:
             rows[name.strip()] = r
-    missing = sorted(set(UPDATES) - set(rows))
+    missing = sorted(set(updates) - set(rows))
     if missing:
         sys.exit(f"{path.name}: const_name rows not found: {missing}")
 
     changed = []
-    for name, (old_zh, new_zh, new_en) in UPDATES.items():
+    for name, (old_zh, new_zh, new_en) in updates.items():
         r = rows[name]
         cur_zh = ws.cell(r, cols["zh_cn"]).value
         if cur_zh == new_zh and ws.cell(r, cols["en"]).value == new_en:
@@ -182,7 +182,7 @@ def patch_updates(dry_run: bool) -> None:
         changed.append(name)
 
     if not changed:
-        print(f"{path.name}: status line already up to date")
+        print(f"{path.name}: updated texts already present")
         return
     if dry_run:
         print(f"{path.name}: would update {changed}")
@@ -191,9 +191,9 @@ def patch_updates(dry_run: bool) -> None:
 
     check = {}
     for row in openpyxl.load_workbook(path, read_only=True).worksheets[0].iter_rows(min_row=3, values_only=True):
-        if row[cols["const_name"] - 1] in UPDATES:
+        if row[cols["const_name"] - 1] in updates:
             check[row[cols["const_name"] - 1]] = (row[cols["zh_cn"] - 1], row[cols["en"] - 1])
-    for name, (_, new_zh, new_en) in UPDATES.items():
+    for name, (_, new_zh, new_en) in updates.items():
         if check.get(name) != (new_zh, new_en):
             sys.exit(f"{path.name}: read-back mismatch for {name}: {check.get(name)!r}")
     print(f"{path.name}: updated {changed}")

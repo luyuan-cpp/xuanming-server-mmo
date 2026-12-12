@@ -44,10 +44,10 @@ func TestValidateCustomDuelRulesSkillClone(t *testing.T) {
 
 func TestBuildCustomDuelFreePresetContextSkillCloneClearsPetsAndFreezesRule(t *testing.T) {
 	rules := &battlepb.CustomDuelRules{
-		UseFreePreset:              true,
+		UseFreePreset:               true,
 		ChallengerCharacterPresetId: 102,
 		ChallengerPetPresetId:       202,
-		SkillCloneRule:             battlepb.SkillCloneRuleKind_SKILL_CLONE_SINGLE_SKILL,
+		SkillCloneRule:              battlepb.SkillCloneRuleKind_SKILL_CLONE_SINGLE_SKILL,
 	}
 	ctx, err := buildCustomDuelFreePresetContext(nil, 1001, 1002, rules, 103, 203)
 	require.NoError(t, err)

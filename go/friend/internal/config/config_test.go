@@ -102,7 +102,7 @@ func TestEtcYamlContractValues(t *testing.T) {
 		t.Errorf("MySQL 连接池上限 = %d/%d, 必须为正(MaxOpenConns 零值是不限连接数)",
 			c.MySQL.MaxOpenConn, c.MySQL.MaxIdleConn)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("本地dev也必须显式迁移，常驻默认仅核对表结构")
 	}
 
@@ -343,7 +343,7 @@ func TestValidateAcceptsOptionalSections(t *testing.T) {
 	if err := c.Validate(); err != nil {
 		t.Fatalf("Schema / ControlRedis / Kafka 整段缺失应通过校验: %v", err)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("Schema段缺失时不得请求自动DDL")
 	}
 
@@ -449,7 +449,7 @@ func TestRequestBudget(t *testing.T) {
 	}
 }
 
-func TestShouldAutoMigrate(t *testing.T) {
+func TestAutoMigrateRequested(t *testing.T) {
 	yes, no := true, false
 	cases := []struct {
 		name string
@@ -462,8 +462,8 @@ func TestShouldAutoMigrate(t *testing.T) {
 	}
 	for _, tc := range cases {
 		c := Config{Schema: SchemaConf{AutoMigrate: tc.v}}
-		if got := c.ShouldAutoMigrate(); got != tc.want {
-			t.Errorf("%s: ShouldAutoMigrate = %v, want %v", tc.name, got, tc.want)
+		if got := c.AutoMigrateRequested(); got != tc.want {
+			t.Errorf("%s: AutoMigrateRequested = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }

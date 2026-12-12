@@ -167,78 +167,82 @@ constexpr uint32_t MatchServiceGetTournamentHighlightsMessageId = 535;
 constexpr uint32_t MatchServiceGetTournamentHighlightsIndex = 40;
 #define MatchServiceGetTournamentHighlightsMethod  ::MatchService_Stub::descriptor()->method(40)
 
+constexpr uint32_t MatchServiceGmAdvanceTournamentStageMessageId = 605;
+constexpr uint32_t MatchServiceGmAdvanceTournamentStageIndex = 41;
+#define MatchServiceGmAdvanceTournamentStageMethod  ::MatchService_Stub::descriptor()->method(41)
+
 constexpr uint32_t MatchServiceCreateJianghuDuelInviteMessageId = 548;
-constexpr uint32_t MatchServiceCreateJianghuDuelInviteIndex = 41;
-#define MatchServiceCreateJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(41)
+constexpr uint32_t MatchServiceCreateJianghuDuelInviteIndex = 42;
+#define MatchServiceCreateJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(42)
 
 constexpr uint32_t MatchServiceConfirmJianghuDuelMemberMessageId = 549;
-constexpr uint32_t MatchServiceConfirmJianghuDuelMemberIndex = 42;
-#define MatchServiceConfirmJianghuDuelMemberMethod  ::MatchService_Stub::descriptor()->method(42)
+constexpr uint32_t MatchServiceConfirmJianghuDuelMemberIndex = 43;
+#define MatchServiceConfirmJianghuDuelMemberMethod  ::MatchService_Stub::descriptor()->method(43)
 
 constexpr uint32_t MatchServiceRespondJianghuDuelInviteMessageId = 550;
-constexpr uint32_t MatchServiceRespondJianghuDuelInviteIndex = 43;
-#define MatchServiceRespondJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(43)
+constexpr uint32_t MatchServiceRespondJianghuDuelInviteIndex = 44;
+#define MatchServiceRespondJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(44)
 
 constexpr uint32_t MatchServiceListJianghuGrudgesMessageId = 551;
-constexpr uint32_t MatchServiceListJianghuGrudgesIndex = 44;
-#define MatchServiceListJianghuGrudgesMethod  ::MatchService_Stub::descriptor()->method(44)
+constexpr uint32_t MatchServiceListJianghuGrudgesIndex = 45;
+#define MatchServiceListJianghuGrudgesMethod  ::MatchService_Stub::descriptor()->method(45)
 
 constexpr uint32_t MatchServiceDismissJianghuGrudgeMessageId = 552;
-constexpr uint32_t MatchServiceDismissJianghuGrudgeIndex = 45;
-#define MatchServiceDismissJianghuGrudgeMethod  ::MatchService_Stub::descriptor()->method(45)
+constexpr uint32_t MatchServiceDismissJianghuGrudgeIndex = 46;
+#define MatchServiceDismissJianghuGrudgeMethod  ::MatchService_Stub::descriptor()->method(46)
 
 constexpr uint32_t MatchServiceNotifyJianghuDuelInviteMessageId = 553;
-constexpr uint32_t MatchServiceNotifyJianghuDuelInviteIndex = 46;
-#define MatchServiceNotifyJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(46)
+constexpr uint32_t MatchServiceNotifyJianghuDuelInviteIndex = 47;
+#define MatchServiceNotifyJianghuDuelInviteMethod  ::MatchService_Stub::descriptor()->method(47)
 
 constexpr uint32_t MatchServiceNotifyJianghuDuelStatusMessageId = 554;
-constexpr uint32_t MatchServiceNotifyJianghuDuelStatusIndex = 47;
-#define MatchServiceNotifyJianghuDuelStatusMethod  ::MatchService_Stub::descriptor()->method(47)
+constexpr uint32_t MatchServiceNotifyJianghuDuelStatusIndex = 48;
+#define MatchServiceNotifyJianghuDuelStatusMethod  ::MatchService_Stub::descriptor()->method(48)
 
 constexpr uint32_t MatchServiceCreateTrialChallengeCardMessageId = 570;
-constexpr uint32_t MatchServiceCreateTrialChallengeCardIndex = 48;
-#define MatchServiceCreateTrialChallengeCardMethod  ::MatchService_Stub::descriptor()->method(48)
+constexpr uint32_t MatchServiceCreateTrialChallengeCardIndex = 49;
+#define MatchServiceCreateTrialChallengeCardMethod  ::MatchService_Stub::descriptor()->method(49)
 
 constexpr uint32_t MatchServiceGetTrialChallengeCardMessageId = 571;
-constexpr uint32_t MatchServiceGetTrialChallengeCardIndex = 49;
-#define MatchServiceGetTrialChallengeCardMethod  ::MatchService_Stub::descriptor()->method(49)
+constexpr uint32_t MatchServiceGetTrialChallengeCardIndex = 50;
+#define MatchServiceGetTrialChallengeCardMethod  ::MatchService_Stub::descriptor()->method(50)
 
 constexpr uint32_t MatchServiceGetSharedTrialReplayMessageId = 572;
-constexpr uint32_t MatchServiceGetSharedTrialReplayIndex = 50;
-#define MatchServiceGetSharedTrialReplayMethod  ::MatchService_Stub::descriptor()->method(50)
+constexpr uint32_t MatchServiceGetSharedTrialReplayIndex = 51;
+#define MatchServiceGetSharedTrialReplayMethod  ::MatchService_Stub::descriptor()->method(51)
 
 constexpr uint32_t MatchServiceListTacticalPuzzlesMessageId = 575;
-constexpr uint32_t MatchServiceListTacticalPuzzlesIndex = 51;
-#define MatchServiceListTacticalPuzzlesMethod  ::MatchService_Stub::descriptor()->method(51)
+constexpr uint32_t MatchServiceListTacticalPuzzlesIndex = 52;
+#define MatchServiceListTacticalPuzzlesMethod  ::MatchService_Stub::descriptor()->method(52)
 
 constexpr uint32_t MatchServiceGetTacticalPuzzleMessageId = 576;
-constexpr uint32_t MatchServiceGetTacticalPuzzleIndex = 52;
-#define MatchServiceGetTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(52)
+constexpr uint32_t MatchServiceGetTacticalPuzzleIndex = 53;
+#define MatchServiceGetTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(53)
 
 constexpr uint32_t MatchServiceSaveTacticalPuzzleDraftMessageId = 577;
-constexpr uint32_t MatchServiceSaveTacticalPuzzleDraftIndex = 53;
-#define MatchServiceSaveTacticalPuzzleDraftMethod  ::MatchService_Stub::descriptor()->method(53)
+constexpr uint32_t MatchServiceSaveTacticalPuzzleDraftIndex = 54;
+#define MatchServiceSaveTacticalPuzzleDraftMethod  ::MatchService_Stub::descriptor()->method(54)
 
 constexpr uint32_t MatchServiceDeleteTacticalPuzzleMessageId = 578;
-constexpr uint32_t MatchServiceDeleteTacticalPuzzleIndex = 54;
-#define MatchServiceDeleteTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(54)
+constexpr uint32_t MatchServiceDeleteTacticalPuzzleIndex = 55;
+#define MatchServiceDeleteTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(55)
 
 constexpr uint32_t MatchServiceStartTacticalPuzzleBattleMessageId = 579;
-constexpr uint32_t MatchServiceStartTacticalPuzzleBattleIndex = 55;
-#define MatchServiceStartTacticalPuzzleBattleMethod  ::MatchService_Stub::descriptor()->method(55)
+constexpr uint32_t MatchServiceStartTacticalPuzzleBattleIndex = 56;
+#define MatchServiceStartTacticalPuzzleBattleMethod  ::MatchService_Stub::descriptor()->method(56)
 
 constexpr uint32_t MatchServiceLikeTacticalPuzzleMessageId = 580;
-constexpr uint32_t MatchServiceLikeTacticalPuzzleIndex = 56;
-#define MatchServiceLikeTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(56)
+constexpr uint32_t MatchServiceLikeTacticalPuzzleIndex = 57;
+#define MatchServiceLikeTacticalPuzzleMethod  ::MatchService_Stub::descriptor()->method(57)
 
 constexpr uint32_t MatchServiceGetTacticalPuzzleSolutionReplayMessageId = 581;
-constexpr uint32_t MatchServiceGetTacticalPuzzleSolutionReplayIndex = 57;
-#define MatchServiceGetTacticalPuzzleSolutionReplayMethod  ::MatchService_Stub::descriptor()->method(57)
+constexpr uint32_t MatchServiceGetTacticalPuzzleSolutionReplayIndex = 58;
+#define MatchServiceGetTacticalPuzzleSolutionReplayMethod  ::MatchService_Stub::descriptor()->method(58)
 
 constexpr uint32_t MatchServiceSendBattleSpectateChatMessageId = 587;
-constexpr uint32_t MatchServiceSendBattleSpectateChatIndex = 58;
-#define MatchServiceSendBattleSpectateChatMethod  ::MatchService_Stub::descriptor()->method(58)
+constexpr uint32_t MatchServiceSendBattleSpectateChatIndex = 59;
+#define MatchServiceSendBattleSpectateChatMethod  ::MatchService_Stub::descriptor()->method(59)
 
 constexpr uint32_t MatchServicePullBattleSpectateChatMessageId = 588;
-constexpr uint32_t MatchServicePullBattleSpectateChatIndex = 59;
-#define MatchServicePullBattleSpectateChatMethod  ::MatchService_Stub::descriptor()->method(59)
+constexpr uint32_t MatchServicePullBattleSpectateChatIndex = 60;
+#define MatchServicePullBattleSpectateChatMethod  ::MatchService_Stub::descriptor()->method(60)

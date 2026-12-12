@@ -738,7 +738,7 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
     dungeon.set_time_limit(720);
     dungeon.set_max_team_size(5);
 
-    auto makeSeal = [](uint32_t id, uint32_t effectId, const char* name, uint32_t activeRounds, uint32_t battleLimit) {
+    auto makeSeal = [](uint32_t id, uint32_t effectId, uint32_t activeRounds, uint32_t battleLimit) {
         SeasonSealEffect s;
         s.set_season_id(1);
         s.set_seal_id(id);
@@ -748,11 +748,10 @@ TEST(RankedBattleTest, TacticalPrepFormalRankedSwapSealAndPetPrivacyAndLockIn) {
         s.set_per_round_limit(activeRounds == 0 ? 1 : 0);
         s.set_battle_limit(battleLimit);
         s.set_active_rounds(activeRounds);
-        s.set_name(name);
         return s;
     };
-    const auto seal101 = makeSeal(101, 1, "破阵锐印", 0, 0);
-    const auto seal103 = makeSeal(103, 6, "固阵守印", 2, 1);
+    const auto seal101 = makeSeal(101, 1, 0, 0);
+    const auto seal103 = makeSeal(103, 6, 2, 1);
 
     auto makePet = [](uint64_t petId, uint64_t ownerId, uint32_t tableId, const char* name, uint64_t hp, uint64_t spd) {
         BattlePetSnapshot p;
@@ -1477,9 +1476,9 @@ TEST(GuildWarBattleTest, GuardianSiegeSpawnsTemplateMonsterWhenNoDefenderSnapsho
     dungeon.set_max_team_size(5);
     auto& monster = data->AddMonster(kGuardianMonsterId);
     monster.set_health(7875);
-    monster.set_strength(395);
-    monster.set_armor(320);
-    monster.set_resistance(255);
+    monster.set_strength(1525);
+    monster.set_armor(980);
+    monster.set_resistance(60);
     monster.set_speed(195);
 
     CreateBattleRequest req;
@@ -1745,7 +1744,7 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
         s.add_effect(sid * 10);
     }
 
-    auto makeSeal = [](uint32_t id, uint32_t effectId, const char* name) {
+    auto makeSeal = [](uint32_t id, uint32_t effectId) {
         SeasonSealEffect s;
         s.set_season_id(1);
         s.set_seal_id(id);
@@ -1753,11 +1752,10 @@ TEST(RankedBattleTest, RivalryPrepRedactionRevengeAndFeaturedBuildSnapshot) {
         s.set_bonus_bps(1000);
         s.set_per_round_limit(1);
         s.set_battle_limit(effectId == 7 ? 2 : 1);
-        s.set_name(name);
         return s;
     };
-    const auto seal101 = makeSeal(101, 7, "破阵锐印");
-    const auto seal103 = makeSeal(103, 1, "固阵守印");
+    const auto seal101 = makeSeal(101, 7);
+    const auto seal103 = makeSeal(103, 1);
 
     auto makePet = [](uint64_t petId, uint64_t ownerId, uint32_t tableId, const char* name) {
         BattlePetSnapshot p;

@@ -205,7 +205,7 @@ func withdrawDeadNodeForReturningInstance(svcCtx *svc.ServiceContext, zoneID uin
 // CanReclaimDeadNode 判断「老属主 nodeID 名下的场景现在能不能被接管/清理」。
 //
 // 返回 (allowed, remaining):allowed=false 时 remaining 是还需要等待的时长,
-// 仅供日志使用,调用方不应据此 sleep —— 正确做法是本轮跳过 / 返回可重试错误。
+// 只供日志与 LeaveScene 的重试提示(deadOwnerBarrierLeft)使用,调用方不应据此 sleep —— 正确做法是本轮跳过 / 返回可重试错误。
 //
 // 三种输入对应三种判定:
 //
@@ -278,6 +278,28 @@ func reentryBarrierBlocks(svcCtx *svc.ServiceContext, zoneID uint32, nodeID, sit
 	logx.Errorf("[ReentryBarrier] %s: previous owner just declared dead, reentry barrier needs %v more; scene ownership unchanged this round: zone=%d node=%s",
 		site, remaining, zoneID, nodeID)
 	return true
+}
+
+// barrierLeftSince 返回从 since 起再入屏障还剩多久,不大于 0 = 已过。墙钟回拨导致的负时长按「刚开始」算(fail-closed)。
+func barrierLeftSince(svcCtx *svc.ServiceContext, since, now time.Time) time.Duration {
+	return sceneReentryBarrier(svcCtx) - max(now.Sub(since), 0)
+}
+
+// deadOwnerBarrierLeft 返回「持有节点已不在册,playerLocationOwnerDead 还差再入屏障没走完」时屏障还剩多久;别的情形返回 0。
+// 只给 LeaveScene 的重试提示用(leave_release.go),不参与放行:能不能接管仍由 playerLocationOwnerDead 判。
+func deadOwnerBarrierLeft(svcCtx *svc.ServiceContext, zoneID uint32, nodeID string) time.Duration {
+	if !ownsControlZone(svcCtx, zoneID) {
+		since, absent := foreignNodeAbsence.recordedAt(nodeGoneObservedKey(zoneID, nodeID))
+		if !absent {
+			return 0
+		}
+		return max(barrierLeftSince(svcCtx, since, foreignNodeAbsence.now()), 0)
+	}
+	if !isNodeGoneFromRegistry(zoneID, nodeID) {
+		return 0
+	}
+	_, left := CanReclaimDeadNode(svcCtx, zoneID, nodeID)
+	return max(left, localGoneBarrierLeft(svcCtx, zoneID, nodeID))
 }
 
 // ---------------------------------------------------------------------------

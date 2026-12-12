@@ -20,12 +20,12 @@ func TestPublishSystemWorldNoticeWhitelistAndDedup(t *testing.T) {
 
 	// 1. 合法白名单模板首次提交：推送一次世界播报。
 	req := &chatpb.PublishSystemWorldNoticeRequest{
-		NoticeId:    "jh_duel:7001:start",
-		TemplateId:  chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_START_GOLD,
-		BattleId:    7001,
-		ActorAName:  "青风\n剑客",
-		ActorBName:  "墨渊",
-		TeamSize:    3,
+		NoticeId:   "jh_duel:7001:start",
+		TemplateId: chatpb.SystemWorldNoticeTemplate_SYSTEM_WORLD_NOTICE_JIANGHU_DUEL_START_GOLD,
+		BattleId:   7001,
+		ActorAName: "青风\n剑客",
+		ActorBName: "墨渊",
+		TeamSize:   3,
 	}
 	resp, err := NewChatLogic(context.Background(), sc).PublishSystemWorldNotice(req)
 	require.NoError(t, err)

@@ -312,6 +312,13 @@ func TestRewardMailTextFreezesConfigOrDefaultAndBuildRejectsOverlongText(t *test
 	require.Error(t, err, "正文超长拒绝")
 }
 
+// 缺名字时服务端不拼兜底名:喝彩下发空串,占位文字由客户端本地化显示。
+func TestSanitizeCheerSenderName(t *testing.T) {
+	require.Empty(t, sanitizeCheerSenderName("  "))
+	require.Equal(t, "青风", sanitizeCheerSenderName(" 青风 "))
+	require.Equal(t, strings.Repeat("剑", maxSenderNameRunes), sanitizeCheerSenderName(strings.Repeat("剑", maxSenderNameRunes+3)))
+}
+
 // 不足 2 队不办淘汰赛:孤队没有名次,只按完赛场次拿参与保底,不能拿冠军档(策划 V1 2.2「M < 2」)。
 func TestFinalRankWithoutKnockout(t *testing.T) {
 	require.Equal(t, uint32(0), FinalRankWithoutKnockout(0, 1), "全季只有 1 支队:不排名次")

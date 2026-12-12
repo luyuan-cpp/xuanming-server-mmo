@@ -25,12 +25,13 @@ name: 部署配置契约测试
 #     （tools/scripts/test_stress_summarize.ps1 就是反例——它用了
 #      `Join-Path $ScriptDir "..\.."`，在 Linux 上反斜杠是普通字符，
 #      Resolve-Path 会失败，所以刻意不把它纳入本 job。）
-#   * 例外（2026-12-11）：只能在 Windows 上跑的脚本（要 .NET Framework 的 csc、MSBuild、本机编出来的 exe，
-#     或被测脚本自己拒绝非 Windows），以及放在这个目录里但带必填参数、不能直接执行的脚本，在头五行里写一行
-#         # ci-linux-skip: <原因>
-#     本 job 与 release.yml 见到这一行就不执行它，并在汇总里逐个列出。这些脚本没有自动跑的地方：
-#     改到被测的工具时由 Gemini 在 Windows 开发机上跑，清单与命令见
-#     docs/design/smoke-only-defect-gates.md 第 7 节 A。不要用这一行躲一个在 Linux 上本该能过的测试。
+#   * 例外（2026-12-11），在头五行里写一行标记，原因写在冒号后面：
+#         # ci-linux-skip: <原因>   只能在 Windows 上跑（要 .NET Framework 自带的 csc.exe、被测脚本自己拒绝
+#                                  非 Windows、找 Program Files 下的工具）。Linux 作业跳过，由
+#                                  contract-tests-windows.yml 在 windows-latest 上跑（本 workflow 与 release.yml 都调用它）。
+#         # ci-skip: <原因>         哪个 CI 作业都不跑：带必填参数、要先在本机编出工具、或者不是测试。
+#                                  原因里写明谁、在什么时候跑它。
+#     两种都在汇总里逐个列出。不要用标记躲一个本该能过的测试；细节见 docs/design/smoke-only-defect-gates.md 第 7 节 A。
 
 on:
   push:
@@ -81,6 +82,7 @@ on:
       - "go/scene_manager/internal/metrics/**"
       - "java/gateway_node/src/main/java/com/game/gateway/ratelimit/RateLimitProperties.java"
       - ".github/workflows/deploy-config-tests.yml"
+      - ".github/workflows/contract-tests-windows.yml"
       - "deploy/k8s/Dockerfile*"
       - ".dockerignore"
       - "Dockerfile"
@@ -126,6 +128,7 @@ on:
       - "go/content_guard/etc/content_guard.yaml"
       - "robot/etc/*_smoke*.yaml"
       - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
+      - "go/login/internal/logic/clientplayerlogin/enter_scene_retry.go"
       - "go/scene_manager/internal/logic/enterscenelogic.go"
       - "go/scene_manager/internal/logic/owner_replaced.go"
       - "go/player_locator/internal/logic/gate_sweep.go"
@@ -133,6 +136,11 @@ on:
       - "go/match/internal/logic/gather.go"
       - "go/match/internal/logic/global_instance_loss.go"
       - "robot/fault_drill_scenario.go"
+      - "cpp/nodes/battle/battle_fault_point.h"
+      - "cpp/nodes/battle/logic/battle_room_manager.cpp"
+      # 冒烟门禁的契约用例(smoke_gate.tests.ps1「日志原文」)核对 go-kafka-group-not-joined 认的那句仍是 group_lag.go 里
+      # 入组持续失败时打的 error 文案:只改了措辞,消费组一直入不了组也不判红,要在这次推送上就红
+      - "go/shared/kafkautil/group_lag.go"
   pull_request:
     branches: [main]
     paths:
@@ -210,6 +218,7 @@ on:
       - "go/scene_manager/internal/metrics/**"
       - "java/gateway_node/src/main/java/com/game/gateway/ratelimit/RateLimitProperties.java"
       - ".github/workflows/deploy-config-tests.yml"
+      - ".github/workflows/contract-tests-windows.yml"
       # 镜像构建输入:版本注入 / OCI label / 构建上下文排除规则改了,发布契约测试要重跑
       - "deploy/k8s/Dockerfile*"
       - ".dockerignore"
@@ -278,9 +287,10 @@ on:
       # 一键冒烟门禁的契约用例(smoke_gate.tests.ps1「场景清单」)直接读 robot/etc 下的冒烟配置:
       # 新增一个 *_smoke*.yaml 却没归进门禁的运行清单或排除清单,要在这次推送上就红
       - "robot/etc/*_smoke*.yaml"
-      # 故障演练的契约用例(fault_drill_judgement.tests.ps1「日志原文」)逐字核对判定认的日志与机器人阶段文件名仍在这几份源码里:
-      # 只改了措辞,演练会一直判「没走到」或超时,要在这次推送上就红
+      # 故障演练的契约用例(fault_drill_judgement.tests.ps1「日志原文」)逐字核对判定认的日志、战斗服故障点的原文与机器人阶段文件名
+      # 仍在这几份源码里(故障点还读 cpp/nodes/battle/main.cpp,上面已列):只改了措辞,演练会一直判「没走到」或超时,要在这次推送上就红
       - "go/login/internal/logic/clientplayerlogin/entergamelogic.go"
+      - "go/login/internal/logic/clientplayerlogin/enter_scene_retry.go"
       - "go/scene_manager/internal/logic/enterscenelogic.go"
       - "go/scene_manager/internal/logic/owner_replaced.go"
       - "go/player_locator/internal/logic/gate_sweep.go"
@@ -288,6 +298,11 @@ on:
       - "go/match/internal/logic/gather.go"
       - "go/match/internal/logic/global_instance_loss.go"
       - "robot/fault_drill_scenario.go"
+      - "cpp/nodes/battle/battle_fault_point.h"
+      - "cpp/nodes/battle/logic/battle_room_manager.cpp"
+      # 冒烟门禁的契约用例(smoke_gate.tests.ps1「日志原文」)核对 go-kafka-group-not-joined 认的那句仍是 group_lag.go 里
+      # 入组持续失败时打的 error 文案:只改了措辞,消费组一直入不了组也不判红,要在这次推送上就红
+      - "go/shared/kafkautil/group_lag.go"
   workflow_dispatch:
 
 permissions:
@@ -364,6 +379,7 @@ jobs:
           SOLO=k8s_deploy_contract.tests.ps1
           PLAIN=()
           WINDOWS_ONLY=()
+          NOT_IN_CI=()
           for f in "${ALL[@]}"; do
             name="$(basename "$f")"
             case "$name" in
@@ -371,10 +387,15 @@ jobs:
             esac
             if [ "$PART" = rest ] && [ "$name" = "$SOLO" ]; then continue; fi
             if [ "$PART" != rest ] && [ "$name" != "$SOLO" ]; then continue; fi
-            # 头五行里标了 ci-linux-skip 的脚本在 Linux runner 上跑不了（规则见文件头「测试脚本契约」）：列进汇总，不执行。
+            # 头五行里的两种标记（规则见文件头「测试脚本契约」）：列进汇总，本作业不执行。
             if head -n 5 "$f" | grep -qF '# ci-linux-skip:'; then
-              echo "Skipping $f: marked ci-linux-skip (cannot run on a Linux runner; the reason is in the script header)"
+              echo "Skipping $f: marked ci-linux-skip (runs in the Windows job instead; the reason is in the script header)"
               WINDOWS_ONLY+=("$f")
+              continue
+            fi
+            if head -n 5 "$f" | grep -qF '# ci-skip:'; then
+              echo "Skipping $f: marked ci-skip (not run by CI; the reason and who runs it are in the script header)"
+              NOT_IN_CI+=("$f")
               continue
             fi
             PLAIN+=("$f")
@@ -401,8 +422,12 @@ jobs:
             for f in ${FAILED[@]+"${FAILED[@]}"}; do
               echo "  - \`$f\`"
             done
-            echo "- 标了 ci-linux-skip、本作业不执行（改到被测工具时由 Gemini 在 Windows 开发机上跑）：${#WINDOWS_ONLY[@]}"
+            echo "- 标了 ci-linux-skip、由 Windows 作业执行：${#WINDOWS_ONLY[@]}"
             for f in ${WINDOWS_ONLY[@]+"${WINDOWS_ONLY[@]}"}; do
+              echo "  - \`$f\`"
+            done
+            echo "- 标了 ci-skip、CI 不执行（谁来跑见脚本头）：${#NOT_IN_CI[@]}"
+            for f in ${NOT_IN_CI[@]+"${NOT_IN_CI[@]}"}; do
               echo "  - \`$f\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"
@@ -417,3 +442,8 @@ jobs:
             exit 1
           fi
           echo "All $RAN contract tests passed"
+
+  pwsh-contract-tests-windows:
+    # 头五行标了 ci-linux-skip 的脚本（只能在 Windows 上跑）在这里自动跑，2026-12-11 起；
+    # 此前它们没有自动跑的地方，只靠 Gemini 记得在开发机上跑。
+    uses: ./.github/workflows/contract-tests-windows.yml

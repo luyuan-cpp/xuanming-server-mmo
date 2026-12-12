@@ -194,8 +194,8 @@ func (l *GuildLogic) resolvePlayerScene(ctx context.Context, zoneID uint32, play
 	if l.war.ControlRedis == nil || targetZone == 0 {
 		return online, 0, 0, sceneID
 	}
-	// 对照分线目录确定精确地图配置号与线号（覆盖 1 天墉城 + 三座灵脉野外图 2/3/4）。
-	for _, confID := range []uint32{1, 2, 3, 4} {
+	// 对照分线目录确定精确地图配置号与线号（覆盖 1 归元城 + 三座灵脉野外图 6/3/4）。
+	for _, confID := range []uint32{1, 6, 3, 4} {
 		dirKey := fmt.Sprintf("world_channel_directory:%s:%d", redisslot.ZoneControlTag(redisslot.ControlFamilySceneControl, targetZone), confID)
 		dirRaw, dirErr := l.war.ControlRedis.Get(ctx, dirKey).Bytes()
 		if dirErr != nil || len(dirRaw) == 0 {

@@ -23,10 +23,10 @@ $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 . (Join-Path $PSScriptRoot 'lib/mail_admin_dev_token.ps1')
 
 # 超时只为不让一个卡死的子进程把门禁挂住,都取得很宽:
-# 起服含 Docker 基础设施与建表;robot 首次编译在限两路并行时要几分钟;单个场景自己的等待预算最长约两分钟一段。
+# 起服含 Docker 基础设施与建表;robot 首次编译在限两路并行时要几分钟。
+# 单个场景的超时按场景取(Get-SmokeGateScenarioTimeoutSeconds:默认 600 秒,锦标赛两个长场景 1200 秒)。
 $startTimeoutSeconds = 1800
 $robotBuildTimeoutSeconds = 1200
-$scenarioTimeoutSeconds = 600
 
 $robotDir = Join-Path $repoRoot 'robot'
 $robotExe = Join-Path $robotDir 'robot.exe'
@@ -160,6 +160,7 @@ try {
             # 不能在起服之前就留在本进程里被各服务继承(lib/mail_admin_dev_token.ps1 头注释)。值不回显。
             $needsMailToken = $config -eq 'mail_smoke.yaml'
             $savedMailToken = if ($needsMailToken) { Backup-MailAdminDevToken }
+            $scenarioTimeoutSeconds = Get-SmokeGateScenarioTimeoutSeconds -Config $config
             $stopwatch = [Diagnostics.Stopwatch]::StartNew()
             try {
                 if ($needsMailToken) { Initialize-MailAdminDevToken -RepoRoot $repoRoot | Out-Null }

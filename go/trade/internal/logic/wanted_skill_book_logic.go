@@ -60,7 +60,7 @@ func (l *JubaozhaiLogic) wantedAnswer(answer *tradepb.CommerceOrderResponse, r *
 	if answer.GetErrorMessage().GetId() != 0 || r == nil || l.deps.Commerce == nil {
 		return out
 	}
-	view, ok := wantedOrderView(r, me, l.deps.Commerce.WantedSkills)
+	view, ok := wantedOrderView(r, me)
 	if !ok {
 		out.ErrorMessage = tipOf(constants.ErrServiceUnavailable)
 		return out
@@ -130,7 +130,7 @@ func (l *JubaozhaiLogic) ListWantedSkillBookOrders(in *tradepb.ListWantedSkillBo
 				continue
 			}
 		}
-		view, ok := wantedOrderView(r, me, engine.WantedSkills)
+		view, ok := wantedOrderView(r, me)
 		if !ok {
 			if in.GetOnlyMine() {
 				continue
@@ -148,9 +148,9 @@ func (l *JubaozhaiLogic) ListWantedSkillBookOrders(in *tradepb.ListWantedSkillBo
 	return out, nil
 }
 
-// wantedOrderView 是求购单给客户端的视图;技能与卷宗名按当前配表现查(求购单没开时 skills 为 nil,名字留空)。
+// wantedOrderView 是求购单给客户端的视图;技能与卷宗只发编号,名字由客户端查自己的表。
 // 合同解不开、不是求购单或缺条款回 ok=false。
-func wantedOrderView(r *tradepb.TradeCommerceRecord, me uint64, skills commerce.WantedSkillCatalog) (*tradepb.WantedSkillBookOrderView, bool) {
+func wantedOrderView(r *tradepb.TradeCommerceRecord, me uint64) (*tradepb.WantedSkillBookOrderView, bool) {
 	if r.GetKind() != commerce.KindWantedSkillBook {
 		return nil, false
 	}
@@ -159,7 +159,7 @@ func wantedOrderView(r *tradepb.TradeCommerceRecord, me uint64, skills commerce.
 		return nil, false
 	}
 	terms := w.GetWantedSkillBook()
-	v := &tradepb.WantedSkillBookOrderView{
+	return &tradepb.WantedSkillBookOrderView{
 		OrderId:                strconv.FormatUint(r.GetCommerceId(), 10),
 		PosterPlayerId:         r.GetBuyerPlayerId(),
 		PosterName:             terms.GetPosterName(),
@@ -173,10 +173,5 @@ func wantedOrderView(r *tradepb.TradeCommerceRecord, me uint64, skills commerce.
 		CreatedMs:              r.GetCreatedMs(),
 		Version:                r.GetVersion(),
 		IsMine:                 me != 0 && r.GetBuyerPlayerId() == me,
-	}
-	if skills != nil {
-		info, _ := skills.WantedSkill(terms.GetSkillTableId())
-		v.SkillName, v.ScrollName = info.SkillName, info.ScrollName
-	}
-	return v, true
+	}, true
 }

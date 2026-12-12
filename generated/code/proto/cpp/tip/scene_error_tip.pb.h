@@ -64,7 +64,6 @@ internal::EnumTraitsT<::scene_error_internal_data_>
 enum scene_error : int {
   kScene_errorOK = 0,
   kEnterSceneNotFound = 3000,
-  kEnterSceneNotFull = 3001,
   kEnterSceneMainFull = 3002,
   kEnterNodeUnavailable = 3003,
   kEnterSceneServerType = 3004,
@@ -72,26 +71,15 @@ enum scene_error : int {
   kEnterSceneSceneFull = 3006,
   kEnterSceneSceneNotFound = 3007,
   kEnterSceneYouInCurrentScene = 3008,
-  kEnterSceneEnterCrossRoomScene = 3009,
-  kEnterSceneGsInfoNull = 3010,
-  kEnterSceneGsFull = 3011,
-  kEnterSceneYourSceneIsNull = 3012,
-  kEnterSceneChangeSceneOffLine = 3013,
   kEnterSceneChangingScene = 3014,
-  kEnterSceneChangingGs = 3015,
-  kChangeScenePlayerQueueNotFound = 3016,
-  kChangeScenePlayerQueueFull = 3017,
-  kChangeScenePlayerQueueComponentGsNull = 3018,
-  kChangeScenePlayerQueueComponentEmpty = 3019,
-  kChangeSceneEnQueueNotSameGs = 3020,
-  kInvalidEnterSceneParameters = 3021,
-  kCheckEnterSceneCreator = 3022,
   kEnterSceneFailed = 3023,
   kZoneTravelTargetZoneNotFound = 3024,
   kZoneTravelInBattle = 3025,
   kZoneTravelInTeam = 3026,
   kZoneTravelTargetBusy = 3027,
   kEnterSceneServerBusy = 3028,
+  kSceneChannelUnavailable = 3029,
+  kSceneChannelSwitchCooldown = 3030,
   scene_error_INT_MIN_SENTINEL_DO_NOT_USE_ =
       ::std::numeric_limits<::int32_t>::min(),
   scene_error_INT_MAX_SENTINEL_DO_NOT_USE_ =
@@ -102,11 +90,11 @@ extern const uint32_t scene_error_internal_data_[];
 inline constexpr scene_error scene_error_MIN =
     static_cast<scene_error>(0);
 inline constexpr scene_error scene_error_MAX =
-    static_cast<scene_error>(3028);
+    static_cast<scene_error>(3030);
 [[nodiscard]] inline bool scene_error_IsValid(int value) {
   return ::google::protobuf::internal::ValidateEnum(value, scene_error_internal_data_);
 }
-inline constexpr int scene_error_ARRAYSIZE = 3028 + 1;
+inline constexpr int scene_error_ARRAYSIZE = 3030 + 1;
 [[nodiscard]] const ::google::protobuf::EnumDescriptor* PROTOBUF_NONNULL
 scene_error_descriptor();
 [[nodiscard]] inline auto ProtobufInternalGetEnumDescriptor(scene_error) {

@@ -165,8 +165,10 @@ type lockWaitProbeConn struct{ probe *lockWaitProbe }
 func (lockWaitProbeConn) Prepare(string) (driver.Stmt, error) {
 	return nil, errors.New("fixture: prepare not supported")
 }
-func (lockWaitProbeConn) Close() error              { return nil }
-func (lockWaitProbeConn) Begin() (driver.Tx, error) { return nil, errors.New("fixture: tx not supported") }
+func (lockWaitProbeConn) Close() error { return nil }
+func (lockWaitProbeConn) Begin() (driver.Tx, error) {
+	return nil, errors.New("fixture: tx not supported")
+}
 func (c lockWaitProbeConn) QueryContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Rows, error) {
 	c.probe.record(query)
 	if c.probe.err != nil {

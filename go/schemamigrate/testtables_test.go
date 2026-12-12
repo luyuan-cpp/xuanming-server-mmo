@@ -158,6 +158,19 @@ func favoriteTable() testTable {
 	}
 }
 
+// ticketTable 是能按主键哈希分区的最小表:聚簇主键、没有唯一键。
+func ticketTable() testTable {
+	return testTable{
+		message: "Ticket",
+		table:   "match_ticket",
+		pk:      "player_id",
+		fields: []testField{
+			{"player_id", 1, tUint64},
+			{"state", 2, tUint32},
+		},
+	}
+}
+
 // receiptTable 带唯一键(string 列,按 191 前缀建)。
 func receiptTable() testTable {
 	return testTable{

@@ -1,11 +1,12 @@
 package clientplayerloginlogic
 
-// EnterGame 提交会话时撞上「上一条会话的清理还没做完」,等一等再从读开始重做(entergamelogic.go commitEnterGameSession、
-// sessionCleanupWaits)。
+// EnterGame 提交会话时撞上「上一条会话的清理还没做完」,等一等再从读开始重做(entergamelogic.go commitEnterGameSession)。
+// 等待的预算与节奏与进场那一步合用一份(enter_scene_retry.go enterGameWaitBudget),它们的用例在 enter_scene_retry_test.go。
 //
 // 来由是 2026-12-10 事故 §6.2:整服重启后,死 gate 上的会话 30 秒租约到期,player_locator 清理它要 1 秒左右
 // (通知 Gate、调 SceneManager.LeaveScene),恰好在这 1 秒里登录的玩家被拒、收 3023,要登第二次。
-// 这里盯三件事:清理做完就提交,玩家不用再登一次;等待有上限,等不到照旧失败;链被取消时立刻停等。
+// 这里盯四件事:清理做完就提交,玩家不用再登一次;等待有上限,等不到照旧失败;链被取消或 login 停机时立刻停等
+// (同时在等的链数上限与让出池名额在 svc/enter_chain_pause_test.go);等待期间连接断开就收尾,不占着玩家锁等到底。
 //
 // 借用 entergame_kick_test.go 的 harness,existing 传 nil(没有会话记录 → FirstLogin);停点同样是 Bind 的 node-id 守卫。
 
@@ -20,6 +21,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"login/internal/logic/pkg/sessionfence"
 	"login/internal/logic/pkg/sessionmanager"
 )
 
@@ -28,18 +30,9 @@ func locatorCleanupPending() error {
 	return status.Error(codes.FailedPrecondition, "previous session cleanup is still pending")
 }
 
-// useSessionCleanupWaits 把等待换成用例要的值,用例结束时还原。调它的用例都不并行:同包标了 t.Parallel 的用例
-// 要等串行用例全部跑完(含这里的还原)才开始。
-func useSessionCleanupWaits(t *testing.T, waits ...time.Duration) {
-	t.Helper()
-	old := sessionCleanupWaits
-	sessionCleanupWaits = waits
-	t.Cleanup(func() { sessionCleanupWaits = old })
-}
-
 // 前两次写入撞上清理、第三次清理已做完:三遍都从读开始、各铸一次代次,最后按首次登录提交。不计「记录变了」的重做。
 func TestEnterGame_FirstLoginWaitsOutPreviousSessionCleanup(t *testing.T) {
-	useSessionCleanupWaits(t, time.Millisecond, time.Millisecond, time.Millisecond)
+	useEnterGameWaitTiming(t, time.Minute, time.Millisecond, time.Millisecond)
 	h := newKickHarness(t, nil, kickChainInstance)
 	h.locator.setSessionErrs = []error{locatorCleanupPending(), locatorCleanupPending()}
 	redoBefore := redoCount(t, "first")
@@ -73,28 +66,58 @@ func TestEnterGame_FirstLoginWaitsOutPreviousSessionCleanup(t *testing.T) {
 	}
 }
 
-// 清理一直没做完:等满 sessionCleanupWaits 之后按链失败收尾,错误仍带 ErrSessionCleanupPending;不无限重做。
-func TestEnterGame_PreviousSessionCleanupStillPendingFailsAfterBoundedWaits(t *testing.T) {
-	useSessionCleanupWaits(t, time.Millisecond, time.Millisecond)
+// 清理一直没做完:等待预算用完之后按链失败收尾,错误仍带 ErrSessionCleanupPending;不无限重做。
+func TestEnterGame_PreviousSessionCleanupStillPendingFailsAfterTheWaitBudget(t *testing.T) {
+	useEnterGameWaitTiming(t, 200*time.Millisecond, time.Millisecond, 5*time.Millisecond)
 	h := newKickHarness(t, nil, kickChainInstance)
 	h.locator.setSessionErr = locatorCleanupPending()
 
+	started := time.Now()
 	err := h.apply(context.Background())
 
 	if !errors.Is(err, sessionmanager.ErrSessionCleanupPending) {
 		t.Fatalf("apply error = %v, want it to carry ErrSessionCleanupPending after the last wait", err)
 	}
+	if elapsed := time.Since(started); elapsed > 10*time.Second {
+		t.Fatalf("apply took %v, want it to stop at the wait budget", elapsed)
+	}
 	h.locator.mu.Lock()
 	reads, writes := h.locator.getSessionCalls, len(h.locator.setSessions)
 	h.locator.mu.Unlock()
-	if want := len(sessionCleanupWaits) + 1; reads != want || writes != want {
-		t.Fatalf("GetSession calls = %d, SetSession calls = %d, want %d each (one attempt, then one more after every wait)", reads, writes, want)
+	// 每次至少等半毫秒(标称 1 毫秒,最多随机缩短一半),200 毫秒的预算最多容得下 400 次重做。
+	if reads != writes || writes < 2 || writes > 401 {
+		t.Fatalf("GetSession calls = %d, SetSession calls = %d, want them equal, with at least one redo and no more than the budget allows", reads, writes)
+	}
+}
+
+// 等待途中连接断开(Disconnect 关闭了栅栏):下一遍重做之前的复查拦下,链就此收尾放锁,玩家换一条连接重登时不用等它。
+// 这时还什么都没提交,不补挂断线租约。
+func TestEnterGame_DisconnectDuringTheCleanupWaitEndsTheChain(t *testing.T) {
+	useEnterGameWaitTiming(t, time.Minute, time.Millisecond, time.Millisecond)
+	h := newKickHarness(t, nil, kickChainInstance)
+	h.locator.setSessionErr = locatorCleanupPending()
+	h.locator.onSetSession = func() {
+		if _, err := sessionfence.Close(context.Background(), h.rdb, h.state.fenceKey, time.Minute); err != nil {
+			t.Errorf("close the session fence: %v", err)
+		}
+	}
+
+	err := h.apply(context.Background())
+
+	if err == nil || !strings.Contains(err.Error(), "session fence closed before redoing the session commit") {
+		t.Fatalf("apply error = %v, want the fence recheck before the redo to stop the chain", err)
+	}
+	h.locator.mu.Lock()
+	writes, leases := len(h.locator.setSessions), len(h.locator.disconnecting)
+	h.locator.mu.Unlock()
+	if writes != 1 || leases != 0 {
+		t.Fatalf("SetSession calls = %d, SetDisconnecting calls = %d, want 1 and 0: no redo after the connection closed, nothing committed to undo", writes, leases)
 	}
 }
 
 // 等待途中链被取消(心跳丢锁、链预算到期):立刻带着 locator 的拒绝返回,不把一分钟的等待坐满,也不再写。
 func TestEnterGame_CanceledChainStopsWaitingForPreviousSessionCleanup(t *testing.T) {
-	useSessionCleanupWaits(t, time.Minute)
+	useEnterGameWaitTiming(t, time.Hour, time.Minute, time.Minute)
 	h := newKickHarness(t, nil, kickChainInstance)
 	h.locator.setSessionErr = locatorCleanupPending()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -118,13 +141,17 @@ func TestEnterGame_CanceledChainStopsWaitingForPreviousSessionCleanup(t *testing
 	}
 }
 
-// 同时在等的链已到上限(一台 scene 存盘卡住、它上面的玩家一起反复重登时):不等,照旧立刻失败,不占入场链池的 worker。
-func TestEnterGame_TooManyChainsWaitingForCleanupFailsFast(t *testing.T) {
-	useSessionCleanupWaits(t, time.Minute)
-	sessionCleanupWaiters.Store(maxSessionCleanupWaiters)
-	t.Cleanup(func() { sessionCleanupWaiters.Store(0) })
+// 提交被拒时 login 已经开始停机(滚动重启):不等,立刻带着 locator 的拒绝返回,玩家马上收到失败提示去重进,
+// 而不是等着等着被强退砍断、什么提示都没有。
+func TestEnterGame_StoppingLoginDoesNotWaitForPreviousSessionCleanup(t *testing.T) {
+	useEnterGameWaitTiming(t, time.Hour, time.Minute, time.Minute)
 	h := newKickHarness(t, nil, kickChainInstance)
 	h.locator.setSessionErr = locatorCleanupPending()
+	h.locator.onSetSession = func() {
+		if err := h.l.svcCtx.CloseSource(context.Background()); err != nil {
+			t.Errorf("begin the shutdown: %v", err)
+		}
+	}
 
 	started := time.Now()
 	err := h.apply(context.Background())
@@ -133,15 +160,12 @@ func TestEnterGame_TooManyChainsWaitingForCleanupFailsFast(t *testing.T) {
 		t.Fatalf("apply error = %v, want the locator's cleanup-pending rejection", err)
 	}
 	if elapsed := time.Since(started); elapsed > 10*time.Second {
-		t.Fatalf("apply took %v, want it to fail at once when the waiter cap is reached", elapsed)
+		t.Fatalf("apply took %v, want it to end at once when login is stopping", elapsed)
 	}
 	h.locator.mu.Lock()
 	writes := len(h.locator.setSessions)
 	h.locator.mu.Unlock()
 	if writes != 1 {
-		t.Fatalf("SetSession calls = %d, want 1: over the cap the chain does not wait or redo", writes)
-	}
-	if got := sessionCleanupWaiters.Load(); got != maxSessionCleanupWaiters {
-		t.Fatalf("waiters = %d, want %d: a refused chain must give its slot back", got, maxSessionCleanupWaiters)
+		t.Fatalf("SetSession calls = %d, want 1: a stopping login does not wait or redo", writes)
 	}
 }

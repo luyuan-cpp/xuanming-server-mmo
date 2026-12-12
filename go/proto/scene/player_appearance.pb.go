@@ -86,7 +86,6 @@ type CharacterAppearanceEntry struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	ConfigId       uint32                 `protobuf:"varint,1,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`                   // CharacterAppearance.id(永久主键)
 	AppearanceId   string                 `protobuf:"bytes,2,opt,name=appearance_id,json=appearanceId,proto3" json:"appearance_id,omitempty"`        // 稳定资源外观 ID(如 "00_reference_topright_boy")
-	Name           string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                            // 中文展示名
 	SortOrder      uint32                 `protobuf:"varint,4,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`                // 界面排序(升序)
 	TrialUsed      bool                   `protobuf:"varint,5,opt,name=trial_used,json=trialUsed,proto3" json:"trial_used,omitempty"`                // 由玩家 appearance_trial_used_bits 对应 bit 算出
 	Owned          bool                   `protobuf:"varint,6,opt,name=owned,proto3" json:"owned,omitempty"`                                         // 是否已永久拥有(含当前永久形象;已拥有可 0 消耗免费切换)
@@ -140,13 +139,6 @@ func (x *CharacterAppearanceEntry) GetAppearanceId() string {
 	return ""
 }
 
-func (x *CharacterAppearanceEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *CharacterAppearanceEntry) GetSortOrder() uint32 {
 	if x != nil {
 		return x.SortOrder
@@ -187,13 +179,10 @@ type CharacterAppearanceSeriesProgress struct {
 	state                  protoimpl.MessageState `protogen:"open.v1"`
 	SeriesId               uint32                 `protobuf:"varint,1,opt,name=series_id,json=seriesId,proto3" json:"series_id,omitempty"`                                              // AppearanceSeries.id
 	SeriesKey              string                 `protobuf:"bytes,2,opt,name=series_key,json=seriesKey,proto3" json:"series_key,omitempty"`                                            // 稳定系列标识符(如 "lantern_courtyard")
-	Name                   string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                                       // 系列中文名
 	SortOrder              uint32                 `protobuf:"varint,4,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`                                           // 图鉴展示排序(升序)
 	OwnedCount             uint32                 `protobuf:"varint,5,opt,name=owned_count,json=ownedCount,proto3" json:"owned_count,omitempty"`                                        // 该系列当前已永久拥有的现役成员数(试用不计入)
 	TotalCount             uint32                 `protobuf:"varint,6,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`                                        // 该系列当前启用的现役成员总数
 	Completed              bool                   `protobuf:"varint,7,opt,name=completed,proto3" json:"completed,omitempty"`                                                            // total_count > 0 && owned_count >= total_count(集齐即点亮印章与解锁合篇)
-	CompletionBadgeName    string                 `protobuf:"bytes,8,opt,name=completion_badge_name,json=completionBadgeName,proto3" json:"completion_badge_name,omitempty"`            // 集齐印章/铭牌展示名(纯装饰,无数值)
-	EpilogueTitle          string                 `protobuf:"bytes,9,opt,name=epilogue_title,json=epilogueTitle,proto3" json:"epilogue_title,omitempty"`                                // 集齐解锁合篇故事篇名(正文由客户端查 AppearanceSeries 本地配表)
 	MemberAppearanceIds    []string               `protobuf:"bytes,10,rep,name=member_appearance_ids,json=memberAppearanceIds,proto3" json:"member_appearance_ids,omitempty"`           // 该系列当前启用的成员 appearance_id(按 sort_order 升序)
 	MissingUnlockableCount uint32                 `protobuf:"varint,11,opt,name=missing_unlockable_count,json=missingUnlockableCount,proto3" json:"missing_unlockable_count,omitempty"` // 该系列中当前缺失且可卡换解锁的成员数
 	BundleOriginalDiamond  uint64                 `protobuf:"varint,12,opt,name=bundle_original_diamond,json=bundleOriginalDiamond,proto3" json:"bundle_original_diamond,omitempty"`    // 补齐缺失成员折前原价(真实灵石)
@@ -248,13 +237,6 @@ func (x *CharacterAppearanceSeriesProgress) GetSeriesKey() string {
 	return ""
 }
 
-func (x *CharacterAppearanceSeriesProgress) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *CharacterAppearanceSeriesProgress) GetSortOrder() uint32 {
 	if x != nil {
 		return x.SortOrder
@@ -281,20 +263,6 @@ func (x *CharacterAppearanceSeriesProgress) GetCompleted() bool {
 		return x.Completed
 	}
 	return false
-}
-
-func (x *CharacterAppearanceSeriesProgress) GetCompletionBadgeName() string {
-	if x != nil {
-		return x.CompletionBadgeName
-	}
-	return ""
-}
-
-func (x *CharacterAppearanceSeriesProgress) GetEpilogueTitle() string {
-	if x != nil {
-		return x.EpilogueTitle
-	}
-	return ""
 }
 
 func (x *CharacterAppearanceSeriesProgress) GetMemberAppearanceIds() []string {
@@ -661,7 +629,6 @@ type ShowcaseCosmeticEntry struct {
 	ConfigId          uint32                 `protobuf:"varint,1,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"` // CosmeticShowcase.id
 	CosmeticKey       string                 `protobuf:"bytes,2,opt,name=cosmetic_key,json=cosmeticKey,proto3" json:"cosmetic_key,omitempty"`
 	SlotKind          uint32                 `protobuf:"varint,3,opt,name=slot_kind,json=slotKind,proto3" json:"slot_kind,omitempty"` // 1=脚底阵纹 2=入场/胜利横幅 3=聊天气泡 4=分享卡底纹 5=名片底纹
-	Name              string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	AssetKey          string                 `protobuf:"bytes,5,opt,name=asset_key,json=assetKey,proto3" json:"asset_key,omitempty"`
 	SecondaryAssetKey string                 `protobuf:"bytes,6,opt,name=secondary_asset_key,json=secondaryAssetKey,proto3" json:"secondary_asset_key,omitempty"`
 	SortOrder         uint32                 `protobuf:"varint,7,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
@@ -670,8 +637,6 @@ type ShowcaseCosmeticEntry struct {
 	CardItemCount     uint32                 `protobuf:"varint,10,opt,name=card_item_count,json=cardItemCount,proto3" json:"card_item_count,omitempty"`
 	OwnedCardCount    uint32                 `protobuf:"varint,11,opt,name=owned_card_count,json=ownedCardCount,proto3" json:"owned_card_count,omitempty"`
 	SpiritShopGoodsId uint32                 `protobuf:"varint,12,opt,name=spirit_shop_goods_id,json=spiritShopGoodsId,proto3" json:"spirit_shop_goods_id,omitempty"` // 默认 305
-	AcquireHint       string                 `protobuf:"bytes,13,opt,name=acquire_hint,json=acquireHint,proto3" json:"acquire_hint,omitempty"`
-	Desc              string                 `protobuf:"bytes,14,opt,name=desc,proto3" json:"desc,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -725,13 +690,6 @@ func (x *ShowcaseCosmeticEntry) GetSlotKind() uint32 {
 		return x.SlotKind
 	}
 	return 0
-}
-
-func (x *ShowcaseCosmeticEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
 }
 
 func (x *ShowcaseCosmeticEntry) GetAssetKey() string {
@@ -790,34 +748,17 @@ func (x *ShowcaseCosmeticEntry) GetSpiritShopGoodsId() uint32 {
 	return 0
 }
 
-func (x *ShowcaseCosmeticEntry) GetAcquireHint() string {
-	if x != nil {
-		return x.AcquireHint
-	}
-	return ""
-}
-
-func (x *ShowcaseCosmeticEntry) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
-}
-
 // 灵宠幻化目录项（纯外观表现，零战斗/成长属性）。
 type PetCosmeticEntry struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ConfigId          uint32                 `protobuf:"varint,1,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`                                 // PetCosmetic.id(永久主键)
 	CosmeticKey       string                 `protobuf:"bytes,2,opt,name=cosmetic_key,json=cosmeticKey,proto3" json:"cosmetic_key,omitempty"`                         // 稳定外观标识键
-	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                          // 中文展示名
 	TargetPetTableId  uint32                 `protobuf:"varint,4,opt,name=target_pet_table_id,json=targetPetTableId,proto3" json:"target_pet_table_id,omitempty"`     // 适用灵宠种类 ID(0 = 通用)
 	VisualPetTableId  uint32                 `protobuf:"varint,5,opt,name=visual_pet_table_id,json=visualPetTableId,proto3" json:"visual_pet_table_id,omitempty"`     // 表现复用灵宠种类 ID
 	VisualArtKey      string                 `protobuf:"bytes,6,opt,name=visual_art_key,json=visualArtKey,proto3" json:"visual_art_key,omitempty"`                    // 客户端外观资源键
 	SortOrder         uint32                 `protobuf:"varint,7,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`                              // 展示排序(升序)
 	Owned             bool                   `protobuf:"varint,8,opt,name=owned,proto3" json:"owned,omitempty"`                                                       // 是否已永久拥有
 	MallSkuId         uint64                 `protobuf:"varint,9,opt,name=mall_sku_id,json=mallSkuId,proto3" json:"mall_sku_id,omitempty"`                            // 官方商城永久衣柜对应 SKU ID(0 = 非直售/未上架)
-	AcquireHint       string                 `protobuf:"bytes,10,opt,name=acquire_hint,json=acquireHint,proto3" json:"acquire_hint,omitempty"`                        // 未拥有且未上架时展示的取得条件
-	Desc              string                 `protobuf:"bytes,11,opt,name=desc,proto3" json:"desc,omitempty"`                                                         // 外观简述
 	CardItemId        uint32                 `protobuf:"varint,12,opt,name=card_item_id,json=cardItemId,proto3" json:"card_item_id,omitempty"`                        // 解锁券道具 ID(0 = 仅专属获取;非 0 = 允许耗券永久解锁)
 	CardItemCount     uint32                 `protobuf:"varint,13,opt,name=card_item_count,json=cardItemCount,proto3" json:"card_item_count,omitempty"`               // 每次解锁消耗券张数
 	OwnedCardCount    uint32                 `protobuf:"varint,14,opt,name=owned_card_count,json=ownedCardCount,proto3" json:"owned_card_count,omitempty"`            // 玩家背包当前可用解锁券张数(已扣预留)
@@ -870,13 +811,6 @@ func (x *PetCosmeticEntry) GetCosmeticKey() string {
 	return ""
 }
 
-func (x *PetCosmeticEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
 func (x *PetCosmeticEntry) GetTargetPetTableId() uint32 {
 	if x != nil {
 		return x.TargetPetTableId
@@ -917,20 +851,6 @@ func (x *PetCosmeticEntry) GetMallSkuId() uint64 {
 		return x.MallSkuId
 	}
 	return 0
-}
-
-func (x *PetCosmeticEntry) GetAcquireHint() string {
-	if x != nil {
-		return x.AcquireHint
-	}
-	return ""
-}
-
-func (x *PetCosmeticEntry) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 func (x *PetCosmeticEntry) GetCardItemId() uint32 {
@@ -1019,7 +939,6 @@ type SkillVfxCosmeticEntry struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ConfigId          uint32                 `protobuf:"varint,1,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`                                 // SkillVfxCosmetic.id(永久主键)
 	VfxKey            string                 `protobuf:"bytes,2,opt,name=vfx_key,json=vfxKey,proto3" json:"vfx_key,omitempty"`                                        // 稳定特效标识键
-	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`                                                          // 中文展示名
 	SkillTableId      uint32                 `protobuf:"varint,4,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`                   // 适用技能 ID(Skill.id)
 	FxId              string                 `protobuf:"bytes,5,opt,name=fx_id,json=fxId,proto3" json:"fx_id,omitempty"`                                              // 主特效帧条 ID
 	ProjectileFxId    string                 `protobuf:"bytes,6,opt,name=projectile_fx_id,json=projectileFxId,proto3" json:"projectile_fx_id,omitempty"`              // 可选飞行段帧条 ID
@@ -1028,8 +947,6 @@ type SkillVfxCosmeticEntry struct {
 	SortOrder         uint32                 `protobuf:"varint,9,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`                              // 展示排序(升序)
 	Owned             bool                   `protobuf:"varint,10,opt,name=owned,proto3" json:"owned,omitempty"`                                                      // 是否已永久拥有
 	MallSkuId         uint64                 `protobuf:"varint,11,opt,name=mall_sku_id,json=mallSkuId,proto3" json:"mall_sku_id,omitempty"`                           // 官方商城永久衣柜对应 SKU ID(0 = 非直售/未上架)
-	AcquireHint       string                 `protobuf:"bytes,12,opt,name=acquire_hint,json=acquireHint,proto3" json:"acquire_hint,omitempty"`                        // 未拥有且未上架时展示的取得条件
-	Desc              string                 `protobuf:"bytes,13,opt,name=desc,proto3" json:"desc,omitempty"`                                                         // 特效简述
 	CardItemId        uint32                 `protobuf:"varint,14,opt,name=card_item_id,json=cardItemId,proto3" json:"card_item_id,omitempty"`                        // 解锁券道具 ID(0 = 仅专属获取;非 0 = 允许耗券永久解锁)
 	CardItemCount     uint32                 `protobuf:"varint,15,opt,name=card_item_count,json=cardItemCount,proto3" json:"card_item_count,omitempty"`               // 每次解锁消耗券张数
 	OwnedCardCount    uint32                 `protobuf:"varint,16,opt,name=owned_card_count,json=ownedCardCount,proto3" json:"owned_card_count,omitempty"`            // 玩家背包当前可用解锁券张数(已扣预留)
@@ -1078,13 +995,6 @@ func (x *SkillVfxCosmeticEntry) GetConfigId() uint32 {
 func (x *SkillVfxCosmeticEntry) GetVfxKey() string {
 	if x != nil {
 		return x.VfxKey
-	}
-	return ""
-}
-
-func (x *SkillVfxCosmeticEntry) GetName() string {
-	if x != nil {
-		return x.Name
 	}
 	return ""
 }
@@ -1143,20 +1053,6 @@ func (x *SkillVfxCosmeticEntry) GetMallSkuId() uint64 {
 		return x.MallSkuId
 	}
 	return 0
-}
-
-func (x *SkillVfxCosmeticEntry) GetAcquireHint() string {
-	if x != nil {
-		return x.AcquireHint
-	}
-	return ""
-}
-
-func (x *SkillVfxCosmeticEntry) GetDesc() string {
-	if x != nil {
-		return x.Desc
-	}
-	return ""
 }
 
 func (x *SkillVfxCosmeticEntry) GetCardItemId() uint32 {
@@ -2989,23 +2885,21 @@ var File_proto_scene_player_appearance_proto protoreflect.FileDescriptor
 
 const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\n" +
-	"#proto/scene/player_appearance.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\"\x8a\x02\n" +
+	"#proto/scene/player_appearance.proto\x1a\x1bproto/db/proto_option.proto\x1a\x1bproto/common/base/tip.proto\x1a\x1dproto/common/base/empty.proto\"\x82\x02\n" +
 	"\x18CharacterAppearanceEntry\x12\x1b\n" +
 	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12#\n" +
-	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1d\n" +
+	"\rappearance_id\x18\x02 \x01(\tR\fappearanceId\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x04 \x01(\rR\tsortOrder\x12\x1d\n" +
 	"\n" +
 	"trial_used\x18\x05 \x01(\bR\ttrialUsed\x12\x14\n" +
 	"\x05owned\x18\x06 \x01(\bR\x05owned\x12'\n" +
 	"\x0fcard_unlockable\x18\a \x01(\bR\x0ecardUnlockable\x12\x1b\n" +
-	"\tseries_id\x18\b \x01(\rR\bseriesId\"\x91\x05\n" +
+	"\tseries_id\x18\b \x01(\rR\bseriesIdJ\x04\b\x03\x10\x04R\x04name\"\xe1\x04\n" +
 	"!CharacterAppearanceSeriesProgress\x12\x1b\n" +
 	"\tseries_id\x18\x01 \x01(\rR\bseriesId\x12\x1d\n" +
 	"\n" +
-	"series_key\x18\x02 \x01(\tR\tseriesKey\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1d\n" +
+	"series_key\x18\x02 \x01(\tR\tseriesKey\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x04 \x01(\rR\tsortOrder\x12\x1f\n" +
 	"\vowned_count\x18\x05 \x01(\rR\n" +
@@ -3013,15 +2907,14 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\vtotal_count\x18\x06 \x01(\rR\n" +
 	"totalCount\x12\x1c\n" +
 	"\tcompleted\x18\a \x01(\bR\tcompleted\x122\n" +
-	"\x15completion_badge_name\x18\b \x01(\tR\x13completionBadgeName\x12%\n" +
-	"\x0eepilogue_title\x18\t \x01(\tR\repilogueTitle\x122\n" +
 	"\x15member_appearance_ids\x18\n" +
 	" \x03(\tR\x13memberAppearanceIds\x128\n" +
 	"\x18missing_unlockable_count\x18\v \x01(\rR\x16missingUnlockableCount\x126\n" +
 	"\x17bundle_original_diamond\x18\f \x01(\x04R\x15bundleOriginalDiamond\x126\n" +
 	"\x17bundle_discount_diamond\x18\r \x01(\x04R\x15bundleDiscountDiamond\x12.\n" +
 	"\x13bundle_discount_bps\x18\x0e \x01(\rR\x11bundleDiscountBps\x124\n" +
-	"\x16missing_appearance_ids\x18\x0f \x03(\tR\x14missingAppearanceIds\"\xf1\x10\n" +
+	"\x16missing_appearance_ids\x18\x0f \x03(\tR\x14missingAppearanceIdsJ\x04\b\x03\x10\x04J\x04\b\b\x10\tJ\x04\b\t\x10\n" +
+	"R\x04nameR\x15completion_badge_nameR\x0eepilogue_title\"\xf1\x10\n" +
 	"\x14PlayerAppearanceInfo\x126\n" +
 	"\x17permanent_appearance_id\x18\x01 \x01(\tR\x15permanentAppearanceId\x120\n" +
 	"\x14active_appearance_id\x18\x02 \x01(\tR\x12activeAppearanceId\x12.\n" +
@@ -3067,12 +2960,11 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\x1aL\n" +
 	"\x1eEquippedShowcaseCosmeticsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\rR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xe6\x03\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xc7\x03\n" +
 	"\x15ShowcaseCosmeticEntry\x12\x1b\n" +
 	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12!\n" +
 	"\fcosmetic_key\x18\x02 \x01(\tR\vcosmeticKey\x12\x1b\n" +
-	"\tslot_kind\x18\x03 \x01(\rR\bslotKind\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1b\n" +
+	"\tslot_kind\x18\x03 \x01(\rR\bslotKind\x12\x1b\n" +
 	"\tasset_key\x18\x05 \x01(\tR\bassetKey\x12.\n" +
 	"\x13secondary_asset_key\x18\x06 \x01(\tR\x11secondaryAssetKey\x12\x1d\n" +
 	"\n" +
@@ -3083,36 +2975,30 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"\x0fcard_item_count\x18\n" +
 	" \x01(\rR\rcardItemCount\x12(\n" +
 	"\x10owned_card_count\x18\v \x01(\rR\x0eownedCardCount\x12/\n" +
-	"\x14spirit_shop_goods_id\x18\f \x01(\rR\x11spiritShopGoodsId\x12!\n" +
-	"\facquire_hint\x18\r \x01(\tR\vacquireHint\x12\x12\n" +
-	"\x04desc\x18\x0e \x01(\tR\x04desc\"\x9b\x04\n" +
+	"\x14spirit_shop_goods_id\x18\f \x01(\rR\x11spiritShopGoodsIdJ\x04\b\x04\x10\x05J\x04\b\r\x10\x0eJ\x04\b\x0e\x10\x0fR\x04nameR\facquire_hintR\x04desc\"\xfc\x03\n" +
 	"\x10PetCosmeticEntry\x12\x1b\n" +
 	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12!\n" +
-	"\fcosmetic_key\x18\x02 \x01(\tR\vcosmeticKey\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12-\n" +
+	"\fcosmetic_key\x18\x02 \x01(\tR\vcosmeticKey\x12-\n" +
 	"\x13target_pet_table_id\x18\x04 \x01(\rR\x10targetPetTableId\x12-\n" +
 	"\x13visual_pet_table_id\x18\x05 \x01(\rR\x10visualPetTableId\x12$\n" +
 	"\x0evisual_art_key\x18\x06 \x01(\tR\fvisualArtKey\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\a \x01(\rR\tsortOrder\x12\x14\n" +
 	"\x05owned\x18\b \x01(\bR\x05owned\x12\x1e\n" +
-	"\vmall_sku_id\x18\t \x01(\x04R\tmallSkuId\x12!\n" +
-	"\facquire_hint\x18\n" +
-	" \x01(\tR\vacquireHint\x12\x12\n" +
-	"\x04desc\x18\v \x01(\tR\x04desc\x12 \n" +
+	"\vmall_sku_id\x18\t \x01(\x04R\tmallSkuId\x12 \n" +
 	"\fcard_item_id\x18\f \x01(\rR\n" +
 	"cardItemId\x12&\n" +
 	"\x0fcard_item_count\x18\r \x01(\rR\rcardItemCount\x12(\n" +
 	"\x10owned_card_count\x18\x0e \x01(\rR\x0eownedCardCount\x12/\n" +
-	"\x14spirit_shop_goods_id\x18\x0f \x01(\rR\x11spiritShopGoodsId\"M\n" +
+	"\x14spirit_shop_goods_id\x18\x0f \x01(\rR\x11spiritShopGoodsIdJ\x04\b\x03\x10\x04J\x04\b\n" +
+	"\x10\vJ\x04\b\v\x10\fR\x04nameR\facquire_hintR\x04desc\"M\n" +
 	"\x13PetEquippedCosmetic\x12\x15\n" +
 	"\x06pet_id\x18\x01 \x01(\x04R\x05petId\x12\x1f\n" +
 	"\vcosmetic_id\x18\x02 \x01(\rR\n" +
-	"cosmeticId\"\xba\x04\n" +
+	"cosmeticId\"\x9b\x04\n" +
 	"\x15SkillVfxCosmeticEntry\x12\x1b\n" +
 	"\tconfig_id\x18\x01 \x01(\rR\bconfigId\x12\x17\n" +
-	"\avfx_key\x18\x02 \x01(\tR\x06vfxKey\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12$\n" +
+	"\avfx_key\x18\x02 \x01(\tR\x06vfxKey\x12$\n" +
 	"\x0eskill_table_id\x18\x04 \x01(\rR\fskillTableId\x12\x13\n" +
 	"\x05fx_id\x18\x05 \x01(\tR\x04fxId\x12(\n" +
 	"\x10projectile_fx_id\x18\x06 \x01(\tR\x0eprojectileFxId\x12&\n" +
@@ -3122,14 +3008,12 @@ const file_proto_scene_player_appearance_proto_rawDesc = "" +
 	"sort_order\x18\t \x01(\rR\tsortOrder\x12\x14\n" +
 	"\x05owned\x18\n" +
 	" \x01(\bR\x05owned\x12\x1e\n" +
-	"\vmall_sku_id\x18\v \x01(\x04R\tmallSkuId\x12!\n" +
-	"\facquire_hint\x18\f \x01(\tR\vacquireHint\x12\x12\n" +
-	"\x04desc\x18\r \x01(\tR\x04desc\x12 \n" +
+	"\vmall_sku_id\x18\v \x01(\x04R\tmallSkuId\x12 \n" +
 	"\fcard_item_id\x18\x0e \x01(\rR\n" +
 	"cardItemId\x12&\n" +
 	"\x0fcard_item_count\x18\x0f \x01(\rR\rcardItemCount\x12(\n" +
 	"\x10owned_card_count\x18\x10 \x01(\rR\x0eownedCardCount\x12/\n" +
-	"\x14spirit_shop_goods_id\x18\x11 \x01(\rR\x11spiritShopGoodsId\"\xa9\x01\n" +
+	"\x14spirit_shop_goods_id\x18\x11 \x01(\rR\x11spiritShopGoodsIdJ\x04\b\x03\x10\x04J\x04\b\f\x10\rJ\x04\b\r\x10\x0eR\x04nameR\facquire_hintR\x04desc\"\xa9\x01\n" +
 	"\x17EquipPetCosmeticRequest\x12*\n" +
 	"\x11client_request_id\x18\x01 \x01(\x04R\x0fclientRequestId\x12\x15\n" +
 	"\x06pet_id\x18\x02 \x01(\x04R\x05petId\x12\x1f\n" +

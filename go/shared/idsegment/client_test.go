@@ -659,9 +659,8 @@ func TestDynamicStep_DoublesAfterFastRangeAndPrefetchUsesIt(t *testing.T) {
 	if got := alloc.Steps(); got[3] != 40 {
 		t.Fatalf("range 4 requested with step %d, want 40", got[3])
 	}
-	if st := c.Stats(); st.HighWater != 81 { // 从 1 起:10 + 10 + 20 + 40
-		t.Fatalf("HighWater = %d, want 81", st.HighWater)
-	}
+	// 分配器在调用开头就记次数,段 4 要等后台预取返回、校验之后才记进 HighWater,所以这里等,不能立刻断言。
+	waitFor(t, func() bool { return c.Stats().HighWater == 81 }, "HighWater never reached 81 (1 + 10 + 10 + 20 + 40)")
 }
 
 // 一段超过 30 分钟才用完 → step 减半,且减半后的 step 由下一次预取带出去。

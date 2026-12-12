@@ -17,7 +17,7 @@ type fakeSegment struct {
 
 func (f *fakeSegment) Next(context.Context) (uint64, error) { return f.id, f.err }
 
-// CreatePlayer 的发号步骤:号段成功用号段;失败时用**既有的** kLoginDataSerializeFailed
+// CreatePlayer 的发号步骤:号段成功用号段;失败时用 kLoginCreatePlayerBusy
 // 整体拒绝 —— 任何情况下都不会拿到 0 或自造 id。
 func TestMintPlayerID(t *testing.T) {
 	segDown := errors.New("idsegment: segment unavailable")
@@ -36,17 +36,17 @@ func TestMintPlayerID(t *testing.T) {
 		{
 			name:    "segment down → fail closed with the existing id-gen tip",
 			minter:  &idsegment.Minter{Name: "player_id", Segment: &fakeSegment{err: segDown}},
-			wantTip: uint32(table.LoginError_kLoginDataSerializeFailed),
+			wantTip: uint32(table.LoginError_kLoginCreatePlayerBusy),
 		},
 		{
 			name:    "segment disabled → fail closed",
 			minter:  &idsegment.Minter{Name: "player_id"},
-			wantTip: uint32(table.LoginError_kLoginDataSerializeFailed),
+			wantTip: uint32(table.LoginError_kLoginCreatePlayerBusy),
 		},
 		{
 			name:    "minter not wired → fails closed instead of nil-deref",
 			minter:  nil,
-			wantTip: uint32(table.LoginError_kLoginDataSerializeFailed),
+			wantTip: uint32(table.LoginError_kLoginCreatePlayerBusy),
 		},
 	}
 	for _, tc := range cases {

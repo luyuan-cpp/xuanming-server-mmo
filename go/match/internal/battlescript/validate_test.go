@@ -127,20 +127,24 @@ func TestNormalizeRejectsMalformedScripts(t *testing.T) {
 	}
 	first := func(s *battle.BattleScript) *battle.BattleScriptRule { return s.Roles[0].Rules[0] }
 	cases := map[string]func(s *battle.BattleScript){
-		"schema version":    func(s *battle.BattleScript) { s.SchemaVersion = 2 },
-		"no roles":          func(s *battle.BattleScript) { s.Roles = nil },
-		"zero role id":      func(s *battle.BattleScript) { s.Roles[0].RoleId = 0 },
-		"duplicate role id": func(s *battle.BattleScript) { s.Roles = append(s.Roles, role(1, 20, pet, 0, rule(1, defend, 0, self))) },
-		"duplicate order":   func(s *battle.BattleScript) { s.Roles = append(s.Roles, role(2, 10, pet, 0, rule(1, defend, 0, self))) },
+		"schema version":     func(s *battle.BattleScript) { s.SchemaVersion = 2 },
+		"no roles":           func(s *battle.BattleScript) { s.Roles = nil },
+		"zero role id":       func(s *battle.BattleScript) { s.Roles[0].RoleId = 0 },
+		"duplicate role id":  func(s *battle.BattleScript) { s.Roles = append(s.Roles, role(1, 20, pet, 0, rule(1, defend, 0, self))) },
+		"duplicate order":    func(s *battle.BattleScript) { s.Roles = append(s.Roles, role(2, 10, pet, 0, rule(1, defend, 0, self))) },
 		"role without rules": func(s *battle.BattleScript) { s.Roles[0].Rules = nil },
 		"too many rules": func(s *battle.BattleScript) {
 			for p := uint32(100); p < 116; p++ {
 				s.Roles[0].Rules = append(s.Roles[0].Rules, rule(p, defend, 0, self))
 			}
 		},
-		"duplicate priority":       func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(10, defend, 0, self)) },
-		"unknown monster in role":  func(s *battle.BattleScript) { s.Roles[0].ActorType = anyone; s.Roles[0].ClassId = 0; s.Roles[0].MonsterId = 4242 },
-		"class on monster role":    func(s *battle.BattleScript) { s.Roles[0].ActorType = mob },
+		"duplicate priority": func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(10, defend, 0, self)) },
+		"unknown monster in role": func(s *battle.BattleScript) {
+			s.Roles[0].ActorType = anyone
+			s.Roles[0].ClassId = 0
+			s.Roles[0].MonsterId = 4242
+		},
+		"class on monster role": func(s *battle.BattleScript) { s.Roles[0].ActorType = mob },
 		"condition none": func(s *battle.BattleScript) {
 			first(s).Conditions = []*battle.BattleScriptCondition{{Kind: battle.EBattleScriptCondition_BATTLE_SCRIPT_COND_NONE, P1: 1}}
 		},
@@ -185,13 +189,21 @@ func TestNormalizeRejectsMalformedScripts(t *testing.T) {
 			r.Target.Order = battle.EBattleScriptTargetOrder_BATTLE_SCRIPT_ORDER_HP_LOWEST
 			s.Roles[0].Rules = append(s.Roles[0].Rules, r)
 		},
-		"attack with skill id":  func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, attack, skillSeal, enemy)) },
-		"attack on ally":        func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, attack, 0, ally)) },
-		"defend on enemy":       func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, defend, 0, enemy)) },
-		"skill without id":      func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, 0, enemy)) },
-		"unknown skill":         func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, 4242, enemy)) },
-		"passive skill":         func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, skillPassive, enemy)) },
-		"legacy skill on ally":  func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, skillSlam, ally)) },
+		"attack with skill id": func(s *battle.BattleScript) {
+			s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, attack, skillSeal, enemy))
+		},
+		"attack on ally":   func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, attack, 0, ally)) },
+		"defend on enemy":  func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, defend, 0, enemy)) },
+		"skill without id": func(s *battle.BattleScript) { s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, 0, enemy)) },
+		"unknown skill": func(s *battle.BattleScript) {
+			s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, 4242, enemy))
+		},
+		"passive skill": func(s *battle.BattleScript) {
+			s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, skillPassive, enemy))
+		},
+		"legacy skill on ally": func(s *battle.BattleScript) {
+			s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, skillSlam, ally))
+		},
 		"class skill of other class": func(s *battle.BattleScript) {
 			s.Roles[0].Rules = append(s.Roles[0].Rules, rule(20, skill, skillMend, ally))
 		},

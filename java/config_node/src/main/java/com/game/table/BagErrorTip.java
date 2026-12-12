@@ -44,10 +44,6 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
      */
     kBagDeleteItemAlreadyHasGuid(6001),
     /**
-     * <code>kBagAddItemHasNotBaseComponent = 6002;</code>
-     */
-    kBagAddItemHasNotBaseComponent(6002),
-    /**
      * <code>kBagAddItemInvalidGuid = 6003;</code>
      */
     kBagAddItemInvalidGuid(6003),
@@ -59,10 +55,6 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kBagAddItemBagFull = 6005;</code>
      */
     kBagAddItemBagFull(6005),
-    /**
-     * <code>kBagItemNotStacked = 6006;</code>
-     */
-    kBagItemNotStacked(6006),
     /**
      * <code>kBagInsufficientItems = 6007;</code>
      */
@@ -140,10 +132,6 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
      */
     public static final int kBagDeleteItemAlreadyHasGuid_VALUE = 6001;
     /**
-     * <code>kBagAddItemHasNotBaseComponent = 6002;</code>
-     */
-    public static final int kBagAddItemHasNotBaseComponent_VALUE = 6002;
-    /**
      * <code>kBagAddItemInvalidGuid = 6003;</code>
      */
     public static final int kBagAddItemInvalidGuid_VALUE = 6003;
@@ -155,10 +143,6 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
      * <code>kBagAddItemBagFull = 6005;</code>
      */
     public static final int kBagAddItemBagFull_VALUE = 6005;
-    /**
-     * <code>kBagItemNotStacked = 6006;</code>
-     */
-    public static final int kBagItemNotStacked_VALUE = 6006;
     /**
      * <code>kBagInsufficientItems = 6007;</code>
      */
@@ -240,11 +224,9 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
         case 0: return kBag_errorOK;
         case 6000: return kBagDeleteItemFindGuid;
         case 6001: return kBagDeleteItemAlreadyHasGuid;
-        case 6002: return kBagAddItemHasNotBaseComponent;
         case 6003: return kBagAddItemInvalidGuid;
         case 6004: return kBagAddItemInvalidParam;
         case 6005: return kBagAddItemBagFull;
-        case 6006: return kBagItemNotStacked;
         case 6007: return kBagInsufficientItems;
         case 6008: return kBagDelItemPos;
         case 6009: return kBagDelItemConfig;
@@ -323,23 +305,22 @@ public final class BagErrorTip extends com.google.protobuf.GeneratedFile {
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\023bag_error_tip.proto*\333\004\n\tbag_error\022\020\n\014k" +
+      "\n\023bag_error_tip.proto*\235\004\n\tbag_error\022\020\n\014k" +
       "Bag_errorOK\020\000\022\033\n\026kBagDeleteItemFindGuid\020" +
-      "\360.\022!\n\034kBagDeleteItemAlreadyHasGuid\020\361.\022#\n" +
-      "\036kBagAddItemHasNotBaseComponent\020\362.\022\033\n\026kB" +
-      "agAddItemInvalidGuid\020\363.\022\034\n\027kBagAddItemIn" +
-      "validParam\020\364.\022\027\n\022kBagAddItemBagFull\020\365.\022\027" +
-      "\n\022kBagItemNotStacked\020\366.\022\032\n\025kBagInsuffici" +
-      "entItems\020\367.\022\023\n\016kBagDelItemPos\020\370.\022\026\n\021kBag" +
-      "DelItemConfig\020\371.\022\024\n\017kBagDelItemGuid\020\372.\022\030" +
-      "\n\023kBagDelItemFindItem\020\373.\022\024\n\017kBagDelItemS" +
-      "ize\020\374.\022!\n\034kBagItemDeletionSizeMismatch\020\375" +
-      ".\022\035\n\030kBagInsufficientBagSpace\020\376.\022\036\n\031kBag" +
-      "TemporaryItemNotFound\020\377.\022!\n\034kBagTemporar" +
-      "yRetrieveBagFull\020\200/\022\036\n\031kBagTemporaryRetr" +
-      "ieveBusy\020\201/\022\031\n\024kBagExpandMaxReached\020\202/\022\033" +
-      "\n\026kBagExpandPriceChanged\020\203/B$\n\016com.game." +
-      "tableZ\022generated/pb/tableb\006proto3"
+      "\360.\022!\n\034kBagDeleteItemAlreadyHasGuid\020\361.\022\033\n" +
+      "\026kBagAddItemInvalidGuid\020\363.\022\034\n\027kBagAddIte" +
+      "mInvalidParam\020\364.\022\027\n\022kBagAddItemBagFull\020\365" +
+      ".\022\032\n\025kBagInsufficientItems\020\367.\022\023\n\016kBagDel" +
+      "ItemPos\020\370.\022\026\n\021kBagDelItemConfig\020\371.\022\024\n\017kB" +
+      "agDelItemGuid\020\372.\022\030\n\023kBagDelItemFindItem\020" +
+      "\373.\022\024\n\017kBagDelItemSize\020\374.\022!\n\034kBagItemDele" +
+      "tionSizeMismatch\020\375.\022\035\n\030kBagInsufficientB" +
+      "agSpace\020\376.\022\036\n\031kBagTemporaryItemNotFound\020" +
+      "\377.\022!\n\034kBagTemporaryRetrieveBagFull\020\200/\022\036\n" +
+      "\031kBagTemporaryRetrieveBusy\020\201/\022\031\n\024kBagExp" +
+      "andMaxReached\020\202/\022\033\n\026kBagExpandPriceChang" +
+      "ed\020\203/B$\n\016com.game.tableZ\022generated/pb/ta" +
+      "bleb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

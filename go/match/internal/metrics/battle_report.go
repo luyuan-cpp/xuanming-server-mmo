@@ -35,7 +35,9 @@ func battleReportCollectors() []prometheus.Collector {
 func ObserveBattleReportStored() { battleReportStoredTotal.Inc() }
 
 // ObserveBattleReportDropped 记一次被丢弃的回放(终局照常提交)。
-func ObserveBattleReportDropped(reason string) { battleReportDroppedTotal.WithLabelValues(reason).Inc() }
+func ObserveBattleReportDropped(reason string) {
+	battleReportDroppedTotal.WithLabelValues(reason).Inc()
+}
 
 // ObserveBattleReportEvicted 记被挤出的列表行数。
 func ObserveBattleReportEvicted(rows int) {
@@ -48,4 +50,6 @@ func ObserveBattleReportEvicted(rows int) {
 func ObserveBattleReportReplayMismatch() { battleReportReplayMismatchTotal.Inc() }
 
 // ObserveBattleReportGet 记一次客户端查询的结局。
-func ObserveBattleReportGet(rpc, result string) { battleReportGetTotal.WithLabelValues(rpc, result).Inc() }
+func ObserveBattleReportGet(rpc, result string) {
+	battleReportGetTotal.WithLabelValues(rpc, result).Inc()
+}

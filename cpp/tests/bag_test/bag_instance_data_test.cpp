@@ -1103,7 +1103,7 @@ TEST_F(BagInstanceDataTest, StacksCarryingEquipAreNeverMergedInto)
 	const BagState before = Capture(oneCell);
 	ItemCountMap oneMoreUnit;
 	oneMoreUnit[kStackable] = 1;
-	EXPECT_EQ(kBagItemNotStacked, oneCell.CheckSpaceFor(oneMoreUnit))
+	EXPECT_EQ(kBagInsufficientBagSpace, oneCell.CheckSpaceFor(oneMoreUnit))
 		<< "an equip-carrying stack offers no free room; one more unit needs a cell of its own";
 	ExpectUnchanged(before, oneCell);
 }
@@ -1251,7 +1251,7 @@ TEST_F(BagInstanceDataTest, StacksCarryingUnknownFieldsAreNeverMergedInto)
 	const BagState before = Capture(oneCell);
 	ItemCountMap oneMoreUnit;
 	oneMoreUnit[kStackable] = 1;
-	EXPECT_EQ(kBagItemNotStacked, oneCell.CheckSpaceFor(oneMoreUnit));
+	EXPECT_EQ(kBagInsufficientBagSpace, oneCell.CheckSpaceFor(oneMoreUnit));
 	ExpectUnchanged(before, oneCell);
 }
 

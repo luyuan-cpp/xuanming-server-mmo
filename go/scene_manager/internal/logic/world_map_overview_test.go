@@ -139,8 +139,8 @@ func TestWorldTideAndDailyHotspot_Deterministic(t *testing.T) {
 
 func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
-	// 准备 World 表：1(主城)、2(八景岛)、3(月汐湾)、4(青岚镇)、6(沧澜港，不在默认开放总览)。
-	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 2, 3, 4, 6}))
+	// 准备 World 表：1(主城)、6(沧澜港)、3(月汐湾)、4(青岚镇)、10(轩辕坟一层，不在默认开放总览)。
+	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 6, 3, 4, 10}))
 	mr.ZAdd(nodeLoadKey(testZoneId), 0, "10")
 
 	seedMap := func(confID uint64, sceneID uint64, players int) {
@@ -150,11 +150,11 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 			seedSceneMembers(mr, sceneID, players)
 		}
 	}
-	seedMap(1, 10001, 10) // >=8 -> CROWDED
-	seedMap(2, 20001, 3)  // 1..7 -> ACTIVE
-	seedMap(3, 30001, 2)  // 1..7 -> ACTIVE（默认开放野外图）
-	seedMap(4, 40001, 0)  // 0 -> QUIET
-	seedMap(6, 60001, 20) // 不在 OpenWorldMapIds [1,2,3,4]，不应进入总览
+	seedMap(1, 10001, 10)   // >=8 -> CROWDED
+	seedMap(6, 60001, 3)    // 1..7 -> ACTIVE
+	seedMap(3, 30001, 2)    // 1..7 -> ACTIVE（默认开放野外图）
+	seedMap(4, 40001, 0)    // 0 -> QUIET
+	seedMap(10, 100001, 20) // 不在 OpenWorldMapIds [1,6,3,4]，不应进入总览
 
 	now := time.Unix(2*3600+600, 0).UTC() // roundIndex=2 -> candidates[2]=4 灵潮激活中
 	// 放一名在场的神秘商人到地图 4。
@@ -186,14 +186,14 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	assert.Equal(t, uint64(40001), overview.GetTide().GetRecommendedSceneId())
 	assert.Equal(t, uint32(1), overview.GetTide().GetRecommendedChannelNo())
 
-	// 仅包含开放图 [1, 2, 3, 4]，不含非默认总览图 6。
+	// 仅包含开放图 [1, 6, 3, 4]，不含非默认总览图 10。
 	require.Len(t, overview.GetMaps(), 4)
 	assert.Equal(t, uint32(1), overview.GetMaps()[0].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_CROWDED, overview.GetMaps()[0].GetHeatLevel())
 	assert.Equal(t, uint32(10), overview.GetMaps()[0].GetTotalPlayerCount())
 	assert.False(t, overview.GetMaps()[0].GetIsTideMap())
 
-	assert.Equal(t, uint32(2), overview.GetMaps()[1].GetSceneConfigId())
+	assert.Equal(t, uint32(6), overview.GetMaps()[1].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[1].GetHeatLevel())
 	assert.False(t, overview.GetMaps()[1].GetHasMysteryMerchant())
 

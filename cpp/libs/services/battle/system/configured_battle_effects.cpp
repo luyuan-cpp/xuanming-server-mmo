@@ -265,10 +265,8 @@ double TurnBattleEngine::ConfiguredModifier(const BattleActorState& actor, Battl
             if (skill == nullptr) {
                 const std::string buffIdStr = std::to_string(entry.buff_table_id());
                 detail->set_name(localization::Encode(localization::kServerBattleStatusFallbackNameFmt, {buffIdStr}));
-            } else if (entry.source_skill_id() != 0u) {
-                detail->set_name(localization::EncodeTable("Skill", entry.source_skill_id(), "name"));
             } else {
-                detail->set_name(skill->name());
+                detail->set_name(localization::EncodeTable("Skill", entry.source_skill_id(), "name"));
             }
             detail->set_raw_bonus_bps(value * 10000); detail->set_remain_rounds(entry.remain_rounds());
             detail->set_infinite(row->infinite_duration() != 0);
@@ -476,6 +474,8 @@ void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleAct
     if (HasConfiguredState(receiver, BattleStateKind::Freeze) && hostile) return;
     double value = ConfiguredValue(caster, receiver, row, context);
     if (context.scale != 1.0) value *= context.scale;
+    // 按攻击等属性折算的持续伤害与直接伤害同量级,对人战同样乘 kPvpDamageScale;表里写死的固定值不乘。
+    if (op == BattleEffectOp::PeriodicDamage && row.value_basis() != 0 && !IsPveMatch()) value *= kPvpDamageScale;
     if (op == BattleEffectOp::PeriodicDamage && row.state_kind() == static_cast<uint32_t>(BattleStateKind::Poison))
         value = supportrules::ApplyBonus(value, petcultivation::PoisonBonus(caster));
     // 持续治疗的覆盖强度与每跳快照采用同一完整施放方值，避免旧印因施法者加成不同被弱覆盖。

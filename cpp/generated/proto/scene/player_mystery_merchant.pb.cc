@@ -212,9 +212,9 @@ constexpr MysteryMerchantGoodsInfo::ParseTableT_ MysteryMerchantGoodsInfo::Inter
       0, // no _extensions_
       12, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294963200,  // skipmap
+      4294963224,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      12,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -226,52 +226,46 @@ constexpr MysteryMerchantGoodsInfo::ParseTableT_ MysteryMerchantGoodsInfo::Inter
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 goods_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.goods_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.goods_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.goods_id_)}},
       // uint32 item_config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.item_config_id_), 4>(),
-       {16, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.item_config_id_), 2>(),
+       {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_config_id_)}},
       // uint32 item_count = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.item_count_), 5>(),
-       {24, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.item_count_), 3>(),
+       {24, 3, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_count_)}},
-      // string name = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 0, 0,
-        PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.name_)}},
-      // string description = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 1, 0,
-        PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 6;
       {::_pbi::TcParser::FastUS1,
-       {50, 2, 0,
+       {50, 0, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.icon_key_)}},
       // uint32 currency_type = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.currency_type_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.currency_type_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.currency_type_)}},
       // uint64 original_price = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MysteryMerchantGoodsInfo, _impl_.original_price_), 7>(),
-       {64, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MysteryMerchantGoodsInfo, _impl_.original_price_), 5>(),
+       {64, 5, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.original_price_)}},
       // uint64 price = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MysteryMerchantGoodsInfo, _impl_.price_), 8>(),
-       {72, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MysteryMerchantGoodsInfo, _impl_.price_), 6>(),
+       {72, 6, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.price_)}},
       // uint32 discount_percent = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.discount_percent_), 9>(),
-       {80, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.discount_percent_), 7>(),
+       {80, 7, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.discount_percent_)}},
       // uint32 limit_count = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.limit_count_), 10>(),
-       {88, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.limit_count_), 8>(),
+       {88, 8, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.limit_count_)}},
       // uint32 bought_count = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.bought_count_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(MysteryMerchantGoodsInfo, _impl_.bought_count_), 9>(),
+       {96, 9, 0,
         PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.bought_count_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -280,36 +274,30 @@ constexpr MysteryMerchantGoodsInfo::ParseTableT_ MysteryMerchantGoodsInfo::Inter
       65535, 65535
     }}, {{
       // uint32 goods_id = 1;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.goods_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.goods_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 item_config_id = 2;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_config_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 item_count = 3;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 4;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 5;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.item_count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 6;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 currency_type = 7;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.currency_type_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.currency_type_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 original_price = 8;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.original_price_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.original_price_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 price = 9;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.price_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.price_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 discount_percent = 10;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.discount_percent_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.discount_percent_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 limit_count = 11;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.limit_count_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.limit_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bought_count = 12;
-      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.bought_count_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.bought_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\30\0\0\0\4\13\10\0\0\0\0\0\0\0\0\0"
+      "\30\0\0\0\10\0\0\0\0\0\0\0\0\0\0\0"
       "MysteryMerchantGoodsInfo"
-      "name"
-      "description"
       "icon_key"
     }},
   };
@@ -320,12 +308,6 @@ inline constexpr MysteryMerchantGoodsInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -1760,12 +1742,10 @@ const ::uint32_t
         12,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_._has_bits_),
-        15, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.goods_id_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.item_config_id_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.item_count_),
-        PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.description_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.icon_key_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.currency_type_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.original_price_),
@@ -1773,18 +1753,16 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.discount_percent_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.limit_count_),
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantGoodsInfo, _impl_.bought_count_),
-        3,
-        4,
-        5,
-        0,
         1,
         2,
+        3,
+        0,
+        4,
+        5,
         6,
         7,
         8,
         9,
-        10,
-        11,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::MysteryMerchantInfo, _impl_._has_bits_),
         16, // hasbit index offset
@@ -1864,12 +1842,12 @@ static const ::_pbi::MigrationSchema
         {0, sizeof(::MysteryMerchantShelfEntry)},
         {7, sizeof(::MysteryMerchantState)},
         {36, sizeof(::MysteryMerchantGoodsInfo)},
-        {63, sizeof(::MysteryMerchantInfo)},
-        {92, sizeof(::GetMysteryMerchantInfoRequest)},
-        {93, sizeof(::GetMysteryMerchantInfoResponse)},
-        {100, sizeof(::BuyMysteryMerchantGoodsRequest)},
-        {119, sizeof(::BuyMysteryMerchantGoodsResponse)},
-        {130, sizeof(::MysteryMerchantNotify)},
+        {59, sizeof(::MysteryMerchantInfo)},
+        {88, sizeof(::GetMysteryMerchantInfoRequest)},
+        {89, sizeof(::GetMysteryMerchantInfoResponse)},
+        {96, sizeof(::BuyMysteryMerchantGoodsRequest)},
+        {115, sizeof(::BuyMysteryMerchantGoodsResponse)},
+        {126, sizeof(::MysteryMerchantNotify)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1899,45 +1877,45 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fmystery_5fmerchant
     "ition\030\010 \001(\0132\010.Vector3\022\024\n\014appear_at_ms\030\t "
     "\001(\004\022\024\n\014expire_at_ms\030\n \001(\004\022\030\n\020interval_se"
     "conds\030\013 \001(\r\022)\n\005shelf\030\014 \003(\0132\032.MysteryMerc"
-    "hantShelfEntry\022\025\n\rupdated_at_ms\030\r \001(\004\"\220\002"
+    "hantShelfEntry\022\025\n\rupdated_at_ms\030\r \001(\004\"\214\002"
     "\n\030MysteryMerchantGoodsInfo\022\020\n\010goods_id\030\001"
     " \001(\r\022\026\n\016item_config_id\030\002 \001(\r\022\022\n\nitem_cou"
-    "nt\030\003 \001(\r\022\014\n\004name\030\004 \001(\t\022\023\n\013description\030\005 "
-    "\001(\t\022\020\n\010icon_key\030\006 \001(\t\022\025\n\rcurrency_type\030\007"
-    " \001(\r\022\026\n\016original_price\030\010 \001(\004\022\r\n\005price\030\t "
-    "\001(\004\022\030\n\020discount_percent\030\n \001(\r\022\023\n\013limit_c"
-    "ount\030\013 \001(\r\022\024\n\014bought_count\030\014 \001(\r\"\301\002\n\023Mys"
-    "teryMerchantInfo\022\016\n\006active\030\001 \001(\010\022\020\n\010roun"
-    "d_id\030\002 \001(\004\022\027\n\017scene_config_id\030\003 \001(\r\022\020\n\010s"
-    "cene_id\030\004 \001(\004\022\022\n\nchannel_no\030\005 \001(\r\022\032\n\010pos"
-    "ition\030\006 \001(\0132\010.Vector3\022\024\n\014appear_at_ms\030\007 "
-    "\001(\004\022\024\n\014expire_at_ms\030\010 \001(\004\022\031\n\021next_appear"
-    "_at_ms\030\t \001(\004\022\026\n\016server_time_ms\030\n \001(\004\022\014\n\004"
-    "here\030\013 \001(\010\022(\n\005goods\030\014 \003(\0132\031.MysteryMerch"
-    "antGoodsInfo\022\026\n\016interact_range\030\r \001(\r\"\037\n\035"
-    "GetMysteryMerchantInfoRequest\"l\n\036GetMyst"
-    "eryMerchantInfoResponse\022&\n\rerror_message"
-    "\030\001 \001(\0132\017.TipInfoMessage\022\"\n\004info\030\002 \001(\0132\024."
-    "MysteryMerchantInfo\"\344\001\n\036BuyMysteryMercha"
-    "ntGoodsRequest\022\020\n\010round_id\030\001 \001(\004\022\020\n\010good"
-    "s_id\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\026\n\016expected_pr"
-    "ice\030\004 \001(\004\022\036\n\026expected_currency_type\030\005 \001("
-    "\r\022\037\n\027expected_item_config_id\030\006 \001(\r\022\033\n\023ex"
-    "pected_item_count\030\007 \001(\r\022\031\n\021client_reques"
-    "t_id\030\010 \001(\004\"\226\001\n\037BuyMysteryMerchantGoodsRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\"\n\004info\030\002 \001(\0132\024.MysteryMerchantIn"
-    "fo\022\025\n\003bag\030\003 \001(\0132\010.BagInfo\022\020\n\010replayed\030\004 "
-    "\001(\010\";\n\025MysteryMerchantNotify\022\"\n\004info\030\001 \001"
-    "(\0132\024.MysteryMerchantInfo2\247\002\n SceneMyster"
-    "yMerchantClientPlayer\022Y\n\026GetMysteryMerch"
-    "antInfo\022\036.GetMysteryMerchantInfoRequest\032"
-    "\037.GetMysteryMerchantInfoResponse\022\\\n\027BuyM"
-    "ysteryMerchantGoods\022\037.BuyMysteryMerchant"
-    "GoodsRequest\032 .BuyMysteryMerchantGoodsRe"
-    "sponse\022>\n\025NotifyMysteryMerchant\022\026.Myster"
-    "yMerchantNotify\032\006.Empty\"\005\210\231\310\001\002\032\n\200\250\303\001\001\210\250\303"
-    "\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    "nt\030\003 \001(\r\022\020\n\010icon_key\030\006 \001(\t\022\025\n\rcurrency_t"
+    "ype\030\007 \001(\r\022\026\n\016original_price\030\010 \001(\004\022\r\n\005pri"
+    "ce\030\t \001(\004\022\030\n\020discount_percent\030\n \001(\r\022\023\n\013li"
+    "mit_count\030\013 \001(\r\022\024\n\014bought_count\030\014 \001(\rJ\004\010"
+    "\004\020\005J\004\010\005\020\006R\004nameR\013description\"\301\002\n\023Mystery"
+    "MerchantInfo\022\016\n\006active\030\001 \001(\010\022\020\n\010round_id"
+    "\030\002 \001(\004\022\027\n\017scene_config_id\030\003 \001(\r\022\020\n\010scene"
+    "_id\030\004 \001(\004\022\022\n\nchannel_no\030\005 \001(\r\022\032\n\010positio"
+    "n\030\006 \001(\0132\010.Vector3\022\024\n\014appear_at_ms\030\007 \001(\004\022"
+    "\024\n\014expire_at_ms\030\010 \001(\004\022\031\n\021next_appear_at_"
+    "ms\030\t \001(\004\022\026\n\016server_time_ms\030\n \001(\004\022\014\n\004here"
+    "\030\013 \001(\010\022(\n\005goods\030\014 \003(\0132\031.MysteryMerchantG"
+    "oodsInfo\022\026\n\016interact_range\030\r \001(\r\"\037\n\035GetM"
+    "ysteryMerchantInfoRequest\"l\n\036GetMysteryM"
+    "erchantInfoResponse\022&\n\rerror_message\030\001 \001"
+    "(\0132\017.TipInfoMessage\022\"\n\004info\030\002 \001(\0132\024.Myst"
+    "eryMerchantInfo\"\344\001\n\036BuyMysteryMerchantGo"
+    "odsRequest\022\020\n\010round_id\030\001 \001(\004\022\020\n\010goods_id"
+    "\030\002 \001(\r\022\r\n\005count\030\003 \001(\r\022\026\n\016expected_price\030"
+    "\004 \001(\004\022\036\n\026expected_currency_type\030\005 \001(\r\022\037\n"
+    "\027expected_item_config_id\030\006 \001(\r\022\033\n\023expect"
+    "ed_item_count\030\007 \001(\r\022\031\n\021client_request_id"
+    "\030\010 \001(\004\"\226\001\n\037BuyMysteryMerchantGoodsRespon"
+    "se\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessa"
+    "ge\022\"\n\004info\030\002 \001(\0132\024.MysteryMerchantInfo\022\025"
+    "\n\003bag\030\003 \001(\0132\010.BagInfo\022\020\n\010replayed\030\004 \001(\010\""
+    ";\n\025MysteryMerchantNotify\022\"\n\004info\030\001 \001(\0132\024"
+    ".MysteryMerchantInfo2\247\002\n SceneMysteryMer"
+    "chantClientPlayer\022Y\n\026GetMysteryMerchantI"
+    "nfo\022\036.GetMysteryMerchantInfoRequest\032\037.Ge"
+    "tMysteryMerchantInfoResponse\022\\\n\027BuyMyste"
+    "ryMerchantGoods\022\037.BuyMysteryMerchantGood"
+    "sRequest\032 .BuyMysteryMerchantGoodsRespon"
+    "se\022>\n\025NotifyMysteryMerchant\022\026.MysteryMer"
+    "chantNotify\032\006.Empty\"\005\210\231\310\001\002\032\n\200\250\303\001\001\210\250\303\001\001B\016"
+    "Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fmystery_5fmerchant_2eproto_deps[5] = {
@@ -1951,7 +1929,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fmystery_5fmer
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fmystery_5fmerchant_2eproto = {
     false,
     false,
-    2106,
+    2102,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fmystery_5fmerchant_2eproto,
     "proto/scene/player_mystery_merchant.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fmystery_5fmerchant_2eproto_once,
@@ -2733,8 +2711,6 @@ PROTOBUF_NDEBUG_INLINE MysteryMerchantGoodsInfo::Impl_::Impl_(
     [[maybe_unused]] const ::MysteryMerchantGoodsInfo& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
         icon_key_(arena, from.icon_key_) {}
 
 MysteryMerchantGoodsInfo::MysteryMerchantGoodsInfo(
@@ -2765,8 +2741,6 @@ PROTOBUF_NDEBUG_INLINE MysteryMerchantGoodsInfo::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        description_(arena),
         icon_key_(arena) {}
 
 inline void MysteryMerchantGoodsInfo::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -2789,8 +2763,6 @@ inline void MysteryMerchantGoodsInfo::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -2829,26 +2801,18 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.icon_key_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.goods_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.original_price_) -
-        reinterpret_cast<char*>(&_impl_.goods_id_)) + sizeof(_impl_.original_price_));
+        reinterpret_cast<char*>(&_impl_.discount_percent_) -
+        reinterpret_cast<char*>(&_impl_.goods_id_)) + sizeof(_impl_.discount_percent_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    ::memset(&_impl_.price_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.limit_count_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.bought_count_) -
-        reinterpret_cast<char*>(&_impl_.price_)) + sizeof(_impl_.bought_count_));
+        reinterpret_cast<char*>(&_impl_.limit_count_)) + sizeof(_impl_.bought_count_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2874,7 +2838,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 goods_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_goods_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2883,7 +2847,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 item_config_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_item_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2892,7 +2856,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 item_count = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_item_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2900,28 +2864,8 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
     }
   }
 
-  // string name = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "MysteryMerchantGoodsInfo.name");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
-  // string description = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "MysteryMerchantGoodsInfo.description");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // string icon_key = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -2931,7 +2875,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 currency_type = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2940,7 +2884,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint64 original_price = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_original_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2949,7 +2893,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint64 price = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_price() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2958,7 +2902,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 discount_percent = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_discount_percent() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2967,7 +2911,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 limit_count = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_limit_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2976,7 +2920,7 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   }
 
   // uint32 bought_count = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_bought_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3010,87 +2954,73 @@ PROTOBUF_NOINLINE void MysteryMerchantGoodsInfo::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
     // string icon_key = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // uint32 goods_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_goods_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_goods_id());
       }
     }
     // uint32 item_config_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_item_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_config_id());
       }
     }
     // uint32 item_count = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_item_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_count());
       }
     }
     // uint32 currency_type = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_currency_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_currency_type());
       }
     }
     // uint64 original_price = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_original_price() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_original_price());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint64 price = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_price() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_price());
       }
     }
     // uint32 discount_percent = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_discount_percent() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_discount_percent());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint32 limit_count = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_limit_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_limit_count());
       }
     }
     // uint32 bought_count = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_bought_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bought_count());
@@ -3116,24 +3046,6 @@ void MysteryMerchantGoodsInfo::MergeImpl(::google::protobuf::MessageLite& to_msg
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -3142,49 +3054,49 @@ void MysteryMerchantGoodsInfo::MergeImpl(::google::protobuf::MessageLite& to_msg
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_goods_id() != 0) {
         _this->_impl_.goods_id_ = from._impl_.goods_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_item_config_id() != 0) {
         _this->_impl_.item_config_id_ = from._impl_.item_config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_item_count() != 0) {
         _this->_impl_.item_count_ = from._impl_.item_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_currency_type() != 0) {
         _this->_impl_.currency_type_ = from._impl_.currency_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_original_price() != 0) {
         _this->_impl_.original_price_ = from._impl_.original_price_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_price() != 0) {
         _this->_impl_.price_ = from._impl_.price_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_discount_percent() != 0) {
         _this->_impl_.discount_percent_ = from._impl_.discount_percent_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_limit_count() != 0) {
         _this->_impl_.limit_count_ = from._impl_.limit_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_bought_count() != 0) {
         _this->_impl_.bought_count_ = from._impl_.bought_count_;
       }
@@ -3209,8 +3121,6 @@ void MysteryMerchantGoodsInfo::InternalSwap(MysteryMerchantGoodsInfo* PROTOBUF_R
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(MysteryMerchantGoodsInfo, _impl_.bought_count_)

@@ -257,7 +257,9 @@ services:
 
   # Kafka UI
   kafka-ui:
-    image: provectuslabs/kafka-ui:latest
+    # 固定发行版(2026-12-11 起;原来是 latest)。v0.7.2 是上游最后一个正式发行版(2024-04),latest 跟的是开发分支的构建。
+    # 只是本机看 Kafka 的界面,没有数据卷,start_game 也不起它;换版本不涉及数据。
+    image: provectuslabs/kafka-ui:v0.7.2
     container_name: kafka-ui
     ports:
       - "8080:8080"
@@ -275,7 +277,12 @@ services:
 
   # Redis service
   redis:
-    image: redis:latest
+    # 与 K8s 同一个镜像引用:dev 的单实例 redis.yaml,也就是 staging / prod 那几套 Redis Cluster 的版本(本机这个单实例顶替的就是它们)。
+    # 历史:原来是 latest(2026-10 拉到的是 8.10.2);12-11 先钉成 redis:7.2(当时 dev 的 redis.yaml 还是 7.2),同日改成线上集群的
+    # 8.10.2 摘要,infra_image_pin_contract.tests.ps1 逐字核对。旧卷若是比 8.10.2 更新的版本写的(以前 latest 拉到的),RDB 读不了
+    # (Can't handle RDB format version),容器起不来:停服后删掉 redis-data 卷再起(上线前数据可清空),步骤见
+    # docs/design/smoke-only-defect-gates.md 第 7 节 A。
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis
     ports:
       - "6379:6379"
@@ -291,12 +298,12 @@ services:
     #
     # --maxclients 40000 与 K8s(deploy/k8s/manifests/infra/redis.yaml 的 MAXCLIENTS)同值(P0-E,2026-10-15;取值待实测 / 压测复核),
     # tools/scripts/tests/redis_maxclients_contract.tests.ps1 钉住两边相等。以前不写 = Redis 缺省 10000,且会被容器 nofile 硬限压低。
-    # 只对新建的容器生效:start_game.ps1 起 compose 带 --no-recreate,既有 redis 容器要
-    #   docker --context desktop-linux compose -f deploy/docker-compose.yml up -d --force-recreate redis
-    # 才会带上(会重启本机 Redis,数据在命名卷 redis-data 里不丢)。核对:docker --context desktop-linux exec redis redis-cli config get maxclients
+    # 既有 redis 容器怎样带上改动:start_game.ps1 在游戏进程都没在跑时启动,compose up 按这里重建它(会重启本机 Redis,数据在
+    # 命名卷 redis-data 里不丢);有游戏进程在跑时照旧复用旧容器并告警。2026-12-11 起如此,以前一律 --no-recreate、改动不生效,
+    # 见 docs/design/kafka-bound-consumer-group.md §16.7。核对:docker --context desktop-linux exec redis redis-cli config get maxclients
     #
     # --enable-debug-command no:DEBUG RELOAD NOSAVE / DEBUG LOADAOF 在同一进程里整库替换数据而 run_id / master_replid 不变,
-    # 谁都认不出换过数据。Redis 7 缺省即 no,显式写出防改。同样只对新建的容器生效(见上一段)。
+    # 谁都认不出换过数据。Redis 7 缺省即 no,显式写出防改。既有容器何时带上,同上一段。
     command: >
       redis-server
       --appendonly yes
@@ -323,8 +330,12 @@ services:
   #   空间后,容器内 127.0.0.1:700N 互通、宿主机 127.0.0.1:700N 经端口映射到达
   #   同一个命名空间 —— 两边看到的地址完全一致,MOVED 才能跟得上。
   #   代价是所有端口映射只能写在命名空间的持有者 redis-cluster-0 上。
+  #
+  # 镜像与 K8s 的 match 私有集群(deploy/k8s/manifests/infra/redis-match-cluster.yaml)同一个 tag@摘要,七处(六个节点与建群)
+  # 一起改,infra_image_pin_contract.tests.ps1 守住。2026-12-11 前是 7.2:K8s 11-12 已升 8.10.2(扩缩容要 8.4 起的原子迁移),
+  # 这里漏跟。7.2 写下的 nodes.conf 与 AOF 8.10.2 照读,升上来不用清卷。
   redis-cluster-0:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-0
     profiles: ["redis-cluster"]
     ports:
@@ -349,7 +360,7 @@ services:
     restart: unless-stopped
 
   redis-cluster-1:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-1
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -363,7 +374,7 @@ services:
     restart: unless-stopped
 
   redis-cluster-2:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-2
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -377,7 +388,7 @@ services:
     restart: unless-stopped
 
   redis-cluster-3:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-3
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -391,7 +402,7 @@ services:
     restart: unless-stopped
 
   redis-cluster-4:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-4
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -405,7 +416,7 @@ services:
     restart: unless-stopped
 
   redis-cluster-5:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-5
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -422,7 +433,7 @@ services:
   # 同样共享 redis-cluster-0 的网络命名空间,所以能直接用节点 announce 的
   # 127.0.0.1:700N 建群(redis-cli 建群时会按 announce 地址握手)。
   redis-cluster-init:
-    image: redis:7.2
+    image: redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee
     container_name: redis-cluster-init
     profiles: ["redis-cluster"]
     network_mode: "service:redis-cluster-0"
@@ -462,7 +473,11 @@ services:
 
   # MySQL service
   mysql:
-    image: mysql:latest
+    # 与 K8s(deploy/k8s/manifests/infra/mysql.yaml)同一个镜像引用(2026-12-11 起;原来是 latest,本机会跑到 9.x,线上是 8.0 / TiDB)。
+    # 同日从 8.0 标签改钉 8.0.46 与摘要:标签会被重推,不同机器缓存的可能是不同补丁版本;infra_image_pin_contract.tests.ps1 逐字核对。
+    # 旧卷是更高版本建的,8.0 拒绝降级启动(Downgrade is not supported):停服后删掉 mysql-data 卷再起(上线前数据可清空),
+    # 步骤见 docs/design/smoke-only-defect-gates.md 第 7 节 A。
+    image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
     container_name: mysql
     ports:
       - "3306:3306"
@@ -517,7 +532,7 @@ services:
     # etcd 官方镜像,按 tag@摘要钉死;与 deploy/k8s/manifests/infra/etcd.yaml 逐字相同(etcd_maintenance_contract.tests.ps1 守住,
     # 选型与版本理由见那份文件)。官方镜像没有 shell:docker exec 只能直接跑 etcdctl(start_game.ps1 就是这么用的),
     # 不能 exec 进去开 sh。以前的 bitnamilegacy/etcd:latest(实为 3.6.1)停更了;本机已有的 etcd-data 卷是 3.6.1 写的,
-    # 升到 3.6.16 是补丁升级,数据照用。新镜像只对新建的容器生效,见下面压缩一段的 --force-recreate。
+    # 升到 3.6.16 是补丁升级,数据照用。既有容器何时换上新镜像,见下面压缩一段。
     image: quay.io/coreos/etcd:v3.6.16@sha256:a9c7cc12156f4b26ca41f0b57ba5b76c45037ff6c1e47ea3d68cb7908d48a965
     container_name: etcd
     ports:
@@ -549,11 +564,10 @@ services:
       #   - 自动压缩按 revision 保留最近 1000000 个版本,与 deploy/k8s/manifests/infra/etcd.yaml 同值(etcd_maintenance_contract.tests.ps1 守住)。
       #   - 配额 3GiB:满足「配额 × 2 + 1Gi ≤ etcd.yaml 的 PVC 8Gi」,给 defrag 的临时文件留余量。K8s 的 etcd.yaml 同值。
       # 官方镜像由 etcd 自己按同名参数解析这些 ETCD_* 环境变量(以前 bitnami 镜像会不会透传一直没实测,这个疑问随换镜像消失)。
-      # 只对新建的容器生效:start_game.ps1 起 compose 带 --no-recreate,既有 etcd 容器要
-      #   docker --context desktop-linux compose -f deploy/docker-compose.yml up -d --force-recreate etcd
-      # 才会换上新镜像与这些参数。这等于重启本机 etcd(数据在命名卷 etcd-data 里,不丢),应与整栈重启一起做:C++ etcd 流重建
-      # (docs/design/grpc-muduo-transport.md §10.2 第 2 批)还没有运行证据,单独重启 etcd 可能让在跑的 C++ 节点进入约 181s 一轮的
-      # 失租重注册循环。
+      # 既有 etcd 容器怎样换上新镜像与这些参数:start_game.ps1 在游戏进程都没在跑时启动,compose up 按这里重建它(2026-12-11 起;
+      # 以前一律 --no-recreate、改动不生效,见 docs/design/kafka-bound-consumer-group.md §16.7)。重建等于重启本机 etcd(数据在命名卷
+      # etcd-data 里,不丢),只能与整栈重启一起做:C++ etcd 流重建(docs/design/grpc-muduo-transport.md §10.2 第 2 批)还没有运行证据,
+      # 单独重启 etcd 可能让在跑的 C++ 节点进入约 181s 一轮的失租重注册循环。所以有游戏进程在跑时,启动脚本不重建、只告警。
       - ETCD_AUTO_COMPACTION_MODE=revision
       - ETCD_AUTO_COMPACTION_RETENTION=1000000
       - ETCD_QUOTA_BACKEND_BYTES=3221225472

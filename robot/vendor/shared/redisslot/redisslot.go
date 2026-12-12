@@ -142,19 +142,23 @@ func SlotIndexTag(slot uint16) string {
 // data_service 以 player:{<id>}:<字段> 存自己的玩家字段,并按该前缀 SCAN 未索引玩家的字段;任何模块新增
 // player:{<id>}: 键都必须登记到这里,否则 data_service 可能把它当字段读出或覆盖(设计 §5.2)。
 var reservedPlayerKeySuffixes = map[string]struct{}{
-	"asset_sql_commit":        {}, // go/db 资产 SQL 提交证据(shared/assetop)
-	"owner_epoch":             {}, // 归属代次(shared/ownerepoch)
-	"owner_epoch_confirmed":   {}, // 已确认落盘的归属代次(shared/ownerepoch ConfirmedKey)
-	"handoff":                 {}, // 已落盘标记(shared/ownerepoch)
-	"handoff_fence":           {}, // 交接资格(shared/handofffence)
-	"location":                {}, // 位置
-	"location_revision":       {}, // 位置修订
-	"location_revision_floor": {}, // 位置修订下限
-	"leave_release_wait":      {}, // 离场释放等待
-	"leave_tomb":              {}, // 离场墓碑
-	"channel_switch_cooldown": {}, // 换线冷却
-	"login_generation":        {}, // 登录代次
-	"sync_digest":             {}, // 同步摘要
+	"asset_sql_commit":           {}, // go/db 资产 SQL 提交证据(shared/assetop)
+	"owner_epoch":                {}, // 归属代次(shared/ownerepoch)
+	"owner_epoch_confirmed":      {}, // 已确认落盘的归属代次(shared/ownerepoch ConfirmedKey)
+	"owner_epoch_store_observed": {}, // 存档写权行上见过的代次(shared/ownerepoch StoreObservedKey)
+	"holder_lease":               {}, // 持有者存活租约(shared/ownerepoch HolderLeaseKey)
+	"handoff":                    {}, // 已落盘标记(shared/ownerepoch)
+	"handoff_fence":              {}, // 交接资格(shared/handofffence)
+	"hosted_presence":            {}, // 离线托管在场心跳(HostedPresenceKey)
+	"hosted_return":              {}, // 离线托管归位信息(HostedReturnKey)
+	"location":                   {}, // 位置
+	"location_revision":          {}, // 位置修订
+	"location_revision_floor":    {}, // 位置修订下限
+	"leave_release_wait":         {}, // 离场释放等待
+	"leave_tomb":                 {}, // 离场墓碑
+	"channel_switch_cooldown":    {}, // 换线冷却
+	"login_generation":           {}, // 登录代次
+	"sync_digest":                {}, // 同步摘要
 }
 
 // IsReservedPlayerKeySuffix 报告 player:{<id>}:<suffix> 是否是其他模块的玩家域键。

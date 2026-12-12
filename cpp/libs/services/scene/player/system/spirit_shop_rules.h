@@ -42,7 +42,6 @@ namespace spirit_shop_rules
 	struct ResolvedLimitGroup
 	{
 		uint32_t groupId{0};
-		std::string name;
 		uint32_t resetKind{kResetLifetime};
 		uint32_t maxWeight{0};
 	};
@@ -52,10 +51,7 @@ namespace spirit_shop_rules
 		uint32_t goodsId{0};
 		uint32_t tabId{0};
 		uint32_t sortOrder{0};
-		std::string name;
-		std::string description;
 		std::string iconKey;
-		std::string badgeText;
 		uint32_t currencyType{1};
 		uint64_t unitPrice{0};
 		uint32_t maxBuyPerRequest{1};

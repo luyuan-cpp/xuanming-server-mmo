@@ -37,7 +37,9 @@ func (l *GuildLogic) UnlockGuildEmblem(ctx context.Context, req *pb.UnlockGuildE
 		}, nil
 	}
 	resp, _, err := withClientRequest(req.GetClientRequestId(),
-		func() (*pb.UnlockGuildEmblemResponse, string, bool, error) { return l.replayEmblemUnlock(ctx, eco, req) },
+		func() (*pb.UnlockGuildEmblemResponse, string, bool, error) {
+			return l.replayEmblemUnlock(ctx, eco, req)
+		},
 		func() (*pb.UnlockGuildEmblemResponse, string, error) { return l.unlockEmblemOnce(ctx, eco, req) },
 		func(r *pb.UnlockGuildEmblemResponse) bool { return r.GetOpId() != 0 })
 	return resp, err

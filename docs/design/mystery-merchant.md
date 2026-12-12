@@ -75,7 +75,7 @@ scene_manager 出任何错,最坏结果是「这一轮没有商人」,不会多�
 - **报价防呆**:客户端把它在货架上看到的这件商品原样回传 —— 每份折后价、结算货币、物品、每份数量。
   服务端现算的有任何一项不一样就拒绝(`ShelfChanged`)并让客户端刷新。配表热更、scene 与 scene_manager 表版本不一致时,
   玩家付出的和拿到的永远是他点下购买时看到的那一份(只核价格的话,「价格没变、物品换了」会漏过去)。
-- 客户端零配表:商品名、图标、原价、折后价、限购、已购数全部由服务端下发。
+- 图标、原价、折后价、限购、已购数由服务端下发;商品名与说明由客户端按 `goods_id` / `item_config_id` 查自己的配置表（2026-12-11 修订，见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节）。
 - 玩家存档:`player_database.mystery_merchant = 21`(`PlayerMysteryMerchantComp`:`round_id` + `purchases[]`)。
   18 / 19 / 20 已被存储围栏与收件箱账本占用;按加列纪律取 20 之后的下一个空闲号,声明在末尾。
   只记当前这一轮;轮次号不同 = 整份作废。轮次号不含 zone:跨 zone 访客在两个 zone 的同一个时间窗里共用这一份记录

@@ -781,7 +781,7 @@ Pod 模板带只哈希这把密钥的指纹 `mmorpg.io/<Secret 名>-hash`,换密
   - `manifests/go-svc/data-service.yaml` 的 Deployment **2026-10-08 起是 2 副本 + RollingUpdate(maxSurge 1 / maxUnavailable 0)+ 反亲和 + 同文件 PDB**
     (docs/design/no-single-node-horizontal-scaling-20261001.md §4)。以前钉成 `Recreate` + `replicas: 1` 的理由(快照去重靠「单条语句 + 间隙锁」,
     两个实例互相等锁)已经过时:去重现在是唯一键 `uk_snapshot_guid_nz` + ON DUPLICATE KEY;消费者是 consumer group,分区在实例间独占分配;
-    发号由发号器在 etcd 上按 CAS 预留整块、各副本各发各的块(docs/ops/id-issuer-runbook.md),副本之间不等锁。多副本的两个服务侧前提:启动期迁移由库级命名锁串行;ConfigMap 写 `Store.Required: true`,store 装配不起来就拒启。
+    发号由发号器在 etcd 上按 CAS 预留整块、各副本各发各的块(docs/ops/id-issuer-runbook.md),副本之间不等锁。多副本的两个服务侧前提:常驻进程不跑迁移(`Schema.AutoMigrate=true` 直接拒启,表由下一条的 `data-service-migrate` Job 建);ConfigMap 写 `Store.Required: true`,store 装配不起来就拒启。
   - **建表改由 `data-service-migrate` Job 做**(2026-10-30 起发号不用数据库,迁移不再种号段行;`manifests/go-svc/data-service-migrate.yaml`,目录条目 `MigrateJob`):
     `Apply-OneGoSvc` 在 ConfigMap 之后、Deployment 之前 apply 它,staging / prod 恒等它 Complete(与 trade / friend 同一条门禁)。
     每个 zone 各跑一份,迁的是同一批库,由 `GET_LOCK` 串行;锁忙以退出码 3 重试。已经齐全、K 对得上的库直接跳过,返回 0,不换 generation,所以重复跑不会失败。半成品库以退出码 1 失败,要人工处理。以前这一步靠人手工跑 `-migrate`,全新集群上没人跑。
@@ -963,7 +963,9 @@ trade 是全局池服务(`$GoSvcCatalogue.trade`,`Global = $true`):`infra-up` / 
   trade 与 friend / guild / mail / rank 一样把「缺普通索引」升级成退出码 4(需人工),常驻启动同样拒启(2026-11-12 起):
   schemamigrate 不给已有的表补建普通索引,按错误里列出的表名与索引名手工 `ADD INDEX`,开发期也可以删库重建。
   - **门禁**(D-14 第 4 条,**不受 `-WaitReady` 控制**):`staging` / `prod` 恒等 Job Complete 才 apply trade Deployment;
-    `dev` 档只在 `-WaitReady` 下等(dev 的 `AutoMigrate=true`,服务启动期自己也会在同一把锁下迁移)。
+    `dev` 档只在 `-WaitReady` 下等,不等时靠服务 Pod 的 init 重试收敛(`k8s_deploy.ps1` 的 `Apply-GoSvcMigrateJob`)。
+    常驻 trade 不建表:dev 的 ConfigMap 镜像 `go/trade/etc/trade.yaml` 的 `AutoMigrate: false`,写 true 直接拒启
+    (2026-12-11 更正:原文写「dev 的 `AutoMigrate=true`,服务启动期自己也会在同一把锁下迁移」,已不成立)。
   - **等待预算**:两段 Job 等待(下面的在途检查与终态轮询)各用 `max(-WaitTimeoutSeconds, 300)` 秒。默认 180s 装不下
     "调度 / 拉镜像 + initContainer 等 3306(≤ 158s)+ 迁移",所以脚本有下限 `$GoSvcMigrateJobMinWaitSeconds = 300`;
     它与 `trade-migrate.yaml` 的 `WAIT_MYSQL_TIMEOUT_SECONDS` 联动,**改其一必须核对另一个**。Job 前面的 `deploy/mysql` rollout 等待
@@ -2669,6 +2671,9 @@ match 的 `Redis` 段与 mail 的回落段指向核心单实例,取 `redis-auth`
 - **四处统一钉** `apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837`:
   `manifests/infra/kafka.yaml`(同时显式设 `imagePullPolicy: IfNotPresent`)、`manifests/infra/kafka-topic-init.yaml`、
   `deploy/docker-compose.yml` 的 `kafka` 与 `kafka-topic-init`。四处的 tag 与 digest 必须完全相同,改一处就是四处同改。
+  (2026-12-11 订正:当时漏了 Docker 调试栈 `deploy/debug/compose.game.yml` 的 `kafka` 与 `kafka-init`,缺省一直是浮动的
+  `apache/kafka:latest`,当天补成同一个引用,一共六处。只靠文字写「四处同改」没挡住,现在由
+  `tools/scripts/tests/infra_image_pin_contract.tests.ps1` 以 K8s 清单为准逐字核对,mysql、单实例 redis、match 私有集群同样在内。)
 - **为什么**:以前是浮动 tag `apache/kafka:latest`,且没设 `imagePullPolicy`(`:latest` 缺省 `Always`)。PVC 化之后,
   一次重启就可能让新版本 broker 去读旧版本写下的日志目录与 KRaft 元数据,版本在无人察觉时漂移。另外 group coordinator
   与 OffsetDelete(`kafka-consumer-groups.sh --delete-offsets`)的语义会随镜像变化,`tools/scripts/kafka_offset_reset.ps1` 依赖它们。
@@ -2689,7 +2694,7 @@ match 的 `Redis` 段与 mail 的回落段指向核心单实例,取 `redis-auth`
 - **升级步骤**(换版本时):
   1. `docker buildx imagetools inspect apache/kafka:<新版本>`,取输出里的 `Digest:` 行(多平台 index 的 digest,
      不是某一个平台的 manifest digest);
-  2. 四处同改为 `apache/kafka:<新版本>@<digest>`;
+  2. 六处同改为 `apache/kafka:<新版本>@<digest>`(上面四处加调试栈两处的缺省值;`infra_image_pin_contract.tests.ps1` 漏一处就红);
   3. 本机 `docker compose -f deploy/docker-compose.yml up -d kafka kafka-topic-init`:`kafka-topic-init` 必须以 0 退出,
      `docker exec kafka /opt/kafka/bin/kafka-topics.sh --version` 显示新版本,并按上面「文件描述符」一条核一遍入口路径;
   4. 在新版本上重新核对运维脚本依赖的 `kafka-consumer-groups.sh` 行为,逐条记下原始输出与退出码:

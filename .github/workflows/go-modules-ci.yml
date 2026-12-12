@@ -37,9 +37,10 @@ on:
       # 生成器源码：只有 persist-schema-ledger 与 proto-binding-drift 两个 job 关心，但 paths 过滤是整个 workflow 的
       - "tools/proto_generator/**"
       - ".github/workflows/go-modules-ci.yml"
-      # 下面四项只有 proto-binding-drift 关心：C++ 协议生成物、配置表 proto 与它的 C++ 绑定（Go 绑定在 go/** 里），
-      # 以及它装 protoc 用的 action
+      # 下面五项只有 proto-binding-drift 关心：C++ 协议生成物、配置表 proto 与它的 C++ 绑定（Go 绑定在 go/** 里），
+      # C++ 的号常量头文件，以及它装 protoc 用的 action
       - "cpp/generated/proto/**"
+      - "cpp/generated/rpc/service_metadata/**"
       - "generated/code/proto/**"
       - "cpp/generated/table/proto/**"
       - ".github/actions/setup-protoc/**"
@@ -249,6 +250,8 @@ jobs:
   # 两条生成链：协议 proto/ → go/proto、cpp/generated/proto；配置表 generated/code/proto →
   # go/shared/generated/pb/table、cpp/generated/table/proto。只装固定版本的 protoc、不装任何插件：测试把 .proto
   # 编成描述符集，与每个 *.pb.go、*.pb.cc 内嵌的描述符逐个比对，不受插件版本、平台和换行影响，也不用编译 C++。
+  # 同一个包的 derived_ids_test.go 查生成器从描述符推导出来的东西：proto/message_id.txt、event_id.txt 与 proto 的
+  # RPC 方法、事件一一对应，Go / C++ 的号常量与号文件相同，路由服的路由表收齐了客户端协议的方法。
   # 测试放在生成器模块、只跑这一个包，理由同上面的 persist-schema-ledger。
   # 测试在本机找不到 protoc 会跳过，在 CI 里（CI=true）找不到直接判红，所以去掉安装 protoc 那一步会红而不会空转成绿。
   # 红了：协议跑 dev_tools.ps1 -Command proto-gen-run，配置表在 tools/data_table_exporter 下跑 python run.py，

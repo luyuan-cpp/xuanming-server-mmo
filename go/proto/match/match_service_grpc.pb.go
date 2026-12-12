@@ -62,6 +62,7 @@ const (
 	MatchService_GetTournamentPredictionBoard_FullMethodName    = "/match.MatchService/GetTournamentPredictionBoard"
 	MatchService_BanTournamentLeyline_FullMethodName            = "/match.MatchService/BanTournamentLeyline"
 	MatchService_GetTournamentHighlights_FullMethodName         = "/match.MatchService/GetTournamentHighlights"
+	MatchService_GmAdvanceTournamentStage_FullMethodName        = "/match.MatchService/GmAdvanceTournamentStage"
 	MatchService_CreateJianghuDuelInvite_FullMethodName         = "/match.MatchService/CreateJianghuDuelInvite"
 	MatchService_ConfirmJianghuDuelMember_FullMethodName        = "/match.MatchService/ConfirmJianghuDuelMember"
 	MatchService_RespondJianghuDuelInvite_FullMethodName        = "/match.MatchService/RespondJianghuDuelInvite"
@@ -161,6 +162,11 @@ type MatchServiceClient interface {
 	// ---- 全服赛季战队锦标赛《群仙问道赛》V4(docs/planning/season-team-tournament-v4.md):请求只认会话本人 ----
 	BanTournamentLeyline(ctx context.Context, in *BanTournamentLeylineRequest, opts ...grpc.CallOption) (*BanTournamentLeylineResponse, error)
 	GetTournamentHighlights(ctx context.Context, in *GetTournamentHighlightsRequest, opts ...grpc.CallOption) (*GetTournamentHighlightsResponse, error)
+	// ---- 《群仙问道赛》开发期 GM:把当前赛季推进到下一阶段(docs/design/smoke-only-defect-gates.md 第 7 节 B) ----
+	// 只在 dev / test 运行模式放行,与 GmSetPlayerLevel 同一条放行链:gate 按消息号拦
+	// (cpp/nodes/gate/gate_gm_client_messages.h、SECURITY.md §3),match 再按 MATCH_RUN_MODE 拦一次。
+	// 生产两道都关,没有配置项能打开。
+	GmAdvanceTournamentStage(ctx context.Context, in *GmAdvanceTournamentStageRequest, opts ...grpc.CallOption) (*GmAdvanceTournamentStageResponse, error)
 	// ---- 江湖恩怨与天墉生死状一期(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):请求只认会话本人 ----
 	CreateJianghuDuelInvite(ctx context.Context, in *CreateJianghuDuelInviteRequest, opts ...grpc.CallOption) (*CreateJianghuDuelInviteResponse, error)
 	ConfirmJianghuDuelMember(ctx context.Context, in *ConfirmJianghuDuelMemberRequest, opts ...grpc.CallOption) (*ConfirmJianghuDuelMemberResponse, error)
@@ -607,6 +613,16 @@ func (c *matchServiceClient) GetTournamentHighlights(ctx context.Context, in *Ge
 	return out, nil
 }
 
+func (c *matchServiceClient) GmAdvanceTournamentStage(ctx context.Context, in *GmAdvanceTournamentStageRequest, opts ...grpc.CallOption) (*GmAdvanceTournamentStageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GmAdvanceTournamentStageResponse)
+	err := c.cc.Invoke(ctx, MatchService_GmAdvanceTournamentStage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *matchServiceClient) CreateJianghuDuelInvite(ctx context.Context, in *CreateJianghuDuelInviteRequest, opts ...grpc.CallOption) (*CreateJianghuDuelInviteResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateJianghuDuelInviteResponse)
@@ -875,6 +891,11 @@ type MatchServiceServer interface {
 	// ---- 全服赛季战队锦标赛《群仙问道赛》V4(docs/planning/season-team-tournament-v4.md):请求只认会话本人 ----
 	BanTournamentLeyline(context.Context, *BanTournamentLeylineRequest) (*BanTournamentLeylineResponse, error)
 	GetTournamentHighlights(context.Context, *GetTournamentHighlightsRequest) (*GetTournamentHighlightsResponse, error)
+	// ---- 《群仙问道赛》开发期 GM:把当前赛季推进到下一阶段(docs/design/smoke-only-defect-gates.md 第 7 节 B) ----
+	// 只在 dev / test 运行模式放行,与 GmSetPlayerLevel 同一条放行链:gate 按消息号拦
+	// (cpp/nodes/gate/gate_gm_client_messages.h、SECURITY.md §3),match 再按 MATCH_RUN_MODE 拦一次。
+	// 生产两道都关,没有配置项能打开。
+	GmAdvanceTournamentStage(context.Context, *GmAdvanceTournamentStageRequest) (*GmAdvanceTournamentStageResponse, error)
 	// ---- 江湖恩怨与天墉生死状一期(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):请求只认会话本人 ----
 	CreateJianghuDuelInvite(context.Context, *CreateJianghuDuelInviteRequest) (*CreateJianghuDuelInviteResponse, error)
 	ConfirmJianghuDuelMember(context.Context, *ConfirmJianghuDuelMemberRequest) (*ConfirmJianghuDuelMemberResponse, error)
@@ -1033,6 +1054,9 @@ func (UnimplementedMatchServiceServer) BanTournamentLeyline(context.Context, *Ba
 }
 func (UnimplementedMatchServiceServer) GetTournamentHighlights(context.Context, *GetTournamentHighlightsRequest) (*GetTournamentHighlightsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTournamentHighlights not implemented")
+}
+func (UnimplementedMatchServiceServer) GmAdvanceTournamentStage(context.Context, *GmAdvanceTournamentStageRequest) (*GmAdvanceTournamentStageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GmAdvanceTournamentStage not implemented")
 }
 func (UnimplementedMatchServiceServer) CreateJianghuDuelInvite(context.Context, *CreateJianghuDuelInviteRequest) (*CreateJianghuDuelInviteResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateJianghuDuelInvite not implemented")
@@ -1850,6 +1874,24 @@ func _MatchService_GetTournamentHighlights_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchService_GmAdvanceTournamentStage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GmAdvanceTournamentStageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GmAdvanceTournamentStage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GmAdvanceTournamentStage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GmAdvanceTournamentStage(ctx, req.(*GmAdvanceTournamentStageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MatchService_CreateJianghuDuelInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateJianghuDuelInviteRequest)
 	if err := dec(in); err != nil {
@@ -2362,6 +2404,10 @@ var MatchService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTournamentHighlights",
 			Handler:    _MatchService_GetTournamentHighlights_Handler,
+		},
+		{
+			MethodName: "GmAdvanceTournamentStage",
+			Handler:    _MatchService_GmAdvanceTournamentStage_Handler,
 		},
 		{
 			MethodName: "CreateJianghuDuelInvite",

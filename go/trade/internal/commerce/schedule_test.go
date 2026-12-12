@@ -108,7 +108,9 @@ func TestShardFiltersFollowOwns(t *testing.T) {
 // 拍品结案(成交或按撤单)的那一步回它引用的出价,供 advance 提交之后唤醒(delivery_order.go 的拍卖退回靠它及时退款);其余情况回 0。
 func TestFinishedLotBid(t *testing.T) {
 	w := &tradepb.TradeCommerceWorkflow{WinningBidId: 42}
-	lot := func(status uint32) *tradepb.TradeCommerceRecord { return &tradepb.TradeCommerceRecord{Kind: 5, Status: status} }
+	lot := func(status uint32) *tradepb.TradeCommerceRecord {
+		return &tradepb.TradeCommerceRecord{Kind: 5, Status: status}
+	}
 	cases := []struct {
 		name          string
 		before, after *tradepb.TradeCommerceRecord

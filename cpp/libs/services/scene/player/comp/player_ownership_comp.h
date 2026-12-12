@@ -212,12 +212,14 @@ struct PlayerHomeZoneComp
 // 没有不带围栏的写。
 // 重连 / 顶号路径若请求带非 0 epoch,取 max 更新:epoch 单调,Redis 当前值 ≥ 见过的最大值,
 // 取 max 能挡住两条乱序到达的路由请求把缓存值倒退、进而把自己误判成被废黜。
-// 写入口只有两个:路由(EnterScene 的 ctx.ownerEpoch)与 ResolveTravelOutcome 的 B5 采纳(同样取 max,
-// 前提见文件头"唯一的非路由写入口")。
+// 写入口只有三个,都只升不降:路由(EnterScene 的 ctx.ownerEpoch);换了客户端的复用认领成功(CompleteReuseAfterClaim,
+// 取认领响应里的代次,那也是某次路由给的);ResolveTravelOutcome 的 B5 采纳(前提见文件头"唯一的非路由写入口")。
 struct PlayerOwnerEpochComp
 {
 	uint64_t epoch{0};
-	// 只由本次已确认入场的原 fence 登记回包写入；冻结/退出/补写不得反查新 holder。
+	// 只由本次已确认入场的原 fence 登记回包写入(AdoptRoleAdmission:入场时,换了客户端的复用提前到发起认领时),
+	// 以及本实体自己那次交接撤销 / 恢复成功时换成新原件；冻结/退出/补写不得反查新 holder。
+	// 里面的 E 可能比上面的 epoch 大:等认领期间登记已是新的,写权还没有结论。
 	std::string handoffFence;
 };
 

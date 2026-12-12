@@ -100,9 +100,9 @@ func (s *Stats) TokenRefreshFail()        { s.tokenRefreshFail.Add(1) }
 // QueueEntered records that a robot hit code=100 (any source) at least once.
 // Idempotent within a single robot's lifecycle is the caller's contract — we
 // just count events so the report shows "this run had N queue events".
-func (s *Stats) QueueEntered()               { s.queueEntered.Add(1) }
-func (s *Stats) QueueAdmittedAfterWait()     { s.queueAdmittedAfterWait.Add(1) }
-func (s *Stats) QueueExpiredToken()          { s.queueExpiredToken.Add(1) }
+func (s *Stats) QueueEntered()           { s.queueEntered.Add(1) }
+func (s *Stats) QueueAdmittedAfterWait() { s.queueAdmittedAfterWait.Add(1) }
+func (s *Stats) QueueExpiredToken()      { s.queueExpiredToken.Add(1) }
 
 // QueueWait records the time a single robot spent waiting in the queue
 // (from first code=100 response to final code=0 admit). Used to surface
@@ -131,7 +131,7 @@ func (s *Stats) QueueRankSeen(rank int64) {
 // 重新走 AssignGate" 的反弹。R17 R2 收尾的核心信号:Round 19 这个值应该接近 0
 // (gateTokenTTL 拉长到 10min 后,robot polling→VerifyGateToken 链路延迟应当
 // 完全覆盖掉 token TTL 窗口)。
-func (s *Stats) GateTokenRetry() { s.gateTokenRetry.Add(1) }
+func (s *Stats) GateTokenRetry()            { s.gateTokenRetry.Add(1) }
 func (s *Stats) GateTokenRetryCount() int64 { return s.gateTokenRetry.Load() }
 
 // StartReporter prints a summary every interval until stop is closed.

@@ -276,3 +276,30 @@
     - [ ] **预发环境走一遍**：按 README 第 7 步走注册、登录、找回密码、桌面 / 安卓 / iOS 各一次「官方账号登录」（安卓多试几台国产机与自带浏览器）、改密后被踢下线、授权地址加 `&prompt=none` 回 403；页面缺接口就补进白名单与契约测试。
     - [ ] **验证（交 Gemini）**：按 `docs/handoff/passport-hardening-handoff-20261126.md` 跑生成、编译、单测、契约测试与冒烟；红了保留首错交回 Claude。
     - [ ] **Java 版服务端**：通行证渠道、注销删通行证用户、登录 / 刷新 / 重新认证前的核对与踢线、通行证回调入口，全部只在 Java 仓 `PARITY.md`「2026-11-26 官方通行证」条目登记待做，未写代码；客户端与部署清单两版共用。
+297. **TODO（Java 版）主分支 CI 修绿这一路留给 Java 的事**（2026-12-11 登记；负责人定「java 留到 todo」，经过见 `docs/design/smoke-only-defect-gates.md` 第 7 节 A）：
+    - [ ] **protobuf 生成物漂移门禁的 Java 一侧**：本仓的门禁（`tools/proto_generator/protogen/internal/protobindingdrift`）只比 Go 与 C++ 的绑定；`generated/code/proto/java`、`java/config_node` 里的表绑定与 Java 版服务端的绑定没人比。照同一思路（protoc 编出描述符集，与生成物内嵌的描述符逐个比对）在 Java 仓加一道。
+    - [ ] **nacos 镜像固定版本**：`deploy/docker-compose.yml` 的 `nacos/nacos-server` 还是 `latest`，它只给 Java 的 `nacos` profile 做 Dubbo 注册中心（`docs/design/infra-reconnect-overview.md`），start_game 不起它。按 Java 版实际用的 Nacos 客户端版本钉住；上游最新发行版是 3.3.1，3.x 与 2.x 的鉴权与端口默认值不同，不要直接钉 latest 当下解析到的那一版。
+    - [ ] **官方通行证回调密钥不粘滞**：本仓部署脚本 12-11 补上了「没设 `MMORPG_GATEWAY_PASSPORT_WEBHOOK_SECRET` 就删残留的 Secret `gateway-passport-webhook`」。Java 版做通行证回调入口时（见上面第 296 条最后一项）部署侧照这个口径：关掉的入口不留凭据。
+298. **TODO（Java 版）故障演练两轮留给 Java 的事**（2026-12-11 登记；负责人定「java 留到 todo」，经过见 `docs/design/smoke-only-defect-gates.md` 第 7 节 C）：
+    - [ ] **只杀网关时清理窗口太长**：核对 Java 版定位服务在「等持有者释放」时的重试节拍。按本仓第二轮的做法改：离场一方在应答里给建议的重试间隔（已等多久就再等多久，钳在 2~30 秒）；调用方按间隔排重试，并在信任边界上钳住；批处理期间的续期不能覆盖已经排好的截止。见本仓 `docs/design/location-release-binding.md` §19.8「第二轮」。
+    - [ ] **死实例被反复选中**：Java 版匹配选点的节点熔断按连续次数递增，封顶 300 秒；预检确认登记地址上已是另一个实例时，本副本不再选它。见本仓 `docs/design/battle-instance-loss-early-abort.md` 第 9 节末尾。
+    - [ ] **演练**：Java 版的本机演练对照本仓三个场景补齐。要确定地卡住「建房中」，Java 版战斗服按同一安全边界加故障点：只在开发 / 测试运行模式生效、启动时读一次、认不出的名字不开。
+    - 对账登记在 Java 仓 `PARITY.md`「2026-12-11 故障演练三个场景」与「2026-12-11 故障演练第二轮」两条。
+299. **TODO（Java 版）常驻进程不建表、只读查表限时、收件箱不做启动整表核对**（2026-12-11 登记，同日补全模块清单并加上收件箱一项；负责人定「java 留到 todo」，经过见 `docs/design/xuanming-port-decisions-20260910.md`「D-14 修订(2026-12-11)」与 `docs/design/player-inbox-service.md` §4.2 的 2026-12-11 修订）：
+    - [ ] **建表移出常驻启动**：Java 版下列常驻进程启动时仍执行 `PbMysql#syncAll` 或 `ensureSchema()`（建表、只扩不缩地改表、补索引）。按本仓 D-14 改：DDL 只由一次性的迁移入口执行（Java 惯用方式即可，例如独立命令或 Job），常驻进程只读核对表结构，不一致就拒启并给出补救命令。
+      - data：`DataConfiguration` → `OpsTables.sync`。
+      - friend：`FriendConfiguration` 里的 `syncAll`。
+      - guild：`GuildConfiguration` → `GuildTables.sync`；`ActivityConfiguration` → `ActivityTables.sync`；`GuildWarStore`、`GuildJianghuGrudgeService` 的 `ensureSchema()`（`CREATE TABLE IF NOT EXISTS`）。
+      - inbox：`InboxConfiguration` → `InboxTables.sync`。
+      - mail：`MailConfiguration` → `MailTables.sync`。
+      - match：`MatchFeatureConfiguration` 里 `MatchFeatureTables` / `MatchRatingTables` 的同步；`GlobalMatchStore` 构造时的 `syncAll`；`RatingConfiguration` → `BattleCompletionStore.sync`。`GlobalMatchStore` 的 `skipSchemaSync` 只给 H2 单测用，生产构造恒同步，不是开关；`RatingRankOutbox.ensureRankRemovalTable` 只有 H2 单测调用，不在启动路径上。
+      - rank：`RankConfiguration` → `RankTables.sync`。
+      - team：`TeamConfiguration` → `TeamTables.sync`。
+      - trade：`TradeConfiguration` → `TradeTables.sync`。
+    - [ ] **只读核对限时**：常驻进程的只读核对整体限时，口径同本仓（30 秒，与 match 启动查表同值；迁移入口不限时）。
+    - [ ] **收件箱删掉启动整表核对**：`InboxTables.sync` 里的 `checkRowShards`（`SELECT DISTINCT shard, player_id` 扫整表）照本仓 2026-12-11 的做法删掉，`InboxSql.checkRowShard` 读出断言保留。同一处的 `checkOwnerOriginals` 是无索引条件加 `LIMIT 1`，库里没有坏行时要读完整张条目表，同属启动代价随数据量增长，按同一口径评估。
+    - 不涉及客户端契约。对账登记在 Java 仓 `PARITY.md`「2026-12-11 常驻进程不建表、只读查表限时」与「2026-12-11 收件箱删掉启动整表核对；补全常驻建表待办的模块清单」两条。
+- **配置表文字改为客户端按 ID 查表：Java 版与 Python 版对齐**（C++ 仓 2026-12-11 已做，规则见 [localization-ui-text-system.md](../design/localization-ui-text-system.md) 第九节）
+    - [ ] **Java**：同步协议后，`SeasonService`、`AfkPassService`、`SkillCraftService`、`EquipmentCraftService`、`EquipmentDisplay`、`SpiritShopService`、`TrialJournalService` 等不再写已删除的文字字段；补写 `attribute_id`、`socket_config_id`、`crafter_title_id`、`proxy_master_player_id`、`proxy_master_title_id`；灵宠名只发自定义名并拦 `@@i18n:` 前缀；求购单的宗师署名只看 `crafter_player_id`。
+    - [ ] **Python**：`nodes/scene_season.py`、`scene_equip_craft.py`、`scene_skill_craft.py`、`scene_assets.py`、`trade/commerce_engine.py` 同上。
+    - [ ] 两版都对齐之后，从 `ServerText.xlsx` 删掉没人用的行（编号永不复用），清单在上述第九节 9.8。

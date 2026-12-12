@@ -10645,6 +10645,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchJoinIntentRecord final : publi
     kCancelledFieldNumber = 4,
     kExitPreparedFieldNumber = 10,
     kStateFieldNumber = 12,
+    kCreatedMsFieldNumber = 13,
   };
   // string request_id = 2;
   void clear_request_id() ;
@@ -10791,11 +10792,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchJoinIntentRecord final : publi
   void _internal_set_state(::uint32_t value);
 
   public:
+  // uint64 created_ms = 13;
+  void clear_created_ms() ;
+  [[nodiscard]] ::uint64_t created_ms() const;
+  void set_created_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_created_ms() const;
+  void _internal_set_created_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.MatchJoinIntentRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           0, 67,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -10836,6 +10847,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchJoinIntentRecord final : publi
     bool cancelled_;
     bool exit_prepared_;
     ::uint32_t state_;
+    ::uint64_t created_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -17025,6 +17037,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchDirectIntentRecord final : pub
     kCancelledFieldNumber = 7,
     kExitPreparedFieldNumber = 11,
     kOwnerRevisionFieldNumber = 9,
+    kCreatedMsFieldNumber = 13,
   };
   // repeated .match.MatchSpectatorRecord spectator_exits = 10;
   [[nodiscard]] int spectator_exits_size()
@@ -17172,11 +17185,21 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchDirectIntentRecord final : pub
   void _internal_set_owner_revision(::uint64_t value);
 
   public:
+  // uint64 created_ms = 13;
+  void clear_created_ms() ;
+  [[nodiscard]] ::uint64_t created_ms() const;
+  void set_created_ms(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_created_ms() const;
+  void _internal_set_created_ms(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:match.MatchDirectIntentRecord)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 12,
+      ::google::protobuf::internal::TcParseTable<4, 13,
                           1, 59,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -17217,6 +17240,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MatchDirectIntentRecord final : pub
     bool cancelled_;
     bool exit_prepared_;
     ::uint64_t owner_revision_;
+    ::uint64_t created_ms_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -20607,6 +20631,30 @@ inline void MatchJoinIntentRecord::_internal_set_state(::uint32_t value) {
   _impl_.state_ = value;
 }
 
+// uint64 created_ms = 13;
+inline void MatchJoinIntentRecord::clear_created_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint64_t MatchJoinIntentRecord::created_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchJoinIntentRecord.created_ms)
+  return _internal_created_ms();
+}
+inline void MatchJoinIntentRecord::set_created_ms(::uint64_t value) {
+  _internal_set_created_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:match.MatchJoinIntentRecord.created_ms)
+}
+inline ::uint64_t MatchJoinIntentRecord::_internal_created_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.created_ms_;
+}
+inline void MatchJoinIntentRecord::_internal_set_created_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // MatchDirectIntentRecord
@@ -21048,6 +21096,30 @@ inline void MatchDirectIntentRecord::set_allocated_start_original(::std::string*
     _impl_.start_original_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:match.MatchDirectIntentRecord.start_original)
+}
+
+// uint64 created_ms = 13;
+inline void MatchDirectIntentRecord::clear_created_ms() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = ::uint64_t{0u};
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+}
+inline ::uint64_t MatchDirectIntentRecord::created_ms() const {
+  // @@protoc_insertion_point(field_get:match.MatchDirectIntentRecord.created_ms)
+  return _internal_created_ms();
+}
+inline void MatchDirectIntentRecord::set_created_ms(::uint64_t value) {
+  _internal_set_created_ms(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  // @@protoc_insertion_point(field_set:match.MatchDirectIntentRecord.created_ms)
+}
+inline ::uint64_t MatchDirectIntentRecord::_internal_created_ms() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.created_ms_;
+}
+inline void MatchDirectIntentRecord::_internal_set_created_ms(::uint64_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.created_ms_ = value;
 }
 
 // -------------------------------------------------------------------

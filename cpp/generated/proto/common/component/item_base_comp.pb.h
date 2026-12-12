@@ -263,8 +263,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SealedSkillBookData final : public 
     kCrafterNameFieldNumber = 4,
     kSkillTableIdFieldNumber = 1,
     kScrollIdFieldNumber = 2,
-    kCrafterPlayerIdFieldNumber = 5,
     kRarityTierFieldNumber = 3,
+    kCrafterTitleIdFieldNumber = 6,
+    kCrafterPlayerIdFieldNumber = 5,
   };
   // string crafter_name = 4;
   void clear_crafter_name() ;
@@ -301,16 +302,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SealedSkillBookData final : public 
   void _internal_set_scroll_id(::uint32_t value);
 
   public:
-  // uint64 crafter_player_id = 5;
-  void clear_crafter_player_id() ;
-  [[nodiscard]] ::uint64_t crafter_player_id() const;
-  void set_crafter_player_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_crafter_player_id() const;
-  void _internal_set_crafter_player_id(::uint64_t value);
-
-  public:
   // uint32 rarity_tier = 3;
   void clear_rarity_tier() ;
   [[nodiscard]] ::uint32_t rarity_tier() const;
@@ -321,11 +312,31 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SealedSkillBookData final : public 
   void _internal_set_rarity_tier(::uint32_t value);
 
   public:
+  // uint32 crafter_title_id = 6;
+  void clear_crafter_title_id() ;
+  [[nodiscard]] ::uint32_t crafter_title_id() const;
+  void set_crafter_title_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_crafter_title_id() const;
+  void _internal_set_crafter_title_id(::uint32_t value);
+
+  public:
+  // uint64 crafter_player_id = 5;
+  void clear_crafter_player_id() ;
+  [[nodiscard]] ::uint64_t crafter_player_id() const;
+  void set_crafter_player_id(::uint64_t value);
+
+  private:
+  ::uint64_t _internal_crafter_player_id() const;
+  void _internal_set_crafter_player_id(::uint64_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:SealedSkillBookData)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
+      ::google::protobuf::internal::TcParseTable<3, 6,
                           0, 40,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -357,8 +368,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SealedSkillBookData final : public 
     ::google::protobuf::internal::ArenaStringPtr crafter_name_;
     ::uint32_t skill_table_id_;
     ::uint32_t scroll_id_;
-    ::uint64_t crafter_player_id_;
     ::uint32_t rarity_tier_;
+    ::uint32_t crafter_title_id_;
+    ::uint64_t crafter_player_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1208,6 +1220,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
     kEnhanceLevelFieldNumber = 2,
     kEnhancePityCountFieldNumber = 5,
     kCrafterPlayerIdFieldNumber = 7,
+    kCrafterTitleIdFieldNumber = 8,
   };
   // repeated .EquipAffix affixes = 1;
   [[nodiscard]] int affixes_size()
@@ -1317,12 +1330,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
   void _internal_set_crafter_player_id(::uint64_t value);
 
   public:
+  // uint32 crafter_title_id = 8;
+  void clear_crafter_title_id() ;
+  [[nodiscard]] ::uint32_t crafter_title_id() const;
+  void set_crafter_title_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_crafter_title_id() const;
+  void _internal_set_crafter_title_id(::uint32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:EquipInstanceData)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          3, 38,
+      ::google::protobuf::internal::TcParseTable<3, 8,
+                          3, 46,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1357,6 +1380,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED EquipInstanceData final : public ::
     ::uint32_t enhance_level_;
     ::uint32_t enhance_pity_count_;
     ::uint64_t crafter_player_id_;
+    ::uint32_t crafter_title_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -2217,6 +2241,30 @@ inline void EquipInstanceData::_internal_set_crafter_player_id(::uint64_t value)
   _impl_.crafter_player_id_ = value;
 }
 
+// uint32 crafter_title_id = 8;
+inline void EquipInstanceData::clear_crafter_title_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.crafter_title_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+}
+inline ::uint32_t EquipInstanceData::crafter_title_id() const {
+  // @@protoc_insertion_point(field_get:EquipInstanceData.crafter_title_id)
+  return _internal_crafter_title_id();
+}
+inline void EquipInstanceData::set_crafter_title_id(::uint32_t value) {
+  _internal_set_crafter_title_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  // @@protoc_insertion_point(field_set:EquipInstanceData.crafter_title_id)
+}
+inline ::uint32_t EquipInstanceData::_internal_crafter_title_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.crafter_title_id_;
+}
+inline void EquipInstanceData::_internal_set_crafter_title_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.crafter_title_id_ = value;
+}
+
 // -------------------------------------------------------------------
 
 // SealedSkillBookData
@@ -2273,7 +2321,7 @@ inline void SealedSkillBookData::_internal_set_scroll_id(::uint32_t value) {
 inline void SealedSkillBookData::clear_rarity_tier() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rarity_tier_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t SealedSkillBookData::rarity_tier() const {
   // @@protoc_insertion_point(field_get:SealedSkillBookData.rarity_tier)
@@ -2281,7 +2329,7 @@ inline ::uint32_t SealedSkillBookData::rarity_tier() const {
 }
 inline void SealedSkillBookData::set_rarity_tier(::uint32_t value) {
   _internal_set_rarity_tier(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SealedSkillBookData.rarity_tier)
 }
 inline ::uint32_t SealedSkillBookData::_internal_rarity_tier() const {
@@ -2361,7 +2409,7 @@ inline void SealedSkillBookData::set_allocated_crafter_name(::std::string* PROTO
 inline void SealedSkillBookData::clear_crafter_player_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.crafter_player_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint64_t SealedSkillBookData::crafter_player_id() const {
   // @@protoc_insertion_point(field_get:SealedSkillBookData.crafter_player_id)
@@ -2369,7 +2417,7 @@ inline ::uint64_t SealedSkillBookData::crafter_player_id() const {
 }
 inline void SealedSkillBookData::set_crafter_player_id(::uint64_t value) {
   _internal_set_crafter_player_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SealedSkillBookData.crafter_player_id)
 }
 inline ::uint64_t SealedSkillBookData::_internal_crafter_player_id() const {
@@ -2379,6 +2427,30 @@ inline ::uint64_t SealedSkillBookData::_internal_crafter_player_id() const {
 inline void SealedSkillBookData::_internal_set_crafter_player_id(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.crafter_player_id_ = value;
+}
+
+// uint32 crafter_title_id = 6;
+inline void SealedSkillBookData::clear_crafter_title_id() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.crafter_title_id_ = 0u;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+}
+inline ::uint32_t SealedSkillBookData::crafter_title_id() const {
+  // @@protoc_insertion_point(field_get:SealedSkillBookData.crafter_title_id)
+  return _internal_crafter_title_id();
+}
+inline void SealedSkillBookData::set_crafter_title_id(::uint32_t value) {
+  _internal_set_crafter_title_id(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  // @@protoc_insertion_point(field_set:SealedSkillBookData.crafter_title_id)
+}
+inline ::uint32_t SealedSkillBookData::_internal_crafter_title_id() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.crafter_title_id_;
+}
+inline void SealedSkillBookData::_internal_set_crafter_title_id(::uint32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.crafter_title_id_ = value;
 }
 
 // -------------------------------------------------------------------

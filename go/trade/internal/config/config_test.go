@@ -69,7 +69,7 @@ func TestEtcYamlContractValues(t *testing.T) {
 	if c.MySQL.DBName != data.DatabaseName {
 		t.Errorf("MySQL.DBName = %q, want %q", c.MySQL.DBName, data.DatabaseName)
 	}
-	if c.ShouldAutoMigrate() {
+	if c.AutoMigrateRequested() {
 		t.Error("本地dev也必须显式迁移，常驻默认仅核对表结构")
 	}
 	// 唤醒频道与选主锁在控制集群上(没写 PlayerRedis 时位置键 player:{id}:location 也在这里,DB 0)。
@@ -306,7 +306,7 @@ func TestAssetOpEnabledAcceptsSecretEnv(t *testing.T) {
 	}
 }
 
-func TestCommerceWriteRequiresGlobalTiDBAndTrustedTitles(t *testing.T) {
+func TestCommerceWriteRequiresGlobalTiDBAndValidItemIDs(t *testing.T) {
 	c := validConfig()
 	c.Market.Scope = ScopeZone
 	c.AssetOp = AssetOpConf{Enabled: true, SecretEnv: AssetOpSecretEnvPrefix + "TRADE"}
@@ -314,11 +314,11 @@ func TestCommerceWriteRequiresGlobalTiDBAndTrustedTitles(t *testing.T) {
 		t.Fatal("分区市场不得启用全服经济写面")
 	}
 	c.Market.Scope = ScopeGlobal
-	c.Commerce.ItemConfigs = []uint32{10}
+	c.Commerce.ItemConfigs = []uint32{10, 0}
 	if c.Validate() == nil {
-		t.Fatal("无可信名称的模板不得开放")
+		t.Fatal("模板 ID 0 不得进白名单")
 	}
-	c.Commerce.ItemTitles = map[string]string{"10": "玄铁"}
+	c.Commerce.ItemConfigs = []uint32{10}
 	if err := c.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -373,7 +373,7 @@ func TestRequestBudget(t *testing.T) {
 	}
 }
 
-func TestShouldAutoMigrate(t *testing.T) {
+func TestAutoMigrateRequested(t *testing.T) {
 	yes, no := true, false
 	cases := []struct {
 		name string
@@ -386,8 +386,8 @@ func TestShouldAutoMigrate(t *testing.T) {
 	}
 	for _, tc := range cases {
 		c := Config{Schema: SchemaConf{AutoMigrate: tc.v}}
-		if got := c.ShouldAutoMigrate(); got != tc.want {
-			t.Errorf("%s: ShouldAutoMigrate = %v, want %v", tc.name, got, tc.want)
+		if got := c.AutoMigrateRequested(); got != tc.want {
+			t.Errorf("%s: AutoMigrateRequested = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }

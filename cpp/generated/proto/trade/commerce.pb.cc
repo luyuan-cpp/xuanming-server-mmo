@@ -185,9 +185,9 @@ constexpr WantedSkillBookOrderView::ParseTableT_ WantedSkillBookOrderView::Inter
       0, // no _extensions_
       15, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294934528,  // skipmap
+      4294934608,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      15,  // num_field_entries
+      13,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -203,60 +203,54 @@ constexpr WantedSkillBookOrderView::ParseTableT_ WantedSkillBookOrderView::Inter
        {10, 0, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.order_id_)}},
       // uint64 poster_player_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.poster_player_id_), 4>(),
-       {16, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.poster_player_id_), 2>(),
+       {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.poster_player_id_)}},
       // string poster_name = 3;
       {::_pbi::TcParser::FastUS1,
        {26, 1, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.poster_name_)}},
       // uint32 skill_table_id = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.skill_table_id_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.skill_table_id_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.skill_table_id_)}},
-      // string skill_name = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
-        PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.skill_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 scroll_id = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.scroll_id_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.scroll_id_), 4>(),
+       {48, 4, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.scroll_id_)}},
-      // string scroll_name = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 3, 0,
-        PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.scroll_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bool require_master_signature = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WantedSkillBookOrderView, _impl_.require_master_signature_), 10>(),
-       {64, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WantedSkillBookOrderView, _impl_.require_master_signature_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.require_master_signature_)}},
       // uint64 reward_gold = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.reward_gold_), 7>(),
-       {72, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.reward_gold_), 5>(),
+       {72, 5, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.reward_gold_)}},
       // uint64 seller_net_gold = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.seller_net_gold_), 8>(),
-       {80, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.seller_net_gold_), 6>(),
+       {80, 6, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.seller_net_gold_)}},
       // .trade.WantedSkillBookOrderPhase phase = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.phase_), 9>(),
-       {88, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(WantedSkillBookOrderView, _impl_.phase_), 7>(),
+       {88, 7, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.phase_)}},
       // uint64 fulfiller_player_id = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.fulfiller_player_id_), 12>(),
-       {96, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.fulfiller_player_id_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.fulfiller_player_id_)}},
       // uint64 created_ms = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.created_ms_), 13>(),
-       {104, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.created_ms_), 11>(),
+       {104, 11, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.created_ms_)}},
       // uint64 version = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.version_), 14>(),
-       {112, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(WantedSkillBookOrderView, _impl_.version_), 12>(),
+       {112, 12, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.version_)}},
       // bool is_mine = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WantedSkillBookOrderView, _impl_.is_mine_), 11>(),
-       {120, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(WantedSkillBookOrderView, _impl_.is_mine_), 9>(),
+       {120, 9, 0,
         PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.is_mine_)}},
     }}, {{
       65535, 65535
@@ -264,42 +258,36 @@ constexpr WantedSkillBookOrderView::ParseTableT_ WantedSkillBookOrderView::Inter
       // string order_id = 1;
       {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.order_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 poster_player_id = 2;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.poster_player_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.poster_player_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string poster_name = 3;
       {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.poster_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 skill_table_id = 4;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string skill_name = 5;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.skill_name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scroll_id = 6;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.scroll_id_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string scroll_name = 7;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.scroll_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.scroll_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool require_master_signature = 8;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.require_master_signature_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.require_master_signature_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint64 reward_gold = 9;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.reward_gold_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.reward_gold_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 seller_net_gold = 10;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.seller_net_gold_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.seller_net_gold_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // .trade.WantedSkillBookOrderPhase phase = 11;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.phase_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.phase_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kOpenEnum)},
       // uint64 fulfiller_player_id = 12;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.fulfiller_player_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.fulfiller_player_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 created_ms = 13;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.created_ms_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.created_ms_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 version = 14;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.version_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.version_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // bool is_mine = 15;
-      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.is_mine_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.is_mine_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
-      "\36\10\0\13\0\12\0\13\0\0\0\0\0\0\0\0"
+      "\36\10\0\13\0\0\0\0\0\0\0\0\0\0\0\0"
       "trade.WantedSkillBookOrderView"
       "order_id"
       "poster_name"
-      "skill_name"
-      "scroll_name"
     }},
   };
 }
@@ -313,12 +301,6 @@ inline constexpr WantedSkillBookOrderView::Impl_::Impl_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         poster_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        skill_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        scroll_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         poster_player_id_{::uint64_t{0u}},
@@ -464,10 +446,10 @@ constexpr TradeOfferInstance::ParseTableT_ TradeOfferInstance::InternalGenerateP
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeOfferInstance, _impl_.count_), 3>(),
        {24, 3, 0,
         PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.count_)}},
-      // string name = 4;
+      // string pet_custom_name = 4;
       {::_pbi::TcParser::FastUS1,
        {34, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.name_)}},
+        PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.pet_custom_name_)}},
       // uint32 level = 5;
       {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeOfferInstance, _impl_.level_), 4>(),
        {40, 4, 0,
@@ -483,16 +465,16 @@ constexpr TradeOfferInstance::ParseTableT_ TradeOfferInstance::InternalGenerateP
       {PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 count = 3;
       {PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string pet_custom_name = 4;
+      {PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.pet_custom_name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 level = 5;
       {PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.level_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\30\0\0\0\4\0\0\0"
+      "\30\0\0\0\17\0\0\0"
       "trade.TradeOfferInstance"
-      "name"
+      "pet_custom_name"
     }},
   };
 }
@@ -502,7 +484,7 @@ inline constexpr TradeOfferInstance::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
+        pet_custom_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         instance_id_{::uint64_t{0u}},
@@ -616,9 +598,9 @@ constexpr TradeMarketView::ParseTableT_ TradeMarketView::InternalGenerateParseTa
       0, // no _extensions_
       4, 24,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967280,  // skipmap
+      4294967284,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      4,  // num_field_entries
+      3,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -629,38 +611,30 @@ constexpr TradeMarketView::ParseTableT_ TradeMarketView::InternalGenerateParseTa
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
       // uint32 currency_type = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.currency_type_), 3>(),
-       {32, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.currency_type_), 2>(),
+       {32, 2, 0,
         PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.currency_type_)}},
       // uint32 market_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.market_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.market_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.market_id_)}},
       // uint32 item_config_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.item_config_id_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TradeMarketView, _impl_.item_config_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.item_config_id_)}},
-      // string title = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.title_)}},
+      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 market_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.market_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.market_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 item_config_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.item_config_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string title = 3;
-      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.title_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.item_config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 currency_type = 4;
-      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.currency_type_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.currency_type_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\0\5\0\0\0\0"
-      "trade.TradeMarketView"
-      "title"
     }},
   };
 }
@@ -670,9 +644,6 @@ inline constexpr TradeMarketView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        title_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         market_id_{0u},
         item_config_id_{0u},
         currency_type_{0u} {}
@@ -693,7 +664,7 @@ inline void* PROTOBUF_NONNULL TradeMarketView::PlacementNew_(
   return ::new (mem) TradeMarketView(arena);
 }
 constexpr auto TradeMarketView::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TradeMarketView), alignof(TradeMarketView));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(TradeMarketView), alignof(TradeMarketView));
 }
 constexpr auto TradeMarketView::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -2353,11 +2324,11 @@ constexpr OfficialSkuView::ParseTableT_ OfficialSkuView::InternalGenerateParseTa
     {
       PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_._has_bits_),
       0, // no _extensions_
-      5, 56,  // max_field_number, fast_idx_mask
+      9, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967264,  // skipmap
+      4294966786,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      5,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -2369,46 +2340,68 @@ constexpr OfficialSkuView::ParseTableT_ OfficialSkuView::InternalGenerateParseTa
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint64 sku_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.sku_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.sku_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.sku_id_)}},
-      // string title = 2;
-      {::_pbi::TcParser::FastUS1,
-       {18, 0, 0,
-        PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.title_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint64 price_minor = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.price_minor_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.price_minor_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.price_minor_)}},
       // string currency = 4;
       {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
+       {34, 0, 0,
         PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.currency_)}},
       // uint64 available = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.available_), 4>(),
-       {40, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.available_), 3>(),
+       {40, 3, 0,
         PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.available_)}},
+      // uint32 grant_item_config_id = 6;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(OfficialSkuView, _impl_.grant_item_config_id_), 4>(),
+       {48, 4, 0,
+        PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_item_config_id_)}},
+      // uint32 grant_item_count = 7;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(OfficialSkuView, _impl_.grant_item_count_), 5>(),
+       {56, 5, 0,
+        PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_item_count_)}},
+      // uint32 grant_currency_type = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(OfficialSkuView, _impl_.grant_currency_type_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_currency_type_)}},
+      // uint64 grant_currency_amount = 9;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(OfficialSkuView, _impl_.grant_currency_amount_), 6>(),
+       {72, 6, 0,
+        PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_currency_amount_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint64 sku_id = 1;
-      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.sku_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string title = 2;
-      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.title_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.sku_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 price_minor = 3;
-      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.price_minor_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.price_minor_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // string currency = 4;
-      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.currency_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.currency_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint64 available = 5;
-      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.available_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.available_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      // uint32 grant_item_config_id = 6;
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_item_config_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 grant_item_count = 7;
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_item_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint32 grant_currency_type = 8;
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_currency_type_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      // uint64 grant_currency_amount = 9;
+      {PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_currency_amount_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\25\0\5\0\10\0\0\0"
+      "\25\0\0\10\0\0\0\0\0\0\0\0\0\0\0\0"
       "trade.OfficialSkuView"
-      "title"
       "currency"
     }},
   };
@@ -2419,15 +2412,16 @@ inline constexpr OfficialSkuView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        title_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         currency_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         sku_id_{::uint64_t{0u}},
         price_minor_{::uint64_t{0u}},
-        available_{::uint64_t{0u}} {}
+        available_{::uint64_t{0u}},
+        grant_item_config_id_{0u},
+        grant_item_count_{0u},
+        grant_currency_amount_{::uint64_t{0u}},
+        grant_currency_type_{0u} {}
 
 template <typename>
 constexpr OfficialSkuView::OfficialSkuView(::_pbi::ConstantInitialized,
@@ -12262,7 +12256,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.instance_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.config_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.count_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.name_),
+        PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.pet_custom_name_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeOfferInstance, _impl_.level_),
         1,
         2,
@@ -12304,17 +12298,23 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_._has_bits_),
-        8, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.sku_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.title_),
         PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.price_minor_),
         PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.currency_),
         PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.available_),
+        PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.grant_item_config_id_),
+        PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.grant_item_count_),
+        PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.grant_currency_type_),
+        PROTOBUF_FIELD_OFFSET(::trade::OfficialSkuView, _impl_.grant_currency_amount_),
+        1,
         2,
         0,
         3,
-        1,
         4,
+        5,
+        7,
+        6,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::ListOfficialSkusRequest, _impl_._has_bits_),
         5, // hasbit index offset
@@ -12482,15 +12482,13 @@ const ::uint32_t
         3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::TradeMarketView, _impl_._has_bits_),
-        7, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::TradeMarketView, _impl_.market_id_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeMarketView, _impl_.item_config_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::TradeMarketView, _impl_.title_),
         PROTOBUF_FIELD_OFFSET(::trade::TradeMarketView, _impl_.currency_type_),
+        0,
         1,
         2,
-        0,
-        3,
         0x000, // bitmap
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::ListTradeMarketsResponse, _impl_._has_bits_),
@@ -12732,14 +12730,12 @@ const ::uint32_t
         1,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_._has_bits_),
-        18, // hasbit index offset
+        16, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.order_id_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.poster_player_id_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.poster_name_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.skill_table_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.skill_name_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.scroll_id_),
-        PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.scroll_name_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.require_master_signature_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.reward_gold_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.seller_net_gold_),
@@ -12749,20 +12745,18 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.version_),
         PROTOBUF_FIELD_OFFSET(::trade::WantedSkillBookOrderView, _impl_.is_mine_),
         0,
-        4,
-        1,
-        5,
         2,
-        6,
+        1,
         3,
-        10,
-        7,
+        4,
         8,
-        9,
-        12,
-        13,
-        14,
+        5,
+        6,
+        7,
+        10,
         11,
+        12,
+        9,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::trade::CreateWantedSkillBookOrderRequest, _impl_._has_bits_),
         7, // hasbit index offset
@@ -12960,48 +12954,48 @@ static const ::_pbi::MigrationSchema
         {124, sizeof(::trade::BrowseCommerceOffersRequest)},
         {133, sizeof(::trade::BrowseCommerceOffersResponse)},
         {144, sizeof(::trade::OfficialSkuView)},
-        {157, sizeof(::trade::ListOfficialSkusRequest)},
-        {164, sizeof(::trade::ListOfficialSkusResponse)},
-        {173, sizeof(::trade::CreateOfficialOrderRequest)},
-        {182, sizeof(::trade::CreatePlayerTradeRequest)},
-        {193, sizeof(::trade::ConfirmPlayerTradeRequest)},
-        {198, sizeof(::trade::CreateConsignmentRequest)},
-        {213, sizeof(::trade::BuyConsignmentRequest)},
-        {220, sizeof(::trade::CancelConsignmentRequest)},
-        {225, sizeof(::trade::PlaceMarketOrderRequest)},
-        {242, sizeof(::trade::CancelMarketOrderRequest)},
-        {247, sizeof(::trade::MarketOrderView)},
-        {272, sizeof(::trade::MarketOrderResponse)},
-        {279, sizeof(::trade::ListMarketOrdersRequest)},
-        {286, sizeof(::trade::ListMarketOrdersResponse)},
-        {295, sizeof(::trade::GetMarketDepthRequest)},
-        {304, sizeof(::trade::MarketDepthLevel)},
-        {311, sizeof(::trade::GetMarketDepthResponse)},
-        {322, sizeof(::trade::TradeMarketView)},
-        {333, sizeof(::trade::ListTradeMarketsRequest)},
-        {334, sizeof(::trade::ListTradeMarketsResponse)},
-        {341, sizeof(::trade::CreateAuctionLotRequest)},
-        {356, sizeof(::trade::PlaceAuctionBidRequest)},
-        {365, sizeof(::trade::GetAuctionLotRequest)},
-        {370, sizeof(::trade::CancelAuctionLotRequest)},
-        {375, sizeof(::trade::AuctionLotView)},
-        {402, sizeof(::trade::AuctionLotResponse)},
-        {411, sizeof(::trade::CreateRmbConsignmentRequest)},
-        {426, sizeof(::trade::GetRmbConsignmentRequest)},
-        {431, sizeof(::trade::ListRmbConsignmentsRequest)},
-        {438, sizeof(::trade::BuyRmbConsignmentRequest)},
-        {445, sizeof(::trade::CancelRmbConsignmentRequest)},
-        {450, sizeof(::trade::RmbConsignmentView)},
-        {481, sizeof(::trade::RmbConsignmentResponse)},
-        {490, sizeof(::trade::ListRmbConsignmentsResponse)},
-        {501, sizeof(::trade::ListSellerIncomesRequest)},
-        {508, sizeof(::trade::RmbSellerIncome)},
-        {529, sizeof(::trade::ListSellerIncomesResponse)},
-        {540, sizeof(::trade::CreateWithdrawalRequest)},
-        {547, sizeof(::trade::GetWithdrawalRequest)},
-        {552, sizeof(::trade::RmbWithdrawalView)},
-        {565, sizeof(::trade::WithdrawalResponse)},
-        {572, sizeof(::trade::WantedSkillBookOrderView)},
+        {163, sizeof(::trade::ListOfficialSkusRequest)},
+        {170, sizeof(::trade::ListOfficialSkusResponse)},
+        {179, sizeof(::trade::CreateOfficialOrderRequest)},
+        {188, sizeof(::trade::CreatePlayerTradeRequest)},
+        {199, sizeof(::trade::ConfirmPlayerTradeRequest)},
+        {204, sizeof(::trade::CreateConsignmentRequest)},
+        {219, sizeof(::trade::BuyConsignmentRequest)},
+        {226, sizeof(::trade::CancelConsignmentRequest)},
+        {231, sizeof(::trade::PlaceMarketOrderRequest)},
+        {248, sizeof(::trade::CancelMarketOrderRequest)},
+        {253, sizeof(::trade::MarketOrderView)},
+        {278, sizeof(::trade::MarketOrderResponse)},
+        {285, sizeof(::trade::ListMarketOrdersRequest)},
+        {292, sizeof(::trade::ListMarketOrdersResponse)},
+        {301, sizeof(::trade::GetMarketDepthRequest)},
+        {310, sizeof(::trade::MarketDepthLevel)},
+        {317, sizeof(::trade::GetMarketDepthResponse)},
+        {328, sizeof(::trade::TradeMarketView)},
+        {337, sizeof(::trade::ListTradeMarketsRequest)},
+        {338, sizeof(::trade::ListTradeMarketsResponse)},
+        {345, sizeof(::trade::CreateAuctionLotRequest)},
+        {360, sizeof(::trade::PlaceAuctionBidRequest)},
+        {369, sizeof(::trade::GetAuctionLotRequest)},
+        {374, sizeof(::trade::CancelAuctionLotRequest)},
+        {379, sizeof(::trade::AuctionLotView)},
+        {406, sizeof(::trade::AuctionLotResponse)},
+        {415, sizeof(::trade::CreateRmbConsignmentRequest)},
+        {430, sizeof(::trade::GetRmbConsignmentRequest)},
+        {435, sizeof(::trade::ListRmbConsignmentsRequest)},
+        {442, sizeof(::trade::BuyRmbConsignmentRequest)},
+        {449, sizeof(::trade::CancelRmbConsignmentRequest)},
+        {454, sizeof(::trade::RmbConsignmentView)},
+        {485, sizeof(::trade::RmbConsignmentResponse)},
+        {494, sizeof(::trade::ListRmbConsignmentsResponse)},
+        {505, sizeof(::trade::ListSellerIncomesRequest)},
+        {512, sizeof(::trade::RmbSellerIncome)},
+        {533, sizeof(::trade::ListSellerIncomesResponse)},
+        {544, sizeof(::trade::CreateWithdrawalRequest)},
+        {551, sizeof(::trade::GetWithdrawalRequest)},
+        {556, sizeof(::trade::RmbWithdrawalView)},
+        {569, sizeof(::trade::WithdrawalResponse)},
+        {576, sizeof(::trade::WantedSkillBookOrderView)},
         {605, sizeof(::trade::CreateWantedSkillBookOrderRequest)},
         {616, sizeof(::trade::FulfillWantedSkillBookOrderRequest)},
         {625, sizeof(::trade::WantedSkillBookOrderResponse)},
@@ -13125,154 +13119,157 @@ const char descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto[] ABSL_ATT
     "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
     "essage\022(\n\006orders\030\002 \003(\0132\030.trade.CommerceO"
     "rderView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rserver_"
-    "now_ms\030\004 \001(\004\"h\n\022TradeOfferInstance\022\023\n\013in"
+    "now_ms\030\004 \001(\004\"s\n\022TradeOfferInstance\022\023\n\013in"
     "stance_id\030\001 \001(\004\022\021\n\tconfig_id\030\002 \001(\r\022\r\n\005co"
-    "unt\030\003 \001(\r\022\014\n\004name\030\004 \001(\t\022\r\n\005level\030\005 \001(\r\"\353"
-    "\001\n\021CommerceOfferView\022\'\n\005order\030\001 \001(\0132\030.tr"
-    "ade.CommerceOrderView\022*\n\006assets\030\002 \001(\0132\032."
-    "trade.TradeAssetSelection\0221\n\016item_instan"
-    "ces\030\003 \003(\0132\031.trade.TradeOfferInstance\022&\n\003"
-    "pet\030\004 \001(\0132\031.trade.TradeOfferInstance\022&\n\007"
-    "auction\030\005 \001(\0132\025.trade.AuctionLotView\"d\n\033"
-    "BrowseCommerceOffersRequest\022&\n\004kind\030\001 \001("
-    "\0162\030.trade.CommerceOrderKind\022\016\n\006cursor\030\002 "
-    "\001(\t\022\r\n\005limit\030\003 \001(\r\"\234\001\n\034BrowseCommerceOff"
-    "ersResponse\022&\n\rerror_message\030\001 \001(\0132\017.Tip"
-    "InfoMessage\022(\n\006offers\030\002 \003(\0132\030.trade.Comm"
-    "erceOfferView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rse"
-    "rver_now_ms\030\004 \001(\004\"j\n\017OfficialSkuView\022\016\n\006"
-    "sku_id\030\001 \001(\004\022\r\n\005title\030\002 \001(\t\022\023\n\013price_min"
-    "or\030\003 \001(\004\022\020\n\010currency\030\004 \001(\t\022\021\n\tavailable\030"
-    "\005 \001(\004\">\n\027ListOfficialSkusRequest\022\024\n\014afte"
-    "r_sku_id\030\001 \001(\004\022\r\n\005limit\030\002 \001(\r\"}\n\030ListOff"
-    "icialSkusResponse\022&\n\rerror_message\030\001 \001(\013"
-    "2\017.TipInfoMessage\022$\n\004skus\030\002 \003(\0132\026.trade."
-    "OfficialSkuView\022\023\n\013next_sku_id\030\003 \001(\004\"Y\n\032"
-    "CreateOfficialOrderRequest\022\031\n\021client_req"
-    "uest_id\030\001 \001(\t\022\016\n\006sku_id\030\002 \001(\004\022\020\n\010quantit"
-    "y\030\003 \001(\r\"\263\001\n\030CreatePlayerTradeRequest\022\031\n\021"
-    "client_request_id\030\001 \001(\t\022\027\n\017buyer_player_"
-    "id\030\002 \001(\004\0221\n\rseller_assets\030\003 \001(\0132\032.trade."
-    "TradeAssetSelection\0220\n\014buyer_assets\030\004 \001("
-    "\0132\032.trade.TradeAssetSelection\"-\n\031Confirm"
-    "PlayerTradeRequest\022\020\n\010order_id\030\001 \001(\t\"\300\001\n"
-    "\030CreateConsignmentRequest\022\031\n\021client_requ"
-    "est_id\030\001 \001(\t\022*\n\006assets\030\002 \001(\0132\032.trade.Tra"
-    "deAssetSelection\022\025\n\rcurrency_type\030\003 \001(\r\022"
-    "\r\n\005price\030\004 \001(\004\022\023\n\013duration_ms\030\005 \001(\004\022\"\n\032d"
-    "esignated_buyer_player_id\030\006 \001(\004\"F\n\025BuyCo"
-    "nsignmentRequest\022\022\n\nlisting_id\030\001 \001(\t\022\031\n\021"
-    "client_request_id\030\002 \001(\t\".\n\030CancelConsign"
-    "mentRequest\022\022\n\nlisting_id\030\001 \001(\t\"\302\001\n\027Plac"
-    "eMarketOrderRequest\022\031\n\021client_request_id"
-    "\030\001 \001(\t\022\021\n\tmarket_id\030\002 \001(\r\022\026\n\016item_config"
-    "_id\030\003 \001(\r\022$\n\004side\030\004 \001(\0162\026.trade.MarketOr"
-    "derSide\022\020\n\010quantity\030\005 \001(\r\022\022\n\nunit_price\030"
-    "\006 \001(\004\022\025\n\rcurrency_type\030\007 \001(\r\"3\n\030CancelMa"
-    "rketOrderRequest\022\027\n\017market_order_id\030\001 \001("
-    "\t\"\244\002\n\017MarketOrderView\022\027\n\017market_order_id"
-    "\030\001 \001(\t\022\021\n\tmarket_id\030\002 \001(\r\022\026\n\016item_config"
-    "_id\030\003 \001(\r\022$\n\004side\030\004 \001(\0162\026.trade.MarketOr"
-    "derSide\022\020\n\010quantity\030\005 \001(\r\022\027\n\017filled_quan"
-    "tity\030\006 \001(\r\022\022\n\nunit_price\030\007 \001(\004\022\025\n\rcurren"
-    "cy_type\030\010 \001(\r\022\r\n\005state\030\t \001(\t\022\022\n\ncreated_"
-    "ms\030\n \001(\004\022.\n\013order_state\030\013 \001(\0162\031.trade.Co"
-    "mmerceOrderState\"d\n\023MarketOrderResponse\022"
+    "unt\030\003 \001(\r\022\027\n\017pet_custom_name\030\004 \001(\t\022\r\n\005le"
+    "vel\030\005 \001(\r\"\353\001\n\021CommerceOfferView\022\'\n\005order"
+    "\030\001 \001(\0132\030.trade.CommerceOrderView\022*\n\006asse"
+    "ts\030\002 \001(\0132\032.trade.TradeAssetSelection\0221\n\016"
+    "item_instances\030\003 \003(\0132\031.trade.TradeOfferI"
+    "nstance\022&\n\003pet\030\004 \001(\0132\031.trade.TradeOfferI"
+    "nstance\022&\n\007auction\030\005 \001(\0132\025.trade.Auction"
+    "LotView\"d\n\033BrowseCommerceOffersRequest\022&"
+    "\n\004kind\030\001 \001(\0162\030.trade.CommerceOrderKind\022\016"
+    "\n\006cursor\030\002 \001(\t\022\r\n\005limit\030\003 \001(\r\"\234\001\n\034Browse"
+    "CommerceOffersResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\022(\n\006offers\030\002 \003(\0132\030"
+    ".trade.CommerceOfferView\022\023\n\013next_cursor\030"
+    "\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001(\004\"\334\001\n\017Officia"
+    "lSkuView\022\016\n\006sku_id\030\001 \001(\004\022\023\n\013price_minor\030"
+    "\003 \001(\004\022\020\n\010currency\030\004 \001(\t\022\021\n\tavailable\030\005 \001"
+    "(\004\022\034\n\024grant_item_config_id\030\006 \001(\r\022\030\n\020gran"
+    "t_item_count\030\007 \001(\r\022\033\n\023grant_currency_typ"
+    "e\030\010 \001(\r\022\035\n\025grant_currency_amount\030\t \001(\004J\004"
+    "\010\002\020\003R\005title\">\n\027ListOfficialSkusRequest\022\024"
+    "\n\014after_sku_id\030\001 \001(\004\022\r\n\005limit\030\002 \001(\r\"}\n\030L"
+    "istOfficialSkusResponse\022&\n\rerror_message"
+    "\030\001 \001(\0132\017.TipInfoMessage\022$\n\004skus\030\002 \003(\0132\026."
+    "trade.OfficialSkuView\022\023\n\013next_sku_id\030\003 \001"
+    "(\004\"Y\n\032CreateOfficialOrderRequest\022\031\n\021clie"
+    "nt_request_id\030\001 \001(\t\022\016\n\006sku_id\030\002 \001(\004\022\020\n\010q"
+    "uantity\030\003 \001(\r\"\263\001\n\030CreatePlayerTradeReque"
+    "st\022\031\n\021client_request_id\030\001 \001(\t\022\027\n\017buyer_p"
+    "layer_id\030\002 \001(\004\0221\n\rseller_assets\030\003 \001(\0132\032."
+    "trade.TradeAssetSelection\0220\n\014buyer_asset"
+    "s\030\004 \001(\0132\032.trade.TradeAssetSelection\"-\n\031C"
+    "onfirmPlayerTradeRequest\022\020\n\010order_id\030\001 \001"
+    "(\t\"\300\001\n\030CreateConsignmentRequest\022\031\n\021clien"
+    "t_request_id\030\001 \001(\t\022*\n\006assets\030\002 \001(\0132\032.tra"
+    "de.TradeAssetSelection\022\025\n\rcurrency_type\030"
+    "\003 \001(\r\022\r\n\005price\030\004 \001(\004\022\023\n\013duration_ms\030\005 \001("
+    "\004\022\"\n\032designated_buyer_player_id\030\006 \001(\004\"F\n"
+    "\025BuyConsignmentRequest\022\022\n\nlisting_id\030\001 \001"
+    "(\t\022\031\n\021client_request_id\030\002 \001(\t\".\n\030CancelC"
+    "onsignmentRequest\022\022\n\nlisting_id\030\001 \001(\t\"\302\001"
+    "\n\027PlaceMarketOrderRequest\022\031\n\021client_requ"
+    "est_id\030\001 \001(\t\022\021\n\tmarket_id\030\002 \001(\r\022\026\n\016item_"
+    "config_id\030\003 \001(\r\022$\n\004side\030\004 \001(\0162\026.trade.Ma"
+    "rketOrderSide\022\020\n\010quantity\030\005 \001(\r\022\022\n\nunit_"
+    "price\030\006 \001(\004\022\025\n\rcurrency_type\030\007 \001(\r\"3\n\030Ca"
+    "ncelMarketOrderRequest\022\027\n\017market_order_i"
+    "d\030\001 \001(\t\"\244\002\n\017MarketOrderView\022\027\n\017market_or"
+    "der_id\030\001 \001(\t\022\021\n\tmarket_id\030\002 \001(\r\022\026\n\016item_"
+    "config_id\030\003 \001(\r\022$\n\004side\030\004 \001(\0162\026.trade.Ma"
+    "rketOrderSide\022\020\n\010quantity\030\005 \001(\r\022\027\n\017fille"
+    "d_quantity\030\006 \001(\r\022\022\n\nunit_price\030\007 \001(\004\022\025\n\r"
+    "currency_type\030\010 \001(\r\022\r\n\005state\030\t \001(\t\022\022\n\ncr"
+    "eated_ms\030\n \001(\004\022.\n\013order_state\030\013 \001(\0162\031.tr"
+    "ade.CommerceOrderState\"d\n\023MarketOrderRes"
+    "ponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMe"
+    "ssage\022%\n\005order\030\002 \001(\0132\026.trade.MarketOrder"
+    "View\"8\n\027ListMarketOrdersRequest\022\016\n\006curso"
+    "r\030\001 \001(\t\022\r\n\005limit\030\002 \001(\r\"\177\n\030ListMarketOrde"
+    "rsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022&\n\006orders\030\002 \003(\0132\026.trade.Marke"
+    "tOrderView\022\023\n\013next_cursor\030\003 \001(\t\"Q\n\025GetMa"
+    "rketDepthRequest\022\021\n\tmarket_id\030\001 \001(\r\022\026\n\016i"
+    "tem_config_id\030\002 \001(\r\022\r\n\005limit\030\003 \001(\r\"8\n\020Ma"
+    "rketDepthLevel\022\022\n\nunit_price\030\001 \001(\004\022\020\n\010qu"
+    "antity\030\002 \001(\004\"\245\001\n\026GetMarketDepthResponse\022"
     "&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage\022"
-    "%\n\005order\030\002 \001(\0132\026.trade.MarketOrderView\"8"
-    "\n\027ListMarketOrdersRequest\022\016\n\006cursor\030\001 \001("
-    "\t\022\r\n\005limit\030\002 \001(\r\"\177\n\030ListMarketOrdersResp"
-    "onse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMes"
-    "sage\022&\n\006orders\030\002 \003(\0132\026.trade.MarketOrder"
-    "View\022\023\n\013next_cursor\030\003 \001(\t\"Q\n\025GetMarketDe"
-    "pthRequest\022\021\n\tmarket_id\030\001 \001(\r\022\026\n\016item_co"
-    "nfig_id\030\002 \001(\r\022\r\n\005limit\030\003 \001(\r\"8\n\020MarketDe"
-    "pthLevel\022\022\n\nunit_price\030\001 \001(\004\022\020\n\010quantity"
-    "\030\002 \001(\004\"\245\001\n\026GetMarketDepthResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022%\n\004ask"
-    "s\030\002 \003(\0132\027.trade.MarketDepthLevel\022%\n\004bids"
-    "\030\003 \003(\0132\027.trade.MarketDepthLevel\022\025\n\rserve"
-    "r_now_ms\030\004 \001(\004\"b\n\017TradeMarketView\022\021\n\tmar"
-    "ket_id\030\001 \001(\r\022\026\n\016item_config_id\030\002 \001(\r\022\r\n\005"
-    "title\030\003 \001(\t\022\025\n\rcurrency_type\030\004 \001(\r\"\031\n\027Li"
-    "stTradeMarketsRequest\"k\n\030ListTradeMarket"
-    "sResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
-    "foMessage\022\'\n\007markets\030\002 \003(\0132\026.trade.Trade"
-    "MarketView\"\276\001\n\027CreateAuctionLotRequest\022\031"
-    "\n\021client_request_id\030\001 \001(\t\022*\n\006assets\030\002 \001("
-    "\0132\032.trade.TradeAssetSelection\022\025\n\rcurrenc"
-    "y_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031\n\021m"
-    "inimum_increment\030\005 \001(\004\022\023\n\013duration_ms\030\006 "
-    "\001(\004\"S\n\026PlaceAuctionBidRequest\022\016\n\006lot_id\030"
-    "\001 \001(\t\022\031\n\021client_request_id\030\002 \001(\t\022\016\n\006amou"
-    "nt\030\003 \001(\004\"&\n\024GetAuctionLotRequest\022\016\n\006lot_"
-    "id\030\001 \001(\t\")\n\027CancelAuctionLotRequest\022\016\n\006l"
-    "ot_id\030\001 \001(\t\"\242\002\n\016AuctionLotView\022\016\n\006lot_id"
-    "\030\001 \001(\t\022\030\n\020seller_player_id\030\002 \001(\004\022\025\n\rcurr"
-    "ency_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022\031"
-    "\n\021minimum_increment\030\005 \001(\004\022\023\n\013highest_bid"
-    "\030\006 \001(\004\022\026\n\016highest_bidder\030\007 \001(\004\022\016\n\006end_ms"
-    "\030\010 \001(\004\022\r\n\005state\030\t \001(\t\022\017\n\007version\030\n \001(\004\022\020"
-    "\n\010order_id\030\013 \001(\t\022.\n\013order_state\030\014 \001(\0162\031."
-    "trade.CommerceOrderState\"w\n\022AuctionLotRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022\"\n\003lot\030\002 \001(\0132\025.trade.AuctionLotVi"
-    "ew\022\025\n\rserver_now_ms\030\003 \001(\004\"\307\001\n\033CreateRmbC"
-    "onsignmentRequest\022\031\n\021client_request_id\030\001"
-    " \001(\t\022*\n\006assets\030\002 \001(\0132\032.trade.TradeAssetS"
-    "election\022\033\n\023character_player_id\030\003 \001(\004\022\021\n"
-    "\tprice_fen\030\004 \001(\004\022\r\n\005title\030\005 \001(\t\022\"\n\032desig"
-    "nated_buyer_player_id\030\006 \001(\004\".\n\030GetRmbCon"
-    "signmentRequest\022\022\n\nlisting_id\030\001 \001(\004\";\n\032L"
-    "istRmbConsignmentsRequest\022\016\n\006cursor\030\001 \001("
-    "\t\022\r\n\005limit\030\002 \001(\r\"I\n\030BuyRmbConsignmentReq"
-    "uest\022\022\n\nlisting_id\030\001 \001(\004\022\031\n\021client_reque"
-    "st_id\030\002 \001(\t\"1\n\033CancelRmbConsignmentReque"
-    "st\022\022\n\nlisting_id\030\001 \001(\004\"\247\002\n\022RmbConsignmen"
-    "tView\022\022\n\nlisting_id\030\001 \001(\004\022\030\n\020seller_play"
-    "er_id\030\002 \001(\004\022\023\n\013market_zone\030\003 \001(\r\022\022\n\nasse"
-    "t_kind\030\004 \001(\t\022\r\n\005title\030\005 \001(\t\022\021\n\tprice_fen"
-    "\030\006 \001(\004\022\017\n\007fee_bps\030\007 \001(\r\022\022\n\ncooling_ms\030\010 "
-    "\001(\004\022\025\n\rnotice_end_ms\030\t \001(\004\022\023\n\013sale_end_m"
-    "s\030\n \001(\004\022\r\n\005state\030\013 \001(\t\022\r\n\005phase\030\014 \001(\t\022\020\n"
-    "\010order_id\030\r \001(\t\022\027\n\017designated_only\030\016 \001(\010"
-    "\"\203\001\n\026RmbConsignmentResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022*\n\007listing\030\002"
-    " \001(\0132\031.trade.RmbConsignmentView\022\025\n\rserve"
-    "r_now_ms\030\003 \001(\004\"\236\001\n\033ListRmbConsignmentsRe"
-    "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022+\n\010listings\030\002 \003(\0132\031.trade.RmbCons"
-    "ignmentView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\rserv"
-    "er_now_ms\030\004 \001(\004\"9\n\030ListSellerIncomesRequ"
-    "est\022\016\n\006cursor\030\001 \001(\t\022\r\n\005limit\030\002 \001(\r\"\313\001\n\017R"
-    "mbSellerIncome\022\020\n\010order_id\030\001 \001(\t\022\021\n\tgros"
-    "s_fen\030\002 \001(\004\022\017\n\007fee_fen\030\003 \001(\004\022\017\n\007net_fen\030"
-    "\004 \001(\004\022\024\n\014reserved_fen\030\005 \001(\004\022\020\n\010paid_fen\030"
-    "\006 \001(\004\022\024\n\014available_ms\030\007 \001(\004\022\032\n\022dispute_f"
-    "rozen_fen\030\010 \001(\004\022\027\n\017dispute_case_id\030\t \001(\t"
-    "\"\230\001\n\031ListSellerIncomesResponse\022&\n\rerror_"
-    "message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\007income"
-    "s\030\002 \003(\0132\026.trade.RmbSellerIncome\022\023\n\013next_"
-    "cursor\030\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001(\004\"H\n\027C"
-    "reateWithdrawalRequest\022\031\n\021client_request"
-    "_id\030\001 \001(\t\022\022\n\namount_fen\030\002 \001(\004\"-\n\024GetWith"
-    "drawalRequest\022\025\n\rwithdrawal_id\030\001 \001(\t\"v\n\021"
-    "RmbWithdrawalView\022\025\n\rwithdrawal_id\030\001 \001(\t"
-    "\022\022\n\namount_fen\030\002 \001(\004\022\r\n\005state\030\003 \001(\t\022\017\n\007c"
-    "hannel\030\004 \001(\t\022\026\n\016transaction_id\030\005 \001(\t\"j\n\022"
-    "WithdrawalResponse\022&\n\rerror_message\030\001 \001("
-    "\0132\017.TipInfoMessage\022,\n\nwithdrawal\030\002 \001(\0132\030"
-    ".trade.RmbWithdrawalView\"\203\003\n\030WantedSkill"
-    "BookOrderView\022\020\n\010order_id\030\001 \001(\t\022\030\n\020poste"
-    "r_player_id\030\002 \001(\004\022\023\n\013poster_name\030\003 \001(\t\022\026"
-    "\n\016skill_table_id\030\004 \001(\r\022\022\n\nskill_name\030\005 \001"
-    "(\t\022\021\n\tscroll_id\030\006 \001(\r\022\023\n\013scroll_name\030\007 \001"
-    "(\t\022 \n\030require_master_signature\030\010 \001(\010\022\023\n\013"
-    "reward_gold\030\t \001(\004\022\027\n\017seller_net_gold\030\n \001"
-    "(\004\022/\n\005phase\030\013 \001(\0162 .trade.WantedSkillBoo"
-    "kOrderPhase\022\033\n\023fulfiller_player_id\030\014 \001(\004"
-    "\022\022\n\ncreated_ms\030\r \001(\004\022\017\n\007version\030\016 \001(\004\022\017\n"
-    "\007is_mine\030\017 \001(\010\"\215\001\n!CreateWantedSkillBook"
+    "%\n\004asks\030\002 \003(\0132\027.trade.MarketDepthLevel\022%"
+    "\n\004bids\030\003 \003(\0132\027.trade.MarketDepthLevel\022\025\n"
+    "\rserver_now_ms\030\004 \001(\004\"`\n\017TradeMarketView\022"
+    "\021\n\tmarket_id\030\001 \001(\r\022\026\n\016item_config_id\030\002 \001"
+    "(\r\022\025\n\rcurrency_type\030\004 \001(\rJ\004\010\003\020\004R\005title\"\031"
+    "\n\027ListTradeMarketsRequest\"k\n\030ListTradeMa"
+    "rketsResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022\'\n\007markets\030\002 \003(\0132\026.trade.T"
+    "radeMarketView\"\276\001\n\027CreateAuctionLotReque"
+    "st\022\031\n\021client_request_id\030\001 \001(\t\022*\n\006assets\030"
+    "\002 \001(\0132\032.trade.TradeAssetSelection\022\025\n\rcur"
+    "rency_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001(\004\022"
+    "\031\n\021minimum_increment\030\005 \001(\004\022\023\n\013duration_m"
+    "s\030\006 \001(\004\"S\n\026PlaceAuctionBidRequest\022\016\n\006lot"
+    "_id\030\001 \001(\t\022\031\n\021client_request_id\030\002 \001(\t\022\016\n\006"
+    "amount\030\003 \001(\004\"&\n\024GetAuctionLotRequest\022\016\n\006"
+    "lot_id\030\001 \001(\t\")\n\027CancelAuctionLotRequest\022"
+    "\016\n\006lot_id\030\001 \001(\t\"\242\002\n\016AuctionLotView\022\016\n\006lo"
+    "t_id\030\001 \001(\t\022\030\n\020seller_player_id\030\002 \001(\004\022\025\n\r"
+    "currency_type\030\003 \001(\r\022\025\n\ropening_price\030\004 \001"
+    "(\004\022\031\n\021minimum_increment\030\005 \001(\004\022\023\n\013highest"
+    "_bid\030\006 \001(\004\022\026\n\016highest_bidder\030\007 \001(\004\022\016\n\006en"
+    "d_ms\030\010 \001(\004\022\r\n\005state\030\t \001(\t\022\017\n\007version\030\n \001"
+    "(\004\022\020\n\010order_id\030\013 \001(\t\022.\n\013order_state\030\014 \001("
+    "\0162\031.trade.CommerceOrderState\"w\n\022AuctionL"
+    "otResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022\"\n\003lot\030\002 \001(\0132\025.trade.AuctionL"
+    "otView\022\025\n\rserver_now_ms\030\003 \001(\004\"\307\001\n\033Create"
+    "RmbConsignmentRequest\022\031\n\021client_request_"
+    "id\030\001 \001(\t\022*\n\006assets\030\002 \001(\0132\032.trade.TradeAs"
+    "setSelection\022\033\n\023character_player_id\030\003 \001("
+    "\004\022\021\n\tprice_fen\030\004 \001(\004\022\r\n\005title\030\005 \001(\t\022\"\n\032d"
+    "esignated_buyer_player_id\030\006 \001(\004\".\n\030GetRm"
+    "bConsignmentRequest\022\022\n\nlisting_id\030\001 \001(\004\""
+    ";\n\032ListRmbConsignmentsRequest\022\016\n\006cursor\030"
+    "\001 \001(\t\022\r\n\005limit\030\002 \001(\r\"I\n\030BuyRmbConsignmen"
+    "tRequest\022\022\n\nlisting_id\030\001 \001(\004\022\031\n\021client_r"
+    "equest_id\030\002 \001(\t\"1\n\033CancelRmbConsignmentR"
+    "equest\022\022\n\nlisting_id\030\001 \001(\004\"\247\002\n\022RmbConsig"
+    "nmentView\022\022\n\nlisting_id\030\001 \001(\004\022\030\n\020seller_"
+    "player_id\030\002 \001(\004\022\023\n\013market_zone\030\003 \001(\r\022\022\n\n"
+    "asset_kind\030\004 \001(\t\022\r\n\005title\030\005 \001(\t\022\021\n\tprice"
+    "_fen\030\006 \001(\004\022\017\n\007fee_bps\030\007 \001(\r\022\022\n\ncooling_m"
+    "s\030\010 \001(\004\022\025\n\rnotice_end_ms\030\t \001(\004\022\023\n\013sale_e"
+    "nd_ms\030\n \001(\004\022\r\n\005state\030\013 \001(\t\022\r\n\005phase\030\014 \001("
+    "\t\022\020\n\010order_id\030\r \001(\t\022\027\n\017designated_only\030\016"
+    " \001(\010\"\203\001\n\026RmbConsignmentResponse\022&\n\rerror"
+    "_message\030\001 \001(\0132\017.TipInfoMessage\022*\n\007listi"
+    "ng\030\002 \001(\0132\031.trade.RmbConsignmentView\022\025\n\rs"
+    "erver_now_ms\030\003 \001(\004\"\236\001\n\033ListRmbConsignmen"
+    "tsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022+\n\010listings\030\002 \003(\0132\031.trade.Rmb"
+    "ConsignmentView\022\023\n\013next_cursor\030\003 \001(\t\022\025\n\r"
+    "server_now_ms\030\004 \001(\004\"9\n\030ListSellerIncomes"
+    "Request\022\016\n\006cursor\030\001 \001(\t\022\r\n\005limit\030\002 \001(\r\"\313"
+    "\001\n\017RmbSellerIncome\022\020\n\010order_id\030\001 \001(\t\022\021\n\t"
+    "gross_fen\030\002 \001(\004\022\017\n\007fee_fen\030\003 \001(\004\022\017\n\007net_"
+    "fen\030\004 \001(\004\022\024\n\014reserved_fen\030\005 \001(\004\022\020\n\010paid_"
+    "fen\030\006 \001(\004\022\024\n\014available_ms\030\007 \001(\004\022\032\n\022dispu"
+    "te_frozen_fen\030\010 \001(\004\022\027\n\017dispute_case_id\030\t"
+    " \001(\t\"\230\001\n\031ListSellerIncomesResponse\022&\n\rer"
+    "ror_message\030\001 \001(\0132\017.TipInfoMessage\022\'\n\007in"
+    "comes\030\002 \003(\0132\026.trade.RmbSellerIncome\022\023\n\013n"
+    "ext_cursor\030\003 \001(\t\022\025\n\rserver_now_ms\030\004 \001(\004\""
+    "H\n\027CreateWithdrawalRequest\022\031\n\021client_req"
+    "uest_id\030\001 \001(\t\022\022\n\namount_fen\030\002 \001(\004\"-\n\024Get"
+    "WithdrawalRequest\022\025\n\rwithdrawal_id\030\001 \001(\t"
+    "\"v\n\021RmbWithdrawalView\022\025\n\rwithdrawal_id\030\001"
+    " \001(\t\022\022\n\namount_fen\030\002 \001(\004\022\r\n\005state\030\003 \001(\t\022"
+    "\017\n\007channel\030\004 \001(\t\022\026\n\016transaction_id\030\005 \001(\t"
+    "\"j\n\022WithdrawalResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\022,\n\nwithdrawal\030\002 \001"
+    "(\0132\030.trade.RmbWithdrawalView\"\377\002\n\030WantedS"
+    "killBookOrderView\022\020\n\010order_id\030\001 \001(\t\022\030\n\020p"
+    "oster_player_id\030\002 \001(\004\022\023\n\013poster_name\030\003 \001"
+    "(\t\022\026\n\016skill_table_id\030\004 \001(\r\022\021\n\tscroll_id\030"
+    "\006 \001(\r\022 \n\030require_master_signature\030\010 \001(\010\022"
+    "\023\n\013reward_gold\030\t \001(\004\022\027\n\017seller_net_gold\030"
+    "\n \001(\004\022/\n\005phase\030\013 \001(\0162 .trade.WantedSkill"
+    "BookOrderPhase\022\033\n\023fulfiller_player_id\030\014 "
+    "\001(\004\022\022\n\ncreated_ms\030\r \001(\004\022\017\n\007version\030\016 \001(\004"
+    "\022\017\n\007is_mine\030\017 \001(\010J\004\010\005\020\006J\004\010\007\020\010R\nskill_nam"
+    "eR\013scroll_name\"\215\001\n!CreateWantedSkillBook"
     "OrderRequest\022\031\n\021client_request_id\030\001 \001(\t\022"
     "\026\n\016skill_table_id\030\002 \001(\r\022 \n\030require_maste"
     "r_signature\030\003 \001(\010\022\023\n\013reward_gold\030\004 \001(\004\"i"
@@ -13381,7 +13378,7 @@ static ::absl::once_flag descriptor_table_proto_2ftrade_2fcommerce_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2ftrade_2fcommerce_2eproto = {
     false,
     false,
-    11210,
+    11330,
     descriptor_table_protodef_proto_2ftrade_2fcommerce_2eproto,
     "proto/trade/commerce.proto",
     &descriptor_table_proto_2ftrade_2fcommerce_2eproto_once,
@@ -15849,7 +15846,7 @@ PROTOBUF_NDEBUG_INLINE TradeOfferInstance::Impl_::Impl_(
     [[maybe_unused]] const ::trade::TradeOfferInstance& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_) {}
+        pet_custom_name_(arena, from.pet_custom_name_) {}
 
 TradeOfferInstance::TradeOfferInstance(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -15879,7 +15876,7 @@ PROTOBUF_NDEBUG_INLINE TradeOfferInstance::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena) {}
+        pet_custom_name_(arena) {}
 
 inline void TradeOfferInstance::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -15901,7 +15898,7 @@ inline void TradeOfferInstance::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
+  this_._impl_.pet_custom_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -15940,7 +15937,7 @@ PROTOBUF_NOINLINE void TradeOfferInstance::Clear() {
 
   cached_has_bits = _impl_._has_bits_[0];
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
+    _impl_.pet_custom_name_.ClearNonDefaultToEmpty();
   }
   if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.instance_id_, 0, static_cast<::size_t>(
@@ -15997,12 +15994,12 @@ PROTOBUF_NOINLINE void TradeOfferInstance::Clear() {
     }
   }
 
-  // string name = 4;
+  // string pet_custom_name = 4;
   if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
+    if (!this_._internal_pet_custom_name().empty()) {
+      const ::std::string& _s = this_._internal_pet_custom_name();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeOfferInstance.name");
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeOfferInstance.pet_custom_name");
       target = stream->WriteStringMaybeAliased(4, _s, target);
     }
   }
@@ -16042,11 +16039,11 @@ PROTOBUF_NOINLINE void TradeOfferInstance::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    // string name = 4;
+    // string pet_custom_name = 4;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
+      if (!this_._internal_pet_custom_name().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
+                                        this_._internal_pet_custom_name());
       }
     }
     // uint64 instance_id = 1;
@@ -16097,11 +16094,11 @@ void TradeOfferInstance::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
+      if (!from._internal_pet_custom_name().empty()) {
+        _this->_internal_set_pet_custom_name(from._internal_pet_custom_name());
       } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
+        if (_this->_impl_.pet_custom_name_.IsDefault()) {
+          _this->_internal_set_pet_custom_name("");
         }
       }
     }
@@ -16145,7 +16142,7 @@ void TradeOfferInstance::InternalSwap(TradeOfferInstance* PROTOBUF_RESTRICT PROT
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.pet_custom_name_, &other->_impl_.pet_custom_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TradeOfferInstance, _impl_.level_)
       + sizeof(TradeOfferInstance::_impl_.level_)
@@ -17138,7 +17135,6 @@ PROTOBUF_NDEBUG_INLINE OfficialSkuView::Impl_::Impl_(
     [[maybe_unused]] const ::trade::OfficialSkuView& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        title_(arena, from.title_),
         currency_(arena, from.currency_) {}
 
 OfficialSkuView::OfficialSkuView(
@@ -17159,9 +17155,9 @@ OfficialSkuView::OfficialSkuView(
                offsetof(Impl_, sku_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, sku_id_),
-           offsetof(Impl_, available_) -
+           offsetof(Impl_, grant_currency_type_) -
                offsetof(Impl_, sku_id_) +
-               sizeof(Impl_::available_));
+               sizeof(Impl_::grant_currency_type_));
 
   // @@protoc_insertion_point(copy_constructor:trade.OfficialSkuView)
 }
@@ -17169,7 +17165,6 @@ PROTOBUF_NDEBUG_INLINE OfficialSkuView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        title_(arena),
         currency_(arena) {}
 
 inline void OfficialSkuView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -17177,9 +17172,9 @@ inline void OfficialSkuView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, sku_id_),
            0,
-           offsetof(Impl_, available_) -
+           offsetof(Impl_, grant_currency_type_) -
                offsetof(Impl_, sku_id_) +
-               sizeof(Impl_::available_));
+               sizeof(Impl_::grant_currency_type_));
 }
 OfficialSkuView::~OfficialSkuView() {
   // @@protoc_insertion_point(destructor:trade.OfficialSkuView)
@@ -17192,7 +17187,6 @@ inline void OfficialSkuView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.title_.Destroy();
   this_._impl_.currency_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -17231,18 +17225,13 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.title_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.currency_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.currency_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
     ::memset(&_impl_.sku_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.available_) -
-        reinterpret_cast<char*>(&_impl_.sku_id_)) + sizeof(_impl_.available_));
+        reinterpret_cast<char*>(&_impl_.grant_currency_type_) -
+        reinterpret_cast<char*>(&_impl_.sku_id_)) + sizeof(_impl_.grant_currency_type_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -17268,7 +17257,7 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 sku_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_sku_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -17276,18 +17265,8 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
     }
   }
 
-  // string title = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_title().empty()) {
-      const ::std::string& _s = this_._internal_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.OfficialSkuView.title");
-      target = stream->WriteStringMaybeAliased(2, _s, target);
-    }
-  }
-
   // uint64 price_minor = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_price_minor() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -17296,7 +17275,7 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
   }
 
   // string currency = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_currency().empty()) {
       const ::std::string& _s = this_._internal_currency();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -17306,11 +17285,47 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
   }
 
   // uint64 available = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_available() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           5, this_._internal_available(), target);
+    }
+  }
+
+  // uint32 grant_item_config_id = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (this_._internal_grant_item_config_id() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          6, this_._internal_grant_item_config_id(), target);
+    }
+  }
+
+  // uint32 grant_item_count = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_grant_item_count() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          7, this_._internal_grant_item_count(), target);
+    }
+  }
+
+  // uint32 grant_currency_type = 8;
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (this_._internal_grant_currency_type() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
+          8, this_._internal_grant_currency_type(), target);
+    }
+  }
+
+  // uint64 grant_currency_amount = 9;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_grant_currency_amount() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
+          9, this_._internal_grant_currency_amount(), target);
     }
   }
 
@@ -17339,40 +17354,61 @@ PROTOBUF_NOINLINE void OfficialSkuView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
-    // string title = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_title());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     // string currency = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_currency().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_currency());
       }
     }
     // uint64 sku_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_sku_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_sku_id());
       }
     }
     // uint64 price_minor = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_price_minor() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_price_minor());
       }
     }
     // uint64 available = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_available() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_available());
+      }
+    }
+    // uint32 grant_item_config_id = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (this_._internal_grant_item_config_id() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_grant_item_config_id());
+      }
+    }
+    // uint32 grant_item_count = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_grant_item_count() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_grant_item_count());
+      }
+    }
+    // uint64 grant_currency_amount = 9;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_grant_currency_amount() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
+            this_._internal_grant_currency_amount());
+      }
+    }
+    // uint32 grant_currency_type = 8;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (this_._internal_grant_currency_type() != 0) {
+        total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
+            this_._internal_grant_currency_type());
       }
     }
   }
@@ -17393,17 +17429,8 @@ void OfficialSkuView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_title().empty()) {
-        _this->_internal_set_title(from._internal_title());
-      } else {
-        if (_this->_impl_.title_.IsDefault()) {
-          _this->_internal_set_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_currency().empty()) {
         _this->_internal_set_currency(from._internal_currency());
       } else {
@@ -17412,19 +17439,39 @@ void OfficialSkuView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_sku_id() != 0) {
         _this->_impl_.sku_id_ = from._impl_.sku_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_price_minor() != 0) {
         _this->_impl_.price_minor_ = from._impl_.price_minor_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_available() != 0) {
         _this->_impl_.available_ = from._impl_.available_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (from._internal_grant_item_config_id() != 0) {
+        _this->_impl_.grant_item_config_id_ = from._impl_.grant_item_config_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_grant_item_count() != 0) {
+        _this->_impl_.grant_item_count_ = from._impl_.grant_item_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_grant_currency_amount() != 0) {
+        _this->_impl_.grant_currency_amount_ = from._impl_.grant_currency_amount_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_grant_currency_type() != 0) {
+        _this->_impl_.grant_currency_type_ = from._impl_.grant_currency_type_;
       }
     }
   }
@@ -17447,11 +17494,10 @@ void OfficialSkuView::InternalSwap(OfficialSkuView* PROTOBUF_RESTRICT PROTOBUF_N
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.title_, &other->_impl_.title_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.currency_, &other->_impl_.currency_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.available_)
-      + sizeof(OfficialSkuView::_impl_.available_)
+      PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.grant_currency_type_)
+      + sizeof(OfficialSkuView::_impl_.grant_currency_type_)
       - PROTOBUF_FIELD_OFFSET(OfficialSkuView, _impl_.sku_id_)>(
           reinterpret_cast<char*>(&_impl_.sku_id_),
           reinterpret_cast<char*>(&other->_impl_.sku_id_));
@@ -22292,43 +22338,21 @@ TradeMarketView::TradeMarketView(::google::protobuf::Arena* PROTOBUF_NULLABLE ar
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:trade.TradeMarketView)
 }
-PROTOBUF_NDEBUG_INLINE TradeMarketView::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::trade::TradeMarketView& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        title_(arena, from.title_) {}
-
 TradeMarketView::TradeMarketView(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const TradeMarketView& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TradeMarketView& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, TradeMarketView_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, TradeMarketView_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  TradeMarketView* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, market_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, market_id_),
-           offsetof(Impl_, currency_type_) -
-               offsetof(Impl_, market_id_) +
-               sizeof(Impl_::currency_type_));
-
-  // @@protoc_insertion_point(copy_constructor:trade.TradeMarketView)
 }
 PROTOBUF_NDEBUG_INLINE TradeMarketView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        title_(arena) {}
+      : _cached_size_{0} {}
 
 inline void TradeMarketView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -22350,7 +22374,6 @@ inline void TradeMarketView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.title_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -22388,10 +22411,7 @@ PROTOBUF_NOINLINE void TradeMarketView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.title_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000eU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     ::memset(&_impl_.market_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.currency_type_) -
         reinterpret_cast<char*>(&_impl_.market_id_)) + sizeof(_impl_.currency_type_));
@@ -22420,7 +22440,7 @@ PROTOBUF_NOINLINE void TradeMarketView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 market_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_market_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -22429,7 +22449,7 @@ PROTOBUF_NOINLINE void TradeMarketView::Clear() {
   }
 
   // uint32 item_config_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_item_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -22437,18 +22457,8 @@ PROTOBUF_NOINLINE void TradeMarketView::Clear() {
     }
   }
 
-  // string title = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_title().empty()) {
-      const ::std::string& _s = this_._internal_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.TradeMarketView.title");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 currency_type = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_currency_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -22481,30 +22491,23 @@ PROTOBUF_NOINLINE void TradeMarketView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
-    // string title = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_title());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // uint32 market_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_market_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_market_id());
       }
     }
     // uint32 item_config_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_item_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_config_id());
       }
     }
     // uint32 currency_type = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_currency_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_currency_type());
@@ -22528,27 +22531,18 @@ void TradeMarketView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_title().empty()) {
-        _this->_internal_set_title(from._internal_title());
-      } else {
-        if (_this->_impl_.title_.IsDefault()) {
-          _this->_internal_set_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_market_id() != 0) {
         _this->_impl_.market_id_ = from._impl_.market_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_item_config_id() != 0) {
         _this->_impl_.item_config_id_ = from._impl_.item_config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_currency_type() != 0) {
         _this->_impl_.currency_type_ = from._impl_.currency_type_;
       }
@@ -22569,11 +22563,8 @@ void TradeMarketView::CopyFrom(const TradeMarketView& from) {
 
 void TradeMarketView::InternalSwap(TradeMarketView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.title_, &other->_impl_.title_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TradeMarketView, _impl_.currency_type_)
       + sizeof(TradeMarketView::_impl_.currency_type_)
@@ -29250,9 +29241,7 @@ PROTOBUF_NDEBUG_INLINE WantedSkillBookOrderView::Impl_::Impl_(
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
         order_id_(arena, from.order_id_),
-        poster_name_(arena, from.poster_name_),
-        skill_name_(arena, from.skill_name_),
-        scroll_name_(arena, from.scroll_name_) {}
+        poster_name_(arena, from.poster_name_) {}
 
 WantedSkillBookOrderView::WantedSkillBookOrderView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -29283,9 +29272,7 @@ PROTOBUF_NDEBUG_INLINE WantedSkillBookOrderView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
         order_id_(arena),
-        poster_name_(arena),
-        skill_name_(arena),
-        scroll_name_(arena) {}
+        poster_name_(arena) {}
 
 inline void WantedSkillBookOrderView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -29309,8 +29296,6 @@ inline void WantedSkillBookOrderView::SharedDtor(MessageLite& self) {
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.order_id_.Destroy();
   this_._impl_.poster_name_.Destroy();
-  this_._impl_.skill_name_.Destroy();
-  this_._impl_.scroll_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -29348,29 +29333,23 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.order_id_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.poster_name_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.skill_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.scroll_name_.ClearNonDefaultToEmpty();
-    }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000f0U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000fcU)) {
     ::memset(&_impl_.poster_player_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.reward_gold_) -
-        reinterpret_cast<char*>(&_impl_.poster_player_id_)) + sizeof(_impl_.reward_gold_));
+        reinterpret_cast<char*>(&_impl_.phase_) -
+        reinterpret_cast<char*>(&_impl_.poster_player_id_)) + sizeof(_impl_.phase_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    ::memset(&_impl_.seller_net_gold_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    ::memset(&_impl_.require_master_signature_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.version_) -
-        reinterpret_cast<char*>(&_impl_.seller_net_gold_)) + sizeof(_impl_.version_));
+        reinterpret_cast<char*>(&_impl_.require_master_signature_)) + sizeof(_impl_.version_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -29406,7 +29385,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 poster_player_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_poster_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29425,7 +29404,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint32 skill_table_id = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -29433,18 +29412,8 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
     }
   }
 
-  // string skill_name = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_skill_name().empty()) {
-      const ::std::string& _s = this_._internal_skill_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.WantedSkillBookOrderView.skill_name");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // uint32 scroll_id = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_scroll_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -29452,18 +29421,8 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
     }
   }
 
-  // string scroll_name = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_scroll_name().empty()) {
-      const ::std::string& _s = this_._internal_scroll_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "trade.WantedSkillBookOrderView.scroll_name");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
   // bool require_master_signature = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_require_master_signature() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -29472,7 +29431,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 reward_gold = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_reward_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29481,7 +29440,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 seller_net_gold = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_seller_net_gold() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29490,7 +29449,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // .trade.WantedSkillBookOrderPhase phase = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_phase() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteEnumToArray(
@@ -29499,7 +29458,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 fulfiller_player_id = 12;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_fulfiller_player_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29508,7 +29467,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 created_ms = 13;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_created_ms() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29517,7 +29476,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // uint64 version = 14;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_version() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -29526,7 +29485,7 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
   }
 
   // bool is_mine = 15;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_is_mine() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -29574,92 +29533,78 @@ PROTOBUF_NOINLINE void WantedSkillBookOrderView::Clear() {
                                         this_._internal_poster_name());
       }
     }
-    // string skill_name = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_skill_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_skill_name());
-      }
-    }
-    // string scroll_name = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_scroll_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_scroll_name());
-      }
-    }
     // uint64 poster_player_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_poster_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_poster_player_id());
       }
     }
     // uint32 skill_table_id = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 scroll_id = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_scroll_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scroll_id());
       }
     }
     // uint64 reward_gold = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_reward_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_reward_gold());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint64 seller_net_gold = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_seller_net_gold() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_seller_net_gold());
       }
     }
     // .trade.WantedSkillBookOrderPhase phase = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_phase() != 0) {
         total_size += 1 +
                       ::_pbi::WireFormatLite::EnumSize(this_._internal_phase());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // bool require_master_signature = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_require_master_signature() != 0) {
         total_size += 2;
       }
     }
     // bool is_mine = 15;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_is_mine() != 0) {
         total_size += 2;
       }
     }
     // uint64 fulfiller_player_id = 12;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_fulfiller_player_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_fulfiller_player_id());
       }
     }
     // uint64 created_ms = 13;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_created_ms() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_created_ms());
       }
     }
     // uint64 version = 14;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_version() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_version());
@@ -29703,76 +29648,58 @@ void WantedSkillBookOrderView::MergeImpl(::google::protobuf::MessageLite& to_msg
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_skill_name().empty()) {
-        _this->_internal_set_skill_name(from._internal_skill_name());
-      } else {
-        if (_this->_impl_.skill_name_.IsDefault()) {
-          _this->_internal_set_skill_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_scroll_name().empty()) {
-        _this->_internal_set_scroll_name(from._internal_scroll_name());
-      } else {
-        if (_this->_impl_.scroll_name_.IsDefault()) {
-          _this->_internal_set_scroll_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_poster_player_id() != 0) {
         _this->_impl_.poster_player_id_ = from._impl_.poster_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_scroll_id() != 0) {
         _this->_impl_.scroll_id_ = from._impl_.scroll_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_reward_gold() != 0) {
         _this->_impl_.reward_gold_ = from._impl_.reward_gold_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_seller_net_gold() != 0) {
         _this->_impl_.seller_net_gold_ = from._impl_.seller_net_gold_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_phase() != 0) {
         _this->_impl_.phase_ = from._impl_.phase_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_require_master_signature() != 0) {
         _this->_impl_.require_master_signature_ = from._impl_.require_master_signature_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_is_mine() != 0) {
         _this->_impl_.is_mine_ = from._impl_.is_mine_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_fulfiller_player_id() != 0) {
         _this->_impl_.fulfiller_player_id_ = from._impl_.fulfiller_player_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_created_ms() != 0) {
         _this->_impl_.created_ms_ = from._impl_.created_ms_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_version() != 0) {
         _this->_impl_.version_ = from._impl_.version_;
       }
@@ -29799,8 +29726,6 @@ void WantedSkillBookOrderView::InternalSwap(WantedSkillBookOrderView* PROTOBUF_R
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.order_id_, &other->_impl_.order_id_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.poster_name_, &other->_impl_.poster_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.skill_name_, &other->_impl_.skill_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.scroll_name_, &other->_impl_.scroll_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(WantedSkillBookOrderView, _impl_.version_)
       + sizeof(WantedSkillBookOrderView::_impl_.version_)

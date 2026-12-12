@@ -1871,7 +1871,7 @@ FinalizeShutdownInLoop(阶段 0)
 |---|---|---|
 | EnterScene | `SendCorrelatedEnterScene` 捕获 playerId + 非零关联号，交 `DispatchEnterSceneReply` / `DispatchEnterSceneTransportFailure`；响应非零 player_id / correlation_id 逐字段核对，不符记 ERROR、计 unmatched 后丢弃，零回显仍按捕获值认领 | 普通换图释放本次槽，玩家主动请求回 `kEnterSceneServerBusy`（3028），跟随只记日志；交接仍按 §16.2 处理。先分发再记录完成日志，不能按 player_id 误认另一请求 |
 | 镜像 CreateScene | `CreateMirrorAndEnter` 在所属 loop 恢复，按原实体、playerId 和当前 token 认领，随后要求 `now >= sentAtMs && now - sentAtMs < TTL` | token 不符保留新槽。匹配但过期、时间回拨或本地停止只摘本次槽并静默丢弃。有效槽内业务拒绝、零 scene_id 或已进战斗回 `kEnterSceneFailed`，传输失败或无可用 SceneManager 回 3028 |
-| AllocateIdSegment | `IdSegmentTransport` 捕获 seq 认领 inflight / abandoned，不依赖 `x-idseg-seq` 响应 metadata | 保留单飞和迟到窗口；正常传输失败交 `OnTransportFailure`，已放弃请求不重复判失败 |
+| AllocateIdSegment | `IdSegmentTransport` 捕获(种类, seq)认领 inflight / abandoned，不依赖 `x-idseg-seq` 响应 metadata | 迟到窗口保留；跨种类单飞 2026-12-11 改为每种一个在途槽（§19.1）；正常传输失败交 `OnTransportFailure`，已放弃请求不重复判失败 |
 | 收件箱 Fetch / Ack | 捕获 playerId + domain + correlationId 及 confirmed admission；先核当前归属身份仍一致，再进入具名完成函数；非零回显逐字段核对后按捕获值认领 | 旧完成不清新在途；保留原退避、UNIMPLEMENTED 与 Ack 幂等语义，失败不阻断进场 |
 | gate 直连通用转发 | 捕获 session_id / incarnation、发送时 SessionDetails 原始字节及原请求 id / message_id；成功失败都先核对会话代次 | 拒绝 session_id 复用后的旧完成；成功不依赖服务端回显，成功包装和失败 1003 信封均携带原请求 id / message_id；失败仍走既有桥和 lane 认领 |
 | gate Login.Disconnect | 显式 typed done，只捕获 sessionId | 成功无后续；失败每 1024 次采样 WARN，不向已断开或复用该 session_id 的新会话推 tip |
@@ -1990,10 +1990,10 @@ TRANSIENT_FAILURE,不再被挑。
 | `player_inbox_system.cpp` `PickPlayerInboxNode` | player_inbox `FetchItems` / `AckItems` | 拉取按 1s→60s 退避(`kNoNode`);确认记 DEBUG 后退避 | 晚一轮退避 | 改 |
 | `player_mail_outbox.cpp` `PickMailNode` | mail `SendPersonalMail` | 记一次失败,条目留着重试 | 晚一轮重试 | 改。重寄按 `request_id` 判重 |
 | `player_rename.cpp` `PickDataServiceNode` | data_service `RenameRole` | WARN 后按 1s→30s 重试,同一 seq 幂等 | 晚一轮重试 | 改 |
-| `player_team.cpp` `TeamAuthorityNode` | team(match 进程)`ReadMembership` | **直接返回,不记日志、不重试** | 组队刷新 / 跟随静默丢一次,等下一个信号 | 改。按 node_uuid 排序、按玩家取模不变 |
+| `player_team.cpp` `TeamAuthorityNode` | team(match 进程)`ReadMembership` | 改前**直接返回,不记日志、不重试**;同日改为按退避重试(§19.2) | 组队刷新 / 跟随静默丢一次,等下一个信号 | 改。按 node_uuid 排序、按玩家取模不变;没读成改为退避重试、不放弃(§19.2) |
 | `role_admission_system.cpp` `PickDataServiceNode` | data_service `RegisterRoleAdmission` / `AckRoleTradeDrain` / `CloseRoleAdmissions` | 登记不算一次尝试,1s 后再试;排空确认与关闭下一拍再试 | 进场晚约 1s | 改。对端整机消失时排队调用按 4s 截止记一次结果未知,登记最多 3 次,仍在 15s 登记期限内,结局与原来相同 |
 | `battle_room_manager.cpp` `PickSqlOutcomeSend`(battle 节点) | match `CommitBattleOutcome` | 不算一次尝试,下一拍(1s)再试 | 终局提交晚 1s | 改 |
-| `id_segment_bootstrap.cpp` `PickDataServiceNode`(scene 节点) | data_service `AllocateIdSegment` | 传输回 false,客户端 500ms→5s 退避,首次与每 12 次记 ERROR | 领段晚一轮退避,多几行 ERROR | 改。对端整机消失时这次领段占着单飞的共享路径直到截止,与发出后丢包同一收尾 |
+| `id_segment_bootstrap.cpp` `PickDataServiceNode`(scene 节点) | data_service `AllocateIdSegment` | 传输回 false,客户端 500ms→5s 退避,首次与每 12 次记 ERROR | 领段晚一轮退避,多几行 ERROR | 改。同日把跨种类单飞改成每种一个在途槽(§19.1);对端整机消失时这次领段占着这一种的槽直到截止,与发出后丢包同一收尾 |
 | `router_subset.cpp` `HealthOf` / `PickByHealth`(gate) | client_rpc_router | — | 本来就分 READY → IDLE / CONNECTING → 其他三级 | 不改 |
 | `player_store_client.cpp` `PickReadyPlayerStoreNode` | player_store 存盘 | 保留快照、退避重发,WARN `player_store_save_retry` | 换连接后第一次存盘晚一轮 | **不改(例外)**:存盘要分清「没发出去」与「结果未知」,见 player-save-direct-commit.md §5.2 |
 
@@ -2012,4 +2012,43 @@ TRANSIENT_FAILURE,不再被挑。
 
 **状态**:代码、单测、文档已改,未编译、未运行(按 AGENTS §10.1 交 Gemini),命令见 `docs/PROGRESS.md` 2026-12-11 对应条目。
 
-**双版本**:Java 版用 grpc-java 的标准通道与选点器,IDLE / CONNECTING 时调用排队,原理上没有这个问题。未在 Java 仓核实。
+**双版本**:Java 版用 grpc-java 的标准通道与选点器,IDLE / CONNECTING 时调用排队,没有这个问题。2026-12-11 在 Java 仓全仓搜过,
+没有手写的 `ConnectivityState` 判断,也没有号段客户端;组队成员关系的重试与定期对账(§19.2)Java 也没有,已登记 Java 仓 `PARITY.md` 为 TODO。
+
+### 19.1 号段领段:每种一个在途槽(2026-12-11)
+
+**问题**:领段传输原先所有种类共用一个在途槽(单飞)。DataService 节点一连上,`WarmAll` 同时给 item / txlog / snapshot 催首段:
+第一种占住槽、排在 CONNECTING 的通道上;其余种类的 `Send` 当场回 false,客户端当成一次领段失败,首次失败记 ERROR、按 500ms→5s 退避。
+健康的冷启动也多出两行 ERROR,第三种可能再撞一次,晚约 1.5 秒才有号。按 ERROR 判红的冒烟门禁会因此误报。
+
+**分析**:
+- 单飞是迁移 gRPC 之前留下的。旧传输靠响应 metadata(`x-idseg-seq`)回显认领结果,同一时刻只能有一个在途。现在每次调用有自己的
+  完成回调,闭包捕获(种类, 请求编号),认领不再需要「同时只有一个」。
+- 真正要守的是**同一种内部**的归属:持有者按 fetchTimeout 判失败、退避后又发了一次,上一次的迟到失败不能算到新这一次头上
+  (否则白多一轮退避),迟到的成功仍要交给它。按种类守就够,不需要拦别的种类。
+- gRPC 通道是 HTTP/2 多路复用,三种并发只是三个流;data_service 的发号器自带锁,各 scene 本来就并发调用它。
+
+**做法**:`Transport` 给每种各持一张 `RequestTable`(表本身没改:一个在途 + 一个 10 秒迟到窗口)。`Send(kind)` 只看这一种的表,
+完成回调带着种类与编号回到这一种的表认领。迟到窗口、孤儿丢弃、Close / Stop 的语义不变,范围从「所有种类」缩到「这一种」。
+
+**否决的做法**:
+- 客户端把「通道忙」和「没有节点」分开(SendFn 改回三态):要改几十处测试替身的签名,而且治标,单飞本身已经没有必要。
+- 传输层排队等槽:客户端的 fetchTimeout 从入队开始计,排在别人后面可能先超时,超时重发又和队里那次撞上,归属更难讲清。
+- 冷启动只催一种:各种类首段仍串行,ERROR 只是换了时机。
+
+**代价**:一个 scene 同一时刻最多 3 个在途领段(种类数);对端整机消失时各种类各自等到截止。
+
+**验证**(未编译、未运行):`cpp/tests/cross_zone_test/id_segment_transport_test.cpp` 的 `IdSegmentProductionTransportTest.*`。
+`EachKindSendsAtOnceAndEachRangeReachesItsOwnKind` 断言两种同时 Warm 都当场发出、`sendUnavailable` 与 `fetchErrors` 为 0、一次退避都不排,
+后发的先回也各落各的种类(改之前的代码这一条会红);迟到窗口只挡本种;窗口过期后的结果是孤儿,落不到本种下一次请求上;
+传输失败只报给发出它的那一种。
+
+**日志文案变化**:`holding the shared DataService path` 改为 `holding this kind's request slot`,`releasing the shared DataService path` 改为
+`releasing this kind's request slot`,客户端 `send unavailable (... the shared channel is busy)` 改为
+`send unavailable (... this kind's previous request is still inside its late-reply window)`。
+
+### 19.2 组队读没读成:退避重试、不放弃(2026-12-11)
+
+`PlayerTeamSystem::RefreshMembership` 原先在挑不到节点、调用失败、组队服务带内回 `retry` 时直接返回,不记日志、不重试;组队事件只发一次,
+漏了这一次,scene 上的 `TeamId` 就停在旧值。现在没读成就按 1、2、4、8、16、30 秒的间隔一直重试,读成之后隔几分钟再对一次账。
+它管的是成员关系怎么收敛,不是传输层的事,问题分析、规则、水平扩展与否决的做法写在 [team-system.md](team-system.md) §F.2 末「组队读什么时候再读」。

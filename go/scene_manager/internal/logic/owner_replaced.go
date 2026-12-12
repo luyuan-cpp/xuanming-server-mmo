@@ -423,10 +423,12 @@ const (
 // 两次复核共用一个 freshRegistryReadTimeout 的等待期限。
 // 例外:资格是 F(持有者已在同一段 Lua 里原子写出交接标记、不再写这一代)时,屏障内不拦,交给换手门凭标记判断
 // —— 否则失租进程的疏散改派会在屏障内全部被 17 挡住。
+//
+// 第二个返回值是屏障还剩多久,只在 ownerReplacedBarrierPending 时非 0;LeaveScene 拿它给重试提示(leave_release.go)。
 func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scene_manager.PlayerLocation,
-	zoneID uint32, observedEpoch uint64, site string) ownerReplacedVerdict {
+	zoneID uint32, observedEpoch uint64, site string) (ownerReplacedVerdict, time.Duration) {
 	if loc == nil || zoneID == 0 || loc.GetNodeId() == "" || observedEpoch == 0 {
-		return ownerNotReplaced
+		return ownerNotReplaced, 0
 	}
 	nodeID := loc.GetNodeId()
 	// 在册实例的来源:本 zone 读 watch 镜像(要先完成首次全量同步);别的 zone 本副本没有镜像,直读那个 zone 的 etcd 注册表
@@ -445,7 +447,7 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 		registered = incumbent.reg.NodeUuid
 	}
 	if !ok {
-		return ownerNotReplaced
+		return ownerNotReplaced, 0
 	}
 	instanceRegistered := func(instance string) bool {
 		if foreign {
@@ -457,27 +459,24 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	if err != nil {
 		l.Logger.Errorf("[OwnerReplaced] cannot read the holder's handoff fence; keeping the location: player=%d zone=%d node=%s err=%v",
 			playerID, zoneID, nodeID, err)
-		return ownerNotReplaced
+		return ownerNotReplaced, 0
 	}
 	if !ok || fence.SceneInstance == "" || fence.OwnerEpoch != observedEpoch || fence.SceneInstance == registered ||
 		instanceRegistered(fence.SceneInstance) {
-		return ownerNotReplaced
+		return ownerNotReplaced, 0
 	}
 	holder := fence.SceneInstance
 	frozenWithMarker := fence.State == handofffence.HandoffFenceFrozen
 
 	barrier := sceneReentryBarrier(l.svcCtx)
-	withinBarrier := func(since time.Time) bool {
-		elapsed := time.Since(since)
-		return elapsed < 0 || elapsed < barrier
-	}
-	// barrierPending:屏障未过时的结论。资格是 F 时不拦(函数注释里的例外)。
-	barrierPending := func() ownerReplacedVerdict {
+	barrierLeft := func(since time.Time) time.Duration { return barrierLeftSince(l.svcCtx, since, time.Now()) }
+	// barrierPending:屏障未过(还剩 left)时的结论。资格是 F 时不拦(函数注释里的例外)。
+	barrierPending := func(left time.Duration) (ownerReplacedVerdict, time.Duration) {
 		if frozenWithMarker {
-			return ownerNotReplaced
+			return ownerNotReplaced, 0
 		}
 		metrics.ObserveReentryBarrierBlocked(zoneID, site)
-		return ownerReplacedBarrierPending
+		return ownerReplacedBarrierPending, left
 	}
 	// 屏障起点 goneBy:证据 a(本副本的消失记录)与证据 b(同号现任实例的在册起点)取早的。a 可能被重同步保守地后推
 	// (reconcileInstanceGoneObservationsAfterResync),b 只要这个键没断过就不动。
@@ -487,8 +486,10 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 	if countedFromRegistration {
 		goneBy = incumbent.registeredSince
 	}
-	if (observed || countedFromRegistration) && withinBarrier(goneBy) {
-		return barrierPending()
+	if observed || countedFromRegistration {
+		if left := barrierLeft(goneBy); left > 0 {
+			return barrierPending(left)
+		}
 	}
 	// 下面至多两次 etcd 复核,共用一个等待期限:EnterScene 的超时预算只按一个 freshRegistryReadTimeout 给复核留了余量。
 	recheckCtx, cancelRecheck := context.WithTimeout(l.ctx, freshRegistryReadTimeout)
@@ -500,7 +501,7 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 			l.Logger.Errorf("[OwnerReplaced] etcd re-check failed; rejecting retryably without any write: player=%d zone=%d node=%s holder_instance=%s suppressed=%d err=%v",
 				playerID, zoneID, nodeID, holder, suppressed, err)
 		}
-		return ownerReplacedUnverified
+		return ownerReplacedUnverified, 0
 	}
 	if _, present := instances[holder]; present {
 		// 镜像滞后:持有实例其实在册(多半是刚注册,watch 还没送到)。它回来了,旧的消失记录作废。
@@ -508,7 +509,7 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 		forgetInstanceGoneObservation(holder)
 		l.Logger.Infof("[OwnerReplaced] holder instance is still registered in etcd although this replica's mirror misses it; keeping the location: player=%d zone=%d node=%s holder_instance=%s",
 			playerID, zoneID, nodeID, holder)
-		return ownerNotReplaced
+		return ownerNotReplaced, 0
 	}
 	metrics.ObserveOwnerReplacedRecheck(zoneID, metrics.OwnerReplacedRecheckAbsent)
 	if countedFromRegistration {
@@ -523,8 +524,10 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 				}
 			}
 			countedFromRegistration = false
-			if observed && withinBarrier(observedAt) {
-				return barrierPending()
+			if observed {
+				if left := barrierLeft(observedAt); left > 0 {
+					return barrierPending(left)
+				}
 			}
 		}
 	}
@@ -535,7 +538,7 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 			l.Logger.Infof("[OwnerReplaced] holder instance is gone from etcd while node %s is now registered by instance %s; reentry barrier %v starts now: player=%d zone=%d holder_instance=%s owner_epoch=%d suppressed=%d",
 				nodeID, registered, barrier, playerID, zoneID, holder, observedEpoch, suppressed)
 		}
-		return barrierPending()
+		return barrierPending(barrier)
 	}
 	if countedFromRegistration {
 		if allowed, suppressed := allowReplacedLog(holder); allowed {
@@ -543,5 +546,5 @@ func (l *EnterSceneLogic) playerLocationOwnerReplaced(playerID uint64, loc *scen
 				nodeID, registered, goneBy.Format(time.RFC3339Nano), barrier, playerID, zoneID, holder, observedEpoch, suppressed)
 		}
 	}
-	return ownerReplacedTakeover
+	return ownerReplacedTakeover, 0
 }

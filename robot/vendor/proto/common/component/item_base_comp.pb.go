@@ -233,8 +233,9 @@ type EquipInstanceData struct {
 	Gems             []*EquipGem            `protobuf:"bytes,3,rep,name=gems,proto3" json:"gems,omitempty"`                                                    // 已镶嵌宝石;同一 socket 至多一条
 	FixedAffixes     []*EquipFixedAffix     `protobuf:"bytes,4,rep,name=fixed_affixes,json=fixedAffixes,proto3" json:"fixed_affixes,omitempty"`                // V1 首次安装的固定词条，不与旧颜色档混用。
 	EnhancePityCount uint32                 `protobuf:"varint,5,opt,name=enhance_pity_count,json=enhancePityCount,proto3" json:"enhance_pity_count,omitempty"` // 当前目标强化等级的失败保底累计次数；强化成功归零，随实例完整持久化与升档继承。
-	CrafterName      string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                   // 宗师打造/打磨出满值极品时烙印的永久署名（0 战力加成）。
-	CrafterPlayerId  uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID（仅追溯）。
+	CrafterName      string                 `protobuf:"bytes,6,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                   // 宗师打造/打磨出满值极品时烙印的永久署名，只存玩家名（0 战力加成）。
+	CrafterPlayerId  uint64                 `protobuf:"varint,7,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"`    // 宗师玩家 ID；非 0 = 有署名（名字可能取不到，客户端按它显示占位）。
+	CrafterTitleId   uint32                 `protobuf:"varint,8,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`       // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -318,14 +319,22 @@ func (x *EquipInstanceData) GetCrafterPlayerId() uint64 {
 	return 0
 }
 
+func (x *EquipInstanceData) GetCrafterTitleId() uint32 {
+	if x != nil {
+		return x.CrafterTitleId
+	}
+	return 0
+}
+
 // 封卷道籍实例数据（将书架内未绑定常规技能书封卷入包后携带，供背包/集市/面对面流通与开卷回书架）。
 type SealedSkillBookData struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	SkillTableId    uint32                 `protobuf:"varint,1,opt,name=skill_table_id,json=skillTableId,proto3" json:"skill_table_id,omitempty"`          // SkillTable.id。
 	ScrollId        uint32                 `protobuf:"varint,2,opt,name=scroll_id,json=scrollId,proto3" json:"scroll_id,omitempty"`                        // 产出所属卷宗 SkillScrollCraft.id。
 	RarityTier      uint32                 `protobuf:"varint,3,opt,name=rarity_tier,json=rarityTier,proto3" json:"rarity_tier,omitempty"`                  // 0 = 常规技能书（稀世书禁止封卷）。
-	CrafterName     string                 `protobuf:"bytes,4,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                // 宗师署名（空 = 无署名）。
-	CrafterPlayerId uint64                 `protobuf:"varint,5,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"` // 宗师玩家 ID（仅追溯）。
+	CrafterName     string                 `protobuf:"bytes,4,opt,name=crafter_name,json=crafterName,proto3" json:"crafter_name,omitempty"`                // 宗师署名，只存玩家名。
+	CrafterPlayerId uint64                 `protobuf:"varint,5,opt,name=crafter_player_id,json=crafterPlayerId,proto3" json:"crafter_player_id,omitempty"` // 宗师玩家 ID；非 0 = 有署名。
+	CrafterTitleId  uint32                 `protobuf:"varint,6,opt,name=crafter_title_id,json=crafterTitleId,proto3" json:"crafter_title_id,omitempty"`    // 署名时佩戴的名匠雅号 ID（0 = 没戴，1..6）；客户端按它与 crafter_name 拼「雅号·名字」。
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -391,6 +400,13 @@ func (x *SealedSkillBookData) GetCrafterName() string {
 func (x *SealedSkillBookData) GetCrafterPlayerId() uint64 {
 	if x != nil {
 		return x.CrafterPlayerId
+	}
+	return 0
+}
+
+func (x *SealedSkillBookData) GetCrafterTitleId() uint32 {
+	if x != nil {
+		return x.CrafterTitleId
 	}
 	return 0
 }
@@ -523,7 +539,7 @@ const file_proto_common_component_item_base_comp_proto_rawDesc = "" +
 	"\x04slot\x18\x01 \x01(\rR\x04slot\x12\x19\n" +
 	"\baffix_id\x18\x02 \x01(\rR\aaffixId\x12!\n" +
 	"\fquality_tier\x18\x03 \x01(\rR\vqualityTier\x12*\n" +
-	"\x11polish_pity_count\x18\x04 \x01(\rR\x0fpolishPityCount\"\xb2\x02\n" +
+	"\x11polish_pity_count\x18\x04 \x01(\rR\x0fpolishPityCount\"\xdc\x02\n" +
 	"\x11EquipInstanceData\x12%\n" +
 	"\aaffixes\x18\x01 \x03(\v2\v.EquipAffixR\aaffixes\x12#\n" +
 	"\renhance_level\x18\x02 \x01(\rR\fenhanceLevel\x12\x1d\n" +
@@ -531,14 +547,16 @@ const file_proto_common_component_item_base_comp_proto_rawDesc = "" +
 	"\rfixed_affixes\x18\x04 \x03(\v2\x10.EquipFixedAffixR\ffixedAffixes\x12,\n" +
 	"\x12enhance_pity_count\x18\x05 \x01(\rR\x10enhancePityCount\x12!\n" +
 	"\fcrafter_name\x18\x06 \x01(\tR\vcrafterName\x12*\n" +
-	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\"\xc8\x01\n" +
+	"\x11crafter_player_id\x18\a \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
+	"\x10crafter_title_id\x18\b \x01(\rR\x0ecrafterTitleId\"\xf2\x01\n" +
 	"\x13SealedSkillBookData\x12$\n" +
 	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1b\n" +
 	"\tscroll_id\x18\x02 \x01(\rR\bscrollId\x12\x1f\n" +
 	"\vrarity_tier\x18\x03 \x01(\rR\n" +
 	"rarityTier\x12!\n" +
 	"\fcrafter_name\x18\x04 \x01(\tR\vcrafterName\x12*\n" +
-	"\x11crafter_player_id\x18\x05 \x01(\x04R\x0fcrafterPlayerId\"\xf7\x01\n" +
+	"\x11crafter_player_id\x18\x05 \x01(\x04R\x0fcrafterPlayerId\x12(\n" +
+	"\x10crafter_title_id\x18\x06 \x01(\rR\x0ecrafterTitleId\"\xf7\x01\n" +
 	"\bItemComp\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\x04R\x06itemId\x12\x1b\n" +
 	"\tconfig_id\x18\x02 \x01(\rR\bconfigId\x12\x12\n" +

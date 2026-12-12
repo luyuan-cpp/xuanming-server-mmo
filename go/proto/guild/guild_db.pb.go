@@ -4187,7 +4187,7 @@ var File_proto_guild_guild_db_proto protoreflect.FileDescriptor
 
 const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
-	"\x1aproto/guild/guild_db.proto\x12\aguildpb\x1a\x1bproto/db/proto_option.proto\"\xa4\x04\n" +
+	"\x1aproto/guild/guild_db.proto\x12\aguildpb\x1a\x1bproto/db/proto_option.proto\"\x95\x04\n" +
 	"\vGuildRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -4206,11 +4206,11 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"renamed_ms\x18\r \x01(\x04R\trenamedMs\x12$\n" +
 	"\x0eemblem_skin_id\x18\x0e \x01(\rR\femblemSkinId\x120\n" +
-	"\x14unlocked_emblem_bits\x18\x0f \x01(\x04R\x12unlockedEmblemBits:J\x8a\x92\xf4\x01\x05guild\x92\x92\xf4\x01\bguild_idڒ\xf4\x01\x11zone_id;leader_id\xe2\x92\xf4\x01\tname_norm\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x8a\x01\n" +
+	"\x14unlocked_emblem_bits\x18\x0f \x01(\x04R\x12unlockedEmblemBits:;\x8a\x92\xf4\x01\x05guild\x92\x92\xf4\x01\bguild_idڒ\xf4\x01\x11zone_id;leader_id\xe2\x92\xf4\x01\tname_norm\"{\n" +
 	"\x16GuildPlayerStateRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x02 \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x12guild_player_state\x92\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd0\x02\n" +
+	"updated_ms\x18\x02 \x01(\x04R\tupdatedMs:%\x8a\x92\xf4\x01\x12guild_player_state\x92\x92\xf4\x01\tplayer_id\"\xc1\x02\n" +
 	"\x11GuildMemberRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x12\n" +
@@ -4219,19 +4219,19 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"joinTimeMs\x12$\n" +
 	"\x0elast_active_ms\x18\x05 \x01(\x04R\flastActiveMs\x12-\n" +
 	"\x12contribution_total\x18\x06 \x01(\x04R\x11contributionTotal\x121\n" +
-	"\x14contribution_balance\x18\a \x01(\x04R\x13contributionBalance:E\x8a\x92\xf4\x01\fguild_member\x92\x92\xf4\x01\x12guild_id,player_id\xe2\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xde\x01\n" +
+	"\x14contribution_balance\x18\a \x01(\x04R\x13contributionBalance:6\x8a\x92\xf4\x01\fguild_member\x92\x92\xf4\x01\x12guild_id,player_id\xe2\x92\xf4\x01\tplayer_id\"\xcf\x01\n" +
 	"\x16GuildApplicationRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x19\n" +
 	"\bapply_ms\x18\x03 \x01(\x04R\aapplyMs\x12\x1b\n" +
-	"\texpire_ms\x18\x04 \x01(\x04R\bexpireMs:T\x8a\x92\xf4\x01\x11guild_application\x92\x92\xf4\x01\x12guild_id,player_idڒ\xf4\x01\x13player_id;expire_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdb\x01\n" +
+	"\texpire_ms\x18\x04 \x01(\x04R\bexpireMs:E\x8a\x92\xf4\x01\x11guild_application\x92\x92\xf4\x01\x12guild_id,player_idڒ\xf4\x01\x13player_id;expire_ms\"\xcc\x01\n" +
 	"\x16GuildPlayerOpSeqRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x16\n" +
 	"\x06stream\x18\x02 \x01(\rR\x06stream\x12\x19\n" +
 	"\bnext_seq\x18\x03 \x01(\x04R\anextSeq\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\x04 \x01(\x04R\tupdatedMs\x12\x14\n" +
-	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:<\x8a\x92\xf4\x01\x13guild_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xf6\b\n" +
+	"\x05epoch\x18\x05 \x01(\x04R\x05epoch:-\x8a\x92\xf4\x01\x13guild_player_op_seq\x92\x92\xf4\x01\x10player_id,stream\"\xe7\b\n" +
 	"\x12GuildAssetOpRecord\x12\x13\n" +
 	"\x05op_id\x18\x01 \x01(\x04R\x04opId\x12\x1b\n" +
 	"\tplayer_id\x18\x02 \x01(\x04R\bplayerId\x12\x16\n" +
@@ -4271,7 +4271,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"resolvedBy\x12%\n" +
 	"\x0eresolve_reason\x18\x1c \x01(\tR\rresolveReason\x12 \n" +
 	"\flast_send_ms\x18\x1d \x01(\x04R\n" +
-	"lastSendMs:\xb5\x01\x8a\x92\xf4\x01\x0eguild_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01^status,next_attempt_ms,op_id,player_id;guild_id,op_id;player_id,stream,stream_epoch,status,seq\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd2\x02\n" +
+	"lastSendMs:\xa6\x01\x8a\x92\xf4\x01\x0eguild_asset_op\x92\x92\xf4\x01\x05op_idڒ\xf4\x01^status,next_attempt_ms,op_id,player_id;guild_id,op_id;player_id,stream,stream_epoch,status,seq\xe2\x92\xf4\x01!player_id,stream,stream_epoch,seq\"\xc3\x02\n" +
 	"\x17GuildDailyCounterRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12A\n" +
 	"\fcounter_kind\x18\x02 \x01(\x0e2\x1e.guildpb.GuildDailyCounterKindR\vcounterKind\x12\x15\n" +
@@ -4281,8 +4281,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"used_count\x18\x05 \x01(\rR\tusedCount\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:c\x8a\x92\xf4\x01\x13guild_daily_counter\x92\x92\xf4\x01(player_id,counter_kind,ref_id,period_keyڒ\xf4\x01\n" +
-	"period_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xe6\x02\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:T\x8a\x92\xf4\x01\x13guild_daily_counter\x92\x92\xf4\x01(player_id,counter_kind,ref_id,period_keyڒ\xf4\x01\n" +
+	"period_key\"\xd7\x02\n" +
 	"\x1bGuildActivityProgressRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1f\n" +
 	"\vactivity_id\x18\x02 \x01(\rR\n" +
@@ -4293,7 +4293,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x14threshold_reached_ms\x18\x05 \x01(\x04R\x12thresholdReachedMs\x12#\n" +
 	"\rfunds_granted\x18\x06 \x01(\rR\ffundsGranted\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\a \x01(\x04R\tupdatedMs:O\x8a\x92\xf4\x01\x17guild_activity_progress\x92\x92\xf4\x01\x1fguild_id,activity_id,period_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd1\x04\n" +
+	"updated_ms\x18\a \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x17guild_activity_progress\x92\x92\xf4\x01\x1fguild_id,activity_id,period_key\"\xc2\x04\n" +
 	"\x16GuildTrialBattleRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x04R\aguildId\x12\x1f\n" +
@@ -4311,7 +4311,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	" \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
 	"settled_ms\x18\v \x01(\x04R\tsettledMs\x12*\n" +
-	"\x11launch_request_id\x18\f \x01(\x04R\x0flaunchRequestId:X\x8a\x92\xf4\x01\x12guild_trial_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x1fguild_id,state;state,created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"v\n" +
+	"\x11launch_request_id\x18\f \x01(\x04R\x0flaunchRequestId:I\x8a\x92\xf4\x01\x12guild_trial_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01\x1fguild_id,state;state,created_ms\"v\n" +
 	"\x16GuildTrialRoleIdentity\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x18\n" +
 	"\aaccount\x18\x02 \x01(\tR\aaccount\x12%\n" +
@@ -4331,7 +4331,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"expires_ms\x18\a \x01(\x04R\texpiresMs\"V\n" +
 	"\x17GuildTrialLobbyConsents\x12;\n" +
-	"\bconsents\x18\x01 \x03(\v2\x1f.guildpb.GuildTrialLobbyConsentR\bconsents\"\xc0\x04\n" +
+	"\bconsents\x18\x01 \x03(\v2\x1f.guildpb.GuildTrialLobbyConsentR\bconsents\"\xb1\x04\n" +
 	"\x15GuildTrialLobbyRecord\x12\x19\n" +
 	"\blobby_id\x18\x01 \x01(\x04R\alobbyId\x12\x19\n" +
 	"\bguild_id\x18\x02 \x01(\x04R\aguildId\x12\x1f\n" +
@@ -4351,11 +4351,11 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\n" +
 	"created_ms\x18\f \x01(\x04R\tcreatedMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\r \x01(\x04R\tupdatedMs:w\x8a\x92\xf4\x01\x11guild_trial_lobby\x92\x92\xf4\x01\blobby_idڒ\xf4\x01@guild_id,state,lobby_id;state,updated_ms,lobby_id;state,lobby_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd0\x01\n" +
+	"updated_ms\x18\r \x01(\x04R\tupdatedMs:h\x8a\x92\xf4\x01\x11guild_trial_lobby\x92\x92\xf4\x01\blobby_idڒ\xf4\x01@guild_id,state,lobby_id;state,updated_ms,lobby_id;state,lobby_id\"\xc1\x01\n" +
 	"\x19GuildTrialLobbySlotRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x19\n" +
 	"\blobby_id\x18\x02 \x01(\x04R\alobbyId\x12*\n" +
-	"\x11cooldown_until_ms\x18\x03 \x01(\x04R\x0fcooldownUntilMs:O\x8a\x92\xf4\x01\x16guild_trial_lobby_slot\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x12lobby_id,player_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xe5\x02\n" +
+	"\x11cooldown_until_ms\x18\x03 \x01(\x04R\x0fcooldownUntilMs:@\x8a\x92\xf4\x01\x16guild_trial_lobby_slot\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x12lobby_id,player_id\"\xe5\x02\n" +
 	"\x18GuildTrialLaunchOriginal\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x04R\trequestId\x12\x19\n" +
@@ -4370,7 +4370,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"dungeon_id\x18\a \x01(\rR\tdungeonId\x127\n" +
 	"\x06roster\x18\b \x03(\v2\x1f.guildpb.GuildTrialRoleIdentityR\x06roster\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\xfc\x03\n" +
+	"created_ms\x18\t \x01(\x04R\tcreatedMs\"\xed\x03\n" +
 	"\x16GuildTrialLaunchRecord\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x04R\trequestId\x12\x1b\n" +
@@ -4386,15 +4386,15 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\rnext_check_ms\x18\t \x01(\x04R\vnextCheckMs\x12%\n" +
 	"\x0echeck_attempts\x18\n" +
 	" \x01(\rR\rcheckAttempts\x12(\n" +
-	"\x10realtime_end_tip\x18\v \x01(\fR\x0erealtimeEndTip:h\x8a\x92\xf4\x01\x12guild_trial_launch\x92\x92\xf4\x01\n" +
-	"request_idڒ\xf4\x01.state,updated_ms;battle_id;state,next_check_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xa9\x02\n" +
+	"\x10realtime_end_tip\x18\v \x01(\fR\x0erealtimeEndTip:Y\x8a\x92\xf4\x01\x12guild_trial_launch\x92\x92\xf4\x01\n" +
+	"request_idڒ\xf4\x01.state,updated_ms;battle_id;state,next_check_ms\"\x9a\x02\n" +
 	"\x1aGuildTrialLaunchRoleRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x02 \x01(\x04R\trequestId\x12\x18\n" +
 	"\aaccount\x18\x03 \x01(\tR\aaccount\x12%\n" +
 	"\x0eowner_revision\x18\x04 \x01(\x04R\rownerRevision\x12\x14\n" +
-	"\x05state\x18\x05 \x01(\rR\x05state:x\x8a\x92\xf4\x01\x17guild_trial_launch_role\x92\x92\xf4\x01\x14player_id,request_idڒ\xf4\x01/request_id,player_id;player_id,state,request_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xda\x02\n" +
+	"\x05state\x18\x05 \x01(\rR\x05state:i\x8a\x92\xf4\x01\x17guild_trial_launch_role\x92\x92\xf4\x01\x14player_id,request_idڒ\xf4\x01/request_id,player_id;player_id,state,request_id\"\xcb\x02\n" +
 	"\x1aGuildTrialRewardOwedRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x1b\n" +
 	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12\x19\n" +
@@ -4406,20 +4406,20 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\apayload\x18\x06 \x01(\fR\apayload\x12\x1a\n" +
 	"\battempts\x18\a \x01(\rR\battempts\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\b \x01(\x04R\tcreatedMs:R\x8a\x92\xf4\x01\x17guild_trial_reward_owed\x92\x92\xf4\x01\x13player_id,battle_idڒ\xf4\x01\n" +
-	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xf0\x01\n" +
+	"created_ms\x18\b \x01(\x04R\tcreatedMs:C\x8a\x92\xf4\x01\x17guild_trial_reward_owed\x92\x92\xf4\x01\x13player_id,battle_idڒ\xf4\x01\n" +
+	"created_ms\"\xe1\x01\n" +
 	"\x18GuildClientRequestRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12*\n" +
 	"\x11client_request_id\x18\x02 \x01(\x04R\x0fclientRequestId\x12\x13\n" +
 	"\x05op_id\x18\x03 \x01(\x04R\x04opId\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x04 \x01(\x04R\tcreatedMs:W\x8a\x92\xf4\x01\x14guild_client_request\x92\x92\xf4\x01\x1bplayer_id,client_request_idڒ\xf4\x01\n" +
-	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xc9\x01\n" +
+	"created_ms\x18\x04 \x01(\x04R\tcreatedMs:H\x8a\x92\xf4\x01\x14guild_client_request\x92\x92\xf4\x01\x1bplayer_id,client_request_idڒ\xf4\x01\n" +
+	"created_ms\"\xba\x01\n" +
 	"\x13GuildNameHoldRecord\x12\x17\n" +
 	"\ahold_id\x18\x01 \x01(\x04R\x06holdId\x12\x1b\n" +
 	"\tname_norm\x18\x02 \x01(\tR\bnameNorm\x12\x19\n" +
 	"\bguild_id\x18\x03 \x01(\x04R\aguildId\x12\"\n" +
-	"\rheld_until_ms\x18\x04 \x01(\x04R\vheldUntilMs:=\x8a\x92\xf4\x01\x0fguild_name_hold\x92\x92\xf4\x01\ahold_id\xe2\x92\xf4\x01\tname_norm\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x8e\x04\n" +
+	"\rheld_until_ms\x18\x04 \x01(\x04R\vheldUntilMs:.\x8a\x92\xf4\x01\x0fguild_name_hold\x92\x92\xf4\x01\ahold_id\xe2\x92\xf4\x01\tname_norm\"\xff\x03\n" +
 	"\x15GuildWarLeylineRecord\x12\x17\n" +
 	"\azone_id\x18\x01 \x01(\rR\x06zoneId\x12\x1d\n" +
 	"\n" +
@@ -4434,7 +4434,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x13last_siege_alert_ms\x18\n" +
 	" \x01(\x04R\x10lastSiegeAlertMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\v \x01(\x04R\tupdatedMs:O\x8a\x92\xf4\x01\x11guild_war_leyline\x92\x92\xf4\x01\x12zone_id,leyline_idڒ\xf4\x01\x0eowner_guild_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xa0\x03\n" +
+	"updated_ms\x18\v \x01(\x04R\tupdatedMs:@\x8a\x92\xf4\x01\x11guild_war_leyline\x92\x92\xf4\x01\x12zone_id,leyline_idڒ\xf4\x01\x0eowner_guild_id\"\x91\x03\n" +
 	"\x16GuildWarGarrisonRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1d\n" +
 	"\n" +
@@ -4450,7 +4450,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x10snapshot_payload\x18\t \x01(\fR\x0fsnapshotPayload\x12\x1d\n" +
 	"\n" +
 	"updated_ms\x18\n" +
-	" \x01(\x04R\tupdatedMs:L\x8a\x92\xf4\x01\x12guild_war_garrison\x92\x92\xf4\x01\x13guild_id,slot_index\xe2\x92\xf4\x01\tplayer_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x9c\x04\n" +
+	" \x01(\x04R\tupdatedMs:=\x8a\x92\xf4\x01\x12guild_war_garrison\x92\x92\xf4\x01\x13guild_id,slot_index\xe2\x92\xf4\x01\tplayer_id\"\x8d\x04\n" +
 	"\x1cGuildWarWeeklyProgressRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x19\n" +
 	"\bweek_key\x18\x02 \x01(\rR\aweekKey\x12\x1f\n" +
@@ -4468,7 +4468,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	" \x01(\x04R\x11firstWinPlayer2Id\x12%\n" +
 	"\x0ffirst_win_at_ms\x18\v \x01(\x04R\ffirstWinAtMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\f \x01(\x04R\tupdatedMs:C\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xb9\x06\n" +
+	"updated_ms\x18\f \x01(\x04R\tupdatedMs:4\x8a\x92\xf4\x01\x19guild_war_weekly_progress\x92\x92\xf4\x01\x11guild_id,week_key\"\xaa\x06\n" +
 	"\x19GuildWarPlayerStateRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12\x1d\n" +
@@ -4489,7 +4489,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x18last_garrison_refresh_ms\x18\x0f \x01(\x04R\x15lastGarrisonRefreshMs\x12\"\n" +
 	"\rlast_track_ms\x18\x10 \x01(\x04R\vlastTrackMs\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:S\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x16zone_id,open_challenge\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xd1\x06\n" +
+	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:D\x8a\x92\xf4\x01\x16guild_war_player_state\x92\x92\xf4\x01\tplayer_idڒ\xf4\x01\x16zone_id,open_challenge\"\xc2\x06\n" +
 	"\x14GuildWarBountyRecord\x12\x1b\n" +
 	"\tbounty_id\x18\x01 \x01(\x04R\bbountyId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12(\n" +
@@ -4510,7 +4510,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\rcreated_at_ms\x18\x0f \x01(\x04R\vcreatedAtMs\x12\"\n" +
 	"\rexpires_at_ms\x18\x10 \x01(\x04R\vexpiresAtMs\x12$\n" +
 	"\x0eresolved_at_ms\x18\x11 \x01(\x04R\fresolvedAtMs\x12,\n" +
-	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds:\xa4\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01mtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xed\t\n" +
+	"\x12escrow_guild_funds\x18\x12 \x01(\x04R\x10escrowGuildFunds:\x95\x01\x8a\x92\xf4\x01\x10guild_war_bounty\x92\x92\xf4\x01\tbounty_idڒ\xf4\x01mtarget_player_id,status;issuer_guild_id,status;zone_id,status,expires_at_ms;status,expires_at_ms;escrow_op_id\"\xde\t\n" +
 	"\x14GuildWarBattleRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +
@@ -4540,7 +4540,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x0edefender_merit\x18\x18 \x01(\x04R\rdefenderMerit\x12'\n" +
 	"\x0fsummary_payload\x18\x19 \x01(\fR\x0esummaryPayload\x12$\n" +
 	"\x0efinished_at_ms\x18\x1a \x01(\x04R\ffinishedAtMs\x12#\n" +
-	"\rjackpot_merit\x18\x1b \x01(\x04R\fjackpotMerit:\xab\x01\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01tattacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xac\x02\n" +
+	"\rjackpot_merit\x18\x1b \x01(\x04R\fjackpotMerit:\x9c\x01\x8a\x92\xf4\x01\x10guild_war_battle\x92\x92\xf4\x01\tbattle_idڒ\xf4\x01tattacker_guild_id,finished_at_ms;defender_guild_id,finished_at_ms;attacker_guild_id,defender_guild_id,finished_at_ms\"\x9d\x02\n" +
 	"\x15GuildWarRivalryRecord\x12 \n" +
 	"\fguild_id_low\x18\x01 \x01(\x04R\n" +
 	"guildIdLow\x12\"\n" +
@@ -4550,7 +4550,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"clashCount\x12#\n" +
 	"\rbounty_marked\x18\x05 \x01(\rR\fbountyMarked\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:M\x8a\x92\xf4\x01\x11guild_war_rivalry\x92\x92\xf4\x01#guild_id_low,guild_id_high,week_key\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xdc\x02\n" +
+	"updated_ms\x18\x06 \x01(\x04R\tupdatedMs:>\x8a\x92\xf4\x01\x11guild_war_rivalry\x92\x92\xf4\x01#guild_id_low,guild_id_high,week_key\"\xcd\x02\n" +
 	"\x1eGuildJianghuRivalSummaryRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12$\n" +
 	"\x0erival_guild_id\x18\x02 \x01(\x04R\frivalGuildId\x12(\n" +
@@ -4558,7 +4558,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x04wins\x18\x04 \x01(\rR\x04wins\x12\x16\n" +
 	"\x06losses\x18\x05 \x01(\rR\x06losses\x12\x14\n" +
 	"\x05draws\x18\x06 \x01(\rR\x05draws\x12$\n" +
-	"\x0elast_battle_ms\x18\a \x01(\x04R\flastBattleMs:g\x8a\x92\xf4\x01\x1bguild_jianghu_rival_summary\x92\x92\xf4\x01\x17guild_id,rival_guild_idڒ\xf4\x01\x17guild_id,last_battle_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x85\x04\n" +
+	"\x0elast_battle_ms\x18\a \x01(\x04R\flastBattleMs:X\x8a\x92\xf4\x01\x1bguild_jianghu_rival_summary\x92\x92\xf4\x01\x17guild_id,rival_guild_idڒ\xf4\x01\x17guild_id,last_battle_ms\"\xf6\x03\n" +
 	"\x18GuildJianghuGrudgeRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\x04R\aguildId\x12\x1b\n" +
 	"\tbattle_id\x18\x02 \x01(\x04R\bbattleId\x12$\n" +
@@ -4572,7 +4572,7 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\x12rival_captain_name\x18\n" +
 	" \x01(\tR\x10rivalCaptainName\x12\x1f\n" +
 	"\vfinished_ms\x18\v \x01(\x04R\n" +
-	"finishedMs:_\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xf4\x05\n" +
+	"finishedMs:P\x8a\x92\xf4\x01\x1bguild_jianghu_grudge_record\x92\x92\xf4\x01\x12guild_id,battle_idڒ\xf4\x01\x14guild_id,finished_ms\"\xe4\x05\n" +
 	"\x12GuildWarFeudRecord\x12\x17\n" +
 	"\afeud_id\x18\x01 \x01(\x04R\x06feudId\x12\x17\n" +
 	"\azone_id\x18\x02 \x01(\rR\x06zoneId\x12&\n" +
@@ -4595,11 +4595,11 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"ends_at_ms\x18\x0f \x01(\x04R\bendsAtMs\x12&\n" +
 	"\x0fwinner_guild_id\x18\x10 \x01(\x04R\rwinnerGuildId\x12\x1d\n" +
 	"\n" +
-	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:\x88\x01\x8a\x92\xf4\x01\x0eguild_war_feud\x92\x92\xf4\x01\afeud_idڒ\xf4\x01Uzone_id,status,ends_at_ms;issuer_guild_id,created_at_ms;target_guild_id,created_at_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\x9d\x01\n" +
+	"updated_ms\x18\x11 \x01(\x04R\tupdatedMs:y\x8a\x92\xf4\x01\x0eguild_war_feud\x92\x92\xf4\x01\afeud_idڒ\xf4\x01Uzone_id,status,ends_at_ms;issuer_guild_id,created_at_ms;target_guild_id,created_at_ms\"\x8e\x01\n" +
 	"\x1fGuildJianghuGrudgeAppliedRecord\x12\x1b\n" +
 	"\tbattle_id\x18\x01 \x01(\x04R\bbattleId\x12\x1d\n" +
 	"\n" +
-	"applied_ms\x18\x02 \x01(\x04R\tappliedMs:>\x8a\x92\xf4\x01\x1cguild_jianghu_grudge_applied\x92\x92\xf4\x01\tbattle_id\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xee\x02\n" +
+	"applied_ms\x18\x02 \x01(\x04R\tappliedMs:/\x8a\x92\xf4\x01\x1cguild_jianghu_grudge_applied\x92\x92\xf4\x01\tbattle_id\"\xdf\x02\n" +
 	"\x18GuildWarCreditOwedRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12\x13\n" +
 	"\x05op_id\x18\x02 \x01(\x04R\x04opId\x12\x19\n" +
@@ -4613,8 +4613,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\tsource_id\x18\t \x01(\x04R\bsourceId\x12\x1d\n" +
 	"\n" +
 	"created_ms\x18\n" +
-	" \x01(\x04R\tcreatedMs:L\x8a\x92\xf4\x01\x15guild_war_credit_owed\x92\x92\xf4\x01\x0fplayer_id,op_idڒ\xf4\x01\n" +
-	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04\"\xab\x02\n" +
+	" \x01(\x04R\tcreatedMs:=\x8a\x92\xf4\x01\x15guild_war_credit_owed\x92\x92\xf4\x01\x0fplayer_id,op_idڒ\xf4\x01\n" +
+	"created_ms\"\x9c\x02\n" +
 	"\x1bGuildEmblemRefundOwedRecord\x12\x1b\n" +
 	"\tplayer_id\x18\x01 \x01(\x04R\bplayerId\x12$\n" +
 	"\x0epurchase_op_id\x18\x02 \x01(\x04R\fpurchaseOpId\x12\x19\n" +
@@ -4622,8 +4622,8 @@ const file_proto_guild_guild_db_proto_rawDesc = "" +
 	"\temblem_id\x18\x04 \x01(\rR\bemblemId\x12\x18\n" +
 	"\apayload\x18\x05 \x01(\fR\apayload\x12\x1d\n" +
 	"\n" +
-	"created_ms\x18\x06 \x01(\x04R\tcreatedMs:X\x8a\x92\xf4\x01\x18guild_emblem_refund_owed\x92\x92\xf4\x01\x18player_id,purchase_op_idڒ\xf4\x01\n" +
-	"created_ms\xa8\x93\xf4\x01\x01\xb0\x93\xf4\x01\x04\xb8\x93\xf4\x01\x04*\x98\x02\n" +
+	"created_ms\x18\x06 \x01(\x04R\tcreatedMs:I\x8a\x92\xf4\x01\x18guild_emblem_refund_owed\x92\x92\xf4\x01\x18player_id,purchase_op_idڒ\xf4\x01\n" +
+	"created_ms*\x98\x02\n" +
 	"\x12GuildAssetOpStatus\x12%\n" +
 	"!GUILD_ASSET_OP_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dGUILD_ASSET_OP_STATUS_PENDING\x10\x01\x12!\n" +

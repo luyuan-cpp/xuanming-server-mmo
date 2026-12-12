@@ -76,8 +76,8 @@
 
 1. **新增 2 张权威配置表**（零触碰已有脏表）：
    - `data/schema/travelpassseason_table.proto` + `data/TravelPassSeason.xlsx`（期次、时间窗、点值、解锁货币与价格、配置修订）
-   - `data/schema/travelpasstier_table.proto` + `data/TravelPassTier.xlsx`（`pass_id` 外键指向 `TravelPassSeason`，`tier_index 1..64` 用于每期 64 位领奖掩码，遵循 [bit-storage-and-table-ids.md](../rules/bit-storage-and-table-ids.md) 高频/分期活动隔离存储规范）
-   - （2026-12-11 补）两张表都是表级 `(cfg_ids_permanent)`，行 id 只增不删、退役 id 不复用；档位 id 固定为 `pass_id × 100 + tier_index`（如 101..110），scene 启动与热更都校验。期次表（含停用行）不超过 64 行，每期带纪念键的「档位 × 轨道」格子不超过 64 个，超了 scene 拒绝启动或拒绝这次热更。理由见 §3 第 3 条与 §4 末四行。
+   - `data/schema/travelpasstier_table.proto` + `data/TravelPassTier.xlsx`（`pass_id` 外键指向 `TravelPassSeason`，`tier_index 1..32` 对应每期领奖掩码的低 32 位，遵循 [bit-storage-and-table-ids.md](../rules/bit-storage-and-table-ids.md) 高频/分期活动隔离存储规范）
+   - （2026-12-11 补）两张表都是表级 `(cfg_ids_permanent)`，行 id 只增不删、退役 id 不复用；档位 id 固定为 `pass_id × 100 + tier_index`（如 101..110），scene 启动与热更都校验。期次表（含停用行）不超过 64 行，档位序号 1..32，超了 scene 拒绝启动或拒绝这次热更。`AfkPassRule` 同样加表级 `(cfg_ids_permanent)`，套餐 id 限 1..64（开卡附赠框按套餐 id 记位，见 §4 末行）。理由见 §3 第 3 条与 §4 末四行。
 2. **新增持久化组件**：
    - `proto/common/component/player_travel_pass_comp.proto`（`PlayerTravelPassComp`，含按 `pass_id` 隔离的 `TravelPassSeasonProgress`、每期 `uint64 free_claimed_mask / premium_claimed_mask`、已解锁纪念外观键列表与当前佩戴头像框/称谓）。
    - 挂载到 `proto/common/database/mysql_database_table.proto` 的 `player_database` 末尾空闲号 **`35`**，归属 **`WALLET (7)`** 组：与货币、幂等账本同行，与背包同事务直提落盘（I3 不变量）；加载无条件挂载、旧档缺失视为空合法、存盘缺组件 fail-closed 拒存。
@@ -108,8 +108,10 @@
 2. **为什么不直接魔改旧的 `ActivityVitality` 底部活跃条，而是用独立 `TravelPass` 卡片 + 独立面板？**  
    既有 `GameplayWindowTests.cs` 锁定了旧活动面板的原图像素与 `ActivityVitality` 协议边界；沿用 `FestivalBeast` 已经验证过的「`GetActivityList` 入口卡 → 独立 `TravelPassUiRoot` 面板」模式，既零破坏既有像素回归测试，又能给游历手记宽敞清晰的双轨卡片视觉空间，同时在 `GameplayWindow.Activities` 一眼可见实时进度与可领红点。
 3. **为什么每期档位领奖用 `uint64` 期次内掩码，而不是全局 `cfg_bit_index`？**  
-   遵循 [bit-storage-and-table-ids.md](../rules/bit-storage-and-table-ids.md) §1：按期次迭代的运营活动不应塞进永久单调全局位图；每期独立一条 `TravelPassSeasonProgress` + 两个 `uint64` 掩码（支持最多 64 档），O(1) 判定且未来换期不膨胀全局位图。  
-   （2026-12-11 补）掩码按档位序号记、进度按期次 id 记，所以**已发布档位的期次和序号不能变，期次 id 不能复用**，否则玩家身上的领取位、典藏态和纪念键会对到别的内容上：该领的领不到，领过的能再领。做法是两表的 id 只增不删（导表器台账拦删行和复用），档位 id 由期次和序号算出来（`pass_id × 100 + tier_index`）：想改序号只能换 id，旧 id 一消失导表就失败。改已发布档位的奖励内容（同 id、同序号）不拦，那是策划的内容决定，不会让存档错位。存储不改成全局位图的核实与数字见 [审计文档 §9.3 末尾](../design/player-data-capacity-and-slimming-audit.md)。
+   遵循 [bit-storage-and-table-ids.md](../rules/bit-storage-and-table-ids.md) §1：按期次迭代的运营活动不应塞进永久单调全局位图；每期独立一条 `TravelPassSeasonProgress` + 两个 `uint64` 掩码（每期最多 32 档，只用低 32 位），O(1) 判定且未来换期不膨胀全局位图。  
+   （2026-12-11 补）掩码按档位序号记、进度按期次 id 记，所以**已发布档位的期次和序号不能变，期次 id 不能复用**，否则玩家身上的领取位、典藏态和纪念键会对到别的内容上：该领的领不到，领过的能再领。做法是两表的 id 只增不删（导表器台账拦删行和复用），档位 id 由期次和序号算出来（`pass_id × 100 + tier_index`）：想改序号只能换 id，旧 id 一消失导表就失败。改已发布档位的奖励内容（同 id、同序号）不拦，那是策划的内容决定，不会让存档错位。  
+   玩家身上会累积的两个键列表，上限也靠这类永久 id 按构造封顶，不在表上数行数、不靠以后调常数：每期纪念键只随领取位首次置位而记（一位一个），序号 1..32 → 最多 64 个；开卡附赠框每个挂机卡套餐只送一次、按套餐 id 记位，套餐 id 1..64 → 最多 64 个。表怎么改都挤不满，不会有一天突然领不了奖、买不了卡。  
+   存储不改成全局位图的核实与数字见 [审计文档 §9.3 末尾](../design/player-data-capacity-and-slimming-audit.md)。
 
 ---
 
@@ -125,10 +127,10 @@
 | **解锁典藏后遇档期结束血亏** | 服务端对 `premium_unlocked == true` 的历史期次持续允许结算加点与补领，绝不随 `ends_at_ms` 吞掉已购权益。 |
 | **未购买典藏却给活动入口亮红点制造焦虑** | `HasClaimableReward` 严格只统计「已达点数且未领的免费档」及「已解锁典藏且已达点数未领的典藏档」，未解锁典藏永不触发红点。 |
 | **佩戴未解锁的纪念头像框/称谓** | `EquipTravelPassCosmetic` 严格核对 `unlocked_cosmetic_keys` 白名单集合，未拥有直接拒回 `kTravelPassCosmeticNotOwned`。 |
-| **策划改了已发布档位的序号，或把退役期次的 id 给了新的一期**（2026-12-11 补） | 两表表级 `(cfg_ids_permanent)`：导表器拒绝删行和复用退役 id，`table-bundle rollback` 拒绝丢行的回滚。档位 id 必须等于 `pass_id × 100 + tier_index`，`ResolveTierRow` 在启动与热更时校验。用例 `PlayerTravelPassTest.TierIndexChangedUnderTheSameIdFailsValidation`。 |
+| **策划改了已发布档位的序号，或把退役期次的 id 给了新的一期**（2026-12-11 补） | 两表表级 `(cfg_ids_permanent)`：导表器拒绝删掉发布过的行、拒绝复用退役 id，`table-bundle rollback` 拒绝丢行的回滚。档位 id 必须等于 `pass_id × 100 + tier_index`，`ResolveTierRow` 在启动与热更时校验。用例 `PlayerTravelPassTest.TierIndexChangedUnderTheSameIdFailsValidation`。 |
 | **期次表行数超过玩家能存的期次数**（2026-12-11 补） | 每参加一期留一条进度、不回收，满 `kMaxSeasons`（64）条之后新的一期战斗积点不加、典藏解锁被拒、赠礼退回。期次表（含停用行）超过 64 行时 scene 拒绝启动或拒绝热更。用例 `PlayerTravelPassTest.MoreSeasonRowsThanThePlayerCapFailValidation`。 |
-| **一期的纪念外观奖励超过每期能记的键数**（2026-12-11 补） | 每期纪念键满 `kMaxCosmeticsPerSeason`（64）个之后，再领带键的档位一律失败、永远领不到。`ValidateTables` 按「档位 × 轨道」里带键的格子数核（领取位一次性，一格对一个玩家最多记一个键），超过 64 拒绝启动或热更。用例 `PlayerTravelPassTest.MoreCosmeticRewardsInOneSeasonThanTheCapFailValidation`。 |
-| **开卡附赠的纪念头像框记不进去，灵石却照扣**（2026-12-11 补） | 附赠键满 `kMaxBonusCosmetics`（64）个、又没有这个框时，`AfkPassSystem::Buy` 在扣款前用 `PlayerTravelPassSystem::CanGrantBonusCosmetic` 预检，整单拒绝（`kAfkPassUnavailable`），零扣费，和满包零扣费同一原则。用例 `AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`。 |
+| **一期的纪念外观奖励超过每期能记的键数**（2026-12-11 补） | 每期纪念键满 `kMaxCosmeticsPerSeason`（64）个之后，再领带键的档位一律失败、永远领不到。键只随「档位 × 轨道」领取位的首次置位而记、一位最多一个，档位序号上限 32（`kMaxTiersPerSeason`），所以每期键数按构造不超过 2 × 32 = 64，策划怎么改已发布档位的键都挤不满。序号超过 32 时拒绝启动或热更。用例 `PlayerTravelPassTest.TierIndexBeyondThePerSeasonCapFailsValidation`。 |
+| **开卡附赠的纪念头像框记不进去，灵石却照扣；或者附赠键攒满 64 个，以后买不了卡**（2026-12-11 补） | 每个挂机卡套餐对一个玩家只送一次附赠框，记在 `PlayerTravelPassComp.bonus_frame_granted_plan_mask` 第 `AfkPassRule.id − 1` 位；套餐 id 限 1..64 且永不复用，附赠键数按构造不超过 64，连买多少年都不会被拦。**想让老玩家也拿到新框就开新的套餐 id，别在已发布的套餐上换框**（换了只有没从这个套餐拿过框的人拿到）。`AfkPassSystem::Buy` 扣款前在组件副本上跑同一个授形函数预检，记不进去（只有坏存档会）整单拒绝（`kAfkPassUnavailable`）、零扣费，和满包零扣费同一原则。用例 `TravelPassRulesTest.BonusFrameIsRecordedOncePerPlan`、`AfkPassSystemTest.BonusFrameThatCannotBeRecordedRefusesThePurchaseBeforeCharging`。 |
 
 ---
 

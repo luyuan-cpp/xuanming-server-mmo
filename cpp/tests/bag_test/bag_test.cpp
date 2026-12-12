@@ -288,7 +288,7 @@ TEST(BagTest, AdequateSizeAddItemCannotStackItemFull)
 {
     Bag bag;
     ItemCountMap needed{{kNonStack1, (uint32_t)kDefaultCapacity + 1}};
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(needed));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(needed));
 
     needed[kNonStack1] = (uint32_t)kDefaultCapacity;
     EXPECT_EQ(kSuccess, bag.CheckSpaceFor(needed));
@@ -303,7 +303,7 @@ TEST(BagTest, AdequateSizeAddItemmixtureFull)
         {kStack10, maxStack10 * (uint32_t)kDefaultCapacity}};
 
     // 1 non-stackable + 10 full stacks > capacity
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(needed));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(needed));
 
     // 1 non-stackable + 9 full stacks = capacity
     needed[kStack10] = (uint32_t)(kDefaultCapacity - 1) * maxStack10;
@@ -313,7 +313,7 @@ TEST(BagTest, AdequateSizeAddItemmixtureFull)
     EXPECT_EQ(kSuccess, bag.AddItem(MakeItem(kNonStack1)));
 
     // Now 9 remaining slots — 1 non-stackable + 9 stacks won't fit
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(needed));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(needed));
 
     // 1 non-stackable + 8 stacks = 9 slots needed
     needed[kStack10] = (uint32_t)(kDefaultCapacity - 2) * maxStack10;
@@ -323,7 +323,7 @@ TEST(BagTest, AdequateSizeAddItemmixtureFull)
     EXPECT_EQ(kSuccess, bag.AddItem(MakeItem(kStack10)));
 
     // 8 remaining — 1 + 8 won't fit
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(needed));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(needed));
 
     // 1 + 7 = 8 slots needed
     needed[kStack10] = (uint32_t)(kDefaultCapacity - 3) * maxStack10;
@@ -331,7 +331,7 @@ TEST(BagTest, AdequateSizeAddItemmixtureFull)
 
     // Add a partially-filled stack (max - 100)
     EXPECT_EQ(kSuccess, bag.AddItem(MakeItem(kStack10, maxStack10 - 100)));
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(needed));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(needed));
 }
 
 // CheckSpaceFor: empty request always fits, even on a full bag.
@@ -368,7 +368,7 @@ TEST(BagTest, CheckSpaceForStackablePacking)
 
     // One unit more -> needs an 11th grid -> fails.
     ItemCountMap oneOver{{kStack10, maxStack * (uint32_t)kDefaultCapacity + 1}};
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(oneOver));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(oneOver));
 
     // A partial last grid still counts as a whole grid: maxStack + 1 -> 2 grids.
     ItemCountMap partial{{kStack10, maxStack + 1}};
@@ -400,7 +400,7 @@ TEST(BagTest, CheckSpaceForSoaksExistingStacks)
 
     // One unit over the ceiling -> fails.
     ItemCountMap overCeiling{{kStack10, ceiling + 1}};
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(overCeiling));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(overCeiling));
 }
 
 // CheckSpaceFor: a request mixing non-stackable + stackable configs, against a
@@ -424,7 +424,7 @@ TEST(BagTest, CheckSpaceForMixedWithExistingStack)
     ItemCountMap overflow{
         {kNonStack1, 9},
         {kStack10, maxStack - 1 + maxStack}};
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(overflow));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(overflow));
 }
 
 // CheckSpaceFor: multiple DISTINCT non-stackable configs each cost one grid per
@@ -436,7 +436,7 @@ TEST(BagTest, CheckSpaceForMultipleNonStackable)
     EXPECT_EQ(kSuccess, bag.CheckSpaceFor(fits));
 
     ItemCountMap overflow{{kNonStack1, 5}, {kNonStack2, 6}}; // 5 + 6 = 11 > 10
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(overflow));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(overflow));
 }
 
 // CheckSpaceFor: a full stack contributes ZERO free room (the `< maxStack`
@@ -456,7 +456,7 @@ TEST(BagTest, CheckSpaceForFullStackNoRoom)
 
     // 9 full stacks + 1 unit needs a 10th new grid -> only 9 free -> fails.
     ItemCountMap overflow{{kStack10, maxStack * 9 + 1}};
-    EXPECT_EQ(kBagItemNotStacked, bag.CheckSpaceFor(overflow));
+    EXPECT_EQ(kBagInsufficientBagSpace, bag.CheckSpaceFor(overflow));
 }
 
 TEST(BagTest, AdequateItem)

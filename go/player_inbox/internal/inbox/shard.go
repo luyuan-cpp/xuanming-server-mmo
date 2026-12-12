@@ -9,7 +9,7 @@ import "shared/inboxshard"
 //
 // 与 placement.RouteRowShard 同为 64,但**常量独立定义、不联动修改**:两张表的模数各自是建表时定下的契约,
 // 改它等于改全部存量行的主键。TiDB 默认不执行 CHECK 约束,shard 的一致性靠这几样东西保证:
-// 本文件唯一的计算函数、按分片扫描时的读出断言(checkRowShard)、整库核对(CheckRowShards)、单测。
+// 本文件唯一的计算函数、按分片扫描时的读出断言、单测。
 const ShardCount = inboxshard.ShardCount
 
 // RowShard 返回 player_id 所在的 shard = mix64(player_id) % 64。**全服务唯一的计算入口**,SQL 里一律传它的结果,
@@ -21,8 +21,8 @@ const ShardCount = inboxshard.ShardCount
 //
 // 这是建表契约(2026-10-16 首次建表前由 player_id % 64 改为现公式)。按旧公式写出的行**不会**被读出断言拦下
 // (评审 R3):按玩家的读写全都带 WHERE `shard` = RowShard(player_id),旧行根本查不出来,是静默不可见 ——
-// 锁内判重读不到它、同一 request_id 会再入箱一次;只有按分片扫描的读(DueNotifications)会撞上 checkRowShard。
-// 所以按旧公式写过数据的开发库必须先清空收件箱三张表;CheckRowShards 整库核对,发现一行不一致即报错。
+// 锁内判重读不到它、同一 request_id 会再入箱一次;只有按分片扫描的读(如 DueNotifications)会撞上读出断言、整片报错。
+// 所以按旧公式写过数据的开发库必须先清空收件箱三张表(docs/ops/player-inbox-runbook.md §2.2)。
 // 上线之后再改公式等于迁移全部主键。
 //
 // 唯一公式已移到shared/inboxshard；data_service挂起护栏与本服务共用，不再复制第二份算法。

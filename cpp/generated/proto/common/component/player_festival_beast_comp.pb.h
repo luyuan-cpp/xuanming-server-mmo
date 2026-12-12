@@ -256,7 +256,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPermanentEligibility f
     kRewardDefinitionVersionFieldNumber = 2,
     kRewardPetTableIdFieldNumber = 3,
     kEarnedAtMsFieldNumber = 5,
-    kEarnedBattleIdFieldNumber = 6,
     kSourceActivityInstanceIdFieldNumber = 4,
   };
   // string reward_identity = 1;
@@ -304,16 +303,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPermanentEligibility f
   void _internal_set_earned_at_ms(::uint64_t value);
 
   public:
-  // uint64 earned_battle_id = 6;
-  void clear_earned_battle_id() ;
-  [[nodiscard]] ::uint64_t earned_battle_id() const;
-  void set_earned_battle_id(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_earned_battle_id() const;
-  void _internal_set_earned_battle_id(::uint64_t value);
-
-  public:
   // uint32 source_activity_instance_id = 4;
   void clear_source_activity_instance_id() ;
   [[nodiscard]] ::uint32_t source_activity_instance_id() const;
@@ -328,7 +317,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPermanentEligibility f
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
+      ::google::protobuf::internal::TcParseTable<3, 5,
                           0, 57,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -361,7 +350,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPermanentEligibility f
     ::uint32_t reward_definition_version_;
     ::uint32_t reward_pet_table_id_;
     ::uint64_t earned_at_ms_;
-    ::uint64_t earned_battle_id_;
     ::uint32_t source_activity_instance_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -521,7 +509,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPeriodProgress final :
     kRewardIdentityFieldNumber = 5,
     kActivityInstanceIdFieldNumber = 1,
     kWinsFieldNumber = 2,
-    kLastWinAtMsFieldNumber = 4,
     kRequiredWinsFieldNumber = 3,
   };
   // string reward_identity = 5;
@@ -559,16 +546,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPeriodProgress final :
   void _internal_set_wins(::uint32_t value);
 
   public:
-  // uint64 last_win_at_ms = 4;
-  void clear_last_win_at_ms() ;
-  [[nodiscard]] ::uint64_t last_win_at_ms() const;
-  void set_last_win_at_ms(::uint64_t value);
-
-  private:
-  ::uint64_t _internal_last_win_at_ms() const;
-  void _internal_set_last_win_at_ms(::uint64_t value);
-
-  public:
   // uint32 required_wins = 3;
   void clear_required_wins() ;
   [[nodiscard]] ::uint32_t required_wins() const;
@@ -583,7 +560,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPeriodProgress final :
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 5,
+      ::google::protobuf::internal::TcParseTable<3, 4,
                           0, 51,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
@@ -615,7 +592,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED FestivalBeastPeriodProgress final :
     ::google::protobuf::internal::ArenaStringPtr reward_identity_;
     ::uint32_t activity_instance_id_;
     ::uint32_t wins_;
-    ::uint64_t last_win_at_ms_;
     ::uint32_t required_wins_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
@@ -1622,7 +1598,7 @@ inline void FestivalBeastPeriodProgress::_internal_set_wins(::uint32_t value) {
 inline void FestivalBeastPeriodProgress::clear_required_wins() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_wins_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t FestivalBeastPeriodProgress::required_wins() const {
   // @@protoc_insertion_point(field_get:FestivalBeastPeriodProgress.required_wins)
@@ -1630,7 +1606,7 @@ inline ::uint32_t FestivalBeastPeriodProgress::required_wins() const {
 }
 inline void FestivalBeastPeriodProgress::set_required_wins(::uint32_t value) {
   _internal_set_required_wins(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:FestivalBeastPeriodProgress.required_wins)
 }
 inline ::uint32_t FestivalBeastPeriodProgress::_internal_required_wins() const {
@@ -1640,30 +1616,6 @@ inline ::uint32_t FestivalBeastPeriodProgress::_internal_required_wins() const {
 inline void FestivalBeastPeriodProgress::_internal_set_required_wins(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_wins_ = value;
-}
-
-// uint64 last_win_at_ms = 4;
-inline void FestivalBeastPeriodProgress::clear_last_win_at_ms() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_win_at_ms_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline ::uint64_t FestivalBeastPeriodProgress::last_win_at_ms() const {
-  // @@protoc_insertion_point(field_get:FestivalBeastPeriodProgress.last_win_at_ms)
-  return _internal_last_win_at_ms();
-}
-inline void FestivalBeastPeriodProgress::set_last_win_at_ms(::uint64_t value) {
-  _internal_set_last_win_at_ms(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  // @@protoc_insertion_point(field_set:FestivalBeastPeriodProgress.last_win_at_ms)
-}
-inline ::uint64_t FestivalBeastPeriodProgress::_internal_last_win_at_ms() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.last_win_at_ms_;
-}
-inline void FestivalBeastPeriodProgress::_internal_set_last_win_at_ms(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.last_win_at_ms_ = value;
 }
 
 // string reward_identity = 5;
@@ -1850,7 +1802,7 @@ inline void FestivalBeastPermanentEligibility::_internal_set_reward_pet_table_id
 inline void FestivalBeastPermanentEligibility::clear_source_activity_instance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.source_activity_instance_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t FestivalBeastPermanentEligibility::source_activity_instance_id() const {
   // @@protoc_insertion_point(field_get:FestivalBeastPermanentEligibility.source_activity_instance_id)
@@ -1858,7 +1810,7 @@ inline ::uint32_t FestivalBeastPermanentEligibility::source_activity_instance_id
 }
 inline void FestivalBeastPermanentEligibility::set_source_activity_instance_id(::uint32_t value) {
   _internal_set_source_activity_instance_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:FestivalBeastPermanentEligibility.source_activity_instance_id)
 }
 inline ::uint32_t FestivalBeastPermanentEligibility::_internal_source_activity_instance_id() const {
@@ -1892,30 +1844,6 @@ inline ::uint64_t FestivalBeastPermanentEligibility::_internal_earned_at_ms() co
 inline void FestivalBeastPermanentEligibility::_internal_set_earned_at_ms(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.earned_at_ms_ = value;
-}
-
-// uint64 earned_battle_id = 6;
-inline void FestivalBeastPermanentEligibility::clear_earned_battle_id() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.earned_battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
-}
-inline ::uint64_t FestivalBeastPermanentEligibility::earned_battle_id() const {
-  // @@protoc_insertion_point(field_get:FestivalBeastPermanentEligibility.earned_battle_id)
-  return _internal_earned_battle_id();
-}
-inline void FestivalBeastPermanentEligibility::set_earned_battle_id(::uint64_t value) {
-  _internal_set_earned_battle_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
-  // @@protoc_insertion_point(field_set:FestivalBeastPermanentEligibility.earned_battle_id)
-}
-inline ::uint64_t FestivalBeastPermanentEligibility::_internal_earned_battle_id() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.earned_battle_id_;
-}
-inline void FestivalBeastPermanentEligibility::_internal_set_earned_battle_id(::uint64_t value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.earned_battle_id_ = value;
 }
 
 // -------------------------------------------------------------------

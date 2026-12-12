@@ -27,7 +27,10 @@ public final class DeliveryApi {
     public record OrderPage(String afterOrderId, int limit, String buyerAccount, String buyerOwnerRevision) {}
     public record SkuPage(long afterSkuId, int limit) {}
     public record Receipt(String orderId, String tradeOrderId, String state, String proof) {}
-    public record Sku(long skuId, String title, long priceMinor, String currency, long available) {}
+    // 发放物二选一:物品(itemConfigId × countPerUnit)或货币(currencyType × currencyAmount),都是每份的数量,另一种全为 0。
+    // 玩家看到的商品名由游戏客户端按这几个编号拼;title 只是后台备注名(渠道收银台的商品描述可用),trade 不往玩家下发。
+    public record Sku(long skuId, String title, long priceMinor, String currency, long available,
+        int itemConfigId, int countPerUnit, int currencyType, long currencyAmount) {}
     public record Skus(List<Sku> skus) {}
 
     /**

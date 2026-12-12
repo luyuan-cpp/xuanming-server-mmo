@@ -12,7 +12,7 @@
 // handler 截止来自 go-zero 超时拦截器(zrpc Timeout,4000)或上游传播的截止,两者取早。
 //
 // 为什么要按截止分摊:原先各跳自带固定超时(发号 3s、名字 3s、player_route 3s),名义之和 9s 远超 4s 的
-// handler 预算,实际被 handler ctx 截在 4s,截止之后也不再发写(createplayerlogic.go 6c'');但前面一跳慢了,
+// handler 预算,实际被 handler ctx 截在 4s,截止之后也不再发写(createplayerlogic.go 里每次写之前先查请求 ctx 的那一步);但前面一跳慢了,
 // 后面的写照样带着所剩无几的时间发出去,多半以「结果未知」告终,还要补偿释放名字、留下 player_route 幽灵映射。
 // 按截止分摊之后,一次写只在拿得满它的下限时才发,建角的提交点(SQL 账号目录)总能拿满自己的上限。
 //

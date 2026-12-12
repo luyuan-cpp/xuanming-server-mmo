@@ -81,7 +81,7 @@ Java 独立仓 `D:/luyuan/xuanming-server-mmo`〔2026-12-08 更正：指 Java �
 | 列 | 类型 | 含义 |
 |---|---|---|
 | `id` | uint32 | 属性 id(主键) |
-| `name` | string | 显示名;由服务器下发给客户端(客户端零配表) |
+| `name` | string | 显示名;服务器只下发属性 id,客户端按 id 查自己的 `EquipAttribute` 表（2026-12-11 修订，见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节） |
 | `effect` | uint32 | 效果种类,见下表(C++ 只按它分支,不按 id 分支) |
 | `effect_param` | uint32 | 效果参数 |
 | `percent` | uint32 | 0 = 点数;1 = 整数百分点(显示成 `N%`) |

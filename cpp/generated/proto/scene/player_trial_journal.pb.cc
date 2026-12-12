@@ -70,9 +70,9 @@ constexpr TrialRedeemableArtifactOption::ParseTableT_ TrialRedeemableArtifactOpt
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967244,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      4,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -84,52 +84,40 @@ constexpr TrialRedeemableArtifactOption::ParseTableT_ TrialRedeemableArtifactOpt
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 item_config_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.item_config_id_), 3>(),
-       {8, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.item_config_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.item_config_id_)}},
       // uint32 artifact_effect_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.artifact_effect_id_), 4>(),
-       {16, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.artifact_effect_id_), 2>(),
+       {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.artifact_effect_id_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.name_)}},
-      // string description = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.description_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 5;
       {::_pbi::TcParser::FastUS1,
-       {42, 2, 0,
+       {42, 0, 0,
         PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.icon_key_)}},
       // uint32 owned_count = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.owned_count_), 5>(),
-       {48, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialRedeemableArtifactOption, _impl_.owned_count_), 3>(),
+       {48, 3, 0,
         PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.owned_count_)}},
       {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 item_config_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.item_config_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.item_config_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 artifact_effect_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.artifact_effect_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 4;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.description_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.artifact_effect_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 5;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.icon_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 owned_count = 6;
-      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.owned_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.owned_count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\35\0\0\4\13\10\0\0"
+      "\35\0\0\10\0\0\0\0"
       "TrialRedeemableArtifactOption"
-      "name"
-      "description"
       "icon_key"
     }},
   };
@@ -140,12 +128,6 @@ inline constexpr TrialRedeemableArtifactOption::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
@@ -259,9 +241,9 @@ constexpr TrialJournalSealView::ParseTableT_ TrialJournalSealView::InternalGener
       0, // no _extensions_
       7, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967168,  // skipmap
+      4294967216,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      7,  // num_field_entries
+      5,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -273,57 +255,43 @@ constexpr TrialJournalSealView::ParseTableT_ TrialJournalSealView::InternalGener
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 seal_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.seal_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.seal_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_id_)}},
       // uint32 seal_slot_kind = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.seal_slot_kind_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.seal_slot_kind_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_slot_kind_)}},
       // uint32 condition_type = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.condition_type_), 4>(),
-       {24, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.condition_type_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_type_)}},
       // uint32 condition_param = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.condition_param_), 5>(),
-       {32, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalSealView, _impl_.condition_param_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_param_)}},
-      // string title = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.title_)}},
-      // string desc = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // bool lit = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TrialJournalSealView, _impl_.lit_), 6>(),
-       {56, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(TrialJournalSealView, _impl_.lit_), 4>(),
+       {56, 4, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.lit_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 seal_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 seal_slot_kind = 2;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_slot_kind_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.seal_slot_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 condition_type = 3;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_type_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_type_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 condition_param = 4;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_param_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string title = 5;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.title_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 6;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.condition_param_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool lit = 7;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.lit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.lit_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
     }},
     // no aux_entries
     {{
-      "\24\0\0\0\0\5\4\0"
-      "TrialJournalSealView"
-      "title"
-      "desc"
     }},
   };
 }
@@ -333,12 +301,6 @@ inline constexpr TrialJournalSealView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        title_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         seal_id_{0u},
         seal_slot_kind_{0u},
         condition_type_{0u},
@@ -361,7 +323,7 @@ inline void* PROTOBUF_NONNULL TrialJournalSealView::PlacementNew_(
   return ::new (mem) TrialJournalSealView(arena);
 }
 constexpr auto TrialJournalSealView::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(TrialJournalSealView), alignof(TrialJournalSealView));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(TrialJournalSealView), alignof(TrialJournalSealView));
 }
 constexpr auto TrialJournalSealView::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -449,11 +411,11 @@ constexpr TrialJournalMilestoneView::ParseTableT_ TrialJournalMilestoneView::Int
     {
       PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_._has_bits_),
       0, // no _extensions_
-      23, 248,  // max_field_number, fast_idx_mask
+      22, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4286578688,  // skipmap
+      4291867744,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      23,  // num_field_entries
+      15,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -465,170 +427,94 @@ constexpr TrialJournalMilestoneView::ParseTableT_ TrialJournalMilestoneView::Int
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 milestone_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.milestone_id_), 11>(),
-       {8, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.milestone_id_), 3>(),
+       {8, 3, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.milestone_id_)}},
       // uint32 scope_chapter_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.scope_chapter_id_), 12>(),
-       {16, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.scope_chapter_id_), 4>(),
+       {16, 4, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.scope_chapter_id_)}},
       // uint32 season_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.season_id_), 13>(),
-       {24, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.season_id_), 5>(),
+       {24, 5, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.season_id_)}},
       // uint32 required_seals = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.required_seals_), 14>(),
-       {32, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.required_seals_), 6>(),
+       {32, 6, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.required_seals_)}},
       // uint32 current_seals = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.current_seals_), 15>(),
-       {40, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.current_seals_), 7>(),
+       {40, 7, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.current_seals_)}},
-      // string title = 6;
-      {::_pbi::TcParser::FastUS1,
-       {50, 0, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.title_)}},
-      // string desc = 7;
-      {::_pbi::TcParser::FastUS1,
-       {58, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.desc_)}},
+      // uint32 grant_skill_vfx_id = 22;
+      {::_pbi::TcParser::FastV32S2,
+       {432, 10, 0,
+        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 bound_sand_count = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.bound_sand_count_), 16>(),
-       {64, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.bound_sand_count_), 8>(),
+       {64, 8, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_sand_count_)}},
       // uint32 bound_artifact_voucher_count = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_), 17>(),
-       {72, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_), 9>(),
+       {72, 9, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_)}},
       // string badge_key = 10;
       {::_pbi::TcParser::FastUS1,
-       {82, 2, 0,
+       {82, 0, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.badge_key_)}},
-      // string badge_name = 11;
-      {::_pbi::TcParser::FastUS1,
-       {90, 3, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.badge_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string commentary_key = 12;
       {::_pbi::TcParser::FastUS1,
-       {98, 4, 0,
+       {98, 1, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_key_)}},
-      // string commentary_title = 13;
-      {::_pbi::TcParser::FastUS1,
-       {106, 5, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_title_)}},
-      // string commentary_body = 14;
-      {::_pbi::TcParser::FastUS1,
-       {114, 6, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_body_)}},
+      {::_pbi::TcParser::MiniParse, {}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string grant_appearance_id = 15;
       {::_pbi::TcParser::FastUS1,
-       {122, 7, 0,
+       {122, 2, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_appearance_id_)}},
-      // string grant_appearance_name = 16;
-      {::_pbi::TcParser::FastUS2,
-       {386, 8, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_appearance_name_)}},
-      // bool reached = 17;
-      {::_pbi::TcParser::FastV8S2,
-       {392, 18, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.reached_)}},
-      // bool claimed = 18;
-      {::_pbi::TcParser::FastV8S2,
-       {400, 19, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimed_)}},
-      // bool claimable = 19;
-      {::_pbi::TcParser::FastV8S2,
-       {408, 20, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimable_)}},
-      // uint32 grant_pet_cosmetic_id = 20;
-      {::_pbi::TcParser::FastV32S2,
-       {416, 21, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_id_)}},
-      // string grant_pet_cosmetic_name = 21;
-      {::_pbi::TcParser::FastUS2,
-       {426, 9, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_name_)}},
-      // uint32 grant_skill_vfx_id = 22;
-      {::_pbi::TcParser::FastV32S2,
-       {432, 22, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_)}},
-      // string grant_skill_vfx_name = 23;
-      {::_pbi::TcParser::FastUS2,
-       {442, 10, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_name_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 milestone_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.milestone_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.milestone_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 scope_chapter_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.scope_chapter_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.scope_chapter_id_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 season_id = 3;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.season_id_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.season_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 required_seals = 4;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.required_seals_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.required_seals_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 current_seals = 5;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.current_seals_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string title = 6;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.title_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 7;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.desc_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.current_seals_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bound_sand_count = 8;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_sand_count_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_sand_count_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bound_artifact_voucher_count = 9;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string badge_key = 10;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.badge_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string badge_name = 11;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.badge_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.badge_key_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string commentary_key = 12;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string commentary_title = 13;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_title_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string commentary_body = 14;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_body_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.commentary_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string grant_appearance_id = 15;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_appearance_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string grant_appearance_name = 16;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_appearance_name_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_appearance_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool reached = 17;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.reached_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.reached_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool claimed = 18;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimed_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimed_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool claimable = 19;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimable_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.claimable_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 grant_pet_cosmetic_id = 20;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_id_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string grant_pet_cosmetic_name = 21;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_name_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_id_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 grant_skill_vfx_id = 22;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string grant_skill_vfx_name = 23;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_name_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\31\0\0\0\0\0\5\4\0\0\11\12\16\20\17\23\25\0\0\0\0\27\0\24"
+      "\31\0\0\0\0\0\0\0\11\16\23\0\0\0\0\0"
       "TrialJournalMilestoneView"
-      "title"
-      "desc"
       "badge_key"
-      "badge_name"
       "commentary_key"
-      "commentary_title"
-      "commentary_body"
       "grant_appearance_id"
-      "grant_appearance_name"
-      "grant_pet_cosmetic_name"
-      "grant_skill_vfx_name"
     }},
   };
 }
@@ -638,37 +524,13 @@ inline constexpr TrialJournalMilestoneView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        title_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         badge_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        badge_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         commentary_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        commentary_title_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        commentary_body_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         grant_appearance_id_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        grant_appearance_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        grant_pet_cosmetic_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        grant_skill_vfx_name_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         milestone_id_{0u},
@@ -678,11 +540,11 @@ inline constexpr TrialJournalMilestoneView::Impl_::Impl_(
         current_seals_{0u},
         bound_sand_count_{0u},
         bound_artifact_voucher_count_{0u},
+        grant_skill_vfx_id_{0u},
         reached_{false},
         claimed_{false},
         claimable_{false},
-        grant_pet_cosmetic_id_{0u},
-        grant_skill_vfx_id_{0u} {}
+        grant_pet_cosmetic_id_{0u} {}
 
 template <typename>
 constexpr TrialJournalMilestoneView::TrialJournalMilestoneView(::_pbi::ConstantInitialized,
@@ -1210,9 +1072,9 @@ constexpr TrialJournalEntryView::ParseTableT_ TrialJournalEntryView::InternalGen
       0, // no _extensions_
       28, 248,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4026531840,  // skipmap
+      4026534528,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      28,  // num_field_entries
+      25,  // num_field_entries
       3,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -1224,116 +1086,107 @@ constexpr TrialJournalEntryView::ParseTableT_ TrialJournalEntryView::InternalGen
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 entry_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.entry_id_), 10>(),
-       {8, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.entry_id_), 7>(),
+       {8, 7, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.entry_id_)}},
       // uint32 chapter_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.chapter_id_), 11>(),
-       {16, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.chapter_id_), 8>(),
+       {16, 8, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.chapter_id_)}},
       // uint32 season_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.season_id_), 12>(),
-       {24, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.season_id_), 9>(),
+       {24, 9, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.season_id_)}},
       // uint32 source_kind = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.source_kind_), 13>(),
-       {32, 13, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.source_kind_), 10>(),
+       {32, 10, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.source_kind_)}},
       // uint32 difficulty = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.difficulty_), 14>(),
-       {40, 14, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.difficulty_), 11>(),
+       {40, 11, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.difficulty_)}},
       // string variant_key = 6;
       {::_pbi::TcParser::FastUS1,
        {50, 1, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.variant_key_)}},
       // uint32 rule_version = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.rule_version_), 15>(),
-       {56, 15, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.rule_version_), 12>(),
+       {56, 12, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.rule_version_)}},
-      // string rule_version_name = 8;
-      {::_pbi::TcParser::FastUS1,
-       {66, 2, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.rule_version_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 sort_order = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.sort_order_), 16>(),
-       {72, 16, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.sort_order_), 13>(),
+       {72, 13, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.sort_order_)}},
-      // string display_name = 10;
-      {::_pbi::TcParser::FastUS1,
-       {82, 3, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.display_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // string icon_key = 11;
       {::_pbi::TcParser::FastUS1,
-       {90, 4, 0,
+       {90, 2, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.icon_key_)}},
-      // string desc = 12;
-      {::_pbi::TcParser::FastUS1,
-       {98, 5, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.desc_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // repeated .TrialJournalSealView seals = 13;
       {::_pbi::TcParser::FastMtR1,
        {106, 0, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.seals_)}},
       // uint32 lit_seal_count = 14;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.lit_seal_count_), 17>(),
-       {112, 17, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.lit_seal_count_), 14>(),
+       {112, 14, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.lit_seal_count_)}},
       // uint32 total_seal_count = 15;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.total_seal_count_), 18>(),
-       {120, 18, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalEntryView, _impl_.total_seal_count_), 15>(),
+       {120, 15, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.total_seal_count_)}},
       // bool solo_recorded = 16;
       {::_pbi::TcParser::FastV8S2,
-       {384, 19, 0,
+       {384, 16, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_recorded_)}},
       // .TrialJournalSoloRecord solo_best = 17;
       {::_pbi::TcParser::FastMtS2,
-       {394, 8, 1,
+       {394, 5, 1,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_best_)}},
       // bool coop_recorded = 18;
       {::_pbi::TcParser::FastV8S2,
-       {400, 20, 0,
+       {400, 17, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_recorded_)}},
       // .TrialJournalCoopRecord coop_best = 19;
       {::_pbi::TcParser::FastMtS2,
-       {410, 9, 2,
+       {410, 6, 2,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_best_)}},
       // bool has_legacy_record_only = 20;
       {::_pbi::TcParser::FastV8S2,
-       {416, 21, 0,
+       {416, 18, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.has_legacy_record_only_)}},
       // bool can_enter = 21;
       {::_pbi::TcParser::FastV8S2,
-       {424, 22, 0,
+       {424, 19, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.can_enter_)}},
       // string enter_blocked_reason = 22;
       {::_pbi::TcParser::FastUS2,
-       {434, 6, 0,
+       {434, 3, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.enter_blocked_reason_)}},
       // string jump_target = 23;
       {::_pbi::TcParser::FastUS2,
-       {442, 7, 0,
+       {442, 4, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.jump_target_)}},
       // bool vow_supported = 24;
       {::_pbi::TcParser::FastV8S2,
-       {448, 23, 0,
+       {448, 20, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.vow_supported_)}},
       // uint32 best_vow_mask = 25;
       {::_pbi::TcParser::FastV32S2,
-       {456, 24, 0,
+       {456, 21, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_mask_)}},
       // uint32 best_vow_count = 26;
       {::_pbi::TcParser::FastV32S2,
-       {464, 25, 0,
+       {464, 22, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_count_)}},
       // uint32 best_vow_rounds = 27;
       {::_pbi::TcParser::FastV32S2,
-       {472, 26, 0,
+       {472, 23, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_rounds_)}},
       // uint64 best_vow_battle_id = 28;
       {::_pbi::TcParser::FastV64S2,
-       {480, 27, 0,
+       {480, 24, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_battle_id_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -1342,61 +1195,55 @@ constexpr TrialJournalEntryView::ParseTableT_ TrialJournalEntryView::InternalGen
       65535, 65535
     }}, {{
       // uint32 entry_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.entry_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.entry_id_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 chapter_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.chapter_id_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.chapter_id_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 season_id = 3;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.season_id_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.season_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 source_kind = 4;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.source_kind_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.source_kind_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 difficulty = 5;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.difficulty_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.difficulty_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string variant_key = 6;
       {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.variant_key_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // uint32 rule_version = 7;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.rule_version_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string rule_version_name = 8;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.rule_version_name_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.rule_version_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 sort_order = 9;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.sort_order_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string display_name = 10;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.display_name_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.sort_order_), _Internal::kHasBitsOffset + 13, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // string icon_key = 11;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.icon_key_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string desc = 12;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.desc_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.icon_key_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // repeated .TrialJournalSealView seals = 13;
       {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.seals_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
       // uint32 lit_seal_count = 14;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.lit_seal_count_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.lit_seal_count_), _Internal::kHasBitsOffset + 14, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 total_seal_count = 15;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.total_seal_count_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.total_seal_count_), _Internal::kHasBitsOffset + 15, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool solo_recorded = 16;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_recorded_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_recorded_), _Internal::kHasBitsOffset + 16, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // .TrialJournalSoloRecord solo_best = 17;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_best_), _Internal::kHasBitsOffset + 8, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.solo_best_), _Internal::kHasBitsOffset + 5, 1, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // bool coop_recorded = 18;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_recorded_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_recorded_), _Internal::kHasBitsOffset + 17, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // .TrialJournalCoopRecord coop_best = 19;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_best_), _Internal::kHasBitsOffset + 9, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.coop_best_), _Internal::kHasBitsOffset + 6, 2, (0 | ::_fl::kFcOptional | ::_fl::kMessage | ::_fl::kTvTable)},
       // bool has_legacy_record_only = 20;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.has_legacy_record_only_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.has_legacy_record_only_), _Internal::kHasBitsOffset + 18, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool can_enter = 21;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.can_enter_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.can_enter_), _Internal::kHasBitsOffset + 19, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // string enter_blocked_reason = 22;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.enter_blocked_reason_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.enter_blocked_reason_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // string jump_target = 23;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.jump_target_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.jump_target_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
       // bool vow_supported = 24;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.vow_supported_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.vow_supported_), _Internal::kHasBitsOffset + 20, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // uint32 best_vow_mask = 25;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_mask_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_mask_), _Internal::kHasBitsOffset + 21, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 best_vow_count = 26;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_count_), _Internal::kHasBitsOffset + 25, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_count_), _Internal::kHasBitsOffset + 22, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 best_vow_rounds = 27;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_rounds_), _Internal::kHasBitsOffset + 26, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_rounds_), _Internal::kHasBitsOffset + 23, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint64 best_vow_battle_id = 28;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_battle_id_), _Internal::kHasBitsOffset + 27, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalEntryView, _impl_.best_vow_battle_id_), _Internal::kHasBitsOffset + 24, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     {{
         #ifndef PROTOBUF_MESSAGE_GLOBALS
@@ -1416,13 +1263,10 @@ constexpr TrialJournalEntryView::ParseTableT_ TrialJournalEntryView::InternalGen
         #endif
     }},
     {{
-      "\25\0\0\0\0\0\13\0\21\0\14\10\4\0\0\0\0\0\0\0\0\0\24\13\0\0\0\0\0\0\0\0"
+      "\25\0\0\0\0\0\13\0\0\10\0\0\0\0\0\0\0\0\0\24\13\0\0\0\0\0\0\0\0\0\0\0"
       "TrialJournalEntryView"
       "variant_key"
-      "rule_version_name"
-      "display_name"
       "icon_key"
-      "desc"
       "enter_blocked_reason"
       "jump_target"
     }},
@@ -1442,16 +1286,7 @@ inline constexpr TrialJournalEntryView::Impl_::Impl_(
         variant_key_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
-        rule_version_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        display_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         icon_key_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        desc_(
             &::google::protobuf::internal::fixed_address_empty_string,
             ::_pbi::ConstantInitialized()),
         enter_blocked_reason_(
@@ -1587,9 +1422,9 @@ constexpr TrialJournalChapterView::ParseTableT_ TrialJournalChapterView::Interna
       0, // no _extensions_
       6, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967236,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      5,  // num_field_entries
       1,  // num_aux_entries
       offsetof(ParseTableT_, aux_entries),
       class_data,
@@ -1601,24 +1436,21 @@ constexpr TrialJournalChapterView::ParseTableT_ TrialJournalChapterView::Interna
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 chapter_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.chapter_id_), 2>(),
-       {8, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.chapter_id_), 1>(),
+       {8, 1, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.chapter_id_)}},
       // uint32 season_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.season_id_), 3>(),
-       {16, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.season_id_), 2>(),
+       {16, 2, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.season_id_)}},
-      // string chapter_name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.chapter_name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 lit_seal_count = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.lit_seal_count_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.lit_seal_count_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.lit_seal_count_)}},
       // uint32 total_seal_count = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.total_seal_count_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(TrialJournalChapterView, _impl_.total_seal_count_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.total_seal_count_)}},
       // repeated .TrialJournalEntryView entries = 6;
       {::_pbi::TcParser::FastMtR1,
@@ -1629,15 +1461,13 @@ constexpr TrialJournalChapterView::ParseTableT_ TrialJournalChapterView::Interna
       65535, 65535
     }}, {{
       // uint32 chapter_id = 1;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.chapter_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.chapter_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 season_id = 2;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.season_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string chapter_name = 3;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.chapter_name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.season_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 lit_seal_count = 4;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.lit_seal_count_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.lit_seal_count_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 total_seal_count = 5;
-      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.total_seal_count_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.total_seal_count_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated .TrialJournalEntryView entries = 6;
       {PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.entries_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kMessage | ::_fl::kTvTable)},
     }},
@@ -1649,9 +1479,6 @@ constexpr TrialJournalChapterView::ParseTableT_ TrialJournalChapterView::Interna
         #endif
     }},
     {{
-      "\27\0\0\14\0\0\0\0"
-      "TrialJournalChapterView"
-      "chapter_name"
     }},
   };
 }
@@ -1666,9 +1493,6 @@ inline constexpr TrialJournalChapterView::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.entries_)>()
          }
         ,
-        chapter_name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         chapter_id_{0u},
         season_id_{0u},
         lit_seal_count_{0u},
@@ -2593,24 +2417,20 @@ const ::uint32_t
         protodesc_cold) = {
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_._has_bits_),
-        10, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.seal_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.seal_slot_kind_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.condition_type_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.condition_param_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.title_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalSealView, _impl_.lit_),
+        0,
+        1,
         2,
         3,
         4,
-        5,
-        0,
-        1,
-        6,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_._has_bits_),
-        31, // hasbit index offset
+        28, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.entry_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.chapter_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.season_id_),
@@ -2618,11 +2438,8 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.difficulty_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.variant_key_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.rule_version_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.rule_version_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.sort_order_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.display_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.seals_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.lit_seal_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.total_seal_count_),
@@ -2639,113 +2456,88 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.best_vow_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.best_vow_rounds_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalEntryView, _impl_.best_vow_battle_id_),
+        7,
+        8,
+        9,
         10,
         11,
+        1,
         12,
         13,
-        14,
-        1,
-        15,
         2,
-        16,
-        3,
-        4,
-        5,
         0,
+        14,
+        15,
+        16,
+        5,
         17,
+        6,
         18,
         19,
-        8,
+        3,
+        4,
         20,
-        9,
         21,
         22,
-        6,
-        7,
         23,
         24,
-        25,
-        26,
-        27,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_._has_bits_),
-        9, // hasbit index offset
+        8, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.chapter_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.season_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.chapter_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.lit_seal_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.total_seal_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.entries_),
+        1,
         2,
         3,
-        1,
         4,
-        5,
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_._has_bits_),
-        26, // hasbit index offset
+        18, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.milestone_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.scope_chapter_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.required_seals_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.current_seals_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.title_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.desc_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.bound_sand_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.bound_artifact_voucher_count_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.badge_key_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.badge_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.commentary_key_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.commentary_title_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.commentary_body_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_appearance_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_appearance_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.reached_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.claimed_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.claimable_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_name_),
         PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialJournalMilestoneView, _impl_.grant_skill_vfx_name_),
-        11,
-        12,
-        13,
-        14,
-        15,
-        0,
-        1,
-        16,
-        17,
-        2,
         3,
         4,
         5,
         6,
         7,
         8,
-        18,
-        19,
-        20,
-        21,
         9,
-        22,
-        10,
-        0x081, // bitmap
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_._has_bits_),
-        9, // hasbit index offset
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.item_config_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.artifact_effect_id_),
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.description_),
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.icon_key_),
-        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.owned_count_),
-        3,
-        4,
         0,
         1,
         2,
-        5,
+        11,
+        12,
+        13,
+        14,
+        10,
+        0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_._has_bits_),
+        7, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.item_config_id_),
+        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.artifact_effect_id_),
+        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.icon_key_),
+        PROTOBUF_FIELD_OFFSET(::TrialRedeemableArtifactOption, _impl_.owned_count_),
+        1,
+        2,
+        0,
+        3,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::TrialJournalSnapshot, _impl_._has_bits_),
         17, // hasbit index offset
@@ -2836,17 +2628,17 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::TrialJournalSealView)},
-        {17, sizeof(::TrialJournalEntryView)},
-        {76, sizeof(::TrialJournalChapterView)},
-        {91, sizeof(::TrialJournalMilestoneView)},
-        {140, sizeof(::TrialRedeemableArtifactOption)},
-        {155, sizeof(::TrialJournalSnapshot)},
-        {186, sizeof(::GetTrialJournalRequest)},
-        {187, sizeof(::GetTrialJournalResponse)},
-        {194, sizeof(::ClaimTrialJournalMilestoneRequest)},
-        {201, sizeof(::ClaimTrialJournalMilestoneResponse)},
-        {220, sizeof(::RedeemBoundArtifactVoucherRequest)},
-        {227, sizeof(::RedeemBoundArtifactVoucherResponse)},
+        {13, sizeof(::TrialJournalEntryView)},
+        {66, sizeof(::TrialJournalChapterView)},
+        {79, sizeof(::TrialJournalMilestoneView)},
+        {112, sizeof(::TrialRedeemableArtifactOption)},
+        {123, sizeof(::TrialJournalSnapshot)},
+        {154, sizeof(::GetTrialJournalRequest)},
+        {155, sizeof(::GetTrialJournalResponse)},
+        {162, sizeof(::ClaimTrialJournalMilestoneRequest)},
+        {169, sizeof(::ClaimTrialJournalMilestoneResponse)},
+        {188, sizeof(::RedeemBoundArtifactVoucherRequest)},
+        {195, sizeof(::RedeemBoundArtifactVoucherResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -2868,93 +2660,92 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5ftrial_5fjournal_2e
     "\n&proto/scene/player_trial_journal.proto"
     "\032\033proto/db/proto_option.proto\032\033proto/com"
     "mon/base/tip.proto\0326proto/common/compone"
-    "nt/player_trial_journal_comp.proto\"\232\001\n\024T"
+    "nt/player_trial_journal_comp.proto\"\226\001\n\024T"
     "rialJournalSealView\022\017\n\007seal_id\030\001 \001(\r\022\026\n\016"
     "seal_slot_kind\030\002 \001(\r\022\026\n\016condition_type\030\003"
-    " \001(\r\022\027\n\017condition_param\030\004 \001(\r\022\r\n\005title\030\005"
-    " \001(\t\022\014\n\004desc\030\006 \001(\t\022\013\n\003lit\030\007 \001(\010\"\310\005\n\025Tria"
-    "lJournalEntryView\022\020\n\010entry_id\030\001 \001(\r\022\022\n\nc"
-    "hapter_id\030\002 \001(\r\022\021\n\tseason_id\030\003 \001(\r\022\023\n\013so"
-    "urce_kind\030\004 \001(\r\022\022\n\ndifficulty\030\005 \001(\r\022\023\n\013v"
-    "ariant_key\030\006 \001(\t\022\024\n\014rule_version\030\007 \001(\r\022\031"
-    "\n\021rule_version_name\030\010 \001(\t\022\022\n\nsort_order\030"
-    "\t \001(\r\022\024\n\014display_name\030\n \001(\t\022\020\n\010icon_key\030"
-    "\013 \001(\t\022\014\n\004desc\030\014 \001(\t\022$\n\005seals\030\r \003(\0132\025.Tri"
-    "alJournalSealView\022\026\n\016lit_seal_count\030\016 \001("
-    "\r\022\030\n\020total_seal_count\030\017 \001(\r\022\025\n\rsolo_reco"
-    "rded\030\020 \001(\010\022*\n\tsolo_best\030\021 \001(\0132\027.TrialJou"
-    "rnalSoloRecord\022\025\n\rcoop_recorded\030\022 \001(\010\022*\n"
-    "\tcoop_best\030\023 \001(\0132\027.TrialJournalCoopRecor"
-    "d\022\036\n\026has_legacy_record_only\030\024 \001(\010\022\021\n\tcan"
-    "_enter\030\025 \001(\010\022\034\n\024enter_blocked_reason\030\026 \001"
-    "(\t\022\023\n\013jump_target\030\027 \001(\t\022\025\n\rvow_supported"
-    "\030\030 \001(\010\022\025\n\rbest_vow_mask\030\031 \001(\r\022\026\n\016best_vo"
-    "w_count\030\032 \001(\r\022\027\n\017best_vow_rounds\030\033 \001(\r\022\032"
-    "\n\022best_vow_battle_id\030\034 \001(\004\"\261\001\n\027TrialJour"
-    "nalChapterView\022\022\n\nchapter_id\030\001 \001(\r\022\021\n\tse"
-    "ason_id\030\002 \001(\r\022\024\n\014chapter_name\030\003 \001(\t\022\026\n\016l"
-    "it_seal_count\030\004 \001(\r\022\030\n\020total_seal_count\030"
-    "\005 \001(\r\022\'\n\007entries\030\006 \003(\0132\026.TrialJournalEnt"
-    "ryView\"\307\004\n\031TrialJournalMilestoneView\022\024\n\014"
-    "milestone_id\030\001 \001(\r\022\030\n\020scope_chapter_id\030\002"
-    " \001(\r\022\021\n\tseason_id\030\003 \001(\r\022\026\n\016required_seal"
-    "s\030\004 \001(\r\022\025\n\rcurrent_seals\030\005 \001(\r\022\r\n\005title\030"
-    "\006 \001(\t\022\014\n\004desc\030\007 \001(\t\022\030\n\020bound_sand_count\030"
-    "\010 \001(\r\022$\n\034bound_artifact_voucher_count\030\t "
-    "\001(\r\022\021\n\tbadge_key\030\n \001(\t\022\022\n\nbadge_name\030\013 \001"
-    "(\t\022\026\n\016commentary_key\030\014 \001(\t\022\030\n\020commentary"
-    "_title\030\r \001(\t\022\027\n\017commentary_body\030\016 \001(\t\022\033\n"
-    "\023grant_appearance_id\030\017 \001(\t\022\035\n\025grant_appe"
-    "arance_name\030\020 \001(\t\022\017\n\007reached\030\021 \001(\010\022\017\n\007cl"
-    "aimed\030\022 \001(\010\022\021\n\tclaimable\030\023 \001(\010\022\035\n\025grant_"
-    "pet_cosmetic_id\030\024 \001(\r\022\037\n\027grant_pet_cosme"
-    "tic_name\030\025 \001(\t\022\032\n\022grant_skill_vfx_id\030\026 \001"
-    "(\r\022\034\n\024grant_skill_vfx_name\030\027 \001(\t\"\235\001\n\035Tri"
-    "alRedeemableArtifactOption\022\026\n\016item_confi"
-    "g_id\030\001 \001(\r\022\032\n\022artifact_effect_id\030\002 \001(\r\022\014"
-    "\n\004name\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\020\n\010ico"
-    "n_key\030\005 \001(\t\022\023\n\013owned_count\030\006 \001(\r\"\337\003\n\024Tri"
-    "alJournalSnapshot\022\021\n\tavailable\030\001 \001(\010\022\032\n\022"
-    "unavailable_reason\030\002 \001(\t\022\026\n\016state_revisi"
-    "on\030\003 \001(\004\022\025\n\rserver_now_ms\030\004 \001(\004\022!\n\031total"
-    "_permanent_lit_seals\030\005 \001(\r\022\035\n\025total_perm"
-    "anent_seals\030\006 \001(\r\022\027\n\017voucher_balance\030\007 \001"
-    "(\004\022\032\n\022bound_sand_balance\030\010 \001(\004\022\023\n\013can_op"
-    "erate\030\t \001(\010\022!\n\031action_unavailable_reason"
-    "\030\n \001(\t\022*\n\010chapters\030\013 \003(\0132\030.TrialJournalC"
-    "hapterView\022.\n\nmilestones\030\014 \003(\0132\032.TrialJo"
-    "urnalMilestoneView\022<\n\024redeemable_artifac"
-    "ts\030\r \003(\0132\036.TrialRedeemableArtifactOption"
-    "\022 \n\030hard_boss_trial_unlocked\030\016 \001(\010\"\030\n\026Ge"
-    "tTrialJournalRequest\"j\n\027GetTrialJournalR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022\'\n\010snapshot\030\002 \001(\0132\025.TrialJournal"
-    "Snapshot\"T\n!ClaimTrialJournalMilestoneRe"
-    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\024\n\014mile"
-    "stone_id\030\002 \001(\r\"\240\002\n\"ClaimTrialJournalMile"
-    "stoneResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132\025.TrialJ"
-    "ournalSnapshot\022\020\n\010replayed\030\003 \001(\010\022\032\n\022gran"
-    "ted_sand_count\030\004 \001(\r\022\035\n\025granted_voucher_"
-    "count\030\005 \001(\r\022\035\n\025granted_appearance_id\030\006 \001"
-    "(\t\022\037\n\027granted_pet_cosmetic_id\030\007 \001(\r\022\034\n\024g"
-    "ranted_skill_vfx_id\030\010 \001(\r\"_\n!RedeemBound"
-    "ArtifactVoucherRequest\022\031\n\021client_request"
-    "_id\030\001 \001(\004\022\037\n\027artifact_item_config_id\030\002 \001"
-    "(\r\"\301\001\n\"RedeemBoundArtifactVoucherRespons"
-    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
-    "e\022\'\n\010snapshot\030\002 \001(\0132\025.TrialJournalSnapsh"
-    "ot\022\020\n\010replayed\030\003 \001(\010\022\027\n\017created_item_id\030"
-    "\004 \001(\004\022\037\n\027artifact_item_config_id\030\005 \001(\r2\277"
-    "\002\n\035SceneTrialJournalClientPlayer\022D\n\017GetT"
-    "rialJournal\022\027.GetTrialJournalRequest\032\030.G"
-    "etTrialJournalResponse\022e\n\032ClaimTrialJour"
-    "nalMilestone\022\".ClaimTrialJournalMileston"
-    "eRequest\032#.ClaimTrialJournalMilestoneRes"
-    "ponse\022e\n\032RedeemBoundArtifactVoucher\022\".Re"
-    "deemBoundArtifactVoucherRequest\032#.Redeem"
-    "BoundArtifactVoucherResponse\032\n\200\250\303\001\001\210\250\303\001\001"
-    "B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
+    " \001(\r\022\027\n\017condition_param\030\004 \001(\r\022\013\n\003lit\030\007 \001"
+    "(\010J\004\010\005\020\006J\004\010\006\020\007R\005titleR\004desc\"\302\005\n\025TrialJou"
+    "rnalEntryView\022\020\n\010entry_id\030\001 \001(\r\022\022\n\nchapt"
+    "er_id\030\002 \001(\r\022\021\n\tseason_id\030\003 \001(\r\022\023\n\013source"
+    "_kind\030\004 \001(\r\022\022\n\ndifficulty\030\005 \001(\r\022\023\n\013varia"
+    "nt_key\030\006 \001(\t\022\024\n\014rule_version\030\007 \001(\r\022\022\n\nso"
+    "rt_order\030\t \001(\r\022\020\n\010icon_key\030\013 \001(\t\022$\n\005seal"
+    "s\030\r \003(\0132\025.TrialJournalSealView\022\026\n\016lit_se"
+    "al_count\030\016 \001(\r\022\030\n\020total_seal_count\030\017 \001(\r"
+    "\022\025\n\rsolo_recorded\030\020 \001(\010\022*\n\tsolo_best\030\021 \001"
+    "(\0132\027.TrialJournalSoloRecord\022\025\n\rcoop_reco"
+    "rded\030\022 \001(\010\022*\n\tcoop_best\030\023 \001(\0132\027.TrialJou"
+    "rnalCoopRecord\022\036\n\026has_legacy_record_only"
+    "\030\024 \001(\010\022\021\n\tcan_enter\030\025 \001(\010\022\034\n\024enter_block"
+    "ed_reason\030\026 \001(\t\022\023\n\013jump_target\030\027 \001(\t\022\025\n\r"
+    "vow_supported\030\030 \001(\010\022\025\n\rbest_vow_mask\030\031 \001"
+    "(\r\022\026\n\016best_vow_count\030\032 \001(\r\022\027\n\017best_vow_r"
+    "ounds\030\033 \001(\r\022\032\n\022best_vow_battle_id\030\034 \001(\004J"
+    "\004\010\010\020\tJ\004\010\n\020\013J\004\010\014\020\rR\021rule_version_nameR\014di"
+    "splay_nameR\004desc\"\257\001\n\027TrialJournalChapter"
+    "View\022\022\n\nchapter_id\030\001 \001(\r\022\021\n\tseason_id\030\002 "
+    "\001(\r\022\026\n\016lit_seal_count\030\004 \001(\r\022\030\n\020total_sea"
+    "l_count\030\005 \001(\r\022\'\n\007entries\030\006 \003(\0132\026.TrialJo"
+    "urnalEntryViewJ\004\010\003\020\004R\014chapter_name\"\267\004\n\031T"
+    "rialJournalMilestoneView\022\024\n\014milestone_id"
+    "\030\001 \001(\r\022\030\n\020scope_chapter_id\030\002 \001(\r\022\021\n\tseas"
+    "on_id\030\003 \001(\r\022\026\n\016required_seals\030\004 \001(\r\022\025\n\rc"
+    "urrent_seals\030\005 \001(\r\022\030\n\020bound_sand_count\030\010"
+    " \001(\r\022$\n\034bound_artifact_voucher_count\030\t \001"
+    "(\r\022\021\n\tbadge_key\030\n \001(\t\022\026\n\016commentary_key\030"
+    "\014 \001(\t\022\033\n\023grant_appearance_id\030\017 \001(\t\022\017\n\007re"
+    "ached\030\021 \001(\010\022\017\n\007claimed\030\022 \001(\010\022\021\n\tclaimabl"
+    "e\030\023 \001(\010\022\035\n\025grant_pet_cosmetic_id\030\024 \001(\r\022\032"
+    "\n\022grant_skill_vfx_id\030\026 \001(\rJ\004\010\006\020\007J\004\010\007\020\010J\004"
+    "\010\013\020\014J\004\010\r\020\016J\004\010\016\020\017J\004\010\020\020\021J\004\010\025\020\026J\004\010\027\020\030R\005titl"
+    "eR\004descR\nbadge_nameR\020commentary_titleR\017c"
+    "ommentary_bodyR\025grant_appearance_nameR\027g"
+    "rant_pet_cosmetic_nameR\024grant_skill_vfx_"
+    "name\"\231\001\n\035TrialRedeemableArtifactOption\022\026"
+    "\n\016item_config_id\030\001 \001(\r\022\032\n\022artifact_effec"
+    "t_id\030\002 \001(\r\022\020\n\010icon_key\030\005 \001(\t\022\023\n\013owned_co"
+    "unt\030\006 \001(\rJ\004\010\003\020\004J\004\010\004\020\005R\004nameR\013description"
+    "\"\337\003\n\024TrialJournalSnapshot\022\021\n\tavailable\030\001"
+    " \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\026\n\016stat"
+    "e_revision\030\003 \001(\004\022\025\n\rserver_now_ms\030\004 \001(\004\022"
+    "!\n\031total_permanent_lit_seals\030\005 \001(\r\022\035\n\025to"
+    "tal_permanent_seals\030\006 \001(\r\022\027\n\017voucher_bal"
+    "ance\030\007 \001(\004\022\032\n\022bound_sand_balance\030\010 \001(\004\022\023"
+    "\n\013can_operate\030\t \001(\010\022!\n\031action_unavailabl"
+    "e_reason\030\n \001(\t\022*\n\010chapters\030\013 \003(\0132\030.Trial"
+    "JournalChapterView\022.\n\nmilestones\030\014 \003(\0132\032"
+    ".TrialJournalMilestoneView\022<\n\024redeemable"
+    "_artifacts\030\r \003(\0132\036.TrialRedeemableArtifa"
+    "ctOption\022 \n\030hard_boss_trial_unlocked\030\016 \001"
+    "(\010\"\030\n\026GetTrialJournalRequest\"j\n\027GetTrial"
+    "JournalResponse\022&\n\rerror_message\030\001 \001(\0132\017"
+    ".TipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132\025.Tria"
+    "lJournalSnapshot\"T\n!ClaimTrialJournalMil"
+    "estoneRequest\022\031\n\021client_request_id\030\001 \001(\004"
+    "\022\024\n\014milestone_id\030\002 \001(\r\"\240\002\n\"ClaimTrialJou"
+    "rnalMilestoneResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022\'\n\010snapshot\030\002 \001(\0132"
+    "\025.TrialJournalSnapshot\022\020\n\010replayed\030\003 \001(\010"
+    "\022\032\n\022granted_sand_count\030\004 \001(\r\022\035\n\025granted_"
+    "voucher_count\030\005 \001(\r\022\035\n\025granted_appearanc"
+    "e_id\030\006 \001(\t\022\037\n\027granted_pet_cosmetic_id\030\007 "
+    "\001(\r\022\034\n\024granted_skill_vfx_id\030\010 \001(\r\"_\n!Red"
+    "eemBoundArtifactVoucherRequest\022\031\n\021client"
+    "_request_id\030\001 \001(\004\022\037\n\027artifact_item_confi"
+    "g_id\030\002 \001(\r\"\301\001\n\"RedeemBoundArtifactVouche"
+    "rResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipIn"
+    "foMessage\022\'\n\010snapshot\030\002 \001(\0132\025.TrialJourn"
+    "alSnapshot\022\020\n\010replayed\030\003 \001(\010\022\027\n\017created_"
+    "item_id\030\004 \001(\004\022\037\n\027artifact_item_config_id"
+    "\030\005 \001(\r2\277\002\n\035SceneTrialJournalClientPlayer"
+    "\022D\n\017GetTrialJournal\022\027.GetTrialJournalReq"
+    "uest\032\030.GetTrialJournalResponse\022e\n\032ClaimT"
+    "rialJournalMilestone\022\".ClaimTrialJournal"
+    "MilestoneRequest\032#.ClaimTrialJournalMile"
+    "stoneResponse\022e\n\032RedeemBoundArtifactVouc"
+    "her\022\".RedeemBoundArtifactVoucherRequest\032"
+    "#.RedeemBoundArtifactVoucherResponse\032\n\200\250"
+    "\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5ftrial_5fjournal_2eproto_deps[3] = {
@@ -2966,7 +2757,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5ftrial_5fjourn
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5ftrial_5fjournal_2eproto = {
     false,
     false,
-    3584,
+    3552,
     descriptor_table_protodef_proto_2fscene_2fplayer_5ftrial_5fjournal_2eproto,
     "proto/scene/player_trial_journal.proto",
     &descriptor_table_proto_2fscene_2fplayer_5ftrial_5fjournal_2eproto_once,
@@ -2990,45 +2781,21 @@ TrialJournalSealView::TrialJournalSealView(::google::protobuf::Arena* PROTOBUF_N
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:TrialJournalSealView)
 }
-PROTOBUF_NDEBUG_INLINE TrialJournalSealView::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::TrialJournalSealView& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        title_(arena, from.title_),
-        desc_(arena, from.desc_) {}
-
 TrialJournalSealView::TrialJournalSealView(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const TrialJournalSealView& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const TrialJournalSealView& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, TrialJournalSealView_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, TrialJournalSealView_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  TrialJournalSealView* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, seal_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, seal_id_),
-           offsetof(Impl_, lit_) -
-               offsetof(Impl_, seal_id_) +
-               sizeof(Impl_::lit_));
-
-  // @@protoc_insertion_point(copy_constructor:TrialJournalSealView)
 }
 PROTOBUF_NDEBUG_INLINE TrialJournalSealView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        title_(arena),
-        desc_(arena) {}
+      : _cached_size_{0} {}
 
 inline void TrialJournalSealView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -3050,8 +2817,6 @@ inline void TrialJournalSealView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.title_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -3089,15 +2854,7 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.title_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     ::memset(&_impl_.seal_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.lit_) -
         reinterpret_cast<char*>(&_impl_.seal_id_)) + sizeof(_impl_.lit_));
@@ -3126,7 +2883,7 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 seal_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_seal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3135,7 +2892,7 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
   }
 
   // uint32 seal_slot_kind = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_seal_slot_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3144,7 +2901,7 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
   }
 
   // uint32 condition_type = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_condition_type() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3153,7 +2910,7 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
   }
 
   // uint32 condition_param = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_condition_param() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3161,28 +2918,8 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
     }
   }
 
-  // string title = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_title().empty()) {
-      const ::std::string& _s = this_._internal_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalSealView.title");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
-  // string desc = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalSealView.desc");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
-    }
-  }
-
   // bool lit = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_lit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3215,51 +2952,37 @@ PROTOBUF_NOINLINE void TrialJournalSealView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
-    // string title = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_title());
-      }
-    }
-    // string desc = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // uint32 seal_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_seal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_seal_id());
       }
     }
     // uint32 seal_slot_kind = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_seal_slot_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_seal_slot_kind());
       }
     }
     // uint32 condition_type = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_condition_type() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_condition_type());
       }
     }
     // uint32 condition_param = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_condition_param() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_condition_param());
       }
     }
     // bool lit = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_lit() != 0) {
         total_size += 2;
       }
@@ -3282,46 +3005,28 @@ void TrialJournalSealView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_title().empty()) {
-        _this->_internal_set_title(from._internal_title());
-      } else {
-        if (_this->_impl_.title_.IsDefault()) {
-          _this->_internal_set_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_seal_id() != 0) {
         _this->_impl_.seal_id_ = from._impl_.seal_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_seal_slot_kind() != 0) {
         _this->_impl_.seal_slot_kind_ = from._impl_.seal_slot_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_condition_type() != 0) {
         _this->_impl_.condition_type_ = from._impl_.condition_type_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_condition_param() != 0) {
         _this->_impl_.condition_param_ = from._impl_.condition_param_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_lit() != 0) {
         _this->_impl_.lit_ = from._impl_.lit_;
       }
@@ -3342,12 +3047,8 @@ void TrialJournalSealView::CopyFrom(const TrialJournalSealView& from) {
 
 void TrialJournalSealView::InternalSwap(TrialJournalSealView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.title_, &other->_impl_.title_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TrialJournalSealView, _impl_.lit_)
       + sizeof(TrialJournalSealView::_impl_.lit_)
@@ -3364,12 +3065,12 @@ void TrialJournalSealView::InternalSwap(TrialJournalSealView* PROTOBUF_RESTRICT 
 void TrialJournalEntryView::clear_solo_best() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.solo_best_ != nullptr) _impl_.solo_best_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 void TrialJournalEntryView::clear_coop_best() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (_impl_.coop_best_ != nullptr) _impl_.coop_best_->Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 TrialJournalEntryView::TrialJournalEntryView(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
@@ -3394,10 +3095,7 @@ PROTOBUF_NDEBUG_INLINE TrialJournalEntryView::Impl_::Impl_(
         }
         ,
         variant_key_(arena, from.variant_key_),
-        rule_version_name_(arena, from.rule_version_name_),
-        display_name_(arena, from.display_name_),
         icon_key_(arena, from.icon_key_),
-        desc_(arena, from.desc_),
         enter_blocked_reason_(arena, from.enter_blocked_reason_),
         jump_target_(arena, from.jump_target_) {}
 
@@ -3416,10 +3114,10 @@ TrialJournalEntryView::TrialJournalEntryView(
       from._internal_metadata_);
   new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
   ::uint32_t cached_has_bits = _impl_._has_bits_[0];
-  _impl_.solo_best_ = (CheckHasBit(cached_has_bits, 0x00000100U))
+  _impl_.solo_best_ = (CheckHasBit(cached_has_bits, 0x00000020U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.solo_best_)
                 : nullptr;
-  _impl_.coop_best_ = (CheckHasBit(cached_has_bits, 0x00000200U))
+  _impl_.coop_best_ = (CheckHasBit(cached_has_bits, 0x00000040U))
                 ? ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.coop_best_)
                 : nullptr;
   ::memcpy(reinterpret_cast<char*>(&_impl_) +
@@ -3442,10 +3140,7 @@ PROTOBUF_NDEBUG_INLINE TrialJournalEntryView::Impl_::Impl_(
          }
         ,
         variant_key_(arena),
-        rule_version_name_(arena),
-        display_name_(arena),
         icon_key_(arena),
-        desc_(arena),
         enter_blocked_reason_(arena),
         jump_target_(arena) {}
 
@@ -3470,10 +3165,7 @@ inline void TrialJournalEntryView::SharedDtor(MessageLite& self) {
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
   this_._impl_.variant_key_.Destroy();
-  this_._impl_.rule_version_name_.Destroy();
-  this_._impl_.display_name_.Destroy();
   this_._impl_.icon_key_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.enter_blocked_reason_.Destroy();
   this_._impl_.jump_target_.Destroy();
   delete this_._impl_.solo_best_;
@@ -3515,7 +3207,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _impl_.seals_.Clear();
     }
@@ -3523,49 +3215,35 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
       _impl_.variant_key_.ClearNonDefaultToEmpty();
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.rule_version_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.display_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.icon_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       _impl_.enter_blocked_reason_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       _impl_.jump_target_.ClearNonDefaultToEmpty();
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       ABSL_DCHECK(_impl_.solo_best_ != nullptr);
       _impl_.solo_best_->Clear();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(_impl_.coop_best_ != nullptr);
       _impl_.coop_best_->Clear();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000fc00U)) {
-    ::memset(&_impl_.entry_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.rule_version_) -
-        reinterpret_cast<char*>(&_impl_.entry_id_)) + sizeof(_impl_.rule_version_));
+  _impl_.entry_id_ = 0u;
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    ::memset(&_impl_.chapter_id_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.total_seal_count_) -
+        reinterpret_cast<char*>(&_impl_.chapter_id_)) + sizeof(_impl_.total_seal_count_));
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
-    ::memset(&_impl_.sort_order_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.vow_supported_) -
-        reinterpret_cast<char*>(&_impl_.sort_order_)) + sizeof(_impl_.vow_supported_));
+    ::memset(&_impl_.solo_recorded_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.best_vow_rounds_) -
+        reinterpret_cast<char*>(&_impl_.solo_recorded_)) + sizeof(_impl_.best_vow_rounds_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
-    ::memset(&_impl_.best_vow_mask_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.best_vow_battle_id_) -
-        reinterpret_cast<char*>(&_impl_.best_vow_mask_)) + sizeof(_impl_.best_vow_battle_id_));
-  }
+  _impl_.best_vow_battle_id_ = ::uint64_t{0u};
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -3590,7 +3268,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 entry_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_entry_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3599,7 +3277,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 chapter_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_chapter_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3608,7 +3286,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 season_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3617,7 +3295,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 source_kind = 4;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_source_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3626,7 +3304,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 difficulty = 5;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_difficulty() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3645,7 +3323,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 rule_version = 7;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_rule_version() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3653,18 +3331,8 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
     }
   }
 
-  // string rule_version_name = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_rule_version_name().empty()) {
-      const ::std::string& _s = this_._internal_rule_version_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalEntryView.rule_version_name");
-      target = stream->WriteStringMaybeAliased(8, _s, target);
-    }
-  }
-
   // uint32 sort_order = 9;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_sort_order() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3672,33 +3340,13 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
     }
   }
 
-  // string display_name = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_display_name().empty()) {
-      const ::std::string& _s = this_._internal_display_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalEntryView.display_name");
-      target = stream->WriteStringMaybeAliased(10, _s, target);
-    }
-  }
-
   // string icon_key = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
           _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalEntryView.icon_key");
       target = stream->WriteStringMaybeAliased(11, _s, target);
-    }
-  }
-
-  // string desc = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalEntryView.desc");
-      target = stream->WriteStringMaybeAliased(12, _s, target);
     }
   }
 
@@ -3716,7 +3364,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 lit_seal_count = 14;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_lit_seal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3725,7 +3373,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 total_seal_count = 15;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
     if (this_._internal_total_seal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3734,7 +3382,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // bool solo_recorded = 16;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
     if (this_._internal_solo_recorded() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3743,14 +3391,14 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // .TrialJournalSoloRecord solo_best = 17;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         17, *this_._impl_.solo_best_, this_._impl_.solo_best_->GetCachedSize(), target,
         stream);
   }
 
   // bool coop_recorded = 18;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
     if (this_._internal_coop_recorded() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3759,14 +3407,14 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // .TrialJournalCoopRecord coop_best = 19;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     target = ::google::protobuf::internal::WireFormatLite::InternalWriteMessage(
         19, *this_._impl_.coop_best_, this_._impl_.coop_best_->GetCachedSize(), target,
         stream);
   }
 
   // bool has_legacy_record_only = 20;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
     if (this_._internal_has_legacy_record_only() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3775,7 +3423,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // bool can_enter = 21;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
     if (this_._internal_can_enter() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3784,7 +3432,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // string enter_blocked_reason = 22;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (!this_._internal_enter_blocked_reason().empty()) {
       const ::std::string& _s = this_._internal_enter_blocked_reason();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -3794,7 +3442,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // string jump_target = 23;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (!this_._internal_jump_target().empty()) {
       const ::std::string& _s = this_._internal_jump_target();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -3804,7 +3452,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // bool vow_supported = 24;
-  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
     if (this_._internal_vow_supported() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -3813,7 +3461,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 best_vow_mask = 25;
-  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
     if (this_._internal_best_vow_mask() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3822,7 +3470,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 best_vow_count = 26;
-  if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
     if (this_._internal_best_vow_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3831,7 +3479,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint32 best_vow_rounds = 27;
-  if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00800000U)) {
     if (this_._internal_best_vow_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -3840,7 +3488,7 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
   }
 
   // uint64 best_vow_battle_id = 28;
-  if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
     if (this_._internal_best_vow_battle_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -3888,180 +3536,159 @@ PROTOBUF_NOINLINE void TrialJournalEntryView::Clear() {
                                         this_._internal_variant_key());
       }
     }
-    // string rule_version_name = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_rule_version_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_rule_version_name());
-      }
-    }
-    // string display_name = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_display_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_display_name());
-      }
-    }
     // string icon_key = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
-    // string desc = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // string enter_blocked_reason = 22;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!this_._internal_enter_blocked_reason().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_enter_blocked_reason());
       }
     }
     // string jump_target = 23;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!this_._internal_jump_target().empty()) {
         total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_jump_target());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // .TrialJournalSoloRecord solo_best = 17;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.solo_best_);
     }
     // .TrialJournalCoopRecord coop_best = 19;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       total_size += 2 +
                     ::google::protobuf::internal::WireFormatLite::MessageSize(*this_._impl_.coop_best_);
     }
     // uint32 entry_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_entry_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_entry_id());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
     // uint32 chapter_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_chapter_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_chapter_id());
       }
     }
     // uint32 season_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
     // uint32 source_kind = 4;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_source_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_source_kind());
       }
     }
     // uint32 difficulty = 5;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_difficulty() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_difficulty());
       }
     }
     // uint32 rule_version = 7;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_rule_version() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_rule_version());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // uint32 sort_order = 9;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_sort_order() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_sort_order());
       }
     }
     // uint32 lit_seal_count = 14;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_lit_seal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_lit_seal_count());
       }
     }
     // uint32 total_seal_count = 15;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
       if (this_._internal_total_seal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_total_seal_count());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     // bool solo_recorded = 16;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
       if (this_._internal_solo_recorded() != 0) {
         total_size += 3;
       }
     }
     // bool coop_recorded = 18;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (this_._internal_coop_recorded() != 0) {
         total_size += 3;
       }
     }
     // bool has_legacy_record_only = 20;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (this_._internal_has_legacy_record_only() != 0) {
         total_size += 3;
       }
     }
     // bool can_enter = 21;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (this_._internal_can_enter() != 0) {
         total_size += 3;
       }
     }
     // bool vow_supported = 24;
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (this_._internal_vow_supported() != 0) {
         total_size += 3;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
     // uint32 best_vow_mask = 25;
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (this_._internal_best_vow_mask() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_vow_mask());
       }
     }
     // uint32 best_vow_count = 26;
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (this_._internal_best_vow_count() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_vow_count());
       }
     }
     // uint32 best_vow_rounds = 27;
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (this_._internal_best_vow_rounds() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_best_vow_rounds());
       }
     }
+  }
+   {
     // uint64 best_vow_battle_id = 28;
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
       if (this_._internal_best_vow_battle_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt64Size(
                                         this_._internal_best_vow_battle_id());
@@ -4102,24 +3729,6 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
       }
     }
     if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_rule_version_name().empty()) {
-        _this->_internal_set_rule_version_name(from._internal_rule_version_name());
-      } else {
-        if (_this->_impl_.rule_version_name_.IsDefault()) {
-          _this->_internal_set_rule_version_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_display_name().empty()) {
-        _this->_internal_set_display_name(from._internal_display_name());
-      } else {
-        if (_this->_impl_.display_name_.IsDefault()) {
-          _this->_internal_set_display_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -4128,16 +3737,7 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (!from._internal_enter_blocked_reason().empty()) {
         _this->_internal_set_enter_blocked_reason(from._internal_enter_blocked_reason());
       } else {
@@ -4146,7 +3746,7 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (!from._internal_jump_target().empty()) {
         _this->_internal_set_jump_target(from._internal_jump_target());
       } else {
@@ -4155,9 +3755,7 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         }
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       ABSL_DCHECK(from._impl_.solo_best_ != nullptr);
       if (_this->_impl_.solo_best_ == nullptr) {
         _this->_impl_.solo_best_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.solo_best_);
@@ -4165,7 +3763,7 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.solo_best_->MergeFrom(*from._impl_.solo_best_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       ABSL_DCHECK(from._impl_.coop_best_ != nullptr);
       if (_this->_impl_.coop_best_ == nullptr) {
         _this->_impl_.coop_best_ = ::google::protobuf::Message::CopyConstruct(arena, *from._impl_.coop_best_);
@@ -4173,99 +3771,99 @@ void TrialJournalEntryView::MergeImpl(::google::protobuf::MessageLite& to_msg,
         _this->_impl_.coop_best_->MergeFrom(*from._impl_.coop_best_);
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_entry_id() != 0) {
         _this->_impl_.entry_id_ = from._impl_.entry_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_chapter_id() != 0) {
         _this->_impl_.chapter_id_ = from._impl_.chapter_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_source_kind() != 0) {
         _this->_impl_.source_kind_ = from._impl_.source_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_difficulty() != 0) {
         _this->_impl_.difficulty_ = from._impl_.difficulty_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_rule_version() != 0) {
         _this->_impl_.rule_version_ = from._impl_.rule_version_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+      if (from._internal_sort_order() != 0) {
+        _this->_impl_.sort_order_ = from._impl_.sort_order_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+      if (from._internal_lit_seal_count() != 0) {
+        _this->_impl_.lit_seal_count_ = from._impl_.lit_seal_count_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+      if (from._internal_total_seal_count() != 0) {
+        _this->_impl_.total_seal_count_ = from._impl_.total_seal_count_;
       }
     }
   }
   if (BatchCheckHasBit(cached_has_bits, 0x00ff0000U)) {
     if (CheckHasBit(cached_has_bits, 0x00010000U)) {
-      if (from._internal_sort_order() != 0) {
-        _this->_impl_.sort_order_ = from._impl_.sort_order_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
-      if (from._internal_lit_seal_count() != 0) {
-        _this->_impl_.lit_seal_count_ = from._impl_.lit_seal_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
-      if (from._internal_total_seal_count() != 0) {
-        _this->_impl_.total_seal_count_ = from._impl_.total_seal_count_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_solo_recorded() != 0) {
         _this->_impl_.solo_recorded_ = from._impl_.solo_recorded_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
       if (from._internal_coop_recorded() != 0) {
         _this->_impl_.coop_recorded_ = from._impl_.coop_recorded_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
       if (from._internal_has_legacy_record_only() != 0) {
         _this->_impl_.has_legacy_record_only_ = from._impl_.has_legacy_record_only_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
       if (from._internal_can_enter() != 0) {
         _this->_impl_.can_enter_ = from._impl_.can_enter_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
       if (from._internal_vow_supported() != 0) {
         _this->_impl_.vow_supported_ = from._impl_.vow_supported_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0f000000U)) {
-    if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
       if (from._internal_best_vow_mask() != 0) {
         _this->_impl_.best_vow_mask_ = from._impl_.best_vow_mask_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x02000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
       if (from._internal_best_vow_count() != 0) {
         _this->_impl_.best_vow_count_ = from._impl_.best_vow_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x04000000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00800000U)) {
       if (from._internal_best_vow_rounds() != 0) {
         _this->_impl_.best_vow_rounds_ = from._impl_.best_vow_rounds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x08000000U)) {
-      if (from._internal_best_vow_battle_id() != 0) {
-        _this->_impl_.best_vow_battle_id_ = from._impl_.best_vow_battle_id_;
-      }
+  }
+  if (CheckHasBit(cached_has_bits, 0x01000000U)) {
+    if (from._internal_best_vow_battle_id() != 0) {
+      _this->_impl_.best_vow_battle_id_ = from._impl_.best_vow_battle_id_;
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -4289,10 +3887,7 @@ void TrialJournalEntryView::InternalSwap(TrialJournalEntryView* PROTOBUF_RESTRIC
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.seals_.InternalSwap(&other->_impl_.seals_);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.variant_key_, &other->_impl_.variant_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.rule_version_name_, &other->_impl_.rule_version_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.display_name_, &other->_impl_.display_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.enter_blocked_reason_, &other->_impl_.enter_blocked_reason_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.jump_target_, &other->_impl_.jump_target_, arena);
   ::google::protobuf::internal::memswap<
@@ -4329,8 +3924,7 @@ PROTOBUF_NDEBUG_INLINE TrialJournalChapterView::Impl_::Impl_(
               PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.entries_)>()
           , from.entries_
         }
-        ,
-        chapter_name_(arena, from.chapter_name_) {}
+     {}
 
 TrialJournalChapterView::TrialJournalChapterView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -4364,8 +3958,7 @@ PROTOBUF_NDEBUG_INLINE TrialJournalChapterView::Impl_::Impl_(
             ::TrialJournalChapterView,
             PROTOBUF_FIELD_OFFSET(::TrialJournalChapterView, _impl_.entries_)>()
          }
-        ,
-        chapter_name_(arena) {}
+     {}
 
 inline void TrialJournalChapterView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -4387,7 +3980,6 @@ inline void TrialJournalChapterView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.chapter_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -4425,15 +4017,10 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000003U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.entries_.Clear();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.chapter_name_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.entries_.Clear();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003cU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001eU)) {
     ::memset(&_impl_.chapter_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.total_seal_count_) -
         reinterpret_cast<char*>(&_impl_.chapter_id_)) + sizeof(_impl_.total_seal_count_));
@@ -4462,7 +4049,7 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 chapter_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_chapter_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4471,7 +4058,7 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
   }
 
   // uint32 season_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4479,18 +4066,8 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
     }
   }
 
-  // string chapter_name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_chapter_name().empty()) {
-      const ::std::string& _s = this_._internal_chapter_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalChapterView.chapter_name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
   // uint32 lit_seal_count = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_lit_seal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4499,7 +4076,7 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
   }
 
   // uint32 total_seal_count = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_total_seal_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4545,7 +4122,7 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     // repeated .TrialJournalEntryView entries = 6;
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       total_size += 1UL * this_._internal_entries_size();
@@ -4553,36 +4130,29 @@ PROTOBUF_NOINLINE void TrialJournalChapterView::Clear() {
         total_size += ::google::protobuf::internal::WireFormatLite::MessageSize(msg);
       }
     }
-    // string chapter_name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_chapter_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_chapter_name());
-      }
-    }
     // uint32 chapter_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_chapter_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_chapter_id());
       }
     }
     // uint32 season_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
     // uint32 lit_seal_count = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_lit_seal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_lit_seal_count());
       }
     }
     // uint32 total_seal_count = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_total_seal_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_total_seal_count());
@@ -4607,37 +4177,28 @@ void TrialJournalChapterView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       _this->_internal_mutable_entries()->InternalMergeFromWithArena(
           ::google::protobuf::MessageLite::internal_visibility(), arena,
           from._internal_entries());
     }
     if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_chapter_name().empty()) {
-        _this->_internal_set_chapter_name(from._internal_chapter_name());
-      } else {
-        if (_this->_impl_.chapter_name_.IsDefault()) {
-          _this->_internal_set_chapter_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_chapter_id() != 0) {
         _this->_impl_.chapter_id_ = from._impl_.chapter_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_lit_seal_count() != 0) {
         _this->_impl_.lit_seal_count_ = from._impl_.lit_seal_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_total_seal_count() != 0) {
         _this->_impl_.total_seal_count_ = from._impl_.total_seal_count_;
       }
@@ -4658,12 +4219,9 @@ void TrialJournalChapterView::CopyFrom(const TrialJournalChapterView& from) {
 
 void TrialJournalChapterView::InternalSwap(TrialJournalChapterView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
   _impl_.entries_.InternalSwap(&other->_impl_.entries_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.chapter_name_, &other->_impl_.chapter_name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TrialJournalChapterView, _impl_.total_seal_count_)
       + sizeof(TrialJournalChapterView::_impl_.total_seal_count_)
@@ -4692,17 +4250,9 @@ PROTOBUF_NDEBUG_INLINE TrialJournalMilestoneView::Impl_::Impl_(
     [[maybe_unused]] const ::TrialJournalMilestoneView& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        title_(arena, from.title_),
-        desc_(arena, from.desc_),
         badge_key_(arena, from.badge_key_),
-        badge_name_(arena, from.badge_name_),
         commentary_key_(arena, from.commentary_key_),
-        commentary_title_(arena, from.commentary_title_),
-        commentary_body_(arena, from.commentary_body_),
-        grant_appearance_id_(arena, from.grant_appearance_id_),
-        grant_appearance_name_(arena, from.grant_appearance_name_),
-        grant_pet_cosmetic_name_(arena, from.grant_pet_cosmetic_name_),
-        grant_skill_vfx_name_(arena, from.grant_skill_vfx_name_) {}
+        grant_appearance_id_(arena, from.grant_appearance_id_) {}
 
 TrialJournalMilestoneView::TrialJournalMilestoneView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -4722,9 +4272,9 @@ TrialJournalMilestoneView::TrialJournalMilestoneView(
                offsetof(Impl_, milestone_id_),
            reinterpret_cast<const char*>(&from._impl_) +
                offsetof(Impl_, milestone_id_),
-           offsetof(Impl_, grant_skill_vfx_id_) -
+           offsetof(Impl_, grant_pet_cosmetic_id_) -
                offsetof(Impl_, milestone_id_) +
-               sizeof(Impl_::grant_skill_vfx_id_));
+               sizeof(Impl_::grant_pet_cosmetic_id_));
 
   // @@protoc_insertion_point(copy_constructor:TrialJournalMilestoneView)
 }
@@ -4732,26 +4282,18 @@ PROTOBUF_NDEBUG_INLINE TrialJournalMilestoneView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        title_(arena),
-        desc_(arena),
         badge_key_(arena),
-        badge_name_(arena),
         commentary_key_(arena),
-        commentary_title_(arena),
-        commentary_body_(arena),
-        grant_appearance_id_(arena),
-        grant_appearance_name_(arena),
-        grant_pet_cosmetic_name_(arena),
-        grant_skill_vfx_name_(arena) {}
+        grant_appearance_id_(arena) {}
 
 inline void TrialJournalMilestoneView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
   ::memset(reinterpret_cast<char*>(&_impl_) +
                offsetof(Impl_, milestone_id_),
            0,
-           offsetof(Impl_, grant_skill_vfx_id_) -
+           offsetof(Impl_, grant_pet_cosmetic_id_) -
                offsetof(Impl_, milestone_id_) +
-               sizeof(Impl_::grant_skill_vfx_id_));
+               sizeof(Impl_::grant_pet_cosmetic_id_));
 }
 TrialJournalMilestoneView::~TrialJournalMilestoneView() {
   // @@protoc_insertion_point(destructor:TrialJournalMilestoneView)
@@ -4764,17 +4306,9 @@ inline void TrialJournalMilestoneView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.title_.Destroy();
-  this_._impl_.desc_.Destroy();
   this_._impl_.badge_key_.Destroy();
-  this_._impl_.badge_name_.Destroy();
   this_._impl_.commentary_key_.Destroy();
-  this_._impl_.commentary_title_.Destroy();
-  this_._impl_.commentary_body_.Destroy();
   this_._impl_.grant_appearance_id_.Destroy();
-  this_._impl_.grant_appearance_name_.Destroy();
-  this_._impl_.grant_pet_cosmetic_name_.Destroy();
-  this_._impl_.grant_skill_vfx_name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -4812,52 +4346,26 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.title_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.desc_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.badge_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.badge_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       _impl_.commentary_key_.ClearNonDefaultToEmpty();
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      _impl_.commentary_title_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      _impl_.commentary_body_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       _impl_.grant_appearance_id_.ClearNonDefaultToEmpty();
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      _impl_.grant_appearance_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      _impl_.grant_pet_cosmetic_name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      _impl_.grant_skill_vfx_name_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000f800U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000f8U)) {
     ::memset(&_impl_.milestone_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.current_seals_) -
         reinterpret_cast<char*>(&_impl_.milestone_id_)) + sizeof(_impl_.current_seals_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     ::memset(&_impl_.bound_sand_count_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.grant_skill_vfx_id_) -
-        reinterpret_cast<char*>(&_impl_.bound_sand_count_)) + sizeof(_impl_.grant_skill_vfx_id_));
+        reinterpret_cast<char*>(&_impl_.grant_pet_cosmetic_id_) -
+        reinterpret_cast<char*>(&_impl_.bound_sand_count_)) + sizeof(_impl_.grant_pet_cosmetic_id_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -4883,7 +4391,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 milestone_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_milestone_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4892,7 +4400,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 scope_chapter_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_scope_chapter_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4901,7 +4409,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 season_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4910,7 +4418,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 required_seals = 4;
-  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_required_seals() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4919,7 +4427,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 current_seals = 5;
-  if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_current_seals() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4927,28 +4435,8 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
     }
   }
 
-  // string title = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_title().empty()) {
-      const ::std::string& _s = this_._internal_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.title");
-      target = stream->WriteStringMaybeAliased(6, _s, target);
-    }
-  }
-
-  // string desc = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_desc().empty()) {
-      const ::std::string& _s = this_._internal_desc();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.desc");
-      target = stream->WriteStringMaybeAliased(7, _s, target);
-    }
-  }
-
   // uint32 bound_sand_count = 8;
-  if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_bound_sand_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4957,7 +4445,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 bound_artifact_voucher_count = 9;
-  if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_bound_artifact_voucher_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -4966,7 +4454,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // string badge_key = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_badge_key().empty()) {
       const ::std::string& _s = this_._internal_badge_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -4975,18 +4463,8 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
     }
   }
 
-  // string badge_name = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_badge_name().empty()) {
-      const ::std::string& _s = this_._internal_badge_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.badge_name");
-      target = stream->WriteStringMaybeAliased(11, _s, target);
-    }
-  }
-
   // string commentary_key = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (!this_._internal_commentary_key().empty()) {
       const ::std::string& _s = this_._internal_commentary_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -4995,28 +4473,8 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
     }
   }
 
-  // string commentary_title = 13;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-    if (!this_._internal_commentary_title().empty()) {
-      const ::std::string& _s = this_._internal_commentary_title();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.commentary_title");
-      target = stream->WriteStringMaybeAliased(13, _s, target);
-    }
-  }
-
-  // string commentary_body = 14;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-    if (!this_._internal_commentary_body().empty()) {
-      const ::std::string& _s = this_._internal_commentary_body();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.commentary_body");
-      target = stream->WriteStringMaybeAliased(14, _s, target);
-    }
-  }
-
   // string grant_appearance_id = 15;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (!this_._internal_grant_appearance_id().empty()) {
       const ::std::string& _s = this_._internal_grant_appearance_id();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -5025,18 +4483,8 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
     }
   }
 
-  // string grant_appearance_name = 16;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (!this_._internal_grant_appearance_name().empty()) {
-      const ::std::string& _s = this_._internal_grant_appearance_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.grant_appearance_name");
-      target = stream->WriteStringMaybeAliased(16, _s, target);
-    }
-  }
-
   // bool reached = 17;
-  if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_reached() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -5045,7 +4493,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // bool claimed = 18;
-  if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
     if (this_._internal_claimed() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -5054,7 +4502,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // bool claimable = 19;
-  if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00002000U)) {
     if (this_._internal_claimable() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -5063,7 +4511,7 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   }
 
   // uint32 grant_pet_cosmetic_id = 20;
-  if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00004000U)) {
     if (this_._internal_grant_pet_cosmetic_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5071,32 +4519,12 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
     }
   }
 
-  // string grant_pet_cosmetic_name = 21;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-    if (!this_._internal_grant_pet_cosmetic_name().empty()) {
-      const ::std::string& _s = this_._internal_grant_pet_cosmetic_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.grant_pet_cosmetic_name");
-      target = stream->WriteStringMaybeAliased(21, _s, target);
-    }
-  }
-
   // uint32 grant_skill_vfx_id = 22;
-  if (CheckHasBit(cached_has_bits, 0x00400000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_grant_skill_vfx_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           22, this_._internal_grant_skill_vfx_id(), target);
-    }
-  }
-
-  // string grant_skill_vfx_name = 23;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-    if (!this_._internal_grant_skill_vfx_name().empty()) {
-      const ::std::string& _s = this_._internal_grant_skill_vfx_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialJournalMilestoneView.grant_skill_vfx_name");
-      target = stream->WriteStringMaybeAliased(23, _s, target);
     }
   }
 
@@ -5126,166 +4554,108 @@ PROTOBUF_NOINLINE void TrialJournalMilestoneView::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string title = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_title());
-      }
-    }
-    // string desc = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_desc().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_desc());
-      }
-    }
     // string badge_key = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_badge_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_badge_key());
       }
     }
-    // string badge_name = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_badge_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_badge_name());
-      }
-    }
     // string commentary_key = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!this_._internal_commentary_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_commentary_key());
       }
     }
-    // string commentary_title = 13;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!this_._internal_commentary_title().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_commentary_title());
-      }
-    }
-    // string commentary_body = 14;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (!this_._internal_commentary_body().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_commentary_body());
-      }
-    }
     // string grant_appearance_id = 15;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!this_._internal_grant_appearance_id().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_grant_appearance_id());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    // string grant_appearance_name = 16;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (!this_._internal_grant_appearance_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_grant_appearance_name());
-      }
-    }
-    // string grant_pet_cosmetic_name = 21;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (!this_._internal_grant_pet_cosmetic_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_grant_pet_cosmetic_name());
-      }
-    }
-    // string grant_skill_vfx_name = 23;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (!this_._internal_grant_skill_vfx_name().empty()) {
-        total_size += 2 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_grant_skill_vfx_name());
-      }
-    }
     // uint32 milestone_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_milestone_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_milestone_id());
       }
     }
     // uint32 scope_chapter_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_scope_chapter_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_scope_chapter_id());
       }
     }
     // uint32 season_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
     // uint32 required_seals = 4;
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_required_seals() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_required_seals());
       }
     }
     // uint32 current_seals = 5;
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_current_seals() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_current_seals());
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
     // uint32 bound_sand_count = 8;
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_bound_sand_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bound_sand_count());
       }
     }
     // uint32 bound_artifact_voucher_count = 9;
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_bound_artifact_voucher_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bound_artifact_voucher_count());
       }
     }
+    // uint32 grant_skill_vfx_id = 22;
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (this_._internal_grant_skill_vfx_id() != 0) {
+        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
+                                        this_._internal_grant_skill_vfx_id());
+      }
+    }
     // bool reached = 17;
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_reached() != 0) {
         total_size += 3;
       }
     }
     // bool claimed = 18;
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (this_._internal_claimed() != 0) {
         total_size += 3;
       }
     }
     // bool claimable = 19;
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (this_._internal_claimable() != 0) {
         total_size += 3;
       }
     }
     // uint32 grant_pet_cosmetic_id = 20;
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (this_._internal_grant_pet_cosmetic_id() != 0) {
         total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
                                         this_._internal_grant_pet_cosmetic_id());
-      }
-    }
-    // uint32 grant_skill_vfx_id = 22;
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
-      if (this_._internal_grant_skill_vfx_id() != 0) {
-        total_size += 2 + ::_pbi::WireFormatLite::UInt32Size(
-                                        this_._internal_grant_skill_vfx_id());
       }
     }
   }
@@ -5308,24 +4678,6 @@ void TrialJournalMilestoneView::MergeImpl(::google::protobuf::MessageLite& to_ms
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_title().empty()) {
-        _this->_internal_set_title(from._internal_title());
-      } else {
-        if (_this->_impl_.title_.IsDefault()) {
-          _this->_internal_set_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_desc().empty()) {
-        _this->_internal_set_desc(from._internal_desc());
-      } else {
-        if (_this->_impl_.desc_.IsDefault()) {
-          _this->_internal_set_desc("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_badge_key().empty()) {
         _this->_internal_set_badge_key(from._internal_badge_key());
       } else {
@@ -5334,16 +4686,7 @@ void TrialJournalMilestoneView::MergeImpl(::google::protobuf::MessageLite& to_ms
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_badge_name().empty()) {
-        _this->_internal_set_badge_name(from._internal_badge_name());
-      } else {
-        if (_this->_impl_.badge_name_.IsDefault()) {
-          _this->_internal_set_badge_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (!from._internal_commentary_key().empty()) {
         _this->_internal_set_commentary_key(from._internal_commentary_key());
       } else {
@@ -5352,25 +4695,7 @@ void TrialJournalMilestoneView::MergeImpl(::google::protobuf::MessageLite& to_ms
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
-      if (!from._internal_commentary_title().empty()) {
-        _this->_internal_set_commentary_title(from._internal_commentary_title());
-      } else {
-        if (_this->_impl_.commentary_title_.IsDefault()) {
-          _this->_internal_set_commentary_title("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
-      if (!from._internal_commentary_body().empty()) {
-        _this->_internal_set_commentary_body(from._internal_commentary_body());
-      } else {
-        if (_this->_impl_.commentary_body_.IsDefault()) {
-          _this->_internal_set_commentary_body("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_grant_appearance_id().empty()) {
         _this->_internal_set_grant_appearance_id(from._internal_grant_appearance_id());
       } else {
@@ -5379,95 +4704,66 @@ void TrialJournalMilestoneView::MergeImpl(::google::protobuf::MessageLite& to_ms
         }
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x0000ff00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-      if (!from._internal_grant_appearance_name().empty()) {
-        _this->_internal_set_grant_appearance_name(from._internal_grant_appearance_name());
-      } else {
-        if (_this->_impl_.grant_appearance_name_.IsDefault()) {
-          _this->_internal_set_grant_appearance_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
-      if (!from._internal_grant_pet_cosmetic_name().empty()) {
-        _this->_internal_set_grant_pet_cosmetic_name(from._internal_grant_pet_cosmetic_name());
-      } else {
-        if (_this->_impl_.grant_pet_cosmetic_name_.IsDefault()) {
-          _this->_internal_set_grant_pet_cosmetic_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
-      if (!from._internal_grant_skill_vfx_name().empty()) {
-        _this->_internal_set_grant_skill_vfx_name(from._internal_grant_skill_vfx_name());
-      } else {
-        if (_this->_impl_.grant_skill_vfx_name_.IsDefault()) {
-          _this->_internal_set_grant_skill_vfx_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_milestone_id() != 0) {
         _this->_impl_.milestone_id_ = from._impl_.milestone_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_scope_chapter_id() != 0) {
         _this->_impl_.scope_chapter_id_ = from._impl_.scope_chapter_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_required_seals() != 0) {
         _this->_impl_.required_seals_ = from._impl_.required_seals_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00008000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_current_seals() != 0) {
         _this->_impl_.current_seals_ = from._impl_.current_seals_;
       }
     }
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x007f0000U)) {
-    if (CheckHasBit(cached_has_bits, 0x00010000U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00007f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_bound_sand_count() != 0) {
         _this->_impl_.bound_sand_count_ = from._impl_.bound_sand_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00020000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_bound_artifact_voucher_count() != 0) {
         _this->_impl_.bound_artifact_voucher_count_ = from._impl_.bound_artifact_voucher_count_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00040000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+      if (from._internal_grant_skill_vfx_id() != 0) {
+        _this->_impl_.grant_skill_vfx_id_ = from._impl_.grant_skill_vfx_id_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_reached() != 0) {
         _this->_impl_.reached_ = from._impl_.reached_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00080000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
       if (from._internal_claimed() != 0) {
         _this->_impl_.claimed_ = from._impl_.claimed_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00100000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00002000U)) {
       if (from._internal_claimable() != 0) {
         _this->_impl_.claimable_ = from._impl_.claimable_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00200000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00004000U)) {
       if (from._internal_grant_pet_cosmetic_id() != 0) {
         _this->_impl_.grant_pet_cosmetic_id_ = from._impl_.grant_pet_cosmetic_id_;
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00400000U)) {
-      if (from._internal_grant_skill_vfx_id() != 0) {
-        _this->_impl_.grant_skill_vfx_id_ = from._impl_.grant_skill_vfx_id_;
       }
     }
   }
@@ -5490,20 +4786,12 @@ void TrialJournalMilestoneView::InternalSwap(TrialJournalMilestoneView* PROTOBUF
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.title_, &other->_impl_.title_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.desc_, &other->_impl_.desc_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.badge_key_, &other->_impl_.badge_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.badge_name_, &other->_impl_.badge_name_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.commentary_key_, &other->_impl_.commentary_key_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.commentary_title_, &other->_impl_.commentary_title_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.commentary_body_, &other->_impl_.commentary_body_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.grant_appearance_id_, &other->_impl_.grant_appearance_id_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.grant_appearance_name_, &other->_impl_.grant_appearance_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.grant_pet_cosmetic_name_, &other->_impl_.grant_pet_cosmetic_name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.grant_skill_vfx_name_, &other->_impl_.grant_skill_vfx_name_, arena);
   ::google::protobuf::internal::memswap<
-      PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_skill_vfx_id_)
-      + sizeof(TrialJournalMilestoneView::_impl_.grant_skill_vfx_id_)
+      PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.grant_pet_cosmetic_id_)
+      + sizeof(TrialJournalMilestoneView::_impl_.grant_pet_cosmetic_id_)
       - PROTOBUF_FIELD_OFFSET(TrialJournalMilestoneView, _impl_.milestone_id_)>(
           reinterpret_cast<char*>(&_impl_.milestone_id_),
           reinterpret_cast<char*>(&other->_impl_.milestone_id_));
@@ -5529,8 +4817,6 @@ PROTOBUF_NDEBUG_INLINE TrialRedeemableArtifactOption::Impl_::Impl_(
     [[maybe_unused]] const ::TrialRedeemableArtifactOption& from_msg)
       : _has_bits_{from._has_bits_},
         _cached_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
         icon_key_(arena, from.icon_key_) {}
 
 TrialRedeemableArtifactOption::TrialRedeemableArtifactOption(
@@ -5561,8 +4847,6 @@ PROTOBUF_NDEBUG_INLINE TrialRedeemableArtifactOption::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
       : _cached_size_{0},
-        name_(arena),
-        description_(arena),
         icon_key_(arena) {}
 
 inline void TrialRedeemableArtifactOption::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
@@ -5585,8 +4869,6 @@ inline void TrialRedeemableArtifactOption::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
   this_._impl_.icon_key_.Destroy();
   this_._impl_.~Impl_();
 }
@@ -5625,18 +4907,10 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.icon_key_.ClearNonDefaultToEmpty();
-    }
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    _impl_.icon_key_.ClearNonDefaultToEmpty();
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000038U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000eU)) {
     ::memset(&_impl_.item_config_id_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.owned_count_) -
         reinterpret_cast<char*>(&_impl_.item_config_id_)) + sizeof(_impl_.owned_count_));
@@ -5665,7 +4939,7 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 item_config_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_item_config_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5674,7 +4948,7 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
   }
 
   // uint32 artifact_effect_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_artifact_effect_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5682,28 +4956,8 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialRedeemableArtifactOption.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  // string description = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "TrialRedeemableArtifactOption.description");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
   // string icon_key = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (!this_._internal_icon_key().empty()) {
       const ::std::string& _s = this_._internal_icon_key();
       ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
@@ -5713,7 +4967,7 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
   }
 
   // uint32 owned_count = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_owned_count() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -5746,44 +5000,30 @@ PROTOBUF_NOINLINE void TrialRedeemableArtifactOption::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     // string icon_key = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (!this_._internal_icon_key().empty()) {
         total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
                                         this_._internal_icon_key());
       }
     }
     // uint32 item_config_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_item_config_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_item_config_id());
       }
     }
     // uint32 artifact_effect_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_artifact_effect_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_artifact_effect_id());
       }
     }
     // uint32 owned_count = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_owned_count() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_owned_count());
@@ -5807,26 +5047,8 @@ void TrialRedeemableArtifactOption::MergeImpl(::google::protobuf::MessageLite& t
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (!from._internal_icon_key().empty()) {
         _this->_internal_set_icon_key(from._internal_icon_key());
       } else {
@@ -5835,17 +5057,17 @@ void TrialRedeemableArtifactOption::MergeImpl(::google::protobuf::MessageLite& t
         }
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_item_config_id() != 0) {
         _this->_impl_.item_config_id_ = from._impl_.item_config_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_artifact_effect_id() != 0) {
         _this->_impl_.artifact_effect_id_ = from._impl_.artifact_effect_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_owned_count() != 0) {
         _this->_impl_.owned_count_ = from._impl_.owned_count_;
       }
@@ -5870,8 +5092,6 @@ void TrialRedeemableArtifactOption::InternalSwap(TrialRedeemableArtifactOption* 
   ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
   ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.icon_key_, &other->_impl_.icon_key_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(TrialRedeemableArtifactOption, _impl_.owned_count_)

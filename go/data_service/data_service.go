@@ -57,9 +57,9 @@ var maintenanceDir = flag.String("maintenance-drain-dir", "", "私有排空原�
 var maintenanceSHA = flag.String("maintenance-drain-sha256", "", "runtime 原文件 SHA256")
 var maintenanceControlDir = flag.String("maintenance-drain-control-dir", os.Getenv("MMORPG_MAINTENANCE_CONTROL_DIR"), "同一 boot 接收排空的私有目录")
 
-// migrateOnly 是生产用的显式建表入口:`data_service -f <yaml> -migrate` 对目录全部片和流水库跑一次
+// migrateOnly 是唯一的建表入口:`data_service -f <yaml> -migrate` 对目录全部片和流水库跑一次
 // store.MigrateSchema(目录表、路由表和闸门表走手写 DDL,流水表由 proto 驱动),跑完即退出,不起 gRPC、不连 Redis。
-// 库要提前建好。生产把 AutoMigrate 设 false,部署阶段单进程跑这个。
+// 库要提前建好。常驻进程不建表(Schema.AutoMigrate=true 直接拒启),各环境都在部署阶段单进程跑这个。
 var migrateOnly = flag.Bool("migrate", false, "run the directory and ledger schema migration and exit")
 
 // 发号器的运维入口(docs/ops/id-issuer-runbook.md),都是跑完即退出,都不并进 -migrate:部署每次都跑 -migrate,

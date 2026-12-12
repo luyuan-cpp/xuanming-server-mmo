@@ -313,43 +313,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialRedeemableArtifactOption final
 
   // accessors -------------------------------------------------------
   enum : int {
-    kNameFieldNumber = 3,
-    kDescriptionFieldNumber = 4,
     kIconKeyFieldNumber = 5,
     kItemConfigIdFieldNumber = 1,
     kArtifactEffectIdFieldNumber = 2,
     kOwnedCountFieldNumber = 6,
   };
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 4;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
   // string icon_key = 5;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -399,8 +367,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialRedeemableArtifactOption final
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          0, 61,
+      ::google::protobuf::internal::TcParseTable<3, 4,
+                          0, 46,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -428,8 +396,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialRedeemableArtifactOption final
         const TrialRedeemableArtifactOption& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
     ::uint32_t item_config_id_;
     ::uint32_t artifact_effect_id_;
@@ -589,44 +555,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSealView final : public
 
   // accessors -------------------------------------------------------
   enum : int {
-    kTitleFieldNumber = 5,
-    kDescFieldNumber = 6,
     kSealIdFieldNumber = 1,
     kSealSlotKindFieldNumber = 2,
     kConditionTypeFieldNumber = 3,
     kConditionParamFieldNumber = 4,
     kLitFieldNumber = 7,
   };
-  // string title = 5;
-  void clear_title() ;
-  [[nodiscard]] const ::std::string& title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_title();
-  void set_allocated_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_title();
-
-  public:
-  // string desc = 6;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // uint32 seal_id = 1;
   void clear_seal_id() ;
   [[nodiscard]] ::uint32_t seal_id() const;
@@ -681,8 +615,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSealView final : public
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          0, 38,
+      ::google::protobuf::internal::TcParseTable<3, 5,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -710,8 +644,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalSealView final : public
         const TrialJournalSealView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr title_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::uint32_t seal_id_;
     ::uint32_t seal_slot_kind_;
     ::uint32_t condition_type_;
@@ -872,17 +804,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
 
   // accessors -------------------------------------------------------
   enum : int {
-    kTitleFieldNumber = 6,
-    kDescFieldNumber = 7,
     kBadgeKeyFieldNumber = 10,
-    kBadgeNameFieldNumber = 11,
     kCommentaryKeyFieldNumber = 12,
-    kCommentaryTitleFieldNumber = 13,
-    kCommentaryBodyFieldNumber = 14,
     kGrantAppearanceIdFieldNumber = 15,
-    kGrantAppearanceNameFieldNumber = 16,
-    kGrantPetCosmeticNameFieldNumber = 21,
-    kGrantSkillVfxNameFieldNumber = 23,
     kMilestoneIdFieldNumber = 1,
     kScopeChapterIdFieldNumber = 2,
     kSeasonIdFieldNumber = 3,
@@ -890,42 +814,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
     kCurrentSealsFieldNumber = 5,
     kBoundSandCountFieldNumber = 8,
     kBoundArtifactVoucherCountFieldNumber = 9,
+    kGrantSkillVfxIdFieldNumber = 22,
     kReachedFieldNumber = 17,
     kClaimedFieldNumber = 18,
     kClaimableFieldNumber = 19,
     kGrantPetCosmeticIdFieldNumber = 20,
-    kGrantSkillVfxIdFieldNumber = 22,
   };
-  // string title = 6;
-  void clear_title() ;
-  [[nodiscard]] const ::std::string& title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_title();
-  void set_allocated_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_title();
-
-  public:
-  // string desc = 7;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
-
-  public:
   // string badge_key = 10;
   void clear_badge_key() ;
   [[nodiscard]] const ::std::string& badge_key() const;
@@ -939,21 +833,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
   const ::std::string& _internal_badge_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_badge_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_badge_key();
-
-  public:
-  // string badge_name = 11;
-  void clear_badge_name() ;
-  [[nodiscard]] const ::std::string& badge_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_badge_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_badge_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_badge_name();
-  void set_allocated_badge_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_badge_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_badge_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_badge_name();
 
   public:
   // string commentary_key = 12;
@@ -971,36 +850,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
   ::std::string* PROTOBUF_NONNULL _internal_mutable_commentary_key();
 
   public:
-  // string commentary_title = 13;
-  void clear_commentary_title() ;
-  [[nodiscard]] const ::std::string& commentary_title() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_commentary_title(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_commentary_title();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_commentary_title();
-  void set_allocated_commentary_title(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_commentary_title() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_commentary_title(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_commentary_title();
-
-  public:
-  // string commentary_body = 14;
-  void clear_commentary_body() ;
-  [[nodiscard]] const ::std::string& commentary_body() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_commentary_body(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_commentary_body();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_commentary_body();
-  void set_allocated_commentary_body(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_commentary_body() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_commentary_body(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_commentary_body();
-
-  public:
   // string grant_appearance_id = 15;
   void clear_grant_appearance_id() ;
   [[nodiscard]] const ::std::string& grant_appearance_id() const;
@@ -1014,51 +863,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
   const ::std::string& _internal_grant_appearance_id() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_grant_appearance_id(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_grant_appearance_id();
-
-  public:
-  // string grant_appearance_name = 16;
-  void clear_grant_appearance_name() ;
-  [[nodiscard]] const ::std::string& grant_appearance_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_grant_appearance_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_grant_appearance_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_grant_appearance_name();
-  void set_allocated_grant_appearance_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_grant_appearance_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_grant_appearance_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_grant_appearance_name();
-
-  public:
-  // string grant_pet_cosmetic_name = 21;
-  void clear_grant_pet_cosmetic_name() ;
-  [[nodiscard]] const ::std::string& grant_pet_cosmetic_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_grant_pet_cosmetic_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_grant_pet_cosmetic_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_grant_pet_cosmetic_name();
-  void set_allocated_grant_pet_cosmetic_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_grant_pet_cosmetic_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_grant_pet_cosmetic_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_grant_pet_cosmetic_name();
-
-  public:
-  // string grant_skill_vfx_name = 23;
-  void clear_grant_skill_vfx_name() ;
-  [[nodiscard]] const ::std::string& grant_skill_vfx_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_grant_skill_vfx_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_grant_skill_vfx_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_grant_skill_vfx_name();
-  void set_allocated_grant_skill_vfx_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_grant_skill_vfx_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_grant_skill_vfx_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_grant_skill_vfx_name();
 
   public:
   // uint32 milestone_id = 1;
@@ -1131,6 +935,16 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
   void _internal_set_bound_artifact_voucher_count(::uint32_t value);
 
   public:
+  // uint32 grant_skill_vfx_id = 22;
+  void clear_grant_skill_vfx_id() ;
+  [[nodiscard]] ::uint32_t grant_skill_vfx_id() const;
+  void set_grant_skill_vfx_id(::uint32_t value);
+
+  private:
+  ::uint32_t _internal_grant_skill_vfx_id() const;
+  void _internal_set_grant_skill_vfx_id(::uint32_t value);
+
+  public:
   // bool reached = 17;
   void clear_reached() ;
   [[nodiscard]] bool reached() const;
@@ -1171,22 +985,12 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
   void _internal_set_grant_pet_cosmetic_id(::uint32_t value);
 
   public:
-  // uint32 grant_skill_vfx_id = 22;
-  void clear_grant_skill_vfx_id() ;
-  [[nodiscard]] ::uint32_t grant_skill_vfx_id() const;
-  void set_grant_skill_vfx_id(::uint32_t value);
-
-  private:
-  ::uint32_t _internal_grant_skill_vfx_id() const;
-  void _internal_set_grant_skill_vfx_id(::uint32_t value);
-
-  public:
   // @@protoc_insertion_point(class_scope:TrialJournalMilestoneView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 23,
-                          0, 206,
+      ::google::protobuf::internal::TcParseTable<4, 15,
+                          0, 84,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1214,17 +1018,9 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
         const TrialJournalMilestoneView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr title_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::google::protobuf::internal::ArenaStringPtr badge_key_;
-    ::google::protobuf::internal::ArenaStringPtr badge_name_;
     ::google::protobuf::internal::ArenaStringPtr commentary_key_;
-    ::google::protobuf::internal::ArenaStringPtr commentary_title_;
-    ::google::protobuf::internal::ArenaStringPtr commentary_body_;
     ::google::protobuf::internal::ArenaStringPtr grant_appearance_id_;
-    ::google::protobuf::internal::ArenaStringPtr grant_appearance_name_;
-    ::google::protobuf::internal::ArenaStringPtr grant_pet_cosmetic_name_;
-    ::google::protobuf::internal::ArenaStringPtr grant_skill_vfx_name_;
     ::uint32_t milestone_id_;
     ::uint32_t scope_chapter_id_;
     ::uint32_t season_id_;
@@ -1232,11 +1028,11 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalMilestoneView final : p
     ::uint32_t current_seals_;
     ::uint32_t bound_sand_count_;
     ::uint32_t bound_artifact_voucher_count_;
+    ::uint32_t grant_skill_vfx_id_;
     bool reached_;
     bool claimed_;
     bool claimable_;
     ::uint32_t grant_pet_cosmetic_id_;
-    ::uint32_t grant_skill_vfx_id_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1958,10 +1754,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalEntryView final : publi
   enum : int {
     kSealsFieldNumber = 13,
     kVariantKeyFieldNumber = 6,
-    kRuleVersionNameFieldNumber = 8,
-    kDisplayNameFieldNumber = 10,
     kIconKeyFieldNumber = 11,
-    kDescFieldNumber = 12,
     kEnterBlockedReasonFieldNumber = 22,
     kJumpTargetFieldNumber = 23,
     kSoloBestFieldNumber = 17,
@@ -2021,36 +1814,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalEntryView final : publi
   ::std::string* PROTOBUF_NONNULL _internal_mutable_variant_key();
 
   public:
-  // string rule_version_name = 8;
-  void clear_rule_version_name() ;
-  [[nodiscard]] const ::std::string& rule_version_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_rule_version_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_rule_version_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_rule_version_name();
-  void set_allocated_rule_version_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_rule_version_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_rule_version_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_rule_version_name();
-
-  public:
-  // string display_name = 10;
-  void clear_display_name() ;
-  [[nodiscard]] const ::std::string& display_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_display_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_display_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_display_name();
-  void set_allocated_display_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_display_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_display_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_display_name();
-
-  public:
   // string icon_key = 11;
   void clear_icon_key() ;
   [[nodiscard]] const ::std::string& icon_key() const;
@@ -2064,21 +1827,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalEntryView final : publi
   const ::std::string& _internal_icon_key() const;
   PROTOBUF_ALWAYS_INLINE void _internal_set_icon_key(const ::std::string& value);
   ::std::string* PROTOBUF_NONNULL _internal_mutable_icon_key();
-
-  public:
-  // string desc = 12;
-  void clear_desc() ;
-  [[nodiscard]] const ::std::string& desc() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_desc(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_desc();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_desc();
-  void set_allocated_desc(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_desc() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_desc(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_desc();
 
   public:
   // string enter_blocked_reason = 22;
@@ -2327,8 +2075,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalEntryView final : publi
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<5, 28,
-                          3, 137,
+      ::google::protobuf::internal::TcParseTable<5, 25,
+                          3, 104,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2358,10 +2106,7 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalEntryView final : publi
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::TrialJournalSealView > seals_;
     ::google::protobuf::internal::ArenaStringPtr variant_key_;
-    ::google::protobuf::internal::ArenaStringPtr rule_version_name_;
-    ::google::protobuf::internal::ArenaStringPtr display_name_;
     ::google::protobuf::internal::ArenaStringPtr icon_key_;
-    ::google::protobuf::internal::ArenaStringPtr desc_;
     ::google::protobuf::internal::ArenaStringPtr enter_blocked_reason_;
     ::google::protobuf::internal::ArenaStringPtr jump_target_;
     ::TrialJournalSoloRecord* PROTOBUF_NULLABLE solo_best_;
@@ -2540,7 +2285,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalChapterView final : pub
   // accessors -------------------------------------------------------
   enum : int {
     kEntriesFieldNumber = 6,
-    kChapterNameFieldNumber = 3,
     kChapterIdFieldNumber = 1,
     kSeasonIdFieldNumber = 2,
     kLitSealCountFieldNumber = 4,
@@ -2565,21 +2309,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalChapterView final : pub
   private:
   const ::google::protobuf::RepeatedPtrField<::TrialJournalEntryView>& _internal_entries() const;
   ::google::protobuf::RepeatedPtrField<::TrialJournalEntryView>* PROTOBUF_NONNULL _internal_mutable_entries();
-
-  public:
-  // string chapter_name = 3;
-  void clear_chapter_name() ;
-  [[nodiscard]] const ::std::string& chapter_name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_chapter_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_chapter_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_chapter_name();
-  void set_allocated_chapter_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_chapter_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_chapter_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_chapter_name();
 
   public:
   // uint32 chapter_id = 1;
@@ -2626,8 +2355,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalChapterView final : pub
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          1, 44,
+      ::google::protobuf::internal::TcParseTable<3, 5,
+                          1, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -2656,7 +2385,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED TrialJournalChapterView final : pub
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField< ::TrialJournalEntryView > entries_;
-    ::google::protobuf::internal::ArenaStringPtr chapter_name_;
     ::uint32_t chapter_id_;
     ::uint32_t season_id_;
     ::uint32_t lit_seal_count_;
@@ -3954,7 +3682,7 @@ class SceneTrialJournalClientPlayer_Stub final : public SceneTrialJournalClientP
 inline void TrialJournalSealView::clear_seal_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seal_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t TrialJournalSealView::seal_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalSealView.seal_id)
@@ -3962,7 +3690,7 @@ inline ::uint32_t TrialJournalSealView::seal_id() const {
 }
 inline void TrialJournalSealView::set_seal_id(::uint32_t value) {
   _internal_set_seal_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:TrialJournalSealView.seal_id)
 }
 inline ::uint32_t TrialJournalSealView::_internal_seal_id() const {
@@ -3978,7 +3706,7 @@ inline void TrialJournalSealView::_internal_set_seal_id(::uint32_t value) {
 inline void TrialJournalSealView::clear_seal_slot_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.seal_slot_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t TrialJournalSealView::seal_slot_kind() const {
   // @@protoc_insertion_point(field_get:TrialJournalSealView.seal_slot_kind)
@@ -3986,7 +3714,7 @@ inline ::uint32_t TrialJournalSealView::seal_slot_kind() const {
 }
 inline void TrialJournalSealView::set_seal_slot_kind(::uint32_t value) {
   _internal_set_seal_slot_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:TrialJournalSealView.seal_slot_kind)
 }
 inline ::uint32_t TrialJournalSealView::_internal_seal_slot_kind() const {
@@ -4002,7 +3730,7 @@ inline void TrialJournalSealView::_internal_set_seal_slot_kind(::uint32_t value)
 inline void TrialJournalSealView::clear_condition_type() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.condition_type_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TrialJournalSealView::condition_type() const {
   // @@protoc_insertion_point(field_get:TrialJournalSealView.condition_type)
@@ -4010,7 +3738,7 @@ inline ::uint32_t TrialJournalSealView::condition_type() const {
 }
 inline void TrialJournalSealView::set_condition_type(::uint32_t value) {
   _internal_set_condition_type(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:TrialJournalSealView.condition_type)
 }
 inline ::uint32_t TrialJournalSealView::_internal_condition_type() const {
@@ -4026,7 +3754,7 @@ inline void TrialJournalSealView::_internal_set_condition_type(::uint32_t value)
 inline void TrialJournalSealView::clear_condition_param() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.condition_param_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t TrialJournalSealView::condition_param() const {
   // @@protoc_insertion_point(field_get:TrialJournalSealView.condition_param)
@@ -4034,7 +3762,7 @@ inline ::uint32_t TrialJournalSealView::condition_param() const {
 }
 inline void TrialJournalSealView::set_condition_param(::uint32_t value) {
   _internal_set_condition_param(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TrialJournalSealView.condition_param)
 }
 inline ::uint32_t TrialJournalSealView::_internal_condition_param() const {
@@ -4046,139 +3774,11 @@ inline void TrialJournalSealView::_internal_set_condition_param(::uint32_t value
   _impl_.condition_param_ = value;
 }
 
-// string title = 5;
-inline void TrialJournalSealView::clear_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TrialJournalSealView::title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalSealView.title)
-  return _internal_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalSealView::set_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalSealView.title)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalSealView::mutable_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_title();
-  // @@protoc_insertion_point(field_mutable:TrialJournalSealView.title)
-  return _s;
-}
-inline const ::std::string& TrialJournalSealView::_internal_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.title_.Get();
-}
-inline void TrialJournalSealView::_internal_set_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalSealView::_internal_mutable_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalSealView::release_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalSealView.title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalSealView::set_allocated_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.title_.IsDefault()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalSealView.title)
-}
-
-// string desc = 6;
-inline void TrialJournalSealView::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& TrialJournalSealView::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalSealView.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalSealView::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalSealView.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalSealView::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:TrialJournalSealView.desc)
-  return _s;
-}
-inline const ::std::string& TrialJournalSealView::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void TrialJournalSealView::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalSealView::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalSealView::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalSealView.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalSealView::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalSealView.desc)
-}
-
 // bool lit = 7;
 inline void TrialJournalSealView::clear_lit() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.lit_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool TrialJournalSealView::lit() const {
   // @@protoc_insertion_point(field_get:TrialJournalSealView.lit)
@@ -4186,7 +3786,7 @@ inline bool TrialJournalSealView::lit() const {
 }
 inline void TrialJournalSealView::set_lit(bool value) {
   _internal_set_lit(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TrialJournalSealView.lit)
 }
 inline bool TrialJournalSealView::_internal_lit() const {
@@ -4206,7 +3806,7 @@ inline void TrialJournalSealView::_internal_set_lit(bool value) {
 inline void TrialJournalEntryView::clear_entry_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.entry_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t TrialJournalEntryView::entry_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.entry_id)
@@ -4214,7 +3814,7 @@ inline ::uint32_t TrialJournalEntryView::entry_id() const {
 }
 inline void TrialJournalEntryView::set_entry_id(::uint32_t value) {
   _internal_set_entry_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.entry_id)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_entry_id() const {
@@ -4230,7 +3830,7 @@ inline void TrialJournalEntryView::_internal_set_entry_id(::uint32_t value) {
 inline void TrialJournalEntryView::clear_chapter_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.chapter_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t TrialJournalEntryView::chapter_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.chapter_id)
@@ -4238,7 +3838,7 @@ inline ::uint32_t TrialJournalEntryView::chapter_id() const {
 }
 inline void TrialJournalEntryView::set_chapter_id(::uint32_t value) {
   _internal_set_chapter_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.chapter_id)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_chapter_id() const {
@@ -4254,7 +3854,7 @@ inline void TrialJournalEntryView::_internal_set_chapter_id(::uint32_t value) {
 inline void TrialJournalEntryView::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t TrialJournalEntryView::season_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.season_id)
@@ -4262,7 +3862,7 @@ inline ::uint32_t TrialJournalEntryView::season_id() const {
 }
 inline void TrialJournalEntryView::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.season_id)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_season_id() const {
@@ -4278,7 +3878,7 @@ inline void TrialJournalEntryView::_internal_set_season_id(::uint32_t value) {
 inline void TrialJournalEntryView::clear_source_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.source_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t TrialJournalEntryView::source_kind() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.source_kind)
@@ -4286,7 +3886,7 @@ inline ::uint32_t TrialJournalEntryView::source_kind() const {
 }
 inline void TrialJournalEntryView::set_source_kind(::uint32_t value) {
   _internal_set_source_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.source_kind)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_source_kind() const {
@@ -4302,7 +3902,7 @@ inline void TrialJournalEntryView::_internal_set_source_kind(::uint32_t value) {
 inline void TrialJournalEntryView::clear_difficulty() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.difficulty_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline ::uint32_t TrialJournalEntryView::difficulty() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.difficulty)
@@ -4310,7 +3910,7 @@ inline ::uint32_t TrialJournalEntryView::difficulty() const {
 }
 inline void TrialJournalEntryView::set_difficulty(::uint32_t value) {
   _internal_set_difficulty(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.difficulty)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_difficulty() const {
@@ -4390,7 +3990,7 @@ inline void TrialJournalEntryView::set_allocated_variant_key(::std::string* PROT
 inline void TrialJournalEntryView::clear_rule_version() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.rule_version_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline ::uint32_t TrialJournalEntryView::rule_version() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.rule_version)
@@ -4398,7 +3998,7 @@ inline ::uint32_t TrialJournalEntryView::rule_version() const {
 }
 inline void TrialJournalEntryView::set_rule_version(::uint32_t value) {
   _internal_set_rule_version(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.rule_version)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_rule_version() const {
@@ -4410,75 +4010,11 @@ inline void TrialJournalEntryView::_internal_set_rule_version(::uint32_t value) 
   _impl_.rule_version_ = value;
 }
 
-// string rule_version_name = 8;
-inline void TrialJournalEntryView::clear_rule_version_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.rule_version_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& TrialJournalEntryView::rule_version_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalEntryView.rule_version_name)
-  return _internal_rule_version_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_rule_version_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.rule_version_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalEntryView.rule_version_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_rule_version_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_rule_version_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.rule_version_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalEntryView::_internal_rule_version_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.rule_version_name_.Get();
-}
-inline void TrialJournalEntryView::_internal_set_rule_version_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.rule_version_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_rule_version_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.rule_version_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_rule_version_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalEntryView.rule_version_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.rule_version_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.rule_version_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalEntryView::set_allocated_rule_version_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.rule_version_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.rule_version_name_.IsDefault()) {
-    _impl_.rule_version_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalEntryView.rule_version_name)
-}
-
 // uint32 sort_order = 9;
 inline void TrialJournalEntryView::clear_sort_order() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.sort_order_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline ::uint32_t TrialJournalEntryView::sort_order() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.sort_order)
@@ -4486,7 +4022,7 @@ inline ::uint32_t TrialJournalEntryView::sort_order() const {
 }
 inline void TrialJournalEntryView::set_sort_order(::uint32_t value) {
   _internal_set_sort_order(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.sort_order)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_sort_order() const {
@@ -4498,75 +4034,11 @@ inline void TrialJournalEntryView::_internal_set_sort_order(::uint32_t value) {
   _impl_.sort_order_ = value;
 }
 
-// string display_name = 10;
-inline void TrialJournalEntryView::clear_display_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.display_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& TrialJournalEntryView::display_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalEntryView.display_name)
-  return _internal_display_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_display_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.display_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalEntryView.display_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_display_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_display_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.display_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalEntryView::_internal_display_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.display_name_.Get();
-}
-inline void TrialJournalEntryView::_internal_set_display_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.display_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_display_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.display_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_display_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalEntryView.display_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.display_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.display_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalEntryView::set_allocated_display_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.display_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.display_name_.IsDefault()) {
-    _impl_.display_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalEntryView.display_name)
-}
-
 // string icon_key = 11;
 inline void TrialJournalEntryView::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& TrialJournalEntryView::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -4576,13 +4048,13 @@ inline const ::std::string& TrialJournalEntryView::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.icon_key)
   return _s;
@@ -4602,10 +4074,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalEntryView.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -4615,79 +4087,15 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_icon_key(
 inline void TrialJournalEntryView::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
     _impl_.icon_key_.Set("", GetArena());
   }
   // @@protoc_insertion_point(field_set_allocated:TrialJournalEntryView.icon_key)
-}
-
-// string desc = 12;
-inline void TrialJournalEntryView::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline const ::std::string& TrialJournalEntryView::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalEntryView.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalEntryView.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.desc)
-  return _s;
-}
-inline const ::std::string& TrialJournalEntryView::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void TrialJournalEntryView::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalEntryView.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalEntryView::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalEntryView.desc)
 }
 
 // repeated .TrialJournalSealView seals = 13;
@@ -4749,7 +4157,7 @@ TrialJournalEntryView::_internal_mutable_seals() {
 inline void TrialJournalEntryView::clear_lit_seal_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.lit_seal_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t TrialJournalEntryView::lit_seal_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.lit_seal_count)
@@ -4757,7 +4165,7 @@ inline ::uint32_t TrialJournalEntryView::lit_seal_count() const {
 }
 inline void TrialJournalEntryView::set_lit_seal_count(::uint32_t value) {
   _internal_set_lit_seal_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.lit_seal_count)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_lit_seal_count() const {
@@ -4773,7 +4181,7 @@ inline void TrialJournalEntryView::_internal_set_lit_seal_count(::uint32_t value
 inline void TrialJournalEntryView::clear_total_seal_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.total_seal_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
 }
 inline ::uint32_t TrialJournalEntryView::total_seal_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.total_seal_count)
@@ -4781,7 +4189,7 @@ inline ::uint32_t TrialJournalEntryView::total_seal_count() const {
 }
 inline void TrialJournalEntryView::set_total_seal_count(::uint32_t value) {
   _internal_set_total_seal_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.total_seal_count)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_total_seal_count() const {
@@ -4797,7 +4205,7 @@ inline void TrialJournalEntryView::_internal_set_total_seal_count(::uint32_t val
 inline void TrialJournalEntryView::clear_solo_recorded() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.solo_recorded_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
 }
 inline bool TrialJournalEntryView::solo_recorded() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.solo_recorded)
@@ -4805,7 +4213,7 @@ inline bool TrialJournalEntryView::solo_recorded() const {
 }
 inline void TrialJournalEntryView::set_solo_recorded(bool value) {
   _internal_set_solo_recorded(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.solo_recorded)
 }
 inline bool TrialJournalEntryView::_internal_solo_recorded() const {
@@ -4819,7 +4227,7 @@ inline void TrialJournalEntryView::_internal_set_solo_recorded(bool value) {
 
 // .TrialJournalSoloRecord solo_best = 17;
 inline bool TrialJournalEntryView::has_solo_best() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000100U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000020U);
   PROTOBUF_ASSUME(!value || _impl_.solo_best_ != nullptr);
   return value;
 }
@@ -4840,16 +4248,16 @@ inline void TrialJournalEntryView::unsafe_arena_set_allocated_solo_best(
   }
   _impl_.solo_best_ = reinterpret_cast<::TrialJournalSoloRecord*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:TrialJournalEntryView.solo_best)
 }
 inline ::TrialJournalSoloRecord* PROTOBUF_NULLABLE TrialJournalEntryView::release_solo_best() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::TrialJournalSoloRecord* released = _impl_.solo_best_;
   _impl_.solo_best_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -4869,7 +4277,7 @@ inline ::TrialJournalSoloRecord* PROTOBUF_NULLABLE TrialJournalEntryView::unsafe
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalEntryView.solo_best)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::TrialJournalSoloRecord* temp = _impl_.solo_best_;
   _impl_.solo_best_ = nullptr;
   return temp;
@@ -4884,7 +4292,7 @@ inline ::TrialJournalSoloRecord* PROTOBUF_NONNULL TrialJournalEntryView::_intern
 }
 inline ::TrialJournalSoloRecord* PROTOBUF_NONNULL TrialJournalEntryView::mutable_solo_best()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::TrialJournalSoloRecord* _msg = _internal_mutable_solo_best();
   // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.solo_best)
   return _msg;
@@ -4901,9 +4309,9 @@ inline void TrialJournalEntryView::set_allocated_solo_best(::TrialJournalSoloRec
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
 
   _impl_.solo_best_ = reinterpret_cast<::TrialJournalSoloRecord*>(value);
@@ -4914,7 +4322,7 @@ inline void TrialJournalEntryView::set_allocated_solo_best(::TrialJournalSoloRec
 inline void TrialJournalEntryView::clear_coop_recorded() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.coop_recorded_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
 }
 inline bool TrialJournalEntryView::coop_recorded() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.coop_recorded)
@@ -4922,7 +4330,7 @@ inline bool TrialJournalEntryView::coop_recorded() const {
 }
 inline void TrialJournalEntryView::set_coop_recorded(bool value) {
   _internal_set_coop_recorded(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.coop_recorded)
 }
 inline bool TrialJournalEntryView::_internal_coop_recorded() const {
@@ -4936,7 +4344,7 @@ inline void TrialJournalEntryView::_internal_set_coop_recorded(bool value) {
 
 // .TrialJournalCoopRecord coop_best = 19;
 inline bool TrialJournalEntryView::has_coop_best() const {
-  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000200U);
+  bool value = CheckHasBit(_impl_._has_bits_[0], 0x00000040U);
   PROTOBUF_ASSUME(!value || _impl_.coop_best_ != nullptr);
   return value;
 }
@@ -4957,16 +4365,16 @@ inline void TrialJournalEntryView::unsafe_arena_set_allocated_coop_best(
   }
   _impl_.coop_best_ = reinterpret_cast<::TrialJournalCoopRecord*>(value);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
   // @@protoc_insertion_point(field_unsafe_arena_set_allocated:TrialJournalEntryView.coop_best)
 }
 inline ::TrialJournalCoopRecord* PROTOBUF_NULLABLE TrialJournalEntryView::release_coop_best() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::TrialJournalCoopRecord* released = _impl_.coop_best_;
   _impl_.coop_best_ = nullptr;
   if (::google::protobuf::internal::DebugHardenForceCopyInRelease()) {
@@ -4986,7 +4394,7 @@ inline ::TrialJournalCoopRecord* PROTOBUF_NULLABLE TrialJournalEntryView::unsafe
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalEntryView.coop_best)
 
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::TrialJournalCoopRecord* temp = _impl_.coop_best_;
   _impl_.coop_best_ = nullptr;
   return temp;
@@ -5001,7 +4409,7 @@ inline ::TrialJournalCoopRecord* PROTOBUF_NONNULL TrialJournalEntryView::_intern
 }
 inline ::TrialJournalCoopRecord* PROTOBUF_NONNULL TrialJournalEntryView::mutable_coop_best()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   ::TrialJournalCoopRecord* _msg = _internal_mutable_coop_best();
   // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.coop_best)
   return _msg;
@@ -5018,9 +4426,9 @@ inline void TrialJournalEntryView::set_allocated_coop_best(::TrialJournalCoopRec
     if (message_arena != submessage_arena) {
       value = ::google::protobuf::internal::GetOwnedMessage(message_arena, value, submessage_arena);
     }
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
   }
 
   _impl_.coop_best_ = reinterpret_cast<::TrialJournalCoopRecord*>(value);
@@ -5031,7 +4439,7 @@ inline void TrialJournalEntryView::set_allocated_coop_best(::TrialJournalCoopRec
 inline void TrialJournalEntryView::clear_has_legacy_record_only() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.has_legacy_record_only_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
 }
 inline bool TrialJournalEntryView::has_legacy_record_only() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.has_legacy_record_only)
@@ -5039,7 +4447,7 @@ inline bool TrialJournalEntryView::has_legacy_record_only() const {
 }
 inline void TrialJournalEntryView::set_has_legacy_record_only(bool value) {
   _internal_set_has_legacy_record_only(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.has_legacy_record_only)
 }
 inline bool TrialJournalEntryView::_internal_has_legacy_record_only() const {
@@ -5055,7 +4463,7 @@ inline void TrialJournalEntryView::_internal_set_has_legacy_record_only(bool val
 inline void TrialJournalEntryView::clear_can_enter() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.can_enter_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
 }
 inline bool TrialJournalEntryView::can_enter() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.can_enter)
@@ -5063,7 +4471,7 @@ inline bool TrialJournalEntryView::can_enter() const {
 }
 inline void TrialJournalEntryView::set_can_enter(bool value) {
   _internal_set_can_enter(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.can_enter)
 }
 inline bool TrialJournalEntryView::_internal_can_enter() const {
@@ -5079,7 +4487,7 @@ inline void TrialJournalEntryView::_internal_set_can_enter(bool value) {
 inline void TrialJournalEntryView::clear_enter_blocked_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.enter_blocked_reason_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& TrialJournalEntryView::enter_blocked_reason() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -5089,13 +4497,13 @@ inline const ::std::string& TrialJournalEntryView::enter_blocked_reason() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_enter_blocked_reason(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.enter_blocked_reason_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.enter_blocked_reason)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_enter_blocked_reason()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_enter_blocked_reason();
   // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.enter_blocked_reason)
   return _s;
@@ -5115,10 +4523,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_enter_blocked_reason() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalEntryView.enter_blocked_reason)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.enter_blocked_reason_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.enter_blocked_reason_.Set("", GetArena());
@@ -5128,9 +4536,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_enter_blo
 inline void TrialJournalEntryView::set_allocated_enter_blocked_reason(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.enter_blocked_reason_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.enter_blocked_reason_.IsDefault()) {
@@ -5143,7 +4551,7 @@ inline void TrialJournalEntryView::set_allocated_enter_blocked_reason(::std::str
 inline void TrialJournalEntryView::clear_jump_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.jump_target_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& TrialJournalEntryView::jump_target() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -5153,13 +4561,13 @@ inline const ::std::string& TrialJournalEntryView::jump_target() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalEntryView::set_jump_target(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.jump_target_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.jump_target)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::mutable_jump_target()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_jump_target();
   // @@protoc_insertion_point(field_mutable:TrialJournalEntryView.jump_target)
   return _s;
@@ -5179,10 +4587,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalEntryView::_internal_mutable_
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_jump_target() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalEntryView.jump_target)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.jump_target_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.jump_target_.Set("", GetArena());
@@ -5192,9 +4600,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalEntryView::release_jump_targ
 inline void TrialJournalEntryView::set_allocated_jump_target(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.jump_target_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.jump_target_.IsDefault()) {
@@ -5207,7 +4615,7 @@ inline void TrialJournalEntryView::set_allocated_jump_target(::std::string* PROT
 inline void TrialJournalEntryView::clear_vow_supported() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.vow_supported_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
 }
 inline bool TrialJournalEntryView::vow_supported() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.vow_supported)
@@ -5215,7 +4623,7 @@ inline bool TrialJournalEntryView::vow_supported() const {
 }
 inline void TrialJournalEntryView::set_vow_supported(bool value) {
   _internal_set_vow_supported(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.vow_supported)
 }
 inline bool TrialJournalEntryView::_internal_vow_supported() const {
@@ -5231,7 +4639,7 @@ inline void TrialJournalEntryView::_internal_set_vow_supported(bool value) {
 inline void TrialJournalEntryView::clear_best_vow_mask() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_vow_mask_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
 }
 inline ::uint32_t TrialJournalEntryView::best_vow_mask() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.best_vow_mask)
@@ -5239,7 +4647,7 @@ inline ::uint32_t TrialJournalEntryView::best_vow_mask() const {
 }
 inline void TrialJournalEntryView::set_best_vow_mask(::uint32_t value) {
   _internal_set_best_vow_mask(value);
-  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.best_vow_mask)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_best_vow_mask() const {
@@ -5255,7 +4663,7 @@ inline void TrialJournalEntryView::_internal_set_best_vow_mask(::uint32_t value)
 inline void TrialJournalEntryView::clear_best_vow_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_vow_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x02000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
 }
 inline ::uint32_t TrialJournalEntryView::best_vow_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.best_vow_count)
@@ -5263,7 +4671,7 @@ inline ::uint32_t TrialJournalEntryView::best_vow_count() const {
 }
 inline void TrialJournalEntryView::set_best_vow_count(::uint32_t value) {
   _internal_set_best_vow_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x02000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.best_vow_count)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_best_vow_count() const {
@@ -5279,7 +4687,7 @@ inline void TrialJournalEntryView::_internal_set_best_vow_count(::uint32_t value
 inline void TrialJournalEntryView::clear_best_vow_rounds() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_vow_rounds_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x04000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00800000U);
 }
 inline ::uint32_t TrialJournalEntryView::best_vow_rounds() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.best_vow_rounds)
@@ -5287,7 +4695,7 @@ inline ::uint32_t TrialJournalEntryView::best_vow_rounds() const {
 }
 inline void TrialJournalEntryView::set_best_vow_rounds(::uint32_t value) {
   _internal_set_best_vow_rounds(value);
-  SetHasBit(_impl_._has_bits_[0], 0x04000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00800000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.best_vow_rounds)
 }
 inline ::uint32_t TrialJournalEntryView::_internal_best_vow_rounds() const {
@@ -5303,7 +4711,7 @@ inline void TrialJournalEntryView::_internal_set_best_vow_rounds(::uint32_t valu
 inline void TrialJournalEntryView::clear_best_vow_battle_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.best_vow_battle_id_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x08000000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x01000000U);
 }
 inline ::uint64_t TrialJournalEntryView::best_vow_battle_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalEntryView.best_vow_battle_id)
@@ -5311,7 +4719,7 @@ inline ::uint64_t TrialJournalEntryView::best_vow_battle_id() const {
 }
 inline void TrialJournalEntryView::set_best_vow_battle_id(::uint64_t value) {
   _internal_set_best_vow_battle_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x08000000U);
+  SetHasBit(_impl_._has_bits_[0], 0x01000000U);
   // @@protoc_insertion_point(field_set:TrialJournalEntryView.best_vow_battle_id)
 }
 inline ::uint64_t TrialJournalEntryView::_internal_best_vow_battle_id() const {
@@ -5331,7 +4739,7 @@ inline void TrialJournalEntryView::_internal_set_best_vow_battle_id(::uint64_t v
 inline void TrialJournalChapterView::clear_chapter_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.chapter_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t TrialJournalChapterView::chapter_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalChapterView.chapter_id)
@@ -5339,7 +4747,7 @@ inline ::uint32_t TrialJournalChapterView::chapter_id() const {
 }
 inline void TrialJournalChapterView::set_chapter_id(::uint32_t value) {
   _internal_set_chapter_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:TrialJournalChapterView.chapter_id)
 }
 inline ::uint32_t TrialJournalChapterView::_internal_chapter_id() const {
@@ -5355,7 +4763,7 @@ inline void TrialJournalChapterView::_internal_set_chapter_id(::uint32_t value) 
 inline void TrialJournalChapterView::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TrialJournalChapterView::season_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalChapterView.season_id)
@@ -5363,7 +4771,7 @@ inline ::uint32_t TrialJournalChapterView::season_id() const {
 }
 inline void TrialJournalChapterView::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:TrialJournalChapterView.season_id)
 }
 inline ::uint32_t TrialJournalChapterView::_internal_season_id() const {
@@ -5375,75 +4783,11 @@ inline void TrialJournalChapterView::_internal_set_season_id(::uint32_t value) {
   _impl_.season_id_ = value;
 }
 
-// string chapter_name = 3;
-inline void TrialJournalChapterView::clear_chapter_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.chapter_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& TrialJournalChapterView::chapter_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalChapterView.chapter_name)
-  return _internal_chapter_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalChapterView::set_chapter_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.chapter_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalChapterView.chapter_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalChapterView::mutable_chapter_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_chapter_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalChapterView.chapter_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalChapterView::_internal_chapter_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.chapter_name_.Get();
-}
-inline void TrialJournalChapterView::_internal_set_chapter_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.chapter_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalChapterView::_internal_mutable_chapter_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.chapter_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalChapterView::release_chapter_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalChapterView.chapter_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.chapter_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.chapter_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalChapterView::set_allocated_chapter_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.chapter_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.chapter_name_.IsDefault()) {
-    _impl_.chapter_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalChapterView.chapter_name)
-}
-
 // uint32 lit_seal_count = 4;
 inline void TrialJournalChapterView::clear_lit_seal_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.lit_seal_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t TrialJournalChapterView::lit_seal_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalChapterView.lit_seal_count)
@@ -5451,7 +4795,7 @@ inline ::uint32_t TrialJournalChapterView::lit_seal_count() const {
 }
 inline void TrialJournalChapterView::set_lit_seal_count(::uint32_t value) {
   _internal_set_lit_seal_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TrialJournalChapterView.lit_seal_count)
 }
 inline ::uint32_t TrialJournalChapterView::_internal_lit_seal_count() const {
@@ -5467,7 +4811,7 @@ inline void TrialJournalChapterView::_internal_set_lit_seal_count(::uint32_t val
 inline void TrialJournalChapterView::clear_total_seal_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.total_seal_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t TrialJournalChapterView::total_seal_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalChapterView.total_seal_count)
@@ -5475,7 +4819,7 @@ inline ::uint32_t TrialJournalChapterView::total_seal_count() const {
 }
 inline void TrialJournalChapterView::set_total_seal_count(::uint32_t value) {
   _internal_set_total_seal_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TrialJournalChapterView.total_seal_count)
 }
 inline ::uint32_t TrialJournalChapterView::_internal_total_seal_count() const {
@@ -5550,7 +4894,7 @@ TrialJournalChapterView::_internal_mutable_entries() {
 inline void TrialJournalMilestoneView::clear_milestone_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.milestone_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t TrialJournalMilestoneView::milestone_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.milestone_id)
@@ -5558,7 +4902,7 @@ inline ::uint32_t TrialJournalMilestoneView::milestone_id() const {
 }
 inline void TrialJournalMilestoneView::set_milestone_id(::uint32_t value) {
   _internal_set_milestone_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.milestone_id)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_milestone_id() const {
@@ -5574,7 +4918,7 @@ inline void TrialJournalMilestoneView::_internal_set_milestone_id(::uint32_t val
 inline void TrialJournalMilestoneView::clear_scope_chapter_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.scope_chapter_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline ::uint32_t TrialJournalMilestoneView::scope_chapter_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.scope_chapter_id)
@@ -5582,7 +4926,7 @@ inline ::uint32_t TrialJournalMilestoneView::scope_chapter_id() const {
 }
 inline void TrialJournalMilestoneView::set_scope_chapter_id(::uint32_t value) {
   _internal_set_scope_chapter_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.scope_chapter_id)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_scope_chapter_id() const {
@@ -5598,7 +4942,7 @@ inline void TrialJournalMilestoneView::_internal_set_scope_chapter_id(::uint32_t
 inline void TrialJournalMilestoneView::clear_season_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.season_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline ::uint32_t TrialJournalMilestoneView::season_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.season_id)
@@ -5606,7 +4950,7 @@ inline ::uint32_t TrialJournalMilestoneView::season_id() const {
 }
 inline void TrialJournalMilestoneView::set_season_id(::uint32_t value) {
   _internal_set_season_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.season_id)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_season_id() const {
@@ -5622,7 +4966,7 @@ inline void TrialJournalMilestoneView::_internal_set_season_id(::uint32_t value)
 inline void TrialJournalMilestoneView::clear_required_seals() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.required_seals_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint32_t TrialJournalMilestoneView::required_seals() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.required_seals)
@@ -5630,7 +4974,7 @@ inline ::uint32_t TrialJournalMilestoneView::required_seals() const {
 }
 inline void TrialJournalMilestoneView::set_required_seals(::uint32_t value) {
   _internal_set_required_seals(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.required_seals)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_required_seals() const {
@@ -5646,7 +4990,7 @@ inline void TrialJournalMilestoneView::_internal_set_required_seals(::uint32_t v
 inline void TrialJournalMilestoneView::clear_current_seals() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.current_seals_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00008000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline ::uint32_t TrialJournalMilestoneView::current_seals() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.current_seals)
@@ -5654,7 +4998,7 @@ inline ::uint32_t TrialJournalMilestoneView::current_seals() const {
 }
 inline void TrialJournalMilestoneView::set_current_seals(::uint32_t value) {
   _internal_set_current_seals(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00008000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.current_seals)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_current_seals() const {
@@ -5666,139 +5010,11 @@ inline void TrialJournalMilestoneView::_internal_set_current_seals(::uint32_t va
   _impl_.current_seals_ = value;
 }
 
-// string title = 6;
-inline void TrialJournalMilestoneView::clear_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TrialJournalMilestoneView::title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.title)
-  return _internal_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.title)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_title();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.title)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.title_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.title_.IsDefault()) {
-    _impl_.title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.title)
-}
-
-// string desc = 7;
-inline void TrialJournalMilestoneView::clear_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& TrialJournalMilestoneView::desc() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.desc)
-  return _internal_desc();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_desc(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.desc_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.desc)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_desc()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_desc();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.desc)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_desc() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.desc_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_desc(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.desc_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.desc_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_desc() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.desc)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.desc_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_desc(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.desc_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.desc_.IsDefault()) {
-    _impl_.desc_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.desc)
-}
-
 // uint32 bound_sand_count = 8;
 inline void TrialJournalMilestoneView::clear_bound_sand_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bound_sand_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00010000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint32_t TrialJournalMilestoneView::bound_sand_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.bound_sand_count)
@@ -5806,7 +5022,7 @@ inline ::uint32_t TrialJournalMilestoneView::bound_sand_count() const {
 }
 inline void TrialJournalMilestoneView::set_bound_sand_count(::uint32_t value) {
   _internal_set_bound_sand_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00010000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.bound_sand_count)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_bound_sand_count() const {
@@ -5822,7 +5038,7 @@ inline void TrialJournalMilestoneView::_internal_set_bound_sand_count(::uint32_t
 inline void TrialJournalMilestoneView::clear_bound_artifact_voucher_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.bound_artifact_voucher_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00020000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint32_t TrialJournalMilestoneView::bound_artifact_voucher_count() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.bound_artifact_voucher_count)
@@ -5830,7 +5046,7 @@ inline ::uint32_t TrialJournalMilestoneView::bound_artifact_voucher_count() cons
 }
 inline void TrialJournalMilestoneView::set_bound_artifact_voucher_count(::uint32_t value) {
   _internal_set_bound_artifact_voucher_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00020000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.bound_artifact_voucher_count)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_bound_artifact_voucher_count() const {
@@ -5846,7 +5062,7 @@ inline void TrialJournalMilestoneView::_internal_set_bound_artifact_voucher_coun
 inline void TrialJournalMilestoneView::clear_badge_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.badge_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TrialJournalMilestoneView::badge_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -5856,13 +5072,13 @@ inline const ::std::string& TrialJournalMilestoneView::badge_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_badge_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.badge_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.badge_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_badge_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_badge_key();
   // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.badge_key)
   return _s;
@@ -5882,10 +5098,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_muta
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_badge_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.badge_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.badge_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.badge_key_.Set("", GetArena());
@@ -5895,9 +5111,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_badge
 inline void TrialJournalMilestoneView::set_allocated_badge_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.badge_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.badge_key_.IsDefault()) {
@@ -5906,75 +5122,11 @@ inline void TrialJournalMilestoneView::set_allocated_badge_key(::std::string* PR
   // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.badge_key)
 }
 
-// string badge_name = 11;
-inline void TrialJournalMilestoneView::clear_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.badge_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& TrialJournalMilestoneView::badge_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.badge_name)
-  return _internal_badge_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_badge_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.badge_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.badge_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_badge_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_badge_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.badge_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_badge_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.badge_name_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_badge_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.badge_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.badge_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_badge_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.badge_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.badge_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.badge_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_badge_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.badge_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.badge_name_.IsDefault()) {
-    _impl_.badge_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.badge_name)
-}
-
 // string commentary_key = 12;
 inline void TrialJournalMilestoneView::clear_commentary_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.commentary_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline const ::std::string& TrialJournalMilestoneView::commentary_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -5984,13 +5136,13 @@ inline const ::std::string& TrialJournalMilestoneView::commentary_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_commentary_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   _impl_.commentary_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.commentary_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_commentary_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   ::std::string* _s = _internal_mutable_commentary_key();
   // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.commentary_key)
   return _s;
@@ -6010,10 +5162,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_muta
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_commentary_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.commentary_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   auto* released = _impl_.commentary_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.commentary_key_.Set("", GetArena());
@@ -6023,9 +5175,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_comme
 inline void TrialJournalMilestoneView::set_allocated_commentary_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
   }
   _impl_.commentary_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.commentary_key_.IsDefault()) {
@@ -6034,139 +5186,11 @@ inline void TrialJournalMilestoneView::set_allocated_commentary_key(::std::strin
   // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.commentary_key)
 }
 
-// string commentary_title = 13;
-inline void TrialJournalMilestoneView::clear_commentary_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.commentary_title_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-}
-inline const ::std::string& TrialJournalMilestoneView::commentary_title() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.commentary_title)
-  return _internal_commentary_title();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_commentary_title(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  _impl_.commentary_title_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.commentary_title)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_commentary_title()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  ::std::string* _s = _internal_mutable_commentary_title();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.commentary_title)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_commentary_title() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.commentary_title_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_commentary_title(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.commentary_title_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_commentary_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.commentary_title_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_commentary_title() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.commentary_title)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  auto* released = _impl_.commentary_title_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.commentary_title_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_commentary_title(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
-  }
-  _impl_.commentary_title_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.commentary_title_.IsDefault()) {
-    _impl_.commentary_title_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.commentary_title)
-}
-
-// string commentary_body = 14;
-inline void TrialJournalMilestoneView::clear_commentary_body() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.commentary_body_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-}
-inline const ::std::string& TrialJournalMilestoneView::commentary_body() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.commentary_body)
-  return _internal_commentary_body();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_commentary_body(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  _impl_.commentary_body_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.commentary_body)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_commentary_body()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  ::std::string* _s = _internal_mutable_commentary_body();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.commentary_body)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_commentary_body() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.commentary_body_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_commentary_body(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.commentary_body_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_commentary_body() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.commentary_body_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_commentary_body() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.commentary_body)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000040U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-  auto* released = _impl_.commentary_body_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.commentary_body_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_commentary_body(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000040U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
-  }
-  _impl_.commentary_body_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.commentary_body_.IsDefault()) {
-    _impl_.commentary_body_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.commentary_body)
-}
-
 // string grant_appearance_id = 15;
 inline void TrialJournalMilestoneView::clear_grant_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.grant_appearance_id_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& TrialJournalMilestoneView::grant_appearance_id() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -6176,13 +5200,13 @@ inline const ::std::string& TrialJournalMilestoneView::grant_appearance_id() con
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_grant_appearance_id(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.grant_appearance_id_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_appearance_id)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_grant_appearance_id()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_grant_appearance_id();
   // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.grant_appearance_id)
   return _s;
@@ -6202,10 +5226,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_muta
 inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_grant_appearance_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.grant_appearance_id)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000080U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.grant_appearance_id_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.grant_appearance_id_.Set("", GetArena());
@@ -6215,9 +5239,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_grant
 inline void TrialJournalMilestoneView::set_allocated_grant_appearance_id(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.grant_appearance_id_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.grant_appearance_id_.IsDefault()) {
@@ -6226,75 +5250,11 @@ inline void TrialJournalMilestoneView::set_allocated_grant_appearance_id(::std::
   // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.grant_appearance_id)
 }
 
-// string grant_appearance_name = 16;
-inline void TrialJournalMilestoneView::clear_grant_appearance_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_appearance_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
-}
-inline const ::std::string& TrialJournalMilestoneView::grant_appearance_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.grant_appearance_name)
-  return _internal_grant_appearance_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_grant_appearance_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
-  _impl_.grant_appearance_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_appearance_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_grant_appearance_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
-  ::std::string* _s = _internal_mutable_grant_appearance_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.grant_appearance_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_grant_appearance_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.grant_appearance_name_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_grant_appearance_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_appearance_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_grant_appearance_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.grant_appearance_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_grant_appearance_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.grant_appearance_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000100U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
-  auto* released = _impl_.grant_appearance_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.grant_appearance_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_grant_appearance_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000100U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
-  }
-  _impl_.grant_appearance_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.grant_appearance_name_.IsDefault()) {
-    _impl_.grant_appearance_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.grant_appearance_name)
-}
-
 // bool reached = 17;
 inline void TrialJournalMilestoneView::clear_reached() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reached_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00040000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000800U);
 }
 inline bool TrialJournalMilestoneView::reached() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.reached)
@@ -6302,7 +5262,7 @@ inline bool TrialJournalMilestoneView::reached() const {
 }
 inline void TrialJournalMilestoneView::set_reached(bool value) {
   _internal_set_reached(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00040000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000800U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.reached)
 }
 inline bool TrialJournalMilestoneView::_internal_reached() const {
@@ -6318,7 +5278,7 @@ inline void TrialJournalMilestoneView::_internal_set_reached(bool value) {
 inline void TrialJournalMilestoneView::clear_claimed() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.claimed_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00080000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00001000U);
 }
 inline bool TrialJournalMilestoneView::claimed() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.claimed)
@@ -6326,7 +5286,7 @@ inline bool TrialJournalMilestoneView::claimed() const {
 }
 inline void TrialJournalMilestoneView::set_claimed(bool value) {
   _internal_set_claimed(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00080000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00001000U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.claimed)
 }
 inline bool TrialJournalMilestoneView::_internal_claimed() const {
@@ -6342,7 +5302,7 @@ inline void TrialJournalMilestoneView::_internal_set_claimed(bool value) {
 inline void TrialJournalMilestoneView::clear_claimable() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.claimable_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00100000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00002000U);
 }
 inline bool TrialJournalMilestoneView::claimable() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.claimable)
@@ -6350,7 +5310,7 @@ inline bool TrialJournalMilestoneView::claimable() const {
 }
 inline void TrialJournalMilestoneView::set_claimable(bool value) {
   _internal_set_claimable(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00100000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00002000U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.claimable)
 }
 inline bool TrialJournalMilestoneView::_internal_claimable() const {
@@ -6366,7 +5326,7 @@ inline void TrialJournalMilestoneView::_internal_set_claimable(bool value) {
 inline void TrialJournalMilestoneView::clear_grant_pet_cosmetic_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.grant_pet_cosmetic_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00200000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00004000U);
 }
 inline ::uint32_t TrialJournalMilestoneView::grant_pet_cosmetic_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.grant_pet_cosmetic_id)
@@ -6374,7 +5334,7 @@ inline ::uint32_t TrialJournalMilestoneView::grant_pet_cosmetic_id() const {
 }
 inline void TrialJournalMilestoneView::set_grant_pet_cosmetic_id(::uint32_t value) {
   _internal_set_grant_pet_cosmetic_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00200000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00004000U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_pet_cosmetic_id)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_grant_pet_cosmetic_id() const {
@@ -6386,75 +5346,11 @@ inline void TrialJournalMilestoneView::_internal_set_grant_pet_cosmetic_id(::uin
   _impl_.grant_pet_cosmetic_id_ = value;
 }
 
-// string grant_pet_cosmetic_name = 21;
-inline void TrialJournalMilestoneView::clear_grant_pet_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_pet_cosmetic_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
-}
-inline const ::std::string& TrialJournalMilestoneView::grant_pet_cosmetic_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.grant_pet_cosmetic_name)
-  return _internal_grant_pet_cosmetic_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_grant_pet_cosmetic_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  _impl_.grant_pet_cosmetic_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_pet_cosmetic_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_grant_pet_cosmetic_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  ::std::string* _s = _internal_mutable_grant_pet_cosmetic_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.grant_pet_cosmetic_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_grant_pet_cosmetic_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.grant_pet_cosmetic_name_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_grant_pet_cosmetic_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_pet_cosmetic_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_grant_pet_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.grant_pet_cosmetic_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_grant_pet_cosmetic_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.grant_pet_cosmetic_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000200U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
-  auto* released = _impl_.grant_pet_cosmetic_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.grant_pet_cosmetic_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_grant_pet_cosmetic_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000200U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
-  }
-  _impl_.grant_pet_cosmetic_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.grant_pet_cosmetic_name_.IsDefault()) {
-    _impl_.grant_pet_cosmetic_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.grant_pet_cosmetic_name)
-}
-
 // uint32 grant_skill_vfx_id = 22;
 inline void TrialJournalMilestoneView::clear_grant_skill_vfx_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.grant_skill_vfx_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00400000U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
 }
 inline ::uint32_t TrialJournalMilestoneView::grant_skill_vfx_id() const {
   // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.grant_skill_vfx_id)
@@ -6462,7 +5358,7 @@ inline ::uint32_t TrialJournalMilestoneView::grant_skill_vfx_id() const {
 }
 inline void TrialJournalMilestoneView::set_grant_skill_vfx_id(::uint32_t value) {
   _internal_set_grant_skill_vfx_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00400000U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
   // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_skill_vfx_id)
 }
 inline ::uint32_t TrialJournalMilestoneView::_internal_grant_skill_vfx_id() const {
@@ -6474,70 +5370,6 @@ inline void TrialJournalMilestoneView::_internal_set_grant_skill_vfx_id(::uint32
   _impl_.grant_skill_vfx_id_ = value;
 }
 
-// string grant_skill_vfx_name = 23;
-inline void TrialJournalMilestoneView::clear_grant_skill_vfx_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_skill_vfx_name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-}
-inline const ::std::string& TrialJournalMilestoneView::grant_skill_vfx_name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialJournalMilestoneView.grant_skill_vfx_name)
-  return _internal_grant_skill_vfx_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialJournalMilestoneView::set_grant_skill_vfx_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  _impl_.grant_skill_vfx_name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialJournalMilestoneView.grant_skill_vfx_name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::mutable_grant_skill_vfx_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  ::std::string* _s = _internal_mutable_grant_skill_vfx_name();
-  // @@protoc_insertion_point(field_mutable:TrialJournalMilestoneView.grant_skill_vfx_name)
-  return _s;
-}
-inline const ::std::string& TrialJournalMilestoneView::_internal_grant_skill_vfx_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.grant_skill_vfx_name_.Get();
-}
-inline void TrialJournalMilestoneView::_internal_set_grant_skill_vfx_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.grant_skill_vfx_name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialJournalMilestoneView::_internal_mutable_grant_skill_vfx_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.grant_skill_vfx_name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialJournalMilestoneView::release_grant_skill_vfx_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialJournalMilestoneView.grant_skill_vfx_name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000400U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-  auto* released = _impl_.grant_skill_vfx_name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.grant_skill_vfx_name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialJournalMilestoneView::set_allocated_grant_skill_vfx_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000400U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
-  }
-  _impl_.grant_skill_vfx_name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.grant_skill_vfx_name_.IsDefault()) {
-    _impl_.grant_skill_vfx_name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialJournalMilestoneView.grant_skill_vfx_name)
-}
-
 // -------------------------------------------------------------------
 
 // TrialRedeemableArtifactOption
@@ -6546,7 +5378,7 @@ inline void TrialJournalMilestoneView::set_allocated_grant_skill_vfx_name(::std:
 inline void TrialRedeemableArtifactOption::clear_item_config_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.item_config_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t TrialRedeemableArtifactOption::item_config_id() const {
   // @@protoc_insertion_point(field_get:TrialRedeemableArtifactOption.item_config_id)
@@ -6554,7 +5386,7 @@ inline ::uint32_t TrialRedeemableArtifactOption::item_config_id() const {
 }
 inline void TrialRedeemableArtifactOption::set_item_config_id(::uint32_t value) {
   _internal_set_item_config_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.item_config_id)
 }
 inline ::uint32_t TrialRedeemableArtifactOption::_internal_item_config_id() const {
@@ -6570,7 +5402,7 @@ inline void TrialRedeemableArtifactOption::_internal_set_item_config_id(::uint32
 inline void TrialRedeemableArtifactOption::clear_artifact_effect_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.artifact_effect_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t TrialRedeemableArtifactOption::artifact_effect_id() const {
   // @@protoc_insertion_point(field_get:TrialRedeemableArtifactOption.artifact_effect_id)
@@ -6578,7 +5410,7 @@ inline ::uint32_t TrialRedeemableArtifactOption::artifact_effect_id() const {
 }
 inline void TrialRedeemableArtifactOption::set_artifact_effect_id(::uint32_t value) {
   _internal_set_artifact_effect_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.artifact_effect_id)
 }
 inline ::uint32_t TrialRedeemableArtifactOption::_internal_artifact_effect_id() const {
@@ -6590,139 +5422,11 @@ inline void TrialRedeemableArtifactOption::_internal_set_artifact_effect_id(::ui
   _impl_.artifact_effect_id_ = value;
 }
 
-// string name = 3;
-inline void TrialRedeemableArtifactOption::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& TrialRedeemableArtifactOption::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialRedeemableArtifactOption.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialRedeemableArtifactOption::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.name)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:TrialRedeemableArtifactOption.name)
-  return _s;
-}
-inline const ::std::string& TrialRedeemableArtifactOption::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void TrialRedeemableArtifactOption::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialRedeemableArtifactOption::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialRedeemableArtifactOption.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialRedeemableArtifactOption::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialRedeemableArtifactOption.name)
-}
-
-// string description = 4;
-inline void TrialRedeemableArtifactOption::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& TrialRedeemableArtifactOption::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:TrialRedeemableArtifactOption.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void TrialRedeemableArtifactOption::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.description)
-}
-inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:TrialRedeemableArtifactOption.description)
-  return _s;
-}
-inline const ::std::string& TrialRedeemableArtifactOption::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void TrialRedeemableArtifactOption::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE TrialRedeemableArtifactOption::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:TrialRedeemableArtifactOption.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void TrialRedeemableArtifactOption::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:TrialRedeemableArtifactOption.description)
-}
-
 // string icon_key = 5;
 inline void TrialRedeemableArtifactOption::clear_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.icon_key_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline const ::std::string& TrialRedeemableArtifactOption::icon_key() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -6732,13 +5436,13 @@ inline const ::std::string& TrialRedeemableArtifactOption::icon_key() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void TrialRedeemableArtifactOption::set_icon_key(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   _impl_.icon_key_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.icon_key)
 }
 inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::mutable_icon_key()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   ::std::string* _s = _internal_mutable_icon_key();
   // @@protoc_insertion_point(field_mutable:TrialRedeemableArtifactOption.icon_key)
   return _s;
@@ -6758,10 +5462,10 @@ inline ::std::string* PROTOBUF_NONNULL TrialRedeemableArtifactOption::_internal_
 inline ::std::string* PROTOBUF_NULLABLE TrialRedeemableArtifactOption::release_icon_key() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:TrialRedeemableArtifactOption.icon_key)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   auto* released = _impl_.icon_key_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.icon_key_.Set("", GetArena());
@@ -6771,9 +5475,9 @@ inline ::std::string* PROTOBUF_NULLABLE TrialRedeemableArtifactOption::release_i
 inline void TrialRedeemableArtifactOption::set_allocated_icon_key(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
   }
   _impl_.icon_key_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.icon_key_.IsDefault()) {
@@ -6786,7 +5490,7 @@ inline void TrialRedeemableArtifactOption::set_allocated_icon_key(::std::string*
 inline void TrialRedeemableArtifactOption::clear_owned_count() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.owned_count_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline ::uint32_t TrialRedeemableArtifactOption::owned_count() const {
   // @@protoc_insertion_point(field_get:TrialRedeemableArtifactOption.owned_count)
@@ -6794,7 +5498,7 @@ inline ::uint32_t TrialRedeemableArtifactOption::owned_count() const {
 }
 inline void TrialRedeemableArtifactOption::set_owned_count(::uint32_t value) {
   _internal_set_owned_count(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:TrialRedeemableArtifactOption.owned_count)
 }
 inline ::uint32_t TrialRedeemableArtifactOption::_internal_owned_count() const {

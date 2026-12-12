@@ -62,7 +62,9 @@ x-cpp: &cpp
 services:
   mysql:
     <<: *app
-    image: ${MYSQL_IMAGE:-mysql:latest}
+    # 缺省与 deploy/docker-compose.yml、K8s mysql.yaml 同一个镜像引用(infra_image_pin_contract.tests.ps1 守住;2026-12-11 前是 latest)。
+    # 已建过的调试栈换了镜像,启动与重编脚本会按设计拒绝,要整栈重来,步骤见 tools/scripts/README.md「基础设施镜像」。
+    image: ${MYSQL_IMAGE:-mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b}
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请先准备配置}
       MYSQL_DATABASE: mmorpg
@@ -80,7 +82,8 @@ services:
 
   redis:
     <<: *app
-    image: ${REDIS_IMAGE:-redis:7.2}
+    # 缺省与 deploy/docker-compose.yml、K8s 的 Redis 同一个镜像引用(同上测试守住;2026-12-11 前是 7.2),换了同样要整栈重来。
+    image: ${REDIS_IMAGE:-redis:8.10.2@sha256:6f81e8915c60b065a524e6967e0ad1c639ba6efa84d669f823683ea04d9150ee}
     command: [redis-server, --appendonly, "yes", --appendfsync, everysec, --maxmemory, 1gb, --maxmemory-policy, noeviction, --maxclients, "40000", --enable-debug-command, "no"]
     volumes:
       - redis-data:/data
@@ -120,7 +123,9 @@ services:
 
   kafka:
     <<: *app
-    image: ${KAFKA_IMAGE:-apache/kafka:latest}
+    # 缺省与 deploy/docker-compose.yml、K8s kafka.yaml 同一个 tag@摘要(infra_image_pin_contract.tests.ps1 守住;2026-12-11 前是 latest,
+    # 本机缓存的 latest 可能停在 4.0.0 这类老版本,见 docs/design/kafka-bound-consumer-group.md §16.10)。
+    image: ${KAFKA_IMAGE:-apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837}
     user: root:root
     environment:
       KAFKA_NODE_ID: "1"
@@ -154,7 +159,7 @@ services:
 
   kafka-init:
     <<: *app
-    image: ${KAFKA_IMAGE:-apache/kafka:latest}
+    image: ${KAFKA_IMAGE:-apache/kafka:4.3.1@sha256:77e3df9054047a88b520d0cc46e16696d3b22022e1d580aeccd2632df6532837}
     entrypoint: [/bin/sh, /init-topics.sh]
     environment:
       KAFKA_HEAP_OPTS: -Xms16m -Xmx64m

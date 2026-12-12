@@ -58,9 +58,9 @@ constexpr SeasonSealEffect::ParseTableT_ SeasonSealEffect::InternalGenerateParse
       0, // no _extensions_
       13, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294959104,  // skipmap
+      4294959616,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      13,  // num_field_entries
+      12,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -72,56 +72,53 @@ constexpr SeasonSealEffect::ParseTableT_ SeasonSealEffect::InternalGenerateParse
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 season_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.season_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.season_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.season_id_)}},
       // uint32 seal_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.seal_id_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.seal_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.seal_id_)}},
       // uint32 effect_id = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.effect_id_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.effect_id_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.effect_id_)}},
       // uint32 bonus_bps = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.bonus_bps_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.bonus_bps_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.bonus_bps_)}},
       // uint32 cap_bps = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.cap_bps_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.cap_bps_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.cap_bps_)}},
       // uint32 per_round_limit = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.per_round_limit_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.per_round_limit_), 5>(),
+       {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.per_round_limit_)}},
       // uint32 battle_limit = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.battle_limit_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.battle_limit_), 6>(),
+       {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.battle_limit_)}},
       // uint32 active_rounds = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.active_rounds_), 8>(),
-       {64, 8, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.active_rounds_), 7>(),
+       {64, 7, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.active_rounds_)}},
       // uint32 health_threshold_bps = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.health_threshold_bps_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.health_threshold_bps_), 8>(),
+       {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.health_threshold_bps_)}},
-      // string name = 10;
-      {::_pbi::TcParser::FastUS1,
-       {82, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.name_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       // uint32 resonance_skill_id = 11;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_skill_id_), 10>(),
-       {88, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_skill_id_), 9>(),
+       {88, 9, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_skill_id_)}},
       // uint32 resonance_kind = 12;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_kind_), 11>(),
-       {96, 11, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_kind_), 10>(),
+       {96, 10, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_kind_)}},
       // uint32 resonance_param = 13;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_param_), 12>(),
-       {104, 12, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonSealEffect, _impl_.resonance_param_), 11>(),
+       {104, 11, 0,
         PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_param_)}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -129,37 +126,32 @@ constexpr SeasonSealEffect::ParseTableT_ SeasonSealEffect::InternalGenerateParse
       65535, 65535
     }}, {{
       // uint32 season_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.season_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.season_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 seal_id = 2;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.seal_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.seal_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effect_id = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.effect_id_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.effect_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_bps = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_bps = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.cap_bps_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.cap_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 per_round_limit = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 battle_limit = 7;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.battle_limit_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.battle_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 active_rounds = 8;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.active_rounds_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.active_rounds_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 health_threshold_bps = 9;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 10;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 resonance_skill_id = 11;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_skill_id_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_skill_id_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 resonance_kind = 12;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_kind_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_kind_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 resonance_param = 13;
-      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_param_), _Internal::kHasBitsOffset + 12, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_param_), _Internal::kHasBitsOffset + 11, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\20\0\0\0\0\0\0\0\0\0\4\0\0\0\0\0"
-      "SeasonSealEffect"
-      "name"
     }},
   };
 }
@@ -169,9 +161,6 @@ inline constexpr SeasonSealEffect::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         season_id_{0u},
         seal_id_{0u},
         effect_id_{0u},
@@ -201,7 +190,7 @@ inline void* PROTOBUF_NONNULL SeasonSealEffect::PlacementNew_(
   return ::new (mem) SeasonSealEffect(arena);
 }
 constexpr auto SeasonSealEffect::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(SeasonSealEffect), alignof(SeasonSealEffect));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(SeasonSealEffect), alignof(SeasonSealEffect));
 }
 constexpr auto SeasonSealEffect::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -688,11 +677,11 @@ constexpr EquipmentArtifactSource::ParseTableT_ EquipmentArtifactSource::Interna
     {
       PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_._has_bits_),
       0, // no _extensions_
-      9, 120,  // max_field_number, fast_idx_mask
+      8, 56,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294966784,  // skipmap
+      4294967040,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      9,  // num_field_entries
+      8,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -702,76 +691,60 @@ constexpr EquipmentArtifactSource::ParseTableT_ EquipmentArtifactSource::Interna
       ::_pbi::TcParser::GetTable<::EquipmentArtifactSource>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 health_threshold_bps = 8;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.health_threshold_bps_), 7>(),
+       {64, 7, 0,
+        PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.health_threshold_bps_)}},
       // uint64 item_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentArtifactSource, _impl_.item_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(EquipmentArtifactSource, _impl_.item_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.item_id_)}},
       // uint32 effect_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.effect_id_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.effect_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.effect_id_)}},
       // uint32 bonus_bps = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.bonus_bps_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.bonus_bps_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.bonus_bps_)}},
       // uint32 cap_bps = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.cap_bps_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.cap_bps_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.cap_bps_)}},
       // uint32 per_round_limit = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.per_round_limit_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.per_round_limit_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.per_round_limit_)}},
       // uint32 battle_limit = 6;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.battle_limit_), 6>(),
-       {48, 6, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.battle_limit_), 5>(),
+       {48, 5, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.battle_limit_)}},
       // uint32 active_rounds = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.active_rounds_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.active_rounds_), 6>(),
+       {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.active_rounds_)}},
-      // uint32 health_threshold_bps = 8;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(EquipmentArtifactSource, _impl_.health_threshold_bps_), 8>(),
-       {64, 8, 0,
-        PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.health_threshold_bps_)}},
-      // string name = 9;
-      {::_pbi::TcParser::FastUS1,
-       {74, 0, 0,
-        PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.name_)}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
-      {::_pbi::TcParser::MiniParse, {}},
     }}, {{
       65535, 65535
     }}, {{
       // uint64 item_id = 1;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.item_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.item_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint32 effect_id = 2;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.effect_id_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.effect_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 bonus_bps = 3;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.bonus_bps_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 cap_bps = 4;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.cap_bps_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.cap_bps_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 per_round_limit = 5;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.per_round_limit_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 battle_limit = 6;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.battle_limit_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.battle_limit_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 active_rounds = 7;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.active_rounds_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.active_rounds_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 health_threshold_bps = 8;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 9;
-      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.name_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.health_threshold_bps_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
     }},
     // no aux_entries
     {{
-      "\27\0\0\0\0\0\0\0\0\4\0\0\0\0\0\0"
-      "EquipmentArtifactSource"
-      "name"
     }},
   };
 }
@@ -781,9 +754,6 @@ inline constexpr EquipmentArtifactSource::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         item_id_{::uint64_t{0u}},
         effect_id_{0u},
         bonus_bps_{0u},
@@ -809,7 +779,7 @@ inline void* PROTOBUF_NONNULL EquipmentArtifactSource::PlacementNew_(
   return ::new (mem) EquipmentArtifactSource(arena);
 }
 constexpr auto EquipmentArtifactSource::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(EquipmentArtifactSource), alignof(EquipmentArtifactSource));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(EquipmentArtifactSource), alignof(EquipmentArtifactSource));
 }
 constexpr auto EquipmentArtifactSource::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -1269,7 +1239,7 @@ const ::uint32_t
         15,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_._has_bits_),
-        16, // hasbit index offset
+        15, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.season_id_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.seal_id_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.effect_id_),
@@ -1279,10 +1249,10 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.battle_limit_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.active_rounds_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.health_threshold_bps_),
-        PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.name_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.resonance_skill_id_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.resonance_kind_),
         PROTOBUF_FIELD_OFFSET(::SeasonSealEffect, _impl_.resonance_param_),
+        0,
         1,
         2,
         3,
@@ -1292,13 +1262,11 @@ const ::uint32_t
         7,
         8,
         9,
-        0,
         10,
         11,
-        12,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_._has_bits_),
-        12, // hasbit index offset
+        11, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.item_id_),
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.effect_id_),
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.bonus_bps_),
@@ -1307,7 +1275,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.battle_limit_),
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.active_rounds_),
         PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.health_threshold_bps_),
-        PROTOBUF_FIELD_OFFSET(::EquipmentArtifactSource, _impl_.name_),
+        0,
         1,
         2,
         3,
@@ -1315,8 +1283,6 @@ const ::uint32_t
         5,
         6,
         7,
-        8,
-        0,
 };
 
 static const ::_pbi::MigrationSchema
@@ -1326,7 +1292,7 @@ static const ::_pbi::MigrationSchema
         {14, sizeof(::EquipmentEffects_ManaReductionBpsEntry_DoNotUse)},
         {21, sizeof(::EquipmentEffects)},
         {62, sizeof(::SeasonSealEffect)},
-        {91, sizeof(::EquipmentArtifactSource)},
+        {89, sizeof(::EquipmentArtifactSource)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -1363,20 +1329,20 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fequipment_5fef
     "value\030\002 \001(\r:\0028\001\0327\n\025AilmentResistBpsEntry"
     "\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030\002 \001(\r:\0028\001\0327\n\025Mana"
     "ReductionBpsEntry\022\013\n\003key\030\001 \001(\r\022\r\n\005value\030"
-    "\002 \001(\r:\0028\001\"\254\002\n\020SeasonSealEffect\022\021\n\tseason"
+    "\002 \001(\r:\0028\001\"\252\002\n\020SeasonSealEffect\022\021\n\tseason"
     "_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\022\021\n\teffect_id\030"
     "\003 \001(\r\022\021\n\tbonus_bps\030\004 \001(\r\022\017\n\007cap_bps\030\005 \001("
     "\r\022\027\n\017per_round_limit\030\006 \001(\r\022\024\n\014battle_lim"
     "it\030\007 \001(\r\022\025\n\ractive_rounds\030\010 \001(\r\022\034\n\024healt"
-    "h_threshold_bps\030\t \001(\r\022\014\n\004name\030\n \001(\t\022\032\n\022r"
-    "esonance_skill_id\030\013 \001(\r\022\026\n\016resonance_kin"
-    "d\030\014 \001(\r\022\027\n\017resonance_param\030\r \001(\r\"\323\001\n\027Equ"
-    "ipmentArtifactSource\022\017\n\007item_id\030\001 \001(\004\022\021\n"
-    "\teffect_id\030\002 \001(\r\022\021\n\tbonus_bps\030\003 \001(\r\022\017\n\007c"
-    "ap_bps\030\004 \001(\r\022\027\n\017per_round_limit\030\005 \001(\r\022\024\n"
-    "\014battle_limit\030\006 \001(\r\022\025\n\ractive_rounds\030\007 \001"
-    "(\r\022\034\n\024health_threshold_bps\030\010 \001(\r\022\014\n\004name"
-    "\030\t \001(\tB\022Z\020common/componentb\006proto3"
+    "h_threshold_bps\030\t \001(\r\022\032\n\022resonance_skill"
+    "_id\030\013 \001(\r\022\026\n\016resonance_kind\030\014 \001(\r\022\027\n\017res"
+    "onance_param\030\r \001(\rJ\004\010\n\020\013R\004name\"\321\001\n\027Equip"
+    "mentArtifactSource\022\017\n\007item_id\030\001 \001(\004\022\021\n\te"
+    "ffect_id\030\002 \001(\r\022\021\n\tbonus_bps\030\003 \001(\r\022\017\n\007cap"
+    "_bps\030\004 \001(\r\022\027\n\017per_round_limit\030\005 \001(\r\022\024\n\014b"
+    "attle_limit\030\006 \001(\r\022\025\n\ractive_rounds\030\007 \001(\r"
+    "\022\034\n\024health_threshold_bps\030\010 \001(\rJ\004\010\t\020\nR\004na"
+    "meB\022Z\020common/componentb\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fcommon_2fcomponent_2fequipment_5feffects_2eproto_deps[1] = {
@@ -1386,7 +1352,7 @@ static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fequipment
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fequipment_5feffects_2eproto = {
     false,
     false,
-    1514,
+    1510,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fequipment_5feffects_2eproto,
     "proto/common/component/equipment_effects.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fequipment_5feffects_2eproto_once,
@@ -2292,43 +2258,21 @@ SeasonSealEffect::SeasonSealEffect(::google::protobuf::Arena* PROTOBUF_NULLABLE 
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:SeasonSealEffect)
 }
-PROTOBUF_NDEBUG_INLINE SeasonSealEffect::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::SeasonSealEffect& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 SeasonSealEffect::SeasonSealEffect(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const SeasonSealEffect& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const SeasonSealEffect& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, SeasonSealEffect_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, SeasonSealEffect_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  SeasonSealEffect* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, season_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, season_id_),
-           offsetof(Impl_, resonance_param_) -
-               offsetof(Impl_, season_id_) +
-               sizeof(Impl_::resonance_param_));
-
-  // @@protoc_insertion_point(copy_constructor:SeasonSealEffect)
 }
 PROTOBUF_NDEBUG_INLINE SeasonSealEffect::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void SeasonSealEffect::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -2350,7 +2294,6 @@ inline void SeasonSealEffect::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -2388,18 +2331,15 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.season_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.battle_limit_) -
-        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.battle_limit_));
+        reinterpret_cast<char*>(&_impl_.active_rounds_) -
+        reinterpret_cast<char*>(&_impl_.season_id_)) + sizeof(_impl_.active_rounds_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
-    ::memset(&_impl_.active_rounds_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    ::memset(&_impl_.health_threshold_bps_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.resonance_param_) -
-        reinterpret_cast<char*>(&_impl_.active_rounds_)) + sizeof(_impl_.resonance_param_));
+        reinterpret_cast<char*>(&_impl_.health_threshold_bps_)) + sizeof(_impl_.resonance_param_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2425,7 +2365,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 season_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_season_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2434,7 +2374,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 seal_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_seal_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2443,7 +2383,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 effect_id = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_effect_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2452,7 +2392,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 bonus_bps = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_bonus_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2461,7 +2401,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 cap_bps = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_cap_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2470,7 +2410,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 per_round_limit = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_per_round_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2479,7 +2419,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 battle_limit = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_battle_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2488,7 +2428,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 active_rounds = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_active_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2497,7 +2437,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 health_threshold_bps = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_health_threshold_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2505,18 +2445,8 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
     }
   }
 
-  // string name = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonSealEffect.name");
-      target = stream->WriteStringMaybeAliased(10, _s, target);
-    }
-  }
-
   // uint32 resonance_skill_id = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_resonance_skill_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2525,7 +2455,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 resonance_kind = 12;
-  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
     if (this_._internal_resonance_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2534,7 +2464,7 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   }
 
   // uint32 resonance_param = 13;
-  if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000800U)) {
     if (this_._internal_resonance_param() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2568,94 +2498,87 @@ PROTOBUF_NOINLINE void SeasonSealEffect::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // uint32 season_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_season_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_season_id());
       }
     }
     // uint32 seal_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_seal_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_seal_id());
       }
     }
     // uint32 effect_id = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_effect_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_id());
       }
     }
     // uint32 bonus_bps = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_bonus_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_bps());
       }
     }
     // uint32 cap_bps = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_cap_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap_bps());
       }
     }
     // uint32 per_round_limit = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_per_round_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_per_round_limit());
       }
     }
     // uint32 battle_limit = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_battle_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_battle_limit());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
     // uint32 active_rounds = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_active_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_rounds());
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
     // uint32 health_threshold_bps = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_health_threshold_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_health_threshold_bps());
       }
     }
     // uint32 resonance_skill_id = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_resonance_skill_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_skill_id());
       }
     }
     // uint32 resonance_kind = 12;
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (this_._internal_resonance_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_kind());
       }
     }
     // uint32 resonance_param = 13;
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (this_._internal_resonance_param() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_resonance_param());
@@ -2681,72 +2604,63 @@ void SeasonSealEffect::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_season_id() != 0) {
         _this->_impl_.season_id_ = from._impl_.season_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_seal_id() != 0) {
         _this->_impl_.seal_id_ = from._impl_.seal_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_effect_id() != 0) {
         _this->_impl_.effect_id_ = from._impl_.effect_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_bonus_bps() != 0) {
         _this->_impl_.bonus_bps_ = from._impl_.bonus_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_cap_bps() != 0) {
         _this->_impl_.cap_bps_ = from._impl_.cap_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_per_round_limit() != 0) {
         _this->_impl_.per_round_limit_ = from._impl_.per_round_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_battle_limit() != 0) {
         _this->_impl_.battle_limit_ = from._impl_.battle_limit_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00001f00U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (from._internal_active_rounds() != 0) {
         _this->_impl_.active_rounds_ = from._impl_.active_rounds_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000f00U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_health_threshold_bps() != 0) {
         _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_resonance_skill_id() != 0) {
         _this->_impl_.resonance_skill_id_ = from._impl_.resonance_skill_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
       if (from._internal_resonance_kind() != 0) {
         _this->_impl_.resonance_kind_ = from._impl_.resonance_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00001000U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000800U)) {
       if (from._internal_resonance_param() != 0) {
         _this->_impl_.resonance_param_ = from._impl_.resonance_param_;
       }
@@ -2767,11 +2681,8 @@ void SeasonSealEffect::CopyFrom(const SeasonSealEffect& from) {
 
 void SeasonSealEffect::InternalSwap(SeasonSealEffect* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonSealEffect, _impl_.resonance_param_)
       + sizeof(SeasonSealEffect::_impl_.resonance_param_)
@@ -2794,43 +2705,21 @@ EquipmentArtifactSource::EquipmentArtifactSource(::google::protobuf::Arena* PROT
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:EquipmentArtifactSource)
 }
-PROTOBUF_NDEBUG_INLINE EquipmentArtifactSource::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::EquipmentArtifactSource& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        name_(arena, from.name_) {}
-
 EquipmentArtifactSource::EquipmentArtifactSource(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const EquipmentArtifactSource& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const EquipmentArtifactSource& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, EquipmentArtifactSource_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, EquipmentArtifactSource_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  EquipmentArtifactSource* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, item_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, item_id_),
-           offsetof(Impl_, health_threshold_bps_) -
-               offsetof(Impl_, item_id_) +
-               sizeof(Impl_::health_threshold_bps_));
-
-  // @@protoc_insertion_point(copy_constructor:EquipmentArtifactSource)
 }
 PROTOBUF_NDEBUG_INLINE EquipmentArtifactSource::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        name_(arena) {}
+      : _cached_size_{0} {}
 
 inline void EquipmentArtifactSource::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -2852,7 +2741,6 @@ inline void EquipmentArtifactSource::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -2890,15 +2778,11 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.name_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.item_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.active_rounds_) -
-        reinterpret_cast<char*>(&_impl_.item_id_)) + sizeof(_impl_.active_rounds_));
+        reinterpret_cast<char*>(&_impl_.health_threshold_bps_) -
+        reinterpret_cast<char*>(&_impl_.item_id_)) + sizeof(_impl_.health_threshold_bps_));
   }
-  _impl_.health_threshold_bps_ = 0u;
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
 }
@@ -2923,7 +2807,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint64 item_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_item_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2932,7 +2816,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 effect_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_effect_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2941,7 +2825,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 bonus_bps = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_bonus_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2950,7 +2834,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 cap_bps = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_cap_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2959,7 +2843,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 per_round_limit = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_per_round_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2968,7 +2852,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 battle_limit = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (this_._internal_battle_limit() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2977,7 +2861,7 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 active_rounds = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_active_rounds() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2986,21 +2870,11 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   }
 
   // uint32 health_threshold_bps = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (this_._internal_health_threshold_bps() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
           8, this_._internal_health_threshold_bps(), target);
-    }
-  }
-
-  // string name = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "EquipmentArtifactSource.name");
-      target = stream->WriteStringMaybeAliased(9, _s, target);
     }
   }
 
@@ -3030,66 +2904,57 @@ PROTOBUF_NOINLINE void EquipmentArtifactSource::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string name = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
     // uint64 item_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_item_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_item_id());
       }
     }
     // uint32 effect_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_effect_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_id());
       }
     }
     // uint32 bonus_bps = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_bonus_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_bonus_bps());
       }
     }
     // uint32 cap_bps = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_cap_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_cap_bps());
       }
     }
     // uint32 per_round_limit = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_per_round_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_per_round_limit());
       }
     }
     // uint32 battle_limit = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (this_._internal_battle_limit() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_battle_limit());
       }
     }
     // uint32 active_rounds = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_active_rounds() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_active_rounds());
       }
     }
-  }
-   {
     // uint32 health_threshold_bps = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (this_._internal_health_threshold_bps() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_health_threshold_bps());
@@ -3115,53 +2980,44 @@ void EquipmentArtifactSource::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_item_id() != 0) {
         _this->_impl_.item_id_ = from._impl_.item_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_effect_id() != 0) {
         _this->_impl_.effect_id_ = from._impl_.effect_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_bonus_bps() != 0) {
         _this->_impl_.bonus_bps_ = from._impl_.bonus_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_cap_bps() != 0) {
         _this->_impl_.cap_bps_ = from._impl_.cap_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_per_round_limit() != 0) {
         _this->_impl_.per_round_limit_ = from._impl_.per_round_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (from._internal_battle_limit() != 0) {
         _this->_impl_.battle_limit_ = from._impl_.battle_limit_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_active_rounds() != 0) {
         _this->_impl_.active_rounds_ = from._impl_.active_rounds_;
       }
     }
-  }
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
-    if (from._internal_health_threshold_bps() != 0) {
-      _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+      if (from._internal_health_threshold_bps() != 0) {
+        _this->_impl_.health_threshold_bps_ = from._impl_.health_threshold_bps_;
+      }
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -3179,11 +3035,8 @@ void EquipmentArtifactSource::CopyFrom(const EquipmentArtifactSource& from) {
 
 void EquipmentArtifactSource::InternalSwap(EquipmentArtifactSource* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(EquipmentArtifactSource, _impl_.health_threshold_bps_)
       + sizeof(EquipmentArtifactSource::_impl_.health_threshold_bps_)

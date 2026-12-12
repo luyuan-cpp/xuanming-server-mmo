@@ -20,17 +20,14 @@ const (
 	wantedIneligibleSkill = uint32(502) // 配表里有,但不是常规永久技能(赛季、稀世等)
 )
 
-// fakeWantedSkills 是只认两门技能的假配表。
+// fakeWantedSkills 是只有 wantedEligibleSkill 能悬赏的假配表。
 type fakeWantedSkills struct{}
 
-func (fakeWantedSkills) WantedSkill(id uint32) (commerce.WantedSkill, bool) {
-	switch id {
-	case wantedEligibleSkill:
-		return commerce.WantedSkill{ScrollID: 41, SkillName: "疾风剑", ScrollName: "剑宗卷"}, true
-	case wantedIneligibleSkill:
-		return commerce.WantedSkill{ScrollID: 42, SkillName: "赛季剑"}, false
+func (fakeWantedSkills) WantedSkillScroll(id uint32) (uint32, bool) {
+	if id == wantedEligibleSkill {
+		return 41, true
 	}
-	return commerce.WantedSkill{}, false
+	return 0, false
 }
 
 // 开关关着:发榜、揭榜、公开榜都回「功能未开放」,一条语句都不到存储;本人的单照常查(好让发榜人撤单取回悬赏)。
@@ -99,7 +96,7 @@ func TestFulfillWantedSkillBookOrderRejectsBadInputBeforeStorage(t *testing.T) {
 	}
 }
 
-// 视图:发榜人是合同买家,揭榜人是合同卖家;阶段由合同推导;技能名按当前配表现查;只有发榜人自己 is_mine。
+// 视图:发榜人是合同买家,揭榜人是合同卖家;阶段由合同推导;技能与卷宗只发编号;只有发榜人自己 is_mine。
 func TestWantedOrderViewMapsTheContract(t *testing.T) {
 	w := &tradepb.TradeCommerceWorkflow{Stage: "wanted_fill", WantedSkillBook: &tradepb.TradeWantedSkillBookTerms{
 		SkillTableId: wantedEligibleSkill, ScrollId: 41, RequireMasterSignature: true, RewardGold: 1000, SellerNetGold: 950, PosterName: "发榜人"}}
@@ -108,25 +105,24 @@ func TestWantedOrderViewMapsTheContract(t *testing.T) {
 	r := &tradepb.TradeCommerceRecord{CommerceId: 7001, Kind: commerce.KindWantedSkillBook, Status: commerce.Escrowing,
 		BuyerPlayerId: playerA, SellerPlayerId: playerB, CreatedMs: 123, Version: 5, WorkflowProto: raw}
 
-	v, ok := wantedOrderView(r, playerA, fakeWantedSkills{})
+	v, ok := wantedOrderView(r, playerA)
 	require.True(t, ok)
 	require.Equal(t, "7001", v.GetOrderId())
 	require.Equal(t, playerA, v.GetPosterPlayerId())
 	require.Equal(t, "发榜人", v.GetPosterName())
 	require.Equal(t, playerB, v.GetFulfillerPlayerId())
 	require.Equal(t, tradepb.WantedSkillBookOrderPhase_WANTED_SKILL_BOOK_ORDER_PHASE_FULFILLING, v.GetPhase())
-	require.Equal(t, "疾风剑", v.GetSkillName())
-	require.Equal(t, "剑宗卷", v.GetScrollName())
+	require.Equal(t, wantedEligibleSkill, v.GetSkillTableId())
+	require.Equal(t, uint32(41), v.GetScrollId())
 	require.Equal(t, uint64(950), v.GetSellerNetGold())
 	require.True(t, v.GetRequireMasterSignature())
 	require.True(t, v.GetIsMine())
 
-	other, ok := wantedOrderView(r, playerB, nil)
+	other, ok := wantedOrderView(r, playerB)
 	require.True(t, ok)
 	require.False(t, other.GetIsMine())
-	require.Empty(t, other.GetSkillName(), "没开求购单时不查表")
 
 	r.Kind = 3
-	_, ok = wantedOrderView(r, playerA, fakeWantedSkills{})
+	_, ok = wantedOrderView(r, playerA)
 	require.False(t, ok, "不是求购单")
 }

@@ -437,7 +437,8 @@ func (l *EnterSceneLogic) EnterScene(in *scene_manager.EnterSceneRequest) (respo
 	// 屏障未过、或 etcd 复核没做成时,一个字节都不改地回可重试的 17:照旧路由只会让同号新进程按原 epoch 登记、必被拒。
 	// 走到这里还没有任何预占或写入(人数预占在第 3 步),直接返回即可。
 	if currentLoc != nil {
-		switch l.playerLocationOwnerReplaced(in.PlayerId, currentLoc, currentZoneID, observedEpoch, barrierSiteReplacedOwnerTakeover) {
+		replaced, _ := l.playerLocationOwnerReplaced(in.PlayerId, currentLoc, currentZoneID, observedEpoch, barrierSiteReplacedOwnerTakeover)
+		switch replaced {
 		case ownerReplacedTakeover:
 			// 被顶替的旧进程还在续存活租约(它只是和 etcd 失联,节点号被新进程拿走):实体还在它内存里,不接管。
 			// 和屏障未过同样回可重试的 17:照旧路由会落到同号新进程上按原 epoch 登记,必被拒。

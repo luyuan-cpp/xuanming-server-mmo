@@ -5836,7 +5836,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "手选主目标，其余按敌方物攻最高补选（至多3名），削弱目标下一次物理攻击伤害25%，持续2回合、触发消耗。",
+   "description": "手选主目标，其余按敌方物攻最高补选（至多3名），尝试使其下一次物理攻击伤害降低25%，持续2回合，触发后消耗。",
    "effect": [
     101010
    ],
@@ -5871,7 +5871,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "手选主目标，其余按敌方法攻最高补选（至多3名），削弱目标下一次法术攻击伤害25%，持续2回合、触发消耗。",
+   "description": "手选主目标，其余按敌方法攻最高补选（至多3名），尝试使其下一次法术攻击伤害降低25%，持续2回合，触发后消耗。",
    "effect": [
     101020
    ],
@@ -6554,7 +6554,7 @@
    "battle_model": 1,
    "caster_mask": 3,
    "cooldown_rounds": 0,
-   "description": "追击战法：普通攻击命中后45%概率触发（每回合至多1次），按条目判定尝试封锁目标法术攻击1回合。",
+   "description": "追击战法：普通攻击命中后45%概率触发（每回合至多1次），尝试封锁目标法术攻击1回合。",
    "exclusive_group": 0,
    "forbid_copy": 0,
    "id": 13101,
@@ -6584,7 +6584,7 @@
    "battle_model": 1,
    "caster_mask": 3,
    "cooldown_rounds": 0,
-   "description": "追击战法：法术主动命中后45%概率触发（每回合至多1次），按条目判定尝试封锁主目标物理攻击1回合。",
+   "description": "追击战法：主动法术命中后45%概率触发（每回合至多1次），尝试封锁主目标物理攻击1回合。",
    "exclusive_group": 0,
    "forbid_copy": 0,
    "id": 13102,
@@ -6752,7 +6752,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "【玄脉之季免费】为友方最多2个目标施加2回合高额护盾，稳守双核。",
+   "description": "【玄脉之季免费】为友方最多2个目标施加2回合高额护盾。",
    "effect": [
     151030
    ],
@@ -7316,7 +7316,7 @@
    "cooldown_rounds": 2,
    "damage": "4*level",
    "damage_type": 0,
-   "description": "【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合攻击力12%。",
+   "description": "【玄水之季免费】法术攻击敌方最多3个目标并降低其2回合物理攻击12%。",
    "effect": [
     154020,
     154021
@@ -7643,7 +7643,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "【庚金之季免费】为单个友方目标施加2回合超厚护盾，保核抗集火。",
+   "description": "【庚金之季免费】为单个友方目标施加2回合超厚护盾。",
    "effect": [
     156030
    ],
@@ -7677,7 +7677,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "【庚金之季免费】为友方最多2个目标提升2回合双攻自适应伤害20%。",
+   "description": "【庚金之季免费】为友方最多2个目标提高2回合伤害20%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。",
    "effect": [
     156040
    ],
@@ -7969,7 +7969,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "【天雷之季免费】为友方最多2个目标提升2回合双攻势能15%并回复12%法力。",
+   "description": "【天雷之季免费】为友方最多2个目标回复12%法力，并提高其2回合伤害15%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。",
    "effect": [
     158040,
     158041
@@ -8114,7 +8114,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "【混元之季免费】治疗友方最多3个目标并提升其2回合双攻势能10%。",
+   "description": "【混元之季免费】治疗友方最多3个目标，并提高其2回合伤害10%：物理攻击较高者提高物理伤害，法术攻击较高者提高法术伤害。",
    "effect": [
     159040,
     159041
@@ -8151,7 +8151,7 @@
    "cooldown_rounds": 1,
    "damage": "2*level",
    "damage_type": 1,
-   "description": "单体物理斩击并驱散目标 1 项增益状态，克制厚盾与护阵体系。",
+   "description": "对单个敌人造成物理伤害，并驱散其 1 项增益状态。",
    "effect": [
     160010,
     160011
@@ -8188,7 +8188,7 @@
    "cooldown_rounds": 2,
    "damage": "2*level",
    "damage_type": 0,
-   "description": "法术攻击至多 2 名敌方并降低目标 15% 速度（持续 3 回合），扰乱敌方先手节奏。",
+   "description": "对至多 2 名敌人造成法术伤害，并使其速度降低 15%，持续 3 回合。",
    "effect": [
     160020,
     160021
@@ -8222,7 +8222,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "为至多 2 名友方回复适量气血并恢复 15% 法力，支撑拉锯战续航。",
+   "description": "为至多 2 名友方回复气血，并恢复其 15% 法力。",
    "effect": [
     160030,
     160031
@@ -8256,7 +8256,7 @@
    "caster_mask": 3,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "为至多 3 名友方驱散 1 项减益状态（人物与灵宠均可研习），反制毒火与控制队。",
+   "description": "为至多 3 名友方各驱散 1 项减益状态（灵宠施放时至多 2 名）。人物与灵宠均可研习。",
    "effect": [
     160040
    ],
@@ -8289,7 +8289,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "为至多 3 名友方施加持续 2 回合的联防护盾，化解敌方多目标爆发。",
+   "description": "为至多 3 名友方施加护盾，吸收其受到的直接伤害，持续 2 回合。",
    "effect": [
     160050
    ],
@@ -8325,10 +8325,11 @@
    "cooldown_rounds": 2,
    "damage": "2*level",
    "damage_type": 0,
-   "description": "法术打击单体目标，并立即结算其身上 1 项中毒或灼烧的剩余持续伤害，协同毒火流派。",
+   "description": "对单个敌人造成法术伤害；若其带有中毒或灼烧，立即各催动 1 跳伤害。",
    "effect": [
     160060,
-    160061
+    160061,
+    160062
    ],
    "forbid_copy": 0,
    "icon_key": "UI/Skills/16006",
@@ -8359,7 +8360,7 @@
    "caster_mask": 1,
    "clone_pool_mask": 1,
    "cooldown_rounds": 2,
-   "description": "为至多 2 名友方施加 2 回合 20% 物理反震，专门反制高频率物理连击流派。",
+   "description": "为至多 2 名友方施加反震，持续 2 回合：其受到直接物理攻击时，将所受伤害的 20% 反弹给攻击者。",
    "effect": [
     160070
    ],
@@ -8391,7 +8392,7 @@
    "battle_model": 1,
    "caster_mask": 3,
    "cooldown_rounds": 0,
-   "description": "追击战法（人物/灵宠共用）：普通攻击命中后每回合至多 1 次使目标防御降低 12%（持续 2 回合），为队友集火铺路。",
+   "description": "追击战法（人物/灵宠共用）：普通攻击命中后使目标防御降低 12%，持续 2 回合（每回合至多触发 1 次）。",
    "forbid_copy": 0,
    "icon_key": "UI/Skills/16008",
    "id": 16008,
@@ -8420,7 +8421,7 @@
    "battle_model": 1,
    "caster_mask": 1,
    "cooldown_rounds": 0,
-   "description": "被动战法：每回合首次承受直接伤害时回复 4% 法力，有效反制吸蓝耗竭打法。",
+   "description": "被动战法：每回合首次承受直接伤害时回复 4% 法力。",
    "forbid_copy": 0,
    "icon_key": "UI/Skills/16009",
    "id": 16009,
@@ -8449,7 +8450,7 @@
    "battle_model": 1,
    "caster_mask": 2,
    "cooldown_rounds": 0,
-   "description": "灵宠专属被动：承受敌方物理直接伤害时有 22% 概率反击（每回合限 1 次），丰富防御反击型灵宠构筑。",
+   "description": "灵宠专属被动：受到直接物理攻击后有 22% 概率反击，以自身属性、不耗法力，对攻击者施放同一招，威力为 90%（每回合至多 1 次）。",
    "forbid_copy": 0,
    "icon_key": "UI/Skills/16010",
    "id": 16010,
@@ -8478,7 +8479,7 @@
    "battle_model": 1,
    "caster_mask": 1,
    "cooldown_rounds": 0,
-   "description": "开场绝学（稀世）：开场为友方至多 5 名目标展开持续 3 回合的星阵护盾并降低 8% 所受伤害，稳固全队前期阵脚。",
+   "description": "开场绝学（稀世）：开场时为至多 5 名友方施加护盾，并使其受到的直接伤害降低 8%，持续 3 回合。",
    "forbid_copy": 0,
    "icon_key": "UI/Skills/16011",
    "id": 16011,

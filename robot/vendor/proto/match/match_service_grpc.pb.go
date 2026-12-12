@@ -21,57 +21,67 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MatchService_GetNetworkProbePlan_FullMethodName          = "/match.MatchService/GetNetworkProbePlan"
-	MatchService_CommitNetworkProbe_FullMethodName           = "/match.MatchService/CommitNetworkProbe"
-	MatchService_JoinQueue_FullMethodName                    = "/match.MatchService/JoinQueue"
-	MatchService_CancelQueue_FullMethodName                  = "/match.MatchService/CancelQueue"
-	MatchService_GetQueueStatus_FullMethodName               = "/match.MatchService/GetQueueStatus"
-	MatchService_ChallengePlayer_FullMethodName              = "/match.MatchService/ChallengePlayer"
-	MatchService_RespondChallenge_FullMethodName             = "/match.MatchService/RespondChallenge"
-	MatchService_NotifyChallengeInvite_FullMethodName        = "/match.MatchService/NotifyChallengeInvite"
-	MatchService_NotifyChallengeResult_FullMethodName        = "/match.MatchService/NotifyChallengeResult"
-	MatchService_WatchBattle_FullMethodName                  = "/match.MatchService/WatchBattle"
-	MatchService_RequestBattleTicket_FullMethodName          = "/match.MatchService/RequestBattleTicket"
-	MatchService_ListWatchableBattles_FullMethodName         = "/match.MatchService/ListWatchableBattles"
-	MatchService_ListBattleReports_FullMethodName            = "/match.MatchService/ListBattleReports"
-	MatchService_GetBattleReport_FullMethodName              = "/match.MatchService/GetBattleReport"
-	MatchService_ListBattleScripts_FullMethodName            = "/match.MatchService/ListBattleScripts"
-	MatchService_SubmitBattleScript_FullMethodName           = "/match.MatchService/SubmitBattleScript"
-	MatchService_DeleteBattleScript_FullMethodName           = "/match.MatchService/DeleteBattleScript"
-	MatchService_SetBattleScriptLoadout_FullMethodName       = "/match.MatchService/SetBattleScriptLoadout"
-	MatchService_GetRankedProfile_FullMethodName             = "/match.MatchService/GetRankedProfile"
-	MatchService_SaveRankedPreset_FullMethodName             = "/match.MatchService/SaveRankedPreset"
-	MatchService_UpdateRankedCosmetic_FullMethodName         = "/match.MatchService/UpdateRankedCosmetic"
-	MatchService_GetRankedBattleResult_FullMethodName        = "/match.MatchService/GetRankedBattleResult"
-	MatchService_GetTournamentOverview_FullMethodName        = "/match.MatchService/GetTournamentOverview"
-	MatchService_CreateTournamentSquad_FullMethodName        = "/match.MatchService/CreateTournamentSquad"
-	MatchService_InviteTournamentMember_FullMethodName       = "/match.MatchService/InviteTournamentMember"
-	MatchService_RespondTournamentInvite_FullMethodName      = "/match.MatchService/RespondTournamentInvite"
-	MatchService_LeaveTournamentSquad_FullMethodName         = "/match.MatchService/LeaveTournamentSquad"
-	MatchService_UpdateTournamentLineup_FullMethodName       = "/match.MatchService/UpdateTournamentLineup"
-	MatchService_RegisterTournamentSquad_FullMethodName      = "/match.MatchService/RegisterTournamentSquad"
-	MatchService_ListTournamentStandings_FullMethodName      = "/match.MatchService/ListTournamentStandings"
-	MatchService_StartTournamentMatch_FullMethodName         = "/match.MatchService/StartTournamentMatch"
-	MatchService_CheerTournamentSquad_FullMethodName         = "/match.MatchService/CheerTournamentSquad"
-	MatchService_ClaimTournamentReward_FullMethodName        = "/match.MatchService/ClaimTournamentReward"
-	MatchService_SendTournamentSpectateCheer_FullMethodName  = "/match.MatchService/SendTournamentSpectateCheer"
-	MatchService_GetTournamentSpectateCheer_FullMethodName   = "/match.MatchService/GetTournamentSpectateCheer"
-	MatchService_UpdateTournamentSquadEmblem_FullMethodName  = "/match.MatchService/UpdateTournamentSquadEmblem"
-	MatchService_StartTournamentWarmup_FullMethodName        = "/match.MatchService/StartTournamentWarmup"
-	MatchService_PredictTournamentMatch_FullMethodName       = "/match.MatchService/PredictTournamentMatch"
-	MatchService_GetTournamentPredictionBoard_FullMethodName = "/match.MatchService/GetTournamentPredictionBoard"
-	MatchService_BanTournamentLeyline_FullMethodName         = "/match.MatchService/BanTournamentLeyline"
-	MatchService_GetTournamentHighlights_FullMethodName      = "/match.MatchService/GetTournamentHighlights"
-	MatchService_CreateJianghuDuelInvite_FullMethodName      = "/match.MatchService/CreateJianghuDuelInvite"
-	MatchService_ConfirmJianghuDuelMember_FullMethodName     = "/match.MatchService/ConfirmJianghuDuelMember"
-	MatchService_RespondJianghuDuelInvite_FullMethodName     = "/match.MatchService/RespondJianghuDuelInvite"
-	MatchService_ListJianghuGrudges_FullMethodName           = "/match.MatchService/ListJianghuGrudges"
-	MatchService_DismissJianghuGrudge_FullMethodName         = "/match.MatchService/DismissJianghuGrudge"
-	MatchService_NotifyJianghuDuelInvite_FullMethodName      = "/match.MatchService/NotifyJianghuDuelInvite"
-	MatchService_NotifyJianghuDuelStatus_FullMethodName      = "/match.MatchService/NotifyJianghuDuelStatus"
-	MatchService_CreateTrialChallengeCard_FullMethodName     = "/match.MatchService/CreateTrialChallengeCard"
-	MatchService_GetTrialChallengeCard_FullMethodName        = "/match.MatchService/GetTrialChallengeCard"
-	MatchService_GetSharedTrialReplay_FullMethodName         = "/match.MatchService/GetSharedTrialReplay"
+	MatchService_GetNetworkProbePlan_FullMethodName             = "/match.MatchService/GetNetworkProbePlan"
+	MatchService_CommitNetworkProbe_FullMethodName              = "/match.MatchService/CommitNetworkProbe"
+	MatchService_JoinQueue_FullMethodName                       = "/match.MatchService/JoinQueue"
+	MatchService_CancelQueue_FullMethodName                     = "/match.MatchService/CancelQueue"
+	MatchService_GetQueueStatus_FullMethodName                  = "/match.MatchService/GetQueueStatus"
+	MatchService_ChallengePlayer_FullMethodName                 = "/match.MatchService/ChallengePlayer"
+	MatchService_RespondChallenge_FullMethodName                = "/match.MatchService/RespondChallenge"
+	MatchService_NotifyChallengeInvite_FullMethodName           = "/match.MatchService/NotifyChallengeInvite"
+	MatchService_NotifyChallengeResult_FullMethodName           = "/match.MatchService/NotifyChallengeResult"
+	MatchService_WatchBattle_FullMethodName                     = "/match.MatchService/WatchBattle"
+	MatchService_RequestBattleTicket_FullMethodName             = "/match.MatchService/RequestBattleTicket"
+	MatchService_ListWatchableBattles_FullMethodName            = "/match.MatchService/ListWatchableBattles"
+	MatchService_ListBattleReports_FullMethodName               = "/match.MatchService/ListBattleReports"
+	MatchService_GetBattleReport_FullMethodName                 = "/match.MatchService/GetBattleReport"
+	MatchService_ListBattleScripts_FullMethodName               = "/match.MatchService/ListBattleScripts"
+	MatchService_SubmitBattleScript_FullMethodName              = "/match.MatchService/SubmitBattleScript"
+	MatchService_DeleteBattleScript_FullMethodName              = "/match.MatchService/DeleteBattleScript"
+	MatchService_SetBattleScriptLoadout_FullMethodName          = "/match.MatchService/SetBattleScriptLoadout"
+	MatchService_GetRankedProfile_FullMethodName                = "/match.MatchService/GetRankedProfile"
+	MatchService_SaveRankedPreset_FullMethodName                = "/match.MatchService/SaveRankedPreset"
+	MatchService_UpdateRankedCosmetic_FullMethodName            = "/match.MatchService/UpdateRankedCosmetic"
+	MatchService_GetRankedBattleResult_FullMethodName           = "/match.MatchService/GetRankedBattleResult"
+	MatchService_GetTournamentOverview_FullMethodName           = "/match.MatchService/GetTournamentOverview"
+	MatchService_CreateTournamentSquad_FullMethodName           = "/match.MatchService/CreateTournamentSquad"
+	MatchService_InviteTournamentMember_FullMethodName          = "/match.MatchService/InviteTournamentMember"
+	MatchService_RespondTournamentInvite_FullMethodName         = "/match.MatchService/RespondTournamentInvite"
+	MatchService_LeaveTournamentSquad_FullMethodName            = "/match.MatchService/LeaveTournamentSquad"
+	MatchService_UpdateTournamentLineup_FullMethodName          = "/match.MatchService/UpdateTournamentLineup"
+	MatchService_RegisterTournamentSquad_FullMethodName         = "/match.MatchService/RegisterTournamentSquad"
+	MatchService_ListTournamentStandings_FullMethodName         = "/match.MatchService/ListTournamentStandings"
+	MatchService_StartTournamentMatch_FullMethodName            = "/match.MatchService/StartTournamentMatch"
+	MatchService_CheerTournamentSquad_FullMethodName            = "/match.MatchService/CheerTournamentSquad"
+	MatchService_ClaimTournamentReward_FullMethodName           = "/match.MatchService/ClaimTournamentReward"
+	MatchService_SendTournamentSpectateCheer_FullMethodName     = "/match.MatchService/SendTournamentSpectateCheer"
+	MatchService_GetTournamentSpectateCheer_FullMethodName      = "/match.MatchService/GetTournamentSpectateCheer"
+	MatchService_UpdateTournamentSquadEmblem_FullMethodName     = "/match.MatchService/UpdateTournamentSquadEmblem"
+	MatchService_StartTournamentWarmup_FullMethodName           = "/match.MatchService/StartTournamentWarmup"
+	MatchService_PredictTournamentMatch_FullMethodName          = "/match.MatchService/PredictTournamentMatch"
+	MatchService_GetTournamentPredictionBoard_FullMethodName    = "/match.MatchService/GetTournamentPredictionBoard"
+	MatchService_BanTournamentLeyline_FullMethodName            = "/match.MatchService/BanTournamentLeyline"
+	MatchService_GetTournamentHighlights_FullMethodName         = "/match.MatchService/GetTournamentHighlights"
+	MatchService_GmAdvanceTournamentStage_FullMethodName        = "/match.MatchService/GmAdvanceTournamentStage"
+	MatchService_CreateJianghuDuelInvite_FullMethodName         = "/match.MatchService/CreateJianghuDuelInvite"
+	MatchService_ConfirmJianghuDuelMember_FullMethodName        = "/match.MatchService/ConfirmJianghuDuelMember"
+	MatchService_RespondJianghuDuelInvite_FullMethodName        = "/match.MatchService/RespondJianghuDuelInvite"
+	MatchService_ListJianghuGrudges_FullMethodName              = "/match.MatchService/ListJianghuGrudges"
+	MatchService_DismissJianghuGrudge_FullMethodName            = "/match.MatchService/DismissJianghuGrudge"
+	MatchService_NotifyJianghuDuelInvite_FullMethodName         = "/match.MatchService/NotifyJianghuDuelInvite"
+	MatchService_NotifyJianghuDuelStatus_FullMethodName         = "/match.MatchService/NotifyJianghuDuelStatus"
+	MatchService_CreateTrialChallengeCard_FullMethodName        = "/match.MatchService/CreateTrialChallengeCard"
+	MatchService_GetTrialChallengeCard_FullMethodName           = "/match.MatchService/GetTrialChallengeCard"
+	MatchService_GetSharedTrialReplay_FullMethodName            = "/match.MatchService/GetSharedTrialReplay"
+	MatchService_ListTacticalPuzzles_FullMethodName             = "/match.MatchService/ListTacticalPuzzles"
+	MatchService_GetTacticalPuzzle_FullMethodName               = "/match.MatchService/GetTacticalPuzzle"
+	MatchService_SaveTacticalPuzzleDraft_FullMethodName         = "/match.MatchService/SaveTacticalPuzzleDraft"
+	MatchService_DeleteTacticalPuzzle_FullMethodName            = "/match.MatchService/DeleteTacticalPuzzle"
+	MatchService_StartTacticalPuzzleBattle_FullMethodName       = "/match.MatchService/StartTacticalPuzzleBattle"
+	MatchService_LikeTacticalPuzzle_FullMethodName              = "/match.MatchService/LikeTacticalPuzzle"
+	MatchService_GetTacticalPuzzleSolutionReplay_FullMethodName = "/match.MatchService/GetTacticalPuzzleSolutionReplay"
+	MatchService_SendBattleSpectateChat_FullMethodName          = "/match.MatchService/SendBattleSpectateChat"
+	MatchService_PullBattleSpectateChat_FullMethodName          = "/match.MatchService/PullBattleSpectateChat"
 )
 
 // MatchServiceClient is the client API for MatchService service.
@@ -152,6 +162,11 @@ type MatchServiceClient interface {
 	// ---- 全服赛季战队锦标赛《群仙问道赛》V4(docs/planning/season-team-tournament-v4.md):请求只认会话本人 ----
 	BanTournamentLeyline(ctx context.Context, in *BanTournamentLeylineRequest, opts ...grpc.CallOption) (*BanTournamentLeylineResponse, error)
 	GetTournamentHighlights(ctx context.Context, in *GetTournamentHighlightsRequest, opts ...grpc.CallOption) (*GetTournamentHighlightsResponse, error)
+	// ---- 《群仙问道赛》开发期 GM:把当前赛季推进到下一阶段(docs/design/smoke-only-defect-gates.md 第 7 节 B) ----
+	// 只在 dev / test 运行模式放行,与 GmSetPlayerLevel 同一条放行链:gate 按消息号拦
+	// (cpp/nodes/gate/gate_gm_client_messages.h、SECURITY.md §3),match 再按 MATCH_RUN_MODE 拦一次。
+	// 生产两道都关,没有配置项能打开。
+	GmAdvanceTournamentStage(ctx context.Context, in *GmAdvanceTournamentStageRequest, opts ...grpc.CallOption) (*GmAdvanceTournamentStageResponse, error)
 	// ---- 江湖恩怨与天墉生死状一期(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):请求只认会话本人 ----
 	CreateJianghuDuelInvite(ctx context.Context, in *CreateJianghuDuelInviteRequest, opts ...grpc.CallOption) (*CreateJianghuDuelInviteResponse, error)
 	ConfirmJianghuDuelMember(ctx context.Context, in *ConfirmJianghuDuelMemberRequest, opts ...grpc.CallOption) (*ConfirmJianghuDuelMemberResponse, error)
@@ -165,6 +180,19 @@ type MatchServiceClient interface {
 	CreateTrialChallengeCard(ctx context.Context, in *CreateTrialChallengeCardRequest, opts ...grpc.CallOption) (*CreateTrialChallengeCardResponse, error)
 	GetTrialChallengeCard(ctx context.Context, in *GetTrialChallengeCardRequest, opts ...grpc.CallOption) (*GetTrialChallengeCardResponse, error)
 	GetSharedTrialReplay(ctx context.Context, in *GetSharedTrialReplayRequest, opts ...grpc.CallOption) (*GetSharedTrialReplayResponse, error)
+	// ---- 万象残局坊（UGC 回合解谜工坊 V1，docs/planning/tactical-puzzle-workshop-v1.md）----
+	// 均为只认会话本人；出题文本必经 ContentGuard 拦截；自证通关后钉住标准解回放；0 数值通胀、0 日常打卡。
+	ListTacticalPuzzles(ctx context.Context, in *ListTacticalPuzzlesRequest, opts ...grpc.CallOption) (*ListTacticalPuzzlesResponse, error)
+	GetTacticalPuzzle(ctx context.Context, in *GetTacticalPuzzleRequest, opts ...grpc.CallOption) (*GetTacticalPuzzleResponse, error)
+	SaveTacticalPuzzleDraft(ctx context.Context, in *SaveTacticalPuzzleDraftRequest, opts ...grpc.CallOption) (*SaveTacticalPuzzleDraftResponse, error)
+	DeleteTacticalPuzzle(ctx context.Context, in *DeleteTacticalPuzzleRequest, opts ...grpc.CallOption) (*DeleteTacticalPuzzleResponse, error)
+	StartTacticalPuzzleBattle(ctx context.Context, in *StartTacticalPuzzleBattleRequest, opts ...grpc.CallOption) (*StartTacticalPuzzleBattleResponse, error)
+	LikeTacticalPuzzle(ctx context.Context, in *LikeTacticalPuzzleRequest, opts ...grpc.CallOption) (*LikeTacticalPuzzleResponse, error)
+	GetTacticalPuzzleSolutionReplay(ctx context.Context, in *GetTacticalPuzzleSolutionReplayRequest, opts ...grpc.CallOption) (*GetTacticalPuzzleSolutionReplayResponse, error)
+	// ---- 局外人观战交流模式（docs/planning/battle-spectate-chat-v1.md）----
+	// 只认会话本人；关闭观战交流不禁止观战，仅禁止观战期间局外人发言；全房唯一公开室 + ContentGuard 审核。
+	SendBattleSpectateChat(ctx context.Context, in *SendBattleSpectateChatRequest, opts ...grpc.CallOption) (*SendBattleSpectateChatResponse, error)
+	PullBattleSpectateChat(ctx context.Context, in *PullBattleSpectateChatRequest, opts ...grpc.CallOption) (*PullBattleSpectateChatResponse, error)
 }
 
 type matchServiceClient struct {
@@ -585,6 +613,16 @@ func (c *matchServiceClient) GetTournamentHighlights(ctx context.Context, in *Ge
 	return out, nil
 }
 
+func (c *matchServiceClient) GmAdvanceTournamentStage(ctx context.Context, in *GmAdvanceTournamentStageRequest, opts ...grpc.CallOption) (*GmAdvanceTournamentStageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GmAdvanceTournamentStageResponse)
+	err := c.cc.Invoke(ctx, MatchService_GmAdvanceTournamentStage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *matchServiceClient) CreateJianghuDuelInvite(ctx context.Context, in *CreateJianghuDuelInviteRequest, opts ...grpc.CallOption) (*CreateJianghuDuelInviteResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateJianghuDuelInviteResponse)
@@ -685,6 +723,96 @@ func (c *matchServiceClient) GetSharedTrialReplay(ctx context.Context, in *GetSh
 	return out, nil
 }
 
+func (c *matchServiceClient) ListTacticalPuzzles(ctx context.Context, in *ListTacticalPuzzlesRequest, opts ...grpc.CallOption) (*ListTacticalPuzzlesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTacticalPuzzlesResponse)
+	err := c.cc.Invoke(ctx, MatchService_ListTacticalPuzzles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) GetTacticalPuzzle(ctx context.Context, in *GetTacticalPuzzleRequest, opts ...grpc.CallOption) (*GetTacticalPuzzleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTacticalPuzzleResponse)
+	err := c.cc.Invoke(ctx, MatchService_GetTacticalPuzzle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) SaveTacticalPuzzleDraft(ctx context.Context, in *SaveTacticalPuzzleDraftRequest, opts ...grpc.CallOption) (*SaveTacticalPuzzleDraftResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SaveTacticalPuzzleDraftResponse)
+	err := c.cc.Invoke(ctx, MatchService_SaveTacticalPuzzleDraft_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) DeleteTacticalPuzzle(ctx context.Context, in *DeleteTacticalPuzzleRequest, opts ...grpc.CallOption) (*DeleteTacticalPuzzleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteTacticalPuzzleResponse)
+	err := c.cc.Invoke(ctx, MatchService_DeleteTacticalPuzzle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) StartTacticalPuzzleBattle(ctx context.Context, in *StartTacticalPuzzleBattleRequest, opts ...grpc.CallOption) (*StartTacticalPuzzleBattleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartTacticalPuzzleBattleResponse)
+	err := c.cc.Invoke(ctx, MatchService_StartTacticalPuzzleBattle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) LikeTacticalPuzzle(ctx context.Context, in *LikeTacticalPuzzleRequest, opts ...grpc.CallOption) (*LikeTacticalPuzzleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LikeTacticalPuzzleResponse)
+	err := c.cc.Invoke(ctx, MatchService_LikeTacticalPuzzle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) GetTacticalPuzzleSolutionReplay(ctx context.Context, in *GetTacticalPuzzleSolutionReplayRequest, opts ...grpc.CallOption) (*GetTacticalPuzzleSolutionReplayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetTacticalPuzzleSolutionReplayResponse)
+	err := c.cc.Invoke(ctx, MatchService_GetTacticalPuzzleSolutionReplay_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) SendBattleSpectateChat(ctx context.Context, in *SendBattleSpectateChatRequest, opts ...grpc.CallOption) (*SendBattleSpectateChatResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SendBattleSpectateChatResponse)
+	err := c.cc.Invoke(ctx, MatchService_SendBattleSpectateChat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *matchServiceClient) PullBattleSpectateChat(ctx context.Context, in *PullBattleSpectateChatRequest, opts ...grpc.CallOption) (*PullBattleSpectateChatResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PullBattleSpectateChatResponse)
+	err := c.cc.Invoke(ctx, MatchService_PullBattleSpectateChat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MatchServiceServer is the server API for MatchService service.
 // All implementations must embed UnimplementedMatchServiceServer
 // for forward compatibility.
@@ -763,6 +891,11 @@ type MatchServiceServer interface {
 	// ---- 全服赛季战队锦标赛《群仙问道赛》V4(docs/planning/season-team-tournament-v4.md):请求只认会话本人 ----
 	BanTournamentLeyline(context.Context, *BanTournamentLeylineRequest) (*BanTournamentLeylineResponse, error)
 	GetTournamentHighlights(context.Context, *GetTournamentHighlightsRequest) (*GetTournamentHighlightsResponse, error)
+	// ---- 《群仙问道赛》开发期 GM:把当前赛季推进到下一阶段(docs/design/smoke-only-defect-gates.md 第 7 节 B) ----
+	// 只在 dev / test 运行模式放行,与 GmSetPlayerLevel 同一条放行链:gate 按消息号拦
+	// (cpp/nodes/gate/gate_gm_client_messages.h、SECURITY.md §3),match 再按 MATCH_RUN_MODE 拦一次。
+	// 生产两道都关,没有配置项能打开。
+	GmAdvanceTournamentStage(context.Context, *GmAdvanceTournamentStageRequest) (*GmAdvanceTournamentStageResponse, error)
 	// ---- 江湖恩怨与天墉生死状一期(docs/design/battle-jianghu-grudge-duel-bounty-v1.md):请求只认会话本人 ----
 	CreateJianghuDuelInvite(context.Context, *CreateJianghuDuelInviteRequest) (*CreateJianghuDuelInviteResponse, error)
 	ConfirmJianghuDuelMember(context.Context, *ConfirmJianghuDuelMemberRequest) (*ConfirmJianghuDuelMemberResponse, error)
@@ -776,6 +909,19 @@ type MatchServiceServer interface {
 	CreateTrialChallengeCard(context.Context, *CreateTrialChallengeCardRequest) (*CreateTrialChallengeCardResponse, error)
 	GetTrialChallengeCard(context.Context, *GetTrialChallengeCardRequest) (*GetTrialChallengeCardResponse, error)
 	GetSharedTrialReplay(context.Context, *GetSharedTrialReplayRequest) (*GetSharedTrialReplayResponse, error)
+	// ---- 万象残局坊（UGC 回合解谜工坊 V1，docs/planning/tactical-puzzle-workshop-v1.md）----
+	// 均为只认会话本人；出题文本必经 ContentGuard 拦截；自证通关后钉住标准解回放；0 数值通胀、0 日常打卡。
+	ListTacticalPuzzles(context.Context, *ListTacticalPuzzlesRequest) (*ListTacticalPuzzlesResponse, error)
+	GetTacticalPuzzle(context.Context, *GetTacticalPuzzleRequest) (*GetTacticalPuzzleResponse, error)
+	SaveTacticalPuzzleDraft(context.Context, *SaveTacticalPuzzleDraftRequest) (*SaveTacticalPuzzleDraftResponse, error)
+	DeleteTacticalPuzzle(context.Context, *DeleteTacticalPuzzleRequest) (*DeleteTacticalPuzzleResponse, error)
+	StartTacticalPuzzleBattle(context.Context, *StartTacticalPuzzleBattleRequest) (*StartTacticalPuzzleBattleResponse, error)
+	LikeTacticalPuzzle(context.Context, *LikeTacticalPuzzleRequest) (*LikeTacticalPuzzleResponse, error)
+	GetTacticalPuzzleSolutionReplay(context.Context, *GetTacticalPuzzleSolutionReplayRequest) (*GetTacticalPuzzleSolutionReplayResponse, error)
+	// ---- 局外人观战交流模式（docs/planning/battle-spectate-chat-v1.md）----
+	// 只认会话本人；关闭观战交流不禁止观战，仅禁止观战期间局外人发言；全房唯一公开室 + ContentGuard 审核。
+	SendBattleSpectateChat(context.Context, *SendBattleSpectateChatRequest) (*SendBattleSpectateChatResponse, error)
+	PullBattleSpectateChat(context.Context, *PullBattleSpectateChatRequest) (*PullBattleSpectateChatResponse, error)
 	mustEmbedUnimplementedMatchServiceServer()
 }
 
@@ -909,6 +1055,9 @@ func (UnimplementedMatchServiceServer) BanTournamentLeyline(context.Context, *Ba
 func (UnimplementedMatchServiceServer) GetTournamentHighlights(context.Context, *GetTournamentHighlightsRequest) (*GetTournamentHighlightsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTournamentHighlights not implemented")
 }
+func (UnimplementedMatchServiceServer) GmAdvanceTournamentStage(context.Context, *GmAdvanceTournamentStageRequest) (*GmAdvanceTournamentStageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GmAdvanceTournamentStage not implemented")
+}
 func (UnimplementedMatchServiceServer) CreateJianghuDuelInvite(context.Context, *CreateJianghuDuelInviteRequest) (*CreateJianghuDuelInviteResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateJianghuDuelInvite not implemented")
 }
@@ -938,6 +1087,33 @@ func (UnimplementedMatchServiceServer) GetTrialChallengeCard(context.Context, *G
 }
 func (UnimplementedMatchServiceServer) GetSharedTrialReplay(context.Context, *GetSharedTrialReplayRequest) (*GetSharedTrialReplayResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSharedTrialReplay not implemented")
+}
+func (UnimplementedMatchServiceServer) ListTacticalPuzzles(context.Context, *ListTacticalPuzzlesRequest) (*ListTacticalPuzzlesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTacticalPuzzles not implemented")
+}
+func (UnimplementedMatchServiceServer) GetTacticalPuzzle(context.Context, *GetTacticalPuzzleRequest) (*GetTacticalPuzzleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTacticalPuzzle not implemented")
+}
+func (UnimplementedMatchServiceServer) SaveTacticalPuzzleDraft(context.Context, *SaveTacticalPuzzleDraftRequest) (*SaveTacticalPuzzleDraftResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SaveTacticalPuzzleDraft not implemented")
+}
+func (UnimplementedMatchServiceServer) DeleteTacticalPuzzle(context.Context, *DeleteTacticalPuzzleRequest) (*DeleteTacticalPuzzleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteTacticalPuzzle not implemented")
+}
+func (UnimplementedMatchServiceServer) StartTacticalPuzzleBattle(context.Context, *StartTacticalPuzzleBattleRequest) (*StartTacticalPuzzleBattleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartTacticalPuzzleBattle not implemented")
+}
+func (UnimplementedMatchServiceServer) LikeTacticalPuzzle(context.Context, *LikeTacticalPuzzleRequest) (*LikeTacticalPuzzleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LikeTacticalPuzzle not implemented")
+}
+func (UnimplementedMatchServiceServer) GetTacticalPuzzleSolutionReplay(context.Context, *GetTacticalPuzzleSolutionReplayRequest) (*GetTacticalPuzzleSolutionReplayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTacticalPuzzleSolutionReplay not implemented")
+}
+func (UnimplementedMatchServiceServer) SendBattleSpectateChat(context.Context, *SendBattleSpectateChatRequest) (*SendBattleSpectateChatResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendBattleSpectateChat not implemented")
+}
+func (UnimplementedMatchServiceServer) PullBattleSpectateChat(context.Context, *PullBattleSpectateChatRequest) (*PullBattleSpectateChatResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PullBattleSpectateChat not implemented")
 }
 func (UnimplementedMatchServiceServer) mustEmbedUnimplementedMatchServiceServer() {}
 func (UnimplementedMatchServiceServer) testEmbeddedByValue()                      {}
@@ -1698,6 +1874,24 @@ func _MatchService_GetTournamentHighlights_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchService_GmAdvanceTournamentStage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GmAdvanceTournamentStageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GmAdvanceTournamentStage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GmAdvanceTournamentStage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GmAdvanceTournamentStage(ctx, req.(*GmAdvanceTournamentStageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MatchService_CreateJianghuDuelInvite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateJianghuDuelInviteRequest)
 	if err := dec(in); err != nil {
@@ -1878,6 +2072,168 @@ func _MatchService_GetSharedTrialReplay_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MatchService_ListTacticalPuzzles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTacticalPuzzlesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).ListTacticalPuzzles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_ListTacticalPuzzles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).ListTacticalPuzzles(ctx, req.(*ListTacticalPuzzlesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_GetTacticalPuzzle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTacticalPuzzleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GetTacticalPuzzle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GetTacticalPuzzle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GetTacticalPuzzle(ctx, req.(*GetTacticalPuzzleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_SaveTacticalPuzzleDraft_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SaveTacticalPuzzleDraftRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).SaveTacticalPuzzleDraft(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_SaveTacticalPuzzleDraft_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).SaveTacticalPuzzleDraft(ctx, req.(*SaveTacticalPuzzleDraftRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_DeleteTacticalPuzzle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteTacticalPuzzleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).DeleteTacticalPuzzle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_DeleteTacticalPuzzle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).DeleteTacticalPuzzle(ctx, req.(*DeleteTacticalPuzzleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_StartTacticalPuzzleBattle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartTacticalPuzzleBattleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).StartTacticalPuzzleBattle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_StartTacticalPuzzleBattle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).StartTacticalPuzzleBattle(ctx, req.(*StartTacticalPuzzleBattleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_LikeTacticalPuzzle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LikeTacticalPuzzleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).LikeTacticalPuzzle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_LikeTacticalPuzzle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).LikeTacticalPuzzle(ctx, req.(*LikeTacticalPuzzleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_GetTacticalPuzzleSolutionReplay_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTacticalPuzzleSolutionReplayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).GetTacticalPuzzleSolutionReplay(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_GetTacticalPuzzleSolutionReplay_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).GetTacticalPuzzleSolutionReplay(ctx, req.(*GetTacticalPuzzleSolutionReplayRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_SendBattleSpectateChat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendBattleSpectateChatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).SendBattleSpectateChat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_SendBattleSpectateChat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).SendBattleSpectateChat(ctx, req.(*SendBattleSpectateChatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MatchService_PullBattleSpectateChat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PullBattleSpectateChatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MatchServiceServer).PullBattleSpectateChat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MatchService_PullBattleSpectateChat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MatchServiceServer).PullBattleSpectateChat(ctx, req.(*PullBattleSpectateChatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MatchService_ServiceDesc is the grpc.ServiceDesc for MatchService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2050,6 +2406,10 @@ var MatchService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _MatchService_GetTournamentHighlights_Handler,
 		},
 		{
+			MethodName: "GmAdvanceTournamentStage",
+			Handler:    _MatchService_GmAdvanceTournamentStage_Handler,
+		},
+		{
 			MethodName: "CreateJianghuDuelInvite",
 			Handler:    _MatchService_CreateJianghuDuelInvite_Handler,
 		},
@@ -2088,6 +2448,42 @@ var MatchService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSharedTrialReplay",
 			Handler:    _MatchService_GetSharedTrialReplay_Handler,
+		},
+		{
+			MethodName: "ListTacticalPuzzles",
+			Handler:    _MatchService_ListTacticalPuzzles_Handler,
+		},
+		{
+			MethodName: "GetTacticalPuzzle",
+			Handler:    _MatchService_GetTacticalPuzzle_Handler,
+		},
+		{
+			MethodName: "SaveTacticalPuzzleDraft",
+			Handler:    _MatchService_SaveTacticalPuzzleDraft_Handler,
+		},
+		{
+			MethodName: "DeleteTacticalPuzzle",
+			Handler:    _MatchService_DeleteTacticalPuzzle_Handler,
+		},
+		{
+			MethodName: "StartTacticalPuzzleBattle",
+			Handler:    _MatchService_StartTacticalPuzzleBattle_Handler,
+		},
+		{
+			MethodName: "LikeTacticalPuzzle",
+			Handler:    _MatchService_LikeTacticalPuzzle_Handler,
+		},
+		{
+			MethodName: "GetTacticalPuzzleSolutionReplay",
+			Handler:    _MatchService_GetTacticalPuzzleSolutionReplay_Handler,
+		},
+		{
+			MethodName: "SendBattleSpectateChat",
+			Handler:    _MatchService_SendBattleSpectateChat_Handler,
+		},
+		{
+			MethodName: "PullBattleSpectateChat",
+			Handler:    _MatchService_PullBattleSpectateChat_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

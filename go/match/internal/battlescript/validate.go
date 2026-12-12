@@ -34,19 +34,19 @@ const (
 
 // buff 类型、技能类型位号、耗蓝资源、职业技能目标阵营:镜像 cpp turn_battle_constants.h / class_skill_rules.h
 const (
-	buffTypeIncreaseAttack                     = 10
-	buffTypeIncreaseDefense                    = 11
-	buffTypeMovementSpeedBoost                 = 13
-	buffTypeStun                               = 30
-	buffTypeSilence                            = 31
-	buffTypeInvincibility                      = 32
-	buffTypeImmunity                           = 34
-	buffTypeHealthRegeneration                 = 40
-	buffTypeManaRegeneration                   = 41
+	buffTypeIncreaseAttack                      = 10
+	buffTypeIncreaseDefense                     = 11
+	buffTypeMovementSpeedBoost                  = 13
+	buffTypeStun                                = 30
+	buffTypeSilence                             = 31
+	buffTypeInvincibility                       = 32
+	buffTypeImmunity                            = 34
+	buffTypeHealthRegeneration                  = 40
+	buffTypeManaRegeneration                    = 41
 	buffTypeHealthRegenerationBasedOnLostHealth = 42
-	buffTypePoison                             = 50
-	buffTypeBurn                               = 51
-	buffTypeFreeze                             = 52
+	buffTypePoison                              = 50
+	buffTypeBurn                                = 51
+	buffTypeFreeze                              = 52
 
 	skillTypeBitPassive = 0
 	skillTypeBitChannel = 2

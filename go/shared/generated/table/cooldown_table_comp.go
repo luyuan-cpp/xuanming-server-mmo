@@ -1,8 +1,7 @@
-
 package table
 
 import (
-    pb "shared/generated/pb/table"
+	pb "shared/generated/pb/table"
 )
 
 // ============================================================
@@ -12,25 +11,22 @@ import (
 // Repeated columns → slice components
 // ============================================================
 
-
 type CooldownIdComp struct {
-    Value uint32
+	Value uint32
 }
 
 type CooldownDurationComp struct {
-    Value uint32
+	Value uint32
 }
-
 
 // ============================================================
 // Factory helpers — build component from a proto row
 // ============================================================
 
 func MakeCooldownIdComp(row *pb.CooldownTable) CooldownIdComp {
-    return CooldownIdComp{Value: row.Id}
+	return CooldownIdComp{Value: row.Id}
 }
 
 func MakeCooldownDurationComp(row *pb.CooldownTable) CooldownDurationComp {
-    return CooldownDurationComp{Value: row.Duration}
+	return CooldownDurationComp{Value: row.Duration}
 }
-

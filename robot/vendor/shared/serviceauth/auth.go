@@ -17,7 +17,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-var ErrDenied = errors.New("内部调用证明无效")
+var ErrDenied = errors.New("internal call proof invalid")
 var callerPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,31}$`)
 
 // Proof 字段通过请求自身的proto descriptor访问，避免并行维护第二份协议struct。
@@ -101,13 +101,13 @@ type Verifier struct {
 
 func New(secrets map[string]string) (*Verifier, error) {
 	if len(secrets) == 0 {
-		return nil, fmt.Errorf("至少配置一个内部生产者")
+		return nil, fmt.Errorf("at least one internal producer must be configured")
 	}
 	copy := make(map[string]string, len(secrets))
 	for caller, raw := range secrets {
 		secret := strings.TrimSpace(raw)
 		if !callerPattern.MatchString(caller) || len([]byte(secret)) < 32 {
-			return nil, fmt.Errorf("内部生产者密钥未配置或不足32字节")
+			return nil, fmt.Errorf("internal producer secret not configured or shorter than 32 bytes")
 		}
 		copy[caller] = secret
 	}

@@ -286,7 +286,9 @@ message LocalePack {
    - 新增零 GC 的 `UiLocalizationCache<T>`，将全客户端 39 处 `static readonly` 静态文案缓存全部改造为随 `SnapshotVersion` 自动失效的动态缓存；
    - 完成全量 10,850 条长尾唯一中文条目的英文补齐并校验落盘：`locale_en.pb` 实现 **100% 英文覆盖**（UI 9,475/9,475、Tip 624/624、46 张配置表 1,797/1,797，0 回退、0 残余中文）。
 
-## 八、已知缺口：服务端代码里拼出的展示文字（2026-12-08 发现，待开任务）
+## 八、已知缺口：服务端代码里拼出的展示文字（2026-12-08 发现）
+
+> **2026-12-11 更新**：C++ 场景与战斗节点已盘点并改完，见第九节。本节下文是 go/match 的盘点；其它 Go 服务由另一个窗口处理。
 
 > go/match 错误文案英文化时顺带查出（[go-error-text-english.md](go-error-text-english.md)）。二期盘点了四类源：UI、Tip、配置表、系统邮件与公告。服务端代码里直接拼出、随应答下发的展示文字不在盘点范围，所以 `locale_en.pb` 的「100% 覆盖」不包含这一类。
 
@@ -313,4 +315,91 @@ message LocalePack {
 4. **验收**：
    - Go 单测钉住：这些字段不再含中文；
    - 客户端切到 English，逐个界面核对：排位大厅、赛季回顾、群仙问道赛、名局录、残局、观战聊天、江湖恩怨。
-5. **其它服务同类问题**：用同一查法盘点，即列出非测试代码里的中文字面量，逐条看是否随应答下发，结果补进本节。本节目前只盘了 go/match。Java 版：TODO，在 Java 仓的 `PARITY.md` 登记。
+5. **其它服务同类问题**：用同一查法盘点，即列出非测试代码里的中文字面量，逐条看是否随应答下发，结果补进本节。本节盘的是 go/match；C++ 已盘完并落地（第九节）。Java 版：TODO，在 Java 仓的 `PARITY.md` 登记。
+
+## 九、服务端不再下发配置表文字：C++ 场景与战斗节点（2026-12-11 落地）
+
+> 第八节只盘了 go/match。本节是 C++（`cpp/nodes`、`cpp/libs`）的盘点结果和落地做法，服务端和客户端一起改完。负责人 2026-12-10 定：项目未上线、数据可清空，按最标准的做法一次改到位，不留「以后再修」。
+
+### 9.1 需求分析
+
+- **现象**：服务端把配置表里的中文（物品名、技能说明、赛季名、商品名……）抄进应答，客户端原样显示。切到 English，这些地方仍是中文。
+- **盘点**：C++ 里有 283 处中文字面量，全部不下发（日志、断言、异常）。真正漏出去的是「读配置表的文字列，写进客户端可见的字符串字段」，共 50 处，涉及约 45 个消息。
+- **同时查出的问题**：
+  - 宗师署名在服务端拼成令牌存进物品，客户端按纯文字显示，玩家看到的是 `@@i18n:202073|某某`。
+  - 灵宠名没拦 `@@i18n:` 前缀，玩家可以起名冒充系统文字。
+  - 装备的职业名字段服务端从来没填过，玩家看到的一直是「职业 #2」。
+- **目标**：玩家看到的每一段配置表文字都随客户端语种走；以后谁再把表文字塞进应答，提交时就被拦下。
+
+### 9.2 设计分析：按来源选做法
+
+| 情形 | 做法 | 例子 |
+|---|---|---|
+| 文字来自一张表，消息里有行 ID | 删掉文字字段（写 `reserved`），客户端按 ID 查自己的表 | `BagItemInfo.name`、`SeasonSealOption.description` |
+| 文字来自一张表，消息里没有行 ID | 补一个行 ID 字段，再删文字字段 | `CombatAttributeInfo.attribute_id`、`EquipGemSocketInfo.socket_config_id` |
+| 一个字段混了几种来源 | 保留字段，下发表令牌 `EncodeTable("表", 行 ID, "列")`，客户端 `ResolveServerText` | `BattleActorState.name`（玩家、怪物、灵宠）、`SupportEffectSource.name`（技能、词缀、法宝）、`PlayerActivityInfo.name`、节日兽详情三个名字 |
+| 几段表文字拼在一起 | `ServerText` 格式 + 表令牌做参数，语序由译文决定 | 装备词缀来源「装备名 · 词缀名」 |
+| 玩家写的字，没写时才用表文字 | 只下发玩家写的，没写发空串；客户端按 ID 兜底 | 灵宠名：`PetInfo.name`、`BattlePetSnapshot.pet_name` |
+| 能由已有的码推出 | 不下发，客户端推 | 技能分类：`ability_kind` 3 追击、4 开场，其余看 `passive` |
+| 「称号 + 名字」这类组合 | 分开存、分开发，客户端拼 | 宗师署名：`crafter_title_id` + `crafter_name` + `crafter_player_id` |
+
+两条取舍：
+
+- **缺行 ID 时补 ID，不发令牌**。令牌是字符串，拼写错了只有显示时才知道；ID 有类型，客户端还能拿它取图标、说明等别的列。令牌只留给混源和拼接。
+- **兜底名发空串，不发「侠士#ID」令牌**（沿用第八节第 2 条）。名字字段里也会有玩家自己写的字，不能对它开放令牌解析。应答里都带玩家 ID，客户端自己显示「宗师#ID」。
+
+### 9.3 客户端怎么接
+
+- `Assets/Scripts/Proto/TableText/<协议文件>.TableText.cs`：给协议生成类补同名的只读属性，例如 `BagItemInfo.Name => ItemTableManager.Instance.FindById(ConfigId)?.Name ?? string.Empty`。界面代码原来读 `item.Name`，现在还是读 `item.Name`，不用逐处改。
+- 切语种时 `TableLocalizationApplier` 就地改写表行，所以这些属性每次读到的都是当前语种。
+- `PetDisplayNames.cs`：灵宠统一用 `DisplayName`，玩家起过名用玩家的，没起过查 `Pet` 表。改名输入框仍显示 `Name`，没起过名时留空，免得玩家直接点确认，花银两把物种名存成自定义名。
+- 宗师署名集中在 `SkillCraftModels.MasterDisplayName` / `CrafterSignature`。
+- 查不到表行时属性返回空串，各界面原有的「物品 · 编号」占位照常生效。
+
+### 9.4 思想分析：值得留下的做法
+
+1. **服务端只管数据，文字归客户端**。服务端不用知道玩家用什么语言，没有「玩家语种」这份状态，任何一个场景副本都能服务任何玩家，加减副本不受影响。新增语种只动客户端语言包，不动服务端。
+2. **存档里不存拼好的文字**。署名原来把「双绝天工·某某」的令牌存进物品，称号改文案或换语种，老物品就跟不上。拆成称号 ID 和名字以后，改展示不用迁移存档。
+3. **判断「有没有」看 ID，不看名字**。求购单的「要宗师署名」原来要求名字非空，名字取不到时就会把有署名的书判成没有。现在服务端（`go/trade`）和客户端都只看 `crafter_player_id`。
+4. **同名只读属性自带防护**。谁把删掉的字段加回协议，生成类就和手写的 partial 重名，客户端直接编译不过。
+5. **守卫看「读」，不看「发」**。只查 `set_name(row->name())` 会漏掉「先存进结构体、再下发」。现在的规则是服务端代码不许读配置表的展示文字，绕多远都抓得到；拿改之前的代码验证过，7 个文件抓出 65 处。
+6. **译文覆盖单独查**。文字改由客户端表提供以后，`TableText.xlsx` 漏一格就是一处中文。检查一加上就发现漏了 410 格（后加的名著角色、灵宠和两个收藏系列），已补齐英文；还修了 12 段长文里原样显示的 `\n`。
+7. **测试造文字 = 造表行**。`TableRowOverlay` 把几行配置叠到客户端表上，用完还原，单测和编辑器验收走的查表路径与线上相同。
+
+### 9.5 漏洞分析
+
+| 风险 | 处理 |
+|---|---|
+| 玩家起名 `@@i18n:…` 冒充系统文字 | 战斗里没起名的灵宠用令牌，客户端对灵宠 actor 名解析令牌，所以起名处必须拦：`IsPetNameValid` 复用 `schemename::HasReservedTokenPrefix`，与方案名同一判据，有单测。玩家名只许数字、字母和汉字，伪造不了 |
+| 服务端和客户端的配置表版本不一致 | 客户端没有这一行时显示编号占位，不崩溃。上线后加行要**先更新客户端配置表，再放服务端**。原来「策划改表不用发客户端版本」只对数值还成立，改文字要更新客户端表 |
+| 改名免费判断依赖中文物种名 | 原来拿 `Pet.name` 比对，只对中文客户端成立；现在只比已存的自定义名 |
+| 名字取不到时覆盖旧值 | 宗师口碑台账写「最近买家」时，空名不再覆盖 Redis 里已有的名字 |
+| 旧存档里的署名是令牌 | 未上线，清档即可，不写迁移 |
+
+### 9.6 步骤分析与执行步骤
+
+1. 协议：约 45 个消息删文字字段并写 `reserved`，补 `attribute_id`、`socket_config_id`、`crafter_title_id`、`proxy_master_player_id`、`proxy_master_title_id`。`Skill` 表删掉没人用的 `category` 列。
+2. 服务端：`cpp/libs/services/scene`、`cpp/libs/services/battle` 里 50 处下发改掉，只为下发而存的结构体字段一起删。
+3. 客户端：新增 `Proto/TableText/`，改技能分类、职业名、宗师署名、灵宠名的显示点。
+4. 测试：C++ 单测改为核对 ID；客户端 52 个测试和验收脚本改用 `TableRowOverlay`。
+5. 守卫：
+   - `tools/scripts/tests/test_cpp_no_table_text_to_client.py`，CI「C++ 构建门禁」的 `test_cpp*` 自动跑。
+   - `tools/data_table_exporter/tools/check_table_text_coverage.py`，CI「导表器单元测试」单独一步跑真实数据。
+
+**没有采纳的做法**：
+
+- 全部改发令牌、不动客户端显示点：改动小，但每条应答都要带一串 `@@i18n:tbl:…`，拼错列名不报错，界面还得处处记得解析。
+- 服务端按玩家语种翻译好再发：服务端要保存每个玩家的语种，同一份广播要按语种拆开发，副本之间还要同步语言包。
+- 字段留着、填空串：客户端分不清是没填还是本来就空，以后有人会再填上。
+
+### 9.7 验证状态
+
+- **已跑（只读，不编译）**：上面两个守卫、`test_cpp_no_raw_pointer_member.py`、`test_cpp_async_callback_capture.py`、`check_log_text_english.py` 全部通过；客户端用到的表类型、列名、消息字段已按生成代码逐个核对。
+- **没做**：协议生成、C++ / Go / Unity 编译、单测、冒烟，都交 Gemini，清单见 `docs/PROGRESS.md` 同日条目。
+- **验收时要看的界面**（切到 English）：背包与装备详情、强化与镶嵌、配装、法宝、打造与代打、技能书、灵宠列表与培养、灵宠改名、商店、神秘商人、手记通行证、试炼手记、赛季印、外观衣橱、节日兽、战前选印选宠、战斗内灵宠名、战报书签。
+
+### 9.8 Java 版与 Python 版：TODO
+
+- **Java**：同一批协议字段删掉以后，`SeasonService`、`AfkPassService`、`SkillCraftService`、`EquipmentCraftService`、`EquipmentDisplay`、`SpiritShopService`、`TrialJournalService` 等写这些字段的地方要一起改，已登记 `PARITY.md`。
+- **Python**：`nodes/scene_season.py`、`scene_equip_craft.py`、`scene_skill_craft.py`、`scene_assets.py`、`trade/commerce_engine.py` 同理。
+- **两版都对齐之后**，才能从 `ServerText.xlsx` 删掉已经没人用的行（编号永不复用）：`SERVER_CRAFT_SIGNATURE_TITLE_1..6_FMT`、`SERVER_EQUIP_QUALITY_*`（5 行）、`SERVER_EQUIP_SLOT_*`（8 行）、`SERVER_PLAYER_FALLBACK_NAME_FMT`、`SERVER_MASTER_FALLBACK_NAME_FMT`、`SERVER_PET_FALLBACK_NAME_FMT`。

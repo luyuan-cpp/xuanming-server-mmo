@@ -52,6 +52,7 @@ func (r *CommerceRepo) ByRequest(ctx context.Context, key string) (*tradepb.Trad
 func (r *CommerceRepo) Lock(ctx context.Context, tx *sql.Tx, id uint64) (*tradepb.TradeCommerceRecord, error) {
 	return ScanCommerce(tx.QueryRowContext(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE commerce_id=? FOR UPDATE", id))
 }
+
 // Insert 写一条新合同。on_book 不取 v 上的值,按 v.WorkflowProto 现算(OnBook):解不开的 workflow 不进盘口,
 // 插入照常进行,坏 workflow 由合同推进按 corrupt 隔离。
 func (r *CommerceRepo) Insert(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCommerceRecord) error {
@@ -90,6 +91,7 @@ func (r *CommerceRepo) Save(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCom
 	v.OnBook = onBook
 	return nil
 }
+
 // SaveStatus 只改状态列(版本 +1),workflow_proto 原样保留。只给"合同解不开、走不了 Save"的隔离用:
 // 坏字节留作人工取证的原件(2026-10-20,第一轮审计 §2.5 go-asset-services#0)。
 func (r *CommerceRepo) SaveStatus(ctx context.Context, tx *sql.Tx, v *tradepb.TradeCommerceRecord, status uint32, now uint64) error {
@@ -211,6 +213,7 @@ func CommerceCursorOf(r *tradepb.TradeCommerceRecord) CommerceCursor {
 func (r *CommerceRepo) List(ctx context.Context, player uint64, after CommerceCursor, limit int) ([]*tradepb.TradeCommerceRecord, error) {
 	return r.Query(ctx, "SELECT "+CommerceColumns+" FROM trade_commerce WHERE (created_ms>? OR (created_ms=? AND commerce_id>?)) AND kind<>1 AND (seller_player_id=? OR buyer_player_id=?) ORDER BY created_ms,commerce_id LIMIT ?", after.CreatedMs, after.CreatedMs, after.CommerceId, player, player, limit)
 }
+
 // Due 取到期待推进的合同。updated_ms 兼作调度键:Save 写成当前时刻(立即到期),Defer 写成将来时刻(推迟),
 // 所以只取 updated_ms<=nowMs 的行。以前不过滤到期时刻,失败行与等待拍品结算的持有竞价 updated_ms 不变,
 // 每轮都排在队头,堆满 limit 之后全服合同停摆(2026-10-20,第一轮审计 §2.5 go-asset-services#0)。
@@ -228,6 +231,7 @@ func (r *CommerceRepo) Due(ctx context.Context, nowMs uint64, limit int, owned w
 // 官方订单的 official_refund 记 Cancelled 终局,不在其中(jubaozhai-market.md §15.7.4)。
 // Due 与 Wake 共用,不能各写一份:Wake 只唤醒 Due 会取的行。
 const dueStatuses = "1,3,4,6,8"
+
 // ListManual 列转人工的合同(status=10),最早转人工的在前,给人工处置入口用。按 (updated_ms, commerce_id) 翻页,
 // 从 (afterUpdatedMs, afterID) 之后取;两个都是 0 从头取。走 (status, updated_ms) 索引:转人工之后 updated_ms 不再变,
 // 直到人工处理。
@@ -250,6 +254,7 @@ func (r *CommerceRepo) Query(ctx context.Context, query string, args ...any) ([]
 	}
 	return out, rows.Err()
 }
+
 // LegOutcome 是一条合同腿对应 outbox 行的结局(LegResult 的返回值)。
 type LegOutcome struct {
 	Status     tradepb.TradeAssetOpStatus
