@@ -12506,3 +12506,18 @@ cd go/shared; $env:KAFKA_COMMAND_TOPIC_PARTITIONS='abc'; go test -count=1 ./kafk
   5. 冒烟：清库起服，robot 跑 `equip-smoke`、`equip-forge-smoke`；客户端切 English，按设计文档 9.7 的清单逐个界面看，不该再有中文，也不该出现 `@@i18n` 字样。
 - **Java / Python**：未做，见 `docs/notes/todo_zh.md` 与 Java 仓 `PARITY.md`。
 - **提交状态**：前 8 组服务端改动已随 `81189e208` 入库，其余（商店、神秘商人、试炼手记、宗师署名、客户端、译文、守卫、文档）都在工作区，没有执行 `git commit` / `git push`。
+
+## 2026-12-12 Claude：玩家数据瘦身收尾——服务端清掉收据之后，客户端等旧结论的两处状态跟着原件一起过期；临时格上限定为不改（未编译 C++ / Go、未跑测试，待 Gemini；Opus 5.5）
+
+- **问题**（复核 12-10 的收据保留期时查出）：服务端的收据满 30 天就删，之后对那个 `request_id` 永远答不出「已撤销」或开局结果。进程一直没退出的客户端如果还挂着这样一笔旧请求：
+  - 结果不明的入队：要等「已撤销」才离开排队，会一直停在「排队中」，直到玩家自己点取消。
+  - 整队开战待确认：每 3 秒查一次原请求，永远没有答复，一直查下去。
+- **改法**（`mmorpg-client`）：两处都以本机原件是否过期为准，不看服务端有没有答复。
+  - `BattleClient.JoinIntentExpired`：原件已过期时，服务端回「不在排」就是最终结论，离开排队。客户端从不重发入队，过了保留期的请求也不可能还在路上，所以不会误判。
+  - `TeamClient.ObserveStartIntent`：没有答复、原件又已过期，就放下原件、收掉等待提示，不再查询。
+  - 用例：`RegionProbeClientTests.UnknownJoinWhoseOriginalHasExpiredLeavesTheQueueOnNotQueued`、`TeamClientTests.UnknownStartPastTheRetentionStopsBeingQueriedWhenTheServerHasNoAnswer`。
+- **记下来的好做法**：给服务端的幂等收据定保留期时，除了「客户端不再重放旧请求」，还要看客户端有没有在「等旧请求的结论」。凡是等结论的状态，都要有和原件一样的期限，否则收据一删就等成永远。写进了[跨区匹配设计](design/cross-zone-matchmaking.md)「请求收据的保留期」一节的守则。
+- **临时格上限**：定为不改，战报 100 条也不改（负责人 2026-11-06 定的）。存档只写有物品的格，空格不占空间，改小省不了什么。审计文档 §9.3 已改，不再列为待定。
+- **状态**：两处客户端代码已在客户端提交 `a9208c41a` 里（提交说明写的是「修复客户端及EditMode测试编译」，有没有编译通过本会话没有核实）；整队开战的用例和文档是本次补的，没编译、没跑。
+- **Gemini 待做**：客户端编译体检，跑上面两条用例和 `RegionProbeClientTests`、`TeamClientTests` 两个文件；其余见[交接单](handoff/player-data-slimming-handoff-20261209.md)。
+- **Java 版**：不涉及（两版共用一个客户端）。**提交状态**：未执行 `git commit` / `git push`。

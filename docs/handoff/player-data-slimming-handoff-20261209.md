@@ -88,7 +88,8 @@ PowerShell 契约：
 客户端 EditMode（`mmorpg-client`）：
 - `Assets/Tests/EditMode/Net/DurableRequestFileStoreTests.cs`：六个保留期用例，加上原有用例（存储的首部解析改过，原有的归属修订号用例要一起过）。
 - `Assets/Tests/EditMode/Tianyong/TeamActionRecoveryTests.cs`：`UnknownActionHeldInMemoryPastTheRetentionIsNotReplayed`、`UnknownActionHeldInMemoryPastTheRetentionNoLongerBlocksADifferentWrite`。
-- `Assets/Tests/EditMode/Tianyong/TeamClientTests.cs`：`UnknownStartHeldInMemoryPastTheRetentionIsSentAsANewRequest`。
+- `Assets/Tests/EditMode/Tianyong/TeamClientTests.cs`：`UnknownStartHeldInMemoryPastTheRetentionIsSentAsANewRequest`、`UnknownStartPastTheRetentionStopsBeingQueriedWhenTheServerHasNoAnswer`。
+- `Assets/Tests/EditMode/Battle/RegionProbeClientTests.cs`：`UnknownJoinWhoseOriginalHasExpiredLeavesTheQueueOnNotQueued`，加整个文件。
 - 用到这个存储的其余用例整组重跑：`FileMatchJoinRecoveryTests`、`GuildEconomyRecoveryTests`、`CommerceClientTests`，以及打造、活动领奖、瑞兽、技能制书的恢复用例。
 
 失败保留首错日志，回报给 Claude 修。
@@ -106,7 +107,8 @@ PowerShell 契约：
 
 - `Assets/Scripts/Net/DurableRequestFileStore.cs`：可选的保留期。首次落盘的时刻记在文件首部；过期记录与「角色换主人之前留下的记录」走同一条作废路径；新增 `Retired(player, value)`。
 - `Assets/Scripts/Net/FileMatchJoinRecovery.cs`、`Assets/Scripts/Game/GameClient.cs`：入队、整队开战、组队动作三处存储开 7 天保留期。其余存储不变，文件格式也不变。
-- `Assets/Scripts/Game/Team/TeamClient.cs`、`TeamClient.ActionRecovery.cs`：进程里还挂着的原件过了保留期不再重放。
+- `Assets/Scripts/Game/Team/TeamClient.cs`、`TeamClient.ActionRecovery.cs`：进程里还挂着的原件过了保留期不再重放；整队开战的恢复查询没有答复、原件又已过期时放下，不再反复查询。
+- `Assets/Scripts/Game/Battle/BattleClient.cs`：结果不明的入队，原件过期之后服务端回「不在排」就离开排队，不再等撤销墓碑（服务端到期会清掉收据，不会再回「已撤销」）。
 - 没有新增界面文案。（要导一次表是为了服务端的 id 台账，见 §1 第 4 条。）
 
 ## 6. 没做的部分
@@ -116,7 +118,7 @@ PowerShell 契约：
 - **请求收据类表里不清的**：各类邀约表、`mail_request_receipt`，以及点名成局意图里由服务端业务发起的类型（§9.1 末尾两处有原因）。
 - **明确不清的表**：`match_rating_applied`（换季检查要读）、`match_grudge_applied`、`match_ranked_battle`、成局行本身，以及 trade / guild 的业务记录表（§9.2）。
 - **`transaction_log` 索引**：7 条都有查询在用，不删（§7.4）。
-- **§5.2 的 P1 上限收紧**：2026-12-11 逐项定了结论（§9.3），都不改存储结构，灵市与游历手记加了表行数启动校验。只剩两处玩家看得见的上限等负责人定：战报条数、临时格数。
+- **§5.2 的 P1 上限收紧**：2026-12-11 逐项定了结论（§9.3），都不改存储结构，灵市与游历手记加了表行数启动校验。两处玩家看得见的上限（战报 100 条、临时格 200）按现值不动，理由见 §9.3。
 - **扫到但留着的字段**：`BaseAttributesComp.stamina`、压测探针两个字段（§9.5）。
 
 ## 7. Java 版

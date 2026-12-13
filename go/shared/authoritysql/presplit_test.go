@@ -17,7 +17,7 @@ func TestPresplitByScatteredIDStatements(t *testing.T) {
 		"(5188146770730811392), (5764607523034234880), (6341068275337658368), (6917529027641081856), " +
 		"(7493989779944505344), (8070450532247928832), (8646911284551352320)"
 	want := []string{"SPLIT TABLE `mmorpg_mail`.`role_fence` BY " + bounds}
-	got := presplitStatements("mmorpg_mail", "role_fence", 1, scatteredIDCuts(), nil)
+	got := presplitStatements("mmorpg_mail", "role_fence", 1, ScatteredIDCuts(), nil)
 	if !slices.Equal(got, want) {
 		t.Fatalf("pre-split statements\n got: %q\nwant: %q", got, want)
 	}
@@ -86,7 +86,7 @@ func TestPresplitByScatteredIDActsOnTiDBOnly(t *testing.T) {
 		t.Fatalf("PresplitByScatteredID on TiDB: %v", err)
 	}
 	wantExecs := []string{"ALTER TABLE `game_1`.`role_fence` ATTRIBUTES 'merge_option=deny'"}
-	wantSplits := presplitStatements("game_1", "role_fence", 1, scatteredIDCuts(), nil)
+	wantSplits := presplitStatements("game_1", "role_fence", 1, ScatteredIDCuts(), nil)
 	// 查询依次是:读版本、读 TIDB_PK_TYPE、读版本(DenyRegionMerge 自己再读一次)、读表属性、一条 SPLIT。
 	if !slices.Equal(onTiDB.execs, wantExecs) || len(onTiDB.queries) != 5 ||
 		!strings.Contains(onTiDB.queries[1], "TIDB_PK_TYPE") || !slices.Equal(onTiDB.queries[4:], wantSplits) {

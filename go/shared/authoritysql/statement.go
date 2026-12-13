@@ -205,6 +205,11 @@ func schemaTiDBAnnotation(body string) bool {
 		"T! SHARD_ROW_ID_BITS=4", "T! SHARD_ROW_ID_BITS=4 PRE_SPLIT_REGIONS=4",
 		// writer_slot 按槽号哈希分区(catalog.go 的 catalogWriterSlotBootstrapDDL,分区数即 WriterSlotPartitions)。
 		"T! PARTITION BY HASH(SLOT) PARTITIONS 64",
+		// 匹配库的热表按后台分工的片号分区(match/internal/authority/table_placement.go 的 hashPartitionColumns 与 WorkShards)。
+		// 一列一条、不写成通配;由 TestSchemaAcceptsMatchHashPartitions 读 match 源码核对。
+		"T! PARTITION BY HASH(`PLAYER_ID`) PARTITIONS 64", "T! PARTITION BY HASH(`BATTLE_ID`) PARTITIONS 64",
+		"T! PARTITION BY HASH(`OWNER_ID`) PARTITIONS 64", "T! PARTITION BY HASH(`ACTOR_ID`) PARTITIONS 64",
+		"T! PARTITION BY HASH(`TEAM_ID`) PARTITIONS 64",
 		// 聊天原件表 TiDB TTL 保留期属性(chat/internal/authority/schema.go 的 retentionAttributes)。天数要与
 		// chat/internal/constants.OriginalRetentionDays 一致,由 TestSchemaAcceptsChatRetentionAttributes 读 chat 源码核对。
 		"T![TTL] TTL=`ACCEPTED_AT` + INTERVAL 30 DAY",

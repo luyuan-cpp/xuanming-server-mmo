@@ -243,6 +243,20 @@ func TestDenyRegionMergeAltersOnlyWhenMissing(t *testing.T) {
 	}
 }
 
+// KeepPartitionRegionsApart 设的是 allow:deny 会让分区里删空的 Region 再也合不掉。查属性与防重发和 DenyRegionMerge 是同一份代码。
+func TestKeepPartitionRegionsApartSetsMergeAllow(t *testing.T) {
+	conn := &catalogFakeConn{version: []driver.Value{"8.0.11-TiDB-v8.5.2", "TiDB Server"}}
+	db := sql.OpenDB(&catalogFakeConnector{conn: conn})
+	defer db.Close()
+	if err := KeepPartitionRegionsApart(context.Background(), db, "Game_1", "hot_table"); err != nil {
+		t.Fatalf("KeepPartitionRegionsApart: %v", err)
+	}
+	want := []string{"ALTER TABLE `Game_1`.`hot_table` ATTRIBUTES 'merge_option=allow'"}
+	if !slices.Equal(conn.execs, want) || !strings.Contains(conn.queries[len(conn.queries)-1], "'%merge_option=allow%'") {
+		t.Fatalf("execs = %q, queries = %q; want execs %q after looking for merge_option=allow", conn.execs, conn.queries, want)
+	}
+}
+
 // TiDB 上 writer_slot 必须按 slot 哈希分成 WriterSlotPartitions 个分区,不是就拒绝(旧 DDL 建的表,全库写事务压在一个 Region 上)。
 func TestVerifyCatalogSchemaRequiresWriterSlotPartitionsOnTiDB(t *testing.T) {
 	colRows, idxRows := healthyCatalogRows(t)

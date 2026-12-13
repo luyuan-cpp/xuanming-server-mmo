@@ -9,6 +9,7 @@ import (
 	pb "proto/common/database"
 	"strconv"
 	"testing"
+	"time"
 )
 
 func TestOpenRejectsWrongDatabaseBeforeConnecting(t *testing.T) {
@@ -22,6 +23,19 @@ func TestMigrationRejectsWrongDatabaseBeforeConnecting(t *testing.T) {
 		t.Fatal("迁移不应连接错误库")
 	}
 }
+
+// 迁移连接的读时限要长过 schemamigrate 给单条 DDL 的硬超时(60 秒),否则 DDL 没跑完连接先断;业务连接不能跟着放宽。
+func TestOnlySchemaPoolsWaitForSlowDDL(t *testing.T) {
+	if got := ioTimeoutOf(Schema("schema_fixture@%")); got <= time.Minute {
+		t.Fatalf("schema pool io timeout = %v, want more than the 60s DDL limit", got)
+	}
+	for name, permission := range map[string]Permission{"reader": Reader(), "writer": Writer(WriterConfig{}), "operator": Operator("operator_fixture@%")} {
+		if got := ioTimeoutOf(permission); got != 5*time.Second {
+			t.Errorf("%s pool io timeout = %v, want 5s", name, got)
+		}
+	}
+}
+
 func physicalTiDBFixtureEndpoint(address string) error {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {

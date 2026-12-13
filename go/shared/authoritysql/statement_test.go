@@ -33,6 +33,38 @@ func TestSchemaAcceptsChatRetentionAttributes(t *testing.T) {
 	}
 }
 
+// 匹配库热表的分区子句(match 的 table_placement.go 声明列,schemamigrate 拼成子句)必须都在 schemaTiDBAnnotation 的白名单里,
+// 不在时 match -migrate 建表被拒。go/match 是另一个模块,所以读它的源码取列名和分区数;那边加表、换列或改分区数,这里先红。
+func TestSchemaAcceptsMatchHashPartitions(t *testing.T) {
+	authority := filepath.Join("..", "..", "match", "internal", "authority")
+	placement, err := os.ReadFile(filepath.Join(authority, "table_placement.go"))
+	if err != nil {
+		t.Fatalf("读不到 match 的热表落位源码: %v", err)
+	}
+	owner, err := os.ReadFile(filepath.Join(authority, "work_owner.go"))
+	if err != nil {
+		t.Fatalf("读不到 match 的分片源码: %v", err)
+	}
+	block := regexp.MustCompile(`(?s)hashPartitionColumns = map\[string\]string\{(.*?)\n\}`).FindSubmatch(placement)
+	shards := regexp.MustCompile(`(?m)^const WorkShards = (\d+)\s*$`).FindSubmatch(owner)
+	if block == nil || shards == nil {
+		t.Fatal("match 的 hashPartitionColumns 或 WorkShards 换了写法;同步改这里的取法")
+	}
+	columns := regexp.MustCompile(`"(\w+)":\s+"(\w+)"`).FindAllSubmatch(block[1], -1)
+	if len(columns) == 0 {
+		t.Fatal("match 的 hashPartitionColumns 一条都没解析出来")
+	}
+	for _, entry := range columns {
+		query := "CREATE TABLE t(id INT PRIMARY KEY) ENGINE=InnoDB COMMENT='t' /*T! PARTITION BY HASH(`" + string(entry[2]) + "`) PARTITIONS " + string(shards[1]) + " */"
+		if err := validatePermissionStatement(query, permissionSchema); err != nil {
+			t.Errorf("%s 的分区子句不在 schema 白名单里: %v", entry[1], err)
+		}
+		if validatePermissionStatement(query, permissionWriter) == nil {
+			t.Errorf("%s 的建表语句不该被常驻账号接受", entry[1])
+		}
+	}
+}
+
 func TestOnlySchemaAcceptsExistingMigrationControl(t *testing.T) {
 	for _, query := range []string{
 		"SET SESSION lock_wait_timeout = 5, innodb_lock_wait_timeout = 5",
