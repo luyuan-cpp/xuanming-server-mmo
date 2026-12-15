@@ -409,9 +409,6 @@ type SeasonWeeklyAffixView struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	WeekIndex          uint32                 `protobuf:"varint,1,opt,name=week_index,json=weekIndex,proto3" json:"week_index,omitempty"`
 	AffixId            uint32                 `protobuf:"varint,2,opt,name=affix_id,json=affixId,proto3" json:"affix_id,omitempty"` // 0=无，1护盾过载/2灵息充盈/3先机守势/4锋芒竞速
-	Name               string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description        string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	StrategyTip        string                 `protobuf:"bytes,5,opt,name=strategy_tip,json=strategyTip,proto3" json:"strategy_tip,omitempty"`
 	RecommendedSealIds []uint32               `protobuf:"varint,6,rep,packed,name=recommended_seal_ids,json=recommendedSealIds,proto3" json:"recommended_seal_ids,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -459,27 +456,6 @@ func (x *SeasonWeeklyAffixView) GetAffixId() uint32 {
 		return x.AffixId
 	}
 	return 0
-}
-
-func (x *SeasonWeeklyAffixView) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *SeasonWeeklyAffixView) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *SeasonWeeklyAffixView) GetStrategyTip() string {
-	if x != nil {
-		return x.StrategyTip
-	}
-	return ""
 }
 
 func (x *SeasonWeeklyAffixView) GetRecommendedSealIds() []uint32 {
@@ -2952,15 +2928,12 @@ const file_proto_scene_player_season_proto_rawDesc = "" +
 	"\x11is_current_season\x18\b \x01(\bR\x0fisCurrentSeason\x12&\n" +
 	"\x0fis_retro_target\x18\t \x01(\bR\risRetroTarget\x122\n" +
 	"\x15retro_progress_points\x18\n" +
-	" \x01(\rR\x13retroProgressPointsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\vseason_nameR\x10honor_title_name\"\xdc\x01\n" +
+	" \x01(\rR\x13retroProgressPointsJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\vseason_nameR\x10honor_title_name\"\xb6\x01\n" +
 	"\x15SeasonWeeklyAffixView\x12\x1d\n" +
 	"\n" +
 	"week_index\x18\x01 \x01(\rR\tweekIndex\x12\x19\n" +
-	"\baffix_id\x18\x02 \x01(\rR\aaffixId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\x12!\n" +
-	"\fstrategy_tip\x18\x05 \x01(\tR\vstrategyTip\x120\n" +
-	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIds\"\xd4\x0e\n" +
+	"\baffix_id\x18\x02 \x01(\rR\aaffixId\x120\n" +
+	"\x14recommended_seal_ids\x18\x06 \x03(\rR\x12recommendedSealIdsJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x05\x10\x06R\x04nameR\vdescriptionR\fstrategy_tip\"\xd4\x0e\n" +
 	"\x13SeasonStateSnapshot\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12-\n" +
 	"\x12unavailable_reason\x18\x02 \x01(\tR\x11unavailableReason\x12\x1b\n" +

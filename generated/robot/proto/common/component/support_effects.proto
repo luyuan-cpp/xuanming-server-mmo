@@ -40,7 +40,9 @@ message SupportSkillPreview {
   double outgoing_bonus_bps = 8;
   uint64 original_mana_cost = 9;
   uint64 mana_cost = 10;
-  string scope = 11;
+  // 原 scope：说明参考值不含哪些加成的文字，能由 effect_kind 推出，客户端从未显示（docs/design/localization-ui-text-system.md §九），2026-12-13 删除，不复用。
+  reserved 11;
+  reserved "scope";
 }
 
 message SupportEffectSummary {

@@ -1243,78 +1243,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonWeeklyAffixView final : publi
 
   // accessors -------------------------------------------------------
   enum : int {
-    kRecommendedSealIdsFieldNumber = 6,
-    kNameFieldNumber = 3,
-    kDescriptionFieldNumber = 4,
-    kStrategyTipFieldNumber = 5,
     kWeekIndexFieldNumber = 1,
     kAffixIdFieldNumber = 2,
+    kRecommendedSealIdsFieldNumber = 6,
   };
-  // repeated uint32 recommended_seal_ids = 6;
-  [[nodiscard]] int recommended_seal_ids_size()
-      const;
-  private:
-  int _internal_recommended_seal_ids_size() const;
-
-  public:
-  void clear_recommended_seal_ids() ;
-  [[nodiscard]] ::uint32_t recommended_seal_ids(int index) const;
-  void set_recommended_seal_ids(int index, ::uint32_t value);
-  void add_recommended_seal_ids(::uint32_t value);
-  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& recommended_seal_ids()
-      const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_recommended_seal_ids();
-
-  private:
-  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_recommended_seal_ids() const;
-  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_recommended_seal_ids();
-
-  public:
-  // string name = 3;
-  void clear_name() ;
-  [[nodiscard]] const ::std::string& name() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_name(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_name();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_name();
-  void set_allocated_name(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_name() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_name(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_name();
-
-  public:
-  // string description = 4;
-  void clear_description() ;
-  [[nodiscard]] const ::std::string& description() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_description(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_description();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_description();
-  void set_allocated_description(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_description() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_description(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_description();
-
-  public:
-  // string strategy_tip = 5;
-  void clear_strategy_tip() ;
-  [[nodiscard]] const ::std::string& strategy_tip() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_strategy_tip(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_strategy_tip();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_strategy_tip();
-  void set_allocated_strategy_tip(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_strategy_tip() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_strategy_tip(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_strategy_tip();
-
-  public:
   // uint32 week_index = 1;
   void clear_week_index() ;
   [[nodiscard]] ::uint32_t week_index() const;
@@ -1335,12 +1267,32 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonWeeklyAffixView final : publi
   void _internal_set_affix_id(::uint32_t value);
 
   public:
+  // repeated uint32 recommended_seal_ids = 6;
+  [[nodiscard]] int recommended_seal_ids_size()
+      const;
+  private:
+  int _internal_recommended_seal_ids_size() const;
+
+  public:
+  void clear_recommended_seal_ids() ;
+  [[nodiscard]] ::uint32_t recommended_seal_ids(int index) const;
+  void set_recommended_seal_ids(int index, ::uint32_t value);
+  void add_recommended_seal_ids(::uint32_t value);
+  [[nodiscard]] const ::google::protobuf::RepeatedField<::uint32_t>& recommended_seal_ids()
+      const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL mutable_recommended_seal_ids();
+
+  private:
+  const ::google::protobuf::RepeatedField<::uint32_t>& _internal_recommended_seal_ids() const;
+  ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL _internal_mutable_recommended_seal_ids();
+
+  public:
   // @@protoc_insertion_point(class_scope:SeasonWeeklyAffixView)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 6,
-                          0, 57,
+      ::google::protobuf::internal::TcParseTable<1, 3,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -1368,13 +1320,10 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SeasonWeeklyAffixView final : publi
         const SeasonWeeklyAffixView& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::RepeatedField<::uint32_t> recommended_seal_ids_;
-    ::google::protobuf::internal::CachedSize _recommended_seal_ids_cached_byte_size_;
-    ::google::protobuf::internal::ArenaStringPtr name_;
-    ::google::protobuf::internal::ArenaStringPtr description_;
-    ::google::protobuf::internal::ArenaStringPtr strategy_tip_;
     ::uint32_t week_index_;
     ::uint32_t affix_id_;
+    ::google::protobuf::RepeatedField<::uint32_t> recommended_seal_ids_;
+    ::google::protobuf::internal::CachedSize _recommended_seal_ids_cached_byte_size_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -10932,7 +10881,7 @@ inline void SeasonHonorView::_internal_set_retro_progress_points(::uint32_t valu
 inline void SeasonWeeklyAffixView::clear_week_index() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.week_index_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t SeasonWeeklyAffixView::week_index() const {
   // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.week_index)
@@ -10940,7 +10889,7 @@ inline ::uint32_t SeasonWeeklyAffixView::week_index() const {
 }
 inline void SeasonWeeklyAffixView::set_week_index(::uint32_t value) {
   _internal_set_week_index(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:SeasonWeeklyAffixView.week_index)
 }
 inline ::uint32_t SeasonWeeklyAffixView::_internal_week_index() const {
@@ -10956,7 +10905,7 @@ inline void SeasonWeeklyAffixView::_internal_set_week_index(::uint32_t value) {
 inline void SeasonWeeklyAffixView::clear_affix_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.affix_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SeasonWeeklyAffixView::affix_id() const {
   // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.affix_id)
@@ -10964,7 +10913,7 @@ inline ::uint32_t SeasonWeeklyAffixView::affix_id() const {
 }
 inline void SeasonWeeklyAffixView::set_affix_id(::uint32_t value) {
   _internal_set_affix_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SeasonWeeklyAffixView.affix_id)
 }
 inline ::uint32_t SeasonWeeklyAffixView::_internal_affix_id() const {
@@ -10974,198 +10923,6 @@ inline ::uint32_t SeasonWeeklyAffixView::_internal_affix_id() const {
 inline void SeasonWeeklyAffixView::_internal_set_affix_id(::uint32_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.affix_id_ = value;
-}
-
-// string name = 3;
-inline void SeasonWeeklyAffixView::clear_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-}
-inline const ::std::string& SeasonWeeklyAffixView::name() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.name)
-  return _internal_name();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonWeeklyAffixView::set_name(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  _impl_.name_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonWeeklyAffixView.name)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::mutable_name()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  ::std::string* _s = _internal_mutable_name();
-  // @@protoc_insertion_point(field_mutable:SeasonWeeklyAffixView.name)
-  return _s;
-}
-inline const ::std::string& SeasonWeeklyAffixView::_internal_name() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.name_.Get();
-}
-inline void SeasonWeeklyAffixView::_internal_set_name(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.name_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::_internal_mutable_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.name_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonWeeklyAffixView::release_name() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonWeeklyAffixView.name)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  auto* released = _impl_.name_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonWeeklyAffixView::set_allocated_name(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
-  }
-  _impl_.name_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.name_.IsDefault()) {
-    _impl_.name_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonWeeklyAffixView.name)
-}
-
-// string description = 4;
-inline void SeasonWeeklyAffixView::clear_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-}
-inline const ::std::string& SeasonWeeklyAffixView::description() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.description)
-  return _internal_description();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonWeeklyAffixView::set_description(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  _impl_.description_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonWeeklyAffixView.description)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::mutable_description()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  ::std::string* _s = _internal_mutable_description();
-  // @@protoc_insertion_point(field_mutable:SeasonWeeklyAffixView.description)
-  return _s;
-}
-inline const ::std::string& SeasonWeeklyAffixView::_internal_description() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.description_.Get();
-}
-inline void SeasonWeeklyAffixView::_internal_set_description(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.description_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::_internal_mutable_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.description_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonWeeklyAffixView::release_description() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonWeeklyAffixView.description)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  auto* released = _impl_.description_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonWeeklyAffixView::set_allocated_description(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
-  }
-  _impl_.description_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.description_.IsDefault()) {
-    _impl_.description_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonWeeklyAffixView.description)
-}
-
-// string strategy_tip = 5;
-inline void SeasonWeeklyAffixView::clear_strategy_tip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.strategy_tip_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-}
-inline const ::std::string& SeasonWeeklyAffixView::strategy_tip() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.strategy_tip)
-  return _internal_strategy_tip();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SeasonWeeklyAffixView::set_strategy_tip(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  _impl_.strategy_tip_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SeasonWeeklyAffixView.strategy_tip)
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::mutable_strategy_tip()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  ::std::string* _s = _internal_mutable_strategy_tip();
-  // @@protoc_insertion_point(field_mutable:SeasonWeeklyAffixView.strategy_tip)
-  return _s;
-}
-inline const ::std::string& SeasonWeeklyAffixView::_internal_strategy_tip() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.strategy_tip_.Get();
-}
-inline void SeasonWeeklyAffixView::_internal_set_strategy_tip(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.strategy_tip_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SeasonWeeklyAffixView::_internal_mutable_strategy_tip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.strategy_tip_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SeasonWeeklyAffixView::release_strategy_tip() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SeasonWeeklyAffixView.strategy_tip)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  auto* released = _impl_.strategy_tip_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.strategy_tip_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SeasonWeeklyAffixView::set_allocated_strategy_tip(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
-  }
-  _impl_.strategy_tip_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.strategy_tip_.IsDefault()) {
-    _impl_.strategy_tip_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SeasonWeeklyAffixView.strategy_tip)
 }
 
 // repeated uint32 recommended_seal_ids = 6;
@@ -11178,7 +10935,7 @@ inline int SeasonWeeklyAffixView::recommended_seal_ids_size() const {
 inline void SeasonWeeklyAffixView::clear_recommended_seal_ids() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.recommended_seal_ids_.Clear();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SeasonWeeklyAffixView::recommended_seal_ids(int index) const {
   // @@protoc_insertion_point(field_get:SeasonWeeklyAffixView.recommended_seal_ids)
@@ -11193,7 +10950,7 @@ inline void SeasonWeeklyAffixView::add_recommended_seal_ids(::uint32_t value) {
   _internal_mutable_recommended_seal_ids()
       ->InternalAddWithArena<const ::google::protobuf::MessageLite*>(
           internal_visibility(), this, value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_add:SeasonWeeklyAffixView.recommended_seal_ids)
 }
 inline const ::google::protobuf::RepeatedField<::uint32_t>& SeasonWeeklyAffixView::recommended_seal_ids() const
@@ -11203,7 +10960,7 @@ inline const ::google::protobuf::RepeatedField<::uint32_t>& SeasonWeeklyAffixVie
 }
 inline ::google::protobuf::RepeatedField<::uint32_t>* PROTOBUF_NONNULL SeasonWeeklyAffixView::mutable_recommended_seal_ids()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_mutable_list:SeasonWeeklyAffixView.recommended_seal_ids)
   ::google::protobuf::internal::TSanWrite(&_impl_);
   return _internal_mutable_recommended_seal_ids();

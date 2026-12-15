@@ -1038,7 +1038,7 @@ type TeamLaunchRecord struct {
 	ConfigId      uint32                 `protobuf:"varint,7,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
 	TargetSize    uint32                 `protobuf:"varint,8,opt,name=target_size,json=targetSize,proto3" json:"target_size,omitempty"`
 	MemberCount   uint32                 `protobuf:"varint,9,opt,name=member_count,json=memberCount,proto3" json:"member_count,omitempty"`
-	State         uint32                 `protobuf:"varint,10,opt,name=state,proto3" json:"state,omitempty"` // 1持久待提交、2整队排队、3成局中、4已建房、5确证安全关闭。
+	State         uint32                 `protobuf:"varint,10,opt,name=state,proto3" json:"state,omitempty"` // 1持久待提交、2整队排队、3成局中、5已关单（建房成功、确证中止或撤单）。4已建房自2026-12-13起不再写入，建房成功直接关成5。
 	EnqueuedMs    uint64                 `protobuf:"varint,11,opt,name=enqueued_ms,json=enqueuedMs,proto3" json:"enqueued_ms,omitempty"`
 	NotBeforeMs   uint64                 `protobuf:"varint,12,opt,name=not_before_ms,json=notBeforeMs,proto3" json:"not_before_ms,omitempty"`
 	BattleId      uint64                 `protobuf:"varint,13,opt,name=battle_id,json=battleId,proto3" json:"battle_id,omitempty"`
@@ -1219,7 +1219,7 @@ type TeamLaunchRoleRecord struct {
 	RequestHigh   uint64                 `protobuf:"varint,2,opt,name=request_high,json=requestHigh,proto3" json:"request_high,omitempty"`
 	RequestLow    uint64                 `protobuf:"varint,3,opt,name=request_low,json=requestLow,proto3" json:"request_low,omitempty"`
 	PlayerId      uint64                 `protobuf:"varint,4,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	State         uint32                 `protobuf:"varint,5,opt,name=state,proto3" json:"state,omitempty"` // 与原launch状态同步；只有5明确关闭，4已建房仍待终局。
+	State         uint32                 `protobuf:"varint,5,opt,name=state,proto3" json:"state,omitempty"` // 与原launch状态同步；只有5算关单，其余取值一律按占用处理。
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

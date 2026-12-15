@@ -64,7 +64,7 @@ message ListSkillsResponse {
 // 技能书的一行:配置表的展示投影 + 本角色的等级与可修习性。数值真源是 Skill 表与服务端规则,
 // 客户端只展示,不得据此推算、也不回传这些派生值。
 message SkillCatalogEntry {
-  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Skill 表，按 skill_table_id）。
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（Skill 表，按 skill_table_id）。
   // 原 category（表里的中文分类「主动 / 被动」）：客户端按 ability_kind 与 passive 推出展示分类，不再下发文字。
   reserved 2, 3, 6;
   reserved "name", "description", "category";
@@ -203,7 +203,7 @@ message SkillCraftMasterySnapshot {
 }
 
 message SkillScrollCatalogInfo {
-  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（SkillScrollCraft 表，按 scroll_id）。
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（SkillScrollCraft 表，按 scroll_id）。
   reserved 2, 3;
   reserved "name", "description";
   uint32 scroll_id = 1;

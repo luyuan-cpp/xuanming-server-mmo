@@ -143,7 +143,7 @@ message TeamLaunchRecord {
   uint32 config_id = 7;
   uint32 target_size = 8;
   uint32 member_count = 9;
-  uint32 state = 10; // 1持久待提交、2整队排队、3成局中、4已建房、5确证安全关闭。
+  uint32 state = 10; // 1持久待提交、2整队排队、3成局中、5已关单（建房成功、确证中止或撤单）。4已建房自2026-12-13起不再写入，建房成功直接关成5。
   uint64 enqueued_ms = 11;
   uint64 not_before_ms = 12;
   uint64 battle_id = 13;
@@ -167,5 +167,5 @@ message TeamLaunchRoleRecord {
   uint64 request_high = 2;
   uint64 request_low = 3;
   uint64 player_id = 4;
-  uint32 state = 5; // 与原launch状态同步；只有5明确关闭，4已建房仍待终局。
+  uint32 state = 5; // 与原launch状态同步；只有5算关单，其余取值一律按占用处理。
 }

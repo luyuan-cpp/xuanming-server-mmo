@@ -244,7 +244,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SupportSkillPreview final : public 
 
   // accessors -------------------------------------------------------
   enum : int {
-    kScopeFieldNumber = 11,
     kSkillTableIdFieldNumber = 1,
     kEffectKindFieldNumber = 2,
     kReferenceRankFieldNumber = 3,
@@ -256,21 +255,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SupportSkillPreview final : public 
     kOriginalManaCostFieldNumber = 9,
     kManaCostFieldNumber = 10,
   };
-  // string scope = 11;
-  void clear_scope() ;
-  [[nodiscard]] const ::std::string& scope() const;
-  template <typename Arg_ = const ::std::string&, typename... Args_>
-  void set_scope(Arg_&& arg, Args_... args);
-  ::std::string* PROTOBUF_NONNULL mutable_scope();
-  [[nodiscard]] ::std::string* PROTOBUF_NULLABLE release_scope();
-  void set_allocated_scope(::std::string* PROTOBUF_NULLABLE value);
-
-  private:
-  const ::std::string& _internal_scope() const;
-  PROTOBUF_ALWAYS_INLINE void _internal_set_scope(const ::std::string& value);
-  ::std::string* PROTOBUF_NONNULL _internal_mutable_scope();
-
-  public:
   // uint32 skill_table_id = 1;
   void clear_skill_table_id() ;
   [[nodiscard]] ::uint32_t skill_table_id() const;
@@ -375,8 +359,8 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SupportSkillPreview final : public 
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<4, 11,
-                          0, 41,
+      ::google::protobuf::internal::TcParseTable<4, 10,
+                          0, 0,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -404,7 +388,6 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED SupportSkillPreview final : public 
         const SupportSkillPreview& from_msg);
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
-    ::google::protobuf::internal::ArenaStringPtr scope_;
     ::uint32_t skill_table_id_;
     ::uint32_t effect_kind_;
     ::uint32_t reference_rank_;
@@ -1879,7 +1862,7 @@ SupportEffectBreakdown::_internal_mutable_sources() {
 inline void SupportSkillPreview::clear_skill_table_id() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.skill_table_id_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
 }
 inline ::uint32_t SupportSkillPreview::skill_table_id() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.skill_table_id)
@@ -1887,7 +1870,7 @@ inline ::uint32_t SupportSkillPreview::skill_table_id() const {
 }
 inline void SupportSkillPreview::set_skill_table_id(::uint32_t value) {
   _internal_set_skill_table_id(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.skill_table_id)
 }
 inline ::uint32_t SupportSkillPreview::_internal_skill_table_id() const {
@@ -1903,7 +1886,7 @@ inline void SupportSkillPreview::_internal_set_skill_table_id(::uint32_t value) 
 inline void SupportSkillPreview::clear_effect_kind() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.effect_kind_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
 }
 inline ::uint32_t SupportSkillPreview::effect_kind() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.effect_kind)
@@ -1911,7 +1894,7 @@ inline ::uint32_t SupportSkillPreview::effect_kind() const {
 }
 inline void SupportSkillPreview::set_effect_kind(::uint32_t value) {
   _internal_set_effect_kind(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.effect_kind)
 }
 inline ::uint32_t SupportSkillPreview::_internal_effect_kind() const {
@@ -1927,7 +1910,7 @@ inline void SupportSkillPreview::_internal_set_effect_kind(::uint32_t value) {
 inline void SupportSkillPreview::clear_reference_rank() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reference_rank_ = 0u;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline ::uint32_t SupportSkillPreview::reference_rank() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.reference_rank)
@@ -1935,7 +1918,7 @@ inline ::uint32_t SupportSkillPreview::reference_rank() const {
 }
 inline void SupportSkillPreview::set_reference_rank(::uint32_t value) {
   _internal_set_reference_rank(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.reference_rank)
 }
 inline ::uint32_t SupportSkillPreview::_internal_reference_rank() const {
@@ -1951,7 +1934,7 @@ inline void SupportSkillPreview::_internal_set_reference_rank(::uint32_t value) 
 inline void SupportSkillPreview::clear_learned() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.learned_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline bool SupportSkillPreview::learned() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.learned)
@@ -1959,7 +1942,7 @@ inline bool SupportSkillPreview::learned() const {
 }
 inline void SupportSkillPreview::set_learned(bool value) {
   _internal_set_learned(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.learned)
 }
 inline bool SupportSkillPreview::_internal_learned() const {
@@ -1975,7 +1958,7 @@ inline void SupportSkillPreview::_internal_set_learned(bool value) {
 inline void SupportSkillPreview::clear_complete() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.complete_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline bool SupportSkillPreview::complete() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.complete)
@@ -1983,7 +1966,7 @@ inline bool SupportSkillPreview::complete() const {
 }
 inline void SupportSkillPreview::set_complete(bool value) {
   _internal_set_complete(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.complete)
 }
 inline bool SupportSkillPreview::_internal_complete() const {
@@ -1999,7 +1982,7 @@ inline void SupportSkillPreview::_internal_set_complete(bool value) {
 inline void SupportSkillPreview::clear_base_value() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.base_value_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline double SupportSkillPreview::base_value() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.base_value)
@@ -2007,7 +1990,7 @@ inline double SupportSkillPreview::base_value() const {
 }
 inline void SupportSkillPreview::set_base_value(double value) {
   _internal_set_base_value(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.base_value)
 }
 inline double SupportSkillPreview::_internal_base_value() const {
@@ -2023,7 +2006,7 @@ inline void SupportSkillPreview::_internal_set_base_value(double value) {
 inline void SupportSkillPreview::clear_reference_value() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.reference_value_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::uint64_t SupportSkillPreview::reference_value() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.reference_value)
@@ -2031,7 +2014,7 @@ inline ::uint64_t SupportSkillPreview::reference_value() const {
 }
 inline void SupportSkillPreview::set_reference_value(::uint64_t value) {
   _internal_set_reference_value(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.reference_value)
 }
 inline ::uint64_t SupportSkillPreview::_internal_reference_value() const {
@@ -2047,7 +2030,7 @@ inline void SupportSkillPreview::_internal_set_reference_value(::uint64_t value)
 inline void SupportSkillPreview::clear_outgoing_bonus_bps() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.outgoing_bonus_bps_ = 0;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline double SupportSkillPreview::outgoing_bonus_bps() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.outgoing_bonus_bps)
@@ -2055,7 +2038,7 @@ inline double SupportSkillPreview::outgoing_bonus_bps() const {
 }
 inline void SupportSkillPreview::set_outgoing_bonus_bps(double value) {
   _internal_set_outgoing_bonus_bps(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.outgoing_bonus_bps)
 }
 inline double SupportSkillPreview::_internal_outgoing_bonus_bps() const {
@@ -2071,7 +2054,7 @@ inline void SupportSkillPreview::_internal_set_outgoing_bonus_bps(double value) 
 inline void SupportSkillPreview::clear_original_mana_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.original_mana_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
 }
 inline ::uint64_t SupportSkillPreview::original_mana_cost() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.original_mana_cost)
@@ -2079,7 +2062,7 @@ inline ::uint64_t SupportSkillPreview::original_mana_cost() const {
 }
 inline void SupportSkillPreview::set_original_mana_cost(::uint64_t value) {
   _internal_set_original_mana_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.original_mana_cost)
 }
 inline ::uint64_t SupportSkillPreview::_internal_original_mana_cost() const {
@@ -2095,7 +2078,7 @@ inline void SupportSkillPreview::_internal_set_original_mana_cost(::uint64_t val
 inline void SupportSkillPreview::clear_mana_cost() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mana_cost_ = ::uint64_t{0u};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000400U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000200U);
 }
 inline ::uint64_t SupportSkillPreview::mana_cost() const {
   // @@protoc_insertion_point(field_get:SupportSkillPreview.mana_cost)
@@ -2103,7 +2086,7 @@ inline ::uint64_t SupportSkillPreview::mana_cost() const {
 }
 inline void SupportSkillPreview::set_mana_cost(::uint64_t value) {
   _internal_set_mana_cost(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000400U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000200U);
   // @@protoc_insertion_point(field_set:SupportSkillPreview.mana_cost)
 }
 inline ::uint64_t SupportSkillPreview::_internal_mana_cost() const {
@@ -2113,70 +2096,6 @@ inline ::uint64_t SupportSkillPreview::_internal_mana_cost() const {
 inline void SupportSkillPreview::_internal_set_mana_cost(::uint64_t value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.mana_cost_ = value;
-}
-
-// string scope = 11;
-inline void SupportSkillPreview::clear_scope() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.scope_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-}
-inline const ::std::string& SupportSkillPreview::scope() const
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  // @@protoc_insertion_point(field_get:SupportSkillPreview.scope)
-  return _internal_scope();
-}
-template <typename Arg_, typename... Args_>
-PROTOBUF_ALWAYS_INLINE void SupportSkillPreview::set_scope(Arg_&& arg, Args_... args) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  _impl_.scope_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
-  // @@protoc_insertion_point(field_set:SupportSkillPreview.scope)
-}
-inline ::std::string* PROTOBUF_NONNULL SupportSkillPreview::mutable_scope()
-    ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  ::std::string* _s = _internal_mutable_scope();
-  // @@protoc_insertion_point(field_mutable:SupportSkillPreview.scope)
-  return _s;
-}
-inline const ::std::string& SupportSkillPreview::_internal_scope() const {
-  ::google::protobuf::internal::TSanRead(&_impl_);
-  return _impl_.scope_.Get();
-}
-inline void SupportSkillPreview::_internal_set_scope(const ::std::string& value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  _impl_.scope_.Set(value, GetArena());
-}
-inline ::std::string* PROTOBUF_NONNULL SupportSkillPreview::_internal_mutable_scope() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  return _impl_.scope_.Mutable( GetArena());
-}
-inline ::std::string* PROTOBUF_NULLABLE SupportSkillPreview::release_scope() {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  // @@protoc_insertion_point(field_release:SupportSkillPreview.scope)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000001U)) {
-    return nullptr;
-  }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  auto* released = _impl_.scope_.Release();
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
-    _impl_.scope_.Set("", GetArena());
-  }
-  return released;
-}
-inline void SupportSkillPreview::set_allocated_scope(::std::string* PROTOBUF_NULLABLE value) {
-  ::google::protobuf::internal::TSanWrite(&_impl_);
-  if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000001U);
-  } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000001U);
-  }
-  _impl_.scope_.SetAllocated(value, GetArena());
-  if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.scope_.IsDefault()) {
-    _impl_.scope_.Set("", GetArena());
-  }
-  // @@protoc_insertion_point(field_set_allocated:SupportSkillPreview.scope)
 }
 
 // -------------------------------------------------------------------

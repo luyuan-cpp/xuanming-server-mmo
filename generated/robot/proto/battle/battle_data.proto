@@ -361,7 +361,7 @@ message BattleSurrenderVoteState {
 
 // 论剑 V3 战前 15 秒明牌变阵可选赛季印摘要（仅向收信本人下发）。
 message BattlePrepSealOption {
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用。
   reserved 3;
   reserved "name";
   uint32 seal_id = 1;

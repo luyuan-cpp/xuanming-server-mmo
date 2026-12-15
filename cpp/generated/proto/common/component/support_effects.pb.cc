@@ -52,11 +52,11 @@ constexpr SupportSkillPreview::ParseTableT_ SupportSkillPreview::InternalGenerat
     {
       PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_._has_bits_),
       0, // no _extensions_
-      11, 120,  // max_field_number, fast_idx_mask
+      10, 120,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294965248,  // skipmap
+      4294966272,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      11,  // num_field_entries
+      10,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -68,49 +68,46 @@ constexpr SupportSkillPreview::ParseTableT_ SupportSkillPreview::InternalGenerat
     }, {{
       {::_pbi::TcParser::MiniParse, {}},
       // uint32 skill_table_id = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.skill_table_id_), 1>(),
-       {8, 1, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.skill_table_id_), 0>(),
+       {8, 0, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.skill_table_id_)}},
       // uint32 effect_kind = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.effect_kind_), 2>(),
-       {16, 2, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.effect_kind_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.effect_kind_)}},
       // uint32 reference_rank = 3;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.reference_rank_), 3>(),
-       {24, 3, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SupportSkillPreview, _impl_.reference_rank_), 2>(),
+       {24, 2, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_rank_)}},
       // bool learned = 4;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SupportSkillPreview, _impl_.learned_), 4>(),
-       {32, 4, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SupportSkillPreview, _impl_.learned_), 3>(),
+       {32, 3, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.learned_)}},
       // bool complete = 5;
-      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SupportSkillPreview, _impl_.complete_), 5>(),
-       {40, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(SupportSkillPreview, _impl_.complete_), 4>(),
+       {40, 4, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.complete_)}},
       // double base_value = 6;
       {::_pbi::TcParser::FastF64S1,
-       {49, 6, 0,
+       {49, 5, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.base_value_)}},
       // uint64 reference_value = 7;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.reference_value_), 7>(),
-       {56, 7, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.reference_value_), 6>(),
+       {56, 6, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_value_)}},
       // double outgoing_bonus_bps = 8;
       {::_pbi::TcParser::FastF64S1,
-       {65, 8, 0,
+       {65, 7, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.outgoing_bonus_bps_)}},
       // uint64 original_mana_cost = 9;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.original_mana_cost_), 9>(),
-       {72, 9, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.original_mana_cost_), 8>(),
+       {72, 8, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.original_mana_cost_)}},
       // uint64 mana_cost = 10;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.mana_cost_), 10>(),
-       {80, 10, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(SupportSkillPreview, _impl_.mana_cost_), 9>(),
+       {80, 9, 0,
         PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.mana_cost_)}},
-      // string scope = 11;
-      {::_pbi::TcParser::FastUS1,
-       {90, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.scope_)}},
+      {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
       {::_pbi::TcParser::MiniParse, {}},
@@ -119,33 +116,28 @@ constexpr SupportSkillPreview::ParseTableT_ SupportSkillPreview::InternalGenerat
       65535, 65535
     }}, {{
       // uint32 skill_table_id = 1;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.skill_table_id_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 effect_kind = 2;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.effect_kind_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.effect_kind_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 reference_rank = 3;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_rank_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_rank_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // bool learned = 4;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.learned_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.learned_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // bool complete = 5;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.complete_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.complete_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
       // double base_value = 6;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.base_value_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.base_value_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint64 reference_value = 7;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_value_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.reference_value_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // double outgoing_bonus_bps = 8;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.outgoing_bonus_bps_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.outgoing_bonus_bps_), _Internal::kHasBitsOffset + 7, 0, (0 | ::_fl::kFcOptional | ::_fl::kDouble)},
       // uint64 original_mana_cost = 9;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.original_mana_cost_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.original_mana_cost_), _Internal::kHasBitsOffset + 8, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
       // uint64 mana_cost = 10;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.mana_cost_), _Internal::kHasBitsOffset + 10, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
-      // string scope = 11;
-      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.scope_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.mana_cost_), _Internal::kHasBitsOffset + 9, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt64)},
     }},
     // no aux_entries
     {{
-      "\23\0\0\0\0\0\0\0\0\0\0\5\0\0\0\0"
-      "SupportSkillPreview"
-      "scope"
     }},
   };
 }
@@ -155,9 +147,6 @@ inline constexpr SupportSkillPreview::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
-        scope_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
         skill_table_id_{0u},
         effect_kind_{0u},
         reference_rank_{0u},
@@ -185,7 +174,7 @@ inline void* PROTOBUF_NONNULL SupportSkillPreview::PlacementNew_(
   return ::new (mem) SupportSkillPreview(arena);
 }
 constexpr auto SupportSkillPreview::InternalNewImpl_() {
-  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(SupportSkillPreview), alignof(SupportSkillPreview));
+  return ::google::protobuf::internal::MessageCreator::ZeroInit(sizeof(SupportSkillPreview), alignof(SupportSkillPreview));
 }
 constexpr auto SupportSkillPreview::InternalGenerateClassData_(
     const MessageLite& prototype,
@@ -918,7 +907,7 @@ const ::uint32_t
         0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_._has_bits_),
-        14, // hasbit index offset
+        13, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.skill_table_id_),
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.effect_kind_),
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.reference_rank_),
@@ -929,7 +918,7 @@ const ::uint32_t
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.outgoing_bonus_bps_),
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.original_mana_cost_),
         PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.mana_cost_),
-        PROTOBUF_FIELD_OFFSET(::SupportSkillPreview, _impl_.scope_),
+        0,
         1,
         2,
         3,
@@ -939,8 +928,6 @@ const ::uint32_t
         7,
         8,
         9,
-        10,
-        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SupportEffectSummary, _impl_._has_bits_),
         8, // hasbit index offset
@@ -961,7 +948,7 @@ static const ::_pbi::MigrationSchema
         {0, sizeof(::SupportEffectSource)},
         {31, sizeof(::SupportEffectBreakdown)},
         {42, sizeof(::SupportSkillPreview)},
-        {67, sizeof(::SupportEffectSummary)},
+        {65, sizeof(::SupportEffectSummary)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -984,25 +971,25 @@ const char descriptor_table_protodef_proto_2fcommon_2fcomponent_2fsupport_5feffe
     "\001\n\026SupportEffectBreakdown\022\020\n\010complete\030\001 "
     "\001(\010\022\027\n\017total_bonus_bps\030\002 \001(\001\022\031\n\021equipmen"
     "t_cap_bps\030\003 \001(\r\022%\n\007sources\030\004 \003(\0132\024.Suppo"
-    "rtEffectSource\"\204\002\n\023SupportSkillPreview\022\026"
+    "rtEffectSource\"\202\002\n\023SupportSkillPreview\022\026"
     "\n\016skill_table_id\030\001 \001(\r\022\023\n\013effect_kind\030\002 "
     "\001(\r\022\026\n\016reference_rank\030\003 \001(\r\022\017\n\007learned\030\004"
     " \001(\010\022\020\n\010complete\030\005 \001(\010\022\022\n\nbase_value\030\006 \001"
     "(\001\022\027\n\017reference_value\030\007 \001(\004\022\032\n\022outgoing_"
     "bonus_bps\030\010 \001(\001\022\032\n\022original_mana_cost\030\t "
-    "\001(\004\022\021\n\tmana_cost\030\n \001(\004\022\r\n\005scope\030\013 \001(\t\"\271\001"
-    "\n\024SupportEffectSummary\022(\n\007healing\030\001 \001(\0132"
-    "\027.SupportEffectBreakdown\022\'\n\006shield\030\002 \001(\013"
-    "2\027.SupportEffectBreakdown\022&\n\010previews\030\003 "
-    "\003(\0132\024.SupportSkillPreview\022\021\n\tin_battle\030\004"
-    " \001(\010\022\023\n\013round_index\030\005 \001(\rB\022Z\020common/comp"
-    "onentb\006proto3"
+    "\001(\004\022\021\n\tmana_cost\030\n \001(\004J\004\010\013\020\014R\005scope\"\271\001\n\024"
+    "SupportEffectSummary\022(\n\007healing\030\001 \001(\0132\027."
+    "SupportEffectBreakdown\022\'\n\006shield\030\002 \001(\0132\027"
+    ".SupportEffectBreakdown\022&\n\010previews\030\003 \003("
+    "\0132\024.SupportSkillPreview\022\021\n\tin_battle\030\004 \001"
+    "(\010\022\023\n\013round_index\030\005 \001(\rB\022Z\020common/compon"
+    "entb\006proto3"
 };
 static ::absl::once_flag descriptor_table_proto_2fcommon_2fcomponent_2fsupport_5feffects_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fcommon_2fcomponent_2fsupport_5feffects_2eproto = {
     false,
     false,
-    973,
+    971,
     descriptor_table_protodef_proto_2fcommon_2fcomponent_2fsupport_5feffects_2eproto,
     "proto/common/component/support_effects.proto",
     &descriptor_table_proto_2fcommon_2fcomponent_2fsupport_5feffects_2eproto_once,
@@ -1868,43 +1855,21 @@ SupportSkillPreview::SupportSkillPreview(::google::protobuf::Arena* PROTOBUF_NUL
   SharedCtor(arena);
   // @@protoc_insertion_point(arena_constructor:SupportSkillPreview)
 }
-PROTOBUF_NDEBUG_INLINE SupportSkillPreview::Impl_::Impl_(
-    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
-    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
-    [[maybe_unused]] const ::SupportSkillPreview& from_msg)
-      : _has_bits_{from._has_bits_},
-        _cached_size_{0},
-        scope_(arena, from.scope_) {}
-
 SupportSkillPreview::SupportSkillPreview(
-    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
-    const SupportSkillPreview& from)
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const SupportSkillPreview& from)
 #if defined(PROTOBUF_CUSTOM_VTABLE)
-    : ::google::protobuf::Message(arena, SupportSkillPreview_get_class_data()) {
-
+    : ::google::protobuf::Message(arena, SupportSkillPreview_get_class_data()),
 #else   // PROTOBUF_CUSTOM_VTABLE
-    : ::google::protobuf::Message(arena) {
+    : ::google::protobuf::Message(arena),
 #endif  // PROTOBUF_CUSTOM_VTABLE
-  SupportSkillPreview* const _this = this;
-  (void)_this;
+      _impl_(from._impl_) {
   _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
       from._internal_metadata_);
-  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
-  ::memcpy(reinterpret_cast<char*>(&_impl_) +
-               offsetof(Impl_, skill_table_id_),
-           reinterpret_cast<const char*>(&from._impl_) +
-               offsetof(Impl_, skill_table_id_),
-           offsetof(Impl_, mana_cost_) -
-               offsetof(Impl_, skill_table_id_) +
-               sizeof(Impl_::mana_cost_));
-
-  // @@protoc_insertion_point(copy_constructor:SupportSkillPreview)
 }
 PROTOBUF_NDEBUG_INLINE SupportSkillPreview::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
-      : _cached_size_{0},
-        scope_(arena) {}
+      : _cached_size_{0} {}
 
 inline void SupportSkillPreview::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -1926,7 +1891,6 @@ inline void SupportSkillPreview::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.scope_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -1964,18 +1928,15 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    _impl_.scope_.ClearNonDefaultToEmpty();
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x000000feU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     ::memset(&_impl_.skill_table_id_, 0, static_cast<::size_t>(
-        reinterpret_cast<char*>(&_impl_.reference_value_) -
-        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.reference_value_));
+        reinterpret_cast<char*>(&_impl_.outgoing_bonus_bps_) -
+        reinterpret_cast<char*>(&_impl_.skill_table_id_)) + sizeof(_impl_.outgoing_bonus_bps_));
   }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    ::memset(&_impl_.outgoing_bonus_bps_, 0, static_cast<::size_t>(
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    ::memset(&_impl_.original_mana_cost_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.mana_cost_) -
-        reinterpret_cast<char*>(&_impl_.outgoing_bonus_bps_)) + sizeof(_impl_.mana_cost_));
+        reinterpret_cast<char*>(&_impl_.original_mana_cost_)) + sizeof(_impl_.mana_cost_));
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -2001,7 +1962,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 skill_table_id = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_skill_table_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2010,7 +1971,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // uint32 effect_kind = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_effect_kind() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2019,7 +1980,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // uint32 reference_rank = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     if (this_._internal_reference_rank() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -2028,7 +1989,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // bool learned = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
     if (this_._internal_learned() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -2037,7 +1998,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // bool complete = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
     if (this_._internal_complete() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteBoolToArray(
@@ -2046,7 +2007,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // double base_value = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_base_value()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2055,7 +2016,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // uint64 reference_value = 7;
-  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
     if (this_._internal_reference_value() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2064,7 +2025,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // double outgoing_bonus_bps = 8;
-  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000080U)) {
     if (::absl::bit_cast<::uint64_t>(this_._internal_outgoing_bonus_bps()) != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteDoubleToArray(
@@ -2073,7 +2034,7 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // uint64 original_mana_cost = 9;
-  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000100U)) {
     if (this_._internal_original_mana_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
@@ -2082,21 +2043,11 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   }
 
   // uint64 mana_cost = 10;
-  if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000200U)) {
     if (this_._internal_mana_cost() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt64ToArray(
           10, this_._internal_mana_cost(), target);
-    }
-  }
-
-  // string scope = 11;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-    if (!this_._internal_scope().empty()) {
-      const ::std::string& _s = this_._internal_scope();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SupportSkillPreview.scope");
-      target = stream->WriteStringMaybeAliased(11, _s, target);
     }
   }
 
@@ -2126,76 +2077,69 @@ PROTOBUF_NOINLINE void SupportSkillPreview::Clear() {
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
-    // string scope = 11;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!this_._internal_scope().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_scope());
-      }
-    }
     // uint32 skill_table_id = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_skill_table_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_skill_table_id());
       }
     }
     // uint32 effect_kind = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_effect_kind() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_effect_kind());
       }
     }
     // uint32 reference_rank = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (this_._internal_reference_rank() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_reference_rank());
       }
     }
     // bool learned = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (this_._internal_learned() != 0) {
         total_size += 2;
       }
     }
     // bool complete = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (this_._internal_complete() != 0) {
         total_size += 2;
       }
     }
     // double base_value = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_base_value()) != 0) {
         total_size += 9;
       }
     }
     // uint64 reference_value = 7;
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (this_._internal_reference_value() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_reference_value());
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
     // double outgoing_bonus_bps = 8;
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (::absl::bit_cast<::uint64_t>(this_._internal_outgoing_bonus_bps()) != 0) {
         total_size += 9;
       }
     }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
     // uint64 original_mana_cost = 9;
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (this_._internal_original_mana_cost() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_original_mana_cost());
       }
     }
     // uint64 mana_cost = 10;
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (this_._internal_mana_cost() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt64SizePlusOne(
             this_._internal_mana_cost());
@@ -2221,62 +2165,53 @@ void SupportSkillPreview::MergeImpl(::google::protobuf::MessageLite& to_msg,
   cached_has_bits = from._impl_._has_bits_[0];
   if (BatchCheckHasBit(cached_has_bits, 0x000000ffU)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      if (!from._internal_scope().empty()) {
-        _this->_internal_set_scope(from._internal_scope());
-      } else {
-        if (_this->_impl_.scope_.IsDefault()) {
-          _this->_internal_set_scope("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_skill_table_id() != 0) {
         _this->_impl_.skill_table_id_ = from._impl_.skill_table_id_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_effect_kind() != 0) {
         _this->_impl_.effect_kind_ = from._impl_.effect_kind_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
       if (from._internal_reference_rank() != 0) {
         _this->_impl_.reference_rank_ = from._impl_.reference_rank_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
       if (from._internal_learned() != 0) {
         _this->_impl_.learned_ = from._impl_.learned_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_complete() != 0) {
         _this->_impl_.complete_ = from._impl_.complete_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_base_value()) != 0) {
         _this->_impl_.base_value_ = from._impl_.base_value_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
       if (from._internal_reference_value() != 0) {
         _this->_impl_.reference_value_ = from._impl_.reference_value_;
       }
     }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000700U)) {
-    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000080U)) {
       if (::absl::bit_cast<::uint64_t>(from._internal_outgoing_bonus_bps()) != 0) {
         _this->_impl_.outgoing_bonus_bps_ = from._impl_.outgoing_bonus_bps_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000300U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000100U)) {
       if (from._internal_original_mana_cost() != 0) {
         _this->_impl_.original_mana_cost_ = from._impl_.original_mana_cost_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000400U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000200U)) {
       if (from._internal_mana_cost() != 0) {
         _this->_impl_.mana_cost_ = from._impl_.mana_cost_;
       }
@@ -2297,11 +2232,8 @@ void SupportSkillPreview::CopyFrom(const SupportSkillPreview& from) {
 
 void SupportSkillPreview::InternalSwap(SupportSkillPreview* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.scope_, &other->_impl_.scope_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SupportSkillPreview, _impl_.mana_cost_)
       + sizeof(SupportSkillPreview::_impl_.mana_cost_)

@@ -253,7 +253,6 @@ type SupportSkillPreview struct {
 	OutgoingBonusBps float64                `protobuf:"fixed64,8,opt,name=outgoing_bonus_bps,json=outgoingBonusBps,proto3" json:"outgoing_bonus_bps,omitempty"`
 	OriginalManaCost uint64                 `protobuf:"varint,9,opt,name=original_mana_cost,json=originalManaCost,proto3" json:"original_mana_cost,omitempty"`
 	ManaCost         uint64                 `protobuf:"varint,10,opt,name=mana_cost,json=manaCost,proto3" json:"mana_cost,omitempty"`
-	Scope            string                 `protobuf:"bytes,11,opt,name=scope,proto3" json:"scope,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -358,13 +357,6 @@ func (x *SupportSkillPreview) GetManaCost() uint64 {
 	return 0
 }
 
-func (x *SupportSkillPreview) GetScope() string {
-	if x != nil {
-		return x.Scope
-	}
-	return ""
-}
-
 type SupportEffectSummary struct {
 	state         protoimpl.MessageState  `protogen:"open.v1"`
 	Healing       *SupportEffectBreakdown `protobuf:"bytes,1,opt,name=healing,proto3" json:"healing,omitempty"`
@@ -467,7 +459,7 @@ const file_proto_common_component_support_effects_proto_rawDesc = "" +
 	"\bcomplete\x18\x01 \x01(\bR\bcomplete\x12&\n" +
 	"\x0ftotal_bonus_bps\x18\x02 \x01(\x01R\rtotalBonusBps\x12*\n" +
 	"\x11equipment_cap_bps\x18\x03 \x01(\rR\x0fequipmentCapBps\x12.\n" +
-	"\asources\x18\x04 \x03(\v2\x14.SupportEffectSourceR\asources\"\x90\x03\n" +
+	"\asources\x18\x04 \x03(\v2\x14.SupportEffectSourceR\asources\"\x87\x03\n" +
 	"\x13SupportSkillPreview\x12$\n" +
 	"\x0eskill_table_id\x18\x01 \x01(\rR\fskillTableId\x12\x1f\n" +
 	"\veffect_kind\x18\x02 \x01(\rR\n" +
@@ -481,8 +473,7 @@ const file_proto_common_component_support_effects_proto_rawDesc = "" +
 	"\x12outgoing_bonus_bps\x18\b \x01(\x01R\x10outgoingBonusBps\x12,\n" +
 	"\x12original_mana_cost\x18\t \x01(\x04R\x10originalManaCost\x12\x1b\n" +
 	"\tmana_cost\x18\n" +
-	" \x01(\x04R\bmanaCost\x12\x14\n" +
-	"\x05scope\x18\v \x01(\tR\x05scope\"\xea\x01\n" +
+	" \x01(\x04R\bmanaCostJ\x04\b\v\x10\fR\x05scope\"\xea\x01\n" +
 	"\x14SupportEffectSummary\x121\n" +
 	"\ahealing\x18\x01 \x01(\v2\x17.SupportEffectBreakdownR\ahealing\x12/\n" +
 	"\x06shield\x18\x02 \x01(\v2\x17.SupportEffectBreakdownR\x06shield\x120\n" +

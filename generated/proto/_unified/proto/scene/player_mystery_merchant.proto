@@ -62,7 +62,7 @@ message MysteryMerchantGoodsInfo
 	uint32 goods_id = 1;
 	uint32 item_config_id = 2;   // 买到的物品(Item 表 id)
 	uint32 item_count = 3;       // 每份含几个物品
-	// 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（名字取 MysteryMerchantGoods 表、留空时取 Item 表；说明取 Item 表）。
+	// 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（名字取 MysteryMerchantGoods 表、留空时取 Item 表；说明取 Item 表）。
 	reserved 4, 5;
 	reserved "name", "description";
 	string icon_key = 6;

@@ -13,7 +13,7 @@ option (OptionFileDefaultNode) = NODE_SCENE;
 // 数值、上限、是否百分比由服务器下发;名称由客户端按 attr_id 查自己的配置表。
 message EquipAttrLineInfo {
   uint32 attr_id = 1;   // EquipAttribute 表 id
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipAttribute 表，按 attr_id）。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（EquipAttribute 表，按 attr_id）。
   reserved 2;
   reserved "name";
   uint32 tier = 3;      // 0 基础属性 / 1 蓝 / 2 粉 / 3 黄 / 4 绿(预留)
@@ -30,7 +30,7 @@ message EquipAttrLineInfo {
 message EquipSlotInfo {
   uint32 slot = 1;
   uint32 equip_kind = 2;
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipSlot 表，按 slot；表里没名字的占用槽由客户端显示本地化占位）。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（EquipSlot 表，按 slot；表里没名字的占用槽由客户端显示本地化占位）。
   reserved 3;
   reserved "name";
 }
@@ -42,7 +42,7 @@ message EquipGemSocketInfo {
   uint32 socket = 1;           // 孔位号(0 起)
   uint32 gem_type = 2;         // 该孔接纳的宝石类型,0 = 任意
   uint32 gem_config_id = 3;    // 占着这个孔的宝石 config;0 = 空孔。**「是否占用」只看它**
-  // 原 gem_name/name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（宝石名查 Item 表，孔位名查 EquipGemSocket 表）。
+  // 原 gem_name/name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（宝石名查 Item 表，孔位名查 EquipGemSocket 表）。
   reserved 4, 7;
   reserved "gem_name", "name";
   string gem_icon_key = 5;     // 宝石图标(空孔为空;宝石的 Item 行查不到时也为空)
@@ -58,7 +58,7 @@ message EquipEnhancePreview {
   uint32 success_rate = 2;        // 万分比
   uint64 cost_gold = 3;
   uint32 material_config_id = 4;  // 0 = 不要材料
-  // 原 material_name/extra_material_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Item 表）。
+  // 原 material_name/extra_material_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（Item 表）。
   reserved 5, 16;
   reserved "material_name", "extra_material_name";
   uint32 material_count = 6;
@@ -79,7 +79,7 @@ message EquipEnhancePreview {
 // 实例与布局分离；显示信息不写入玩家持久化记录。
 message SealedSkillBookInfo {
   uint32 skill_table_id = 1;
-  // 原 skill_name/scroll_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Skill 表、SkillScrollCraft 表）。
+  // 原 skill_name/scroll_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（Skill 表、SkillScrollCraft 表）。
   reserved 2, 4;
   reserved "skill_name", "scroll_name";
   uint32 scroll_id = 3;
@@ -95,7 +95,7 @@ message BagItemInfo {
   uint32 count = 3;
   uint32 max_stack = 4;
   uint32 equip_kind = 5;
-  // 原 name/description/equip_class_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（物品名与说明查 Item 表，职业名查 Class 表）。
+  // 原 name/description/equip_class_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（物品名与说明查 Item 表，职业名查 Class 表）。
   reserved 6, 7, 11;
   reserved "name", "description", "equip_class_name";
   string icon_key = 8;
@@ -290,7 +290,7 @@ message RetrieveTemporaryItemsResponse {
 message EquipFixedAffixInfo {
   uint32 affix_id = 1;
   uint32 pool = 2; // 1方向、2效能、3通用。
-  // 原 name/description/quality_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（词缀查 EquipV1Affix 表，品相名查 EquipAffixQuality 表）。
+  // 原 name/description/quality_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（词缀查 EquipV1Affix 表，品相名查 EquipAffixQuality 表）。
   reserved 3, 4, 13;
   reserved "name", "description", "quality_name";
   uint32 value_bps = 5;
@@ -315,7 +315,7 @@ message EquipFixedAffixInfo {
 }
 message EquipAffixQualityInfo {
   uint32 quality_tier = 1;
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipAffixQuality 表，按 quality_tier）。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（EquipAffixQuality 表，按 quality_tier）。
   reserved 2;
   reserved "name";
   uint32 ratio_pct = 3;
@@ -337,7 +337,7 @@ message EquipFixedAffixSlotInfo {
 }
 message EquipArtifactInfo {
   uint32 effect_id = 1;
-  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipArtifact 表，按 effect_id）。
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（EquipArtifact 表，按 effect_id）。
   reserved 2, 3;
   reserved "name", "description";
   uint32 bonus_bps = 4;
@@ -380,7 +380,7 @@ message PolishStepTrace {
 }
 message EquipmentCraftMaterial {
   uint32 config_id = 1;
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（Item 表）。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（Item 表）。
   reserved 2;
   reserved "name";
   string icon_key = 3;
@@ -530,7 +530,7 @@ enum EquipLoadoutSlotStatus {
 
 message EquipLoadoutSlotView {
   uint32 slot = 1;                    // EquipSlot.xlsx 正式槽位号（3..10）
-  // 原 slot_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（EquipSlot 表，按 slot）。
+  // 原 slot_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（EquipSlot 表，按 slot）。
   reserved 2;
   reserved "slot_name";
   uint32 equip_kind = 3;              // 该槽位接受的 equip_kind

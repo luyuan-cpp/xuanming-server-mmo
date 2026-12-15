@@ -627,11 +627,11 @@ constexpr SeasonWeeklyAffixView::ParseTableT_ SeasonWeeklyAffixView::InternalGen
     {
       PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_._has_bits_),
       0, // no _extensions_
-      6, 56,  // max_field_number, fast_idx_mask
+      6, 8,  // max_field_number, fast_idx_mask
       offsetof(ParseTableT_, field_lookup_table),
-      4294967232,  // skipmap
+      4294967260,  // skipmap
       offsetof(ParseTableT_, field_entries),
-      6,  // num_field_entries
+      3,  // num_field_entries
       0,  // num_aux_entries
       offsetof(ParseTableT_, field_names),  // no aux_entries
       class_data,
@@ -641,55 +641,26 @@ constexpr SeasonWeeklyAffixView::ParseTableT_ SeasonWeeklyAffixView::InternalGen
       ::_pbi::TcParser::GetTable<::SeasonWeeklyAffixView>(),  // to_prefetch
       #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
     }, {{
-      {::_pbi::TcParser::MiniParse, {}},
-      // uint32 week_index = 1;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonWeeklyAffixView, _impl_.week_index_), 4>(),
-       {8, 4, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.week_index_)}},
       // uint32 affix_id = 2;
-      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonWeeklyAffixView, _impl_.affix_id_), 5>(),
-       {16, 5, 0,
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonWeeklyAffixView, _impl_.affix_id_), 1>(),
+       {16, 1, 0,
         PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.affix_id_)}},
-      // string name = 3;
-      {::_pbi::TcParser::FastUS1,
-       {26, 1, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.name_)}},
-      // string description = 4;
-      {::_pbi::TcParser::FastUS1,
-       {34, 2, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.description_)}},
-      // string strategy_tip = 5;
-      {::_pbi::TcParser::FastUS1,
-       {42, 3, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.strategy_tip_)}},
-      // repeated uint32 recommended_seal_ids = 6;
-      {::_pbi::TcParser::FastV32P1,
-       {50, 0, 0,
-        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.recommended_seal_ids_)}},
-      {::_pbi::TcParser::MiniParse, {}},
+      // uint32 week_index = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint32_t, offsetof(SeasonWeeklyAffixView, _impl_.week_index_), 0>(),
+       {8, 0, 0,
+        PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.week_index_)}},
     }}, {{
       65535, 65535
     }}, {{
       // uint32 week_index = 1;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.week_index_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.week_index_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // uint32 affix_id = 2;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.affix_id_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
-      // string name = 3;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.name_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string description = 4;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.description_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
-      // string strategy_tip = 5;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.strategy_tip_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.affix_id_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUInt32)},
       // repeated uint32 recommended_seal_ids = 6;
-      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.recommended_seal_ids_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
+      {PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.recommended_seal_ids_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcRepeated | ::_fl::kPackedUInt32)},
     }},
     // no aux_entries
     {{
-      "\25\0\0\4\13\14\0\0"
-      "SeasonWeeklyAffixView"
-      "name"
-      "description"
-      "strategy_tip"
     }},
   };
 }
@@ -699,23 +670,14 @@ inline constexpr SeasonWeeklyAffixView::Impl_::Impl_(
     [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
     ::_pbi::ConstantInitialized) noexcept
       : _cached_size_{0},
+        week_index_{0u},
+        affix_id_{0u},
         recommended_seal_ids_ { visibility, ::_pbi::InternalMetadataOffset::Build<
             ::SeasonWeeklyAffixView,
             PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.recommended_seal_ids_)>()
          }
         ,
-        _recommended_seal_ids_cached_byte_size_{0},
-        name_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        description_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        strategy_tip_(
-            &::google::protobuf::internal::fixed_address_empty_string,
-            ::_pbi::ConstantInitialized()),
-        week_index_{0u},
-        affix_id_{0u} {}
+        _recommended_seal_ids_cached_byte_size_{0} {}
 
 template <typename>
 constexpr SeasonWeeklyAffixView::SeasonWeeklyAffixView(::_pbi::ConstantInitialized,
@@ -6682,19 +6644,13 @@ const ::uint32_t
         7,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_._has_bits_),
-        9, // hasbit index offset
+        6, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.week_index_),
         PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.affix_id_),
-        PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.name_),
-        PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.description_),
-        PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.strategy_tip_),
         PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.recommended_seal_ids_),
-        4,
-        5,
+        0,
         1,
         2,
-        3,
-        0,
         0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::SeasonStateSnapshot, _impl_._has_bits_),
         43, // hasbit index offset
@@ -7107,38 +7063,38 @@ static const ::_pbi::MigrationSchema
         {29, sizeof(::SeasonSkillSummary)},
         {58, sizeof(::SeasonHonorView)},
         {77, sizeof(::SeasonWeeklyAffixView)},
-        {92, sizeof(::SeasonStateSnapshot)},
-        {175, sizeof(::SavedBattleBuildBookmarkView)},
-        {206, sizeof(::EquipWuxingFormationRequest)},
-        {211, sizeof(::EquipWuxingFormationResponse)},
-        {220, sizeof(::WuxingTowerLeaderboardEntry)},
-        {241, sizeof(::WuxingTowerStateSnapshot)},
-        {302, sizeof(::GetWuxingTowerStateRequest)},
-        {303, sizeof(::GetWuxingTowerStateResponse)},
-        {310, sizeof(::StartWuxingTowerRunRequest)},
-        {319, sizeof(::StartWuxingTowerRunResponse)},
-        {326, sizeof(::PickWuxingTowerSigilRequest)},
-        {333, sizeof(::PickWuxingTowerSigilResponse)},
-        {340, sizeof(::AbandonWuxingTowerRunRequest)},
-        {345, sizeof(::AbandonWuxingTowerRunResponse)},
-        {352, sizeof(::ChooseWuxingRealmBranchRequest)},
-        {359, sizeof(::ChooseWuxingRealmBranchResponse)},
-        {366, sizeof(::ResolveWuxingRealmEventRequest)},
-        {375, sizeof(::ResolveWuxingRealmEventResponse)},
-        {384, sizeof(::SaveBattleBuildBookmarkRequest)},
-        {389, sizeof(::SaveBattleBuildBookmarkResponse)},
-        {398, sizeof(::DeleteBattleBuildBookmarkRequest)},
-        {403, sizeof(::DeleteBattleBuildBookmarkResponse)},
-        {410, sizeof(::GetSeasonStateRequest)},
-        {411, sizeof(::GetSeasonStateResponse)},
-        {418, sizeof(::EquipSeasonSealRequest)},
-        {425, sizeof(::EquipSeasonSealResponse)},
-        {432, sizeof(::CatchupSeasonSealRequest)},
-        {445, sizeof(::CatchupSeasonSealResponse)},
-        {458, sizeof(::SetRetroHonorTargetRequest)},
-        {463, sizeof(::SetRetroHonorTargetResponse)},
-        {470, sizeof(::ExpandSavedBuildSlotsRequest)},
-        {479, sizeof(::ExpandSavedBuildSlotsResponse)},
+        {86, sizeof(::SeasonStateSnapshot)},
+        {169, sizeof(::SavedBattleBuildBookmarkView)},
+        {200, sizeof(::EquipWuxingFormationRequest)},
+        {205, sizeof(::EquipWuxingFormationResponse)},
+        {214, sizeof(::WuxingTowerLeaderboardEntry)},
+        {235, sizeof(::WuxingTowerStateSnapshot)},
+        {296, sizeof(::GetWuxingTowerStateRequest)},
+        {297, sizeof(::GetWuxingTowerStateResponse)},
+        {304, sizeof(::StartWuxingTowerRunRequest)},
+        {313, sizeof(::StartWuxingTowerRunResponse)},
+        {320, sizeof(::PickWuxingTowerSigilRequest)},
+        {327, sizeof(::PickWuxingTowerSigilResponse)},
+        {334, sizeof(::AbandonWuxingTowerRunRequest)},
+        {339, sizeof(::AbandonWuxingTowerRunResponse)},
+        {346, sizeof(::ChooseWuxingRealmBranchRequest)},
+        {353, sizeof(::ChooseWuxingRealmBranchResponse)},
+        {360, sizeof(::ResolveWuxingRealmEventRequest)},
+        {369, sizeof(::ResolveWuxingRealmEventResponse)},
+        {378, sizeof(::SaveBattleBuildBookmarkRequest)},
+        {383, sizeof(::SaveBattleBuildBookmarkResponse)},
+        {392, sizeof(::DeleteBattleBuildBookmarkRequest)},
+        {397, sizeof(::DeleteBattleBuildBookmarkResponse)},
+        {404, sizeof(::GetSeasonStateRequest)},
+        {405, sizeof(::GetSeasonStateResponse)},
+        {412, sizeof(::EquipSeasonSealRequest)},
+        {419, sizeof(::EquipSeasonSealResponse)},
+        {426, sizeof(::CatchupSeasonSealRequest)},
+        {439, sizeof(::CatchupSeasonSealResponse)},
+        {452, sizeof(::SetRetroHonorTargetRequest)},
+        {457, sizeof(::SetRetroHonorTargetResponse)},
+        {464, sizeof(::ExpandSavedBuildSlotsRequest)},
+        {473, sizeof(::ExpandSavedBuildSlotsResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
@@ -7207,182 +7163,182 @@ const char descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto[] A
     "ked\030\007 \001(\010\022\031\n\021is_current_season\030\010 \001(\010\022\027\n\017"
     "is_retro_target\030\t \001(\010\022\035\n\025retro_progress_"
     "points\030\n \001(\rJ\004\010\002\020\003J\004\010\003\020\004R\013season_nameR\020h"
-    "onor_title_name\"\224\001\n\025SeasonWeeklyAffixVie"
+    "onor_title_name\"\216\001\n\025SeasonWeeklyAffixVie"
     "w\022\022\n\nweek_index\030\001 \001(\r\022\020\n\010affix_id\030\002 \001(\r\022"
-    "\014\n\004name\030\003 \001(\t\022\023\n\013description\030\004 \001(\t\022\024\n\014st"
-    "rategy_tip\030\005 \001(\t\022\034\n\024recommended_seal_ids"
-    "\030\006 \003(\r\"\303\t\n\023SeasonStateSnapshot\022\021\n\tavaila"
-    "ble\030\001 \001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\021\n"
-    "\tseason_id\030\003 \001(\r\022\024\n\014starts_at_ms\030\006 \001(\004\022\022"
-    "\n\nends_at_ms\030\007 \001(\004\022\025\n\rserver_now_ms\030\010 \001("
-    "\004\022\030\n\020equipped_seal_id\030\t \001(\r\022\027\n\017progress_"
-    "points\030\n \001(\r\022\022\n\nmax_points\030\013 \001(\r\022\025\n\rbatt"
-    "le_points\030\014 \001(\r\022\026\n\016catchup_points\030\r \001(\r\022"
-    "\036\n\026current_max_health_bps\030\016 \001(\r\022\032\n\022cap_m"
-    "ax_health_bps\030\017 \001(\r\022\033\n\023current_defense_b"
-    "ps\030\020 \001(\r\022\027\n\017cap_defense_bps\030\021 \001(\r\022\026\n\016pve"
-    "_win_points\030\022 \001(\r\022\026\n\016pvp_win_points\030\023 \001("
-    "\r\022\030\n\020pvp_other_points\030\024 \001(\r\022\035\n\025catchup_c"
-    "urrency_type\030\025 \001(\r\022\037\n\027catchup_price_per_"
-    "point\030\026 \001(\004\022%\n\035catchup_remaining_total_p"
-    "rice\030\027 \001(\004\022\030\n\020currency_balance\030\030 \001(\004\022\027\n\017"
-    "can_switch_seal\030\031 \001(\010\022\023\n\013can_catchup\030\032 \001"
-    "(\010\022!\n\031action_unavailable_reason\030\033 \001(\t\022\020\n"
-    "\010revision\030\034 \001(\004\022 \n\005seals\030\035 \003(\0132\021.SeasonS"
-    "ealOption\022*\n\rseason_skills\030\036 \003(\0132\023.Seaso"
-    "nSkillSummary\022\035\n\025equipped_formation_id\030\037"
-    " \001(\r\0223\n\014saved_builds\030  \003(\0132\035.SavedBattle"
-    "BuildBookmarkView\022 \n\006honors\030! \003(\0132\020.Seas"
-    "onHonorView\022,\n\014weekly_affix\030\" \001(\0132\026.Seas"
-    "onWeeklyAffixView\022\023\n\013season_term\030# \001(\r\022\023"
-    "\n\013cycle_index\030$ \001(\r\022\027\n\017cycle_pool_size\030%"
-    " \001(\r\022$\n\034retro_honor_target_season_id\030& \001"
-    "(\r\022#\n\033retro_honor_target_explicit\030\' \001(\010\022"
-    "\034\n\024saved_build_capacity\030( \001(\r\022 \n\030max_sav"
-    "ed_build_capacity\030) \001(\r\022-\n%next_saved_bu"
-    "ild_expand_price_diamond\030* \001(\004J\004\010\004\020\005J\004\010\005"
-    "\020\006R\013season_nameR\013season_desc\"\344\002\n\034SavedBa"
-    "ttleBuildBookmarkView\022\023\n\013bookmark_id\030\001 \001"
-    "(\004\022\r\n\005title\030\002 \001(\t\022\030\n\020source_battle_id\030\003 "
-    "\001(\004\022\030\n\020source_player_id\030\004 \001(\004\022\032\n\022source_"
-    "player_name\030\005 \001(\t\022\020\n\010class_id\030\006 \001(\r\022\024\n\014f"
-    "ormation_id\030\007 \001(\r\022\026\n\016season_seal_id\030\010 \001("
-    "\r\022\033\n\023active_pet_table_id\030\t \001(\r\022\027\n\017active"
-    "_pet_name\030\n \001(\t\022\027\n\017skill_table_ids\030\013 \003(\r"
-    "\022\030\n\020wuxing_sigil_ids\030\014 \003(\r\022\023\n\013saved_at_m"
-    "s\030\r \001(\004\022\022\n\npin_replay\030\016 \001(\010\"3\n\033EquipWuxi"
-    "ngFormationRequest\022\024\n\014formation_id\030\001 \001(\r"
-    "\"\212\001\n\034EquipWuxingFormationResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022\035\n\025equ"
-    "ipped_formation_id\030\002 \001(\r\022#\n\005state\030\003 \001(\0132"
-    "\024.SeasonStateSnapshot\"\331\001\n\033WuxingTowerLea"
-    "derboardEntry\022\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id"
-    "\030\002 \001(\004\022\023\n\013player_name\030\003 \001(\t\022\022\n\nbest_floo"
-    "r\030\004 \001(\r\022\023\n\013best_rounds\030\005 \001(\r\022\024\n\014formatio"
-    "n_id\030\006 \001(\r\022\021\n\tsigil_ids\030\007 \003(\r\022\027\n\017use_fre"
-    "e_preset\030\010 \001(\010\022\031\n\021resonance_element\030\t \001("
-    "\r\"\343\006\n\030WuxingTowerStateSnapshot\022\020\n\010week_k"
-    "ey\030\001 \001(\r\022\022\n\nrun_active\030\002 \001(\010\022\016\n\006run_id\030\003"
-    " \001(\004\022\025\n\rcurrent_floor\030\004 \001(\r\022\022\n\nmax_floor"
-    "s\030\005 \001(\r\022 \n\030current_floor_dungeon_id\030\006 \001("
-    "\r\022%\n\035current_floor_leyline_element\030\007 \001(\r"
-    "\022\030\n\020run_total_rounds\030\010 \001(\r\022\030\n\020active_sig"
-    "il_ids\030\t \003(\r\022\037\n\027pending_offer_sigil_ids\030"
-    "\n \003(\r\022\033\n\023weekly_cleared_mask\030\013 \001(\r\022\031\n\021we"
-    "ekly_best_floor\030\014 \001(\r\022\032\n\022weekly_best_rou"
-    "nds\030\r \001(\r\022\020\n\010revision\030\016 \001(\004\0228\n\022weekly_le"
-    "aderboard\030\017 \003(\0132\034.WuxingTowerLeaderboard"
-    "Entry\022\024\n\014run_week_key\030\020 \001(\r\022\025\n\rrealm_ver"
-    "sion\030\021 \001(\r\022\027\n\017use_free_preset\030\022 \001(\010\022\033\n\023c"
-    "haracter_preset_id\030\023 \001(\r\022\025\n\rpet_preset_i"
-    "d\030\024 \001(\r\022\031\n\021current_node_kind\030\025 \001(\r\022\032\n\022pe"
-    "nding_event_kind\030\026 \001(\r\022 \n\030active_resonan"
-    "ce_element\030\027 \001(\r\022\031\n\021route_choice_mask\030\030 "
-    "\001(\r\022\030\n\020best_rounds_self\030\031 \001(\r\022\032\n\022best_ro"
-    "unds_preset\030\032 \001(\r\022 \n\030weekly_best_floor_p"
-    "reset\030\033 \001(\r\022!\n\031weekly_best_rounds_preset"
-    "\030\034 \001(\r\022\?\n\031weekly_leaderboard_preset\030\035 \003("
-    "\0132\034.WuxingTowerLeaderboardEntry\"\034\n\032GetWu"
-    "xingTowerStateRequest\"o\n\033GetWuxingTowerS"
-    "tateResponse\022&\n\rerror_message\030\001 \001(\0132\017.Ti"
-    "pInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTowe"
-    "rStateSnapshot\"i\n\032StartWuxingTowerRunReq"
-    "uest\022\027\n\017use_free_preset\030\001 \001(\010\022\033\n\023charact"
-    "er_preset_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001("
-    "\r\"o\n\033StartWuxingTowerRunResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005stat"
-    "e\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"H\n\033Pi"
-    "ckWuxingTowerSigilRequest\022\027\n\017expected_ru"
-    "n_id\030\001 \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxi"
-    "ngTowerSigilResponse\022&\n\rerror_message\030\001 "
-    "\001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wu"
-    "xingTowerStateSnapshot\"7\n\034AbandonWuxingT"
-    "owerRunRequest\022\027\n\017expected_run_id\030\001 \001(\004\""
-    "q\n\035AbandonWuxingTowerRunResponse\022&\n\rerro"
-    "r_message\030\001 \001(\0132\017.TipInfoMessage\022(\n\005stat"
-    "e\030\002 \001(\0132\031.WuxingTowerStateSnapshot\"I\n\036Ch"
-    "ooseWuxingRealmBranchRequest\022\027\n\017expected"
-    "_run_id\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseW"
-    "uxingRealmBranchResponse\022&\n\rerror_messag"
-    "e\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132"
-    "\031.WuxingTowerStateSnapshot\"g\n\036ResolveWux"
-    "ingRealmEventRequest\022\027\n\017expected_run_id\030"
-    "\001 \001(\004\022\024\n\014option_index\030\002 \001(\r\022\026\n\016target_bo"
-    "on_id\030\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventR"
-    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
-    "Message\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStat"
-    "eSnapshot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036Sa"
-    "veBattleBuildBookmarkRequest\022/\n\010bookmark"
-    "\030\001 \001(\0132\035.SavedBattleBuildBookmarkView\"\255\001"
-    "\n\037SaveBattleBuildBookmarkResponse\022&\n\rerr"
-    "or_message\030\001 \001(\0132\017.TipInfoMessage\022,\n\005sav"
-    "ed\030\002 \001(\0132\035.SavedBattleBuildBookmarkView\022"
-    "4\n\rall_bookmarks\030\003 \003(\0132\035.SavedBattleBuil"
-    "dBookmarkView\"7\n DeleteBattleBuildBookma"
-    "rkRequest\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!Delet"
-    "eBattleBuildBookmarkResponse\022&\n\rerror_me"
-    "ssage\030\001 \001(\0132\017.TipInfoMessage\0224\n\rall_book"
-    "marks\030\002 \003(\0132\035.SavedBattleBuildBookmarkVi"
-    "ew\"\027\n\025GetSeasonStateRequest\"e\n\026GetSeason"
-    "StateResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
-    "ipInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonSta"
-    "teSnapshot\"<\n\026EquipSeasonSealRequest\022\021\n\t"
-    "season_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027Equi"
-    "pSeasonSealResponse\022&\n\rerror_message\030\001 \001"
-    "(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.Sea"
-    "sonStateSnapshot\"\235\001\n\030CatchupSeasonSealRe"
-    "quest\022\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseas"
-    "on_id\030\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026ex"
-    "pected_currency_type\030\004 \001(\r\022\034\n\024expected_t"
-    "otal_price\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealRe"
+    "\034\n\024recommended_seal_ids\030\006 \003(\rJ\004\010\003\020\004J\004\010\004\020"
+    "\005J\004\010\005\020\006R\004nameR\013descriptionR\014strategy_tip"
+    "\"\303\t\n\023SeasonStateSnapshot\022\021\n\tavailable\030\001 "
+    "\001(\010\022\032\n\022unavailable_reason\030\002 \001(\t\022\021\n\tseaso"
+    "n_id\030\003 \001(\r\022\024\n\014starts_at_ms\030\006 \001(\004\022\022\n\nends"
+    "_at_ms\030\007 \001(\004\022\025\n\rserver_now_ms\030\010 \001(\004\022\030\n\020e"
+    "quipped_seal_id\030\t \001(\r\022\027\n\017progress_points"
+    "\030\n \001(\r\022\022\n\nmax_points\030\013 \001(\r\022\025\n\rbattle_poi"
+    "nts\030\014 \001(\r\022\026\n\016catchup_points\030\r \001(\r\022\036\n\026cur"
+    "rent_max_health_bps\030\016 \001(\r\022\032\n\022cap_max_hea"
+    "lth_bps\030\017 \001(\r\022\033\n\023current_defense_bps\030\020 \001"
+    "(\r\022\027\n\017cap_defense_bps\030\021 \001(\r\022\026\n\016pve_win_p"
+    "oints\030\022 \001(\r\022\026\n\016pvp_win_points\030\023 \001(\r\022\030\n\020p"
+    "vp_other_points\030\024 \001(\r\022\035\n\025catchup_currenc"
+    "y_type\030\025 \001(\r\022\037\n\027catchup_price_per_point\030"
+    "\026 \001(\004\022%\n\035catchup_remaining_total_price\030\027"
+    " \001(\004\022\030\n\020currency_balance\030\030 \001(\004\022\027\n\017can_sw"
+    "itch_seal\030\031 \001(\010\022\023\n\013can_catchup\030\032 \001(\010\022!\n\031"
+    "action_unavailable_reason\030\033 \001(\t\022\020\n\010revis"
+    "ion\030\034 \001(\004\022 \n\005seals\030\035 \003(\0132\021.SeasonSealOpt"
+    "ion\022*\n\rseason_skills\030\036 \003(\0132\023.SeasonSkill"
+    "Summary\022\035\n\025equipped_formation_id\030\037 \001(\r\0223"
+    "\n\014saved_builds\030  \003(\0132\035.SavedBattleBuildB"
+    "ookmarkView\022 \n\006honors\030! \003(\0132\020.SeasonHono"
+    "rView\022,\n\014weekly_affix\030\" \001(\0132\026.SeasonWeek"
+    "lyAffixView\022\023\n\013season_term\030# \001(\r\022\023\n\013cycl"
+    "e_index\030$ \001(\r\022\027\n\017cycle_pool_size\030% \001(\r\022$"
+    "\n\034retro_honor_target_season_id\030& \001(\r\022#\n\033"
+    "retro_honor_target_explicit\030\' \001(\010\022\034\n\024sav"
+    "ed_build_capacity\030( \001(\r\022 \n\030max_saved_bui"
+    "ld_capacity\030) \001(\r\022-\n%next_saved_build_ex"
+    "pand_price_diamond\030* \001(\004J\004\010\004\020\005J\004\010\005\020\006R\013se"
+    "ason_nameR\013season_desc\"\344\002\n\034SavedBattleBu"
+    "ildBookmarkView\022\023\n\013bookmark_id\030\001 \001(\004\022\r\n\005"
+    "title\030\002 \001(\t\022\030\n\020source_battle_id\030\003 \001(\004\022\030\n"
+    "\020source_player_id\030\004 \001(\004\022\032\n\022source_player"
+    "_name\030\005 \001(\t\022\020\n\010class_id\030\006 \001(\r\022\024\n\014formati"
+    "on_id\030\007 \001(\r\022\026\n\016season_seal_id\030\010 \001(\r\022\033\n\023a"
+    "ctive_pet_table_id\030\t \001(\r\022\027\n\017active_pet_n"
+    "ame\030\n \001(\t\022\027\n\017skill_table_ids\030\013 \003(\r\022\030\n\020wu"
+    "xing_sigil_ids\030\014 \003(\r\022\023\n\013saved_at_ms\030\r \001("
+    "\004\022\022\n\npin_replay\030\016 \001(\010\"3\n\033EquipWuxingForm"
+    "ationRequest\022\024\n\014formation_id\030\001 \001(\r\"\212\001\n\034E"
+    "quipWuxingFormationResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022\035\n\025equipped_"
+    "formation_id\030\002 \001(\r\022#\n\005state\030\003 \001(\0132\024.Seas"
+    "onStateSnapshot\"\331\001\n\033WuxingTowerLeaderboa"
+    "rdEntry\022\014\n\004rank\030\001 \001(\r\022\021\n\tplayer_id\030\002 \001(\004"
+    "\022\023\n\013player_name\030\003 \001(\t\022\022\n\nbest_floor\030\004 \001("
+    "\r\022\023\n\013best_rounds\030\005 \001(\r\022\024\n\014formation_id\030\006"
+    " \001(\r\022\021\n\tsigil_ids\030\007 \003(\r\022\027\n\017use_free_pres"
+    "et\030\010 \001(\010\022\031\n\021resonance_element\030\t \001(\r\"\343\006\n\030"
+    "WuxingTowerStateSnapshot\022\020\n\010week_key\030\001 \001"
+    "(\r\022\022\n\nrun_active\030\002 \001(\010\022\016\n\006run_id\030\003 \001(\004\022\025"
+    "\n\rcurrent_floor\030\004 \001(\r\022\022\n\nmax_floors\030\005 \001("
+    "\r\022 \n\030current_floor_dungeon_id\030\006 \001(\r\022%\n\035c"
+    "urrent_floor_leyline_element\030\007 \001(\r\022\030\n\020ru"
+    "n_total_rounds\030\010 \001(\r\022\030\n\020active_sigil_ids"
+    "\030\t \003(\r\022\037\n\027pending_offer_sigil_ids\030\n \003(\r\022"
+    "\033\n\023weekly_cleared_mask\030\013 \001(\r\022\031\n\021weekly_b"
+    "est_floor\030\014 \001(\r\022\032\n\022weekly_best_rounds\030\r "
+    "\001(\r\022\020\n\010revision\030\016 \001(\004\0228\n\022weekly_leaderbo"
+    "ard\030\017 \003(\0132\034.WuxingTowerLeaderboardEntry\022"
+    "\024\n\014run_week_key\030\020 \001(\r\022\025\n\rrealm_version\030\021"
+    " \001(\r\022\027\n\017use_free_preset\030\022 \001(\010\022\033\n\023charact"
+    "er_preset_id\030\023 \001(\r\022\025\n\rpet_preset_id\030\024 \001("
+    "\r\022\031\n\021current_node_kind\030\025 \001(\r\022\032\n\022pending_"
+    "event_kind\030\026 \001(\r\022 \n\030active_resonance_ele"
+    "ment\030\027 \001(\r\022\031\n\021route_choice_mask\030\030 \001(\r\022\030\n"
+    "\020best_rounds_self\030\031 \001(\r\022\032\n\022best_rounds_p"
+    "reset\030\032 \001(\r\022 \n\030weekly_best_floor_preset\030"
+    "\033 \001(\r\022!\n\031weekly_best_rounds_preset\030\034 \001(\r"
+    "\022\?\n\031weekly_leaderboard_preset\030\035 \003(\0132\034.Wu"
+    "xingTowerLeaderboardEntry\"\034\n\032GetWuxingTo"
+    "werStateRequest\"o\n\033GetWuxingTowerStateRe"
     "sponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoM"
-    "essage\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnaps"
-    "hot\022\020\n\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 "
-    "\001(\r\022\026\n\016spent_currency\030\005 \001(\004\"/\n\032SetRetroH"
-    "onorTargetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033"
-    "SetRetroHonorTargetResponse\022&\n\rerror_mes"
-    "sage\030\001 \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001"
-    "(\0132\024.SeasonStateSnapshot\"t\n\034ExpandSavedB"
-    "uildSlotsRequest\022\031\n\021client_request_id\030\001 "
-    "\001(\004\022\031\n\021expected_capacity\030\002 \001(\r\022\036\n\026expect"
-    "ed_price_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBu"
-    "ildSlotsResponse\022&\n\rerror_message\030\001 \001(\0132"
-    "\017.TipInfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014ne"
-    "w_capacity\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025"
-    "\n\rspent_diamond\030\005 \001(\004\022\027\n\017diamond_balance"
-    "\030\006 \001(\004\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnaps"
-    "hot2\310\t\n\027SceneSeasonClientPlayer\022A\n\016GetSe"
-    "asonState\022\026.GetSeasonStateRequest\032\027.GetS"
-    "easonStateResponse\022D\n\017EquipSeasonSeal\022\027."
-    "EquipSeasonSealRequest\032\030.EquipSeasonSeal"
-    "Response\022J\n\021CatchupSeasonSeal\022\031.CatchupS"
-    "easonSealRequest\032\032.CatchupSeasonSealResp"
-    "onse\022S\n\024EquipWuxingFormation\022\034.EquipWuxi"
-    "ngFormationRequest\032\035.EquipWuxingFormatio"
-    "nResponse\022P\n\023GetWuxingTowerState\022\033.GetWu"
-    "xingTowerStateRequest\032\034.GetWuxingTowerSt"
-    "ateResponse\022P\n\023StartWuxingTowerRun\022\033.Sta"
-    "rtWuxingTowerRunRequest\032\034.StartWuxingTow"
-    "erRunResponse\022S\n\024PickWuxingTowerSigil\022\034."
-    "PickWuxingTowerSigilRequest\032\035.PickWuxing"
-    "TowerSigilResponse\022V\n\025AbandonWuxingTower"
-    "Run\022\035.AbandonWuxingTowerRunRequest\032\036.Aba"
-    "ndonWuxingTowerRunResponse\022\\\n\027SaveBattle"
-    "BuildBookmark\022\037.SaveBattleBuildBookmarkR"
-    "equest\032 .SaveBattleBuildBookmarkResponse"
-    "\022b\n\031DeleteBattleBuildBookmark\022!.DeleteBa"
-    "ttleBuildBookmarkRequest\032\".DeleteBattleB"
-    "uildBookmarkResponse\022P\n\023SetRetroHonorTar"
-    "get\022\033.SetRetroHonorTargetRequest\032\034.SetRe"
-    "troHonorTargetResponse\022\\\n\027ChooseWuxingRe"
-    "almBranch\022\037.ChooseWuxingRealmBranchReque"
-    "st\032 .ChooseWuxingRealmBranchResponse\022\\\n\027"
-    "ResolveWuxingRealmEvent\022\037.ResolveWuxingR"
-    "ealmEventRequest\032 .ResolveWuxingRealmEve"
-    "ntResponse\022V\n\025ExpandSavedBuildSlots\022\035.Ex"
-    "pandSavedBuildSlotsRequest\032\036.ExpandSaved"
-    "BuildSlotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200"
-    "\001\001\230\324a\003b\006proto3"
+    "essage\022(\n\005state\030\002 \001(\0132\031.WuxingTowerState"
+    "Snapshot\"i\n\032StartWuxingTowerRunRequest\022\027"
+    "\n\017use_free_preset\030\001 \001(\010\022\033\n\023character_pre"
+    "set_id\030\002 \001(\r\022\025\n\rpet_preset_id\030\003 \001(\r\"o\n\033S"
+    "tartWuxingTowerRunResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001("
+    "\0132\031.WuxingTowerStateSnapshot\"H\n\033PickWuxi"
+    "ngTowerSigilRequest\022\027\n\017expected_run_id\030\001"
+    " \001(\004\022\020\n\010sigil_id\030\002 \001(\r\"p\n\034PickWuxingTowe"
+    "rSigilResponse\022&\n\rerror_message\030\001 \001(\0132\017."
+    "TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.WuxingTo"
+    "werStateSnapshot\"7\n\034AbandonWuxingTowerRu"
+    "nRequest\022\027\n\017expected_run_id\030\001 \001(\004\"q\n\035Aba"
+    "ndonWuxingTowerRunResponse\022&\n\rerror_mess"
+    "age\030\001 \001(\0132\017.TipInfoMessage\022(\n\005state\030\002 \001("
+    "\0132\031.WuxingTowerStateSnapshot\"I\n\036ChooseWu"
+    "xingRealmBranchRequest\022\027\n\017expected_run_i"
+    "d\030\001 \001(\004\022\016\n\006branch\030\002 \001(\r\"s\n\037ChooseWuxingR"
+    "ealmBranchResponse\022&\n\rerror_message\030\001 \001("
+    "\0132\017.TipInfoMessage\022(\n\005state\030\002 \001(\0132\031.Wuxi"
+    "ngTowerStateSnapshot\"g\n\036ResolveWuxingRea"
+    "lmEventRequest\022\027\n\017expected_run_id\030\001 \001(\004\022"
+    "\024\n\014option_index\030\002 \001(\r\022\026\n\016target_boon_id\030"
+    "\003 \001(\r\"\214\001\n\037ResolveWuxingRealmEventRespons"
+    "e\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessag"
+    "e\022(\n\005state\030\002 \001(\0132\031.WuxingTowerStateSnaps"
+    "hot\022\027\n\017granted_boon_id\030\003 \001(\r\"Q\n\036SaveBatt"
+    "leBuildBookmarkRequest\022/\n\010bookmark\030\001 \001(\013"
+    "2\035.SavedBattleBuildBookmarkView\"\255\001\n\037Save"
+    "BattleBuildBookmarkResponse\022&\n\rerror_mes"
+    "sage\030\001 \001(\0132\017.TipInfoMessage\022,\n\005saved\030\002 \001"
+    "(\0132\035.SavedBattleBuildBookmarkView\0224\n\rall"
+    "_bookmarks\030\003 \003(\0132\035.SavedBattleBuildBookm"
+    "arkView\"7\n DeleteBattleBuildBookmarkRequ"
+    "est\022\023\n\013bookmark_id\030\001 \001(\004\"\201\001\n!DeleteBattl"
+    "eBuildBookmarkResponse\022&\n\rerror_message\030"
+    "\001 \001(\0132\017.TipInfoMessage\0224\n\rall_bookmarks\030"
+    "\002 \003(\0132\035.SavedBattleBuildBookmarkView\"\027\n\025"
+    "GetSeasonStateRequest\"e\n\026GetSeasonStateR"
+    "esponse\022&\n\rerror_message\030\001 \001(\0132\017.TipInfo"
+    "Message\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnap"
+    "shot\"<\n\026EquipSeasonSealRequest\022\021\n\tseason"
+    "_id\030\001 \001(\r\022\017\n\007seal_id\030\002 \001(\r\"f\n\027EquipSeaso"
+    "nSealResponse\022&\n\rerror_message\030\001 \001(\0132\017.T"
+    "ipInfoMessage\022#\n\005state\030\002 \001(\0132\024.SeasonSta"
+    "teSnapshot\"\235\001\n\030CatchupSeasonSealRequest\022"
+    "\031\n\021client_request_id\030\001 \001(\004\022\021\n\tseason_id\030"
+    "\002 \001(\r\022\025\n\rpoints_to_buy\030\003 \001(\r\022\036\n\026expected"
+    "_currency_type\030\004 \001(\r\022\034\n\024expected_total_p"
+    "rice\030\005 \001(\004\"\250\001\n\031CatchupSeasonSealResponse"
+    "\022&\n\rerror_message\030\001 \001(\0132\017.TipInfoMessage"
+    "\022#\n\005state\030\002 \001(\0132\024.SeasonStateSnapshot\022\020\n"
+    "\010replayed\030\003 \001(\010\022\024\n\014added_points\030\004 \001(\r\022\026\n"
+    "\016spent_currency\030\005 \001(\004\"/\n\032SetRetroHonorTa"
+    "rgetRequest\022\021\n\tseason_id\030\001 \001(\r\"j\n\033SetRet"
+    "roHonorTargetResponse\022&\n\rerror_message\030\001"
+    " \001(\0132\017.TipInfoMessage\022#\n\005state\030\002 \001(\0132\024.S"
+    "easonStateSnapshot\"t\n\034ExpandSavedBuildSl"
+    "otsRequest\022\031\n\021client_request_id\030\001 \001(\004\022\031\n"
+    "\021expected_capacity\030\002 \001(\r\022\036\n\026expected_pri"
+    "ce_diamond\030\003 \001(\004\"\332\001\n\035ExpandSavedBuildSlo"
+    "tsResponse\022&\n\rerror_message\030\001 \001(\0132\017.TipI"
+    "nfoMessage\022\020\n\010replayed\030\002 \001(\010\022\024\n\014new_capa"
+    "city\030\003 \001(\r\022\024\n\014max_capacity\030\004 \001(\r\022\025\n\rspen"
+    "t_diamond\030\005 \001(\004\022\027\n\017diamond_balance\030\006 \001(\004"
+    "\022#\n\005state\030\007 \001(\0132\024.SeasonStateSnapshot2\310\t"
+    "\n\027SceneSeasonClientPlayer\022A\n\016GetSeasonSt"
+    "ate\022\026.GetSeasonStateRequest\032\027.GetSeasonS"
+    "tateResponse\022D\n\017EquipSeasonSeal\022\027.EquipS"
+    "easonSealRequest\032\030.EquipSeasonSealRespon"
+    "se\022J\n\021CatchupSeasonSeal\022\031.CatchupSeasonS"
+    "ealRequest\032\032.CatchupSeasonSealResponse\022S"
+    "\n\024EquipWuxingFormation\022\034.EquipWuxingForm"
+    "ationRequest\032\035.EquipWuxingFormationRespo"
+    "nse\022P\n\023GetWuxingTowerState\022\033.GetWuxingTo"
+    "werStateRequest\032\034.GetWuxingTowerStateRes"
+    "ponse\022P\n\023StartWuxingTowerRun\022\033.StartWuxi"
+    "ngTowerRunRequest\032\034.StartWuxingTowerRunR"
+    "esponse\022S\n\024PickWuxingTowerSigil\022\034.PickWu"
+    "xingTowerSigilRequest\032\035.PickWuxingTowerS"
+    "igilResponse\022V\n\025AbandonWuxingTowerRun\022\035."
+    "AbandonWuxingTowerRunRequest\032\036.AbandonWu"
+    "xingTowerRunResponse\022\\\n\027SaveBattleBuildB"
+    "ookmark\022\037.SaveBattleBuildBookmarkRequest"
+    "\032 .SaveBattleBuildBookmarkResponse\022b\n\031De"
+    "leteBattleBuildBookmark\022!.DeleteBattleBu"
+    "ildBookmarkRequest\032\".DeleteBattleBuildBo"
+    "okmarkResponse\022P\n\023SetRetroHonorTarget\022\033."
+    "SetRetroHonorTargetRequest\032\034.SetRetroHon"
+    "orTargetResponse\022\\\n\027ChooseWuxingRealmBra"
+    "nch\022\037.ChooseWuxingRealmBranchRequest\032 .C"
+    "hooseWuxingRealmBranchResponse\022\\\n\027Resolv"
+    "eWuxingRealmEvent\022\037.ResolveWuxingRealmEv"
+    "entRequest\032 .ResolveWuxingRealmEventResp"
+    "onse\022V\n\025ExpandSavedBuildSlots\022\035.ExpandSa"
+    "vedBuildSlotsRequest\032\036.ExpandSavedBuildS"
+    "lotsResponse\032\n\200\250\303\001\001\210\250\303\001\001B\016Z\005scene\200\001\001\230\324a\003"
+    "b\006proto3"
 };
 static const ::_pbi::DescriptorTable* PROTOBUF_NONNULL const
     descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_deps[2] = {
@@ -7393,7 +7349,7 @@ static ::absl::once_flag descriptor_table_proto_2fscene_2fplayer_5fseason_2eprot
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto = {
     false,
     false,
-    8054,
+    8048,
     descriptor_table_protodef_proto_2fscene_2fplayer_5fseason_2eproto,
     "proto/scene/player_season.proto",
     &descriptor_table_proto_2fscene_2fplayer_5fseason_2eproto_once,
@@ -8816,10 +8772,7 @@ PROTOBUF_NDEBUG_INLINE SeasonWeeklyAffixView::Impl_::Impl_(
           , from.recommended_seal_ids_
         }
         ,
-        _recommended_seal_ids_cached_byte_size_{0},
-        name_(arena, from.name_),
-        description_(arena, from.description_),
-        strategy_tip_(arena, from.strategy_tip_) {}
+        _recommended_seal_ids_cached_byte_size_{0} {}
 
 SeasonWeeklyAffixView::SeasonWeeklyAffixView(
     ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
@@ -8854,10 +8807,7 @@ PROTOBUF_NDEBUG_INLINE SeasonWeeklyAffixView::Impl_::Impl_(
             PROTOBUF_FIELD_OFFSET(::SeasonWeeklyAffixView, _impl_.recommended_seal_ids_)>()
          }
         ,
-        _recommended_seal_ids_cached_byte_size_{0},
-        name_(arena),
-        description_(arena),
-        strategy_tip_(arena) {}
+        _recommended_seal_ids_cached_byte_size_{0} {}
 
 inline void SeasonWeeklyAffixView::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
   new (&_impl_) Impl_(internal_visibility(), arena);
@@ -8879,9 +8829,6 @@ inline void SeasonWeeklyAffixView::SharedDtor(MessageLite& self) {
   }
   this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
   ABSL_DCHECK(this_.GetArena() == nullptr);
-  this_._impl_.name_.Destroy();
-  this_._impl_.description_.Destroy();
-  this_._impl_.strategy_tip_.Destroy();
   this_._impl_.~Impl_();
 }
 
@@ -8919,24 +8866,13 @@ PROTOBUF_NOINLINE void SeasonWeeklyAffixView::Clear() {
   (void) cached_has_bits;
 
   cached_has_bits = _impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000000fU)) {
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _impl_.recommended_seal_ids_.Clear();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      _impl_.name_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      _impl_.description_.ClearNonDefaultToEmpty();
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      _impl_.strategy_tip_.ClearNonDefaultToEmpty();
-    }
-  }
-  if (BatchCheckHasBit(cached_has_bits, 0x00000030U)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     ::memset(&_impl_.week_index_, 0, static_cast<::size_t>(
         reinterpret_cast<char*>(&_impl_.affix_id_) -
         reinterpret_cast<char*>(&_impl_.week_index_)) + sizeof(_impl_.affix_id_));
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.recommended_seal_ids_.Clear();
+    }
   }
   _impl_._has_bits_.Clear();
   _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
@@ -8962,7 +8898,7 @@ PROTOBUF_NOINLINE void SeasonWeeklyAffixView::Clear() {
 
   cached_has_bits = this_._impl_._has_bits_[0];
   // uint32 week_index = 1;
-  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
     if (this_._internal_week_index() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8971,7 +8907,7 @@ PROTOBUF_NOINLINE void SeasonWeeklyAffixView::Clear() {
   }
 
   // uint32 affix_id = 2;
-  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
     if (this_._internal_affix_id() != 0) {
       target = stream->EnsureSpace(target);
       target = ::_pbi::WireFormatLite::WriteUInt32ToArray(
@@ -8979,38 +8915,8 @@ PROTOBUF_NOINLINE void SeasonWeeklyAffixView::Clear() {
     }
   }
 
-  // string name = 3;
-  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-    if (!this_._internal_name().empty()) {
-      const ::std::string& _s = this_._internal_name();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonWeeklyAffixView.name");
-      target = stream->WriteStringMaybeAliased(3, _s, target);
-    }
-  }
-
-  // string description = 4;
-  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-    if (!this_._internal_description().empty()) {
-      const ::std::string& _s = this_._internal_description();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonWeeklyAffixView.description");
-      target = stream->WriteStringMaybeAliased(4, _s, target);
-    }
-  }
-
-  // string strategy_tip = 5;
-  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-    if (!this_._internal_strategy_tip().empty()) {
-      const ::std::string& _s = this_._internal_strategy_tip();
-      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
-          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "SeasonWeeklyAffixView.strategy_tip");
-      target = stream->WriteStringMaybeAliased(5, _s, target);
-    }
-  }
-
   // repeated uint32 recommended_seal_ids = 6;
-  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
     {
       int byte_size = this_._impl_._recommended_seal_ids_cached_byte_size_.Get();
       if (byte_size > 0) {
@@ -9045,48 +8951,27 @@ PROTOBUF_NOINLINE void SeasonWeeklyAffixView::Clear() {
 
   ::_pbi::Prefetch5LinesFrom7Lines(&this_);
   cached_has_bits = this_._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
-    // repeated uint32 recommended_seal_ids = 6;
-    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      total_size +=
-          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
-              this_._internal_recommended_seal_ids(), 1,
-              this_._impl_._recommended_seal_ids_cached_byte_size_);
-    }
-    // string name = 3;
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!this_._internal_name().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_name());
-      }
-    }
-    // string description = 4;
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!this_._internal_description().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_description());
-      }
-    }
-    // string strategy_tip = 5;
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!this_._internal_strategy_tip().empty()) {
-        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
-                                        this_._internal_strategy_tip());
-      }
-    }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     // uint32 week_index = 1;
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
       if (this_._internal_week_index() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_week_index());
       }
     }
     // uint32 affix_id = 2;
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (this_._internal_affix_id() != 0) {
         total_size += ::_pbi::WireFormatLite::UInt32SizePlusOne(
             this_._internal_affix_id());
       }
+    }
+    // repeated uint32 recommended_seal_ids = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      total_size +=
+          ::_pbi::WireFormatLite::UInt32SizeWithPackedTagSize(
+              this_._internal_recommended_seal_ids(), 1,
+              this_._impl_._recommended_seal_ids_cached_byte_size_);
     }
   }
   return this_.MaybeComputeUnknownFieldsSize(total_size,
@@ -9106,46 +8991,19 @@ void SeasonWeeklyAffixView::MergeImpl(::google::protobuf::MessageLite& to_msg,
   (void)cached_has_bits;
 
   cached_has_bits = from._impl_._has_bits_[0];
-  if (BatchCheckHasBit(cached_has_bits, 0x0000003fU)) {
+  if (BatchCheckHasBit(cached_has_bits, 0x00000007U)) {
     if (CheckHasBit(cached_has_bits, 0x00000001U)) {
-      _this->_internal_mutable_recommended_seal_ids()->MergeFrom(from._internal_recommended_seal_ids());
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
-      if (!from._internal_name().empty()) {
-        _this->_internal_set_name(from._internal_name());
-      } else {
-        if (_this->_impl_.name_.IsDefault()) {
-          _this->_internal_set_name("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
-      if (!from._internal_description().empty()) {
-        _this->_internal_set_description(from._internal_description());
-      } else {
-        if (_this->_impl_.description_.IsDefault()) {
-          _this->_internal_set_description("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
-      if (!from._internal_strategy_tip().empty()) {
-        _this->_internal_set_strategy_tip(from._internal_strategy_tip());
-      } else {
-        if (_this->_impl_.strategy_tip_.IsDefault()) {
-          _this->_internal_set_strategy_tip("");
-        }
-      }
-    }
-    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
       if (from._internal_week_index() != 0) {
         _this->_impl_.week_index_ = from._impl_.week_index_;
       }
     }
-    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
       if (from._internal_affix_id() != 0) {
         _this->_impl_.affix_id_ = from._impl_.affix_id_;
       }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _this->_internal_mutable_recommended_seal_ids()->MergeFrom(from._internal_recommended_seal_ids());
     }
   }
   _this->_impl_._has_bits_[0] |= cached_has_bits;
@@ -9163,20 +9021,15 @@ void SeasonWeeklyAffixView::CopyFrom(const SeasonWeeklyAffixView& from) {
 
 void SeasonWeeklyAffixView::InternalSwap(SeasonWeeklyAffixView* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
   using ::std::swap;
-  auto* arena = GetArena();
-  ABSL_DCHECK_EQ(arena, other->GetArena());
   _internal_metadata_.InternalSwap(&other->_internal_metadata_);
   swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
-  _impl_.recommended_seal_ids_.InternalSwap(&other->_impl_.recommended_seal_ids_);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.name_, &other->_impl_.name_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.description_, &other->_impl_.description_, arena);
-  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.strategy_tip_, &other->_impl_.strategy_tip_, arena);
   ::google::protobuf::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.affix_id_)
       + sizeof(SeasonWeeklyAffixView::_impl_.affix_id_)
       - PROTOBUF_FIELD_OFFSET(SeasonWeeklyAffixView, _impl_.week_index_)>(
           reinterpret_cast<char*>(&_impl_.week_index_),
           reinterpret_cast<char*>(&other->_impl_.week_index_));
+  _impl_.recommended_seal_ids_.InternalSwap(&other->_impl_.recommended_seal_ids_);
 }
 
 ::google::protobuf::Metadata SeasonWeeklyAffixView::GetMetadata() const {
