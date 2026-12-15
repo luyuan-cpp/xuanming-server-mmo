@@ -187,10 +187,6 @@ type Expect struct {
 	OwnerRevision uint64
 	// AllowToken 是这笔业务自己持有的冻结令牌(trade 的人民币寄售),令牌等于它时不算冻结。
 	AllowToken uint64
-	// AllowRemoved:删角墓碑(账号已清空,不可逆)算放行。只给「他已退出、只需与他串行」的收尾用,如 match 关闭已完赛的整队:
-	// 删角成员的票由他自己的删角收尾释放,关单不能永远等他(docs/design/account-deletion.md §6.2)。业务写入不能设它。
-	// 放行后锁到的副本 Account 为空,调用方据此认出他已删除。
-	AllowRemoved bool
 	// Reject 是服务原来的拒绝错误:确定拒绝、自愈后还不过都回它。
 	Reject error
 }
@@ -222,10 +218,6 @@ func Check(fence Fence, lockErr error, expect Expect) error {
 	}
 	if lockErr != nil {
 		return lockErr
-	}
-	// 墓碑不可逆,副本见到它就是终局:不必自愈,也不必比修订号。
-	if expect.AllowRemoved && fence.Account == "" {
-		return nil
 	}
 	if expect.OwnerRevision != 0 {
 		if fence.OwnerRevision > expect.OwnerRevision {

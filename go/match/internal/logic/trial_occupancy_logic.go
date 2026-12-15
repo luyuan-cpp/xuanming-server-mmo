@@ -21,7 +21,16 @@ func AcquireTrialOccupancy(ctx context.Context, s *svc.ServiceContext, in *pb.Ac
 	if !guildCallVerified(ctx, s, pb.MatchInternal_AcquireTrialOccupancy_FullMethodName, in) {
 		return &pb.AcquireTrialOccupancyResponse{Reject: pb.TrialOccupancyReject_TRIAL_OCCUPANCY_REJECT_DENIED}, nil
 	}
-	offender, err := s.Authority.AcquireTrialOccupancy(ctx, in.GetOwnerId(), in.GetRoster(), in.GetTtlMs())
+	var offender uint64
+	var err error
+	for _, role := range in.GetRoster() {
+		if _, err = releaseFinishedTicket(ctx, s, role.GetPlayerId()); err != nil {
+			break
+		}
+	}
+	if err == nil {
+		offender, err = s.Authority.AcquireTrialOccupancy(ctx, in.GetOwnerId(), in.GetRoster(), in.GetTtlMs())
+	}
 	switch {
 	case err == nil:
 		return &pb.AcquireTrialOccupancyResponse{}, nil

@@ -14,6 +14,9 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+# 单测要在 Linux 的 CI 上走到 Windows 分支:改这个常量。改 os.name 会让 pathlib 去造 WindowsPath,在 Linux 上直接抛错。
+_IS_WINDOWS = os.name == "nt"
+
 # Windows 下被 git diff / TGitCache / 杀软等进程瞬时只读 mmap 或占用时，覆盖写已有文件会报
 # ERROR_USER_MAPPED_FILE(映射为 EINVAL/Errno 22)或 PermissionError(EACCES)，短暂退避即可恢复。
 _WINDOWS_WRITE_RETRY_DELAYS: tuple[float, ...] = (0.05, 0.1, 0.2, 0.4, 0.8)
@@ -27,7 +30,7 @@ def _retry_windows_transient_write(path: Path, action: Callable[[], object]) -> 
             return
         except OSError as exc:
             if (
-                os.name != "nt"
+                not _IS_WINDOWS
                 or exc.errno not in (errno.EINVAL, errno.EACCES)
                 or not path.is_file()
             ):

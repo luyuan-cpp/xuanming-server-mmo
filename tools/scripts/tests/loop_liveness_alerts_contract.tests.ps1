@@ -283,8 +283,8 @@ Test-Case 'match 后台循环一族:点位名单钉死;每个调用点的间隔�
     Assert-Equal -Expected 1 -Actual @($calls | Where-Object { -not $_.Point.StartsWith('"') }).Count -Because '只有整队 SQL 恢复的 start(状态, 点位) 用变量传点位名'
     $expectedPoints = @('match.battle_instance_loss', 'match.battle_script_review.purge', 'match.completion_payload.purge', 'match.global', 'match.global.expired.audit', 'match.global.outcome.recover', 'match.global.pool',
         'match.global.ready.scan', 'match.global.spectate.cleanup', 'match.global.spectator_intent.purge', 'match.rank_publish', 'match.request_receipt.purge',
-        'match.team.sql.completed', 'match.team.sql.forming', 'match.team.sql.idle', 'match.team.sql.prepared', 'match.team.sql.queued')
-    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十七个常量,不放实体 id)'
+        'match.team.sql.forming', 'match.team.sql.idle', 'match.team.sql.prepared', 'match.team.sql.queued')
+    Assert-Equal -Expected (@($expectedPoints | Sort-Object) -join ',') -Actual (@($points | Sort-Object) -join ',') -Because 'match_loop_last_run_unixtime 的点位名单(label 值是这十六个常量,不放实体 id)'
 
     # 节拍表:调用点上的间隔写法 → 秒。下面逐项核对每个名字的定义。
     $matchYaml = Read-RepoText -RelativePath 'go/match/etc/match_service.yaml'

@@ -191,6 +191,7 @@
    - 隔离本地/压测的 `"1": 16` 配置，确认首测/开服环境所有主世界地图初始 `desired = 1`。
 2. **灵潮调度与 `WorldMapOverview` 读模型**：
    - 在 `go/scene_manager` 领导者循环新增 `WorldTide` 轮换（每 60 分钟切 1 张已开放白名单野外图，持续 40 分钟）与 `WorldMapOverview` 快照写入 Redis `world_map_overview:{ctl:<zone>}`（汇总各图聚合热度档位、当期灵潮图、推荐线与神秘商人简要落点）。
+   - 总览里各图按 `scene_config_id` 升序下发，这是协议 `WorldMapOverview.maps` 的约定，Go 与 Java 两版一致；配置 `OpenWorldMapIds` 只决定哪些图进总览，不决定先后。现行默认是 `[1, 6, 3, 4]`（2026-12-12 起，沧澜港接替八景岛），下发出来是 1、3、4、6。客户端按地图 ID 查条目（`WorldMapOverviewSnapshot.FindMap`），不看先后。
    - 调整 [mystery_merchant.go](../../go/scene_manager/internal/logic/mystery_merchant.go) 的选线权重：存在当期灵潮图且有合法站位时，按可配权重优先落在该图 1 线。
    - 在 `proto/scene/player_scene.proto` 扩展地图总览查询响应（沿用既有消息追加字段原则，先改源 proto 再用 `dev_tools.ps1 -Command proto-gen-run` 生成并同步客户端 `gen_proto.ps1` / `gen_messageids.ps1` / `client_compile_check.ps1`）。
 3. **地图双端对齐与商人扩点**：

@@ -1,8 +1,8 @@
 # 战斗技能可施放判定与技能面板展示（单一判定链 + 服务端逐技能禁用原因）
 
-> 日期：2026-12-09
+> 日期：2026-12-09（2026-12-13 补目标高亮与聚火角标，见 §2.5）
 > 来源：《论剑 / 人宠会武》V2 交接单任务 E 第 2 条（[ranked-play-v2-ui-handoff.md](../planning/ui-handoff/ranked-play-v2-ui-handoff.md)）
-> 状态：C++ 服务端、Unity 客户端代码与文案已落；**未编译、未运行**，交 Gemini 按 §6.2 跑。Java、Python 版 TODO（§8）。
+> 状态：C++ 服务端、Unity 客户端代码与文案已落。战斗库与 `battle.exe` 在 2026-12-11 的本机构建里已含本改动；**单测与客户端没有运行记录**，交 Gemini 按 §6.2 跑。Java、Python 版 TODO（§8）。
 > 相关：[turn-based-battle-server.md](turn-based-battle-server.md) · [class-skills.md](class-skills.md) · [battle-spectate-tiered-fanout.md](battle-spectate-tiered-fanout.md)
 
 ## 1 需求分析
@@ -104,14 +104,28 @@
   - 删掉 `ResolveSkillBlockReason`、`SkillCategory` 与 `BattleSkillBanModels.IsSkillBlockedByTrialVow`（及其测试段）。
 - 预告短字角标：
   - `CoreGameplayLoopModels.TelegraphShortLabel(intent)` 给出两字短标；
-  - `CollectTelegraphTargetLabels(telegraphs)` 得到「目标 → 重劈·回春」：已结算 / 已取消（Status 4、5）不标，同一目标多条按顺序以「·」连接并去重；
+  - `CollectTelegraphTargetLabels(telegraphs)` 得到「目标 → 重劈·回春」：已发动（Status 3）、已取消（4、5）不标，同一目标多条按顺序以「·」连接并去重；
   - `BattleScreen.SetCoreLoopActorMarkers` 改收这张表，按单位传给名牌；
-  - `BattleUnitView` 在护卫盾标上方加「护卫」字。
+  - `BattleUnitView` 在护卫盾标上方加「护卫」字；
+  - 名牌头顶从上到下固定为「战术标记 → 聚火牌 → 预告短字」，首领身上可能三样同时出现，互不重叠（2026-12-13 修：聚火牌原先压住短字上缘 7 像素）。
+- 目标高亮（2026-12-13 补）：服务端 `ConfiguredTargetAllowed` 在阵营、生死之外还有三条限制，客户端原先只按技能 id 特判了「玄镜映法不认首领」。
+  - 漏掉的两条都在宝宝技能上：「游说退敌」只能对宝宝放，「舍身救主」不能对自己放。点不了的单位也亮着，确认后被服务端拒绝。
+  - 改为 `BattleTargetPresentation.AllowsConfiguredTarget`，读同一份技能表和效果表（`health_cost_mode`、`battle_op`），三条规则与服务端逐条对应，不再按技能 id 特判；只有首领身上「首领不可复制」这句提示还认玄镜映法的 id。
+  - 用正式配表穷举核对：140 个主动技能，人物 / 宝宝施法者，8 类目标，再分生死与逃离，共 5952 种组合，没有一种「客户端能点、服务端会拒」。
+  - 自身技能选中后直接预选本人，不再借用单位点击入口：战术标记已点选时，那个入口会把这次当成给自己发标记，技能反而没选上。
+- 首领试炼「聚火 100% / 溅射 60%」角标（2026-12-13 补）：规则只管**目标上限 ≥ 2 的直接伤害技能**（[boss-trial-planning-ui.md §4.1](../planning/boss-trial-planning-ui.md)），客户端原先只看人物列 `max_targets`。
+  - 群体封印、驱散、减益这类没有直伤的技能也被标上，人物 14 个、宝宝 2 个。
+  - 改为 `DirectDamageTargetCount`：有直伤（含蓄力后直伤）才算，宝宝看 `pet_max_targets`，与服务端 `isMultiTargetSkill` 同口径。用正式表核对过，§4.1 点名的人物与宝宝技能都会标，功能技都不标。
 
 ## 3 思想分析
 
 - **权威在服务端，客户端只展示**：校验和原因出自同一个函数，「按钮亮着却提交失败」「按钮灰着其实能放」两类分叉从结构上消失。
 - **最小下发**：只下发不可施放的技能，只发给本人；不新增 RPC，不新增推送，搭现有状态帧。
+- **哪些下发、哪些由客户端读表**：看依据在哪里。
+  - 依据是战斗内权威数据的（减耗后的耗蓝、封印、冷却、次数），客户端没有完整输入，必须由服务端算好下发。
+  - 依据只有共享配表和公开快照的（目标阵营、只认宝宝、不认首领、目标上限），客户端读同一份表用同一组规则算，不占协议字段，改表两边一起变。
+  - 判定都不按技能 id 写：新技能配上同样的效果就自动生效。
+  - 同一组规则不得不写两份时：两处代码用注释互相指到对方，再用正式配表把所有组合穷举比对一遍，不靠挑几个例子。
 - **水平扩展**：判定是纯函数，输入只有本房间的引擎状态；每帧按收信人计算，代价是本人单位数 × 技能数。不引入任何跨房间、跨节点的共享状态，战斗节点仍是「房间粒度、无共享」，按房间数加减副本即可，不需要 Redis 或锁。
 - **数据强一致**：原因与快照同帧生成；每次状态推送整体覆盖，没有增量补丁错位的可能。
 - **失败封闭**：客户端遇到不认识的原因码显示「当前不可施放」并禁用；服务端提交校验始终兜底。
@@ -126,6 +140,7 @@
 | 受控不再被等待，但客户端仍提交 | 提交边界按 `IsActionLocked` 拒收，混乱也拒收，与面板同口径 |
 | 受控回合被算成挂机 | 本回合开始前记下受控玩家，不累计空闲 |
 | 封物时技能失败降级普攻 | 降级前检查 SealPhysical 与禁物理修正 |
+| 客户端高亮的目标与服务端目标规则分叉 | 两边读同一份配表、同一组规则，代码互指，单测逐条对应；提交校验兜底，被拒后可以重选 |
 | 旧技能按 `cooldown_id` 分组共享冷却，本技能键上没有回合数 | 客户端显示「冷却中」 |
 | 新旧版本混跑 | 项目未上线，服务端与客户端同批发布；proto3 新字段，旧客户端会忽略 |
 
@@ -166,7 +181,7 @@
 
 - 新增 `Assets/Scripts/UI/Ugui/Battle/BattleSkillPanelLogic.cs`（含 `.meta`）。
 - 改 `BattleScreen.cs`、`BattleUnitView.cs`、`UI/Ugui/CoreLoop/BattleCoreHudOverlay.cs`、`Game/CoreLoop/CoreGameplayLoopModels.cs`、`Game/Battle/BattleSkillBanModels.cs`。
-- 单测：新增 `Assets/Tests/EditMode/Battle/BattleSkillPanelLogicTests.cs`（含 `.meta`）；`Role/CoreGameplayLoopTests.cs` 加 `TelegraphTargetLabels_JoinIntentsPerTargetAndSkipResolved`；`Role/TrialJournalClientTests.cs` 删掉已移除函数的测试段并改名为 `V3_InBattleHudVol4TelegraphQuickParryAndTidePhases`。
+- 单测：新增 `Assets/Tests/EditMode/Battle/BattleSkillPanelLogicTests.cs`（含 `.meta`）；`BattleSkillTargetSelectionTests.cs` 加 5 个用例（三条目标规则、直伤目标数、退敌技能只高亮敌方宝宝、战术标记已点选时自身技能照常预选、头顶三样角标不重叠），「玄镜映法」用例改为自带配表行；`Role/CoreGameplayLoopTests.cs` 加 `TelegraphTargetLabels_JoinIntentsPerTargetAndSkipResolved`；`Role/TrialJournalClientTests.cs` 删掉已移除函数的测试段并改名为 `V3_InBattleHudVol4TelegraphQuickParryAndTidePhases`。
 
 ### 6.2 交 Gemini（只跑；红了保留首错原文交回 Claude Code）
 
@@ -178,9 +193,11 @@
    - `pwsh -File tools/sync_tables.ps1`（同步 `UiTextIds.cs` 与多语言包）；
    - `pwsh -File tools/gen_proto.ps1`、`pwsh -File tools/gen_messageids.ps1`（`battle_data.proto` 是客户端可见协议）；
    - `pwsh -File tools/client_compile_check.ps1`，应 0 错误；
-   - EditMode：`BattleSkillPanelLogicTests`、`CoreGameplayLoopTests`、`TrialJournalClientTests` 全过，其余不回归；
+   - EditMode：`BattleSkillPanelLogicTests`、`BattleSkillTargetRangeTests`、`BattleSkillTargetSelectionTests`、`CoreGameplayLoopTests`、`TrialJournalClientTests` 全过，其余不回归；
    - `pwsh -File tools/run_localization_tests.ps1`。
 4. robot：`cd robot`，`go mod vendor`，再 `go build ./... && go vet ./...`。
+
+看结果时注意：`C++ 构建门禁`（`cpp-build-ci.yml`）只编 gate 与 scene，不编战斗节点，也不跑战斗单测。它是绿的，不能当作本改动验证过；以第 2 步的输出为准。
 
 ## 7 本次不改、留给后续的观察
 

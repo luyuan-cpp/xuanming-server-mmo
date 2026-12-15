@@ -57,7 +57,7 @@ class TestFileUtilsWindowsLock(unittest.TestCase):
                 return real_write_bytes(self_path, data)
 
             with (
-                mock.patch.object(file_utils.os, "name", "nt"),
+                mock.patch.object(file_utils, "_IS_WINDOWS", True),
                 mock.patch.object(file_utils.time, "sleep", side_effect=sleeps.append),
                 mock.patch.object(Path, "write_bytes", autospec=True, side_effect=flaky_write_bytes),
             ):
@@ -76,7 +76,7 @@ class TestFileUtilsWindowsLock(unittest.TestCase):
                 raise OSError(errno.EINVAL, "Invalid argument", str(self_path))
 
             with (
-                mock.patch.object(file_utils.os, "name", "nt"),
+                mock.patch.object(file_utils, "_IS_WINDOWS", True),
                 mock.patch.object(file_utils.time, "sleep", side_effect=sleeps.append),
                 mock.patch.object(Path, "write_bytes", autospec=True, side_effect=always_einval),
             ):
@@ -105,7 +105,7 @@ class TestFileUtilsWindowsLock(unittest.TestCase):
                 return real_copyfile(s, d)
 
             with (
-                mock.patch.object(file_utils.os, "name", "nt"),
+                mock.patch.object(file_utils, "_IS_WINDOWS", True),
                 mock.patch.object(file_utils.time, "sleep", side_effect=sleeps.append),
                 mock.patch.object(file_utils.shutil, "copyfile", side_effect=flaky_copyfile),
             ):

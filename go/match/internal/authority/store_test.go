@@ -49,6 +49,7 @@ func cloneTestStore(s *Store) *Store {
 		zones:            s.zones,
 		ratingCurve:      s.ratingCurve,
 		workOwner:        s.workOwner,
+		partitioned:      s.partitioned,
 		deadlineProbe:    s.deadlineProbe,
 		rankedNameLookup: s.rankedNameLookup,
 	}
@@ -59,6 +60,18 @@ func cloneTestStore(s *Store) *Store {
 }
 
 func testStore(t *testing.T) *Store {
+	t.Helper()
+	return openTestStore(t, nil)
+}
+
+// testPartitionedStore 是生产布局的库:热表按 hashPartitionColumns 分了区。一个这样的库就是 576 个分区,只给核对布局与
+// 分区读的用例用;其余用例用不分区的 testStore:分区只影响落位、不改结果,上百个用例都分区会在隔离 TiKV 上攒出几万个 Region。
+func testPartitionedStore(t *testing.T) *Store {
+	t.Helper()
+	return openTestStore(t, hashPartitions())
+}
+
+func openTestStore(t *testing.T, partitions map[string]schemamigrate.HashPartition) *Store {
 	t.Helper()
 	addr := os.Getenv("MATCH_IT_TIDB")
 	if addr == "" {
@@ -86,7 +99,7 @@ func testStore(t *testing.T) *Store {
 	var version, comment string
 	require.NoError(t, install.QueryRowContext(ctx, "SELECT VERSION(),@@version_comment").Scan(&version, &comment))
 	require.Contains(t, strings.ToLower(version+comment), "tidb", "隔离端口必须是真实TiDB，不能回退MySQL")
-	_, e = schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: Tables()})
+	_, e = schemamigrate.Up(ctx, install, schemamigrate.Options{Database: name, Tables: Tables(), HashPartitions: partitions})
 	require.NoError(t, e)
 	require.NoError(t, rolefence.EnsureSchema(ctx, install))
 	require.NoError(t, fixture.GrantProtoTables(ctx, name, Tables()))
@@ -96,7 +109,7 @@ func testStore(t *testing.T) *Store {
 	// 本夹具只验证独立匹配SQL状态机，明确注入P与跨域准入替身；原生夹具覆盖实际原件围栏。
 	s := &Store{DB: db, Secret: []byte("fixture-only-probe-key-00000000000"), Config: config.GlobalMatchConf{Backend: "tidb", HardLatencyMs: 180, CrossRegionWaitSeconds: 30}, roleGuard: func(context.Context, *sql.Tx, []*pb.MatchAuthorityTicketRecord) error { return nil }, entryGuard: func(context.Context, *sql.Tx, []*pb.MatchAuthorityTicketRecord, *matchEntryOriginal) error {
 		return nil
-	}, deadlineProbe: fixtureNoRoomProbe}
+	}, deadlineProbe: fixtureNoRoomProbe, partitioned: partitions != nil}
 	testInstalls.Store(s, install)
 	return s
 }

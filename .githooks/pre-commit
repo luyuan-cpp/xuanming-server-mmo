@@ -3,6 +3,7 @@
 #   - 改到 cpp/：裸指针成员 + 异步回调捕获；
 #   - 改到 go/、robot/、generated/ 或 .gitignore：提交完整性（被 import 的包没入库、vendor 副本落后、索引里的文件名大小写，
 #     tools/scripts/check_commit_completeness.py --staged；2026-12-10 main 红了 11 个模块的三类漏提交，本机编得过，Linux CI 才发现）；
+#   - 改到任何 *.xlsx：同一个脚本查配置表是不是完整的工作簿（2026-12-12 一张 22 字节的空壳表推上了 main）；
 #   - 改到任何 *.go：Go 排版（这次改到的 *.go 必须是 gofmt 的输出，tools/scripts/check_go_format.py --staged；需要 PATH 上有 gofmt）。
 # 每个检出启用一次：git config core.hooksPath .githooks
 set -eu
@@ -13,7 +14,8 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 STAGED_CPP="$(git -C "$REPO_ROOT" diff --cached --name-only --diff-filter=ACMR -- cpp/)"
 STAGED_GO_SIDE="$(git -C "$REPO_ROOT" diff --cached --name-only -- go/ robot/ generated/ .gitignore)"
 STAGED_GO_SOURCE="$(git -C "$REPO_ROOT" diff --cached --name-only --diff-filter=ACMR -- '*.go')"
-if [ -z "$STAGED_CPP" ] && [ -z "$STAGED_GO_SIDE" ] && [ -z "$STAGED_GO_SOURCE" ]; then
+STAGED_WORKBOOK="$(git -C "$REPO_ROOT" diff --cached --name-only --diff-filter=ACMR -- '*.xlsx')"
+if [ -z "$STAGED_CPP" ] && [ -z "$STAGED_GO_SIDE" ] && [ -z "$STAGED_GO_SOURCE" ] && [ -z "$STAGED_WORKBOOK" ]; then
     exit 0
 fi
 
@@ -55,7 +57,7 @@ if [ -n "$STAGED_CPP" ]; then
         fi
     done
 fi
-if [ -n "$STAGED_GO_SIDE" ]; then
+if [ -n "$STAGED_GO_SIDE" ] || [ -n "$STAGED_WORKBOOK" ]; then
     if ! run_checker "$COMPLETENESS_CHECKER"; then
         STATUS=1
     fi

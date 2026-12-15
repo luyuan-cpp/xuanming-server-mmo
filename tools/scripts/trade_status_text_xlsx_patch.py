@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -95,9 +96,17 @@ def file_digest(path: Path) -> str:
 
 
 def save_unless_changed(wb, path: Path, loaded_digest: str) -> None:
-    if file_digest(path) != loaded_digest:
-        sys.exit(f"{path.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
-    wb.save(path)
+    """先写同目录的临时文件并落盘，再原子替换。直接往原文件上写，写到一半断电就只剩空壳（2026-12-12 UiText_WorldAndCore.xlsx 因此只剩 22 字节）。"""
+    temp = path.with_name(path.name + ".tmp")
+    try:
+        wb.save(temp)
+        with temp.open("r+b") as f:
+            os.fsync(f.fileno())
+        if file_digest(path) != loaded_digest:
+            sys.exit(f"{path.name} was changed by another process after this script loaded it; nothing was written, rerun this script")
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def patch_additions(ledger: dict[str, str], additions: list[tuple[int, str, str, str, str]], dry_run: bool) -> None:

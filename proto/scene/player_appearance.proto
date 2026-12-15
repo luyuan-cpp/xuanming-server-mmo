@@ -25,7 +25,7 @@ message CharacterAppearanceEntry
 {
 	uint32 config_id = 1;     // CharacterAppearance.id(永久主键)
 	string appearance_id = 2; // 稳定资源外观 ID(如 "00_reference_topright_boy")
-	// 原 name：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（CharacterAppearance 表）。
+	// 原 name：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（CharacterAppearance 表）。
 	reserved 3;
 	reserved "name";
 	uint32 sort_order = 4;    // 界面排序(升序)
@@ -40,7 +40,7 @@ message CharacterAppearanceSeriesProgress
 {
 	uint32 series_id = 1;                    // AppearanceSeries.id
 	string series_key = 2;                   // 稳定系列标识符(如 "lantern_courtyard")
-	// 原 name/completion_badge_name/epilogue_title：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（AppearanceSeries 表，按 series_id）。
+	// 原 name/completion_badge_name/epilogue_title：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（AppearanceSeries 表，按 series_id）。
 	reserved 3, 8, 9;
 	reserved "name", "completion_badge_name", "epilogue_title";
 	uint32 sort_order = 4;                   // 图鉴展示排序(升序)
@@ -100,7 +100,7 @@ message ShowcaseCosmeticEntry
 	uint32 config_id = 1;             // CosmeticShowcase.id
 	string cosmetic_key = 2;
 	uint32 slot_kind = 3;             // 1=脚底阵纹 2=入场/胜利横幅 3=聊天气泡 4=分享卡底纹 5=名片底纹
-	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（CosmeticShowcase 表）。
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（CosmeticShowcase 表）。
 	reserved 4, 13, 14;
 	reserved "name", "acquire_hint", "desc";
 	string asset_key = 5;
@@ -118,7 +118,7 @@ message PetCosmeticEntry
 {
 	uint32 config_id = 1;            // PetCosmetic.id(永久主键)
 	string cosmetic_key = 2;         // 稳定外观标识键
-	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（PetCosmetic 表）。
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（PetCosmetic 表）。
 	reserved 3, 10, 11;
 	reserved "name", "acquire_hint", "desc";
 	uint32 target_pet_table_id = 4;  // 适用灵宠种类 ID(0 = 通用)
@@ -145,7 +145,7 @@ message SkillVfxCosmeticEntry
 {
 	uint32 config_id = 1;            // SkillVfxCosmetic.id(永久主键)
 	string vfx_key = 2;              // 稳定特效标识键
-	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（SkillVfxCosmetic 表）。
+	// 原 name/acquire_hint/desc：展示文字由客户端按 config_id 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（SkillVfxCosmetic 表）。
 	reserved 3, 12, 13;
 	reserved "name", "acquire_hint", "desc";
 	uint32 skill_table_id = 4;       // 适用技能 ID(Skill.id)

@@ -11,24 +11,47 @@ import (
 	rankpb "proto/rank"
 )
 
-// 分片条件:没绑归属 = 全部片(不加条件);一片都不归 = 什么都不读;部分片 = 只读这些片,片号只走绑定参数。
-func TestWorkShardFilterKeepsOnlyOwnedShards(t *testing.T) {
-	var s Store
-	clause, args := s.WorkShardFilter(workFormationRecovery, "battle_id")
-	require.Equal(t, "1=1", clause, "没绑归属判定:全部片归本副本,不加条件")
-	require.Empty(t, args)
+// 分片扫描:没绑归属 = 全部片(不加条件);一片都不归 = 什么都不读;部分片 = 只读这些片,片号只走绑定参数。
+// 热表分了区的库上,来源再收窄到同号的那几个分区,归属条件不变。
+func TestWorkShardScanReadsOnlyOwnedShards(t *testing.T) {
+	for _, tc := range []struct {
+		partitioned bool
+		ownedSource string
+	}{
+		{partitioned: false, ownedSource: "match_formation"},
+		{partitioned: true, ownedSource: "match_formation PARTITION (p3,p17)"},
+	} {
+		s := &Store{partitioned: tc.partitioned}
+		source, owned, args := s.WorkShardScan(workFormationRecovery, "match_formation")
+		require.Equal(t, "match_formation", source)
+		require.Equal(t, "1=1", owned, "没绑归属判定:全部片归本副本,不加条件")
+		require.Empty(t, args)
 
-	s.BindWorkOwner(func(string) bool { return false })
-	clause, args = s.WorkShardFilter(workFormationRecovery, "battle_id")
-	require.Equal(t, "1=0", clause, "一片都不归本副本:什么都不读,交给负责的副本")
-	require.Empty(t, args)
+		s.BindWorkOwner(func(string) bool { return false })
+		source, owned, args = s.WorkShardScan(workFormationRecovery, "match_formation")
+		require.Equal(t, "match_formation", source)
+		require.Equal(t, "1=0", owned, "一片都不归本副本:什么都不读,交给负责的副本")
+		require.Empty(t, args)
 
-	s.BindWorkOwner(func(key string) bool { return key == "formation:3" || key == "formation:17" })
-	clause, args = s.WorkShardFilter(workFormationRecovery, "battle_id")
-	require.Equal(t, "MOD(battle_id,64) IN(?,?)", clause)
-	require.Equal(t, []any{3, 17}, args)
+		s.BindWorkOwner(func(key string) bool { return key == "formation:3" || key == "formation:17" })
+		source, owned, args = s.WorkShardScan(workFormationRecovery, "match_formation")
+		require.Equal(t, tc.ownedSource, source)
+		require.Equal(t, "MOD(battle_id,64) IN(?,?)", owned)
+		require.Equal(t, []any{3, 17}, args)
+	}
 
 	require.True(t, (*Store)(nil).ownsWork(rankWorkKey(3, 1)), "nil Store 与没绑一样:全部归本副本")
+}
+
+// 撮合子池与恢复车道按 id 取模挑行:取模数整除 64 时只读每隔那么多个的几个分区;不整除、不取模、库没分区时都是整张表。
+func TestModuloSourceReadsOnlyMatchingPartitions(t *testing.T) {
+	s := &Store{partitioned: true}
+	require.Equal(t, "team_launch PARTITION (p5,p37)", s.moduloSource("team_launch", 32, 5))
+	require.Equal(t, "match_formation PARTITION (p3,p19,p35,p51)", s.moduloSource("match_formation", ExpiredOutcomeLanes, 3))
+	require.Equal(t, "team_launch", s.moduloSource("team_launch", 3, 1), "不整除:同余的行散在全部分区")
+	require.Equal(t, "team_launch", s.moduloSource("team_launch", 1, 0))
+	require.Equal(t, "team_launch", s.moduloSource("team_launch", 0, 0))
+	require.Equal(t, "team_launch", (&Store{}).moduloSource("team_launch", 32, 5))
 }
 
 func pendingBattleIDs(t *testing.T, s *Store) []uint64 {

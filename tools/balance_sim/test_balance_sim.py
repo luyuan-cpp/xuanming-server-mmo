@@ -9,9 +9,17 @@ import sys
 if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from tools.balance_sim.combat_sim import (
-        _add_dot,
+        K_CONFUSION,
+        K_FREEZE,
+        K_SEAL_MAGIC,
+        K_SEAL_PHYSICAL,
+        _add_modifier,
+        _add_state,
+        _choose_action,
         _detonate_dots,
         _extend_dots,
+        _is_active,
+        _state_rounds,
         allocate_weighted_points,
         build_dungeon_monsters,
         build_pet_actor,
@@ -25,9 +33,17 @@ if __package__ is None or __package__ == "":
     from tools.balance_sim.xlsx_loader import load_all_tables
 else:
     from .combat_sim import (
-        _add_dot,
+        K_CONFUSION,
+        K_FREEZE,
+        K_SEAL_MAGIC,
+        K_SEAL_PHYSICAL,
+        _add_modifier,
+        _add_state,
+        _choose_action,
         _detonate_dots,
         _extend_dots,
+        _is_active,
+        _state_rounds,
         allocate_weighted_points,
         build_dungeon_monsters,
         build_pet_actor,
@@ -117,7 +133,7 @@ def test_periodic_damage_follows_engine_rules() -> None:
         target = build_player_actor(bundle, 1, 1, 1, level=30)
         target.shields = [{"cap": 10**6, "rounds": 2, "filter": 0}]
         for kind in kinds:
-            _add_dot(target, {"kind": kind, "key": kind, "dmg": 100, "rounds": 3, "extended": False})
+            _add_state(target.dots, {"kind": kind, "key": kind, "dmg": 100, "rounds": 3}, "dmg")
         return target
 
     # 10031 needs Poison AND Burn; 16006 detonates whichever is present.
@@ -136,11 +152,71 @@ def test_periodic_damage_follows_engine_rules() -> None:
     for _ in range(2):
         _extend_dots(target, buffs[100290])
     assert target.dots[0]["rounds"] == 4
-    _add_dot(target, {"kind": 7, "key": 7, "dmg": 99, "rounds": 3, "extended": False})
+    _add_state(target.dots, {"kind": 7, "key": 7, "dmg": 99, "rounds": 3}, "dmg")
     assert (target.dots[0]["dmg"], target.dots[0]["rounds"]) == (100, 4)
-    _add_dot(target, {"kind": 7, "key": 7, "dmg": 101, "rounds": 3, "extended": False})
+    _add_state(target.dots, {"kind": 7, "key": 7, "dmg": 101, "rounds": 3}, "dmg")
     _extend_dots(target, buffs[100290])
     assert len(target.dots) == 1 and (target.dots[0]["dmg"], target.dots[0]["rounds"]) == (101, 3)
+
+
+def test_skills_are_cast_and_sealed_like_the_engine() -> None:
+    """Guards against a skill column disappearing: without it everybody silently falls back to basic attacks."""
+    bundle = load_all_tables()
+    skills, buffs = bundle.by_id("Skill"), bundle.by_id("Buff")
+    assert all(_is_active(skills[s]) for s in (1101, 1301, 10002, 10010))
+    assert not any(_is_active(skills[s]) for s in (1106, 1306, 12005, 13001, 14001))
+
+    for class_id in (1, 2, 3, 4):
+        actor, enemy = (build_player_actor(bundle, i, i - 1, class_id, level=30) for i in (1, 2))
+        actor.hp = actor.max_hp // 2  # gives the healer something to heal
+        assert _choose_action(actor, [actor], [enemy], skills, buffs, 1, random.Random(1))[0] == "skill", class_id
+
+    trained = build_player_actor(bundle, 1, 0, 1, level=85)
+    skills[1108]["passive_percent"] = 0.0  # this bundle is ours alone
+    assert trained.max_hp > build_player_actor(bundle, 1, 0, 1, level=85).max_hp, "class passives must count"
+
+    sealed = build_player_actor(bundle, 1, 0, 1, level=30)
+    sealed.controls = {K_SEAL_MAGIC: 2}
+    assert [sealed.seal_allows(skills[s]) for s in (10006, 10010, 1201, 1301, 10002)] == [False, True, False, True, True]
+    sealed.controls = {K_SEAL_PHYSICAL: 2}
+    assert [sealed.seal_allows(skills[s]) for s in (10006, 10010, 1101, 1103, 10002)] == [True, True, False, True, False]
+
+
+def test_states_last_and_stack_like_the_engine() -> None:
+    """Round clock of TickConfiguredBuffs, cooldown storage of the two skill models, strongest-only modifiers."""
+    bundle = load_all_tables()
+    skills, buffs = bundle.by_id("Skill"), bundle.by_id("Buff")
+
+    def duel(**skill_args):
+        return [build_player_actor(bundle, i, i - 1, 1, level=30, **skill_args) for i in (1, 2)]
+
+    # A one-round control holds through the next full round (modern_skill_test: FreezeBlocksDamageAndNewControlUntilItExpires).
+    assert [_state_rounds(buffs[b]) for b in (100380, 100240, 100181, 120050)] == [2, 3, 3, None]
+    for max_rounds, acted in ((2, False), (3, True)):
+        attacker, frozen = duel()
+        frozen.controls = {K_FREEZE: _state_rounds(buffs[100380])}
+        simulate_battle(bundle, [attacker], [frozen], random.Random(1), max_rounds=max_rounds)
+        assert (attacker.hp < attacker.max_hp) == acted, max_rounds
+
+    # Confusion never turns on the actor itself: with nobody else around it defends.
+    attacker, confused = duel()
+    confused.controls = {K_CONFUSION: 2}
+    simulate_battle(bundle, [attacker], [confused], random.Random(1), max_rounds=1)
+    assert confused.defending and attacker.hp == attacker.max_hp
+
+    # After the round they were cast in: configured skills store the table value, class skills one round more.
+    for skill_id, stored_extra in ((10039, 0), (1102, 1)):
+        caster, target = duel(skills=[skill_id], spam_skill_id=skill_id)
+        simulate_battle(bundle, [caster], [target], random.Random(1), max_rounds=1)
+        assert caster.cooldowns.get(skill_id, 0) == skills[skill_id]["cooldown_rounds"] + stored_extra - 1, skill_id
+
+    # Same direction: the strongest counts; opposite directions add up.
+    target, _ = duel()
+    _add_modifier(target, buffs[100181])
+    _add_modifier(target, buffs[150011])
+    assert target.mod(3) == -0.25
+    _add_modifier(target, buffs[153041])
+    assert abs(target.mod(3) - -0.13) < 1e-9
 
 
 def test_compliance_audit_detects_known_anomalies() -> None:
@@ -160,5 +236,7 @@ if __name__ == "__main__":
     test_cpp_formula_parity()
     test_deterministic_combat_and_boss_scale()
     test_periodic_damage_follows_engine_rules()
+    test_skills_are_cast_and_sealed_like_the_engine()
+    test_states_last_and_stack_like_the_engine()
     test_compliance_audit_detects_known_anomalies()
     print("ALL BALANCE_SIM UNIT TESTS PASSED")

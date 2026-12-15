@@ -135,3 +135,58 @@ func TestMaintainQueuedTeamRefusesDifferentOrFormedTicket(t *testing.T) {
 		})
 	}
 }
+
+// 开局失败收尾时,整队里只要有一张票已经终止或测速过期,整单就撤出队列、不再放回去;票还挂在别的局上照旧拒绝。
+// 修复前「票已终止」回 ErrDirectConflict,恢复循环每轮都失败:整单停在 state3,全队锁着、排不了下一局。
+func TestFinishTeamLaunchWithdrawsUnitWithEndedMemberTicket(t *testing.T) {
+	const stamp, battleID = uint64(1000), uint64(9001)
+	profile, err := proto.Marshal(&pb.MatchNetworkProfile{PlanId: "plan", SessionBinding: "bound", Receipts: []*pb.NetworkProbeReceipt{{
+		Grant: &pb.NetworkProbeGrant{PhysicalRegion: 1, ExpiresAtMs: stamp + 1000}, RttMs: 40, SampleCount: 3, MeasuredAtMs: stamp, ExpiresAtMs: stamp + 1000}}})
+	require.NoError(t, err)
+	cases := []struct {
+		name      string
+		change    func(*pb.MatchAuthorityTicketRecord)
+		withdrawn bool
+		culprit   uint64
+		err       error
+	}{
+		{"blamed member", func(v *pb.MatchAuthorityTicketRecord) { v.State = 4 }, true, 11, nil},
+		{"ticket ended by its own expiry", func(v *pb.MatchAuthorityTicketRecord) { v.State, v.ExpiresMs = 4, stamp }, true, 0, nil},
+		{"ticket expired but still queued", func(v *pb.MatchAuthorityTicketRecord) { v.ExpiresMs = stamp }, true, 0, nil},
+		{"ticket ended in another battle", func(v *pb.MatchAuthorityTicketRecord) { v.State, v.FormationId = 4, battleID+1 }, false, 0, ErrDirectConflict},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			recorder := newSQLTraceRecorder()
+			s := sqlTraceStore(t, recorder)
+			launch, group, _ := sqlTraceTeamLaunch(t, pb.MatchMode_MATCH_MODE_PVP_TEAM)
+			launch.State, launch.BattleId = 3, battleID
+			for _, ticket := range group {
+				ticket.State, ticket.ExpiresMs, ticket.NetworkProfile = 1, stamp+1000, profile
+			}
+			tc.change(group[0])
+			nextTicket := 0
+			recorder.query = func(statement string) *sqlTraceRows {
+				switch {
+				case strings.HasPrefix(statement, "SELECT CAST(UNIX_TIMESTAMP"):
+					return sqlTraceRow(stamp)
+				case strings.HasPrefix(statement, "SELECT "+ticketColumns+" FROM match_authority_ticket"):
+					row := sqlTraceTicketRow(group[nextTicket])
+					nextTicket++
+					return row
+				}
+				return nil
+			}
+			tx, err := s.DB.BeginTx(context.Background(), nil)
+			require.NoError(t, err)
+			defer tx.Rollback()
+			withdrawn, culprit, err := s.FinishTeamLaunchTx(context.Background(), tx, launch, 5)
+			require.ErrorIs(t, err, tc.err)
+			require.Equal(t, tc.withdrawn, withdrawn)
+			require.Equal(t, tc.culprit, culprit)
+			if tc.err == nil {
+				requireReachedStatement(t, recorder.recorded(), "UPDATE team_launch SET state=?,battle_id=0")
+			}
+		})
+	}
+}

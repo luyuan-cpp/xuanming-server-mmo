@@ -499,9 +499,10 @@ python3 -m unittest discover -s tools/scripts/tests -p 'test_launch_irreversible
 
 本机能编过、Linux 上的 CI 却缺文件的三类情况，不用编译就查出来：被 import 的本仓 Go 包目录里没有会被提交的文件
 （例如被 `.gitignore` 忽略的生成目录）；`vendor` 里本仓模块的副本与源目录不同；索引里的路径大小写与磁盘上不一致
-（第三条只在不分大小写的文件系统上查得出，所以交付 Go 或生成物改动之前在本机也跑一次）。有发现就以退出码 1 失败；
+（第三条只在不分大小写的文件系统上查得出，所以交付 Go 或生成物改动之前在本机也跑一次）。另外查每个 `.xlsx` 是不是
+完整的工作簿，写到一半被打断的空壳表进不了 `main`。有发现就以退出码 1 失败；
 CI 由 `.github/workflows/commit-completeness.yml` 在每次提交上运行。带 `--staged` 时只查暂存区（文件表和内容都取自索引），
-提交前钩子 `.githooks/pre-commit` 在暂存区改到 `go/`、`robot/`、`generated/` 或 `.gitignore` 时这样跑它
+提交前钩子 `.githooks/pre-commit` 在暂存区改到 `go/`、`robot/`、`generated/`、`.gitignore` 或任何 `.xlsx` 时这样跑它
 （每个检出启用一次 `git config core.hooksPath .githooks`）。规则和红了怎么改都只写在脚本头注释里。
 
 ```bash

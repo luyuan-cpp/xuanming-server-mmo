@@ -27,6 +27,9 @@ K_BOSS_MOMENTUM_STEP_PCT = 10
 K_BOSS_EXPOSED_FULL_PCT = 50
 K_BOSS_EXPOSED_PARTIAL_PCT = 20
 K_APTITUDE_BASE = 10000
+K_ROUND_SECONDS = 6  # kRoundDurationMs: class skill buffs store seconds
+# BattleStateKind values that stop an actor from acting
+K_SEAL_ACTIVE, K_SEAL_MAGIC, K_SEAL_PHYSICAL, K_CONFUSION, K_SLEEP, K_FREEZE = range(1, 7)
 
 # Five-Element Formations from wuxing_expansion_rules.h kFormations
 FORMATIONS = {
@@ -106,6 +109,12 @@ def pick_best_equip_tier(level: int) -> int:
     return best
 
 
+def _total_modifier(entries: list[dict[str, Any]], stat: int) -> float:
+    """Strongest gain plus strongest loss: modifiers of one stat never add up in the same direction (ModifierSelection)."""
+    ratios = [e["ratio"] for e in entries if e["stat"] == stat]
+    return max([0.0, *ratios]) + min([0.0, *ratios])
+
+
 @dataclass
 class CombatActor:
     actor_id: int
@@ -148,11 +157,10 @@ class CombatActor:
     defending: bool = False
     cooldowns: dict[int, int] = field(default_factory=dict)
     shields: list[dict[str, Any]] = field(default_factory=list)
-    buffs: list[dict[str, Any]] = field(default_factory=list)
+    buffs: list[dict[str, Any]] = field(default_factory=list)  # modifiers: key, stat, ratio, rounds (None = whole battle)
     dots: list[dict[str, Any]] = field(default_factory=list)
     controls: dict[int, int] = field(default_factory=dict)  # state_kind -> rem_rounds
-    mods: dict[int, float] = field(default_factory=lambda: defaultdict(float))
-    class_buffs: dict[int, float] = field(default_factory=dict)  # mod key -> strongest/weakest
+    class_buffs: list[dict[str, Any]] = field(default_factory=list)  # class skill modifiers, same shape as buffs
     growing_stacks: dict[int, int] = field(default_factory=dict)
     revive_mark: dict[str, Any] | None = None
     vuln_stacks: int = 0
@@ -173,18 +181,34 @@ class CombatActor:
         return self.hp > 0 and not self.retreated
 
     def is_hard_controlled(self) -> bool:
-        return (5 in self.controls) or (6 in self.controls)
+        return K_SLEEP in self.controls or K_FREEZE in self.controls
 
-    def can_cast_skill(self, dmg_type: int, is_active: bool = True) -> bool:
-        if 5 in self.controls or 6 in self.controls or 4 in self.controls:
+    def mod(self, stat: int) -> float:
+        return _total_modifier(self.buffs, stat)
+
+    def physical_sealed(self) -> bool:
+        return K_SEAL_PHYSICAL in self.controls or self.mod(23) > 0
+
+    def seal_allows(self, srow: dict[str, Any]) -> bool:
+        """Configured skills are sealed by action tag, class skills by damage type and only when aimed at enemies."""
+        if K_SEAL_ACTIVE in self.controls:
             return False
-        if is_active and 1 in self.controls:
+        if int(srow.get("battle_model", 0) or 0) == 1:
+            tags = int(srow.get("action_tags", 0) or 0)
+        elif int(srow.get("target_team", 1) or 1) == 1:
+            tags = 1 if int(srow.get("damage_type", 0) or 0) == 1 else 2
+        else:
+            tags = 0
+        if tags & 1 and self.physical_sealed():
             return False
-        if dmg_type == 1 and (3 in self.controls or self.mods.get(23, 0.0) > 0):
-            return False
-        if dmg_type == 0 and (2 in self.controls or self.mods.get(24, 0.0) > 0):
-            return False
-        return True
+        return not (tags & 2 and (K_SEAL_MAGIC in self.controls or self.mod(24) > 0))
+
+
+def _is_active(srow: dict[str, Any]) -> bool:
+    """PlayerSkillSystem::IsPassiveSkill: configured skills say it in ability_kind, class skills by having a passive stat."""
+    if int(srow.get("battle_model", 0) or 0) == 1:
+        return int(srow.get("ability_kind", 0) or 0) == 1
+    return not srow.get("passive_stat")
 
 
 def build_player_actor(
@@ -340,12 +364,11 @@ def build_player_actor(
         if rk <= 0:
             continue
         skill_ranks[sid] = rk
-        cat = str(srow.get("category", "") or "")
-        if cat == "主动":
+        if _is_active(srow):
             # Keep active skills either from configured override or class skills
             if skills is None or sid in extra_skills:
                 unlocked_actives.append(sid)
-        elif cat == "被动":
+        else:
             pstat = str(srow.get("passive_stat", "") or "")
             ppct = float(srow.get("passive_percent", 0.0) or 0.0)
             factor = 1.0 + 0.05 * (rk - 1) if sid < 10000 else 1.0
@@ -365,9 +388,7 @@ def build_player_actor(
             elif pstat == "speed":
                 passive_bps["speed"] += val
             if sid >= 10000:
-                unlocked_actives.append(sid)  # Keep passives in skill list so battle init_effect activates
-        elif sid >= 10000:
-            unlocked_actives.append(sid)
+                unlocked_actives.append(sid)  # Keep passive / pursuit / opening skills in the list so init_effect activates
 
     if skills is None:
         combat_skills = unlocked_actives
@@ -606,8 +627,8 @@ def build_dungeon_monsters(
     return monsters, meta
 
 
-def _apply_class_buff_mult(actor: CombatActor, key: int) -> float:
-    return max(0.1, 1.0 + actor.class_buffs.get(key, 0.0))
+def _apply_class_buff_mult(actor: CombatActor, stat: int) -> float:
+    return max(0.1, 1.0 + _total_modifier(actor.class_buffs, stat))
 
 
 def _calc_damage(
@@ -619,22 +640,23 @@ def _calc_damage(
     rng: random.Random,
     is_pvp: bool = True,
     rank: int = 1,
-    is_primary: bool = True,
-    is_multi: bool = False,
+    focused: bool = False,
     escalation_stacks: int = 0,
-    ignore_def_pct: float = 0.0,
 ) -> tuple[int, bool]:
+    dodge = min(0.75, target.mod(7))
+    if dodge > 0 and rng.random() < dodge:
+        return 0, False
     # Attack selection matching combat_damage_rules.h & configured_battle_effects.cpp
     if dmg_type == 1:
-        raw_atk = attacker.phys_atk * _apply_class_buff_mult(attacker, 1) * max(0.1, 1.0 + attacker.mods.get(1, 0.0))
+        raw_atk = attacker.phys_atk * _apply_class_buff_mult(attacker, 1) * max(0.1, 1.0 + attacker.mod(1))
     else:
-        raw_atk = attacker.mag_atk * max(0.1, 1.0 + attacker.mods.get(2, 0.0))
+        raw_atk = attacker.mag_atk * max(0.1, 1.0 + attacker.mod(2))
     raw = base_dmg * (1.0 + attacker.strength * 0.1) + raw_atk * atk_mult
 
     tgt_lvl = max(1, min(K_MAX_LEVEL, target.level))
     lvl_factor = 360.0 + 120.0 * tgt_lvl
-    eff_def = target.defense * _apply_class_buff_mult(target, 3) * max(0.1, 1.0 + target.mods.get(3, 0.0))
-    pen = min(0.8, max(0.0, ignore_def_pct + attacker.mods.get(26, 0.0)))
+    eff_def = target.defense * _apply_class_buff_mult(target, 3) * max(0.1, 1.0 + target.mod(3) + target.mod(20))
+    pen = min(0.5, max(0.0, attacker.mod(26)))
     resist = max(0.0, min(1.0, target.resist_pct / 100.0))
     denom = max(1.0, (target.armor + eff_def) * (1.0 - pen) + lvl_factor)
     ratio = max(K_MINIMUM_DAMAGE_RATIO, (lvl_factor / denom) * (1.0 - resist))
@@ -642,42 +664,39 @@ def _calc_damage(
 
     if is_pvp:
         dmg *= K_PVP_DAMAGE_SCALE
-        if is_multi and is_primary:
+        if focused:
             dmg *= K_PVP_PRIMARY_FOCUS_MULT
 
     # Rank factor
     dmg *= 1.0 + 0.02 * max(0, rank - 1)
 
-    # Configured outgoing/incoming modifiers + Formations + Pet Entries
-    out_mod = attacker.mods.get(5, 0.0) + attacker.mods.get(15, 0.0) + attacker.mods.get(25, 0.0)
-    if dmg_type == 1:
-        out_mod += attacker.mods.get(18, 0.0) + attacker.mods.get(21, 0.0) + attacker.pet_entry_mods.get(1, 0.0)
-    else:
-        out_mod += attacker.mods.get(19, 0.0) + attacker.mods.get(22, 0.0) + attacker.pet_entry_mods.get(2, 0.0)
-    out_mod += attacker.mods.get(14, 0.0)
+    # Configured modifiers add up within the attacker's group and within the target's; pet entries, the adaptive
+    # bonus, magic reduction, formations and Boss states each multiply on their own (ResolveConfiguredDamage)
+    typed, next_attack, pet_entry = (18, 21, 1) if dmg_type == 1 else (19, 22, 2)
+    dmg *= max(0.0, 1.0 + attacker.mod(5) + attacker.mod(25) + attacker.mod(typed) + attacker.mod(next_attack))
+    dmg *= 1.0 + attacker.pet_entry_mods.get(pet_entry, 0.0)
+    dmg *= max(0.0, 1.0 + target.mod(16) + (0.06 * target.vuln_stacks if target.vuln_rounds > 0 else 0.0))
+    if dmg_type == 0:
+        dmg *= max(0.0, 1.0 - target.mod(10))
+    if (attacker.phys_atk >= attacker.mag_atk) == (dmg_type == 1):
+        for buff in attacker.buffs:
+            if buff["stat"] == 15:
+                dmg *= 1.0 + buff["ratio"]
 
     # Formation bonuses
     f_atk = FORMATIONS.get(attacker.formation_id, {})
     f_def = FORMATIONS.get(target.formation_id, {})
-    out_mod += f_atk.get("dmg_pct", 0) / 100.0
+    formation_pct = f_atk.get("dmg_pct", 0)
     if f_atk.get("counters", 0) == target.formation_id and target.formation_id > 0:
-        out_mod += 0.05
+        formation_pct += 5
     if attacker.actor_type == "pet":
-        out_mod += f_atk.get("pet_dmg_pct", 0) / 100.0
+        formation_pct += f_atk.get("pet_dmg_pct", 0)
+    dmg *= (1.0 + formation_pct / 100.0) * (1.0 - f_def.get("taken_reduce_pct", 0) / 100.0)
 
-    dmg *= max(0.1, 1.0 + out_mod)
-
-    # Target vulnerability & Boss exposed
-    in_mod = target.mods.get(16, 0.0) - f_def.get("taken_reduce_pct", 0) / 100.0
-    if target.vuln_rounds > 0:
-        in_mod += 0.06 * target.vuln_stacks
-    if dmg_type == 0:
-        in_mod -= target.mods.get(10, 0.0)
     if target.is_boss and target.boss_exposed_pct > 0:
-        in_mod += target.boss_exposed_pct / 100.0
+        dmg *= 1.0 + target.boss_exposed_pct / 100.0
     if target.boss_stance_type == (1 if dmg_type == 1 else 2):
         dmg *= 0.5
-    dmg *= max(0.2, 1.0 + in_mod)
 
     if escalation_stacks > 0:
         dmg *= 1.0 + K_PVP_ESCALATION_STEP * escalation_stacks
@@ -698,12 +717,8 @@ def _apply_damage_and_shields(
 ) -> int:
     rem = amount
     # Freeze blocks every kind of damage (engine: ResolveConfiguredDamage returns 0)
-    if rem <= 0 or not target.alive() or 6 in target.controls:
+    if rem <= 0 or not target.alive() or K_FREEZE in target.controls:
         return 0
-    # Evasion check
-    if target.mods.get(7, 0.0) > 0:
-        # Simplified evasion factor applied cleanly in caller or here via deterministic expected/RNG if needed
-        pass
     # Absorb via shields; periodic damage (Poison / Burn) goes straight through them
     new_shields = []
     for sh in target.shields:
@@ -732,14 +747,12 @@ def _apply_damage_and_shields(
     dealt = min(target.hp, rem)
     target.hp -= dealt
     # Wake Sleep on damage
-    if dealt > 0 and 5 in target.controls:
-        target.controls.pop(5, None)
+    if dealt > 0:
+        target.controls.pop(K_SLEEP, None)
     # Trigger Growing Aura on taking damage (G04 120230)
     if dealt > 0 and not target.first_damage_taken_this_round and 12023 in target.skill_ids:
         target.first_damage_taken_this_round = True
-        st = min(300, target.growing_stacks.get(12023, 0) + 1)
-        target.growing_stacks[12023] = st
-        target.mods[25] = 0.01 * st
+        _grow(target, 12023, 25, 0.01, 300)
     # Death revive check (生生不息)
     if target.hp == 0 and target.revive_mark is not None:
         rev_hp = max(1, int(target.max_hp * target.revive_mark["revive_ratio"]))
@@ -748,21 +761,85 @@ def _apply_damage_and_shields(
     return dealt
 
 
+def _add_state(states: list[dict[str, Any]], new: dict[str, Any], strength: str) -> None:
+    """One instance per stack key: a weaker one never replaces a stronger one, a refresh keeps a spent DoT extension."""
+    for old in states:
+        if old["key"] == new["key"]:
+            if abs(new[strength]) >= abs(old[strength]):
+                old.update(new)
+            return
+    states.append(new)
+
+
+def _stack_key(brow: dict[str, Any]) -> int:
+    return int(brow.get("stack_key", 0) or 0) or int(brow["id"])
+
+
+def _state_rounds(brow: dict[str, Any]) -> int | None:
+    """Round ends until the state is gone, None = whole battle. A state with tick_on_apply=0 skips the end of the
+    round it lands in, so a one-round control also covers the next full round (TickConfiguredBuffs)."""
+    rounds = int(brow.get("duration_rounds", 0) or 0)
+    if rounds == 0:
+        return None
+    return rounds if int(brow.get("tick_on_apply", 0) or 0) else rounds + 1
+
+
+def _expire(states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Round end: count timed states down and keep the ones still running."""
+    for state in states:
+        if state["rounds"] is not None:
+            state["rounds"] -= 1
+    return [state for state in states if state["rounds"] is None or state["rounds"] > 0]
+
+
+def _add_modifier(target: CombatActor, brow: dict[str, Any]) -> None:
+    _add_state(target.buffs, {
+        "key": _stack_key(brow), "stat": int(brow.get("modifier_stat", 0) or 0),
+        "ratio": float(brow.get("ratio", 0.0) or 0.0), "rounds": _state_rounds(brow),
+    }, "ratio")
+
+
+def _add_shield(target: CombatActor, brow: dict[str, Any], cap: float) -> None:
+    _add_state(target.shields, {
+        "key": _stack_key(brow), "cap": max(1, int(cap)), "rounds": _state_rounds(brow),
+        "filter": int(brow.get("damage_filter", 0) or 0),
+    }, "cap")
+
+
+def _grow(actor: CombatActor, skill_id: int, stat: int, step: float, limit: int) -> None:
+    stacks = min(limit, actor.growing_stacks.get(skill_id, 0) + 1)
+    actor.growing_stacks[skill_id] = stacks
+    _add_state(actor.buffs, {"key": skill_id, "stat": stat, "ratio": step * stacks, "rounds": None}, "ratio")
+
+
+def _consume_next_attack(actor: CombatActor, dmg_type: int) -> None:
+    """Next-attack modifiers (21 physical / 22 magic) are spent by the action that lands a hit."""
+    spent = 21 if dmg_type == 1 else 22
+    actor.buffs = [b for b in actor.buffs if b["stat"] != spent]
+
+
+def _is_debuff(buff: dict[str, Any]) -> bool:
+    """Less mana cost (9) and less damage taken (16) are gains, every other loss is a debuff (IsDebuffEntry)."""
+    return buff["ratio"] > 0 if buff["stat"] in (9, 16) else buff["ratio"] < 0
+
+
+def _dispel_debuffs(target: CombatActor, count: int) -> None:
+    for _ in range(count):
+        debuff = next((b for b in target.buffs + target.class_buffs if b["rounds"] is not None and _is_debuff(b)), None)
+        if target.controls:
+            target.controls.pop(next(iter(target.controls)))
+        elif target.dots:
+            target.dots.pop(0)
+        elif debuff is not None:
+            target.buffs = [b for b in target.buffs if b is not debuff]
+            target.class_buffs = [b for b in target.class_buffs if b is not debuff]
+
+
 K_STATE_KIND_BY_TAG = {"Poison": 7, "Burn": 8}
 
 
 def _required_state_kinds(brow: dict[str, Any]) -> list[int]:
     return [K_STATE_KIND_BY_TAG[tag] for tag in (brow.get("required_tag"), brow.get("second_required_tag")) if tag]
-
-
-def _add_dot(target: CombatActor, dot: dict[str, Any]) -> None:
-    """One instance per stack key: a weaker one never replaces a stronger one, a refresh keeps the spent extension."""
-    for i, old in enumerate(target.dots):
-        if old["key"] == dot["key"]:
-            if dot["dmg"] >= old["dmg"]:
-                target.dots[i] = {**dot, "extended": old["extended"]}
-            return
-    target.dots.append(dot)
 
 
 def _tick_dot(
@@ -795,9 +872,20 @@ def _detonate_dots(
 def _extend_dots(target: CombatActor, brow: dict[str, Any]) -> None:
     """ExtendPeriodic: any matching state, once per DoT instance."""
     for dot in target.dots:
-        if dot["kind"] in _required_state_kinds(brow) and not dot["extended"]:
+        if dot["kind"] in _required_state_kinds(brow) and not dot.get("extended"):
             dot["rounds"] += max(1, int(brow.get("effect_count", 1) or 1))
             dot["extended"] = True
+
+
+def _mana_cost(actor: CombatActor, srow: dict[str, Any]) -> int:
+    return int(math.floor(actor.max_mp * float(srow.get("mana_percent", 0.0) or 0.0) * max(0.1, 1.0 + actor.mod(9))))
+
+
+def _can_cast(actor: CombatActor, srow: dict[str, Any] | None) -> bool:
+    return (
+        srow is not None and _is_active(srow) and actor.cooldowns.get(int(srow["id"]), 0) <= 0
+        and actor.mp >= _mana_cost(actor, srow) and actor.seal_allows(srow)
+    )
 
 
 def _choose_action(
@@ -810,45 +898,25 @@ def _choose_action(
     rng: random.Random,
     boss_meta: dict[str, Any] | None = None,
 ) -> tuple[str, int, int]:
-    """Select tactical action (action_type, skill_id, target_id) mirroring smart player/AI decisions."""
+    """Select tactical action (action_type, skill_id, target_id) mirroring smart player/AI decisions.
+
+    Sleep, Freeze and Confusion are not looked at here: they act on whatever was submitted once the turn comes up.
+    """
     if not enemies or not actor.alive():
         return ("defend", 0, 0)
-    if actor.is_hard_controlled():
-        return ("defend", 0, 0)
-    if 4 in actor.controls:  # Confusion attacks random ally
-        valid = [a for a in allies if a.alive()]
-        tgt = rng.choice(valid) if valid else actor
-        return ("attack", 0, tgt.actor_id)
     if actor.prepared_cast is not None:
         return ("prepared", actor.prepared_cast["skill_id"], enemies[0].actor_id)
 
     # Spam mode for degenerate-strategy tests
     if actor.spam_skill_id:
         srow = skills_by_id.get(actor.spam_skill_id)
-        if srow and actor.cooldowns.get(actor.spam_skill_id, 0) == 0:
-            mana_cost = int(math.floor(actor.max_mp * float(srow.get("mana_percent", 0.0) or 0.0)))
-            dt = int(srow.get("damage_type", 0) or 0)
-            if actor.mp >= mana_cost and actor.can_cast_skill(dt, True):
-                tgt_team = int(srow.get("target_team", 1) or 1)
-                tgt = allies[0] if tgt_team in (2, 3) else enemies[0]
-                return ("skill", actor.spam_skill_id, tgt.actor_id)
+        if _can_cast(actor, srow):
+            tgt_team = int(srow.get("target_team", 1) or 1)
+            tgt = allies[0] if tgt_team in (2, 3) else enemies[0]
+            return ("skill", actor.spam_skill_id, tgt.actor_id)
 
     # Usable active skills
-    usable: list[dict[str, Any]] = []
-    cost_mult = max(0.1, 1.0 + actor.mods.get(9, 0.0))
-    for sid in actor.skill_ids:
-        srow = skills_by_id.get(sid)
-        if not srow or str(srow.get("category", "")) != "主动":
-            continue
-        if actor.cooldowns.get(sid, 0) > 0:
-            continue
-        mana_cost = int(math.floor(actor.max_mp * float(srow.get("mana_percent", 0.0) or 0.0) * cost_mult))
-        if actor.mp < mana_cost:
-            continue
-        dt = int(srow.get("damage_type", 0) or 0)
-        if not actor.can_cast_skill(dt, True):
-            continue
-        usable.append(srow)
+    usable = [skills_by_id[sid] for sid in actor.skill_ids if _can_cast(actor, skills_by_id.get(sid))]
 
     # Low HP ally healing or control cleansing priority for healers/support
     lowest_ally = min(allies, key=lambda a: a.hp / max(1, a.max_hp))
@@ -962,7 +1030,7 @@ def _choose_action(
             return ("skill", scored[0][1], scored[0][2])
 
     # Fallback: basic physical attack if allowed, else heal/defend
-    if not actor.can_cast_skill(1, is_active=False) or actor.mods.get(23, 0.0) > 0:
+    if actor.physical_sealed():
         return ("defend", 0, 0)
     tgt = min(enemies, key=lambda e: (0 if e.actor_type == "player" else 1, e.hp))
     return ("attack", 0, tgt.actor_id)
@@ -990,40 +1058,33 @@ def simulate_battle(
     for a in actors:
         f = FORMATIONS.get(a.formation_id, {})
         if f.get("open_shield_pct", 0) > 0:
-            a.shields.append({"cap": int(a.max_hp * f["open_shield_pct"] / 100.0), "rounds": 2, "filter": 0})
-        if f.get("ctrl_resist_pct", 0) > 0:
-            a.mods[12] += f["ctrl_resist_pct"] / 100.0
+            a.shields.append({"key": "formation", "cap": int(a.max_hp * f["open_shield_pct"] / 100.0), "rounds": 2, "filter": 0})
         for sid in a.skill_ids:
             srow = skills_by_id.get(sid)
             if not srow:
                 continue
+            # Opening skills pick from one whole side, the caster (a pet's owner) first; the others affect the caster
+            receivers = [a]
+            if int(srow.get("ability_kind", 0) or 0) == 4:
+                own_side = int(srow.get("target_team", 1) or 1) != 1
+                receivers = sorted(
+                    [x for x in actors if (x.team == a.team) == own_side], key=lambda x: x.actor_id != (a.owner_id or a.actor_id)
+                )[:int(srow.get("pet_max_targets" if a.actor_type == "pet" else "max_targets", 1) or 1)]
             for bid in (srow.get("init_effect") or []):
                 brow = buffs_by_id.get(bid)
                 if not brow:
                     continue
                 op = int(brow.get("battle_op", 0) or 0)
-                if op == 6:  # Static passive modifier (120050/120070/120140/120160/121010/121020/140020)
-                    ms = int(brow.get("modifier_stat", 0) or 0)
-                    rt = float(brow.get("ratio", 0.0) or 0.0)
-                    if sid in (14002,):  # opening 2 rounds all allies
-                        for ally in actors:
-                            if ally.team == a.team:
-                                ally.buffs.append({"stat": ms, "ratio": rt, "rounds": 2, "is_mod": True})
-                    else:
-                        a.mods[ms] += rt
-                elif op == 9 and int(srow.get("ability_kind", 0) or 0) == 4:  # opening shield (14003/16011)
-                    max_tgts = int(srow.get("max_targets", 1) or 1)
-                    allies_t = [x for x in actors if x.team == a.team][:max_tgts]
-                    cap = int((float(brow.get("per_level", 0) or 0) * a.level + float(brow.get("ratio", 0) or 0) * a.mag_atk))
-                    for ally in allies_t:
-                        ally.shields.append({"cap": cap, "rounds": int(brow.get("duration_rounds", 2) or 2), "filter": 0})
-                elif op == 28:  # 14101 连击破绽
-                    for enemy in [x for x in actors if x.team != a.team][:int(srow.get("max_targets", 5) or 5)]:
-                        enemy.vuln_rounds = 4
-                elif op == 29:  # 14102 净心护阵
-                    for ally in [x for x in actors if x.team == a.team][:int(srow.get("max_targets", 7) or 7)]:
-                        ally.ctrl_immunity_charges = 1
-                        ally.ctrl_immunity_rounds = 2
+                for x in receivers:
+                    if op == 6:  # passive modifiers last all battle, 14002 only its two rounds
+                        _add_modifier(x, brow)
+                    elif op == 9:  # opening shield (14003/16011)
+                        _add_shield(x, brow, float(brow.get("per_level", 0) or 0) * a.level + float(brow.get("ratio", 0) or 0) * a.mag_atk)
+                    elif op == 28:  # 14101 连击破绽
+                        x.vuln_rounds = 4
+                    elif op == 29:  # 14102 净心护阵
+                        x.ctrl_immunity_charges = 1
+                        x.ctrl_immunity_rounds = 2
 
     bt_kind = (boss_meta or {}).get("boss_trial_kind", 0)
     difficulty = (boss_meta or {}).get("difficulty", 1)
@@ -1054,21 +1115,13 @@ def simulate_battle(
             if a.alive():
                 for sid in a.skill_ids:
                     if sid == 12020:
-                        st = min(5, a.growing_stacks.get(sid, 0) + 1)
-                        a.growing_stacks[sid] = st
-                        a.mods[18] = 0.05 * st
+                        _grow(a, sid, 18, 0.05, 5)
                     elif sid == 12021:
-                        st = min(5, a.growing_stacks.get(sid, 0) + 1)
-                        a.growing_stacks[sid] = st
-                        a.mods[19] = 0.05 * st
+                        _grow(a, sid, 19, 0.05, 5)
                     elif sid == 12022:
-                        st = min(5, a.growing_stacks.get(sid, 0) + 1)
-                        a.growing_stacks[sid] = st
-                        a.mods[3] = 0.05 * st
+                        _grow(a, sid, 20, 0.05, 5)
                     elif sid == 14001 and round_idx >= 3:
-                        st = min(3, a.growing_stacks.get(sid, 0) + 1)
-                        a.growing_stacks[sid] = st
-                        a.mods[5] = 0.05 * st
+                        _grow(a, sid, 5, 0.05, 3)
 
         # Action selection before sort (for initiative check)
         actions: dict[int, tuple[str, int, int, int]] = {}  # actor_id -> (type, skill_id, tgt_id, initiative)
@@ -1083,11 +1136,6 @@ def simulate_battle(
                 srow = skills_by_id.get(sid)
                 if srow:
                     init_val = int(srow.get("initiative", 0) or 0)
-            if act_type == "defend":
-                a.defending = True
-                if 7 in a.artifacts and a.artifact_used_battle[7] < 3:
-                    a.artifact_used_battle[7] += 1
-                    a.mp = min(a.max_mp, a.mp + int(a.max_mp * 0.05))
             actions[a.actor_id] = (act_type, sid, tgt_id, init_val)
 
         # Turn order: initiative desc, effective speed desc, deterministic tiebreak
@@ -1095,7 +1143,7 @@ def simulate_battle(
             [a for a in actors if a.alive() and a.actor_id in actions],
             key=lambda a: (
                 actions[a.actor_id][3],
-                a.speed * _apply_class_buff_mult(a, 4) * max(0.1, 1.0 + a.mods.get(4, 0.0)),
+                a.speed * _apply_class_buff_mult(a, 4) * max(0.1, 1.0 + a.mod(4)),
                 rng.random(),
             ),
             reverse=True,
@@ -1118,7 +1166,7 @@ def simulate_battle(
                     boss = next((m for m in allies if m.is_boss), None)
                     if boss and not actor.is_hard_controlled():
                         heal_pct = 0.10 if difficulty >= 2 else 0.08
-                        ih = max(0.0, 1.0 + boss.mods.get(6, 0.0))
+                        ih = max(0.0, 1.0 + boss.mod(6))
                         heal_amt = int(boss.max_hp * heal_pct * ih)
                         boss.hp = min(boss.max_hp, boss.hp + heal_amt)
                         continue
@@ -1129,7 +1177,7 @@ def simulate_battle(
                         boss.boss_stance_type = 1 if (round_idx % 2 == 1) else 2
                         boss.boss_stance_until = round_idx + 2
                         if bt_kind == 3:
-                            boss.shields.append({"cap": int(boss.max_hp * 0.25), "rounds": 2, "filter": 0})
+                            boss.shields.append({"key": "barrier", "cap": int(boss.max_hp * 0.25), "rounds": 2, "filter": 0})
                         continue
                 # Boss heavy cleave on round 2, 5, 8... (or every 2 rounds in phase 2)
                 is_cleave = actor.is_boss and ((round_idx % 3 == 2) if boss_phase == 1 else (round_idx % 2 == 0))
@@ -1145,40 +1193,73 @@ def simulate_battle(
                     boss_momentum = 0
                     continue
 
-            if act_type == "defend":
+            # A control can land after the action was chosen, so look again, in ExecuteAction's order:
+            # charged cast, then Sleep / Freeze, then Confusion, then the seals
+            if act_type == "prepared":
+                sid = actor.prepared_cast["skill_id"]
+                srow = skills_by_id[sid]
+                actor.prepared_cast = None  # released or interrupted, the charge is gone either way
+                if not actor.is_hard_controlled() and K_CONFUSION not in actor.controls and actor.seal_allows(srow):
+                    dt = int(srow.get("damage_type", 0) or 0)
+                    b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
+                    mult = float(srow.get("attack_multiplier", 1.0) or 1.0)
+                    max_t = int(srow.get("max_targets", 5) or 5)
+                    tgts = enemies[:max_t]
+                    for idx_t, t in enumerate(tgts):
+                        dmg, _ = _calc_damage(
+                            actor, t, b_dmg, mult, dt, rng, is_pvp=is_pvp, rank=actor.skill_ranks.get(sid, 1),
+                            focused=(idx_t == 0 and len(tgts) < max_t and actor.actor_type == "player"), escalation_stacks=esc_stacks,
+                        )
+                        _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
+                    _consume_next_attack(actor, dt)
+                    continue
+                act_type = "attack"
+            if actor.is_hard_controlled():
+                continue
+            confused_at = None  # the one ally a confused actor turns on
+            if K_CONFUSION in actor.controls:
+                others = [x for x in allies if x is not actor]
+                if others:
+                    confused_at = rng.choice(others)
+                    sid = next((
+                        s for s in actor.skill_ids
+                        if _can_cast(actor, skills_by_id.get(s)) and int(skills_by_id[s].get("action_tags", 0) or 0) & 3
+                    ), 0)
+                    act_type = "skill" if sid else ("defend" if actor.physical_sealed() else "attack")
+                else:
+                    act_type = "defend"
+            elif act_type == "skill" and not actor.seal_allows(skills_by_id[sid]):
+                # Only a class skill aimed at enemies falls back to a basic attack, anything else is lost
+                if int(skills_by_id[sid].get("battle_model", 0) or 0) == 1 or int(skills_by_id[sid].get("target_team", 1) or 1) != 1:
+                    continue
+                act_type = "attack"
+            if act_type == "attack" and actor.physical_sealed():
                 continue
 
-            if act_type == "prepared":
-                pcast = actor.prepared_cast
-                actor.prepared_cast = None
-                if pcast:
-                    sid = pcast["skill_id"]
-                    srow = skills_by_id.get(sid)
-                    if srow:
-                        dt = int(srow.get("damage_type", 0) or 0)
-                        b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
-                        mult = float(srow.get("attack_multiplier", 1.0) or 1.0)
-                        max_t = int(srow.get("max_targets", 5) or 5)
-                        tgts = enemies[:max_t]
-                        for idx_t, t in enumerate(tgts):
-                            dmg, _ = _calc_damage(actor, t, b_dmg, mult, dt, rng, is_pvp=is_pvp, rank=actor.skill_ranks.get(sid, 1), is_primary=(idx_t == 0), is_multi=(len(tgts) > 1), escalation_stacks=esc_stacks)
-                            _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
+            if act_type == "defend":
+                actor.defending = True
+                if 7 in actor.artifacts and actor.artifact_used_battle[7] < 3:
+                    actor.artifact_used_battle[7] += 1
+                    actor.mp = min(actor.max_mp, actor.mp + int(actor.max_mp * 0.05))
                 continue
 
             if act_type == "attack":
-                tgt = actor_map.get(tgt_id) if (tgt_id in actor_map and actor_map[tgt_id].alive()) else rng.choice(enemies)
+                tgt = confused_at or (actor_map[tgt_id] if (tgt_id in actor_map and actor_map[tgt_id].alive()) else rng.choice(enemies))
                 dmg, _ = _calc_damage(actor, tgt, K_BASIC_ATTACK_BASE_DAMAGE, 1.0, 1, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
                 dealt = _apply_damage_and_shields(actor, tgt, dmg, 1, buffs_by_id)
+                if confused_at is not None:
+                    continue
+                _consume_next_attack(actor, 1)
                 if dealt > 0 and tgt.vuln_rounds > 0:
                     tgt.vuln_stacks = min(5, tgt.vuln_stacks + 1)
-                # Pursuit trigger after basic (13001/13101/16008)
+                # Pursuit trigger after basic (13001/16008)
                 if dealt > 0 and tgt.alive():
                     for psid in actor.skill_ids:
                         if psid == 13001 and rng.random() < 0.35:
                             pdmg, _ = _calc_damage(actor, tgt, K_BASIC_ATTACK_BASE_DAMAGE, 0.5, 1, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
                             _apply_damage_and_shields(actor, tgt, pdmg, 1, buffs_by_id)
                         elif psid == 16008:
-                            tgt.mods[3] = max(-0.4, tgt.mods.get(3, 0.0) - 0.12)
+                            _add_modifier(tgt, buffs_by_id[160081])
                 continue
 
             # Execute active skill
@@ -1186,16 +1267,19 @@ def simulate_battle(
             if not srow:
                 continue
             rk = actor.skill_ranks.get(sid, 1)
+            # Class skills store one round more than the table says, configured skills the table value itself;
+            # the end of this round already takes one off either way
+            b_model = int(srow.get("battle_model", 0) or 0)
             cd = int(srow.get("cooldown_rounds", 0) or 0)
             if cd > 0:
-                actor.cooldowns[sid] = cd + 1
-            cost_mult = max(0.1, 1.0 + actor.mods.get(9, 0.0))
-            mana_cost = int(math.floor(actor.max_mp * float(srow.get("mana_percent", 0.0) or 0.0) * cost_mult))
-            actor.mp = max(0, actor.mp - mana_cost)
+                actor.cooldowns[sid] = cd if b_model == 1 else cd + 1
+            actor.mp = max(0, actor.mp - _mana_cost(actor, srow))
 
             tgt_team = int(srow.get("target_team", 1) or 1)
             max_tgts = int(srow.get("pet_max_targets" if actor.actor_type == "pet" else "max_targets", 1) or 1)
-            if tgt_team == 3:
+            if confused_at is not None:
+                targets = [confused_at]
+            elif tgt_team == 3:
                 targets = [actor]
             elif tgt_team == 2:
                 pool = sorted(allies, key=lambda x: (0 if x.actor_id == tgt_id else 1, x.hp / max(1, x.max_hp)))
@@ -1211,20 +1295,18 @@ def simulate_battle(
                 continue
 
             # Class skill direct damage / heal / mana / dispel / buff (model == 0)
-            b_model = int(srow.get("battle_model", 0) or 0)
             rank_fac = 1.0 + 0.02 * max(0, rk - 1)
             dt = int(srow.get("damage_type", 0) or 0)
             atk_mult = float(srow.get("attack_multiplier", 0.0) or 0.0)
 
             if b_model == 0:
                 b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
-                for idx_t, t in enumerate(targets):
+                for t in targets:
                     if not t.alive():
                         continue
                     if tgt_team == 1 and b_dmg > 0 and atk_mult > 0:
                         dmg, _ = _calc_damage(
-                            actor, t, b_dmg, atk_mult, dt, rng, is_pvp=is_pvp, rank=rk,
-                            is_primary=(idx_t == 0), is_multi=(len(targets) > 1), escalation_stacks=esc_stacks
+                            actor, t, b_dmg, atk_mult, dt, rng, is_pvp=is_pvp, rank=rk, escalation_stacks=esc_stacks
                         )
                         _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
                     if not t.alive():
@@ -1233,7 +1315,7 @@ def simulate_battle(
                     hl = float(srow.get("heal_per_level", 0.0) or 0.0)
                     if hm > 0 or hl > 0:
                         # Compute OutgoingHeal passive
-                        out_h = actor.mods.get(8, 0.0) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
+                        out_h = actor.mod(8) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
                         for psid in (1306,):
                             if psid in actor.skill_ranks:
                                 out_h += 0.08 * (1.0 + 0.05 * (actor.skill_ranks[psid] - 1))
@@ -1241,43 +1323,40 @@ def simulate_battle(
                         ex_th = float(srow.get("execute_heal_threshold", 0.0) or 0.0)
                         if ex_th > 0 and (t.hp / max(1, t.max_hp)) < ex_th:
                             raw_h *= 1.0 + float(srow.get("execute_heal_bonus", 0.0) or 0.0)
-                        in_h = max(0.0, 1.0 + t.mods.get(6, 0.0))
+                        in_h = max(0.0, 1.0 + t.mod(6))
                         heal_amt = int(math.floor(raw_h * sup_mult * in_h))
                         t.hp = min(t.max_hp, t.hp + heal_amt)
                     rmp = float(srow.get("restore_mana_percent", 0.0) or 0.0)
                     if rmp > 0:
-                        sup_fac = 1.0 + 0.03 * max(0, rk - 1)
-                        t.mp = min(t.max_mp, t.mp + int(t.max_mp * rmp * sup_fac))
-                    disp = int(srow.get("dispel_count", 0) or 0)
-                    if disp > 0 and t.team == actor.team:
-                        for _ in range(disp):
-                            if t.controls:
-                                t.controls.pop(next(iter(t.controls)))
-                            elif t.dots:
-                                t.dots.pop(0)
+                        t.mp = min(t.max_mp, t.mp + int(t.max_mp * rmp * rank_fac))
+                    if t.team == actor.team:
+                        _dispel_debuffs(t, int(srow.get("dispel_count", 0) or 0))
                     bpct = float(srow.get("buff_percent", 0.0) or 0.0)
                     if bpct != 0.0:
-                        sup_fac = 1.0 + 0.03 * max(0, rk - 1)
-                        stat_v = bpct * sup_fac
-                        if sid == 1103 or sid == 1304:
-                            t.class_buffs[3] = max(t.class_buffs.get(3, 0.0), stat_v)
-                        elif sid == 1104:
-                            t.class_buffs[1] = min(t.class_buffs.get(1, 0.0), stat_v)
-                        elif sid == 1403:
-                            t.class_buffs[4] = max(t.class_buffs.get(4, 0.0), stat_v)
-                        elif sid in (1203, 1404):
-                            t.class_buffs[4] = min(t.class_buffs.get(4, 0.0), stat_v)
+                        brow = buffs_by_id[eff_ids[0]]
+                        _add_state(t.class_buffs, {
+                            "key": eff_ids[0],
+                            # Buff.buff_type -> physical attack / defense / speed
+                            "stat": {10: 1, 11: 3, 13: 4}[int(brow["buff_type"])],
+                            "ratio": bpct * rank_fac,
+                            "rounds": max(1, math.ceil(float(brow["duration"]) / K_ROUND_SECONDS)),
+                        }, "ratio")
             else:
                 # Configured Battle Model (battle_model == 1)
                 b_dmg = eval_damage_expr(srow.get("damage"), actor.level)
+                # A player's multi-target skill that finds fewer targets than it could hit strikes its main target harder
+                focused = actor.actor_type == "player" and confused_at is None and len(targets) < max_tgts
+                dealt_direct = 0
                 for idx_t, t in enumerate(targets):
                     if not t.alive():
                         continue
-                    dealt_direct = 0
                     for bid in eff_ids:
                         brow = buffs_by_id.get(bid)
                         if not brow:
                             continue
+                        on_caster = int(brow.get("effect_target", 0) or 0) in (1, 3)
+                        if K_FREEZE in t.controls and t.team != actor.team and not on_caster:
+                            continue  # a frozen target takes no hostile effect at all
                         op = int(brow.get("battle_op", 0) or 0)
                         per_lvl = float(brow.get("per_level", 0.0) or 0.0)
                         ratio = float(brow.get("ratio", 0.0) or 0.0)
@@ -1285,7 +1364,7 @@ def simulate_battle(
                         if op == 1:  # Damage
                             dmg, _ = _calc_damage(
                                 actor, t, b_dmg, atk_mult, dt, rng, is_pvp=is_pvp, rank=rk,
-                                is_primary=(idx_t == 0), is_multi=(len(targets) > 1), escalation_stacks=esc_stacks
+                                focused=(focused and idx_t == 0), escalation_stacks=esc_stacks
                             )
                             dealt = _apply_damage_and_shields(actor, t, dmg, dt, buffs_by_id)
                             dealt_direct += dealt
@@ -1295,61 +1374,55 @@ def simulate_battle(
                             if sec_r > 0 and dealt > 0:
                                 actor.hp = min(actor.max_hp, actor.hp + int(dealt * sec_r))
                         elif op == 2:  # Heal
-                            out_h = actor.mods.get(8, 0.0) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
+                            out_h = actor.mod(8) + actor.pet_entry_mods.get(3, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
                             base_v = (per_lvl * actor.level + ratio * t.max_hp) * rank_fac * (1.0 + out_h)
                             ex_th = float(srow.get("execute_heal_threshold", 0.0) or 0.0)
                             if ex_th > 0 and (t.hp / max(1, t.max_hp)) < ex_th:
                                 base_v *= 1.0 + float(srow.get("execute_heal_bonus", 0.0) or 0.0)
-                            in_h = max(0.0, 1.0 + t.mods.get(6, 0.0))
+                            in_h = max(0.0, 1.0 + t.mod(6))
                             t.hp = min(t.max_hp, t.hp + int(base_v * sup_mult * in_h))
                         elif op == 3:  # RestoreMana
                             t.mp = min(t.max_mp, t.mp + int(t.max_mp * ratio * rank_fac))
                         elif op == 4:  # DispelDebuff
-                            cnt = int(brow.get("effect_count", 1) or 1)
-                            for _ in range(cnt):
-                                if t.controls:
-                                    t.controls.pop(next(iter(t.controls)))
-                                elif t.dots:
-                                    t.dots.pop(0)
+                            _dispel_debuffs(t, int(brow.get("effect_count", 1) or 1))
                         elif op == 5:  # DispelBuff
                             if t.shields:
                                 t.shields.pop(0)
                             if t.is_boss:
                                 t.boss_stance_type = 0
                         elif op == 6:  # Modifier
-                            ms = int(brow.get("modifier_stat", 0) or 0)
                             ch = float(brow.get("application_chance", 1.0) or 1.0)
-                            if ch >= 1.0 or rng.random() < ch:
-                                t.buffs.append({"stat": ms, "ratio": ratio * rank_fac, "rounds": dur, "is_mod": True})
-                                t.mods[ms] += ratio * rank_fac
+                            if not (on_caster and idx_t > 0) and (ch >= 1.0 or rng.random() < ch):
+                                _add_modifier(actor if on_caster else t, brow)
                         elif op == 7:  # PeriodicDamage (Poison / Burn)
                             sk = int(brow.get("state_kind", 7) or 7)
                             ch = float(brow.get("application_chance", 0.75) or 0.75)
                             if rng.random() < ch:
                                 dot_dmg = int((per_lvl * actor.level + ratio * actor.mag_atk) * rank_fac * (1.0 + actor.pet_entry_mods.get(7, 0.0)) * (K_PVP_DAMAGE_SCALE if is_pvp else 1.0))
-                                _add_dot(t, {
-                                    "kind": sk, "key": int(brow.get("stack_key", 0) or 0) or bid, "dmg": max(1, dot_dmg),
-                                    "rounds": int(brow.get("tick_count", dur) or dur), "extended": False,
-                                })
+                                _add_state(t.dots, {
+                                    "kind": sk, "key": _stack_key(brow), "dmg": max(1, dot_dmg),
+                                    "rounds": int(brow.get("tick_count", dur) or dur),
+                                }, "dmg")
                         elif op == 8:  # ReviveMark
                             regen = int(per_lvl * actor.level * rank_fac * sup_mult)
                             t.revive_mark = {"regen": regen, "rounds": dur, "revive_ratio": float(brow.get("secondary_ratio", 0.2) or 0.2)}
                         elif op == 9:  # Shield
                             out_sh = actor.pet_entry_mods.get(4, 0.0) + FORMATIONS.get(actor.formation_id, {}).get("heal_shield_pct", 0) / 100.0
                             basis_v = actor.mag_atk if int(brow.get("value_basis", 0) or 0) == 2 else 0.0
-                            cap = int((per_lvl * actor.level + ratio * basis_v) * rank_fac * (1.0 + out_sh) * sup_mult)
-                            t.shields.append({"cap": max(1, cap), "rounds": dur, "filter": int(brow.get("damage_filter", 0) or 0)})
+                            _add_shield(t, brow, (per_lvl * actor.level + ratio * basis_v) * rank_fac * (1.0 + out_sh) * sup_mult)
                         elif op == 13:  # Control
                             sk = int(brow.get("state_kind", 1) or 1)
                             ch = float(brow.get("application_chance", 0.65) or 0.65)
-                            res = t.mods.get(12, 0.0) + t.mods.get(28, 0.0)
+                            # Passive resist (12) only covers Confusion and Sleep, 28 covers every control
+                            res = (t.mod(12) if sk in (K_CONFUSION, K_SLEEP) else 0.0) + t.mod(28)
+                            res += FORMATIONS.get(t.formation_id, {}).get("ctrl_resist_pct", 0) / 100.0
                             if 8 in t.artifacts and t.artifact_used_battle[8] < 2:
                                 t.artifact_used_battle[8] += 1
                                 res += 0.08
                             if t.ctrl_immunity_charges > 0 and t.ctrl_immunity_rounds > 0:
                                 t.ctrl_immunity_charges -= 1
-                            elif rng.random() < max(0.05, ch - res):
-                                t.controls[sk] = max(t.controls.get(sk, 0), dur)
+                            elif rng.random() < min(0.85, max(0.05, ch - res)):
+                                t.controls[sk] = max(t.controls.get(sk, 0), _state_rounds(brow))
                         elif op == 14:  # ConsumePeriodic (毒火交攻 / 引火毒爆 / 炎刃引爆)
                             _detonate_dots(actor, t, brow, esc_stacks, buffs_by_id)
                         elif op == 15:  # ExtendPeriodic
@@ -1357,6 +1430,8 @@ def simulate_battle(
                         elif op == 26:  # CopyTargetSkill (玄镜映法) - simplified mirror cast of best enemy dmg skill at 85%
                             cdmg, _ = _calc_damage(actor, t, 4.0 * actor.level, 0.9 * ratio, 0, rng, is_pvp=is_pvp, escalation_stacks=esc_stacks)
                             _apply_damage_and_shields(actor, t, cdmg, 0, buffs_by_id)
+                if dealt_direct > 0 and confused_at is None:
+                    _consume_next_attack(actor, dt)
 
         # Round End ticks (Dots, Revive regen, Cooldown decay, Duration decay)
         for a in actors:
@@ -1382,17 +1457,9 @@ def simulate_battle(
                 if a.revive_mark["rounds"] <= 0:
                     a.revive_mark = None
             # Buff & Shield & Control decay
-            new_buffs = []
-            for b in a.buffs:
-                b["rounds"] -= 1
-                if b["rounds"] > 0:
-                    new_buffs.append(b)
-                elif b.get("is_mod"):
-                    a.mods[b["stat"]] -= b["ratio"]
-            a.buffs = new_buffs
-            a.shields = [s for s in a.shields if s["rounds"] > 1 and s["cap"] > 0]
-            for s in a.shields:
-                s["rounds"] -= 1
+            a.buffs = _expire(a.buffs)
+            a.class_buffs = _expire(a.class_buffs)
+            a.shields = [s for s in _expire(a.shields) if s["cap"] > 0]
             for sk in list(a.controls.keys()):
                 a.controls[sk] -= 1
                 if a.controls[sk] <= 0:

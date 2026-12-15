@@ -143,14 +143,14 @@ protected:
     }
 
     uint64_t FindBossId(const TurnBattleEngine& engine) const {
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) return a.actor_id();
         }
         return 0;
     }
 
     uint64_t FindPetActorId(const TurnBattleEngine& engine) const {
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_PET && a.owner_player_id() == kHeroId) return a.actor_id();
         }
         return 0;

@@ -41,7 +41,7 @@ var rolePurgeDeletes = []struct{ table, query string }{
 func RoleFencePurge(ctx context.Context, tx *sql.Tx, player uint64) error {
 	// 已完赛、只等结算执行的票(删角准备只放行这一种 state=3,removalPendingTicketSQL)释放成 4。这一局他本人的结算随角色作废:
 	// 收件箱收尾作废他的条目,发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。冻结之后没有入口能改他的票,
-	// 走到这里的 state=3 只会是放行的那一种;同局别人的票、结算发件行与整局原件都不动。整队关单认他的墓碑(closeCompletedTeamLaunchOnce)。
+	// 走到这里的 state=3 只会是放行的那一种;同局别人的票、结算发件行与整局原件都不动。整队在建房成功时就已关单(FinishTeamLaunchTx),不用他收尾。
 	if _, err := tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=4 WHERE player_id=? AND state=3", player); err != nil {
 		return fmt.Errorf("release completed ticket of removed player %d: %w", player, err)
 	}

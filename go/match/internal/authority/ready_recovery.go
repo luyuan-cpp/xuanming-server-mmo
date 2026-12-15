@@ -185,7 +185,7 @@ func (s *Store) RecoverExpiredOutcomeLanePage(ctx context.Context, lanes, lane u
 	// 第三列 has_terminal:这一局已有任何终局行(只有归档、或身份与成局不符的行;同一原件的合法终局已被 NOT EXISTS 排除)。
 	// 这类局照旧进页(锁外回放、冲突照报),但不取证:锁内只回放既有行、不会排期,取证用不上,不排除的话每圈都要白问一次 battle
 	// (评审修正 2026-11-06)。按主键点查,与 NOT EXISTS 同代价。
-	rows, err := s.DB.QueryContext(ctx, "SELECT f.retry_at_ms,f.battle_id,EXISTS(SELECT 1 FROM match_battle_completion c WHERE c.battle_id=f.battle_id) FROM match_formation f WHERE f.state IN(2,3,4) AND "+recoverableOutcomeShapeSQL+" AND f.retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND f.deadline_ms>0 AND f.deadline_ms<=? AND f.battle_id%?=? AND (f.retry_at_ms>? OR (f.retry_at_ms=? AND f.battle_id>?)) AND NOT EXISTS(SELECT 1 FROM match_battle_completion c WHERE "+matchingOutcomeTerminalSQL+") ORDER BY f.retry_at_ms,f.battle_id LIMIT "+strconv.Itoa(ExpiredOutcomePageSize), stamp-terminalOutcomeGraceMs, lanes, lane, cursor.AfterRetryMs, cursor.AfterRetryMs, cursor.AfterBattle)
+	rows, err := s.DB.QueryContext(ctx, "SELECT f.retry_at_ms,f.battle_id,EXISTS(SELECT 1 FROM match_battle_completion c WHERE c.battle_id=f.battle_id) FROM "+s.moduloSource("match_formation", lanes, lane)+" f WHERE f.state IN(2,3,4) AND "+recoverableOutcomeShapeSQL+" AND f.retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND f.deadline_ms>0 AND f.deadline_ms<=? AND f.battle_id%?=? AND (f.retry_at_ms>? OR (f.retry_at_ms=? AND f.battle_id>?)) AND NOT EXISTS(SELECT 1 FROM match_battle_completion c WHERE "+matchingOutcomeTerminalSQL+") ORDER BY f.retry_at_ms,f.battle_id LIMIT "+strconv.Itoa(ExpiredOutcomePageSize), stamp-terminalOutcomeGraceMs, lanes, lane, cursor.AfterRetryMs, cursor.AfterRetryMs, cursor.AfterBattle)
 	if err != nil {
 		return cursor, false, err
 	}
@@ -392,9 +392,9 @@ func (s *Store) rescheduledConcurrently(ctx context.Context, observed *pb.MatchF
 // 归属只管分工:释放的互斥仍在 ReleaseCompletedReady 的原 P→票锁与条件更新。副本下线或成员表变化时,这一片在本副本下一轮
 // 计算归属时就归新的负责者,游标扫到末尾回零值后从头访问,所以接手的片在一圈之内被扫到。
 func (s *Store) ReadyAfter(ctx context.Context, afterMs, afterPlayer uint64) ([]*pb.MatchAuthorityTicketRecord, error) {
-	owned, shardArgs := s.WorkShardFilter(workReadyTicket, "player_id")
+	source, owned, shardArgs := s.WorkShardScan(workReadyTicket, "match_authority_ticket")
 	args := append([]any{afterMs, afterMs, afterPlayer}, shardArgs...)
-	rows, err := s.DB.QueryContext(ctx, "SELECT "+ticketColumns+" FROM match_authority_ticket WHERE state=3 AND (enqueued_ms>? OR (enqueued_ms=? AND player_id>?)) AND "+owned+" ORDER BY enqueued_ms,player_id LIMIT 8", args...)
+	rows, err := s.DB.QueryContext(ctx, "SELECT "+ticketColumns+" FROM "+source+" WHERE state=3 AND (enqueued_ms>? OR (enqueued_ms=? AND player_id>?)) AND "+owned+" ORDER BY enqueued_ms,player_id LIMIT 8", args...)
 	if err != nil {
 		return nil, err
 	}

@@ -48,6 +48,7 @@ uint32_t TurnBattleEngine::ConfiguredRank(const BattleActorState& actor, const S
     const auto found = actor.skill_ranks().find(row.id());
     return found == actor.skill_ranks().end() ? 0u : found->second;
 }
+// 客户端按同一组规则高亮可点目标(BattleTargetPresentation.AllowsConfiguredTarget),加减条件要两边一起改。
 bool TurnBattleEngine::ConfiguredTargetAllowed(const BattleActorState& actor, const BattleActorState& target,
                                                 const SkillTable& row) const {
     if (target.fled() || (target.is_dead() && row.allow_dead_target() == 0)) return false;
@@ -299,7 +300,13 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
                                                BattleDamageOrigin origin, double scale,
                                                uint32_t rankOverride) {
     const bool normal = origin == BattleDamageOrigin::Direct;
-    if (normal && CheckActionPrerequisites(actor, action) != kSuccess) return;
+    if (normal) {
+        // 提交后主目标可能已倒下或离场:出手时只要求场上还有合法目标,由 SelectConfiguredTargets 按本技能的规则补位,
+        // 与职业技能、蓄力释放同一口径(class-skills.md §6.2)。付气血的技能不补位:代价不花在玩家没点过的人身上。
+        BattleAction recheck = action;
+        if (row.health_cost_mode() == 0) recheck.set_target_id(0);
+        if (CheckActionPrerequisites(actor, recheck) != kSuccess) return;
+    }
     auto targets = SelectConfiguredTargets(actor, row, action.target_id());
     if (origin == BattleDamageOrigin::Confusion) targets = {action.target_id()};
     if (targets.empty()) return;
@@ -321,6 +328,7 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
         actor.actor_type() == BATTLE_ACTOR_TYPE_PLAYER &&
         subjectMaxTargets > 1 && explicitPrimarySelected &&
         targets.size() < subjectMaxTargets;
+    // 客户端「聚火 / 溅射」角标按同一口径算目标上限(BattleTargetPresentation.DirectDamageTargetCount)。
     context.isMultiTargetSkill =
         (actor.actor_type() == BATTLE_ACTOR_TYPE_PET ? row.pet_max_targets() : row.max_targets()) > 1u;
     auto* event = AppendEvent(result, BATTLE_EVENT_SKILL, actor.actor_id(), targets.front());
@@ -436,27 +444,7 @@ void TurnBattleEngine::ExecuteConfiguredSkill(BattleActorState& actor, const Bat
         }
     }
     currentHitIndex = 0;
-    bool hitDirectly = false;
-    bool landedDirectStrike = false;
-    for (int i = effectsBegin; i < result.events_size(); ++i) {
-        const auto& damage = result.events(i);
-        if (damage.event_type() == BATTLE_EVENT_DAMAGE && damage.source_id() == actor.actor_id() &&
-            damage.skill_table_id() == row.id() && damage.damage_origin() == 0) {
-            if (damage.value() > 0) hitDirectly = true;
-            if (damage.value() > 0 || damage.absorbed() > 0) landedDirectStrike = true;
-        }
-    }
-    if (normal && landedDirectStrike && IsActorActive(actor)) {
-        ConsumeOneShotAttackModifiers(actor, row.damage_type(), result);
-    }
-    if (normal && hitDirectly && IsActorActive(actor)) {
-        auto* primary = FindActor(targets.front());
-        if (primary != nullptr) TriggerConfiguredBuffs(actor, *primary, BattleTrigger::AfterSkill,
-            row.damage_type(), context, result);
-    }
-    if (normal && castSupportEffect && IsActorActive(actor)) {
-        TriggerConfiguredBuffs(actor, actor, BattleTrigger::AfterSupportCast, 0, context, result);
-    }
+    if (normal) FinishActiveSkillCast(actor, row.damage_type(), effectsBegin, castSupportEffect, context, result);
 }
 
 void TurnBattleEngine::ApplyConfiguredEffect(BattleActorState& caster, BattleActorState& target,
@@ -1106,7 +1094,7 @@ void TurnBattleEngine::TriggerConfiguredBuffs(BattleActorState& owner, BattleAct
                 EffectContext mirror = context; mirror.origin = BattleDamageOrigin::Mirror;
                 bool critical = false;
                 const double base = incoming == nullptr ? kBasicAttackBaseDamage : dataProvider->GetSkillDamage(incoming->id(), owner.level());
-                const uint64_t attack = damageType == combatdamage::kPhysicalDamage ? EffectivePhysicalAttack(owner) : owner.magic_attack();
+                const uint64_t attack = damageType == combatdamage::kPhysicalDamage ? EffectivePhysicalAttack(owner) : EffectiveMagicAttack(owner);
                 const double amount = CalculateFinalDamage(owner, other, base, attack, incoming == nullptr ? 1 : incoming->attack_multiplier(), damageType, critical);
                 mirror.critical = critical;
                 ResolveConfiguredDamage(owner, other, amount * (row.ratio() > 0 ? row.ratio() : 1), damageType, mirror, result, BATTLE_HIT_MIRROR);
@@ -1135,7 +1123,7 @@ void TurnBattleEngine::TriggerConfiguredBuffs(BattleActorState& owner, BattleAct
                 auto* target = FindActor(targetId); if (target == nullptr || !IsActorActive(*target)) continue;
                 bool critical = false;
                 const double amount = CalculateFinalDamage(owner, *target, kBasicAttackBaseDamage,
-                    type == combatdamage::kPhysicalDamage ? EffectivePhysicalAttack(owner) : owner.magic_attack(),
+                    type == combatdamage::kPhysicalDamage ? EffectivePhysicalAttack(owner) : EffectiveMagicAttack(owner),
                     1, type, critical) * (row.ratio() > 0 ? row.ratio() : 1);
                 triggered.critical = critical;
                 ResolveConfiguredDamage(owner, *target, amount, type, triggered, result, BATTLE_HIT_PURSUIT);
@@ -1551,25 +1539,41 @@ bool TurnBattleEngine::ExecutePreparedCastIfReady(BattleActorState& actor, TurnR
         }
     }
     currentHitIndex = 0;
-
-    bool hitDirectly = false;
-    for (int i = effectsBegin; i < result.events_size(); ++i) {
-        const auto& ev = result.events(i);
-        if (ev.event_type() == BATTLE_EVENT_DAMAGE && ev.source_id() == actor.actor_id() &&
-            ev.skill_table_id() == skillRow->id() && ev.value() > 0 && ev.damage_origin() == 0) {
-            hitDirectly = true;
-            break;
-        }
-    }
-    if (hitDirectly && IsActorActive(actor)) {
-        ConsumeOneShotAttackModifiers(actor, skillRow->damage_type(), result);
-        auto* primary = FindActor(targets.front());
-        if (primary != nullptr) {
-            TriggerConfiguredBuffs(actor, *primary, BattleTrigger::AfterSkill,
-                                   skillRow->damage_type(), context, result);
-        }
-    }
+    FinishActiveSkillCast(actor, skillRow->damage_type(), effectsBegin, false, context, result);
     return true;
+}
+
+TurnBattleEngine::DirectStrikeOutcome TurnBattleEngine::InspectDirectStrike(
+    const TurnResultS2C& result, int eventsBegin, uint64_t sourceId, uint32_t skillId) {
+    DirectStrikeOutcome outcome;
+    for (int i = eventsBegin; i < result.events_size(); ++i) {
+        const auto& damage = result.events(i);
+        if (damage.event_type() != BATTLE_EVENT_DAMAGE || damage.source_id() != sourceId ||
+            damage.skill_table_id() != skillId ||
+            damage.damage_origin() != static_cast<uint32_t>(BattleDamageOrigin::Direct)) {
+            continue;
+        }
+        outcome.dealtHealthDamage = outcome.dealtHealthDamage || damage.value() > 0;
+        outcome.landed = outcome.landed || damage.value() > 0 || damage.absorbed() > 0;
+    }
+    return outcome;
+}
+
+void TurnBattleEngine::FinishActiveSkillCast(BattleActorState& actor, uint32_t damageType, int eventsBegin,
+                                             bool castSupportEffect, const EffectContext& context,
+                                             TurnResultS2C& result) {
+    const auto strike = InspectDirectStrike(result, eventsBegin, actor.actor_id(), context.skillId);
+    if (strike.landed && IsActorActive(actor)) {
+        ConsumeOneShotAttackModifiers(actor, damageType, result);
+    }
+    if (strike.dealtHealthDamage && IsActorActive(actor)) {
+        if (auto* primary = FindActor(context.primaryTargetId); primary != nullptr) {
+            TriggerConfiguredBuffs(actor, *primary, BattleTrigger::AfterSkill, damageType, context, result);
+        }
+    }
+    if (castSupportEffect && IsActorActive(actor)) {
+        TriggerConfiguredBuffs(actor, actor, BattleTrigger::AfterSupportCast, 0, context, result);
+    }
 }
 
 void TurnBattleEngine::ConsumeOneShotAttackModifiers(BattleActorState& source, uint32_t damageType,

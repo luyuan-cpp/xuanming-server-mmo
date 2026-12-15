@@ -268,7 +268,7 @@ func main() {
 		matchpb.RegisterMatchInternalServer(grpcServer, server.NewMatchInternalServer(svcCtx))
 		teampb.RegisterClientPlayerTeamServer(grpcServer, team.NewServer(teamService))
 		teampb.RegisterTeamAuthorityServer(grpcServer, teamAuthority)
-		rfpb.RegisterRoleFenceParticipantServer(grpcServer, roleFence)
+		rfpb.RegisterRoleFenceParticipantServer(grpcServer, matchlogic.RoleFreezeParticipant{ParticipantServer: roleFence, SvcCtx: svcCtx})
 
 		if c.Mode == service.DevMode || c.Mode == service.TestMode {
 			reflection.Register(grpcServer)

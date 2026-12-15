@@ -42,7 +42,7 @@ enum PlayerActivityEntryKind {
 }
 
 message PlayerActivityRewardItem {
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用。
   reserved 3;
   reserved "name";
   uint32 item_config_id = 1;
@@ -311,7 +311,7 @@ message TravelPassTierView {
   // 免费轨
   uint32 free_item_id = 5;
   uint32 free_item_count = 6;
-  // 原 free_item_name/free_cosmetic_name/premium_item_name/premium_cosmetic_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用
+  // 原 free_item_name/free_cosmetic_name/premium_item_name/premium_cosmetic_name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用
   // （物品名查 Item 表，外观名查 TravelPassTier 表）。
   reserved 7, 11, 16, 20;
   reserved "free_item_name", "free_cosmetic_name", "premium_item_name", "premium_cosmetic_name";
@@ -332,7 +332,7 @@ message TravelPassTierView {
 
 // 永不绝版手记书架的单期目录项（零战力纯展示与进度切换）。
 message TravelPassCatalogEntry {
-  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TravelPassSeason 表）。
+  // 原 name：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（TravelPassSeason 表）。
   reserved 2;
   reserved "name";
   uint32 pass_id = 1;
@@ -356,7 +356,7 @@ message TravelPassSnapshot {
   uint64 pass_revision = 4;
   uint32 pass_id = 5;
   uint32 config_revision = 6;
-  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §八），2026-12-10 删除，不复用（TravelPassSeason 表）。
+  // 原 name/description：展示文字由客户端按 ID 查本地配置表（docs/design/localization-ui-text-system.md §九），2026-12-10 删除，不复用（TravelPassSeason 表）。
   reserved 7, 8;
   reserved "name", "description";
   string icon_key = 9;

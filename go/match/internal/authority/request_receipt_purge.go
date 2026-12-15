@@ -133,10 +133,10 @@ func (s *Store) PurgeExpiredRequestReceipts(ctx context.Context, kind RequestRec
 // expiredRequestReceiptPage 沿 (时间列, 主键) 索引读 after 之后的一页过期终态收据,只读本副本负责的片。
 // 时间列 >= 是给优化器的范围下界,元组比较才是精确的翻页条件(同 PurgeClosedSpectatorIntents)。
 func (s *Store) expiredRequestReceiptPage(ctx context.Context, spec requestReceiptSpec, after RequestReceiptCursor, cutoff uint64, limit int) ([]RequestReceiptCursor, error) {
-	owned, shardArgs := s.WorkShardFilter(workRequestReceipt, spec.ownerColumn)
+	source, owned, shardArgs := s.WorkShardScan(workRequestReceipt, spec.table)
 	order := spec.timeColumn + "," + spec.ownerColumn + ",request_high,request_low"
 	args := append([]any{cutoff, after.CreatedMs, after.CreatedMs, after.Owner, after.High, after.Low}, shardArgs...)
-	rows, err := s.DB.QueryContext(ctx, "SELECT "+order+" FROM "+spec.table+" WHERE "+spec.expired()+" AND "+spec.timeColumn+">=? AND ("+order+")>(?,?,?,?) AND "+owned+
+	rows, err := s.DB.QueryContext(ctx, "SELECT "+order+" FROM "+source+" WHERE "+spec.expired()+" AND "+spec.timeColumn+">=? AND ("+order+")>(?,?,?,?) AND "+owned+
 		" ORDER BY "+order+" LIMIT ?", append(args, limit)...)
 	if err != nil {
 		return nil, err

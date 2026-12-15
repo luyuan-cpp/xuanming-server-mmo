@@ -225,6 +225,9 @@ func buildGlobalDirect(ctx context.Context, s *svc.ServiceContext, mode pb.Match
 	lat := map[uint64]map[uint32]uint32{}
 	profiles := map[uint64]*pb.MatchNetworkProfile{}
 	for _, pid := range members {
+		if _, e = releaseFinishedTicket(ctx, s, pid); e != nil {
+			return nil, nil, e
+		}
 		p, expires, e := s.Authority.Profile(ctx, pid)
 		if e != nil || expires <= n {
 			return nil, nil, errors.New("member region probe expired")
@@ -358,6 +361,21 @@ func releaseGlobalFinished(ctx context.Context, s *svc.ServiceContext, t *pb.Mat
 		}
 	}
 	return s.Authority.ReleaseCompletedReady(ctx, t)
+}
+
+// releaseFinishedTicket 由每个只认空票的入口调用:这名玩家上一局的结算已经执行、只是票还没放,就当场放掉。
+// 不能让玩家等后台巡检(global_ready.go):它要扫遍全部已建房的票,一圈多长随在打的局数走。
+// 回他当前的票,没有票是 nil;结算还没执行的照样回 state=3,由调用方或提交点按占用拒绝。
+func releaseFinishedTicket(ctx context.Context, s *svc.ServiceContext, player uint64) (*pb.MatchAuthorityTicketRecord, error) {
+	ticket, err := s.Authority.ObservedTicket(ctx, player)
+	if err != nil || ticket == nil || ticket.State != 3 {
+		return ticket, err
+	}
+	released, err := releaseGlobalFinished(ctx, s, ticket)
+	if released {
+		ticket.State = 4
+	}
+	return ticket, err
 }
 
 func runGlobalRound(ctx context.Context, s *svc.ServiceContext) {
@@ -676,7 +694,7 @@ func globalRequestBattleTicket(ctx context.Context, s *svc.ServiceContext, pid, 
 }
 
 // globalAbortPrepared 收尾发房前失败的成局。culprits 是确定由自己导致失败的成员(0 忽略):
-// 没有 Create 原件时,单排肇事者的票终止、其余成员回队(authority.FinishFailed);有原件时等唯一 SQL 终局。
+// 没有 Create 原件时,肇事者(他在整队里就是整队)出局、其余成员回队(authority.FinishFailed);有原件时等唯一 SQL 终局。
 // 两条分支解冻时都不要求 scene 跳过生死状银两退还:退费只有 scene 一条通道(数据覆写审计 r2 第 4 轮)。
 func globalAbortPrepared(s *svc.ServiceContext, f *pb.MatchFormationRecord, culprits ...uint64) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

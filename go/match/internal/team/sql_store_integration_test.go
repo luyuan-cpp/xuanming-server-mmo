@@ -522,7 +522,7 @@ func TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery(t *testing.T) {
 		require.Equal(t, uint32(2), state)
 		require.Equal(t, uint64(900), battle)
 	}
-	stop, pinned, err := f.store.sql.endMatch(context.Background(), 101, a.LockToken)
+	stop, pinned, err := f.store.sql.endMatch(context.Background(), a)
 	require.NoError(t, err)
 	require.Equal(t, EndMatchDeadline, stop)
 	require.Nil(t, pinned)
@@ -532,7 +532,7 @@ func TestTeamTiDBWholeUnitsCrossWaitUnknownAndRecovery(t *testing.T) {
 	work, err := f.owner.AcquireWork(context.Background(), 900)
 	require.NoError(t, err)
 	require.NoError(t, f.owner.Finish(context.Background(), work, true))
-	_, pinned, err = f.store.sql.endMatch(context.Background(), 101, a.LockToken)
+	_, pinned, err = f.store.sql.endMatch(context.Background(), a)
 	require.NoError(t, err)
 	require.NotNil(t, pinned.Commit)
 	require.Empty(t, pinned.Commit.Decision.Record.MatchLockToken)
@@ -678,7 +678,7 @@ func TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit(t *testing.T) {
 	stamp, err := f.owner.Now(context.Background())
 	require.NoError(t, err)
 	for _, launch := range []*teampb.TeamLaunchRecord{a, b} {
-		_, pinned, err := f.store.sql.endMatch(context.Background(), launch.TeamId, launch.LockToken)
+		_, pinned, err := f.store.sql.endMatch(context.Background(), launch)
 		require.NoError(t, err)
 		require.NotNil(t, pinned.Commit)
 		data, err := authority.DecodeTeamLaunch(launch)
@@ -707,6 +707,79 @@ func TestTeamTiDBFailedFormationRequeuesWholeOriginalUnit(t *testing.T) {
 		solo, err := f.owner.PoolTickets(context.Background(), catalog.Pool{Mode: matchpb.MatchMode_MATCH_MODE_PVE_TEAM, ConfigId: 1, TeamSize: 5}, authority.PoolCursor{}, 64)
 		require.NoError(t, err)
 		require.Empty(t, solo, "整队恢复后成员票仍挂在整队上,不进单排页,不能被逐人补位")
+	}
+}
+
+// 开局失败、出问题的是本队队员:整队当场撤出匹配并带原因通知全队,别的队照常回队(team-backfill-matching.md §2 第 6 条)。
+// 收尾之前队员的票先被他自己的状态查询按到期结掉,走同一条路;修复前这一单永远报冲突,全队锁着、排不了下一局。
+func TestTeamTiDBFailedFormationWithdrawsTheTeamThatLostAMember(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		culprits []uint64
+		expired  uint64
+		named    []string
+	}{
+		{name: "member blamed for the failure", culprits: []uint64{2}, named: []string{"2"}},
+		{name: "member ticket expired before the team was settled", expired: 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newNativeTeamFixture(t)
+			ctx := context.Background()
+			f.create(t, 1, 101)
+			f.inviteAndAccept(t, 1, 2, 101)
+			f.inviteAndAccept(t, 1, 3, 101)
+			f.create(t, 4, 404)
+			f.inviteAndAccept(t, 4, 5, 404)
+			a, b := f.queued(t, 1, 101), f.queued(t, 4, 404)
+			left, err := f.owner.TeamLaunchTickets(ctx, a)
+			require.NoError(t, err)
+			right, err := f.owner.TeamLaunchTickets(ctx, b)
+			require.NoError(t, err)
+			formation := &matchpb.MatchFormationRecord{BattleId: 960, OperationId: uuid.NewString(), PhysicalRegion: 1, TargetNodeId: 1, TargetInstanceId: uuid.NewString(), TargetEndpoint: "127.0.0.1:1", Mode: uint32(matchpb.MatchMode_MATCH_MODE_PVE_TEAM), ConfigId: 1}
+			require.NoError(t, f.owner.ClaimTeamUnits(ctx, formation, append(left, right...), []*teampb.TeamLaunchRecord{a, b}))
+			work, err := f.owner.AcquireWork(ctx, 960)
+			require.NoError(t, err)
+			require.NoError(t, f.owner.FinishFailed(ctx, work, tc.culprits))
+			if tc.expired != 0 {
+				_, err = f.owner.DB.Exec("UPDATE match_authority_ticket SET expires_ms=1 WHERE player_id=?", tc.expired)
+				require.NoError(t, err)
+				ticket, err := f.owner.Ticket(f.actor(t, tc.expired), tc.expired)
+				require.NoError(t, err)
+				require.Equal(t, uint32(4), ticket.State)
+			}
+
+			launchState := func(launch *teampb.TeamLaunchRecord) uint32 {
+				data, err := authority.DecodeTeamLaunch(launch)
+				require.NoError(t, err)
+				current, err := f.owner.TeamLaunch(f.actor(t, launch.ActorId), launch.ActorId, data.Original.Request.RequestId)
+				require.NoError(t, err)
+				return current.State
+			}
+			_, pinned, err := f.store.sql.endMatch(ctx, a)
+			require.NoError(t, err)
+			require.NotNil(t, pinned.Commit)
+			require.Equal(t, teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_QUEUE_CANCELED, pinned.Commit.Decision.Reason)
+			require.Equal(t, ErrMemberNotReady, pinned.Commit.Decision.Tip.GetId())
+			require.Equal(t, tc.named, pinned.Commit.Decision.Tip.GetParameters())
+			require.Empty(t, pinned.Commit.Decision.Record.MatchLockToken)
+			require.Equal(t, uint32(5), launchState(a))
+
+			_, pinned, err = f.store.sql.endMatch(ctx, b)
+			require.NoError(t, err)
+			require.NotNil(t, pinned.Commit)
+			require.Equal(t, teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_FAILED, pinned.Commit.Decision.Reason)
+			require.Nil(t, pinned.Commit.Decision.Tip)
+			require.Equal(t, uint32(2), launchState(b), "别的队不受牵连,照常回队")
+
+			for player, want := range map[uint64]uint32{1: 4, 2: 4, 3: 4, 4: 1, 5: 1} {
+				var state uint32
+				var battle uint64
+				require.NoError(t, f.owner.DB.QueryRow("SELECT state,formation_id FROM match_authority_ticket WHERE player_id=?", player).Scan(&state, &battle))
+				require.Equal(t, want, state, "player %d", player)
+				require.Zero(t, battle)
+			}
+			require.Equal(t, uint32(2), f.queued(t, 1, 101).State, "撤单之后原队不用重组就能再排")
+		})
 	}
 }
 
@@ -957,7 +1030,7 @@ func TestTeamTiDBUnmergeLeavesInFlightUnitsRunning(t *testing.T) {
 	work, err := f.owner.AcquireWork(ctx, 906)
 	require.NoError(t, err)
 	require.NoError(t, f.owner.Finish(ctx, work, false))
-	_, pinned, err := f.store.sql.endMatch(ctx, 101, a.LockToken)
+	_, pinned, err := f.store.sql.endMatch(ctx, a)
 	require.NoError(t, err)
 	require.NotNil(t, pinned.Commit, "这一局失败,整队原样回队列")
 	data, err := authority.DecodeTeamLaunch(a)

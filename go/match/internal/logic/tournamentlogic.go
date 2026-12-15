@@ -549,9 +549,10 @@ func (l *TournamentLogic) SendTournamentSpectateCheer(in *matchpb.SendTournament
 	}
 	nowMs := uint64(time.Now().UnixMilli())
 	senderName := challengePublicName(l.ctx, l.svcCtx, playerID)
-	snap, cooldownHit, invalidArg := l.svcCtx.ActiveTournamentCheers().Send(battleID, playerID, senderName, in.GetPhraseId(), in.GetSide(), nowMs)
-	if invalidArg {
-		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
+	snap, cooldownHit, err := l.svcCtx.ActiveTournamentCheers().Send(l.ctx, battleID, playerID, senderName, in.GetPhraseId(), in.GetSide(), nowMs)
+	if err != nil {
+		l.Errorf("[tournament] SendTournamentSpectateCheer failed player=%d battle=%d: %v", playerID, battleID, err)
+		return &matchpb.SendTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
 	}
 	tipCode := uint32(0)
 	if cooldownHit {
@@ -579,7 +580,11 @@ func (l *TournamentLogic) GetTournamentSpectateCheer(in *matchpb.GetTournamentSp
 		return &matchpb.GetTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrTournamentSpectateCheerInvalid)}, nil
 	}
 	nowMs := uint64(time.Now().UnixMilli())
-	snap := l.svcCtx.ActiveTournamentCheers().Snapshot(battleID, playerID, in.GetAfterSeq(), nowMs)
+	snap, err := l.svcCtx.ActiveTournamentCheers().Snapshot(l.ctx, battleID, playerID, in.GetAfterSeq(), nowMs)
+	if err != nil {
+		l.Errorf("[tournament] GetTournamentSpectateCheer failed player=%d battle=%d: %v", playerID, battleID, err)
+		return &matchpb.GetTournamentSpectateCheerResponse{ErrorMessage: tournamentTip(constants.ErrInternal)}, nil
+	}
 	return &matchpb.GetTournamentSpectateCheerResponse{
 		ErrorMessage:    tournamentTip(0),
 		BattleId:        snap.BattleID,

@@ -113,7 +113,7 @@ func TestPoolSliceTiDBJoinRecordsPreferredRegion(t *testing.T) {
 
 // 子池段只读本子池、入队不满合并时长的；拆了子池的机房段只读等满的（全部子池）；跨机房段不分机房、只读等满跨机房阈值的。
 func TestPoolSliceTiDBSubPoolAndWindows(t *testing.T) {
-	s := testStore(t)
+	s := testPartitionedStore(t) // 子池段只读自己的分区,别的段跨分区归并,排队序都不变
 	for pid := uint64(101); pid <= 106; pid++ {
 		joinPreferring(t, s, pid, preferEast)
 	}
@@ -154,7 +154,7 @@ func TestPoolSliceTiDBProfileRefreshMovesTicket(t *testing.T) {
 
 // 整队原件按自己的首选机房列、发起者取模与入队时刻读；成员首选机房不一致（列为 0）的只有不分机房的段读得到。
 func TestPoolSliceTiDBTeamLaunchSlices(t *testing.T) {
-	s := testStore(t)
+	s := testPartitionedStore(t)
 	ctx := context.Background()
 	n, err := s.Now(ctx)
 	require.NoError(t, err)

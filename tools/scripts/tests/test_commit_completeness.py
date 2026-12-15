@@ -1,15 +1,18 @@
 """check_commit_completeness.py(提交完整性守卫)的单元测试;只喂内存里的文件表,不扫仓库。
 
-全量扫描由 CI 直接运行 tools/scripts/check_commit_completeness.py 完成;这里钉住三条规则各自认得出 2026-12-10
-那次的形状(被忽略的生成目录、落后的 vendor 副本、索引里的大写文件名),并且对正常的仓库不误报。
+全量扫描由 CI 直接运行 tools/scripts/check_commit_completeness.py 完成;这里钉住前三条规则各自认得出 2026-12-10
+那次的形状(被忽略的生成目录、落后的 vendor 副本、索引里的大写文件名),规则 D 认得出 2026-12-12 那张 22 字节的空壳表,
+并且对正常的仓库不误报。
 """
 
 import importlib.util
+import io
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 
 
 REPO = Path(__file__).resolve().parents[3]
@@ -37,6 +40,14 @@ def tree():
         "robot/vendor/proto/common/common.pb.go": "package common\n",
         "robot/vendor/github.com/x/y/y.go": "package y\n",
     }
+
+
+def workbook(parts=("[Content_Types].xml", "xl/workbook.xml")):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as book:
+        for part in parts:
+            book.writestr(part, "<xml/>")
+    return buffer.getvalue()
 
 
 class MissingGoPackagesTest(unittest.TestCase):
@@ -106,6 +117,30 @@ class CaseMismatchesTest(unittest.TestCase):
             CHECKER.case_mismatches(["Generated/tables/item.json", "Generated/tables/attributepool.json"], self.DISK.get))
 
 
+class IncompleteWorkbooksTest(unittest.TestCase):
+    def check(self, content):
+        return CHECKER.incomplete_workbooks(["data/Item.xlsx"], {"data/Item.xlsx": content}.__getitem__)
+
+    def test_complete_workbook_passes(self):
+        self.assertEqual([], self.check(workbook()))
+
+    def test_empty_shell_is_reported(self):
+        shell = workbook(parts=())
+        self.assertEqual(22, len(shell), "与 2026-12-12 推上 main 的那张表同一个形状")
+        self.assertEqual(["data/Item.xlsx: no xl/workbook.xml inside"], self.check(shell))
+
+    def test_unreadable_workbooks_are_reported(self):
+        whole = workbook()
+        for name, content in {
+            "cut short": whole[:-30],
+            "zero-filled after a power loss": bytes(len(whole)),
+            "empty file": b"",
+            "one part damaged": whole.replace(b"<xml/>", b"<xmX/>", 1),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(1, len(self.check(content)))
+
+
 class StagedModeTest(unittest.TestCase):
     """--staged 查的是暂存区:提交前钩子要拦的正是「文件在磁盘上、却没 git add」。在临时目录里建一个真 git 仓库。"""
 
@@ -126,7 +161,7 @@ class StagedModeTest(unittest.TestCase):
 
     def test_unstaged_package_passes_the_worktree_mode_but_fails_the_staged_mode(self):
         self.git("add", "--", ".", ":!go/chat/generated")
-        self.assertEqual({"A": [], "B": [], "C": []}, self.findings(staged=False))
+        self.assertEqual({"A": [], "B": [], "C": [], "D": []}, self.findings(staged=False))
         self.assertEqual(
             ['go/chat/chat.go: imports "chat/generated/pb/game" but go/chat/generated/pb/game/ has no committed non-test .go file'],
             self.findings(staged=True)["A"])
@@ -138,6 +173,16 @@ class StagedModeTest(unittest.TestCase):
         self.git("add", "go/proto/common/common.pb.go")
         self.assertEqual(["robot/vendor/proto/common/common.pb.go: differs from go/proto/common/common.pb.go"],
                          self.findings(staged=True)["B"])
+
+    def test_staged_workbook_is_read_from_the_index(self):
+        table = self.repo / "data/Item.xlsx"
+        table.parent.mkdir()
+        table.write_bytes(workbook(parts=()))
+        self.git("add", "-A")
+        table.write_bytes(workbook())
+        self.assertEqual([], self.findings(staged=False)["D"])
+        self.assertEqual(["data/Item.xlsx: no xl/workbook.xml inside"], self.findings(staged=True)["D"],
+                         "磁盘上已恢复但没重新 add:这次提交带的仍是空壳")
 
 
 if __name__ == "__main__":

@@ -110,7 +110,8 @@ public:
 	// 退出中或没有归属围栏:本节点此刻不改这名玩家的存档)/ kEntityIsNull / kServiceUnavailable(同上)。
 	static uint32_t AckBattleResults(entt::entity player, const ::AckBattleResultsRequest& request);
 	// match -> scene:冻结玩家并返回战斗快照。
-	// 校验:在线(实体在本节点且有 gate 会话)/ 无 InBattleComp / 无换图在途
+	// 校验:在线(实体在本节点且有活的 gate 会话;断线保留、离线托管中的不算,回 kFeatureUnavailable)/ 不在退出中
+	// (客户端已断开回 kFeatureUnavailable,被服务器搬走回 kEntityIsNull)/ 无 InBattleComp / 无换图在途
 	// (PlayerLifecycleSystem::IsSceneChangeBusy:交接冻结、普通 EnterScene / 镜像建场景应答未回等,回 kFeatureUnavailable)。
 	// 成功:挂 InBattleComp{state=PREPARING, deadline_ms, prepare_deadline_ms(0 时取 deadline_ms)}
 	// + 一条 Lua 写 battle:lock:{player_id}=battle_id 与 ctx(EX 按 prepare_deadline_ms+60s,没问到有界重试;
@@ -311,7 +312,7 @@ private:
 	friend class PlayerBattleSettlementTestAccess; // 内存测试共用应用入口，无网络测试钩子
 	friend class PlayerBattleFreezeHoldTestAccess; // 冻结到期续冻的单测(cpp/tests/bag_test/battle_freeze_hold_test.cpp)
 	// 组 BattlePlayerSnapshot(属性/等级/技能/参战 buff/道具副本/路由信息/配表指纹)。
-	// 失败时把拒绝原因写进 errorTipId 并返回 false(缺基础属性组件/缺会话快照)。
+	// 失败时把拒绝原因写进 errorTipId 并返回 false(缺基础属性等已加载组件 / 没有活会话 / gate 实例未知)。
 	static bool BuildBattleSnapshot(entt::entity player, ::BattlePlayerSnapshot& snapshot, uint32_t& errorTipId);
 
 	// 把结算终值落到玩家实体。true = 整笔已应用;false = 整笔零副作用,调用方按 DEFER 处理。

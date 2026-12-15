@@ -3011,6 +3011,7 @@ TEST_F(PlayerBattleSettlementTest, AssetDebitGetsInBattleRetryUntilFightingFreez
 #include "engine/core/time/system/time.h"
 #include "modules/scene/comp/scene_comp.h"
 #include "proto/scene/scene.pb.h"
+#include "services/scene/player/system/player_exit_intent.h"
 #include "services/scene/player/system/player_lifecycle.h"
 
 namespace {
@@ -3091,6 +3092,22 @@ TEST_F(PlayerBattleSettlementTest, PrepareRejectedWhileHandoffFrozen) {
     EXPECT_EQ(response.error_message().id(), static_cast<uint32_t>(kFeatureUnavailable));
     EXPECT_FALSE(response.has_snapshot());
     EXPECT_FALSE(tlsEcs.actorRegistry.any_of<InBattleComp>(player));
+}
+
+// 正在离开本节点的角色会话还挂在快照上,不单独拦就会在马上销毁的实体上占道具、扣银两。回哪个码决定 match 怪不怪他:
+// 客户端已断开是他自己不在(业务码),会话还活着是服务器在搬他(故障码)。不拦时本夹具停在组快照,回的是第三个码。
+TEST_F(PlayerBattleSettlementTest, PrepareRejectedWhileLeavingThisNode) {
+    tlsEcs.actorRegistry.emplace<UnregisterPlayer>(player);
+    auto& exitIntent = tlsEcs.actorRegistry.emplace<PlayerExitIntentComp>(player);
+    const std::pair<bool, uint32_t> cases[] = {{true, kFeatureUnavailable}, {false, kEntityIsNull}};
+    for (const auto& [clientDisconnected, expectedTip] : cases) {
+        exitIntent.clientDisconnected = clientDisconnected;
+        PrepareBattleResponse response;
+        PlayerBattleSystem::PrepareBattle(MakePrepareRequest(playerId, 807), response);
+        EXPECT_EQ(response.error_message().id(), expectedTip) << "client_disconnected=" << clientDisconnected;
+        EXPECT_FALSE(response.has_snapshot());
+        EXPECT_FALSE(tlsEcs.actorRegistry.any_of<InBattleComp>(player));
+    }
 }
 
 // 在途槽过了 TTL(应答与失败通知都没来),或时钟回拨(sent_at_ms 在未来):与发送侧闸同一个判据,
@@ -3711,13 +3728,23 @@ TEST(BattleLockContract, WriteLandsLockAndCtxTogetherAndResendIsIdempotent) {
 #include "proto/common/component/player_network_comp.pb.h"  // PlayerSessionSnapshotComp:组快照先解析 gate 路由
 #include "services/scene/player/system/player_level_rules.h"
 #include "proto/common/component/player_jianghu_comp.pb.h"  // 普通战书待退银两标记:备战扣款时写下的终局复核时刻
+#include "engine/core/type_define/player_login_identity_comp.h"  // 会话所在的 gate 进程
 #include "services/scene/player/comp/player_key_progress_save_comp.h"  // 预扣银两请求 1 秒内落盘的节流标记
 #include "table/code/jianghurule_table.h"  // 普通战书的银两价钱与玩法开关
 
 namespace {
 
-// 非 0 即可:组快照只要求会话号非 0。单测里没有发现过 gate 节点,gate_instance_id 留空、只告警不拒绝。
 constexpr uint32_t kSnapshotLevelSessionId = 4242;
+constexpr char kSnapshotGateInstance[] = "snapshot-test-gate";
+
+// 组快照要求有活会话,而且知道它在哪个 gate 进程上。单测里没有发现过 gate 节点,实例只能来自登录身份。
+void BindSnapshotSession(entt::entity player) {
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    auto& identity = registry.emplace<PlayerLoginIdentityComp>(player);
+    identity.sessionId = kSnapshotLevelSessionId;
+    identity.gateInstanceId = kSnapshotGateInstance;
+}
 
 // 快照等级 = playerlevel::CappedLevel(存储等级):超上限按上限,0 按 1;LevelComp 的存储值原样携带,升回新版本后恢复。
 // 引擎的伤害 / 回血 / 怪物参考等级都读快照等级:快照若照抄存储等级,超上限的玩家进了战斗就比合法的满级玩家更强。
@@ -3731,7 +3758,7 @@ TEST_F(PlayerBattleSettlementTest, SnapshotLevelIsTheCappedLevelAndTheStoredLeve
     registry.emplace<PlayerSkillListComp>(player);
     registry.emplace<PlayerPetComp>(player);
     registry.emplace<PlayerBagsComp>(player);
-    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    BindSnapshotSession(player);
 
     const auto expectSnapshotLevel = [&](uint32_t storedLevel, uint32_t effectiveLevel) {
         level.set_level(storedLevel);
@@ -3761,7 +3788,7 @@ TEST_F(PlayerBattleSettlementTest, SnapshotItemsExcludeQuantitiesHeldByAnotherBa
     registry.emplace<PlayerProfileComp>(player);
     registry.emplace<PlayerSkillListComp>(player);
     registry.emplace<PlayerPetComp>(player);
-    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    BindSnapshotSession(player);
     auto& bags = registry.emplace<PlayerBagsComp>(player);
     for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
     bags.bags[kInventory].SetCapacityForRestore(20);
@@ -3793,7 +3820,7 @@ TEST_F(PlayerBattleSettlementTest, SnapshotBuffRoundsFollowTheRemainingTime) {
     registry.emplace<PlayerSkillListComp>(player);
     registry.emplace<PlayerPetComp>(player);
     registry.emplace<PlayerBagsComp>(player);
-    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    BindSnapshotSession(player);
     auto& buffs = registry.emplace<BuffListComp>(player);
     // 5 秒折 1 回合,留足组快照之前的余量;12 秒的全量时长折 2 回合。
     for (const auto [buffId, expireAtMs] : {std::pair<uint64_t, uint64_t>{1, TimeSystem::NowMillisecondsUTC() + 5000},
@@ -3814,6 +3841,48 @@ TEST_F(PlayerBattleSettlementTest, SnapshotBuffRoundsFollowTheRemainingTime) {
     EXPECT_EQ(1u, snapshot.buffs(0).remain_rounds()) << "还剩不到 5 秒折 1 回合,不按表里的 12 秒折 2 回合";
 }
 
+// 匹配成局时没有活会话的人要在挂冻结、占道具、扣银两之前就拒掉:放进去的话 battle 会拒绝整局建房,而开局原件已经落库,
+// 全队要冻结到 SQL 终局(turn-based-battle-server.md §23.5)。自己掉线回业务码(match 让他出局),会话活着、只是找不到它所在的
+// gate 进程回故障码(谁也不怪)。同一个角色接回来就能备战。
+TEST_F(PlayerBattleSettlementTest, PrepareRefusesAMemberWithoutAUsableClientSession) {
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<LevelComp>(player).set_level(10);
+    registry.emplace<PlayerUint32Comp>(player);
+    registry.emplace<PlayerProfileComp>(player);
+    registry.emplace<PlayerSkillListComp>(player);
+    registry.emplace<PlayerPetComp>(player);
+    auto& bags = registry.emplace<PlayerBagsComp>(player);
+    for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
+    BindSnapshotSession(player);
+    auto& session = registry.get<PlayerSessionSnapshotComp>(player);
+    auto& identity = registry.get<PlayerLoginIdentityComp>(player);
+    ScopedLockScriptRecorder recorder; // 备战成功会走到写锁:不连 Redis
+    const auto prepare = [&](uint64_t battleId) {
+        PrepareBattleResponse response;
+        PlayerBattleSystem::PrepareBattle(MakePrepareRequest(playerId, battleId), response);
+        return response;
+    };
+    const auto expectRefused = [&](const PrepareBattleResponse& response, uint32_t expectedTip) {
+        EXPECT_EQ(expectedTip, response.error_message().id());
+        EXPECT_FALSE(response.has_snapshot());
+        EXPECT_FALSE(registry.any_of<InBattleComp>(player));
+    };
+
+    session.set_gate_session_id(kInvalidSessionId); // 断线保留、离线托管中:实体在,会话已摘
+    expectRefused(prepare(811), kFeatureUnavailable);
+
+    session.set_gate_session_id(kSnapshotLevelSessionId);
+    identity.gateInstanceId.clear();
+    expectRefused(prepare(812), kServiceUnavailable);
+    EXPECT_EQ(0u, LockScriptCount("write_lock"));
+
+    identity.gateInstanceId = kSnapshotGateInstance;
+    const auto prepared = prepare(813);
+    EXPECT_EQ(0u, prepared.error_message().id());
+    EXPECT_EQ(kSnapshotGateInstance, prepared.snapshot().routing().gate_instance_id());
+    EXPECT_TRUE(registry.any_of<InBattleComp>(player));
+}
+
 // 普通生死状战书(r2-jh#1)预扣的 500 银两,与同一局的战斗道具预留共用一个终局复核时刻:FIGHTING 口径的冻结到期时刻
 // (FreezeExpiresAtMs(false, deadline_ms, ·) = deadline_ms + 终局提交宽限 + 收件箱投递余量)。PrepareBattle 只算一次,
 // 同时交给 PlaceHold 与 CommitPrepareSilverFee;冻结不在而标记还在时,reaper 过了这个时刻对这一局只发一次 SQL 终局查询,
@@ -3832,7 +3901,7 @@ TEST_F(PlayerBattleSettlementTest, JianghuSilverWritPrepareStampsTheFeeWithTheFi
     registry.emplace<PlayerPetComp>(player);
     auto& bags = registry.emplace<PlayerBagsComp>(player);
     for (auto& bag : bags.bags) bag.SetPlayerGuid(Guid{playerId});
-    registry.emplace<PlayerSessionSnapshotComp>(player).set_gate_session_id(kSnapshotLevelSessionId);
+    BindSnapshotSession(player);
     registry.emplace<PlayerJianghuComp>(player);
     ASSERT_EQ(kSuccess, CurrencySystem::AddCurrency(player, kCurrencyGold, 1200));
 

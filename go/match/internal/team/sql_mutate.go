@@ -318,7 +318,7 @@ func (s *sqlTeamStore) commitDecision(ctx context.Context, tx *sql.Tx, teamID ui
 		}
 	}
 	if old.state == 1 && (len(decision.Joined)+len(decision.Left) != 0 || old.data.GetRecord().GetLeaderId() != decision.Record.GetLeaderId()) {
-		if err := s.authority.CancelTeamQueuedTx(ctx, tx, teamID); err != nil {
+		if err := s.authority.CancelTeamQueuedTx(ctx, tx, old.data.GetRecord().GetLeaderId(), teamID); err != nil {
 			return nil, 0, 0, err
 		}
 	}

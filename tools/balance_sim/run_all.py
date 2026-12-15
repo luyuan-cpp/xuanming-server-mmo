@@ -72,12 +72,6 @@ def build_counterfactual_bundle(bundle: TableBundle) -> tuple[TableBundle, list[
             d["magic_attack"] = 42.5
             patch_log.append({"table": "AttributeDimension", "id": 102, "field": "magic_attack", "proposed": "42.5 (was 40.0)"})
 
-    # - Fix Buff duration_rounds=1 same-round expiration bug on 100200(封灵)/100230(乱心)/100380(冰封) -> 2 rounds (align with 100210/100220/100240)
-    for b in patched_tables.get("Buff", []):
-        if int(b["id"]) in (100200, 100230, 100380):
-            b["duration_rounds"] = 2
-            patch_log.append({"table": "Buff", "id": int(b["id"]), "field": "duration_rounds", "proposed": "2 (was 1; fix RoundEnd immediate removal)"})
-
     # - Skill tuning for Ranked / Class / Scroll PvP spread <= 8%:
     for s in patched_tables.get("Skill", []):
         sid = int(s["id"])
@@ -95,9 +89,6 @@ def build_counterfactual_bundle(bundle: TableBundle) -> tuple[TableBundle, list[
             patch_log.append({"table": "Skill", "id": sid, "field": "attack_multiplier", "proposed": "2.95 (was 2.15)"})
         elif sid in (15101, 15102):  # Season free skills 0.85 -> 1.12
             s["attack_multiplier"] = 1.12
-        elif sid in (10020, 10023):
-            s["cooldown_rounds"] = 2
-            patch_log.append({"table": "Skill", "id": sid, "field": "cooldown_rounds", "proposed": "2 (was 3)"})
 
     # Give RankedPreset 103 守心 (Healer) Pet 203 offensive basic option or preset tweak (add 10006/10010 hybrid on 103 or test 101/102/103 3v3 fairness)
     for rp in patched_tables.get("RankedPreset", []):

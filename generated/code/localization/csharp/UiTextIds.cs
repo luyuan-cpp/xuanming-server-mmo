@@ -47,6 +47,33 @@ namespace MmorpgClient.Localization
         /// <summary>、</summary>
         public const uint COMMON_LIST_SEPARATOR = 100011u;
 
+        /// <summary>；</summary>
+        public const uint COMMON_CLAUSE_SEPARATOR = 100012u;
+
+        /// <summary>{0}：{1}</summary>
+        public const uint COMMON_LABEL_VALUE_FMT = 100013u;
+
+        /// <summary>{0}（{1}）</summary>
+        public const uint COMMON_NAME_NOTE_FMT = 100014u;
+
+        /// <summary>{0}【{1}】</summary>
+        public const uint COMMON_NAME_TAG_FMT = 100015u;
+
+        /// <summary>【{0}】</summary>
+        public const uint COMMON_BRACKETED_NAME_FMT = 100016u;
+
+        /// <summary>【{0}】{1}</summary>
+        public const uint COMMON_BRACKETED_LEAD_FMT = 100017u;
+
+        /// <summary>《{0}》</summary>
+        public const uint COMMON_BOOK_TITLE_FMT = 100018u;
+
+        /// <summary>「{0}」</summary>
+        public const uint COMMON_QUOTED_FMT = 100019u;
+
+        /// <summary>{0}。</summary>
+        public const uint COMMON_SENTENCE_FMT = 100020u;
+
 
         // ── Currency ──
 
@@ -1943,7 +1970,7 @@ namespace MmorpgClient.Localization
         /// <summary>已驳回：</summary>
         public const uint GAME_BATTLESCRIPTS_0016 = 300326u;
 
-        /// <summary> · 生效第 </summary>
+        /// <summary> · 生效第 {0} 版</summary>
         public const uint GAME_BATTLESCRIPTS_0017 = 300327u;
 
         /// <summary> 版</summary>
@@ -1982,7 +2009,7 @@ namespace MmorpgClient.Localization
         /// <summary>战斗剧本暂时不可用，请稍后再试。</summary>
         public const uint GAME_BATTLESCRIPTS_0029 = 300339u;
 
-        /// <summary>操作失败(</summary>
+        /// <summary>操作失败({0})。</summary>
         public const uint GAME_BATTLESCRIPTS_0030 = 300340u;
 
 
@@ -2666,6 +2693,42 @@ namespace MmorpgClient.Localization
         /// <summary>观战结束:战斗已作废</summary>
         public const uint GAME_BATTLE_0226 = 300566u;
 
+        /// <summary>镜像百法</summary>
+        public const uint GAME_BATTLE_0227 = 304001u;
+
+        /// <summary>暗弈共池</summary>
+        public const uint GAME_BATTLE_0228 = 304002u;
+
+        /// <summary>万法归一</summary>
+        public const uint GAME_BATTLE_0229 = 304003u;
+
+        /// <summary>全员暗投最多 4 招，按全局票数取前 4 招同源对决</summary>
+        public const uint GAME_BATTLE_0230 = 304004u;
+
+        /// <summary>两队暗投各取前 2 招，开局合并去重为双方共池</summary>
+        public const uint GAME_BATTLE_0231 = 304005u;
+
+        /// <summary>全员单投全局第 1 招，全场同招且冷却≤1、蓝耗减半</summary>
+        public const uint GAME_BATTLE_0232 = 304006u;
+
+        /// <summary>{0} · 甲方提名：{1} ｜ 乙方提名：{2} ｜ 共池生效：{3}</summary>
+        public const uint GAME_BATTLE_0233 = 304007u;
+
+        /// <summary>{0}（急律：冷却≤1、蓝耗减半） · 全场同招：{1}</summary>
+        public const uint GAME_BATTLE_0234 = 304008u;
+
+        /// <summary>{0} · 全场共享技能：{1}</summary>
+        public const uint GAME_BATTLE_0235 = 304009u;
+
+        /// <summary>请选择技能克隆玩法子模式</summary>
+        public const uint GAME_BATTLE_0236 = 304010u;
+
+        /// <summary>已开始匹配万法同源 {0}V{0}…</summary>
+        public const uint GAME_BATTLE_0237 = 304011u;
+
+        /// <summary>万法同源</summary>
+        public const uint GAME_BATTLE_0238 = 304012u;
+
 
         // ── Game_CityNpc ──
 
@@ -2738,7 +2801,7 @@ namespace MmorpgClient.Localization
         /// <summary>｜归元奇谈：</summary>
         public const uint GAME_CITYNPC_0023 = 303431u;
 
-        /// <summary>｜同行之约：「</summary>
+        /// <summary>｜同行之约：「{0}」</summary>
         public const uint GAME_CITYNPC_0024 = 303432u;
 
         /// <summary>清风伴剑，有空共游归元城</summary>
@@ -4592,7 +4655,7 @@ namespace MmorpgClient.Localization
         /// <summary>公开观战</summary>
         public const uint GAME_CORELOOP_0386 = 300960u;
 
-        /// <summary>（{0}行 · {1}</summary>
+        /// <summary>{0}行 · {1}</summary>
         public const uint GAME_CORELOOP_0387 = 300961u;
 
         /// <summary> · 印#{0}</summary>
@@ -4639,6 +4702,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>强袭</summary>
         public const uint GAME_CORELOOP_0402 = 303940u;
+
+        /// <summary>技能克隆·{0}</summary>
+        public const uint GAME_CORELOOP_0403 = 304013u;
 
 
         // ── Game_FestivalBeast ──
@@ -5092,6 +5158,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>当前已在其他战斗中，请先结束战局。</summary>
         public const uint GAME_FESTIVALBEAST_0150 = 301116u;
+
+        /// <summary>春禧兽</summary>
+        public const uint GAME_FESTIVALBEAST_0151 = 304016u;
 
 
         // ── Game_GameClientAntiAddiction ──
@@ -5654,7 +5723,7 @@ namespace MmorpgClient.Localization
         /// <summary>已婉拒同道历练邀请。</summary>
         public const uint GAME_GUILD_0092 = 301297u;
 
-        /// <summary>已同意同道历练，等待其他同道确认（</summary>
+        /// <summary>已同意同道历练，等待其他同道确认（{0}/{1}）。</summary>
         public const uint GAME_GUILD_0093 = 301298u;
 
         /// <summary>全员已同意，同道历练开战。</summary>
@@ -5801,7 +5870,7 @@ namespace MmorpgClient.Localization
         /// <summary> 邀请你同往历练，请在活动页响应。</summary>
         public const uint GAME_GUILD_0141 = 301346u;
 
-        /// <summary>同道历练邀请确认中（</summary>
+        /// <summary>同道历练邀请确认中（{0}/{1}）。</summary>
         public const uint GAME_GUILD_0142 = 301347u;
 
         /// <summary>全员已同意，正在开战…</summary>
@@ -6361,6 +6430,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>追杀令赏金扣款未成功，追杀令已作废。</summary>
         public const uint GAME_GUILD_0328 = 303961u;
+
+        /// <summary>已开启{0}！</summary>
+        public const uint GAME_GUILD_0340 = 304014u;
 
 
         // ── Game_Jianghu ──
@@ -7610,13 +7682,13 @@ namespace MmorpgClient.Localization
         /// <summary>本线</summary>
         public const uint GAME_MYSTERYMERCHANT_0018 = 301901u;
 
-        /// <summary>出现在</summary>
+        /// <summary>{0}出现在{1}。</summary>
         public const uint GAME_MYSTERYMERCHANT_0019 = 301902u;
 
-        /// <summary>，即将离开。</summary>
+        /// <summary>{0}出现在{1}，即将离开。</summary>
         public const uint GAME_MYSTERYMERCHANT_0020 = 301903u;
 
-        /// <summary>，停留 </summary>
+        /// <summary>{0}出现在{1}，停留 {2} 分钟。</summary>
         public const uint GAME_MYSTERYMERCHANT_0021 = 301904u;
 
         /// <summary> 分钟。</summary>
@@ -8729,7 +8801,7 @@ namespace MmorpgClient.Localization
         /// <summary>榜上暂无记录，打一局本模式论剑即可上榜。</summary>
         public const uint GAME_RANK_0006 = 302201u;
 
-        /// <summary>第 </summary>
+        /// <summary>第 {0} 名</summary>
         public const uint GAME_RANK_0007 = 302202u;
 
         /// <summary> 名</summary>
@@ -8759,7 +8831,7 @@ namespace MmorpgClient.Localization
         /// <summary>操作过快，请稍后再试。</summary>
         public const uint GAME_RANK_0016 = 302211u;
 
-        /// <summary>排行榜读取失败(</summary>
+        /// <summary>排行榜读取失败({0})。</summary>
         public const uint GAME_RANK_0017 = 302212u;
 
 
@@ -10823,6 +10895,9 @@ namespace MmorpgClient.Localization
         /// <summary>操作未能完成（错误码 {0}）。</summary>
         public const uint GAME_TACTICALPUZZLE_0123 = 303856u;
 
+        /// <summary>常规残局</summary>
+        public const uint GAME_TACTICALPUZZLE_0124 = 304015u;
+
 
         // ── Game_Team ──
 
@@ -11240,7 +11315,7 @@ namespace MmorpgClient.Localization
         /// <summary>搜索内容最多 64 字。</summary>
         public const uint GAME_TEAM_0138 = 302907u;
 
-        /// <summary>正在读取</summary>
+        /// <summary>正在读取{0}名单…</summary>
         public const uint GAME_TEAM_0139 = 302908u;
 
         /// <summary>名单…</summary>
@@ -11255,7 +11330,7 @@ namespace MmorpgClient.Localization
         /// <summary>当前视野中的玩家，可刷新名单。</summary>
         public const uint GAME_TEAM_0143 = 302912u;
 
-        /// <summary>暂未读取到</summary>
+        /// <summary>暂未读取到{0}名单，请刷新重试。</summary>
         public const uint GAME_TEAM_0144 = 302913u;
 
         /// <summary>名单，请刷新重试。</summary>
@@ -11353,6 +11428,78 @@ namespace MmorpgClient.Localization
 
         /// <summary>长蛇</summary>
         public const uint GAME_TEAM_0176 = 302945u;
+
+        /// <summary>开启语音</summary>
+        public const uint GAME_TEAM_0177 = 304017u;
+
+        /// <summary>退出语音</summary>
+        public const uint GAME_TEAM_0178 = 304018u;
+
+        /// <summary>连接中…</summary>
+        public const uint GAME_TEAM_0179 = 304019u;
+
+        /// <summary>麦克风开</summary>
+        public const uint GAME_TEAM_0180 = 304020u;
+
+        /// <summary>已闭麦</summary>
+        public const uint GAME_TEAM_0181 = 304021u;
+
+        /// <summary>听筒开</summary>
+        public const uint GAME_TEAM_0182 = 304022u;
+
+        /// <summary>已静音</summary>
+        public const uint GAME_TEAM_0183 = 304023u;
+
+        /// <summary> [语音]</summary>
+        public const uint GAME_TEAM_0184 = 304024u;
+
+        /// <summary>正在准备组队语音…</summary>
+        public const uint GAME_TEAM_0185 = 304025u;
+
+        /// <summary>正在申请语音凭证…</summary>
+        public const uint GAME_TEAM_0186 = 304026u;
+
+        /// <summary>队内语音已连接</summary>
+        public const uint GAME_TEAM_0187 = 304027u;
+
+        /// <summary>队伍变动，已自动退出语音</summary>
+        public const uint GAME_TEAM_0188 = 304028u;
+
+        /// <summary>连接断开，语音已退出</summary>
+        public const uint GAME_TEAM_0189 = 304029u;
+
+        /// <summary>语音已断开</summary>
+        public const uint GAME_TEAM_0190 = 304030u;
+
+        /// <summary>语音凭证与当前队伍不匹配</summary>
+        public const uint GAME_TEAM_0191 = 304031u;
+
+        /// <summary>语音准备失败</summary>
+        public const uint GAME_TEAM_0192 = 304032u;
+
+        /// <summary>加入语音失败</summary>
+        public const uint GAME_TEAM_0193 = 304033u;
+
+        /// <summary>获取语音凭证失败</summary>
+        public const uint GAME_TEAM_0194 = 304034u;
+
+        /// <summary>语音中断</summary>
+        public const uint GAME_TEAM_0195 = 304035u;
+
+        /// <summary>当前区服暂未开放组队语音</summary>
+        public const uint GAME_TEAM_0196 = 304036u;
+
+        /// <summary>当前队伍状态已变更，请重试</summary>
+        public const uint GAME_TEAM_0197 = 304037u;
+
+        /// <summary>操作过于频繁，请稍候再试</summary>
+        public const uint GAME_TEAM_0198 = 304038u;
+
+        /// <summary>语音凭证获取失败({0})</summary>
+        public const uint GAME_TEAM_0199 = 304039u;
+
+        /// <summary>语音凭证获取失败</summary>
+        public const uint GAME_TEAM_0200 = 304040u;
 
 
         // ── Game_Tournament ──
@@ -12488,10 +12635,10 @@ namespace MmorpgClient.Localization
         /// <summary>回合</summary>
         public const uint GAME_TRIALJOURNAL_0059 = 303318u;
 
-        /// <summary>人合战</summary>
+        /// <summary>{0}人合战</summary>
         public const uint GAME_TRIALJOURNAL_0060 = 303319u;
 
-        /// <summary>（同行：</summary>
+        /// <summary>（同行：{0}）</summary>
         public const uint GAME_TRIALJOURNAL_0061 = 303320u;
 
         /// <summary>单人 / 组队均可挑战</summary>
@@ -12518,7 +12665,7 @@ namespace MmorpgClient.Localization
         /// <summary>前往论剑排位界面选择档位</summary>
         public const uint GAME_TRIALJOURNAL_0069 = 303328u;
 
-        /// <summary>新点亮战法印：</summary>
+        /// <summary>新点亮战法印：{0}</summary>
         public const uint GAME_TRIALJOURNAL_0070 = 303329u;
 
         /// <summary>战法印#{0}</summary>
@@ -12533,7 +12680,7 @@ namespace MmorpgClient.Localization
         /// <summary>刷新好友合战纪录</summary>
         public const uint GAME_TRIALJOURNAL_0074 = 303333u;
 
-        /// <summary>刷新誓约纪录（</summary>
+        /// <summary>刷新誓约纪录（{0}）</summary>
         public const uint GAME_TRIALJOURNAL_0075 = 303334u;
 
         /// <summary>试炼誓约：</summary>
@@ -12698,25 +12845,25 @@ namespace MmorpgClient.Localization
         /// <summary>未能进入所选线路。</summary>
         public const uint GAME_WORLDTRAVEL_0004 = 303387u;
 
-        /// <summary>正在切换到 </summary>
+        /// <summary>正在切换到 {0}…</summary>
         public const uint GAME_WORLDTRAVEL_0005 = 303388u;
 
-        /// <summary>已切换到 </summary>
+        /// <summary>已切换到 {0}。</summary>
         public const uint GAME_WORLDTRAVEL_0006 = 303389u;
 
-        /// <summary>已满，请选择其他线路。</summary>
+        /// <summary>{0}已满，请选择其他线路。</summary>
         public const uint GAME_WORLDTRAVEL_0007 = 303390u;
 
-        /// <summary>正在回收，请选择其他线路。</summary>
+        /// <summary>{0}正在回收，请选择其他线路。</summary>
         public const uint GAME_WORLDTRAVEL_0008 = 303391u;
 
-        /// <summary>切线失败（tip=</summary>
+        /// <summary>切线失败（tip={0}）。</summary>
         public const uint GAME_WORLDTRAVEL_0009 = 303392u;
 
         /// <summary>线路</summary>
         public const uint GAME_WORLDTRAVEL_0010 = 303393u;
 
-        /// <summary>线</summary>
+        /// <summary>{0}线</summary>
         public const uint GAME_WORLDTRAVEL_0011 = 303394u;
 
         /// <summary>流畅</summary>
@@ -12752,7 +12899,7 @@ namespace MmorpgClient.Localization
         /// <summary>服务器暂未开放切线。</summary>
         public const uint GAME_WORLDTRAVEL_0022 = 303405u;
 
-        /// <summary>切线冷却中，</summary>
+        /// <summary>切线冷却中，{0}秒后可再次切线。</summary>
         public const uint GAME_WORLDTRAVEL_0023 = 303406u;
 
         /// <summary>秒后可再次切线。</summary>
@@ -12803,7 +12950,7 @@ namespace MmorpgClient.Localization
         /// <summary>推荐落脚 </summary>
         public const uint GAME_WORLDTRAVEL_0039 = 303862u;
 
-        /// <summary>灵潮余约 </summary>
+        /// <summary>灵潮余约 {0} 分</summary>
         public const uint GAME_WORLDTRAVEL_0040 = 303863u;
 
         /// <summary>神秘商人正在此图现身</summary>
@@ -12883,6 +13030,69 @@ namespace MmorpgClient.Localization
 
         /// <summary>寻宠遇敌</summary>
         public const uint GAME_WORLDTRAVEL_0066 = 303889u;
+
+        /// <summary>正在切换场景，请稍候。</summary>
+        public const uint GAME_WORLDTRAVEL_0067 = 304041u;
+
+        /// <summary>当前无法切线（战斗中或服务器繁忙）。</summary>
+        public const uint GAME_WORLDTRAVEL_0068 = 304042u;
+
+        /// <summary>中州主城</summary>
+        public const uint GAME_WORLDTRAVEL_0069 = 304043u;
+
+        /// <summary>东海仙岛</summary>
+        public const uint GAME_WORLDTRAVEL_0070 = 304044u;
+
+        /// <summary>江南水乡</summary>
+        public const uint GAME_WORLDTRAVEL_0071 = 304045u;
+
+        /// <summary>桃柳林野</summary>
+        public const uint GAME_WORLDTRAVEL_0072 = 304046u;
+
+        /// <summary>西岭道观</summary>
+        public const uint GAME_WORLDTRAVEL_0073 = 304047u;
+
+        /// <summary>凌霄云坛</summary>
+        public const uint GAME_WORLDTRAVEL_0074 = 304048u;
+
+        /// <summary>轩辕地宫</summary>
+        public const uint GAME_WORLDTRAVEL_0075 = 304049u;
+
+        /// <summary>归元枢域 · 四门通衢</summary>
+        public const uint GAME_WORLDTRAVEL_0076 = 304050u;
+
+        /// <summary>滨海港湾 · 仙岛渡口</summary>
+        public const uint GAME_WORLDTRAVEL_0077 = 304051u;
+
+        /// <summary>灵渡荷泽 · 飞瀑梯田</summary>
+        public const uint GAME_WORLDTRAVEL_0078 = 304052u;
+
+        /// <summary>翠谷花原 · 清溪石桥</summary>
+        public const uint GAME_WORLDTRAVEL_0079 = 304053u;
+
+        /// <summary>仙府山岳 · 叠瀑雄关</summary>
+        public const uint GAME_WORLDTRAVEL_0080 = 304054u;
+
+        /// <summary>北冥雪峰 · 浮空仙坛</summary>
+        public const uint GAME_WORLDTRAVEL_0081 = 304055u;
+
+        /// <summary>幽冥古窟 · 五龙秘潭</summary>
+        public const uint GAME_WORLDTRAVEL_0082 = 304056u;
+
+        /// <summary>叠云关</summary>
+        public const uint GAME_WORLDTRAVEL_0083 = 304057u;
+
+        /// <summary>赤陶集</summary>
+        public const uint GAME_WORLDTRAVEL_0084 = 304058u;
+
+        /// <summary>瀑布镇</summary>
+        public const uint GAME_WORLDTRAVEL_0085 = 304059u;
+
+        /// <summary>风月谷花坛</summary>
+        public const uint GAME_WORLDTRAVEL_0086 = 304060u;
+
+        /// <summary>幽谷溪桥</summary>
+        public const uint GAME_WORLDTRAVEL_0087 = 304061u;
 
 
         // ── Ui_Attribute ──
@@ -13118,10 +13328,10 @@ namespace MmorpgClient.Localization
         /// <summary>临时状态</summary>
         public const uint UI_ATTRIBUTE_0077 = 400077u;
 
-        /// <summary>最多 </summary>
+        /// <summary>{0}最多 {1} 个</summary>
         public const uint UI_ATTRIBUTE_0078 = 400078u;
 
-        /// <summary> 个</summary>
+        /// <summary>{0} {1} 个</summary>
         public const uint UI_ATTRIBUTE_0079 = 400079u;
 
         /// <summary>% 最大法力</summary>
@@ -13130,7 +13340,7 @@ namespace MmorpgClient.Localization
         /// <summary> 法力</summary>
         public const uint UI_ATTRIBUTE_0081 = 400081u;
 
-        /// <summary>（基础 </summary>
+        /// <summary>{0}（基础 {1}）</summary>
         public const uint UI_ATTRIBUTE_0082 = 400082u;
 
         /// <summary>未学习 · 第1重独立护盾参考</summary>
@@ -13151,7 +13361,7 @@ namespace MmorpgClient.Localization
         /// <summary>恢复目标气血</summary>
         public const uint UI_ATTRIBUTE_0088 = 400088u;
 
-        /// <summary> 重（当前生效）</summary>
+        /// <summary>{0} 重（当前生效）</summary>
         public const uint UI_ATTRIBUTE_0089 = 400089u;
 
         /// <summary>未学习 · 第1重参考</summary>
@@ -13160,7 +13370,7 @@ namespace MmorpgClient.Localization
         /// <summary>未学习</summary>
         public const uint UI_ATTRIBUTE_0091 = 400091u;
 
-        /// <summary> 重</summary>
+        /// <summary>{0} 重</summary>
         public const uint UI_ATTRIBUTE_0092 = 400092u;
 
         /// <summary>基础属性</summary>
@@ -14951,6 +15161,42 @@ namespace MmorpgClient.Localization
         /// <summary>护卫</summary>
         public const uint UI_BATTLE_0522 = 405356u;
 
+        /// <summary>双方正在暗投技能克隆池…</summary>
+        public const uint UI_BATTLE_0530 = 405401u;
+
+        /// <summary>{0} · 战前技能投票</summary>
+        public const uint UI_BATTLE_0531 = 405402u;
+
+        /// <summary>待选#{0}</summary>
+        public const uint UI_BATTLE_0532 = 405403u;
+
+        /// <summary>已锁定 · 本队预览 {0}/{1} 招（等待全员锁定或倒计时结束）</summary>
+        public const uint UI_BATTLE_0533 = 405404u;
+
+        /// <summary>已锁定 · 暂定预览 {0}/{1} 招（等待全员锁定或倒计时结束）</summary>
+        public const uint UI_BATTLE_0534 = 405405u;
+
+        /// <summary>已投 {0}/{1} 招 · 本队预览 {2}/{3} 招（点击技能投票）</summary>
+        public const uint UI_BATTLE_0535 = 405406u;
+
+        /// <summary>已投 {0}/{1} 招 · 暂定预览 {2}/{3} 招（点击技能投票）</summary>
+        public const uint UI_BATTLE_0536 = 405407u;
+
+        /// <summary>本模式每人最多投票 {0} 个技能，可先取消已选再改投</summary>
+        public const uint UI_BATTLE_0537 = 405408u;
+
+        /// <summary>{0} · 全场同源技能揭晓</summary>
+        public const uint UI_BATTLE_0538 = 405409u;
+
+        /// <summary>急律生效 冷≤1·蓝减半</summary>
+        public const uint UI_BATTLE_0539 = 405410u;
+
+        /// <summary>双边合池 共 {0} 招</summary>
+        public const uint UI_BATTLE_0540 = 405411u;
+
+        /// <summary>全局同源 共 {0} 招</summary>
+        public const uint UI_BATTLE_0541 = 405412u;
+
 
         // ── Ui_CoreLoop ──
 
@@ -16082,6 +16328,48 @@ namespace MmorpgClient.Localization
         /// <summary>所有五行奇策仅在本轮秘境生效，随时离开游戏自动保留当前进度。</summary>
         public const uint UI_CORELOOP_0376 = 400991u;
 
+        /// <summary>技能克隆模式</summary>
+        public const uint UI_CORELOOP_0377 = 405413u;
+
+        /// <summary>关闭</summary>
+        public const uint UI_CORELOOP_0378 = 405414u;
+
+        /// <summary>镜像百法(共投4招)</summary>
+        public const uint UI_CORELOOP_0379 = 405415u;
+
+        /// <summary>暗弈共池(2+2)</summary>
+        public const uint UI_CORELOOP_0380 = 405416u;
+
+        /// <summary>万法归一(单技极限)</summary>
+        public const uint UI_CORELOOP_0381 = 405417u;
+
+        /// <summary>纯人物无灵宠 · 双攻镜像对齐 · 零养成门槛 · 战前暗投同源技能</summary>
+        public const uint UI_CORELOOP_0382 = 405418u;
+
+        /// <summary>匹配万法同源({0}V{0})</summary>
+        public const uint UI_CORELOOP_0383 = 405419u;
+
+        /// <summary>气血 —</summary>
+        public const uint UI_CORELOOP_0384 = 405420u;
+
+        /// <summary>气血 {0}/{1}</summary>
+        public const uint UI_CORELOOP_0385 = 405421u;
+
+        /// <summary>灵力 —</summary>
+        public const uint UI_CORELOOP_0386 = 405422u;
+
+        /// <summary>灵力 {0}/{1}</summary>
+        public const uint UI_CORELOOP_0387 = 405423u;
+
+        /// <summary>【仙友】点击展开世界/仙盟传音 [C]</summary>
+        public const uint UI_CORELOOP_0388 = 405424u;
+
+        /// <summary>收起</summary>
+        public const uint UI_CORELOOP_0389 = 405425u;
+
+        /// <summary>【仙友】暂无传音 · 点击前往世界聊天 [C]</summary>
+        public const uint UI_CORELOOP_0390 = 405426u;
+
 
         // ── Ui_FestivalBeast ──
 
@@ -17174,7 +17462,7 @@ namespace MmorpgClient.Localization
         /// <summary>失败降 {0} 级</summary>
         public const uint UI_GAMEPLAY_0344 = 401353u;
 
-        /// <summary>失败会降 {0} 级（+{1} → +{2}），消耗不退还。</summary>
+        /// <summary>{0}，{1}。 失败会降 {2} 级（+{3} → +{4}），消耗不退还。</summary>
         public const uint UI_GAMEPLAY_0345 = 401354u;
 
         /// <summary>这件装备没有宝石孔</summary>
@@ -17195,7 +17483,7 @@ namespace MmorpgClient.Localization
         /// <summary>正在处理装备…</summary>
         public const uint UI_GAMEPLAY_0351 = 401360u;
 
-        /// <summary>持有 银两 </summary>
+        /// <summary>持有 银两 {0}</summary>
         public const uint UI_GAMEPLAY_0352 = 401361u;
 
         /// <summary>强化成功：{0} {1}</summary>
@@ -17237,7 +17525,7 @@ namespace MmorpgClient.Localization
         /// <summary>生存</summary>
         public const uint UI_GAMEPLAY_0365 = 401374u;
 
-        /// <summary>方案</summary>
+        /// <summary>方案{0}</summary>
         public const uint UI_GAMEPLAY_0366 = 401375u;
 
         /// <summary>免</summary>
@@ -17273,7 +17561,7 @@ namespace MmorpgClient.Localization
         /// <summary>法宝二</summary>
         public const uint UI_GAMEPLAY_0377 = 401386u;
 
-        /// <summary>槽位</summary>
+        /// <summary>槽位{0}</summary>
         public const uint UI_GAMEPLAY_0378 = 401387u;
 
         /// <summary>背包中</summary>
@@ -17357,7 +17645,7 @@ namespace MmorpgClient.Localization
         /// <summary>点选 1..{0} 一键切整套流派（装备/战法/加点/灵宠/阵法）</summary>
         public const uint UI_GAMEPLAY_0405 = 401414u;
 
-        /// <summary>+方案</summary>
+        /// <summary>+方案{0}</summary>
         public const uint UI_GAMEPLAY_0406 = 401415u;
 
         /// <summary>不联动灵宠</summary>
@@ -17786,7 +18074,7 @@ namespace MmorpgClient.Localization
         /// <summary>选择档位</summary>
         public const uint UI_GAMEPLAY_0548 = 401557u;
 
-        /// <summary>级 · </summary>
+        /// <summary>{0}级 · {1}</summary>
         public const uint UI_GAMEPLAY_0549 = 401558u;
 
         /// <summary>暂无此类装备</summary>
@@ -17810,10 +18098,10 @@ namespace MmorpgClient.Localization
         /// <summary>先选择部位，再选择装备档位。 数值、材料和资格以当前预览为准。</summary>
         public const uint UI_GAMEPLAY_0556 = 401565u;
 
-        /// <summary>安装</summary>
+        /// <summary>安装{0}</summary>
         public const uint UI_GAMEPLAY_0557 = 401566u;
 
-        /// <summary>已安装</summary>
+        /// <summary>{0}已安装</summary>
         public const uint UI_GAMEPLAY_0558 = 401567u;
 
         /// <summary>此装备没有可安装的固定词条位置</summary>
@@ -18332,7 +18620,7 @@ namespace MmorpgClient.Localization
         /// <summary>只替换此位置，同名物品按独立实例穿戴</summary>
         public const uint UI_GAMEPLAY_0730 = 401739u;
 
-        /// <summary>穿戴到</summary>
+        /// <summary>穿戴到{0}</summary>
         public const uint UI_GAMEPLAY_0731 = 401740u;
 
         /// <summary>装备已变化，请重新选择并比较</summary>
@@ -18983,13 +19271,13 @@ namespace MmorpgClient.Localization
         /// <summary>不可领取</summary>
         public const uint UI_GAMEPLAY_0947 = 401956u;
 
-        /// <summary>活跃 </summary>
+        /// <summary>{0}活跃 {1}</summary>
         public const uint UI_GAMEPLAY_0948 = 401957u;
 
         /// <summary>活动日历</summary>
         public const uint UI_GAMEPLAY_0949 = 401958u;
 
-        /// <summary>活跃奖励</summary>
+        /// <summary>{0}活跃奖励</summary>
         public const uint UI_GAMEPLAY_0950 = 401959u;
 
         /// <summary>本期已领取</summary>
@@ -19505,7 +19793,7 @@ namespace MmorpgClient.Localization
         /// <summary>行程已安排，正在前往目标区服…</summary>
         public const uint UI_GAMEPLAY_1121 = 405160u;
 
-        /// <summary>暂时无法前往，请稍后重试。（</summary>
+        /// <summary>暂时无法前往，请稍后重试。（{0}）</summary>
         public const uint UI_GAMEPLAY_1122 = 405161u;
 
         /// <summary>区</summary>
@@ -19733,85 +20021,85 @@ namespace MmorpgClient.Localization
         /// <summary>古庙庭院</summary>
         public const uint UI_GAMEPLAY_1203 = 405242u;
 
-        /// <summary>地图 01000</summary>
+        /// <summary>青溪古镇</summary>
         public const uint UI_GAMEPLAY_1204 = 405243u;
 
-        /// <summary>地图 01007</summary>
+        /// <summary>溪桥梯田</summary>
         public const uint UI_GAMEPLAY_1205 = 405244u;
 
-        /// <summary>地图 02000</summary>
+        /// <summary>清溪古林</summary>
         public const uint UI_GAMEPLAY_1206 = 405245u;
 
-        /// <summary>地图 03000</summary>
+        /// <summary>碧溪石渡</summary>
         public const uint UI_GAMEPLAY_1207 = 405246u;
 
-        /// <summary>地图 04000</summary>
+        /// <summary>翠野石桥</summary>
         public const uint UI_GAMEPLAY_1208 = 405247u;
 
-        /// <summary>地图 06000</summary>
+        /// <summary>林地双坛</summary>
         public const uint UI_GAMEPLAY_1209 = 405248u;
 
-        /// <summary>地图 07001</summary>
+        /// <summary>溪洞草甸</summary>
         public const uint UI_GAMEPLAY_1210 = 405249u;
 
-        /// <summary>地图 08000</summary>
+        /// <summary>云纹太极崖</summary>
         public const uint UI_GAMEPLAY_1211 = 405250u;
 
         /// <summary>地图 08001</summary>
         public const uint UI_GAMEPLAY_1212 = 405251u;
 
-        /// <summary>地图 08100</summary>
+        /// <summary>幽洞石厅</summary>
         public const uint UI_GAMEPLAY_1213 = 405252u;
 
-        /// <summary>地图 08200</summary>
+        /// <summary>环坑石窟</summary>
         public const uint UI_GAMEPLAY_1214 = 405253u;
 
-        /// <summary>地图 09000</summary>
+        /// <summary>观海长堤</summary>
         public const uint UI_GAMEPLAY_1215 = 405254u;
 
-        /// <summary>地图 10100</summary>
+        /// <summary>翠崖深谷</summary>
         public const uint UI_GAMEPLAY_1216 = 405255u;
 
-        /// <summary>地图 11000</summary>
+        /// <summary>翠林渔村</summary>
         public const uint UI_GAMEPLAY_1217 = 405256u;
 
         /// <summary>回潮埠</summary>
         public const uint UI_GAMEPLAY_1218 = 405257u;
 
-        /// <summary>地图 15000</summary>
+        /// <summary>飞瀑仙潭</summary>
         public const uint UI_GAMEPLAY_1219 = 405258u;
 
         /// <summary>山顶雪区</summary>
         public const uint UI_GAMEPLAY_1220 = 405259u;
 
-        /// <summary>地图 19000</summary>
+        /// <summary>雪崖琼宫</summary>
         public const uint UI_GAMEPLAY_1221 = 405260u;
 
-        /// <summary>地图 19002</summary>
+        /// <summary>望星古镇</summary>
         public const uint UI_GAMEPLAY_1222 = 405261u;
 
         /// <summary>水车庭院</summary>
         public const uint UI_GAMEPLAY_1223 = 405262u;
 
-        /// <summary>地图 23000</summary>
+        /// <summary>椰湾古村</summary>
         public const uint UI_GAMEPLAY_1224 = 405263u;
 
-        /// <summary>地图 23007</summary>
+        /// <summary>听涛渔寨</summary>
         public const uint UI_GAMEPLAY_1225 = 405264u;
 
-        /// <summary>地图 24000</summary>
+        /// <summary>稻陌梯田</summary>
         public const uint UI_GAMEPLAY_1226 = 405265u;
 
-        /// <summary>地图 40140</summary>
+        /// <summary>归元旧坊</summary>
         public const uint UI_GAMEPLAY_1228 = 405267u;
 
-        /// <summary>地图 41081</summary>
+        /// <summary>石像演武台</summary>
         public const uint UI_GAMEPLAY_1229 = 405268u;
 
-        /// <summary>地图 50001</summary>
+        /// <summary>云海莲台</summary>
         public const uint UI_GAMEPLAY_1230 = 405269u;
 
-        /// <summary>地图 60000</summary>
+        /// <summary>仙海珠台</summary>
         public const uint UI_GAMEPLAY_1231 = 405270u;
 
         /// <summary>临时格已满。新的战斗掉落若人物背包也放不下，将改由邮件发放；邮件暂时无法发出时，那一局的结算会延后，取回物品腾出空间后自动补发。</summary>
@@ -19852,6 +20140,66 @@ namespace MmorpgClient.Localization
 
         /// <summary>点击摸狮头</summary>
         public const uint UI_CELEBRATION_0012 = 405348u;
+
+        /// <summary>暂无可用跨图路径。</summary>
+        public const uint UI_GAMEPLAY_1233 = 405429u;
+
+        /// <summary>寻路前往</summary>
+        public const uint UI_GAMEPLAY_1234 = 405430u;
+
+        /// <summary>当前位置：{0}</summary>
+        public const uint UI_GAMEPLAY_1235 = 405431u;
+
+        /// <summary>全部 {0} 处</summary>
+        public const uint UI_GAMEPLAY_1236 = 405432u;
+
+        /// <summary>返回全图</summary>
+        public const uint UI_GAMEPLAY_1237 = 405433u;
+
+        /// <summary>{0}处地图 · 进入</summary>
+        public const uint UI_GAMEPLAY_1238 = 405434u;
+
+        /// <summary>{0}（{1} 张已接入地图）</summary>
+        public const uint UI_GAMEPLAY_1239 = 405435u;
+
+        /// <summary>{0} · 点击任意小地图直接进入，或选择「寻路前往」沿出口无缝走到</summary>
+        public const uint UI_GAMEPLAY_1240 = 405436u;
+
+        /// <summary>{0} · 当前所在</summary>
+        public const uint UI_GAMEPLAY_1241 = 405437u;
+
+        /// <summary>景致切换</summary>
+        public const uint UI_GAMEPLAY_1242 = 405438u;
+
+        /// <summary>进入地图</summary>
+        public const uint UI_GAMEPLAY_1243 = 405439u;
+
+        /// <summary>当前场景</summary>
+        public const uint UI_GAMEPLAY_1244 = 405440u;
+
+        /// <summary>当前域 · {0}图</summary>
+        public const uint UI_GAMEPLAY_1245 = 405441u;
+
+        /// <summary>点击进入</summary>
+        public const uint UI_GAMEPLAY_1246 = 405442u;
+
+        /// <summary>独立场景</summary>
+        public const uint UI_GAMEPLAY_1247 = 405443u;
+
+        /// <summary>{0} 等{1}处</summary>
+        public const uint UI_GAMEPLAY_1248 = 405444u;
+
+        /// <summary>{0}跳 · 通{1}</summary>
+        public const uint UI_GAMEPLAY_1249 = 405445u;
+
+        /// <summary>通{0}</summary>
+        public const uint UI_GAMEPLAY_1250 = 405446u;
+
+        /// <summary>前往{0}</summary>
+        public const uint UI_GAMEPLAY_1251 = 405447u;
+
+        /// <summary>选择{0}</summary>
+        public const uint UI_GAMEPLAY_1252 = 405448u;
 
 
         // ── Ui_Guild ──
@@ -20180,7 +20528,7 @@ namespace MmorpgClient.Localization
         /// <summary>当前暂无在线挂牌异帮活人，点击右侧「一键快速开战」0 秒直打敌帮守旗阵！</summary>
         public const uint UI_GUILD_0108 = 402222u;
 
-        /// <summary>[{0}] {1}  Lv.{2}  出战：{3}  {4}人</summary>
+        /// <summary>[{0}] {1}  {2}人</summary>
         public const uint UI_GUILD_0109 = 402223u;
 
         /// <summary>  · {0}连胜</summary>
@@ -20462,7 +20810,7 @@ namespace MmorpgClient.Localization
         /// <summary>寻找帮会</summary>
         public const uint UI_GUILD_0202 = 402316u;
 
-        /// <summary> 级帮会</summary>
+        /// <summary>{0} 级帮会</summary>
         public const uint UI_GUILD_0203 = 402317u;
 
         /// <summary>改名</summary>
@@ -20600,7 +20948,7 @@ namespace MmorpgClient.Localization
         /// <summary>确认任命长老</summary>
         public const uint UI_GUILD_0248 = 402362u;
 
-        /// <summary>任命 </summary>
+        /// <summary>任命 {0} 为长老。当前长老 {1}/{2}。</summary>
         public const uint UI_GUILD_0249 = 402363u;
 
         /// <summary> 为长老。当前长老 </summary>
@@ -20738,7 +21086,7 @@ namespace MmorpgClient.Localization
         /// <summary>本周 </summary>
         public const uint UI_GUILD_0294 = 402408u;
 
-        /// <summary> 解锁</summary>
+        /// <summary>Lv.{0} 解锁</summary>
         public const uint UI_GUILD_0295 = 402409u;
 
         /// <summary>帮贡 +</summary>
@@ -20747,7 +21095,7 @@ namespace MmorpgClient.Localization
         /// <summary> · 资金 +</summary>
         public const uint UI_GUILD_0297 = 402411u;
 
-        /// <summary>：消耗 </summary>
+        /// <summary>{0}：消耗 {1} {2}，获得帮贡 +{3}，帮会资金 +{4}。</summary>
         public const uint UI_GUILD_0298 = 402412u;
 
         /// <summary>，获得帮贡 +</summary>
@@ -20783,7 +21131,7 @@ namespace MmorpgClient.Localization
         /// <summary>确认兑换</summary>
         public const uint UI_GUILD_0309 = 402423u;
 
-        /// <summary>消耗帮贡 </summary>
+        /// <summary>消耗帮贡 {0} 兑换 {1} ×{2}？</summary>
         public const uint UI_GUILD_0310 = 402424u;
 
         /// <summary> 兑换 </summary>
@@ -20801,7 +21149,7 @@ namespace MmorpgClient.Localization
         /// <summary>只发放了一部分，客服将补偿</summary>
         public const uint UI_GUILD_0315 = 402429u;
 
-        /// <summary>帮会 Lv.</summary>
+        /// <summary>帮会 Lv.{0} 解锁</summary>
         public const uint UI_GUILD_0316 = 402430u;
 
         /// <summary>不限购</summary>
@@ -20930,7 +21278,7 @@ namespace MmorpgClient.Localization
         /// <summary> 秒内响应，超时邀请自动失效。</summary>
         public const uint UI_GUILD_0358 = 402472u;
 
-        /// <summary>选择 </summary>
+        /// <summary>选择 {0} 位在线同道，对方同意后开战。已选 {1} 位。</summary>
         public const uint UI_GUILD_0359 = 402473u;
 
         /// <summary> 位在线同道，对方同意后开战。已选 </summary>
@@ -20963,7 +21311,7 @@ namespace MmorpgClient.Localization
         /// <summary>每日 05:00 重置 · 已到重置时间，请刷新</summary>
         public const uint UI_GUILD_0369 = 402483u;
 
-        /// <summary>每日 05:00 重置 · 距下次重置 </summary>
+        /// <summary>每日 05:00 重置 · 距下次重置 {0} 小时 {1} 分</summary>
         public const uint UI_GUILD_0370 = 402484u;
 
         /// <summary> 小时 </summary>
@@ -20972,13 +21320,13 @@ namespace MmorpgClient.Localization
         /// <summary>常开</summary>
         public const uint UI_GUILD_0372 = 402486u;
 
-        /// <summary> · 需帮会 </summary>
+        /// <summary> · 需帮会 {0} 级</summary>
         public const uint UI_GUILD_0373 = 402487u;
 
-        /// <summary> 级</summary>
+        /// <summary>{0} 级</summary>
         public const uint UI_GUILD_0374 = 402488u;
 
-        /// <summary>至 </summary>
+        /// <summary>至 {0} 结束</summary>
         public const uint UI_GUILD_0375 = 402489u;
 
         /// <summary> 结束</summary>
@@ -21017,7 +21365,7 @@ namespace MmorpgClient.Localization
         /// <summary> · 物品 </summary>
         public const uint UI_GUILD_0387 = 402501u;
 
-        /// <summary> 等 </summary>
+        /// <summary> 等 {0} 种</summary>
         public const uint UI_GUILD_0388 = 402502u;
 
         /// <summary> 种</summary>
@@ -21044,7 +21392,7 @@ namespace MmorpgClient.Localization
         /// <summary>升级帮会</summary>
         public const uint UI_GUILD_0396 = 402510u;
 
-        /// <summary>需要帮会资金 </summary>
+        /// <summary>需要帮会资金 {0}（当前 {1}）。 升级后帮会升至 Lv.{2}，成员上限提升。</summary>
         public const uint UI_GUILD_0397 = 402511u;
 
         /// <summary>（当前 </summary>
@@ -21650,13 +21998,13 @@ namespace MmorpgClient.Localization
         /// <summary>创建竞拍</summary>
         public const uint UI_JUBAOZHAI_0085 = 402710u;
 
-        /// <summary>上架「</summary>
+        /// <summary>上架「{0}」，{1}，时长 {2} 小时{3}。 公示规则：{4}。资产将移入官方托管。{5}</summary>
         public const uint UI_JUBAOZHAI_0086 = 402711u;
 
-        /// <summary>起拍价 </summary>
+        /// <summary>起拍价 {0}</summary>
         public const uint UI_JUBAOZHAI_0087 = 402712u;
 
-        /// <summary>价格 </summary>
+        /// <summary>价格 {0}</summary>
         public const uint UI_JUBAOZHAI_0088 = 402713u;
 
         /// <summary>，时长 </summary>
@@ -21686,7 +22034,7 @@ namespace MmorpgClient.Localization
         /// <summary>当面交易</summary>
         public const uint UI_JUBAOZHAI_0097 = 402722u;
 
-        /// <summary>向服务端角色编号 #</summary>
+        /// <summary>向服务端角色编号 #{0} 发起当面交易：交付「{1}」，收取 {2}。 好友不代表官方担保；任一方修改条款均会清空双方锁定。{3}</summary>
         public const uint UI_JUBAOZHAI_0098 = 402723u;
 
         /// <summary> 发起当面交易：交付「</summary>
@@ -21749,7 +22097,7 @@ namespace MmorpgClient.Localization
         /// <summary>正在读取背包，请稍后刷新。</summary>
         public const uint UI_JUBAOZHAI_0118 = 402743u;
 
-        /// <summary> · 【方案:</summary>
+        /// <summary> · 【方案:{0}】</summary>
         public const uint UI_JUBAOZHAI_0119 = 402744u;
 
         /// <summary> · 独立实例</summary>
@@ -22348,6 +22696,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>商品 ↕</summary>
         public const uint UI_JUBAOZHAI_0318 = 402943u;
+
+        /// <summary>{0}（{1}）· {2}</summary>
+        public const uint UI_JUBAOZHAI_0340 = 405452u;
 
 
         // ── Ui_Mail ──
@@ -22955,7 +23306,7 @@ namespace MmorpgClient.Localization
         /// <summary>提升等级并收集悟道残页可进行灵阶突破</summary>
         public const uint UI_PET_0067 = 403142u;
 
-        /// <summary>灵阶</summary>
+        /// <summary>{0}灵阶</summary>
         public const uint UI_PET_0068 = 403143u;
 
         /// <summary>当前出战</summary>
@@ -22994,7 +23345,7 @@ namespace MmorpgClient.Localization
         /// <summary>请先选择宝宝查看灵阶培养信息</summary>
         public const uint UI_PET_0080 = 403155u;
 
-        /// <summary>点</summary>
+        /// <summary>{0}点</summary>
         public const uint UI_PET_0081 = 403156u;
 
         /// <summary>等级 {0}级 · 成长 {1} · 条目预算 {2}</summary>
@@ -23312,7 +23663,7 @@ namespace MmorpgClient.Localization
         /// <summary>图鉴</summary>
         public const uint UI_PET_0186 = 403261u;
 
-        /// <summary>暂未开放。</summary>
+        /// <summary>{0}暂未开放。</summary>
         public const uint UI_PET_0187 = 403262u;
 
         /// <summary>请先选择一只宝宝。</summary>
@@ -23533,6 +23884,15 @@ namespace MmorpgClient.Localization
 
         /// <summary>购买后可回到宝宝列表选择出战。</summary>
         public const uint UI_PET_0260 = 403335u;
+
+        /// <summary>参 战</summary>
+        public const uint UI_PET_0261 = 405449u;
+
+        /// <summary>休 息</summary>
+        public const uint UI_PET_0262 = 405450u;
+
+        /// <summary>{0}技能</summary>
+        public const uint UI_PET_0263 = 405451u;
 
 
         // ── Ui_QdaoCoreFidelityArt ──
@@ -24086,7 +24446,7 @@ namespace MmorpgClient.Localization
         /// <summary>永久展示外观由 4 / 8 / 12 场与 6 胜锋芒里程碑解锁。</summary>
         public const uint UI_RANKED_0048 = 403508u;
 
-        /// <summary>新取得：</summary>
+        /// <summary>新取得：{0}</summary>
         public const uint UI_RANKED_0049 = 403509u;
 
         /// <summary>已永久发放至「已获外观」，可随时佩戴或隐藏（非打造材料）。</summary>
@@ -24728,10 +25088,10 @@ namespace MmorpgClient.Localization
         /// <summary>人物：职业默认</summary>
         public const uint UI_ROLE_0015 = 403662u;
 
-        /// <summary>人物：</summary>
+        /// <summary>人物：{0}（{1}）</summary>
         public const uint UI_ROLE_0016 = 403663u;
 
-        /// <summary>（图片准备中）</summary>
+        /// <summary>图片准备中</summary>
         public const uint UI_ROLE_0017 = 403664u;
 
         /// <summary>人物图片正在准备，请稍候</summary>
@@ -26021,7 +26381,7 @@ namespace MmorpgClient.Localization
         /// <summary> · 状态未同步</summary>
         public const uint UI_SKILLS_0400 = 404090u;
 
-        /// <summary> · 已修习 </summary>
+        /// <summary> · 已修习 {0} 级</summary>
         public const uint UI_SKILLS_0401 = 404091u;
 
         /// <summary> · 未学习</summary>
@@ -26171,13 +26531,13 @@ namespace MmorpgClient.Localization
         /// <summary>回到最新</summary>
         public const uint UI_SOCIAL_0040 = 404139u;
 
-        /// <summary>条新消息</summary>
+        /// <summary>{0}条新消息</summary>
         public const uint UI_SOCIAL_0041 = 404140u;
 
         /// <summary>最新消息</summary>
         public const uint UI_SOCIAL_0042 = 404141u;
 
-        /// <summary>条新消息 ↓</summary>
+        /// <summary>{0}条新消息 ↓</summary>
         public const uint UI_SOCIAL_0043 = 404142u;
 
         /// <summary>回到最新 ↓</summary>
@@ -26216,7 +26576,7 @@ namespace MmorpgClient.Localization
         /// <summary>群内传音</summary>
         public const uint UI_SOCIAL_0055 = 404154u;
 
-        /// <summary>传音至</summary>
+        /// <summary>传音至{0}</summary>
         public const uint UI_SOCIAL_0056 = 404155u;
 
         /// <summary>表情</summary>
@@ -26462,7 +26822,7 @@ namespace MmorpgClient.Localization
         /// <summary>举报发言</summary>
         public const uint UI_SOCIAL_0137 = 404236u;
 
-        /// <summary>将此条发言提交审核（</summary>
+        /// <summary>将此条发言提交审核（{0}）</summary>
         public const uint UI_SOCIAL_0138 = 404237u;
 
         /// <summary>广告引流</summary>
@@ -26522,7 +26882,7 @@ namespace MmorpgClient.Localization
         /// <summary>聊天频道</summary>
         public const uint UI_SOCIAL_0157 = 404256u;
 
-        /// <summary>频道</summary>
+        /// <summary>{0}频道</summary>
         public const uint UI_SOCIAL_0158 = 404257u;
 
         /// <summary>与四海仙友共话仙途</summary>
@@ -26534,7 +26894,7 @@ namespace MmorpgClient.Localization
         /// <summary>此频道尚未开放 道友可前往世界频道传音。</summary>
         public const uint UI_SOCIAL_0161 = 404260u;
 
-        /// <summary>在</summary>
+        /// <summary>在{0}频道说点什么…</summary>
         public const uint UI_SOCIAL_0162 = 404261u;
 
         /// <summary>频道说点什么…</summary>
@@ -26546,7 +26906,7 @@ namespace MmorpgClient.Localization
         /// <summary>群组开放后，将显示你的真实群组。</summary>
         public const uint UI_SOCIAL_0165 = 404264u;
 
-        /// <summary>人 · </summary>
+        /// <summary>{0}人 · {1}人在线</summary>
         public const uint UI_SOCIAL_0166 = 404265u;
 
         /// <summary>人在线</summary>
@@ -26611,6 +26971,9 @@ namespace MmorpgClient.Localization
 
         /// <summary>系统传闻 · 离线预览</summary>
         public const uint UI_SOCIAL_0187 = 404286u;
+
+        /// <summary>{0}传音</summary>
+        public const uint UI_SOCIAL_0188 = 405453u;
 
 
         // ── Ui_SpiritShop ──
@@ -28976,6 +29339,12 @@ namespace MmorpgClient.Localization
         /// <summary>音量与横竖屏切换</summary>
         public const uint UI_WORLDHUDNAVIGATION_0030 = 405336u;
 
+        /// <summary>收</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0031 = 405427u;
+
+        /// <summary>展</summary>
+        public const uint UI_WORLDHUDNAVIGATION_0032 = 405428u;
+
 
         // ── Ui_WorldSideHudRoot ──
 
@@ -29453,11 +29822,62 @@ namespace MmorpgClient.Localization
         /// <summary>WASD / 鼠标左键移动，滚轮缩放，F5 切换角色</summary>
         public const uint WORLD_TIANYONG_0039 = 500173u;
 
+        /// <summary>出口无缝流转 · {0}</summary>
+        public const uint WORLD_TIANYONG_0040 = 500174u;
+
+        /// <summary>当前场景尚未就绪。</summary>
+        public const uint WORLD_TIANYONG_0041 = 500175u;
+
+        /// <summary>主角控制器尚未就绪。</summary>
+        public const uint WORLD_TIANYONG_0042 = 500176u;
+
+        /// <summary>组队跟随期间无法独立跨图寻路。</summary>
+        public const uint WORLD_TIANYONG_0043 = 500177u;
+
+        /// <summary>当前状态暂无法发起跨图寻路。</summary>
+        public const uint WORLD_TIANYONG_0044 = 500178u;
+
+        /// <summary>暂无可通行路线前往该地图。</summary>
+        public const uint WORLD_TIANYONG_0045 = 500179u;
+
+        /// <summary>自动寻路前往「{0}」· 下一站：{1}（{2}/{3}）</summary>
+        public const uint WORLD_TIANYONG_0046 = 500180u;
+
+        /// <summary>自动寻路前往「{0}」· 即将抵达</summary>
+        public const uint WORLD_TIANYONG_0047 = 500181u;
+
+        /// <summary>通往{0}</summary>
+        public const uint WORLD_TIANYONG_0048 = 500182u;
+
+        /// <summary>停止寻路</summary>
+        public const uint WORLD_TIANYONG_0049 = 500183u;
+
+        /// <summary>踏入 · {0}</summary>
+        public const uint WORLD_TIANYONG_0050 = 500184u;
+
+        /// <summary>山海通衢 · 无缝流转</summary>
+        public const uint WORLD_TIANYONG_0051 = 500185u;
+
 
         // ── Net_PassportSignIn ──
 
         /// <summary>&lt;!DOCTYPE html&gt;&lt;html lang="zh-CN"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;官方通行证&lt;/title&gt;&lt;/head&gt;&lt;body style="font-family:sans-serif;text-align:center;padding-top:20vh"&gt;&lt;h1&gt;该授权页已过期&lt;/h1&gt;&lt;p&gt;请切回游戏，按游戏内提示重新打开授权页。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</summary>
         public const uint NET_PASSPORTSIGNIN_0001 = 500115u;
+
+        /// <summary>官方通行证</summary>
+        public const uint NET_PASSPORTSIGNIN_0002 = 500186u;
+
+        /// <summary>通行证授权已完成</summary>
+        public const uint NET_PASSPORTSIGNIN_0003 = 500187u;
+
+        /// <summary>请切回游戏继续，本页面可直接关闭。</summary>
+        public const uint NET_PASSPORTSIGNIN_0004 = 500188u;
+
+        /// <summary>该授权页已过期</summary>
+        public const uint NET_PASSPORTSIGNIN_0005 = 500189u;
+
+        /// <summary>请切回游戏，按游戏内提示重新打开授权页。</summary>
+        public const uint NET_PASSPORTSIGNIN_0006 = 500190u;
 
 
         // ── World_CurrentMaps ──

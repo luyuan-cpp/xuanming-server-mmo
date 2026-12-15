@@ -78,6 +78,7 @@
 #include "player/comp/player_frozen_comp.h"
 // PlayerTravelHandoffComp:交接一挂上 SavePlayer 就硬性跳过写盘,此刻应用等于落不了盘。
 #include "player/comp/player_ownership_comp.h"
+#include "player/system/player_exit_intent.h" // player_exit::IsBoundSession
 #include "player/system/player_lifecycle.h"  // IsPlayerFrozen / IsSceneChangeBusy
 #include "player/system/role_admission_system.h"
 #include "player/system/player_mission.h"
@@ -570,11 +571,11 @@ namespace
 		}
 	}
 
-	// 当前大厅会话号;无会话快照(已断线、实体仍在)时返回 0。
+	// 当前大厅会话号;没有活会话时返回 0。断线保留、离线托管中的实体仍在,快照里的会话是 kInvalidSessionId,同样算没有。
 	uint32_t CurrentGateSessionId(entt::entity player)
 	{
 		const auto* session = tlsEcs.actorRegistry.try_get<PlayerSessionSnapshotComp>(player);
-		return session != nullptr ? session->gate_session_id() : 0;
+		return session != nullptr && player_exit::IsBoundSession(session->gate_session_id()) ? session->gate_session_id() : 0;
 	}
 
 	// 摘 InBattleComp 的唯一入口(team-system.md §F.2):确实摘掉组件时回调组队系统,
@@ -1129,8 +1130,12 @@ namespace
 		SendToPlayerClient(BattleClientPlayerNotifyBattleEndMessageId, message, player);
 	}
 
-	// 解析 gate 路由(session_id / gate_node_id / gate_instance_id)。
-	// gate_instance_id 取不到时留空并由调用方 fail-closed(宪法 §7 不变量 2)。
+	// 解析 gate 路由(session_id / gate_node_id / gate_instance_id)。缺一样就返回 false,原因写进 errorTipId。
+	// 必须在冻结之前拒掉:battle 对路由不全的名单拒绝整局 CreateBattle(出站防僵尸靠 gate 实例,AGENTS §7 不变量 2),
+	// 那时开局原件已经落库,全队要等 SQL 终局才解冻。两种缺法回的码不同,match 只对非故障码定罪
+	// (go/match/internal/logic/gather.go 的 errPrepareRejected):
+	//   - 没有活会话(已断线、断线保留或离线托管中):玩家自己不在,回业务码,他(或他所在的整队)出局,其余人回队;
+	//   - 有活会话但不知道在哪个 gate 进程上:服务发现的问题,回故障码,谁也不怪。
 	struct GateRoute
 	{
 		uint32_t sessionId = 0;
@@ -1138,17 +1143,26 @@ namespace
 		std::string gateInstanceId;
 	};
 
-	bool ResolveGateRoute(entt::entity player, GateRoute& out)
+	bool ResolveGateRoute(entt::entity player, GateRoute& out, uint32_t& errorTipId)
 	{
-		const auto* sessionPB = tlsEcs.actorRegistry.try_get<PlayerSessionSnapshotComp>(player);
-		if (sessionPB == nullptr || sessionPB->gate_session_id() == 0)
+		out.sessionId = CurrentGateSessionId(player);
+		if (out.sessionId == 0)
 		{
+			LOG_WARN << "[PlayerBattle] Snapshot creation refused: player has no live client session, player_id="
+					 << tlsEcs.GetPlayerId(player);
+			errorTipId = kFeatureUnavailable;
 			return false;
 		}
-		out.sessionId = sessionPB->gate_session_id();
-		out.gateNodeId = GetGateNodeId(sessionPB->gate_session_id());
+		out.gateNodeId = GetGateNodeId(out.sessionId);
 		// 会话所在的 gate 进程:记下了实例就用它,不换成同一 node_id 上的另一个进程(scene-enter-chain-residuals.md §14.6)
-		out.gateInstanceId = BoundGateInstanceId(player, sessionPB->gate_session_id());
+		out.gateInstanceId = BoundGateInstanceId(player, out.sessionId);
+		if (out.gateInstanceId.empty())
+		{
+			LOG_ERROR << "[PlayerBattle] Snapshot creation refused: gate instance of the live session is unknown(gate node not discovered"
+					  << " locally), player_id=" << tlsEcs.GetPlayerId(player) << " session_id=" << out.sessionId;
+			errorTipId = kServiceUnavailable;
+			return false;
+		}
 		return true;
 	}
 } // namespace
@@ -1185,10 +1199,8 @@ bool PlayerBattleSystem::BuildBattleSnapshot(entt::entity player, ::BattlePlayer
 	const auto& registry = tlsEcs.actorRegistry;
 	// —— 路由信息(必需;battle 节点出站 Kafka 全靠它,不查 etcd)——
 	GateRoute gateRoute;
-	if (!ResolveGateRoute(player, gateRoute))
+	if (!ResolveGateRoute(player, gateRoute, errorTipId))
 	{
-		LOG_ERROR << "[PlayerBattle] Snapshot creation failed: missing session snapshot(player offline?), player_id=" << playerId;
-		errorTipId = kSessionNotFound;
 		return false;
 	}
 
@@ -1344,13 +1356,6 @@ bool PlayerBattleSystem::BuildBattleSnapshot(entt::entity player, ::BattlePlayer
 	routing->set_session_id(gateRoute.sessionId);
 	routing->set_gate_node_id(gateRoute.gateNodeId);
 	routing->set_gate_instance_id(gateRoute.gateInstanceId);
-	if (gateRoute.gateInstanceId.empty())
-	{
-		// 不 fail-closed 拒绝备战:battle 节点出站时会按不变量 2 拒发并报错,
-		// 这里先告警便于定位 gate 发现异常
-		LOG_WARN << "[PlayerBattle] gate_instance_id is empty(gate node not discovered locally), player_id="
-				 << playerId << " session_id=" << gateRoute.sessionId;
-	}
 	const auto& selfNode = GetNodeInfo();
 	routing->set_scene_node_id(selfNode.node_id());
 	routing->set_scene_instance_id(selfNode.node_uuid());
@@ -1382,10 +1387,8 @@ namespace
 			return false;
 		}
 		GateRoute gateRoute;
-		if (!ResolveGateRoute(player, gateRoute))
+		if (!ResolveGateRoute(player, gateRoute, errorTipId))
 		{
-			LOG_ERROR << "[PlayerBattle] Competitive snapshot failed: missing session snapshot, player_id=" << playerId;
-			errorTipId = kSessionNotFound;
 			return false;
 		}
 		if (!rankedpreset::ValidateTables())
@@ -1558,11 +1561,23 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 		return;
 	}
 
+	// 正在离开本节点(退出存盘在途):退出不解绑会话,快照里看不出来,放进来就会在马上销毁的实体上占道具、扣银两。
+	// 客户端已经断开 = 他自己不在,回业务码;会话还活着 = 服务器在搬他(换节点、排空),回故障码,谁也不怪,下一轮按新位置再来。
+	if (tlsEcs.actorRegistry.any_of<UnregisterPlayer>(player))
+	{
+		const auto* exitIntent = tlsEcs.actorRegistry.try_get<PlayerExitIntentComp>(player);
+		const bool clientGone = exitIntent != nullptr && exitIntent->clientDisconnected;
+		LOG_WARN << "[PlayerBattle] PrepareBattle rejected: player is leaving this node, player_id=" << playerId
+				 << " battle_id=" << battleId << " client_gone=" << clientGone;
+		response.mutable_error_message()->set_id(clientGone ? kFeatureUnavailable : kEntityIsNull);
+		return;
+	}
+
 	// 换图在途:交接冻结(PlayerFrozenComp,实体只读)、交接意图、普通 EnterScene / 镜像建场景的应答还没回、
 	// 作废交接的 handoff 标记未确认撤回 —— 判据与客户端 EnterScene 的发送侧闸是同一个 IsSceneChangeBusy。
 	// 先到先得:换图先发出,备战就让路。放进来的话,随后落地的同节点路由会把战斗中的玩家换到别的场景
 	// (破坏"战斗在途不切场景"),18 起交接时才被 StartTravelHandoff 的战斗复查挡下,客户端收到一条换图失败。
-	// match 对任何备战拒绝走同一条补偿(肇事者出局、其余回队首),不分原因;与 Java 版
+	// 换图是玩家自己发起的,回业务码:他(或他所在的整队)出局,其余人回队首。与 Java 版
 	// PlayerBattleService.prepare 的 switchInFlight → 1006 同口径(turn-based-battle-server.md §23)。
 	if (PlayerLifecycleSystem::IsSceneChangeBusy(player))
 	{

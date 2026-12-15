@@ -209,7 +209,7 @@ func DeterministicSeed(puzzleID uint64, specRevision uint32) uint64 {
 }
 
 // DeriveHonor 派生纯展示零属性荣誉档位(0 = 没有)。称谓文字由客户端按档位查本地化表,服务端不下发
-// (TacticalPuzzleProfile.honor_title 已 reserved)。
+// (TacticalPuzzleProfileView.honor_title 已 reserved)。
 func DeriveHonor(published, cleared, likes uint32) uint32 {
 	switch {
 	case cleared >= 30 || (published >= 3 && likes >= 20):

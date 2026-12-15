@@ -130,6 +130,7 @@ message ItemTable {
 - ❌ 把台账里 `retired=<id>` 的 id 给新行：导表会失败。新行给新 id。
 - ❌ 给可重复主键的表加 `(cfg_bit_index)`：位序对重复 ID 没有定义，会被拒。
 - ❌ 把枚举定义粘进注释（历史上 `Buff.buff_type` 就是一整段 C++ enum）——proto 里可以直接写 `enum`。
+- ❌ 脚本改表时直接 `wb.save(原表)`：写到一半断电或被杀，表只剩空壳（2026-12-12 `UiText_WorldAndCore.xlsx` 只剩 22 字节，还推上了 main）。用 `tools/scripts/trade_status_text_xlsx_patch.py` 的 `save_unless_changed`：先写同目录的临时文件并落盘，确认原表没被别的窗口改过，再原子替换。以前的一次性补丁脚本仍是直接写，要重跑就先换掉这一句。
 
 ## COMMANDS
 ```bash

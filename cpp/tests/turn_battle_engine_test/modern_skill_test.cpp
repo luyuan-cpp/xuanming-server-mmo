@@ -318,6 +318,32 @@ TEST_F(ModernSkillCatalogTest, SharedAttackPreservesMainTargetAndUsesCasterTarge
     }
 }
 
+// 点中的目标在出手前被队友打倒:技能换人照常放出;付气血的技能不换人,也不付代价
+TEST_F(ModernSkillCatalogTest, SkillRefillsWhenChosenTargetFallsBeforeItsTurnUnlessItCostsHealth) {
+    const auto castsBy = [](const TurnResultS2C& result, uint64_t source) {
+        return std::count_if(result.events().begin(), result.events().end(), [source](const auto& event) {
+            return event.event_type() == BATTLE_EVENT_SKILL && event.source_id() == source;
+        });
+    };
+    for (const uint32_t skill : {10002u, 11013u}) {
+        SCOPED_TRACE(skill);
+        auto request = Request(2, true);
+        request.mutable_players(1)->mutable_base_attributes()->set_speed(300);
+        request.mutable_players(2)->mutable_base_attributes()->set_health(1);
+        Learn(*request.mutable_players(0)->mutable_pets(0), Row(skill));
+        TurnBattleEngine engine(data);
+        ASSERT_TRUE(engine.Initialize(request));
+        const auto source = PetActor(engine.BuildStateSnapshot(), kSelf);
+        DefendAllExcept(engine);
+        engine.SubmitAction(kAlly, Action(BATTLE_ACTION_ATTACK, kEnemy));
+        engine.SubmitAction(source, Cast(skill, kEnemy));
+        const auto result = engine.ResolveCurrentRound();
+        ASSERT_TRUE(Actor(result.state(), kEnemy).is_dead());
+        EXPECT_EQ(castsBy(result, source), skill == 10002 ? 1 : 0);
+        EXPECT_EQ(Actor(result.state(), source).attributes().health(), 5000u);
+    }
+}
+
 TEST_F(ModernSkillCatalogTest, CharacterOnlySkillCannotBeSmuggledIntoPetSnapshot) {
     auto request = Request(2, true);
     Learn(*request.mutable_players(0)->mutable_pets(0), Row(10040));

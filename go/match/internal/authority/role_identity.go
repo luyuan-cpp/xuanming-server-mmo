@@ -73,18 +73,12 @@ func OwnerRejected(err error) bool { return errors.Is(err, ErrOriginalPlayer) }
 // lockOriginalFences 按 player_id 升序锁全部原件的副本行,先于所有匹配票、成局、意图行。
 // 原件必须带完整身份:修订号 0 在 Expect 里的意思是「没有原身份」,这里不能放进去。
 func lockOriginalFences(ctx context.Context, tx *sql.Tx, originals []*pb.MatchAuthorityTicketRecord) error {
-	return lockFencesOf(ctx, tx, originals, false)
-}
-
-// lockFencesOf 是 lockOriginalFences 的实现。allowRemoved 让删角墓碑算放行(rolefence.Expect.AllowRemoved),
-// 只给关闭已完赛整队用(lockClosingTeamOriginals);别的入口都要求全员仍是原主人。
-func lockFencesOf(ctx context.Context, tx *sql.Tx, originals []*pb.MatchAuthorityTicketRecord, allowRemoved bool) error {
 	expects := make([]rolefence.Expect, 0, len(originals))
 	for _, original := range originals {
 		if original == nil || original.PlayerId == 0 || !accountdirectory.ValidAccount(original.OwnerAccount) || original.OwnerRevision == 0 {
 			return ErrOriginalPlayer
 		}
-		expects = append(expects, rolefence.Expect{PlayerID: original.PlayerId, Account: original.OwnerAccount, OwnerRevision: original.OwnerRevision, AllowRemoved: allowRemoved, Reject: ErrOriginalPlayer})
+		expects = append(expects, rolefence.Expect{PlayerID: original.PlayerId, Account: original.OwnerAccount, OwnerRevision: original.OwnerRevision, Reject: ErrOriginalPlayer})
 	}
 	_, err := rolefence.LockAll(ctx, tx, expects...)
 	return err

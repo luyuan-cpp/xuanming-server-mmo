@@ -1547,7 +1547,8 @@ TEST(TurnBattleEngineTest, FledPlayerOnWinningTeamGetsNoReward) {
         engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_DEFEND));
         engine.SubmitAction(kPlayerB, MakeAction(BATTLE_ACTION_FLEE));
         engine.ResolveCurrentRound();
-        const auto* actorB = FindStateActor(engine.BuildStateSnapshot(), kPlayerB);
+        const auto snapshot = engine.BuildStateSnapshot();
+        const auto* actorB = FindStateActor(snapshot, kPlayerB);
         ASSERT_NE(actorB, nullptr);
         fled = actorB->fled();
     }
@@ -1602,7 +1603,8 @@ TEST(TurnBattleEngineTest, DeadPlayerOnWinningTeamGetsNoReward) {
         engine.SubmitAction(kPlayerA, MakeAction(BATTLE_ACTION_DEFEND));
         engine.SubmitAction(kPlayerB, MakeAction(BATTLE_ACTION_DEFEND));
         engine.ResolveCurrentRound();
-        const auto* actorB = FindStateActor(engine.BuildStateSnapshot(), kPlayerB);
+        const auto snapshot = engine.BuildStateSnapshot();
+        const auto* actorB = FindStateActor(snapshot, kPlayerB);
         ASSERT_NE(actorB, nullptr);
         dead = actorB->is_dead();
     }

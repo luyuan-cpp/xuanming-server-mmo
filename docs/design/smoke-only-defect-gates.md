@@ -118,6 +118,8 @@
 | 短重连在租约末尾的窗口（12-11） | `go/player_locator`、`go/login` 共十一条用例（同上 §19.6） | 未运行 |
 | 服务端把配置表的中文塞进应答，英文客户端显示中文（12-11） | `tools/scripts/tests/test_cpp_no_table_text_to_client.py`：服务端 C++ 代码不许读配置表的展示文字列，CI「C++ 构建门禁」的 `test_cpp*` 自动跑。规则见 [localization-ui-text-system.md](localization-ui-text-system.md) 第九节 | 已在本机跑过，通过；拿改之前的代码跑，7 个文件报出 65 处 |
 | 客户端配置表的文字漏译（12-11） | `tools/data_table_exporter/tools/check_table_text_coverage.py`：客户端可见的中文格子都要在 `TableText.xlsx` 里有译文，且中文基准没过期。CI「导表器单元测试」单独一步跑真实数据 | 已在本机跑过，通过；补译之前的数据报 411 处 |
+| 写坏的配置表推上 main（12-13） | `tools/scripts/check_commit_completeness.py` 规则 D：每个 `.xlsx` 都要打得开、校验和对得上、里面有 `xl/workbook.xml`。CI「提交完整性守卫」每次推送跑，提交前钩子在改到 `.xlsx` 时也跑。来由：补丁脚本直接往原表上写，写到一半被打断，`UiText_WorldAndCore.xlsx` 只剩 22 字节，随 `3ede93711` 推上了 main，没有一条检查红。写表的做法改成先写临时文件再原子替换，规则在 `data/AGENTS.md` | 已在本机跑过：93 张表全好；只看暂存区时报出这一张坏表。单测未运行 |
+| 只在真机编译的客户端代码没有人编（12-13） | 客户端仓 `tools/client_compile_check.ps1` 加 `-Platform`（Android、WebGL、iOS），见第 7 节 A「客户端仓的 CI」 | 未运行，只做了语法解析 |
 
 `test_cpp_obj_freshness.py` 第一次实跑时误报了 274 个，改了两处才准：批量编译时一行登记几十个源文件，要按文件名对上各自的 `.obj`；构建被打断的工程留下的是带进程号的 `CL.<pid>.write.1.tlog`，也要读。改后判旧 80 个，抽查的三条包含链都对得上。
 
@@ -129,7 +131,7 @@
 
 #### A 的落地（2026-12-11）
 
-2026-12-10 在提交 `2209dc302` 上红的六个工作流都已定位，能在工作区里改的都改了，没有提交。**除下面写明「本机跑过」的几项只读检查外，所有修复都没有编译、没有运行，待 Gemini 验证；工作流文件的改动只有推上去才能验证。** 所以这一路现在的状态是「原因都找到了、改动待验证」，不是「CI 已经绿了」。负责人 12-11 05:27 把第一轮的改动提交成 `81189e208` 之后 CI 上还剩的红、以及第二轮的修复，见本节末尾「A 的第二轮」。
+2026-12-10 在提交 `2209dc302` 上红的六个工作流都已定位，能在工作区里改的都改了，没有提交。**除下面写明「本机跑过」的几项只读检查外，所有修复都没有编译、没有运行，待 Gemini 验证；工作流文件的改动只有推上去才能验证。** 所以这一路现在的状态是「原因都找到了、改动待验证」，不是「CI 已经绿了」。负责人 12-11 05:27 把第一轮的改动提交成 `81189e208` 之后 CI 上还剩的红、以及第二轮的修复，见本节末尾「A 的第二轮」。（12-13 实况：两轮的改动都已提交并在 CI 上跑过，结果见本节末尾「A 的 CI 实况与第三轮」。）
 
 **各工作流的结论**
 
@@ -237,7 +239,7 @@ Go 全模块门禁（运行 `48503161566`）：
   另一行同样，路径是 `cpp/generated/proto/common/base/statistics.pb.cc`。删的是消息里最后一个字段时两边是这一对，删中间的字段时是相邻两个字段的内容。这个 job 红，「Go 门禁汇总」跟着红。预演时在临时目录的 `2209dc302` 副本上删了 `MessageStatistics.second`，漂移从 5 个变成 6 个，多出的正是这一个。每条测试末尾还有一道自检：取一份对得上的文件，在源一侧删掉一个字段，必须判成不一致，防止以后把比对改成空转。
 - 不比的：注释、生成器头部的版本行、换行（描述符里没有）；Java（主仓的 `generated/code/proto/java` 与 `java/config_node` 里的表绑定，以及 Java 版服务端，记为 Java 待办）；导表器自己用的 Python `*_pb2.py` 与客户端用的 C#；生成器从描述符算出来的非 protoc 产物（消息号、路由表、处理器登记等，见下面「全量重跑」一条）；配置表「xlsx → 表 proto」那一层（导表那条工作流管）。`robot/vendor` 里的副本由上面的提交完整性守卫比对。
 - 顺带删掉的三个旧副本：`go/scene_manager/base/empty.pb.go`、`go/scene_manager/base/node.pb.go`、`go/scene_manager/internal/storage/storage.pb.go`。它们是 2026-04 统一到 `go/proto` 之前按服务生成的，此后生成器不再更新，全仓没有任何代码、脚本或文档引用；而 `scene_manager` 链接着 `go/proto/common/base`，谁误引用了旧副本，同一个 `proto/common/base/node.proto` 会在 protobuf 全局注册表里注册两次，进程启动时 panic。两个包都没有调用方，删掉不影响构建。
-- **全量重跑生成器加 `git diff --exit-code`：定案不采用。** 描述符比对已经覆盖服务端编译的全部 protoc 产物（协议的 Go、C++，配置表的 Go、C++），拦的正是会造成线上不一致的那一类，而且不受插件版本、平台、换行影响。全量重跑多拦的只是版本行、排版这类没有行为差异的东西，代价是把 Go、gRPC、C++、Java 四种插件的版本钉死，并让只在 Windows 上跑过的生成器在 Linux 上整套跑通（它还会往同级的客户端仓库写调用桩）。没覆盖的是生成器从描述符推导出来的产物：持久 schema 台账已有 `persist-schema-ledger` 守着；消息号与路由表漏生成时，新方法在客户端和机器人那里没有号、调不到，冒烟场景覆盖到它就会报（第 7 节 B）。以后要补，就照本门禁的思路写「由描述符推导出的产物」的语义比对，放在生成器模块里复用它自己的推导代码，不做逐字节比对。
+- **全量重跑生成器加 `git diff --exit-code`：定案不采用。** 描述符比对已经覆盖服务端编译的全部 protoc 产物（协议的 Go、C++，配置表的 Go、C++），拦的正是会造成线上不一致的那一类，而且不受插件版本、平台、换行影响。全量重跑多拦的只是版本行、排版这类没有行为差异的东西，代价是把 Go、gRPC、C++、Java 四种插件的版本钉死，并让只在 Windows 上跑过的生成器在 Linux 上整套跑通（它还会往同级的客户端仓库写调用桩）。没覆盖的是生成器从描述符推导出来的产物：持久 schema 台账已有 `persist-schema-ledger` 守着；消息号与路由表漏生成时，新方法在客户端和机器人那里没有号、调不到，原来只有冒烟场景覆盖到它才会报（第 7 节 B）。（12-13 已补上：同包的 `derived_ids_test.go` 比名字与号，见「A 的 CI 实况与第三轮」。）
 - 这次学到的一条：预编译的 `proto-gen.exe` 是按源码文件的写入时间判新旧的（`dev_tools.ps1` 的 `Get-ProtoGenBinaryStaleReason`，只比时间、不比内容，`*_test.go` 不算）。改生成器的任何非测试源码，哪怕只加一行注释，下一次 `proto-gen-run` 都会改走 `go run ./cmd` 现编生成器（加 `-UseBinary` 时直接拒绝）。所以本门禁照抄的两条生成器规则只在测试里注明出处，不回头给生成器源码加互相引用的注释。本窗口加过又撤回了，撤回后把 `unified.go` 的写入时间设回它最后一次提交的时间（2026-11-13），已按同一规则复核 `proto-gen.exe` 不被判旧。
 - **它现在是红的，负责人提交之后也不一定绿。** 两个状态都预演过：
   - `2209dc302`：协议的 Go 与 C++ 各 5 个文件漂移，是同样 5 个，不止 `commerce`：`proto/trade/commerce.proto`（生成物缺 `MarketOrderView.order_state`，`go/trade` 编不过的就是它）、`proto/common/database/bag_quest_mail_data.proto`、`proto/battle/battle_data.proto`、`proto/match/match_authority.proto`、`proto/match/match_service.proto`。五个 proto 都在 `17b25fe83` 改过，生成物在那次提交里没重新生成，或重新生成之后 proto 又改过。两门语言彼此一致、都与 proto 源对不上；客户端按 proto 源生成，所以实际是服务端与客户端对不上。后四个代码恰好还编得过，正是这道门禁要拦的一类，此前没有任何检查发现。
@@ -361,7 +363,7 @@ Windows 上的结果代替不了 Linux：路径分隔符、可执行文件名、
 
 #### A 的第二轮（2026-12-11，`81189e208` 之后）
 
-负责人 12-11 05:27 把第一轮的改动连同别的窗口的工作提交成 `81189e208`。这次提交上的 CI：依赖图、日志文案英文守卫、文档仓库路径守卫、上线单向门参数守卫、玩家文字字段送检守卫、AI 验证入口回归是绿的。其余的红分成三类：生成物没跟（交 Gemini 重新生成）、别的窗口已修未提交、部署契约测试第一次跑完露出的老问题（本窗口修）。负责人 12-11 要求「推迟的事现在就按最标准的做法定」，第一轮留下的几处一并在这一轮做完。**第二轮的改动同样没有编译、没有运行，待 Gemini 验证。**
+负责人 12-11 05:27 把第一轮的改动连同别的窗口的工作提交成 `81189e208`。这次提交上的 CI：依赖图、日志文案英文守卫、文档仓库路径守卫、上线单向门参数守卫、玩家文字字段送检守卫、AI 验证入口回归是绿的。其余的红分成三类：生成物没跟（交 Gemini 重新生成）、别的窗口已修未提交、部署契约测试第一次跑完露出的老问题（本窗口修）。负责人 12-11 要求「推迟的事现在就按最标准的做法定」，第一轮留下的几处一并在这一轮做完。**第二轮的改动同样没有编译、没有运行，待 Gemini 验证。**（12-13 实况：第二轮已随 `3ede93711` 提交，在 CI 上跑过并通过，见「A 的 CI 实况与第三轮」。）
 
 **1. 生成物没跟：Gemini 重新生成，负责人提交（Claude 不手改生成物，也不改测试去迁就旧产物）**
 
@@ -441,17 +443,79 @@ docker --context desktop-linux volume rm deploy_redis-data deploy_mysql-data
 
 **8. 还不知道的**
 
-- 第二轮的全部改动都没跑过。两个渲染夹具后面的断言（Fleet 版本、battle 表单、gate 环境变量）在 CI 上几周没执行到，只做了上面第 4 条的静态核对。
-- 重新生成以后，Go 各模块、C++ 的 Linux 编译后面还有没有别的错，要生成以后才知道。
-- Windows runner 的作业只能推上去验证。
+- 第二轮的全部改动都没跑过。两个渲染夹具后面的断言（Fleet 版本、battle 表单、gate 环境变量）在 CI 上几周没执行到，只做了上面第 4 条的静态核对。（12-13 实况：在 CI 上两次跑完，这些断言都过了。）
+- 重新生成以后，Go 各模块、C++ 的 Linux 编译后面还有没有别的错，要生成以后才知道。（12-13 实况：C++ 的 Linux 编译已绿；Go 只剩两个模块各一条，见下。）
+- Windows runner 的作业只能推上去验证。（12-13 实况：第一次真跑就绿，约一分钟。）
 
 **9. Java**：本路的改动都在本仓的 CI、部署脚本与测试里，Java 版服务端没有要跟的东西。留给 Java 的三件记在 `docs/notes/todo_zh.md` 第 297 条：漂移门禁的 Java 一侧、nacos 镜像版本、通行证回调密钥不粘滞。
 
 **要负责人做的事（第二轮）**
 
-1. Gemini 按命令清单重新生成以后一起提交：协议生成物（`go/proto`、`cpp/generated/proto` 等）、导表产物（`generated/tables/manifest.json`、`generated/code/**`）、新台账 `afkpassrule_ids.txt`、`robot/vendor`，以及工作区里本窗口和别的窗口的改动。本窗口第二轮改过的：`.github/workflows/` 下 `contract-tests-windows.yml`（新）、`deploy-config-tests.yml`、`release.yml`；`.githooks/pre-commit`；`tools/scripts/check_commit_completeness.py` 与 `tools/scripts/tests/test_commit_completeness.py`；`tools/scripts/tests/lib/deploy_declarations.ps1`（新）；`tools/scripts/tests/` 下 `k8s_migrate_gate`、`k8s_netpol_probe`、`lobby_authority_render`、`scene_planned_drain_deploy`、`k8s_deploy_contract`、`k8s_table_bundle_contract`、`no_raw_pointer_check`、`no_raw_pointer_project` 八个 `.tests.ps1` 与 `run_ownership_fault_fullstack.ps1`；`tools/scripts/k8s_deploy.ps1`；`deploy/docker-compose.yml`；文档 `AGENTS.md`、`docs/rules/ai-workflow.md`、`docs/rules/cpp-runtime-and-build.md`、`tools/scripts/README.md`、`docs/design/official-passport-registration.md`、`docs/notes/todo_zh.md`、本文与 `docs/PROGRESS.md`。
-2. 每个检出执行一次 `git config core.hooksPath .githooks`。
+1. Gemini 按命令清单重新生成以后一起提交：协议生成物（`go/proto`、`cpp/generated/proto` 等）、导表产物（`generated/tables/manifest.json`、`generated/code/**`）、新台账 `afkpassrule_ids.txt`、`robot/vendor`，以及工作区里本窗口和别的窗口的改动。本窗口第二轮改过的：`.github/workflows/` 下 `contract-tests-windows.yml`（新）、`deploy-config-tests.yml`、`release.yml`；`.githooks/pre-commit`；`tools/scripts/check_commit_completeness.py` 与 `tools/scripts/tests/test_commit_completeness.py`；`tools/scripts/tests/lib/deploy_declarations.ps1`（新）；`tools/scripts/tests/` 下 `k8s_migrate_gate`、`k8s_netpol_probe`、`lobby_authority_render`、`scene_planned_drain_deploy`、`k8s_deploy_contract`、`k8s_table_bundle_contract`、`no_raw_pointer_check`、`no_raw_pointer_project` 八个 `.tests.ps1` 与 `run_ownership_fault_fullstack.ps1`；`tools/scripts/k8s_deploy.ps1`；`deploy/docker-compose.yml`；文档 `AGENTS.md`、`docs/rules/ai-workflow.md`、`docs/rules/cpp-runtime-and-build.md`、`tools/scripts/README.md`、`docs/design/official-passport-registration.md`、`docs/notes/todo_zh.md`、本文与 `docs/PROGRESS.md`。（12-13 实况：已随 `3ede93711` 提交。）
+2. 每个检出执行一次 `git config core.hooksPath .githooks`。（12-13 查过，本机还没设。）
 3. 推送之后看 CI；契约作业、导表器、Go、C++ 再有红，接着修。
+
+#### A 的 CI 实况与第三轮（2026-12-13）
+
+负责人 12-12 02:02 提交 `3ede93711`（含第二轮的全部改动、重新生成的产物和下面第三轮的代码）、12-13 01:24 提交 `d6352dcb8`。CI 上的结果：
+
+| 工作流 | `3ede93711` | `d6352dcb8` | 说明 |
+|---|---|---|---|
+| 部署配置契约测试 | 绿 | 绿 | 09-17 以来第一次绿。三台都跑完：`k8s_deploy_contract` 约 10 分钟，其余脚本约 21 分钟，Windows 专属的三个约 1 分钟（第一次真跑） |
+| C++ 构建门禁（含 Linux 真编译） | 绿（跑了两次） | 没触发 | 此前近 60 次没有绿过 |
+| 提交完整性守卫 | 绿 | 绿 | `robot/vendor` 已刷新 |
+| Login Path Tests | 绿 | 绿 | |
+| Go 全模块门禁里的 protobuf 漂移门禁 | 绿 | 绿 | 含第三轮新加的号文件检查 |
+| Go 全模块门禁 | 红 | 红 | 只剩 `go/shared`、`go/scene_manager` 各一条，见下 |
+| 导表器单元测试 | 红 | 没触发 | 见下 |
+
+还红的三处都有别的窗口在修，修复都还没提交：
+
+- `go/shared` 的 `TestSchemaAcceptsMatchHashPartitions`：测试要读 `go/match/internal/authority/table_placement.go`。匹配库热表分区只提交了共享库那一半，匹配服务这个文件还没写；负责的窗口正在写。
+- `go/scene_manager` 的世界地图总览用例：下发顺序改成按地图 ID 升序，断言没跟。
+- 导表器的两条文件锁用例：把 `os.name` 改成 `"nt"` 来模拟 Windows，pathlib 在 Linux 上就去造 `WindowsPath`，直接抛错。修复是改打补丁一个模块常量。另外 `3ede93711` 里的 `data/localization/UiText_WorldAndCore.xlsx` 只有 22 字节（写到一半被打断），工作区里已有恢复的版本，要一起提交；同一窗口给提交完整性守卫加了规则 D 挡这一类。
+
+**第三轮：再复审一遍，推后的事现在做**
+
+1. 声明导入库的规则补全（`tools/scripts/tests/lib/deploy_declarations.ps1`）。
+   - 查出的问题：说明里写着「读环境变量、读文件算出来的常量不导入」，代码却只排除了命令调用和脚本块，没排除 .NET 方法调用，`[Environment]::GetEnvironmentVariable(...)` 照样会导进来。只解析部署脚本核对过：现有 92 个常量里没有这种，所以没有实际后果；但以后加一个，夹具就会读到机器状态。
+   - 改法：右边含方法调用的也不导入。取出的仍是 407 个函数、92 个常量。
+   - 新增 `tools/scripts/tests/deploy_declarations.tests.ps1` 钉住规则：一段小脚本里逐类核对该取与不该取的；对 `k8s_deploy.ps1` 核对函数一个不少、两个渲染夹具依赖的常量都在、含脚本块的密钥目录不在。两次 CI 都过。
+2. 生成器推导出来的号与路由表（`tools/proto_generator/protogen/internal/protobindingdrift/derived_ids_test.go`）。第一轮把它记成「以后要补」。
+   - 为什么要补：生成器先写 Go / C++ 绑定、后定消息号。定号的自检不过就中止，例如一次删掉 5 个以上 RPC 方法。这时绑定是新的，号文件和路由表还是旧的，绑定比对照样绿；新方法在客户端、机器人和网关那里没有号，或者路由服拒绝转发，只有冒烟碰得到。
+   - 查什么：
+     - `proto/message_id.txt` 的活号与 proto 里的 RPC 方法（服务名 + 方法名）一一对应；`proto/event_id.txt` 与两个事件目录里的事件消息一一对应。
+     - 各 Go 服务与机器人的号常量、C++ `service_metadata` 头文件里的号，都与号文件逐个相同。
+     - 路由服的路由表收齐了客户端协议的 gRPC 方法，每条的路径和标记与 proto 一致。
+   - 设计：
+     - 分两层比（proto → 号文件、号文件 → 各语言常量），报错能直接说清是没重新生成，还是某一份常量没跟上。
+     - 只比名字与号，不重算发号：空洞和墓碑的规则由生成器自己的单测守着。
+     - 与绑定比对一样不依赖生成器的其他包；客户端协议的标记从描述符里按扩展号读，不引入选项的 Go 包。
+     - 写测试之前，先用 Python 在工作区上照同样的规则跑一遍：569 个 RPC、19 个事件、20 份 Go 消息号常量、19 份 Go 事件号常量、C++ 头文件、224 个客户端协议方法全部对得上，规则成立了才写成测试。
+   - 谁跑、何时跑：挂在原来的 `proto-binding-drift` job 里，每次推送都跑。红了照报错里的命令重新生成，与 proto 一起提交。
+3. 复审过、不用改的：网关回调密钥「没设就删」的条件，与会部署网关的路径是同一组（只有 `zone-up`、`all-up` 部署网关），不会误删；提交完整性守卫的暂存模式；准入名单扫描（12 条名单全部扫到，`gm-admin-ingress-deny` 不是名单）；发布工作流的依赖关系。
+
+#### 客户端仓的 CI（2026-12-13）
+
+`mmorpg-client` 的两个工作流一直是红的，没有人看：开工检查只查本仓。`ci` 查不到一次成功；`Character, pet and map resources` 最后一次成功是 2026-10-29。下表以提交 `37c36ef82` 的两次运行为准：
+
+| 作业 | 现象 | 原因 | 处置 |
+|---|---|---|---|
+| 宠物动作校验 | 红 | `catalog.json` 里 `07-cangzhanglin` 在 `4b4a5fa20` 丢过一次，`c11a58f70` 补回来时放到了 `15-landuoxian` 前面，和生成器的输出顺序相反 | **已改**：顺序改回去，内容没变。本机 `python tools/import_pet_actions.py --verify` 通过 |
+| 地图、节庆地图（8 个作业） | 红 | 作业要跑的 `import_current_maps.py`、`import_completed_map_tiles.py`（11-24）和 `import_festival_maps.py`（12-01）随退役地图删掉了，作业没跟着删 | **待负责人点头**：删掉这两组作业 |
+| PowerShell 静态检查 | 红 | 退出码等于警告条数。104 条里 71 条是不许用 `Write-Host`，其余 33 条看过，也是写法提醒，没有会让脚本出错的 | **待负责人点头**：只留查真问题的规则 |
+| Unity 测试与三端出包 | **绿，其实什么都没做** | 没配 `UNITY_LICENSE`，测试和出包两步被跳过，作业照样显示成功。三端各花 12 到 16 分钟，只做了检出 | **待负责人点头**：没有许可证就显示「跳过」 |
+
+后三行要改工作流文件，等于减少或放宽检查，所以现在一行没改。别的窗口看到这几处红，不用再查一遍原因。
+
+**假绿的后果**：三端出包显示成功，会让人以为安卓和 WebGL 能编过。`#if UNITY_ANDROID && !UNITY_EDITOR` 这类只在真机编译的代码（支付、登录、语音、广告的平台桥等，`Assets/Scripts` 下 27 个文件）其实查不到编译记录：离线编译检查用编辑器的宏，整段跳过；CI 的出包又没有真跑。12-09 聚宝斋文字本地化改到的 `AndroidPayBridges.cs`、`MinigamePayBridges.cs` 就在里面。
+
+**补上的检查**：`tools/client_compile_check.ps1 -Platform Android`（或 `WebGL`、`iOS`），不用开 Unity，也不用许可证。
+
+- 做法：去掉编辑器和桌面端的宏，换成 `UNITY_<平台>`，再去掉 `UnityEditor` 的引用。不带参数时和以前一样。
+- 抓得到：拼写、签名对不上、缺 `using`、真机代码里误用 `UnityEditor`。抓不到：平台专有 DLL 的差异（其余引用仍是编辑器那一套）、代码裁剪、安卓侧的 Java 代码，这几样要真出包。
+- 单测：`tools/tests/test_client_compile_check.ps1` 的 `platform-switch-compiles-device-only-code`。同一段写坏的安卓代码，默认不报，安卓报错，WebGL 不报。
+- 谁跑、何时跑：Gemini；改到平台宏里的代码时，三个平台各跑一次（客户端 `AGENTS.md` 门禁第 3 步）。红了改代码，不改脚本里的宏去迁就。
 
 ### B. 一键冒烟门禁
 

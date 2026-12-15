@@ -3,6 +3,7 @@ package logic
 import (
 	"context"
 
+	"match/internal/authority"
 	"match/internal/svc"
 
 	matchpb "proto/match"
@@ -50,9 +51,11 @@ func (s *TeamBattleStarter) MatchLockTTLSeconds(memberCount int) int {
 	return matchedTicketTTLFor(s.svcCtx, uint32(memberCount)) + compensationTicketTTLFor(memberCount) + teamMatchLockSlackSeconds
 }
 
-// TicketBlocked 一名成员的票据预检(§E.1 第 5 步最后一项):持有未结束的票据 → true。err 非 nil 时返回值无意义,调用方 fail-closed。
+// TicketBlocked 一名成员的票据预检(§E.1 第 5 步最后一项):持有未结束的票据 → true;上一局已结清、票还没放的当场放掉,不算。
+// err 非 nil 时返回值无意义,调用方 fail-closed。只作预检,真正占用仍在全员 P → Team → 票的事务里复核。
 func (s *TeamBattleStarter) TicketBlocked(ctx context.Context, playerId uint64) (bool, error) {
-	return s.svcCtx.Authority.TeamMemberHasTicket(ctx, playerId)
+	ticket, err := releaseFinishedTicket(ctx, s.svcCtx, playerId)
+	return authority.TicketOccupied(ticket), err
 }
 
 // PartyQueueMode 视图模式来自本人当前票据;不在队伍记录里制造第二份匹配状态。

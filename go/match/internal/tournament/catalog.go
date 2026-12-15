@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"sort"
-	"unicode/utf8"
 
 	"google.golang.org/protobuf/proto"
 	mailpb "proto/mail"
@@ -86,9 +85,9 @@ func Build(rule *tablepb.TournamentRuleTable, rewards []*tablepb.TournamentRewar
 		if _, dup := c.rewardsByID[row.GetId()]; dup {
 			return nil, fmt.Errorf("tournament: duplicate TournamentReward id=%d", row.GetId())
 		}
-		if title, body := row.GetMailTitle(), row.GetMailBody(); !utf8.ValidString(title) || !utf8.ValidString(body) ||
-			utf8.RuneCountInString(title) > maxRewardMailTitleRune || utf8.RuneCountInString(body) > maxRewardMailBodyRune {
-			return nil, fmt.Errorf("tournament: TournamentReward id=%d mail_title/mail_body is not valid UTF-8 or exceeds %d/%d runes", row.GetId(), maxRewardMailTitleRune, maxRewardMailBodyRune)
+		// 领奖邮件只下发指向这两格的令牌(RewardMailText),配表空着玩家就会收到一封没字的信,所以直接拒启。
+		if row.GetMailTitle() == "" || row.GetMailBody() == "" {
+			return nil, fmt.Errorf("tournament: TournamentReward id=%d mail_title and mail_body must not be empty", row.GetId())
 		}
 		cloned := proto.Clone(row).(*tablepb.TournamentRewardTable)
 		c.rewardsByID[cloned.GetId()] = cloned
@@ -264,32 +263,10 @@ func BuildMailAttachments(r *tablepb.TournamentRewardTable) (*mailpb.MailAttachm
 	return att, raw, err
 }
 
-// 领奖邮件文案的缺省值与长度上限。上限与 go/mail 的 validateContent 同口径(标题 1..128 字、正文至多 4096 字),
-// 配表超出时 Build 拒绝:文案在结算时冻结进奖励行,超长的原件 mail 永远拒收,事后改配表也救不回已结算的行。
-const (
-	defaultRewardMailTitle = "群仙问道赛赛季奖励"
-	defaultRewardMailBody  = "本赛季群仙问道赛奖励已结算，请查收附件。"
-	maxRewardMailTitleRune = 128
-	maxRewardMailBodyRune  = 4096
-)
-
-// RewardMailText 返回结算时冻结进奖励行的领奖邮件标题与正文:
-// 配表已填且行 ID 有效时编码为跨语种表单元格令牌（@@i18n:tbl:TournamentReward:<id>:mail_title），
-// 空则回退缺省文案。只在写奖励行时调用;领奖重发读行里冻结的值(群仙问道赛设计 V1 第七节)。
+// RewardMailText 返回结算时冻结进奖励行的领奖邮件标题与正文,都是指向配表单元格的令牌
+// (@@i18n:tbl:TournamentReward:<id>:mail_title),客户端按当前语种查自己的语言包渲染,服务端不下发文字。
+// 只在写奖励行时调用;领奖重发读行里冻结的值(群仙问道赛设计 V1 第七节)。
 func RewardMailText(r *tablepb.TournamentRewardTable) (title, body string) {
-	if r.GetId() > 0 && r.GetMailTitle() != "" {
-		title = localization.EncodeTable("TournamentReward", r.GetId(), "mail_title")
-	} else if r.GetMailTitle() != "" {
-		title = r.GetMailTitle()
-	} else {
-		title = defaultRewardMailTitle
-	}
-	if r.GetId() > 0 && r.GetMailBody() != "" {
-		body = localization.EncodeTable("TournamentReward", r.GetId(), "mail_body")
-	} else if r.GetMailBody() != "" {
-		body = r.GetMailBody()
-	} else {
-		body = defaultRewardMailBody
-	}
-	return title, body
+	return localization.EncodeTable("TournamentReward", r.GetId(), "mail_title"),
+		localization.EncodeTable("TournamentReward", r.GetId(), "mail_body")
 }

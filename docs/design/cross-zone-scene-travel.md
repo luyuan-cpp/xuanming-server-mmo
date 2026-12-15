@@ -1828,8 +1828,8 @@ C-5(客户端收到 34 是否一定断线)已由 §12.5.4 解除。
    - 先把主工作树的 `Library` robocopy 过来,再以 `-batchmode -nographics -runTests -testPlatform EditMode -testFilter "MmorpgClient.Tests.EditMode.Tianyong.CityTravelRequestTests;MmorpgClient.Tests.EditMode.Net.GateTcpClientLifecycleTests"` 运行,不要带 `-quit`。
    - 期望 26 + 9 个全绿,unity.log 里没有 "error CS"。*(2026-10-20:用例数现为 27 + 10。`795f72e4` 给 `CityTravelRequestTests` 加了 ServerBusy 用例,`c4764ade` 给 `GateTcpClientLifecycleTests` 加了 1 例。客户端主工作树有大量别的会话的在途改动,要在客户端 `origin/main` 的干净检出上跑。)*
 4. **联调**(可选,本地双 zone):
-   - 让 gate(B) 拒票(改它的 `GateTokenSecret`):期望同一秒内先后出现 `[gate] token rejected: …` 与 `… failed after swap: 登录凭证校验未通过,请重新登录`。
-   - 第二条腿等入场时结束 gate(B):≤1s 内出现 `[enter] connection lost while waiting for scene entry`。
+   - 让 gate(B) 拒票(改它的 `GateTokenSecret`):期望同一秒内先后出现 `[gate] token rejected: …` 与 `… failed after swap: gate rejected the login ticket`（2026-12-13 起日志只写英文原因，玩家看到的仍是「登录凭证校验未通过,请重新登录」）。
+   - 第二条腿等入场时结束 gate(B):≤1s 内出现 `[flow] failed: connection lost while waiting for scene entry`。
    - 回归:§12.5.5 用例 a 与 §12.5.6 的踢线文案不变。
 
 **残余**

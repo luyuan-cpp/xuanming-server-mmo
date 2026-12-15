@@ -118,8 +118,6 @@ type ServiceContext struct {
 	// Tournament 是启动时由 TournamentRule / TournamentReward 编译校验的全服赛季战队锦标赛目录(热更时经 liveTournament 原子切换)。
 	Tournament       *tournament.Catalog
 	liveTournament   atomic.Pointer[tournament.Catalog]
-	TournamentCheers *tournament.SpectateCheerHub
-	cheerHubOnce     sync.Once
 	SpectateChat     *spectatechat.Hub
 	spectateChatOnce sync.Once
 	// ContentGuard 用于战队名称等 UGC 文本审核。生产由 match_service.go 装配(没配目标拒启);nil 只出现在单测里,那时不送检。
@@ -546,7 +544,8 @@ func NewServiceContextWithAdmission(c config.Config, writer authoritysql.WriterC
 	}
 	sc.BattleOutcomeAuth, sc.BattleOutcomeSecret = outcomeVerifier, outcomeSecret
 	inboxNodes := discovery.NewNodeWatcher("player_inbox", PlayerInboxRpcPrefix, nil, func(entry discovery.NodeEntry) { discovery.RemoveEndpointConn(entry.Endpoint) }).StableOnly()
-	sc.resultPublisher = &kafka.Writer{Completion: func(_ []kafka.Message, err error) { sc.HoldRelay(err) }, Addr: kafka.TCP(c.Kafka.Brokers...), Balancer: &kafka.Hash{}, RequiredAcks: kafka.RequireAll, Async: false, MaxAttempts: 1, WriteTimeout: 2 * time.Second, AllowAutoTopicCreation: false}
+	// BatchTimeout 不写就是 kafka-go 的缺省 1 秒:中继同步发一条结果要等满它才发出,每局结算都晚一秒。
+	sc.resultPublisher = &kafka.Writer{Completion: func(_ []kafka.Message, err error) { sc.HoldRelay(err) }, Addr: kafka.TCP(c.Kafka.Brokers...), Balancer: &kafka.Hash{}, RequiredAcks: kafka.RequireAll, Async: false, MaxAttempts: 1, BatchTimeout: 10 * time.Millisecond, WriteTimeout: 2 * time.Second, AllowAutoTopicCreation: false}
 	resolveInbox := func(ctx context.Context) (inboxpb.PlayerInboxClient, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -891,17 +890,9 @@ func (sc *ServiceContext) ActiveTournament() *tournament.Catalog {
 	return tournament.DefaultFallback()
 }
 
-// ActiveTournamentCheers 返回锦标赛观战预设喝彩聚合器(首次访问懒初始化,并发安全)。
+// ActiveTournamentCheers 返回锦标赛观战预设喝彩的读写入口。人气、冷却与近期队列全在 match 私有 Redis,各副本共用一份。
 func (sc *ServiceContext) ActiveTournamentCheers() *tournament.SpectateCheerHub {
-	if sc == nil {
-		return tournament.NewSpectateCheerHub()
-	}
-	sc.cheerHubOnce.Do(func() {
-		if sc.TournamentCheers == nil {
-			sc.TournamentCheers = tournament.NewSpectateCheerHub()
-		}
-	})
-	return sc.TournamentCheers
+	return tournament.NewSpectateCheerHub(sc.MatchRedis)
 }
 
 // ActiveSpectateChat 返回局外人观战交流中枢(优先复用 MatchRedis 跨副本共享,单测未配 Redis 自动退化内存实现)。

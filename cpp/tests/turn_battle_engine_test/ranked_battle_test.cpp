@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
+#include <initializer_list>
 #include <memory>
 
 #include "memory_battle_data_provider.h"
@@ -431,7 +432,7 @@ TEST(RankedBattleTest, PrimaryTargetFocusBonusAppliesIn1v1CompetitivePvpAndMarks
     TurnBattleEngine focusEngine(data);
     ASSERT_TRUE(focusEngine.Initialize(req));
     uint64_t enemyPetActorId = 0;
-    for (const auto& actor : focusEngine.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = focusEngine.BuildStateSnapshot(); const auto& actor : snapshot.actors()) {
         if (actor.actor_type() == BATTLE_ACTOR_TYPE_PET && actor.team_index() == 1) {
             enemyPetActorId = actor.actor_id();
         }
@@ -444,7 +445,7 @@ TEST(RankedBattleTest, PrimaryTargetFocusBonusAppliesIn1v1CompetitivePvpAndMarks
     cast.set_target_id(201);  // 显式点选敌方人物为主目标
     focusEngine.SubmitAction(101, cast);
     focusEngine.SubmitAction(201, Attack(101));
-    for (const auto& actor : focusEngine.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = focusEngine.BuildStateSnapshot(); const auto& actor : snapshot.actors()) {
         if (actor.actor_type() == BATTLE_ACTOR_TYPE_PET) {
             focusEngine.SubmitActorAction(actor.owner_player_id(), actor.actor_id(), Attack(actor.team_index() == 0 ? 201 : 101));
         }
@@ -1510,7 +1511,7 @@ TEST(GuildWarBattleTest, GuardianSiegeSpawnsTemplateMonsterWhenNoDefenderSnapsho
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(req));
     uint32_t guardians = 0;
-    for (const auto& actor : engine.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = engine.BuildStateSnapshot(); const auto& actor : snapshot.actors()) {
         if (actor.team_index() != 1) {
             continue;
         }

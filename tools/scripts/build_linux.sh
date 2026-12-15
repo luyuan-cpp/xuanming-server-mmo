@@ -23,6 +23,10 @@
 #   --split-debug      Extract .debug symbol files into bin/symbols/ and strip
 #                      the binaries. Consumed by Dockerfile.cpp's `symbols`
 #                      stage (`--target=symbols -o ./debug-symbols`).
+#   --tests            Build ONLY the gtest projects (TEST_PROJECTS) into build/cpp/tests/.
+#                      They link the static libs already in lib/, so run a normal
+#                      build with the same build type first. --split-debug is for
+#                      the nodes and has no effect here.
 #   --jobs N           Parallelism (default: nproc).
 #   --dry-run          Print what would run and exit. Lets the flag/order logic
 #                      be checked from a non-Linux shell.
@@ -53,6 +57,7 @@ BUILD_TYPE="Release"
 SKIP_DEPS=0
 SKIP_GENERATE=0
 SPLIT_DEBUG=0
+TESTS_ONLY=0
 DRY_RUN=0
 JOBS="$(nproc 2>/dev/null || echo 4)"
 
@@ -64,6 +69,7 @@ while [ $# -gt 0 ]; do
         --skip-deps)      SKIP_DEPS=1 ;;
         --skip-generate)  SKIP_GENERATE=1 ;;
         --split-debug)    SPLIT_DEBUG=1 ;;
+        --tests)          TESTS_ONLY=1 ;;
         --dry-run)        DRY_RUN=1 ;;
         --jobs)
             shift
@@ -115,6 +121,13 @@ EXE_PROJECTS=(
 )
 
 BINARIES=("gate" "scene" "battle")
+
+# 在 Linux 上编译运行的 gtest 工程,只有 --tests 编它们。产物名 = 目录名 = vcxproj 文件名。
+# 再接一个测试工程要改四处:这里、vcxproj2cmake.py 的 generate(..., "test")、
+# deploy/k8s/Dockerfile.cpp 的 tests-builder 阶段、cpp-build-ci.yml 跑测试的那一步。
+TEST_PROJECTS=(
+    "cpp/tests/turn_battle_engine_test"
+)
 
 # ── 发布版本戳(MMORPG_STAMP_BUILD,见头注释) ───────────────────────────────
 # 显式开关打开却拿不到合法 sha 时直接失败(exit 2):发布流水线要的是"二进制里有
@@ -265,6 +278,21 @@ if [ "$SKIP_GENERATE" -eq 0 ]; then
 else
     echo "[2] skipped (--skip-generate)"
     echo ""
+fi
+
+# ── --tests:只编 gtest 工程,不碰库和节点 ────────────────────────────────────
+if [ "$TESTS_ONLY" -eq 1 ]; then
+    echo "[tests] gtest projects"
+    for proj in "${TEST_PROJECTS[@]}"; do
+        buildproject "$proj"
+        test_exe="build/cpp/tests/$(basename "$proj")"
+        if [ "$DRY_RUN" -eq 0 ] && [ ! -x "$REPO_ROOT/$test_exe" ]; then
+            echo "build_linux.sh: $test_exe missing or not executable after build" >&2
+            exit 1
+        fi
+    done
+    echo "  TESTS BUILT ($BUILD_TYPE)"
+    exit 0
 fi
 
 # ── 3. Libraries, in dependency order ───────────────────────────────────────

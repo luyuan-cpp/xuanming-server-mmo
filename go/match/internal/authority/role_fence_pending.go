@@ -12,18 +12,18 @@ import (
 
 const fenceNowMsSQL = "CAST(UNIX_TIMESTAMP(NOW(3)) * 1000 AS UNSIGNED)"
 
-// 删角(删角令牌,含申请注销时的试探)放行已完赛、只等结算执行的这一局(docs/design/account-deletion.md §6.2):
-//   - 票 state=3 且这一局有 COMPLETE 终局。只有 COMPLETE 提交把票置 3,与终局同一事务(completion.go commitBattleOutcomeLocked);
-//   - 整队 launch 与成员行都是 4 且这一局有 COMPLETE 终局。只有成局 COMPLETE 之后的收尾把 launch 置 4(FinishTeamLaunchTx)。
+// TicketBlocker 是「还有没了结的匹配票」这一项挂起的名字。logic.RoleFreezeParticipant 见到它会当场核结算、放掉已结清的票再判一遍。
+const TicketBlocker = "match_authority_ticket"
+
+// 删角(删角令牌,含申请注销时的试探)放行已完赛、只等结算执行的票(docs/design/account-deletion.md §6.2):票 state=3 且这一局
+// 有 COMPLETE 终局。票在建房成功时就置 3(store.go finish),只看 state 分不出还在打还是打完了,所以两个条件都要。
 //
-// 这一局他本人的结算只改他自己的存档,冷静期他进不了游戏,结算永远执行不了,票就永远等不到 APPLIED 释放,整队也关不了。
+// 这一局他本人的结算只改他自己的存档,冷静期他进不了游戏,结算永远执行不了,票就永远等不到 APPLIED 释放。
 // 墓碑之后各自看墓碑收尾、不互相等:收件箱作废他的条目(player_inbox RolePurge),match 收尾释放他的票(RoleFencePurge),
-// 关单认他的墓碑(closeCompletedTeamLaunchOnce),发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。
-// 还在打的局(票 1/2、launch 1/2/3)照旧挡住;过户(非删角令牌)照旧挡住:结算属于原主人,要先执行。NULL、未知状态一律挡住。
-const (
-	removalPendingTicketSQL = "(state IS NULL OR state<>3 OR NOT EXISTS (SELECT 1 FROM match_battle_completion c WHERE c.battle_id=match_authority_ticket.formation_id AND c.decision=1))"
-	removalPendingLaunchSQL = "(r.state IS NULL OR r.state<>4 OR l.state IS NULL OR l.state<>4 OR NOT EXISTS (SELECT 1 FROM match_battle_completion c WHERE c.battle_id=l.battle_id AND c.decision=1))"
-)
+// 发件箱查到作废或「角色已删除」就销账(outcome_outbox.go)。
+// 整队不用例外:建房成功就关单(FinishTeamLaunchTx),没关的整队都还没建好房,删角照样等它落定。
+// 还在打的局照旧挡住;过户(非删角令牌)照旧挡住:结算属于原主人,要先执行。NULL、未知状态一律挡住。
+const removalPendingTicketSQL = "(state IS NULL OR state<>3 OR NOT EXISTS (SELECT 1 FROM match_battle_completion c WHERE c.battle_id=match_authority_ticket.formation_id AND c.decision=1))"
 
 // 在途的个人结算(发件行 dispatch_state=1:还没入箱,或已入箱、发件箱还没确认 APPLIED)挡过户(2026-12-07):原件带着原主人的
 // 账号与修订号,过户之后收件箱核原主永远核不过,这一行就永远投不出去、也销不了账。COMPLETE 的票停在 3 等 APPLIED,本来就挡;
@@ -51,7 +51,6 @@ func RoleFencePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceStat
 	settlementQuery := transferPendingSettlementSQL
 	if rolefence.IsRemovalToken(state.FreezeToken) {
 		ticketQuery += " AND " + removalPendingTicketSQL
-		launchQuery += " AND " + removalPendingLaunchSQL
 		settlementQuery = removalPendingSettlementSQL
 	}
 	for _, pending := range []struct {
@@ -59,7 +58,7 @@ func RoleFencePending(ctx context.Context, tx *sql.Tx, state *rfpb.RoleFenceStat
 		query   string
 		args    []any
 	}{
-		{"match_authority_ticket", ticketQuery + " LIMIT 1 FOR UPDATE", []any{player}},
+		{TicketBlocker, ticketQuery + " LIMIT 1 FOR UPDATE", []any{player}},
 		{"match_battle_settlement_source", settlementQuery + " LIMIT 1 FOR UPDATE", []any{player}},
 		{"team_membership", "SELECT player_id FROM team_membership WHERE player_id=? AND (team_id IS NULL OR team_id<>0) LIMIT 1 FOR UPDATE", []any{player}},
 		{"team_invite_index", "SELECT team_id FROM team_invite_index WHERE invitee_id=? AND (expires_ms IS NULL OR expires_ms>" + fenceNowMsSQL + ") LIMIT 1 FOR UPDATE", []any{player}},

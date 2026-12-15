@@ -151,11 +151,6 @@ inline bool FillPreview(const SkillTable& skill, const BuffTable& effect, uint32
     output.set_reference_value(Whole(ApplyBonus(base, bonus)));
     output.set_original_mana_cost(classskill::ManaCost(maxMana, skill.mana_percent()));
     output.set_mana_cost(equipbattle::DiscountMana(output.original_mana_cost(), manaReductionBps));
-    output.set_scope(localization::Encode(kind == 2
-        ? localization::kServerSupportPreviewScopeShield
-        : kind == 3
-            ? localization::kServerSupportPreviewScopeHot
-            : localization::kServerSupportPreviewScopeHeal));
     return true;
 }
 } // namespace supportrules

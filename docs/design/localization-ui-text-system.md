@@ -270,7 +270,7 @@ message LocalePack {
 在保持一期架构、零破坏既有 84 张业务表与零数据库 DDL 迁移的前提下，已完成二期与客户端批量清理闭环：
 
 1. **客户端硬编码中文批量清理（Roslyn 语法树自动抽取工具）**：
-   - 新增可复用工具 `mmorpg-client/tools/LocalizationExtractor.cs` 与 `mmorpg-client/tools/run_localization_extractor.ps1`，基于 Roslyn 语法树精准提取非日志/非诊断的用户可见 CJK 字面量与插值字符串（安全跳过并发会话未提交 WIP 文件与 `App/` 调试脚手架）。
+   - 新增可复用工具 `mmorpg-client/tools/LocalizationExtractor.cs` 与 `mmorpg-client/tools/run_localization_extractor.ps1`，基于 Roslyn 语法树精准提取非日志/非诊断的用户可见 CJK 字面量与插值字符串（安全跳过并发会话未提交 WIP 文件与 `App/` 调试脚手架）。*（2026-12-13 修订：当时没认出 `Log(...)` 和 `_log?.Invoke(...)`，把一部分诊断日志也抽进了表，工具和日志都已改好，见第十节。）*
    - 已自动迁移 **270 个客户端 C# 文件、10,625 处中文字符串字面量**（去重 2,027 处，新增 **8,598 条**独立条目），分模块落盘至 `data/localization/UiText_Game.xlsx`（3,416 条）、`UiText_Ui.xlsx`（5,068 条）、`UiText_WorldAndCore.xlsx`（114 条），并同步预置核心高频 UI 英文译文。
    - 后续待并发会话合入后，可直接重跑 `pwsh -File tools/run_localization_extractor.ps1 --apply` 一键迁完剩余未提交 WIP 文件。
 2. **策划业务配置表多语言（`TableText.xlsx` + `LocalePack` v2 + `TableLocalizationApplier`）**：
@@ -403,3 +403,84 @@ message LocalePack {
 - **Java**：同一批协议字段删掉以后，`SeasonService`、`AfkPassService`、`SkillCraftService`、`EquipmentCraftService`、`EquipmentDisplay`、`SpiritShopService`、`TrialJournalService` 等写这些字段的地方要一起改，已登记 `PARITY.md`。
 - **Python**：`nodes/scene_season.py`、`scene_equip_craft.py`、`scene_skill_craft.py`、`scene_assets.py`、`trade/commerce_engine.py` 同理。
 - **两版都对齐之后**，才能从 `ServerText.xlsx` 删掉已经没人用的行（编号永不复用）：`SERVER_CRAFT_SIGNATURE_TITLE_1..6_FMT`、`SERVER_EQUIP_QUALITY_*`（5 行）、`SERVER_EQUIP_SLOT_*`（8 行）、`SERVER_PLAYER_FALLBACK_NAME_FMT`、`SERVER_MASTER_FALLBACK_NAME_FMT`、`SERVER_PET_FALLBACK_NAME_FMT`。
+
+## 十、客户端诊断日志与玩家文案分开（2026-12-13 落地）
+
+客户端 `Assets/Scripts` 的诊断日志、异常文案、校验问题描述全部改成英文，并加了守卫。日常规则和守卫用法写在客户端 `Docs/rules/naming-and-boundaries.md`「中文协作与英文日志约定」，这里记原因、设计和取舍。
+
+### 10.1 需求分析
+
+规范早就要求运行期日志用英文，代码里却有 362 处不符（45 个文件，不含玩家战报）：
+
+| 来源 | 处数 | 后果 |
+|---|---|---|
+| 中文直接写在日志或异常里 | 286 | 和服务端英文日志对不上，没法一起搜 |
+| 日志的文字取自 `UiText` | 69 | 日志语言跟着界面走：同一个故障，中文玩家和英文玩家的日志是两句话 |
+| 玩家文案先存进变量、再写进日志 | 7 | 同上 |
+
+查的时候还发现一个反方向的问题：登录失败时，`token verify timeout`、`POST /api/assign-gate failed: …` 这类给开发看的英文，会原样弹到玩家的登录界面上。
+
+两个方向是同一个原因：`GameClient` 的失败上报只有一个字符串参数，既给玩家看，又写日志，写哪种文字都有一边不对。
+
+### 10.2 设计分析
+
+**一次失败，两段文字。** `GameClient.ReportFlowFailure(onError, playerText, diagnostic)` 是唯一的上报口：
+
+- `playerText` 取自 `UiText`，只交给界面。
+- `diagnostic` 是英文原因，写成 `[flow] failed: …`，同时存进 `LastFlowFailure`，失败回调里要原因的代码（自动驾驶、重连、换服）读它。
+- `Status(...)` 只更新界面，不再顺带写日志；需要记录的进度各自写一条英文 `Log(...)`。
+- 原来弹给玩家的英文，换成「连接登录服务失败，请稍后重试」或「服务器繁忙,请稍后再试。」，具体原因只进日志。
+
+**开发工具里确实要记屏幕文字的地方**（自动建角被拒、战斗报错），写成 `shown_text="…"`，当数据记，原因另写英文。
+
+**日志怎么又变回中文的：抽取工具。** 2026-12-03 用 `LocalizationExtractor.cs` 批量抽取玩家文案时，它只认 `LogWarning` 这类名字，不认 `Log(...)` 和 `_log(...)`；遇到 `_log?.Invoke(...)` 时连方法名都取不到。于是这些日志被当成玩家文案搬进了本地化表，上表第二行大多是这样来的。工具现在和守卫用同一条命名规则。它插入 `using` 时固定写 CRLF、把 LF 文件弄成混合换行的问题也一起改了。
+
+**守卫怎么查。** EditMode 测试 `DiagnosticTextEnglishTests` 把源码拆成词元，看有没有中文或 `UiText` 的文字流进日志、异常和校验问题：
+
+1. 先认出口：`Debug.*`、名字像日志的方法和委托、`new …Exception`、`new …Issue`。
+2. 再认包装：一个方法把自己的字符串参数写进了出口，调用它就等于写日志。从出口往外一层层推，直到没有新的为止。现在全客户端有 139 个这样的方法。
+3. 最后查文字：看这些参数里有没有中文、`UiText` 取的字，或者用它们赋过值的局部变量。
+
+词元里没有类型，同名方法可能认错。规则是先认同一个类里的声明；没有时，只有调用写明了对象、而且全仓只有一个类声明过这个名字，才认那一个。宁可漏报，不误报。
+
+### 10.3 思想分析：值得留下的做法
+
+1. **给人看的文字和给机器搜的文字，从参数上就分开。** 合成一个字符串时，靠自觉永远会混。分成两个参数以后，写错了一眼就能看出来。服务端同理：玩家文案走 tip 码，错误值写英文。
+2. **守卫自己找包装方法，不维护名单。** 362 处里有 131 处藏在 `Fail(stage, reason)`、`Finish(...)`、`Status(...)` 这种方法的参数里，只按 `Debug.Log` 去搜一处也看不见。手写名单会过期，从源码推出来的不会。
+3. **例外要反过来查。** 登记的例外对不上源码时，测试也会红。豁免名单不会越攒越长，也不会在代码改掉以后悄悄放行别的内容。
+4. **守卫和制造问题的工具用同一条规则。** 只改结果，下次再跑抽取工具又会搬回去。
+5. **先拿改之前的代码验证守卫。** 守卫只证明「现在是绿的」没有意义。拿原始代码跑，292 处改过的中文字面量抓到 285 处，剩下 7 处知道为什么抓不到，才能说它真的有用。它很快就派上了用场：日志改完两天后，别的窗口重写 `CurrentMapModularScene` 时又带进 4 条中文日志，一扫就出来了。
+6. **日志文字也要有断言。** `LoginQueueFlowTests` 每个用例结束时检查整段日志没有汉字，并断言玩家看到的和日志记下的是两段不同的文字。
+
+### 10.4 漏洞分析
+
+| 风险 | 处理 |
+|---|---|
+| 守卫看不见的写法：先存进字段或列表、事件带进来、返回值、`out` 参数、泛型方法转手、直接写文件 | 写明在客户端规范里，评审时靠人看。这次已逐类查过一遍，没有漏网 |
+| 操作系统给的异常文字跟着系统语言走（中文 Windows 上 `SocketException.Message` 是中文） | 改不了来源。日志前半句和错误类型是英文，照样能搜 |
+| 同名方法认错，误报 | 见 10.2 的归属规则；现状误报为 0 |
+| 名字像日志、其实写给玩家的方法 | 登记例外。现在只有战报 `BattlePresenter` 的 `Log` 和 `PlayCast` |
+| 停用的文案编号被回收 | 不回收（§2.2.2）。日志不再引用的 52 行留在表里：`GAME_SYNC_0001–0014`、`NET_BATTLEDIRECTLINK_0001–0022`、`GAME_BATTLE_0200/0201`、`GAME_GAMECLIENT_0074`、`WORLD_CURRENTMAPS_0001–0010`、`WORLD_OCCLUSION_0001–0003` |
+| 验收工具拿中文词判断战报内容，界面切成英文就误报 | `CombatFxVerification`、`FrostFxVerification` 改为按当前语言的伤害模板认。全客户端查过，没有别的判断逻辑写死中文词 |
+| 有脚本或文档按旧的中文日志搜 | 查过两个仓库：测试里有两处断言、`cross-zone-scene-travel.md` 有两处验收说明，都已改成新文字 |
+
+### 10.5 步骤分析与执行步骤
+
+1. 46 个客户端文件改 292 处中文字面量，日志里的 `UiText` 取字改成英文；占位字段逐条核对，没有丢信息。
+2. `GameClient` 的失败上报拆成两段文字，`Status` 与日志分开。
+3. 改受影响的断言，登录测试加「整段日志没有汉字」的检查。
+4. 加守卫，登记进 `tools/run_localization_tests.ps1`（不开 Unity 就能跑）。
+5. 修抽取工具。
+
+**没有采纳的做法**：
+
+- 用正则查 `Debug.Log` 那一行有没有汉字：看不见换行的写法、包装方法和 `UiText`，362 处只查得到 167 处。
+- 写成 Roslyn 分析器：有类型信息，更准，但要往 Unity 工程里放分析器 DLL 并跟着编译器版本升级，为一条规则不值。
+- 运行时拦截日志回调：只查得到当时走到的路径，失败分支恰恰最难走到。
+- 日志里中英文各写一份：文件变大一倍，两份还会写得不一致。
+
+### 10.6 验证状态
+
+- **已跑（只读脚本，不编译）**：守卫的算法先用 Python 写成原型；C# 版写完后逐行翻回 Python，与原型对比自测片段、当前源码、改动前源码三组结果，逐条一致。当前源码除登记的战报外为 0 处。
+- **没做**：客户端编译、EditMode 测试，交 Gemini，命令见 `docs/PROGRESS.md` 同日条目。
+- **Java / Python 版**：共用这一个客户端，没有要同步的。

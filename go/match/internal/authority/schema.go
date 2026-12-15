@@ -124,9 +124,14 @@ func (s *Store) CheckCandidateIndexes(ctx context.Context) error {
 
 type schemaRunner func(context.Context, *sql.DB, schemamigrate.Options) (schemamigrate.Report, error)
 
+// schemaOptions 是本库的表清单与分区声明。迁移和启动核对必须用同一份,否则迁移建出来的库自己的核对不认。
+func schemaOptions(database string) schemamigrate.Options {
+	return schemamigrate.Options{Database: database, Tables: Tables(), HashPartitions: hashPartitions()}
+}
+
 // requireCurrentSchema 只读核对已迁移 schema，缺表、漂移或人工项都不能由常驻账号补建。
 func requireCurrentSchema(ctx context.Context, db *sql.DB, database string, plan schemaRunner) error {
-	report, err := plan(ctx, db, schemamigrate.Options{Database: database, Tables: Tables()})
+	report, err := plan(ctx, db, schemaOptions(database))
 	if err != nil {
 		return fmt.Errorf("verify global match authority schema: %w", err)
 	}
@@ -153,16 +158,18 @@ func Migrate(ctx context.Context, c config.GlobalMatchConf, allowModify bool) (s
 		return schemamigrate.Report{}, err
 	}
 	defer db.Close()
-	report, err := schemamigrate.Up(ctx, db, schemamigrate.Options{
-		Database: c.Database, Tables: Tables(), AllowModifyColumn: allowModify,
+	migration := schemaOptions(c.Database)
+	migration.AllowModifyColumn = allowModify
+	report, err := schemamigrate.UpThen(ctx, db, migration, func() error {
+		// 闸门跟着逻辑库走:匹配库自带一份。角色护栏副本同样每个参与者的库一张。
+		if err := authoritysql.EnsureCatalogSchema(ctx, db, c.Database); err != nil {
+			return err
+		}
+		if err := rolefence.EnsureSchema(ctx, db); err != nil {
+			return err
+		}
+		return placeHotTables(ctx, db, c.Database)
 	})
-	// 闸门跟着逻辑库走:匹配库自带一份。角色护栏副本同样每个参与者的库一张。
-	if err == nil {
-		err = authoritysql.EnsureCatalogSchema(ctx, db, c.Database)
-	}
-	if err == nil {
-		err = rolefence.EnsureSchema(ctx, db)
-	}
 	// 普通索引的历史漂移不由迁移器擅自改写；Job也不能将其误报为已可接流。
 	if err == nil && len(report.Manual) == 0 {
 		if indexErr := (&Store{DB: db}).CheckCandidateIndexes(ctx); indexErr != nil {

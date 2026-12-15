@@ -3232,14 +3232,6 @@ bool PlayerLifecycleSystem::EnterScene(const entt::entity player, const PlayerEn
 	//     第 3 步按"换会话"把入场画面重发给新客户端(入场通知、自身与当前邻居),角色不离场。不是新的一次登录时 no-op。
 	//     代次一起传:gate 以同一 node_id 重启后新登录可能拿回断开的那个会话号,只比号会漏接回,判据见 IsResumedBy。
 	ResumeConnectionLostHold(player, enterInfo.session_id(), ctx.loginGeneration);
-	// 0.2 有客户端登录进来,离线托管就结束了:收获简报还开着的在这里封存并置待确认,由 GetAfkPass 下发。不看有没有接回保留 ——
-	//     排空的退出先摘了保留又被这次入场取消,或者托管中节点停了、玩家从库里载入,都没有保留可接;那时不封,这份简报永远
-	//     不弹,还会并进下一次托管。保留还在(同一次登录的迟到路由)与托管落点是托管没结束。没有开着的简报时是 no-op。
-	if (!ctx.hostedPlacement && player_exit::IsBoundSession(enterInfo.session_id()) &&
-		!tlsEcs.actorRegistry.any_of<PlayerConnectionLostComp>(player))
-	{
-		AfkPassSystem::OnHostingEnded(player, TimeSystem::NowSecondsUTC(), /*requestSave=*/true);
-	}
 
 	// 0.5 归属:场景与权限已预检通过,现在才采纳本次路由的归属值。
 	//     0 一律不覆盖(旧版 gate / scene_manager 未填,或首登时 Init 刚挂的零值组件);
@@ -3274,6 +3266,16 @@ bool PlayerLifecycleSystem::EnterScene(const entt::entity player, const PlayerEn
 					 << " for player " << playerId << " (cached " << ownerEpoch.epoch << ")";
 		}
 		ownerEpoch.epoch = std::max(ownerEpoch.epoch, ctx.ownerEpoch);
+	}
+
+	// 0.6 有客户端登录进来,离线托管就结束了:收获简报还开着的在这里封存并置待确认,由 GetAfkPass 下发。不看有没有接回保留 ——
+	//     排空的退出先摘了保留又被这次入场取消,或者托管中节点停了、玩家从库里载入,都没有保留可接;那时不封,这份简报永远
+	//     不弹,还会并进下一次托管。保留还在(同一次登录的迟到路由)与托管落点是托管没结束。没有开着的简报时是 no-op。
+	//     必须排在采纳代次之后:从库里载入的实体在那之前代次是 0,不可改,封存请求的那一笔存盘会被静默丢掉。
+	if (!ctx.hostedPlacement && player_exit::IsBoundSession(enterInfo.session_id()) &&
+		!tlsEcs.actorRegistry.any_of<PlayerConnectionLostComp>(player))
+	{
+		AfkPassSystem::OnHostingEnded(player, TimeSystem::NowSecondsUTC(), /*requestSave=*/true);
 	}
 
 	// 退出存盘带着 release,可能已经提交或还在途。玩家又回来了,写一笔把 released 清掉,否则库里显示他已下线,
@@ -5941,7 +5943,7 @@ void PlayerLifecycleSystem::HandlePlayerStoreClaimed(Guid playerId, const player
 		if (reusedPlayer != entt::null)
 		{
 			// 实体在时结果未知不会走到这里(存盘状态机一直重试到有结论,Options::claimOutcomeRequired),走到这里的是没有可用的结果:
-			// 行坏了、组不出请求。实体不采纳新代次,保持复用之前的样子,由补存那一笔的结局定去留。
+			// 行坏了、组不出请求。写权代次不采纳(登记在等认领时已经换成这一次的),实体留着,由补存那一笔的结局定去留。
 			ResaveAfterAbandonedReuse(reusedPlayer, playerId);
 		}
 		return;

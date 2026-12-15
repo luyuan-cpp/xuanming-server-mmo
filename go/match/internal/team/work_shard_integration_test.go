@@ -21,7 +21,8 @@ func TestTeamTiDBMaintenanceReadsOnlyOwnedShards(t *testing.T) {
 	launches, err := f.owner.TeamLaunchesAfter(ctx, 2, authority.TeamLaunchCursor{})
 	require.NoError(t, err)
 	require.Len(t, launches, 1, "没绑归属:全部片都归本副本")
-	clause, args := f.owner.TeamIdleWorkFilter()
+	source, clause, args := f.owner.TeamIdleWorkScan()
+	require.Equal(t, "team_authority", source)
 	require.Equal(t, "1=1", clause)
 	require.Empty(t, args)
 
@@ -29,6 +30,6 @@ func TestTeamTiDBMaintenanceReadsOnlyOwnedShards(t *testing.T) {
 	launches, err = f.owner.TeamLaunchesAfter(ctx, 2, authority.TeamLaunchCursor{})
 	require.NoError(t, err)
 	require.Empty(t, launches, "不负责的片不读")
-	clause, _ = f.owner.TeamIdleWorkFilter()
+	_, clause, _ = f.owner.TeamIdleWorkScan()
 	require.Equal(t, "1=0", clause)
 }

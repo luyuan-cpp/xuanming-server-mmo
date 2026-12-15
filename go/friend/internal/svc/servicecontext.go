@@ -421,7 +421,9 @@ func newKafkaWriter(c config.Config) *kafkago.Writer {
 		// Async=false 是上面那条 RequireOne 能生效的前提:Async 模式下 WriteMessages
 		// 把消息塞进内部队列就返回 nil,错误只走 Completion 回调,调用方再怎么判
 		// 返回值都永远是"成功"。显式写出来,不靠零值(照 match)。
-		Async:        false,
+		Async: false,
+		// 不写就是 kafka-go 的缺省 1 秒:同步写一条要等满它才发出,推送在应答之前,加好友 / 同意的应答就都慢一秒。
+		BatchTimeout: 10 * time.Millisecond,
 		WriteTimeout: kafkaWriteTimeout,
 	}
 }

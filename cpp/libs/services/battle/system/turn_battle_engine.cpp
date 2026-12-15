@@ -2860,7 +2860,12 @@ void TurnBattleEngine::ExecuteAttack(BattleActorState& actor, uint64_t targetId,
 
     // 首段。没打中就谈不上"被普攻打中":连击(D3)、反击(D4)的前提都不成立,本次行动到此为止
     // (一期命中率 100%,永不进入此分支)
+    const int eventsBegin = result.events_size();
     if (!ResolveBasicAttackHit(actor, *target, BATTLE_HIT_NORMAL, result, eligibleEquipmentPrimary ? targetId : 0)) {
+        // 整段被护盾接住也算打出去了:「下一次攻击」印记照样花掉,与技能同口径;闪避 / 未命中则留着
+        if (IsActorActive(actor) && InspectDirectStrike(result, eventsBegin, actor.actor_id(), 0).landed) {
+            ConsumeOneShotAttackModifiers(actor, combatdamage::kPhysicalDamage, result);
+        }
         return;
     }
 
@@ -3215,7 +3220,7 @@ void TurnBattleEngine::ApplySkillToTarget(BattleActorState& actor, const BattleA
     if (baseDamage > 0) {
         bool isCritical = false;
         const uint64_t attack = combatdamage::SelectAttack(
-            skillRow.damage_type(), EffectivePhysicalAttack(actor), actor.magic_attack());
+            skillRow.damage_type(), EffectivePhysicalAttack(actor), EffectiveMagicAttack(actor));
         // 伤害类型同时决定吃物理还是法术的必杀率 / 抗性(与上面选攻击用的是同一列)
         const double finalDamage =
             CalculateFinalDamage(actor, target, baseDamage, attack, skillRow.attack_multiplier(),
@@ -3487,6 +3492,7 @@ void TurnBattleEngine::ExecuteClassSkill(BattleActorState& actor, const BattleAc
         baseDamage = ClassSkillBaseDamage(actor, skillRow);
     }
 
+    const int eventsBegin = result.events_size();
     for (size_t hitIndex = 0; hitIndex < targetIds.size(); ++hitIndex) {
         auto* target = FindActor(targetIds[hitIndex]);
         if (target == nullptr || !IsActorActive(*target)) {
@@ -3497,6 +3503,13 @@ void TurnBattleEngine::ExecuteClassSkill(BattleActorState& actor, const BattleAc
             action.target_id() != 0 ? action.target_id() : targetIds.front());
     }
     currentHitIndex = 0;
+
+    EffectContext context;
+    context.skillId = skillRow.id();
+    context.rank = rank;
+    context.primaryTargetId = targetIds.front();
+    FinishActiveSkillCast(actor, skillRow.damage_type(), eventsBegin,
+                          skillRow.heal_multiplier() > 0 || skillRow.heal_per_level() > 0, context, result);
 }
 
 double TurnBattleEngine::ClassSkillBaseDamage(const BattleActorState& actor, const SkillTable& skillRow) const {
@@ -3506,7 +3519,7 @@ double TurnBattleEngine::ClassSkillBaseDamage(const BattleActorState& actor, con
 
 double TurnBattleEngine::ClassSkillHealAmount(const BattleActorState& actor, const SkillTable& skillRow, uint32_t rank,
                                               const BattleActorState& target) const {
-    double amount = (static_cast<double>(actor.magic_attack()) * skillRow.heal_multiplier() +
+    double amount = (static_cast<double>(EffectiveMagicAttack(actor)) * skillRow.heal_multiplier() +
                      static_cast<double>(actor.level()) * skillRow.heal_per_level()) *
                     classskill::DamageRankFactor(rank) * (1.0 + OutgoingHealBonus(actor));
     if (skillRow.execute_heal_threshold() > 0 && HealthRatio(target) < skillRow.execute_heal_threshold()) {
@@ -3532,7 +3545,7 @@ void TurnBattleEngine::ApplyClassSkillToTarget(BattleActorState& actor, const Sk
         if (baseDamage > 0) {
             bool isCritical = false;
             const uint64_t attack = combatdamage::SelectAttack(skillRow.damage_type(), EffectivePhysicalAttack(actor),
-                                                               actor.magic_attack());
+                                                               EffectiveMagicAttack(actor));
             // 等级系数乘在最终伤害上(与暴击倍率同为线性,先后无关)
             const double finalDamage =
                 CalculateFinalDamage(actor, target, baseDamage, attack, skillRow.attack_multiplier(),
@@ -3986,7 +3999,7 @@ uint64_t TurnBattleEngine::AutoStatBuffGain(const BattleActorState& actor, const
 uint64_t TurnBattleEngine::AutoDamageGain(const BattleActorState& actor, const SkillTable& skillRow, uint32_t rank,
                                           double baseDamage, const std::vector<uint64_t>& targetIds) const {
     const uint64_t attack =
-        combatdamage::SelectAttack(skillRow.damage_type(), EffectivePhysicalAttack(actor), actor.magic_attack());
+        combatdamage::SelectAttack(skillRow.damage_type(), EffectivePhysicalAttack(actor), EffectiveMagicAttack(actor));
     uint64_t damage = 0;
     for (const auto targetId : targetIds) {
         const auto* target = FindActor(targetId);
@@ -5985,7 +5998,7 @@ void TurnBattleEngine::ExecuteBossTrialSlowAndGuardianActions(TurnResultS2C& res
         const auto dealBossStrike = [&](BattleActorState& target, uint32_t damageType, double scale) {
             bool isCritical = false;
             const uint64_t attack = damageType == combatdamage::kMagicDamage
-                ? std::max(source->magic_attack(), EffectivePhysicalAttack(*source))
+                ? std::max(EffectiveMagicAttack(*source), EffectivePhysicalAttack(*source))
                 : EffectivePhysicalAttack(*source);
             const double rawDamage = CalculateFinalDamage(*source, target, kBasicAttackBaseDamage * scale,
                                                           attack, scale, damageType, isCritical);
@@ -9271,7 +9284,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
                 std::min(attacker.max_mana(), SaturatingAdd(attacker.attributes().mana(), refund)));
         }
         if (IsActorActive(target)) {
-            const uint64_t atk = std::max<uint64_t>({EffectivePhysicalAttack(attacker), attacker.magic_attack(), uint64_t{1}});
+            const uint64_t atk = std::max<uint64_t>({EffectivePhysicalAttack(attacker), EffectiveMagicAttack(attacker), uint64_t{1}});
             const uint64_t bonusStrike = std::max<uint64_t>(1ULL, (atk * 60ULL) / 100ULL);
             dealTrueProcDamage(attacker.actor_id(), target, bonusStrike);
         }
@@ -9324,7 +9337,7 @@ void TurnBattleEngine::ApplyWuxingPostDirectHitEffects(BattleActorState& attacke
             }
             if (assistTarget != nullptr) {
                 boonRuntime.petAssistUsedThisRound.insert(attacker.actor_id());
-                const uint64_t petAtk = std::max<uint64_t>({EffectivePhysicalAttack(*pet), pet->magic_attack(), uint64_t{1}});
+                const uint64_t petAtk = std::max<uint64_t>({EffectivePhysicalAttack(*pet), EffectiveMagicAttack(*pet), uint64_t{1}});
                 const uint64_t assistDmg = std::max<uint64_t>(1ULL, (petAtk * 70ULL) / 100ULL);
                 dealTrueProcDamage(pet->actor_id(), *assistTarget, assistDmg);
             }

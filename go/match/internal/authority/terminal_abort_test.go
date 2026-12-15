@@ -251,6 +251,23 @@ func TestSaveSupportedIntentTiDBRejectsOriginalOlderThanFormation(t *testing.T) 
 	}
 }
 
+// 发房前失败、确定是某人自己的原因:只有他的票终止,同局其他人保留原票回队。
+func TestFinishFailedTiDBEndsOnlyTheBlamedTicket(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	const battleID = 2490
+	tickets := exitFormationFixture(t, s, battleID, true)
+	work, err := s.AcquireWork(ctx, battleID)
+	require.NoError(t, err)
+	require.NoError(t, s.FinishFailed(ctx, work, []uint64{tickets[0].PlayerId}))
+	for index, wantState := range []uint32{4, 1} {
+		current := ticketRow(t, s, tickets[index].PlayerId)
+		require.Equal(t, wantState, current.State)
+		require.Equal(t, tickets[index].Ticket, current.Ticket)
+		require.Zero(t, current.FormationId)
+	}
+}
+
 // gather 的取法(本机墙钟与成局时刻取大)在本机慢于 TiDB 时得到恰为成局时刻的原件:能落库,过截止加宽限后到期恢复照常
 // 判 ABORT、全员原票结束,并且只计一次 abort_deadline。
 func TestSaveSupportedIntentTiDBGatherShapedOriginalReachesDeadlineAbort(t *testing.T) {

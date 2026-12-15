@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""提交完整性守卫(只读):本机能编过、Linux 上的 CI 却缺文件的三类情况,不用编译就查出来。
+"""提交完整性守卫(只读):本机能编过、Linux 上的 CI 却缺文件的三类情况,以及写坏的配置表,不用编译就查出来。
 
 2026-12-10 main 上「Go 全模块门禁」红了 11 个模块,其中三类是「提交时漏了东西」,在 Windows 开发机上都看不出来:
 
@@ -11,6 +11,9 @@
 3. 入库的文件名大小写与磁盘上的不一样(generated/tables/AttributeAutoPlan.json:导表器写的是全小写,
    索引里留着旧的大写名;Windows 不分大小写所以能读到,Linux 上按小写名找不到)。
    规则 C:索引里每一段路径的大小写都要与磁盘上的一致。只在不分大小写的文件系统上才可能不一致,在 Linux 的 CI 上恒过。
+4. 配置表写到一半被打断,只剩一个空壳(2026-12-12 的 3ede93711 把 22 字节的 data/localization/UiText_WorldAndCore.xlsx
+   推上了 main,没有一条检查红;换一台机器拉下来,导表就打不开这张表)。
+   规则 D:每个 .xlsx 都要是完整的工作簿:压缩包能打开、每个部件的校验和对得上、里面有 xl/workbook.xml。只看文件坏没坏,不看表的内容。
 
 「会被提交」:不带参数时 = 已入库的文件 + 没入库也没被忽略的文件(`git add -A` 会带上的),工作区里已删除的不算,
 内容读工作区;带 --staged 时 = 暂存区里的条目,内容也读暂存区(提交前钩子用这个,查的正是这次要提交的东西)。
@@ -18,19 +21,22 @@
 docs/design/smoke-only-defect-gates.md 第 7 节 A。
 
 谁跑、何时跑:CI 每次提交(.github/workflows/commit-completeness.yml);提交前钩子 .githooks/pre-commit 在暂存区改到
-go/、robot/、generated/ 时带 --staged 跑(钩子要每个检出启用一次:git config core.hooksPath .githooks);
-Claude 交付 Go 或生成物改动之前在本机跑一次(AGENTS.md §10.1)。规则 C 只有在不分大小写的本机查得出,CI 上恒过。
+go/、robot/、generated/ 或 .xlsx 时带 --staged 跑(钩子要每个检出启用一次:git config core.hooksPath .githooks);
+Claude 交付 Go、生成物或 .xlsx 改动之前在本机跑一次(docs/rules/ai-workflow.md §1)。规则 C 只有在不分大小写的本机查得出,CI 上恒过。
 红了怎么办:规则 A —— 把目录 git add 进来,或去掉忽略它的 .gitignore 规则;规则 B —— 让 Gemini 在 robot/ 下跑
-`go mod vendor` 后一起提交;规则 C —— `git mv <索引里的名字> <磁盘上的名字>`。
+`go mod vendor` 后一起提交;规则 C —— `git mv <索引里的名字> <磁盘上的名字>`;规则 D —— 从最后一次完好的提交取回
+(`git log -- <表>` 找提交,`git show <提交>:<表>` 取内容),再重跑写它的补丁脚本;`~$` 开头的是 Excel 的锁文件,删掉即可。
 
 用法:python -X utf8 -B tools/scripts/check_commit_completeness.py [--staged]    (有发现时退出码 1)
 """
 
+import io
 import os
 import posixpath
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -142,6 +148,23 @@ def case_mismatches(tracked, list_dir):
     return sorted(problems)
 
 
+def incomplete_workbooks(files, read_bytes):
+    """规则 D。files:会被提交的 .xlsx;read_bytes(path) 取文件内容。返回逐条说明。"""
+    problems = []
+    for path in sorted(files):
+        try:
+            with zipfile.ZipFile(io.BytesIO(read_bytes(path))) as book:
+                damaged = book.testzip()
+                reason = f"damaged part {damaged}" if damaged else None
+                if reason is None and "xl/workbook.xml" not in book.namelist():
+                    reason = "no xl/workbook.xml inside"
+        except Exception as error:  # 坏文件在 zipfile 里会抛好几种异常;读不出来就是坏的,不挑种类
+            reason = f"{type(error).__name__}: {error}"
+        if reason:
+            problems.append(f"{path}: {reason}")
+    return problems
+
+
 def _git_paths(repo, *args):
     out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", *args], capture_output=True, check=True).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
@@ -179,7 +202,7 @@ def read_blobs(repo, oids):
 
 
 def collect_findings(repo, staged):
-    """跑三条规则。staged=False 查工作区里「git add -A 后会提交」的内容;staged=True 查暂存区。"""
+    """跑四条规则。staged=False 查工作区里「git add -A 后会提交」的内容;staged=True 查暂存区。"""
     if staged:
         index = index_entries(repo, *GO_ROOTS)
         go_files = sorted(index)
@@ -188,16 +211,22 @@ def collect_findings(repo, staged):
                                   if "/vendor/" not in p and (p.endswith(".go") or posixpath.basename(p) == "go.mod")])
         read_text = lambda p: blobs[index[p]].decode("utf-8", errors="replace")
         content_key = index.__getitem__
+        workbooks = index_entries(repo, "*.xlsx")
+        workbook_blobs = read_blobs(repo, workbooks.values())
+        read_workbook = lambda p: workbook_blobs[workbooks[p]]
     else:
         go_files = sorted({p for p in _git_paths(repo, "-c", "-o", "--exclude-standard", "--", *GO_ROOTS) if (repo / p).is_file()})
         read_text = lambda p: (repo / p).read_text(encoding="utf-8", errors="replace")
         content_key = lambda p: (repo / p).read_bytes().replace(b"\r\n", b"\n")
+        workbooks = {p for p in _git_paths(repo, "-c", "-o", "--exclude-standard", "--", "*.xlsx") if (repo / p).is_file()}
+        read_workbook = lambda p: (repo / p).read_bytes()
     return go_files, {
         "A: imported Go package that would not be committed": missing_go_packages(go_files, read_text),
         "B: vendored copy of an in-repo module is out of date (run `go mod vendor` in that module)": stale_vendor_copies(
             go_files, read_text, content_key),
         "C: path case in the git index differs from the disk (fix with `git mv`)": case_mismatches(
             _git_paths(repo, "-c"), lambda d: _list_dir(repo, d)),
+        "D: workbook is damaged or cut short (restore it from the last good commit)": incomplete_workbooks(workbooks, read_workbook),
     }
 
 
@@ -222,7 +251,7 @@ def main(argv):
     if total:
         print(f"[commit-completeness] FAILED: {total} problem(s); what to do for each rule is in this script's header", file=sys.stderr)
         return 1
-    print(f"[commit-completeness] OK: {len(go_files)} Go-side files checked, no missing package, stale vendor copy or path case mismatch")
+    print(f"[commit-completeness] OK: {len(go_files)} Go-side files checked, no missing package, stale vendor copy, path case mismatch or damaged workbook")
     return 0
 
 

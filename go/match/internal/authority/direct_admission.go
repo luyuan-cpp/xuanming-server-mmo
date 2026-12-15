@@ -79,12 +79,13 @@ func (s *Store) DirectAdmission(ctx context.Context, key *pb.MatchDirectIntentRe
 }
 
 // DirectPayloadByBattle 按 (kind, battle_id) 读出已提交直接开局意图的确定性请求正文（如帮战守旗阵 AI 守擂快照）。
+// exit_prepared 两个取值都写上，只为用上以它打头的索引：不写就只剩主键的 kind 段可用，每局都要把这一种意图从头扫一遍，而帮战的意图从不清理。
 func (s *Store) DirectPayloadByBattle(ctx context.Context, kind uint32, battleID uint64) ([]byte, error) {
 	if kind == 0 || battleID == 0 || s == nil || s.DB == nil {
 		return nil, nil
 	}
 	var payload []byte
-	err := s.DB.QueryRowContext(ctx, "SELECT payload FROM match_direct_intent WHERE kind=? AND battle_id=? AND cancelled=0 LIMIT 1", kind, battleID).Scan(&payload)
+	err := s.DB.QueryRowContext(ctx, "SELECT payload FROM match_direct_intent WHERE exit_prepared IN (0,1) AND cancelled=0 AND battle_id=? AND kind=? LIMIT 1", battleID, kind).Scan(&payload)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}

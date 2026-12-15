@@ -78,6 +78,9 @@ func newWorldPublisher(c config.Config) (*worldPublisher, *kafkago.Writer) {
 		// 与 friend 同理:RequireOne 加同步写,WriteMessages 返回 nil 才代表 broker 收到。
 		RequiredAcks: kafkago.RequireOne,
 		Async:        false,
+		// 不写就是 kafka-go 的缺省 1 秒:同步写一条要等满它才发出,比 worldPushTimeout 还长,于是每条推送都报超时、
+		// 发送应答被拖满 500ms,广播却在 1 秒后照样发出。
+		BatchTimeout: 10 * time.Millisecond,
 		WriteTimeout: worldPushTimeout,
 	}
 	return &worldPublisher{

@@ -3,6 +3,7 @@ package svc
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 	kafkago "github.com/segmentio/kafka-go"
@@ -16,8 +17,9 @@ import (
 	"shared/playerredis"
 )
 
-// leaseCleanupWakeBuffer 是 LeaseCleanupWake 的容量:满了就丢,常规轮转兜底。
-const leaseCleanupWakeBuffer = 1024
+// leaseCleanupWakeBuffer 是 LeaseCleanupWake 的容量:满了就丢,常规轮转兜底。一个 scene 进程没了之后,再入屏障(20s)里
+// 认领到的清理都排在屏障结束那一刻重试,每秒认领一批(缺省 100 条)就是 2000 条同时叫醒,要装得下。
+const leaseCleanupWakeBuffer = 4096
 
 type ServiceContext struct {
 	Config config.Config
@@ -83,6 +85,9 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		// min.insync.replicas 2 部署,RequireOne 时 broker 滚动重启切 leader 那一刻已 ACK 未复制的清理命令会被截掉,
 		// claim 却已结清、不再重试。与 scene_manager 的路由命令同一口径。
 		RequiredAcks: kafkago.RequireAll,
+		// 同步写一条要等攒满一批或满 BatchTimeout 才发出,不写就是 kafka-go 的缺省 1 秒:每清理一名玩家都白等一秒,
+		// 这一秒里他重登会被「清理中」挡住(docs/design/location-release-binding.md §19.9)。
+		BatchTimeout: 10 * time.Millisecond,
 	}
 
 	// SceneManager zrpc client (via etcd discovery).

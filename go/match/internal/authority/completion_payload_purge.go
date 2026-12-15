@@ -70,10 +70,10 @@ func (s *Store) ClearPublishedCompletionPayloads(ctx context.Context, retention 
 	if lower == 0 {
 		lower = 1 // 0 = 已处置
 	}
-	owned, shardArgs := s.WorkShardFilter(workCompletionPayload, "battle_id")
+	source, owned, shardArgs := s.WorkShardScan(workCompletionPayload, "match_battle_completion")
 	// next_retry_ms>= 是给优化器的范围下界,元组比较才是精确的翻页条件(同 PurgeExpiredBattleScriptReviews)。
 	args := append([]any{uint32(decision), cutoff, lower, after.NextRetryMs, after.BattleID}, shardArgs...)
-	rows, err := s.DB.QueryContext(ctx, "SELECT next_retry_ms,battle_id,raw_payload FROM match_battle_completion WHERE decision=? AND result_published=1"+
+	rows, err := s.DB.QueryContext(ctx, "SELECT next_retry_ms,battle_id,raw_payload FROM "+source+" WHERE decision=? AND result_published=1"+
 		" AND next_retry_ms<? AND next_retry_ms>=? AND (next_retry_ms,battle_id)>(?,?) AND "+owned+" ORDER BY next_retry_ms,battle_id LIMIT ?",
 		append(args, limit)...)
 	if err != nil {

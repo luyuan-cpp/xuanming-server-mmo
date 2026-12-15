@@ -1,0 +1,119 @@
+package authority
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	dbopts "proto/db"
+	"shared/authoritysql"
+
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+)
+
+// 两张落位清单照今天的 proto 核对。给清单里的表加减索引、改主键时这里会红:
+//   - 分区列要在主键里、表不能有唯一键,TiDB 才收这条建表语句;
+//   - 预切的表,主键和每条索引都要以打散 ID 打头。新加的索引以状态、时间或类型打头时不是补一行的事,要改成哈希分区。
+func TestHotTablePlacementMatchesTableProtos(t *testing.T) {
+	type tableKeys struct {
+		primary, unique string
+		indexes         []string
+	}
+	tables := map[string]tableKeys{}
+	for _, message := range Tables() {
+		options := message.ProtoReflect().Descriptor().Options()
+		option := func(extension protoreflect.ExtensionType) string {
+			value, _ := proto.GetExtension(options, extension).(string)
+			return value
+		}
+		keys := tableKeys{primary: option(dbopts.E_OptionPrimaryKey), unique: option(dbopts.E_OptionUniqueKey)}
+		if index := option(dbopts.E_OptionIndex); index != "" {
+			keys.indexes = strings.Split(index, ";")
+		}
+		tables[option(dbopts.E_OptionTableName)] = keys
+	}
+
+	for table, column := range hashPartitionColumns {
+		keys, found := tables[table]
+		require.True(t, found, "%s 不在本库的表清单里", table)
+		require.Contains(t, strings.Split(keys.primary, ","), column, "%s 的分区列不在主键里", table)
+		require.Empty(t, keys.unique, "%s 有唯一键,不能按 %s 分区", table, column)
+	}
+
+	scatteredIDs := []string{"player_id", "battle_id", "actor_id", "invitee_id", "applicant_id"}
+	for _, placed := range presplitTables {
+		keys, found := tables[placed.table]
+		require.True(t, found, "%s 不在本库的表清单里", placed.table)
+		require.NotContains(t, hashPartitionColumns, placed.table, "一张表只用一种落位")
+		require.Empty(t, keys.unique, "%s 的唯一键也要切", placed.table)
+		require.Len(t, strings.Split(keys.primary, ","), placed.primaryKeyColumns, "%s 的主键列数", placed.table)
+		var indexes []authoritysql.SplitIndex
+		for i, columns := range keys.indexes {
+			indexes = append(indexes, authoritysql.SplitIndex{Name: fmt.Sprintf("idx_%s_%d", placed.table, i), Columns: len(strings.Split(columns, ","))})
+		}
+		require.Equal(t, indexes, placed.indexes, "%s 的二级索引", placed.table)
+		for _, columns := range append([]string{keys.primary}, keys.indexes...) {
+			require.Contains(t, scatteredIDs, strings.Split(columns, ",")[0], "%s 的键 (%s) 不以打散 ID 打头", placed.table, columns)
+		}
+	}
+}
+
+// 生产布局在真 TiDB 上走一遍:设表属性与预切可以重复执行;九张分区表的分区号都等于片号,本副本只读到自己那一片的行。
+func TestTiDBHotTablePlacement(t *testing.T) {
+	s := testPartitionedStore(t)
+	install := testInstall(t, s)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	var schema string
+	require.NoError(t, s.DB.QueryRowContext(ctx, "SELECT DATABASE()").Scan(&schema))
+	for range 2 { // -migrate 每次都调
+		require.NoError(t, placeHotTables(ctx, install, schema))
+	}
+	for option, want := range map[string]int{"allow": len(hashPartitionColumns), "deny": len(presplitTables)} {
+		var got int
+		require.NoError(t, install.QueryRowContext(ctx, "SELECT COUNT(*) FROM information_schema.attributes WHERE id LIKE ? AND attributes LIKE ?",
+			"schema/"+schema+"/%", "%merge_option="+option+"%").Scan(&got))
+		require.Equal(t, want, got, "merge_option=%s 的表数", option)
+	}
+
+	const mine, theirs = uint64(64*9 + 2), uint64(64*9 + 3) // 片 2 与片 3
+	s.BindWorkOwner(func(key string) bool { return key == workShardKey("placement", 2) })
+	for table, column := range hashPartitionColumns {
+		_, err := s.DB.ExecContext(ctx, "INSERT INTO "+table+"("+column+") VALUES(?),(?)", mine, theirs)
+		require.NoError(t, err, table)
+		source, owned, args := s.WorkShardScan("placement", table)
+		require.Equal(t, table+" PARTITION (p2)", source)
+		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM "+source), "%s 的 p2 里只有片 2 的行", table)
+		require.Equal(t, 1, countRows(t, s, "SELECT COUNT(*) FROM "+source+" WHERE "+owned+" AND "+column+"=?", append(args, mine)...), table)
+	}
+}
+
+// 帮战备战按 (kind, battle_id) 取意图原件:exit_prepared 的两种取值都找得到,别的类型、已作废的、别的局都不算。
+func TestDirectTiDBPayloadByBattle(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	for _, row := range []struct {
+		kind                uint32
+		owner, battle       uint64
+		payload             string
+		cancelled, prepared bool
+	}{
+		{kind: DirectKindGuildWar, owner: 1, battle: 900, payload: "prepared", prepared: true},
+		{kind: DirectKindGuildWar, owner: 2, battle: 901, payload: "unprepared"},
+		{kind: DirectKindGuildWar, owner: 3, battle: 902, payload: "cancelled", cancelled: true},
+		{kind: DirectKindGuildActivity, owner: 4, battle: 903, payload: "other kind", prepared: true},
+	} {
+		_, err := s.DB.ExecContext(ctx, "INSERT INTO match_direct_intent(kind,owner_id,battle_id,payload,cancelled,exit_prepared) VALUES(?,?,?,?,?,?)",
+			row.kind, row.owner, row.battle, []byte(row.payload), row.cancelled, row.prepared)
+		require.NoError(t, err)
+	}
+	for battle, want := range map[uint64]string{900: "prepared", 901: "unprepared", 902: "", 903: "", 904: ""} {
+		payload, err := s.DirectPayloadByBattle(ctx, DirectKindGuildWar, battle)
+		require.NoError(t, err)
+		require.Equal(t, want, string(payload), "battle %d", battle)
+	}
+}

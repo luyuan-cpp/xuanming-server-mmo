@@ -1,21 +1,28 @@
 package tournament
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
 	"strings"
-	"sync"
+	"time"
 
 	matchpb "proto/match"
+
+	redv9 "github.com/redis/go-redis/v9"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
 	// SpectateCheerCooldownMs 单观众观战预设喝彩冷却毫秒(5 秒防刷屏)。
 	SpectateCheerCooldownMs uint64 = 5000
-	// spectateCheerRingLimit 单场保留的近期喝彩环形上限(按递增 seq 读取,O(1) 有界内存)。
+	// spectateCheerRingLimit 单场保留的近期喝彩条数上限(按递增 seq 读取)。
 	spectateCheerRingLimit = 32
 	// spectateCheerInitialReturn after_seq=0 时首次拉取返回最近条数上限。
 	spectateCheerInitialReturn = 12
-	// spectateCheerRoomIdleTTLMs 空闲房间自动回收窗口(2 小时)。
-	spectateCheerRoomIdleTTLMs uint64 = 2 * 3600 * 1000
+	// spectateCheerIdleTTL 一场最后一条喝彩之后,人气与近期队列再保留多久。
+	spectateCheerIdleTTL = 2 * time.Hour
 	// maxSenderNameRunes 喝彩展示名最大截断字符数。
 	maxSenderNameRunes = 16
 )
@@ -30,156 +37,108 @@ type SpectateCheerSnapshot struct {
 	ServerTimeMs    uint64
 }
 
-type spectateCheerRoom struct {
-	countA       uint64
-	countB       uint64
-	nextSeq      uint64
-	lastActiveMs uint64
-	recent       []*matchpb.TournamentSpectateCheerItem
-	cooldowns    map[uint64]uint64
-}
-
 // SpectateCheerHub 管理锦标赛 L0/L1/L2 通用观战预设喝彩的权威双边计数、5 秒限流与有界近期队列。
-// shortcut: 进程内聚合, 多 match 副本场景下升级为 Redis HINCRBY + Stream 聚合。
+// 状态全在 match 私有 Redis,进程内不留数据:观众的发送与拉取落到哪个副本,看到的人气与 seq 都是同一份。
 type SpectateCheerHub struct {
-	mu    sync.Mutex
-	rooms map[uint64]*spectateCheerRoom
+	redis redv9.UniversalClient
 }
 
-func NewSpectateCheerHub() *SpectateCheerHub {
-	return &SpectateCheerHub{
-		rooms: make(map[uint64]*spectateCheerRoom),
-	}
+func NewSpectateCheerHub(matchRedis redv9.UniversalClient) *SpectateCheerHub {
+	return &SpectateCheerHub{redis: matchRedis}
 }
 
-// Send 验证白名单与 5 秒个人冷却并记录一条观战预设喝彩。
-// 返回 (snapshot, cooldownHit, invalidArg)。
-func (h *SpectateCheerHub) Send(battleID, playerID uint64, senderName string, phraseID, side uint32, nowMs uint64) (SpectateCheerSnapshot, bool, bool) {
-	if battleID == 0 || playerID == 0 || !IsValidSpectateCheerPhrase(phraseID) || !IsValidSpectateCheerSide(side) {
-		return SpectateCheerSnapshot{BattleID: battleID, ServerTimeMs: nowMs}, false, true
-	}
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	h.evictIdleLocked(nowMs)
-	room := h.getOrCreateLocked(battleID, nowMs)
-	room.lastActiveMs = nowMs
-	if until := room.cooldowns[playerID]; until > nowMs {
-		return SpectateCheerSnapshot{
-			BattleID:        battleID,
-			CountA:          room.countA,
-			CountB:          room.countB,
-			CooldownUntilMs: until,
-			RecentCheers:    collectCheersAfter(room.recent, 0, spectateCheerInitialReturn),
-			ServerTimeMs:    nowMs,
-		}, true, false
-	}
-	if side == 0 {
-		room.countA++
-	} else {
-		room.countB++
-	}
-	room.nextSeq++
-	item := &matchpb.TournamentSpectateCheerItem{
-		Seq:        room.nextSeq,
+// 一场的键共用 hash tag {battle_id},落在同一个 slot,才能在一段 Lua 里原子更新。
+func cheerRoomKey(battleID uint64) string { return fmt.Sprintf("spectate:cheer:room:{%d}", battleID) }
+func cheerRecentKey(battleID uint64) string {
+	return fmt.Sprintf("spectate:cheer:recent:{%d}", battleID)
+}
+func cheerCooldownKey(battleID, playerID uint64) string {
+	return fmt.Sprintf("spectate:cheer:cooldown:{%d}:%d", battleID, playerID)
+}
+
+// recordCheerLua 原子记一条喝彩:占住本人冷却(到点由 Redis 自己过期)、给所选一边加一、取下一个 seq、
+// 追加到有界近期队列并续期。返回 1 = 已记下;0 = 还在冷却,什么都没改。
+//
+// KEYS: 1=人气与 seq(hash) 2=近期喝彩(list,元素是 "<seq>:<喝彩原件>") 3=本人冷却(string,值是冷却结束毫秒)
+// ARGV: 1=冷却结束毫秒 2=冷却毫秒 3=人气字段 4=喝彩原件 5=近期队列保留的起点下标 6=空闲保留秒数
+var recordCheerLua = redv9.NewScript(`
+if not redis.call('SET', KEYS[3], ARGV[1], 'NX', 'PX', ARGV[2]) then
+  return 0
+end
+redis.call('HINCRBY', KEYS[1], ARGV[3], 1)
+local seq = redis.call('HINCRBY', KEYS[1], 'seq', 1)
+redis.call('RPUSH', KEYS[2], seq .. ':' .. ARGV[4])
+redis.call('LTRIM', KEYS[2], ARGV[5], -1)
+redis.call('EXPIRE', KEYS[1], ARGV[6])
+redis.call('EXPIRE', KEYS[2], ARGV[6])
+return 1
+`)
+
+// Send 记一条观战预设喝彩,短语与阵营白名单由调用方先校验。cooldownHit 表示发送者还在冷却,这一条没有记。
+// 两种结果都返回当前人气与最近若干条:客户端下次只拉 seq 更大的,只回自己这一条的话,上次拉取之后别人发的就永远漏掉了。
+func (h *SpectateCheerHub) Send(ctx context.Context, battleID, playerID uint64, senderName string, phraseID, side uint32, nowMs uint64) (snapshot SpectateCheerSnapshot, cooldownHit bool, err error) {
+	payload, err := proto.Marshal(&matchpb.TournamentSpectateCheerItem{
 		PhraseId:   phraseID,
 		Side:       side,
 		SenderName: sanitizeCheerSenderName(senderName),
 		CreatedMs:  nowMs,
+	})
+	if err != nil {
+		return SpectateCheerSnapshot{}, false, err
 	}
-	room.recent = append(room.recent, item)
-	if len(room.recent) > spectateCheerRingLimit {
-		room.recent = append([]*matchpb.TournamentSpectateCheerItem(nil), room.recent[len(room.recent)-spectateCheerRingLimit:]...)
+	countField := "count_a"
+	if side != 0 {
+		countField = "count_b"
 	}
-	until := nowMs + SpectateCheerCooldownMs
-	room.cooldowns[playerID] = until
-	return SpectateCheerSnapshot{
-		BattleID:        battleID,
-		CountA:          room.countA,
-		CountB:          room.countB,
-		CooldownUntilMs: until,
-		RecentCheers:    []*matchpb.TournamentSpectateCheerItem{cloneCheerItem(item)},
-		ServerTimeMs:    nowMs,
-	}, false, false
+	recorded, err := recordCheerLua.Run(ctx, h.redis,
+		[]string{cheerRoomKey(battleID), cheerRecentKey(battleID), cheerCooldownKey(battleID, playerID)},
+		nowMs+SpectateCheerCooldownMs, SpectateCheerCooldownMs, countField, payload,
+		-spectateCheerRingLimit, int(spectateCheerIdleTTL/time.Second),
+	).Int()
+	if err != nil {
+		return SpectateCheerSnapshot{}, false, err
+	}
+	snapshot, err = h.Snapshot(ctx, battleID, playerID, 0, nowMs)
+	return snapshot, recorded == 0, err
 }
 
 // Snapshot 只读查询某场战斗当前观战人气与 seq > afterSeq 的新增喝彩。
-func (h *SpectateCheerHub) Snapshot(battleID, playerID, afterSeq, nowMs uint64) SpectateCheerSnapshot {
-	snap := SpectateCheerSnapshot{BattleID: battleID, ServerTimeMs: nowMs}
-	if battleID == 0 {
-		return snap
+func (h *SpectateCheerHub) Snapshot(ctx context.Context, battleID, playerID, afterSeq, nowMs uint64) (SpectateCheerSnapshot, error) {
+	pipe := h.redis.Pipeline()
+	room := pipe.HGetAll(ctx, cheerRoomKey(battleID))
+	recent := pipe.LRange(ctx, cheerRecentKey(battleID), 0, -1)
+	// 冷却键放最后:没在冷却时 GET 回 redis.Nil,而 Exec 返回第一个错误,前两条真出错就不会被它盖住。
+	cooldown := pipe.Get(ctx, cheerCooldownKey(battleID, playerID))
+	if _, err := pipe.Exec(ctx); err != nil && !errors.Is(err, redv9.Nil) {
+		return SpectateCheerSnapshot{}, err
 	}
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	room, ok := h.rooms[battleID]
-	if !ok {
-		return snap
+	snapshot := SpectateCheerSnapshot{
+		BattleID:        battleID,
+		CountA:          parseCheerNumber(room.Val()["count_a"]),
+		CountB:          parseCheerNumber(room.Val()["count_b"]),
+		CooldownUntilMs: parseCheerNumber(cooldown.Val()),
+		ServerTimeMs:    nowMs,
 	}
-	snap.CountA = room.countA
-	snap.CountB = room.countB
-	if until := room.cooldowns[playerID]; until > nowMs {
-		snap.CooldownUntilMs = until
-	}
-	limit := spectateCheerRingLimit
-	if afterSeq == 0 {
-		limit = spectateCheerInitialReturn
-	}
-	snap.RecentCheers = collectCheersAfter(room.recent, afterSeq, limit)
-	return snap
-}
-
-func (h *SpectateCheerHub) getOrCreateLocked(battleID, nowMs uint64) *spectateCheerRoom {
-	if h.rooms == nil {
-		h.rooms = make(map[uint64]*spectateCheerRoom)
-	}
-	room, ok := h.rooms[battleID]
-	if !ok {
-		room = &spectateCheerRoom{
-			lastActiveMs: nowMs,
-			cooldowns:    make(map[uint64]uint64),
+	for _, entry := range recent.Val() {
+		seqText, payload, _ := strings.Cut(entry, ":")
+		item := &matchpb.TournamentSpectateCheerItem{}
+		if err := proto.Unmarshal([]byte(payload), item); err != nil {
+			return SpectateCheerSnapshot{}, fmt.Errorf("decode spectate cheer battle=%d seq=%s: %w", battleID, seqText, err)
 		}
-		h.rooms[battleID] = room
-	}
-	return room
-}
-
-func (h *SpectateCheerHub) evictIdleLocked(nowMs uint64) {
-	if len(h.rooms) < 64 {
-		return
-	}
-	for id, room := range h.rooms {
-		if nowMs > room.lastActiveMs && nowMs-room.lastActiveMs >= spectateCheerRoomIdleTTLMs {
-			delete(h.rooms, id)
+		if item.Seq = parseCheerNumber(seqText); item.Seq > afterSeq {
+			snapshot.RecentCheers = append(snapshot.RecentCheers, item)
 		}
 	}
+	if extra := len(snapshot.RecentCheers) - spectateCheerInitialReturn; afterSeq == 0 && extra > 0 {
+		snapshot.RecentCheers = snapshot.RecentCheers[extra:]
+	}
+	return snapshot, nil
 }
 
-func collectCheersAfter(items []*matchpb.TournamentSpectateCheerItem, afterSeq uint64, limit int) []*matchpb.TournamentSpectateCheerItem {
-	if len(items) == 0 {
-		return nil
-	}
-	var out []*matchpb.TournamentSpectateCheerItem
-	for _, it := range items {
-		if it.Seq > afterSeq {
-			out = append(out, cloneCheerItem(it))
-		}
-	}
-	if limit > 0 && len(out) > limit {
-		out = out[len(out)-limit:]
-	}
-	return out
-}
-
-func cloneCheerItem(it *matchpb.TournamentSpectateCheerItem) *matchpb.TournamentSpectateCheerItem {
-	if it == nil {
-		return nil
-	}
-	return &matchpb.TournamentSpectateCheerItem{
-		Seq:        it.Seq,
-		PhraseId:   it.PhraseId,
-		Side:       it.Side,
-		SenderName: it.SenderName,
-		CreatedMs:  it.CreatedMs,
-	}
+// parseCheerNumber 读 recordCheerLua 写下的十进制数;键或字段还不存在时是空串,按 0 算。
+func parseCheerNumber(raw string) uint64 {
+	n, _ := strconv.ParseUint(raw, 10, 64)
+	return n
 }
 
 // sanitizeCheerSenderName 截断喝彩者公开展示名。缺名字就下发空串,客户端显示本地化占位。

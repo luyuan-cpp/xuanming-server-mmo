@@ -55,7 +55,7 @@ func TestAuthoritySchemaRequiresCleanPlan(t *testing.T) {
 
 // 真实账号权限证明：Plan和候选索引检查不需要CREATE/ALTER；缺表也不能由运行账号补建。
 func TestTiDBAuthorityStartupUsesDMLAccountAndRequiresCurrentSchema(t *testing.T) {
-	s := testStore(t)
+	s := testPartitionedStore(t) // 启动核对连分区布局一起核
 	install := testInstall(t, s)
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()

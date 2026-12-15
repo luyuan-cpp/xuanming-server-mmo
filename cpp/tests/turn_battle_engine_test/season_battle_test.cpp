@@ -456,7 +456,7 @@ TEST_F(SeasonBattleTest, BossTrialStanceAndBarrierAndDispelWorkCorrectly) {
     TurnBattleEngine eng(mem);
     ASSERT_TRUE(eng.Initialize(req));
     uint64_t bossId = 0;
-    for (const auto& a : eng.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.is_boss()) bossId = a.actor_id();
     }
     ASSERT_NE(bossId, 0u);
@@ -698,7 +698,7 @@ TEST_F(SeasonBattleTest, BossTrialV2FocusSplashAndParryExposedAndV1DeadTargetNoE
     TurnBattleEngine engV1(mem);
     ASSERT_TRUE(engV1.Initialize(reqV1));
     uint64_t marked = 0;
-    for (const auto& t : engV1.BuildStateSnapshot().telegraphs()) {
+    for (const auto snapshot = engV1.BuildStateSnapshot(); const auto& t : snapshot.telegraphs()) {
         if (t.intent_kind() == turnbattle::kTelegraphKindSlowCleave) marked = t.target_actor_id();
     }
     ASSERT_NE(marked, 0u);
@@ -748,7 +748,7 @@ TEST_F(SeasonBattleTest, BossTrialV2HardRejuvCleanseAntiHealBacklashAndPhaseTwo)
     TurnBattleEngine engA(mem);
     ASSERT_TRUE(engA.Initialize(req));
     uint64_t bossId = 0, guardId = 0;
-    for (const auto& a : engA.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = engA.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
             if (a.is_boss()) bossId = a.actor_id();
             else guardId = a.actor_id();
@@ -855,7 +855,7 @@ TEST_F(SeasonBattleTest, BossTrialV2HardStanceDynamicSwitchMomentumAndDispelBrea
     TurnBattleEngine eng(mem);
     ASSERT_TRUE(eng.Initialize(req));
     uint64_t bossId = 0, guardId = 0;
-    for (const auto& a : eng.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
             if (a.is_boss()) bossId = a.actor_id();
             else guardId = a.actor_id();
@@ -1003,7 +1003,7 @@ TEST_F(SeasonBattleTest, BossTrialV2HardDualGuardEliteFormationAndDualCleavePart
     ASSERT_TRUE(eng4p.Initialize(req4p));
     uint32_t monCount4p = 0;
     bool hasDrummer = false;
-    for (const auto& a : eng4p.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = eng4p.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
             ++monCount4p;
             if (a.monster_table_id() == turnbattle::kBossTrialMonsterSupportDrummer) hasDrummer = true;
@@ -1054,7 +1054,7 @@ TEST_F(SeasonBattleTest, BossTrialV2BarrierShatterAndVenomParryTriggerExposed) {
     TurnBattleEngine engBarrier(memBarrier);
     ASSERT_TRUE(engBarrier.Initialize(reqBarrier));
     uint64_t barrierBossId = 0;
-    for (const auto& a : engBarrier.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = engBarrier.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.is_boss()) barrierBossId = a.actor_id();
     }
     ASSERT_NE(barrierBossId, 0u);
@@ -1485,7 +1485,7 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixMetalWoodAndWaterEffects) {
         TurnBattleEngine eng(mem);
         ASSERT_TRUE(eng.Initialize(makeReq(5911, turnbattle::bossaffix::kAffixMetal)));
         uint64_t bossId = 0;
-        for (const auto& a : eng.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossId = a.actor_id();
         }
         ASSERT_NE(bossId, 0u);
@@ -1497,7 +1497,7 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixMetalWoodAndWaterEffects) {
         TurnBattleEngine eng(mem);
         ASSERT_TRUE(eng.Initialize(makeReq(5912, turnbattle::bossaffix::kAffixWood)));
         uint64_t bossId = 0, guardId = 0;
-        for (const auto& a : eng.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER) {
                 if (a.is_boss()) bossId = a.actor_id();
                 else guardId = a.actor_id();
@@ -1534,7 +1534,7 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixMetalWoodAndWaterEffects) {
             TurnBattleEngine eng(mem);
             ASSERT_TRUE(eng.Initialize(makeReq(bid, affixId)));
             uint64_t bossId = 0;
-            for (const auto& a : eng.BuildStateSnapshot().actors()) {
+            for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
                 if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossId = a.actor_id();
             }
             eng.SubmitAction(30001, Command(BATTLE_ACTION_SKILL, bossId, 8952));
@@ -1591,7 +1591,7 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixFireAndEarthEffects) {
             TurnBattleEngine eng(mem);
             ASSERT_TRUE(eng.Initialize(makeFireReq(bid, affixId, 3800)));
             uint64_t bossId = 0, petActorId = 0;
-            for (const auto& a : eng.BuildStateSnapshot().actors()) {
+            for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
                 if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossId = a.actor_id();
                 if (a.actor_type() == BATTLE_ACTOR_TYPE_PET) petActorId = a.actor_id();
             }
@@ -1628,7 +1628,7 @@ TEST_F(SeasonBattleTest, BossTrialWeeklyAffixFireAndEarthEffects) {
             TurnBattleEngine eng(mem);
             ASSERT_TRUE(eng.Initialize(req));
             uint64_t bossId = 0;
-            for (const auto& a : eng.BuildStateSnapshot().actors()) {
+            for (const auto snapshot = eng.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
                 if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossId = a.actor_id();
             }
             eng.SubmitAction(30001, Command(BATTLE_ACTION_DEFEND));

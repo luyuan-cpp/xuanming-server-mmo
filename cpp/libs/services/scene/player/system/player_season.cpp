@@ -652,30 +652,6 @@ void FillWeeklyAffix(const ActiveSeasonResolution& active, uint64_t nowMs,
     }
     out.set_week_index(weekIndex);
     out.set_affix_id(affixId);
-    switch (affixId) {
-    case seasonrules::kWeeklyAffixShieldOverload:
-        out.set_name(localization::Encode(localization::kServerSeasonAffixShieldOverloadName));
-        out.set_description(localization::Encode(localization::kServerSeasonAffixShieldOverloadDesc));
-        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixShieldOverloadTip));
-        break;
-    case seasonrules::kWeeklyAffixSpiritRecovery:
-        out.set_name(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryName));
-        out.set_description(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryDesc));
-        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixSpiritRecoveryTip));
-        break;
-    case seasonrules::kWeeklyAffixOpeningGuard:
-        out.set_name(localization::Encode(localization::kServerSeasonAffixOpeningGuardName));
-        out.set_description(localization::Encode(localization::kServerSeasonAffixOpeningGuardDesc));
-        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixOpeningGuardTip));
-        break;
-    case seasonrules::kWeeklyAffixSharpTempo:
-        out.set_name(localization::Encode(localization::kServerSeasonAffixSharpTempoName));
-        out.set_description(localization::Encode(localization::kServerSeasonAffixSharpTempoDesc));
-        out.set_strategy_tip(localization::Encode(localization::kServerSeasonAffixSharpTempoTip));
-        break;
-    default:
-        break;
-    }
     for (const auto* seal : validSeals) {
         if (seal != nullptr && seasonrules::IsSealEffectRecommendedForAffix(affixId, seal->effect_id())) {
             out.add_recommended_seal_ids(seal->id());

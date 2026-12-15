@@ -15,8 +15,9 @@ import (
 // 某一片可能两个副本都做(多几次冲突)或暂时没人做(下一拍补上),都不影响结果。
 // 没绑(单测)= 全部片都归本副本,行为与分工前相同。
 
-// WorkShards 是按片分工的片数。片号 = 业务实体 id 对它取模:发号器发的 id 已经打散(AGENTS §7 不变量 1),
-// 取模足够均匀。它只决定分工,不进任何主键或持久数据,改它不用迁移。
+// WorkShards 是按片分工的片数,也是 TiDB 上热表的哈希分区数(table_placement.go):一片正好是一个分区。
+// 片号 = 业务实体 id 对它取模:发号器发的 id 已经打散(AGENTS §7 不变量 1),取模足够均匀;id 都小于 2^63,和 TiDB 算的分区号一致。
+// 上线后不要改:分区数跟着它走,改一次要把九张热表整表重拷一遍(docs/design/launch-irreversible-parameters.md)。
 const WorkShards = 64
 
 // 各项工作的归属键前缀。键 = 前缀 + ":" + 片号;投榜按 (模式, 来源片) 再细分,见 rankWorkKey。
@@ -48,26 +49,58 @@ func rankWorkKey(mode, shard uint32) string {
 	return workRankSource + ":" + strconv.FormatUint(uint64(mode), 10) + ":" + strconv.FormatUint(uint64(shard), 10)
 }
 
-// WorkShardFilter 返回把 column 限定在本副本负责的 kind 片里的 SQL 条件与绑定参数,接在 WHERE 里用 AND 拼上。
-// column 必须是调用方写死的列名(不是外部输入),片号只走绑定参数。条件放在 LIMIT 之前:各副本只看自己的片,
-// 一个副本积压的工作占不住别的副本的名额。全部片都归本副本时回 "1=1"(不过滤);一片都不归时回 "1=0"。
-func (s *Store) WorkShardFilter(kind, column string) (string, []any) {
-	var shards []any
+// WorkShardScan 给 kind 这项工作扫 table 的语句拼三样东西:FROM 后面的来源、用 AND 接在 WHERE 里的归属条件、条件的绑定参数。
+// table 必须在 hashPartitionColumns 里,片号就是它的分区列对 WorkShards 取模;表名列名都写死在代码里,片号只走绑定参数。
+//
+// 归属只由条件决定,而且放在 LIMIT 之前:各副本只看自己的片,一个副本积压的工作占不住别的副本的名额。
+// 来源里的 PARTITION 子句只为少读:TiDB 不会从 MOD 条件推出要读哪几个分区,不写的话每个副本每一页都读遍全部分区。
+// 全部片都归本副本时条件是 "1=1"(不过滤),一片都不归时是 "1=0",这两种来源都是整张表。
+func (s *Store) WorkShardScan(kind, table string) (source, owned string, args []any) {
+	var shards []int
 	for shard := 0; shard < WorkShards; shard++ {
 		if s.ownsWork(workShardKey(kind, shard)) {
 			shards = append(shards, shard)
+			args = append(args, shard)
 		}
 	}
 	switch len(shards) {
 	case WorkShards:
-		return "1=1", nil
+		return table, "1=1", nil
 	case 0:
-		return "1=0", nil
+		return table, "1=0", nil
 	}
-	return "MOD(" + column + "," + strconv.Itoa(WorkShards) + ") IN(" + strings.TrimSuffix(strings.Repeat("?,", len(shards)), ",") + ")", shards
+	owned = "MOD(" + hashPartitionColumns[table] + "," + strconv.Itoa(WorkShards) + ") IN(" + strings.TrimSuffix(strings.Repeat("?,", len(shards)), ",") + ")"
+	return s.fromPartitions(table, shards), owned, args
 }
 
-// TeamIdleWorkFilter 是闲置队伍到期扫描的分片条件(team 包的到期循环用;片号 = team_id)。
-func (s *Store) TeamIdleWorkFilter() (string, []any) {
-	return s.WorkShardFilter(workTeamIdle, "team_id")
+// TeamIdleWorkScan 是闲置队伍到期扫描的来源与归属条件(team 包的到期循环用;片号 = team_id)。
+func (s *Store) TeamIdleWorkScan() (source, owned string, args []any) {
+	return s.WorkShardScan(workTeamIdle, "team_authority")
+}
+
+// moduloSource 给「只要分区列对 divisor 取模等于 remainder 的行」的语句(撮合子池、到期恢复车道)拼 table 的 FROM 来源。
+// divisor 整除 WorkShards 时,这些行只落在每隔 divisor 个的那几个分区里,只读它们;不写的话每一页都要把 64 个分区各读一遍,
+// 子池、车道拆得越细总共读得越多。不取模(divisor ≤ 1)或不整除时行散在全部分区,来源是整张表。
+// 取模条件照旧由调用方写在 WHERE 里,这里只为少读。
+func (s *Store) moduloSource(table string, divisor, remainder uint64) string {
+	if divisor <= 1 || WorkShards%divisor != 0 {
+		return table
+	}
+	var partitions []int
+	for partition := remainder; partition < WorkShards; partition += divisor {
+		partitions = append(partitions, int(partition))
+	}
+	return s.fromPartitions(table, partitions)
+}
+
+// fromPartitions 是只读 table 这几个分区的 FROM 来源;没按分区建的库(MySQL、多数测试夹具)上是整张表。
+func (s *Store) fromPartitions(table string, partitions []int) string {
+	if !s.partitioned {
+		return table
+	}
+	names := make([]string, len(partitions))
+	for i, partition := range partitions {
+		names[i] = "p" + strconv.Itoa(partition)
+	}
+	return table + " PARTITION (" + strings.Join(names, ",") + ")"
 }

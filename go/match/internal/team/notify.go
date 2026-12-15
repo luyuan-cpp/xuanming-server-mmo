@@ -152,7 +152,7 @@ func (s *Service) pushCommit(ctx context.Context, caller uint64, c *CommitResult
 			s.decorateQueueState(ctx, pid, view)
 		}
 		s.push(ctx, pid, uint32(game.ClientPlayerTeamNotifyTeamSnapshotMessageId), pushKindSnapshot,
-			&teampb.TeamSnapshotS2C{Team: view, Reason: d.Reason, ActorId: d.Actor})
+			&teampb.TeamSnapshotS2C{Team: view, Reason: d.Reason, ActorId: d.Actor, Tip: d.Tip})
 	}
 	if d.InvitedPlayer != 0 {
 		if invite := incomingInviteView(d.Record, d.InvitedPlayer, c.NowMs, dc, zones); invite != nil {

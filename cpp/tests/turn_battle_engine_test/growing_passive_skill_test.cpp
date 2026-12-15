@@ -640,7 +640,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(deathReq));
     uint64_t petActorId = 0;
-    for (const auto& a : engine.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.actor_type() == BATTLE_ACTOR_TYPE_PET && a.owner_player_id() == kHero) petActorId = a.actor_id();
     }
     ASSERT_NE(petActorId, 0u);
@@ -706,7 +706,7 @@ TEST_F(GrowingPassiveSkillTest, PetGrowthIsPetOnlyAndClearsStacksOnDeathOrRetrea
     ASSERT_TRUE(retreatEngine.Initialize(retreatReq));
     uint64_t heroPet2 = 0;
     uint64_t enemyPetId = 0;
-    for (const auto& a : retreatEngine.BuildStateSnapshot().actors()) {
+    for (const auto snapshot = retreatEngine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
         if (a.actor_type() == BATTLE_ACTOR_TYPE_PET && a.owner_player_id() == kHero) heroPet2 = a.actor_id();
         if (a.actor_type() == BATTLE_ACTOR_TYPE_PET && a.owner_player_id() == kEnemy) enemyPetId = a.actor_id();
     }

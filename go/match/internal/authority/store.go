@@ -52,6 +52,8 @@ type Store struct {
 	ratingCurve ratingrule.Curve
 	// workOwner 是后台工作按片分工的归属判定，BindWorkOwner 启动时写一次，之后只读；nil（单测）= 全部归本副本（见 work_owner.go）。
 	workOwner func(key string) bool
+	// partitioned 为真表示热表按 hashPartitionColumns 分了区，扫描可以只读几个分区（见 work_owner.go 的 fromPartitions）。打开时定，之后只读。
+	partitioned bool
 	// 截止作废取证由 BindDeadlineAbortProbe 在启动时装配，后台与 RPC 只读。
 	deadlineProbe DeadlineAbortProbe
 	// rankedNameLookup 解析论剑换季榜首展示昵称（生产绑定 data_service.BatchGetPlayerName，事务外调用）。
@@ -106,7 +108,11 @@ func OpenWithPermission(ctx context.Context, c config.GlobalMatchConf, permissio
 	if err = requireCurrentSchema(ctx, db, c.Database, schemamigrate.Plan); err != nil {
 		return nil, err
 	}
-	store := &Store{DB: db, Secret: secret, Config: c}
+	backend, err := authoritysql.ParseBackend(c.Backend)
+	if err != nil {
+		return nil, err
+	}
+	store := &Store{DB: db, Secret: secret, Config: c, partitioned: backend == authoritysql.BackendTiDB}
 	if err = store.CheckCandidateIndexes(ctx); err != nil {
 		return nil, err
 	}
@@ -128,6 +134,12 @@ func (s *Store) Ticket(ctx context.Context, pid uint64) (*pb.MatchAuthorityTicke
 	if _, e := s.DB.ExecContext(ctx, "UPDATE match_authority_ticket SET state=4 WHERE player_id=? AND state=1 AND expires_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED)", pid); e != nil {
 		return nil, e
 	}
+	return s.ObservedTicket(ctx, pid)
+}
+
+// ObservedTicket 只读一眼这名角色当前的票,没有票回 nil:不加锁、不收到期票,也不要求他就是会话本人(队友、对手、名单成员都能读)。
+// 只作预检:占用与释放都在各自持全员 P 的事务里重新核。
+func (s *Store) ObservedTicket(ctx context.Context, pid uint64) (*pb.MatchAuthorityTicketRecord, error) {
 	t, e := scanTicket(s.DB.QueryRowContext(ctx, "SELECT "+ticketColumns+" FROM match_authority_ticket WHERE player_id=?", pid))
 	if errors.Is(e, sql.ErrNoRows) {
 		return nil, nil
@@ -1106,10 +1118,10 @@ func (s *Store) Formation(ctx context.Context, id uint64) (*pb.MatchFormationRec
 // Pending 读本副本负责的、到期待推进的成局（片号 = battle_id，见 work_owner.go）。按片过滤放在 LIMIT 之前：
 // 一个副本备战槽满了、手里积压的成局留在队头，也占不住别的副本的名额。推进的互斥仍靠 AcquireWork 的工作租约。
 func (s *Store) Pending(ctx context.Context) ([]*pb.MatchFormationRecord, error) {
-	owned, shardArgs := s.WorkShardFilter(workFormationRecovery, "battle_id")
+	source, owned, shardArgs := s.WorkShardScan(workFormationRecovery, "match_formation")
 	// 过截止、已持久 Create 原件的成局（2026-11-06 起不分终局协议，见 awaitsExpiredOutcome）不在这里：可裁决的只归到期终局恢复，
 	// 其余只能人工处置；留在这里既领不到租约，还会占住前 32 个名额挡住后面的成局。
-	r, e := s.DB.QueryContext(ctx, "SELECT "+formationColumns+" FROM match_formation WHERE state IN(1,2,3) AND retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND NOT "+expiredOutcomeSQL+" AND "+owned+" ORDER BY retry_at_ms LIMIT 32", shardArgs...)
+	r, e := s.DB.QueryContext(ctx, "SELECT "+formationColumns+" FROM "+source+" WHERE state IN(1,2,3) AND retry_at_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND NOT "+expiredOutcomeSQL+" AND "+owned+" ORDER BY retry_at_ms LIMIT 32", shardArgs...)
 	if e != nil {
 		return nil, e
 	}
@@ -1218,8 +1230,8 @@ func (s *Store) Finish(ctx context.Context, work *pb.MatchFormationRecord, succe
 }
 
 // FinishFailed 是发房前失败的收尾，culprits 是确定由自己导致失败的成员（掉线、不在场景、配表不一致）。
-// 排队成局失败时，单排肇事者的票直接终止、不回队，其余成员保留原入队时刻回队；
-// 肇事者属于整队时整队照常回队，由队伍复核（CheckParty）决定是否撤单，绝不拆队。
+// 排队成局失败时，肇事者的票直接终止、不回队，其余成员保留原入队时刻回队。
+// 肇事者属于整队时绝不拆队：队伍收尾见到他这张终止的票，就把整单撤出队列（requeueFailedTeamLaunchTx）。
 func (s *Store) FinishFailed(ctx context.Context, work *pb.MatchFormationRecord, culprits []uint64) error {
 	return s.finish(ctx, work, false, culprits)
 }
@@ -1266,22 +1278,13 @@ func (s *Store) finish(ctx context.Context, work *pb.MatchFormationRecord, succe
 		memberState := ticketState
 		formationID, region := id, f.PhysicalRegion
 		var notBefore uint64
-		if memberState == 1 && culprit[m.PlayerId] {
-			// 只终止单排票；整队成员的票带 team_id，下面的条件更新不会命中它，整队照常回队。
-			r, err := tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=4,formation_id=?,selected_region=?,not_before_ms=0 WHERE player_id=? AND ticket=? AND formation_id=? AND team_id=0", id, region, m.PlayerId, m.Ticket, id)
-			if err != nil {
-				return err
-			}
-			if terminated, err := r.RowsAffected(); err != nil {
-				return err
-			} else if terminated == 1 {
-				continue
-			}
-		}
 		if memberState == 1 {
 			formationID = 0
 			region = 0
 			notBefore = n + 1000
+			if culprit[m.PlayerId] {
+				memberState = 4
+			}
 		}
 		if _, e = tx.ExecContext(ctx, "UPDATE match_authority_ticket SET state=?,formation_id=?,selected_region=?,not_before_ms=? WHERE player_id=? AND ticket=? AND formation_id=?", memberState, formationID, region, notBefore, m.PlayerId, m.Ticket, id); e != nil {
 			return e

@@ -186,26 +186,26 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	assert.Equal(t, uint64(40001), overview.GetTide().GetRecommendedSceneId())
 	assert.Equal(t, uint32(1), overview.GetTide().GetRecommendedChannelNo())
 
-	// 仅包含开放图 [1, 6, 3, 4]，不含非默认总览图 10。
+	// 仅包含开放图 [1, 6, 3, 4]，不含非默认总览图 10；协议约定按 scene_config_id 升序下发，与配置里的先后无关。
 	require.Len(t, overview.GetMaps(), 4)
 	assert.Equal(t, uint32(1), overview.GetMaps()[0].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_CROWDED, overview.GetMaps()[0].GetHeatLevel())
 	assert.Equal(t, uint32(10), overview.GetMaps()[0].GetTotalPlayerCount())
 	assert.False(t, overview.GetMaps()[0].GetIsTideMap())
 
-	assert.Equal(t, uint32(6), overview.GetMaps()[1].GetSceneConfigId())
+	assert.Equal(t, uint32(3), overview.GetMaps()[1].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[1].GetHeatLevel())
-	assert.False(t, overview.GetMaps()[1].GetHasMysteryMerchant())
+	assert.False(t, overview.GetMaps()[1].GetIsTideMap())
 
-	assert.Equal(t, uint32(3), overview.GetMaps()[2].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[2].GetHeatLevel())
-	assert.False(t, overview.GetMaps()[2].GetIsTideMap())
+	assert.Equal(t, uint32(4), overview.GetMaps()[2].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[2].GetHeatLevel())
+	assert.True(t, overview.GetMaps()[2].GetIsTideMap())
+	assert.True(t, overview.GetMaps()[2].GetHasMysteryMerchant())
+	assert.Equal(t, uint64(40001), overview.GetMaps()[2].GetRecommendedSceneId())
 
-	assert.Equal(t, uint32(4), overview.GetMaps()[3].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[3].GetHeatLevel())
-	assert.True(t, overview.GetMaps()[3].GetIsTideMap())
-	assert.True(t, overview.GetMaps()[3].GetHasMysteryMerchant())
-	assert.Equal(t, uint64(40001), overview.GetMaps()[3].GetRecommendedSceneId())
+	assert.Equal(t, uint32(6), overview.GetMaps()[3].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[3].GetHeatLevel())
+	assert.False(t, overview.GetMaps()[3].GetHasMysteryMerchant())
 }
 
 func TestPickMerchantChannelWithTideBias(t *testing.T) {

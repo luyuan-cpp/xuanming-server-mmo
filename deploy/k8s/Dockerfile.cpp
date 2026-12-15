@@ -10,6 +10,10 @@
 #   docker build -f deploy/k8s/Dockerfile.cpp --target=symbols -o ./debug-symbols .
 #   # → debug-symbols/gate.debug, debug-symbols/scene.debug
 #
+# 编译并运行 C++ 单元测试(CI「C++ 构建门禁」每次都跑;见 docs/rules/cpp-runtime-and-build.md §5):
+#   docker build -f deploy/k8s/Dockerfile.cpp --target=tests -t mmorpg-cpp-tests .
+#   docker run --rm -v "<仓库根>:/repo:ro" -w /repo mmorpg-cpp-tests /app/tests/turn_battle_engine_test
+#
 # 首次构建需从独立源码编译 Protobuf、Abseil 和 BoringSSL。
 # Docker layer caching speeds up subsequent builds significantly —
 # as long as third_party/ hasn't changed, deps are reused.
@@ -102,9 +106,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy project sources (changes more often than third_party)
-COPY cpp/       cpp/
-COPY generated/ generated/
-COPY proto/     proto/
+# 只拷节点真正编译到的源码,拷多了就会白白全量重编(CI 上约 30 分钟)。核实过(2026-12-13):
+# 没有一个 Linux 工程读顶层 generated/(配置表)和 proto/;cpp/tests 由下面的 tests-builder 自己拷。
+COPY cpp/generated/ cpp/generated/
+COPY cpp/libs/      cpp/libs/
+COPY cpp/nodes/     cpp/nodes/
 
 # 节点编译所需的第三方头文件与少量源码。
 # 序列化与 TLS 头库已经在 deps 阶段从独立源码安装。
@@ -146,9 +152,9 @@ RUN MMORPG_STAMP_BUILD="$MMORPG_STAMP_BUILD" MMORPG_BUILD_COMMIT="$MMORPG_BUILD_
 FROM scratch AS symbols
 COPY --from=builder /src/bin/symbols/ /symbols/
 
-# ── Stage 3: Minimal runtime image ──────────────────────────────────────
+# ── Stage 3: Runtime base(生产镜像与测试镜像共用) ────────────────────────
 # 与 Dockerfile.runtime 同一 digest(见文件头的更新方法)。
-FROM ubuntu:24.04@sha256:69cecf4bbf72d2d44a9eef1b71fb98c7fb973d78af11399deccef19beb008ad9
+FROM ubuntu:24.04@sha256:69cecf4bbf72d2d44a9eef1b71fb98c7fb973d78af11399deccef19beb008ad9 AS runtime-base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -170,6 +176,24 @@ WORKDIR /app
 # Shared libraries built in deps stage (only .so files — skip .a static libs)
 COPY --from=builder /usr/local/lib/*.so*  /usr/local/lib/
 RUN ldconfig
+
+# ── Stage 4: C++ 单元测试(--target=tests;生产镜像不引用这两个阶段) ────────
+# 链接 builder 编好的同一份静态库、装进同一个运行环境,测到的就是线上那份代码。
+# 配置表不打进镜像,运行时挂载:只改表时这里的层全部命中缓存,几秒就能开跑。
+FROM builder AS tests-builder
+COPY third_party/googletest/ third_party/googletest/
+COPY cpp/tests/test_config_helper.h cpp/tests/test_config_helper.h
+COPY cpp/tests/turn_battle_engine_test/ cpp/tests/turn_battle_engine_test/
+# --relwithdebinfo 必须与 builder 一致:测试和库要用同一套编译选项。
+RUN bash tools/scripts/build_linux.sh --skip-deps --relwithdebinfo --tests --jobs "$BUILD_JOBS" \
+    && strip --strip-debug build/cpp/tests/* \
+    && rm -rf cpp/tests/*/.build
+
+FROM runtime-base AS tests
+COPY --from=tests-builder /src/build/cpp/tests/ /app/tests/
+
+# ── Stage 5: 生产镜像(默认 target,必须是最后一个阶段) ─────────────────────
+FROM runtime-base
 
 # Compiled C++ node binaries
 COPY --from=builder /src/bin/gate  /app/bin/gate

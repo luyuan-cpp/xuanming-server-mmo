@@ -7,6 +7,7 @@ import (
 
 	"match/internal/authority"
 	"match/internal/constants"
+	"match/internal/metrics"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	teampb "proto/team"
@@ -14,13 +15,13 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func (s *sqlTeamStore) endMatch(ctx context.Context, teamID uint64, token string) (stop EndMatchStop, pinned *PinnedResult, err error) {
-	err = s.authority.Fenced(ctx, func() (e error) { stop, pinned, e = s.endMatchOnce(ctx, teamID, token); return e })
+func (s *sqlTeamStore) endMatch(ctx context.Context, observed *teampb.TeamLaunchRecord) (stop EndMatchStop, pinned *PinnedResult, err error) {
+	err = s.authority.Fenced(ctx, func() (e error) { stop, pinned, e = s.endMatchOnce(ctx, observed); return e })
 	return stop, pinned, err
 }
 
-func (s *sqlTeamStore) endMatchOnce(ctx context.Context, teamID uint64, token string) (EndMatchStop, *PinnedResult, error) {
-	launch, err := s.authority.TeamLaunchByToken(ctx, teamID, token)
+func (s *sqlTeamStore) endMatchOnce(ctx context.Context, observed *teampb.TeamLaunchRecord) (EndMatchStop, *PinnedResult, error) {
+	launch, err := s.authority.ActiveTeamLaunch(ctx, observed)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -54,25 +55,31 @@ func (s *sqlTeamStore) endMatchOnce(ctx context.Context, teamID uint64, token st
 	decision := Decision{Changed: true, Record: record, Kept: MemberIds(record), Reason: reason}
 	updated := proto.Clone(data).(*teampb.TeamAuthorityData)
 	updated.Record = record
-	commit, code, _, err := s.commitDecision(ctx, tx, teamID, &sqlTeamRow{version: version, state: 1, data: data}, updated, decision, stamp)
+	commit, code, _, err := s.commitDecision(ctx, tx, launch.TeamId, &sqlTeamRow{version: version, state: 1, data: data}, updated, decision, stamp)
 	if err != nil {
 		return 0, nil, err
 	}
 	if code != 0 {
 		return 0, nil, errors.New("team: clearing the original launch lock hit a commit conflict")
 	}
-	if err = s.authority.FinishTeamLaunchTx(ctx, tx, current, state); err != nil {
+	withdrawn, culprit, err := s.authority.FinishTeamLaunchTx(ctx, tx, current, state)
+	if err != nil {
 		return 0, nil, err
 	}
 	if err = tx.Commit(); err != nil {
 		return 0, nil, err
+	}
+	if withdrawn {
+		// 整队已经不在队列里:只推这一条带原因的撤单。推「开局失败」的话,客户端会以为还在排队。
+		commit.Decision.Reason = teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_QUEUE_CANCELED
+		commit.Decision.Tip = tipOf(ErrMemberNotReady, culprit)
 	}
 	return 0, &PinnedResult{Commit: commit}, nil
 }
 
 // 可重建公平游标；某个成局UNKNOWN不占住后续条目。业务锁只依赖SQL确证，不依赖游标或TTL。
 func (s *Service) StartSQLMaintenance(ctx context.Context) {
-	// 四种恢复独立预算，持续新prepared或前列UNKNOWN不能饿死结案/到期清理。
+	// 三种恢复独立预算，持续新prepared或前列UNKNOWN不能饿死结案/到期清理。
 	start := func(state uint32, point string) {
 		cursor := authority.TeamLaunchCursor{}
 		var lastWarning time.Time
@@ -119,16 +126,15 @@ func (s *Service) StartSQLMaintenance(ctx context.Context) {
 						}
 					}
 				case 3:
-					_, pinned, err := s.store.sql.endMatch(call, launch.TeamId, launch.LockToken)
+					_, pinned, err := s.store.sql.endMatch(call, launch)
 					s.svcCtx.HoldRelay(err)
 					warn(err)
 					if err == nil && pinned != nil && pinned.Commit != nil {
+						if pinned.Commit.Decision.Reason == teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_QUEUE_CANCELED {
+							metrics.ObserveTeamMatch(matchOutcomeQueueCanceled)
+						}
 						s.publish(call, 0, []*CommitResult{pinned.Commit})
 					}
-				case 4:
-					err := s.svcCtx.Authority.CloseCompletedTeamLaunch(call, launch)
-					s.svcCtx.HoldRelay(err)
-					warn(err)
 				}
 			}
 		})
@@ -136,7 +142,6 @@ func (s *Service) StartSQLMaintenance(ctx context.Context) {
 	start(1, "match.team.sql.prepared")
 	start(2, "match.team.sql.queued")
 	start(3, "match.team.sql.forming")
-	start(4, "match.team.sql.completed")
 	var idleExpiry, idleTeam uint64
 	s.svcCtx.StartRelayLoop(ctx, "match.team.sql.idle", time.Second, func(parent context.Context) {
 		call, cancel := context.WithTimeout(parent, 3*time.Second)
@@ -147,9 +152,9 @@ func (s *Service) StartSQLMaintenance(ctx context.Context) {
 
 func (s *Service) expireSQLTeams(ctx context.Context, afterExpiry, afterTeam uint64) (uint64, uint64) {
 	// 只扫本副本负责的片(片号 = team_id,authority/work_owner.go):加副本就分摊,不再每个副本扫同一批到期队伍。
-	owned, shardArgs := s.svcCtx.Authority.TeamIdleWorkFilter()
+	source, owned, shardArgs := s.svcCtx.Authority.TeamIdleWorkScan()
 	args := append([]any{afterExpiry, afterExpiry, afterTeam}, shardArgs...)
-	rows, err := s.svcCtx.Authority.DB.QueryContext(ctx, "SELECT team_id,idle_expires_ms FROM team_authority WHERE state=1 AND idle_expires_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND (idle_expires_ms>? OR (idle_expires_ms=? AND team_id>?)) AND "+owned+" ORDER BY idle_expires_ms,team_id LIMIT 16", args...)
+	rows, err := s.svcCtx.Authority.DB.QueryContext(ctx, "SELECT team_id,idle_expires_ms FROM "+source+" WHERE state=1 AND idle_expires_ms<=CAST(UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3))*1000 AS UNSIGNED) AND (idle_expires_ms>? OR (idle_expires_ms=? AND team_id>?)) AND "+owned+" ORDER BY idle_expires_ms,team_id LIMIT 16", args...)
 	if err != nil {
 		return afterExpiry, afterTeam
 	}

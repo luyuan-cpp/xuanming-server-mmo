@@ -436,6 +436,26 @@ func TestPushAndSceneRecipients(t *testing.T) {
 	h.requireSceneRefresh(1)
 }
 
+// 整队被撤出匹配:全员各收一份撤单快照,带着原因和出问题的队员,客户端据此退出排队态并标出是谁。
+func TestPushCarriesTheQueueWithdrawalReason(t *testing.T) {
+	h := newServiceHarness(t)
+	h.addPlayers(1, 2)
+	l := newTeamLedger(t, allOnline(1, 2))
+	l.commit(CreateOp(1, ruleTid, testZone))
+	l.commit(ApplyOp(2, testZone))
+	commit := l.commit(HandleApplicationOp(1, 2, true))
+	commit.Decision = Decision{Changed: true, Record: l.rec, Kept: []uint64{1, 2},
+		Reason: teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_QUEUE_CANCELED, Tip: tipOf(ErrMemberNotReady, 2)}
+	h.service.publish(context.Background(), 0, []*CommitResult{commit})
+	pushes := h.takePushes()
+	require.Len(t, pushes, 2)
+	for index, player := range []uint64{1, 2} {
+		snap := requireSnapshot(t, pushes[index], player, teampb.TeamChangeReason_TEAM_CHANGE_REASON_MATCH_QUEUE_CANCELED)
+		require.Equal(t, ErrMemberNotReady, snap.GetTip().GetId())
+		require.Equal(t, []string{"2"}, snap.GetTip().GetParameters())
+	}
+}
+
 // 冲突次数进 team_commit_retry_total;只有提交了才派发副作用(被拒的写不推送、不发 scene、不 bump)。
 func TestMutateEffects(t *testing.T) {
 	h := newServiceHarness(t)

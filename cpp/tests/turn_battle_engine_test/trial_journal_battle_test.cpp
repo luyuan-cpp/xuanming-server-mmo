@@ -421,7 +421,7 @@ TEST_F(TrialJournalBattleTest, TracksBossTrialRejuvHealAndBreakStanceDispelWithM
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(rejuvReq));
         uint64_t bossActorId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) {
                 bossActorId = a.actor_id();
             }
@@ -505,7 +505,7 @@ TEST_F(TrialJournalBattleTest, TracksBossTrialRejuvHealAndBreakStanceDispelWithM
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(stanceReq));
         uint64_t bossActorId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) {
                 bossActorId = a.actor_id();
             }
@@ -576,7 +576,7 @@ TEST_F(TrialJournalBattleTest, TracksBarrierBreakGuardianRescueAndPolarityTeamBD
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(req));
         uint64_t bossActorId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossActorId = a.actor_id();
         }
         ASSERT_NE(bossActorId, 0u);
@@ -643,7 +643,7 @@ TEST_F(TrialJournalBattleTest, TracksBarrierBreakGuardianRescueAndPolarityTeamBD
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(req));
         uint64_t bossActorId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.actor_type() == BATTLE_ACTOR_TYPE_MONSTER && a.is_boss()) bossActorId = a.actor_id();
         }
         ASSERT_NE(bossActorId, 0u);
@@ -837,7 +837,7 @@ TEST_F(TrialJournalBattleTest, Vol4WildBossMechanicsAndTrialVows) {
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(req));
         uint64_t bossId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.is_boss()) bossId = a.actor_id();
         }
         ASSERT_NE(bossId, 0u);
@@ -896,7 +896,7 @@ TEST_F(TrialJournalBattleTest, Vol4WildBossMechanicsAndTrialVows) {
         TurnBattleEngine engine(data);
         ASSERT_TRUE(engine.Initialize(req));
         uint64_t bossId = 0;
-        for (const auto& a : engine.BuildStateSnapshot().actors()) {
+        for (const auto snapshot = engine.BuildStateSnapshot(); const auto& a : snapshot.actors()) {
             if (a.is_boss()) bossId = a.actor_id();
         }
         ASSERT_NE(bossId, 0u);

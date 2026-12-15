@@ -30,6 +30,7 @@ GlobalMatch:
   # 热池拆分(docs/design/global-match-hierarchical-pools.md §5.2.1):多人池按首选机房拆成机房段,SubPools 里列出的模板
   # 再在每个机房里按玩家拆成 Count 个子池;子池段只撮合入队不满 SubPoolMergeSeconds 的单位,之后回到机房段。
   # 缺省不拆;Count 1..64,配了 Count > 1 时合并时长须小于 CrossRegionWaitSeconds,越界拒启。不是提交点规则,不进全局策略指纹。
+  # Count 取 2 的幂(2、4、8 … 64):子池段这时只读 TiDB 上自己的分区,别的数目也能用,但每轮要读遍 64 个分区。
   # 示例(PVE_TEAM = 5 的模板 1 拆 4 个子池):
   #   SubPools:
   #     - Mode: 5

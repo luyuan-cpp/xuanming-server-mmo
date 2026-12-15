@@ -27,7 +27,7 @@ type PoolSlice struct {
 	// 不读 pool_region=0 的单位（整队成员首选机房不一致），那些只有不分机房的段读。
 	Region uint32
 	// SubPools > 1：只读子池号为 Sub 的单位，子池号 = 单排的 player_id（整队取发起者 actor_id）对 SubPools 取模。
-	// 子池号不落列：它是主键的函数，在索引项上过滤（§5.2.1 第 5 条）。
+	// 子池号不落列：它是主键的函数，在索引项上过滤（§5.2.1 第 5 条）；TiDB 上还能只读自己的分区（moduloSource）。
 	SubPools, Sub uint32
 	// AfterMs 非 0：只读 enqueued_ms > AfterMs（子池段）；UntilMs 非 0：只读 enqueued_ms ≤ UntilMs（机房段配了子池时、跨机房段）。
 	AfterMs, UntilMs uint64
@@ -74,7 +74,7 @@ func (s *Store) SliceTickets(ctx context.Context, slice PoolSlice, after PoolCur
 	extra, extraArgs := slice.filter("player_id")
 	args := append([]any{uint32(pool.Mode), pool.ConfigId, pool.TeamSize}, extraArgs...)
 	args = append(args, after.EnqueuedMs, after.EnqueuedMs, after.PlayerId, limit)
-	rows, err := s.DB.QueryContext(ctx, "SELECT "+ticketColumns+" FROM match_authority_ticket WHERE state=1 AND mode=? AND config_id=? AND team_size=? AND team_id=0"+extra+" AND (enqueued_ms>? OR (enqueued_ms=? AND player_id>?)) ORDER BY enqueued_ms,player_id LIMIT ?", args...)
+	rows, err := s.DB.QueryContext(ctx, "SELECT "+ticketColumns+" FROM "+s.moduloSource("match_authority_ticket", uint64(slice.SubPools), uint64(slice.Sub))+" WHERE state=1 AND mode=? AND config_id=? AND team_size=? AND team_id=0"+extra+" AND (enqueued_ms>? OR (enqueued_ms=? AND player_id>?)) ORDER BY enqueued_ms,player_id LIMIT ?", args...)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (s *Store) SliceTeamLaunches(ctx context.Context, slice PoolSlice, limit in
 	extra, extraArgs := slice.filter("actor_id")
 	args := append([]any{uint32(pool.Mode), pool.ConfigId, pool.TeamSize}, extraArgs...)
 	args = append(args, limit)
-	rows, err := s.DB.QueryContext(ctx, "SELECT "+teamLaunchColumns+" FROM team_launch WHERE state=2 AND mode=? AND config_id=? AND target_size=?"+extra+" ORDER BY enqueued_ms,actor_id,request_high,request_low LIMIT ?", args...)
+	rows, err := s.DB.QueryContext(ctx, "SELECT "+teamLaunchColumns+" FROM "+s.moduloSource("team_launch", uint64(slice.SubPools), uint64(slice.Sub))+" WHERE state=2 AND mode=? AND config_id=? AND target_size=?"+extra+" ORDER BY enqueued_ms,actor_id,request_high,request_low LIMIT ?", args...)
 	if err != nil {
 		return nil, err
 	}

@@ -11564,6 +11564,31 @@ TEST_F(HostedPlacementReentry, RecapIsSealedWhenAClientLogsInEvenWithoutAHold)
     EXPECT_NE(recap().hosted_recap_ended_at(), 0u);
 }
 
+// 从库里载入的实体进场之前代次是 0(加载链先挂零值),不可改:封存排在采纳代次之前的话,它请求的那一笔存盘会被静默丢掉。
+TEST_F(HostedPlacementReentry, RecapSealedForALoadedCharacterRequestsItsSave)
+{
+    PlayerStoreDirectFixture store; // 带事件循环:没有循环时关键进度存盘不排
+    auto& registry = tlsEcs.actorRegistry;
+    registry.emplace<PlayerOwnerEpochComp>(player);
+    registry.get<PlayerPetComp>(player).set_starter_pet_granted(true); // 首宠发放也会请求存盘,别让它替封存答了
+    AfkPassSystem::OnHostingStarted(player, TimeSystem::NowSecondsUTC());
+    ASSERT_FALSE(registry.any_of<PlayerKeyProgressSaveComp>(player));
+
+    PlayerEnterContext context;
+    context.enterInfo.set_scene_id(kRelocateSourceScene);
+    context.enterInfo.set_session_id(kNewerSession);
+    context.enterInfo.set_enter_gs_type(LOGIN_FIRST);
+    context.loginGeneration = kReentryLoginGeneration + 1;
+    context.ownerEpoch = kDirectEpoch;
+    SetFixtureAdmission(context);
+    ASSERT_TRUE(PlayerLifecycleSystem::EnterScene(player, context));
+
+    EXPECT_TRUE(registry.get<PlayerUint64Comp>(player).hosted_recap_pending_ack());
+    const auto* keySave = registry.try_get<PlayerKeyProgressSaveComp>(player);
+    ASSERT_NE(keySave, nullptr);
+    EXPECT_TRUE(keySave->armed);
+}
+
 TEST_F(HostedPlacementReentry, HostedPlacementRecordsTheGateInstanceSoALateEnterFromAnotherProcessIsRejected)
 {
     // scene-enter-chain-residuals.md §14.6「托管落点不带实例」的端到端口径:托管落点不经 gate 连接,旧代码的上下文不带实例,托管实体的

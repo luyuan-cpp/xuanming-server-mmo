@@ -16,6 +16,7 @@ Current project structure (active nodes: gate + scene + battle):
   - cpp/nodes/gate/      → gate executable
   - cpp/nodes/scene/     → scene executable
   - cpp/nodes/battle/    → battle executable
+  - cpp/tests/turn_battle_engine_test/ → gtest, built only by build_linux.sh --tests
 
 On Linux, muduo comes from third_party/muduo-linux (NOT muduo_windows).
 Protobuf、Abseil 与独立 BoringSSL 由 setup_dependencies.sh 安装到 /usr/local。
@@ -192,10 +193,11 @@ def transform_include_for_linux(inc):
 # ── Generate ────────────────────────────────────────────────────────────────
 
 def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_type):
-    """Write a CMakeLists.txt for the given project."""
+    """Write a CMakeLists.txt for the given project. target_type: "lib" / "exe" / "test"(gtest)."""
     root_rel = _relpath_to_root(vcxproj_dir)
     lib_dir = root_rel + "lib"
-    bin_dir = root_rel + "bin"
+    # 测试程序与 Windows 一样放 build/cpp/tests(build/ 不入库),不和节点混在 bin/ 里。
+    bin_dir = root_rel + ("build/cpp/tests" if target_type == "test" else "bin")
 
     lines = []
     # Mark the output as generated.
@@ -283,6 +285,13 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
     lines.append("add_definitions(-DMMORPG_AGONES_CURL=1)")
     lines.append("")
 
+    if target_type == "test":
+        # gtest 用锁定的子模块源码跟测试一起编,编译器与标准版本自然一致。
+        # 写在 include_directories 之前:子目录会继承在它之前设置的头文件目录,googletest 用不着我们的。
+        lines.append('add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/%sthird_party/googletest" googletest EXCLUDE_FROM_ALL)'
+                     % root_rel)
+        lines.append("")
+
     # Include directories (transformed for Linux)
     linux_includes = []
     for inc in include_dirs:
@@ -359,7 +368,8 @@ def write_cmake(vcxproj_dir, project_name, source_files, include_dirs, target_ty
         # self-reference (e.g. gate exe linking gate service lib).
         # Reverse order: GCC linker needs dependents before dependencies.
         # Wrap internal libs in --start-group/--end-group for circular deps.
-        link_items = []
+        # 测试工程自带 main,所以只链 gmock / gtest,不链 gtest_main。
+        link_items = ["gmock", "gtest"] if target_type == "test" else []
         reversed_libs = list(reversed(built_libs))
         link_items.append("-Wl,--start-group")
         for lib in reversed_libs:
@@ -449,6 +459,13 @@ if __name__ == "__main__":
 
     print("[14/16] services/battle")
     generate("./cpp/libs/services/battle/battle.vcxproj", "./cpp/libs/services/battle/", "lib")
+
+    # 战斗引擎 gtest 排在 battle 之后、scene 之前:可执行工程链接的是"到此为止生成过的库",
+    # 在这里正好等于 Windows 工程链接的那 14 个。挪到后面会多链 scene 与 gate,
+    # 战斗库误用了它们的符号就不会在链接这个测试时报出来。
+    print("[test] tests/turn_battle_engine_test")
+    generate("./cpp/tests/turn_battle_engine_test/turn_battle_engine_test.vcxproj",
+             "./cpp/tests/turn_battle_engine_test/", "test")
 
     print("[15/16] services/scene")
     generate("./cpp/libs/services/scene/scene.vcxproj", "./cpp/libs/services/scene/", "lib")

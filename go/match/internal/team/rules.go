@@ -4,6 +4,7 @@ import (
 	"match/internal/config"
 	"sort"
 
+	base "proto/common/base"
 	teampb "proto/team"
 	"shared/generated/pb/table"
 	"shared/placement"
@@ -223,9 +224,10 @@ type Decision struct {
 	// 推送照常;落地摘要不为它 bump(理由同上)。
 	ExpiryOnly bool
 
-	// Reason / Actor 供推送(TeamSnapshotS2C.reason / actor_id)。
+	// Reason / Actor / Tip 供推送(TeamSnapshotS2C.reason / actor_id / tip)。Tip 只有整队被撤出匹配时才有。
 	Reason teampb.TeamChangeReason
 	Actor  uint64
+	Tip    *base.TipInfoMessage
 
 	// LeaderOfflineTransferred 本次惰性转让了队长(§D.7)。
 	LeaderOfflineTransferred bool

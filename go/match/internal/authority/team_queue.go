@@ -138,8 +138,10 @@ func (s *Store) requireQueuedTeamGroupTx(ctx context.Context, tx *sql.Tx, launch
 }
 
 // 名册/队长变化在Team同tx关闭旧queued整单。forming/UNKNOWN禁止按TTL猜结束。
-func (s *Store) CancelTeamQueuedTx(ctx context.Context, tx *sql.Tx, teamID uint64) error {
-	rows, err := tx.QueryContext(ctx, "SELECT "+teamLaunchColumns+" FROM team_launch WHERE team_id=? AND state IN(1,2,3) ORDER BY actor_id,request_high,request_low FOR UPDATE", teamID)
+// leader 是这次变化之前的队长。没关的整队单发起人必是他:只有队长能开战,换队长、增减成员又都先在这里把旧单关掉。
+// team_launch 按 actor_id 分了 64 个分区,带上他只读一个;只给 team_id 要把 64 个各读一遍,组队每变一次都付一次。
+func (s *Store) CancelTeamQueuedTx(ctx context.Context, tx *sql.Tx, leader, teamID uint64) error {
+	rows, err := tx.QueryContext(ctx, "SELECT "+teamLaunchColumns+" FROM team_launch WHERE actor_id=? AND team_id=? AND state IN(1,2,3) ORDER BY actor_id,request_high,request_low FOR UPDATE", leader, teamID)
 	if err != nil {
 		return err
 	}
@@ -186,13 +188,4 @@ func (s *Store) closeQueuedTeamLaunchTx(ctx context.Context, tx *sql.Tx, launch 
 	}
 	_, err = tx.ExecContext(ctx, "UPDATE team_launch_role SET state=5 WHERE actor_id=? AND request_high=? AND request_low=?", launch.ActorId, launch.RequestHigh, launch.RequestLow)
 	return err
-}
-
-// 只作预检，真正占用仍在全员P→Team→票事务里复核。
-func (s *Store) TeamMemberHasTicket(ctx context.Context, player uint64) (bool, error) {
-	ticket, err := scanTicket(s.DB.QueryRowContext(ctx, "SELECT "+ticketColumns+" FROM match_authority_ticket WHERE player_id=?", player))
-	if errors.Is(err, sql.ErrNoRows) {
-		return false, nil
-	}
-	return TicketOccupied(ticket), err
 }

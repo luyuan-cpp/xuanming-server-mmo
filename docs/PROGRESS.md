@@ -12521,3 +12521,83 @@ cd go/shared; $env:KAFKA_COMMAND_TOPIC_PARTITIONS='abc'; go test -count=1 ./kafk
 - **状态**：两处客户端代码已在客户端提交 `a9208c41a` 里（提交说明写的是「修复客户端及EditMode测试编译」，有没有编译通过本会话没有核实）；整队开战的用例和文档是本次补的，没编译、没跑。
 - **Gemini 待做**：客户端编译体检，跑上面两条用例和 `RegionProbeClientTests`、`TeamClientTests` 两个文件；其余见[交接单](handoff/player-data-slimming-handoff-20261209.md)。
 - **Java 版**：不涉及（两版共用一个客户端）。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-13 Claude：接 12-10「docs 本机仓库路径守卫」——已随 `81189e208` 推送，CI 三次都绿，不用 Gemini 再跑（Opus 5.5）
+
+- **CI 结果**：「文档仓库路径守卫」在 `81189e208`、`3ede93711`、`d6352dcb8` 三次推送上都通过。`d6352dcb8` 那次的日志里，4 条单测全部 ok，全量扫描 659 个文件通过。
+- 12-10 条目里「交给 Gemini」的两条命令（守卫单测、全量扫描）就此完成。以后由 CI 在每次推 main、提 PR 时跑，红了怎么改见 `tools/scripts/check_docs_repo_paths.py` 头注释。
+
+## 2026-12-13 Claude：客户端诊断日志、异常文案全部改成英文，加了防回潮守卫（未编译、未跑测试，待 Gemini；Opus 5.5）
+
+- **原因**：规范要求运行期日志用英文，`mmorpg-client/Assets/Scripts` 里却有 362 处不符：286 处中文直接写在日志或异常里，69 处日志的文字取自本地化表，7 处先把玩家文案存进变量再写日志。后两种会让日志语言跟着玩家的界面语言变，没法按文字搜。反过来，登录失败时 `token verify timeout` 这类英文原因会直接弹给玩家。
+- **根因**：
+  - `GameClient` 的失败上报只有一个字符串，既给玩家看又写日志。
+  - 12-03 的批量抽取工具 `tools/LocalizationExtractor.cs` 不认 `Log(...)`、`_log?.Invoke(...)`，把日志当玩家文案搬进了本地化表。
+- **改法**（都在 `mmorpg-client`）：
+  - 46 个源文件的日志、异常、校验问题描述改成结构化英文，占位字段没有丢。
+  - 失败上报拆成两段文字：`ReportFlowFailure(onError, playerText, diagnostic)`。玩家看本地化文案，日志写 `[flow] failed: 英文原因`，回调里要原因读 `LastFlowFailure`。
+  - 抽取工具改成和守卫同一条命名规则；插入 `using` 时跟随文件原有换行，不再往 LF 文件里写 CRLF。
+  - 别的窗口 12-13 重写 `CurrentMapModularScene.cs` 时又带进 4 条中文日志，也已改好。
+  - 顺手修：`CombatFxVerification`、`FrostFxVerification` 靠战报里的「受到」「伤害」两个中文词判断命中，界面切成英文会误报失败，改为按当前语言的伤害模板认。
+- **守卫**：`Assets/Tests/EditMode/Localization/DiagnosticTextEnglishTests.cs`，扫描器 `DiagnosticTextScanner.cs`。能顺着方法参数追到「包了一层的日志方法」，跨文件也算；唯一的例外是玩家战报 `BattlePresenter`，登记对不上源码时也会红。红了怎么办、哪些写法查不到，写在客户端 `Docs/rules/naming-and-boundaries.md`「日志英文守卫」。
+- **受影响的测试**：`CurrentMapTileStreamingTests`、`PersistedAppearanceIdentityTests`、`GameClientReconnectTests` 的断言换成新文字；`LoginQueueFlowTests` 每个用例结束时检查整段日志没有汉字。
+- **文档**：[设计与取舍](design/localization-ui-text-system.md)第十节（六维分析、值得留下的做法、没采纳的做法）；[跨区传送设计](design/cross-zone-scene-travel.md)里两处引用旧日志的验收说明已更新。本地化表没有改，日志不再引用的 52 行按规则留着，编号不回收。
+- **本机只做了只读检查**：用 Python 按守卫同样的规则扫当前源码，除登记的战报外为 0 处；拿改动前的源码验证过它抓得到。没有编译，没有跑测试。源码部分已随客户端提交 `a9208c41a` 入库，提交说明写着修过编译，有没有通过本会话没有核实；守卫、工具、文档和上面两处小修在工作区。
+- **Gemini 待做**（在 `mmorpg-client`，按顺序）：
+  1. `pwsh -File tools/client_compile_check.ps1`。
+  2. `pwsh -File tools/run_localization_tests.ps1`，不用开 Unity，含新守卫；只跑守卫加 `-Filter DiagnosticText`。
+  3. Unity EditMode 全量，重点看上面列出的 4 个测试文件。
+  4. `pwsh -File tools/run_localization_extractor.ps1`，**不要加 `-Apply`**，只确认工具还能编译运行。
+- **以后每次改客户端代码**：Gemini 都跑一次第 2 步。
+- **Java / Python 版**：两版共用这一个客户端，没有要同步的。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-13 Claude：战斗技能面板收尾——技能目标高亮与首领试炼「聚火 / 溅射」角标改按共享配表判（只改客户端；未编译、未跑测试，待 Gemini；Opus 5.5）
+
+接 12-09「战斗技能面板——禁用原因改由服务端逐技能回填」两条的复核。设计写在 [battle-skill-cast-verdict.md](design/battle-skill-cast-verdict.md) §2.5、§3、§4。
+
+- **查出并改好两处**（`mmorpg-client`）：
+  - **点不了的目标也亮着**：宝宝技能「游说退敌」只能对宝宝放、「舍身救主」不能对自己放，客户端不知道这两条，确认后被服务端拒绝。改为读技能表和效果表，与服务端 `ConfiguredTargetAllowed` 同一组规则；「玄镜映法不认首领」原来按技能 id 特判，一并并入。
+  - **不该标的技能标了「聚火 / 溅射」**：首领试炼的溅射折减只作用于多目标直接伤害，群体封印、驱散、减益也被标上（人物 14 个、宝宝 2 个）；宝宝还看错了列。改为有直伤才标，宝宝看 `pet_max_targets`。
+- **改动文件**：`BattleScreen.cs`（`IsTargetable`、`RefreshTargetSelection`、`BattleTargetPresentation`）、`BattleSkillTargetSelectionTests.cs`（加 3 个用例，改 1 个）。协议、配表、服务端都没有动。
+- **顺带核对**：
+  - 12-09 的服务端改动没有丢，12-11 本机构建的 `battle.lib`、`battle.exe` 已包含。
+  - 战斗单测没有运行记录：本机的 `turn_battle_engine_test.exe` 是改动之前编的；CI 的 `C++ 构建门禁` 只编 gate 与 scene，绿了也不代表战斗验证过。把 `turn_battle_engine_test` 接进 CI 另有窗口在做。
+- **Gemini 待做**（与 12-09 两条合并跑，命令见设计文档 §6.2）：
+  1. 编译并跑 `turn_battle_engine_test` 与战斗节点测试。
+  2. `mmorpg-client`：`pwsh -File tools/client_compile_check.ps1`，再跑 EditMode 的 `BattleSkillTargetRangeTests`、`BattleSkillTargetSelectionTests`、`BattleSkillPanelLogicTests`。
+  3. 红了把首条错误原文交回 Claude Code。
+- **Java / Python**：两版共用这一个客户端，本条没有要同步的；12-09 的服务端部分仍是 TODO，见 Java 仓 `PARITY.md`。**提交状态**：未执行 `git commit` / `git push`。
+
+## 2026-12-13 Claude：「把 main 的 CI 修绿」第三轮——部署契约测试与 C++ 的 Linux 真编译第一次绿；声明导入库补规则并加契约测试；生成器推导的消息号、事件号、路由表加漂移检查；记 F: 盘 0:15 又掉线一次（Opus 5.5）
+
+- **起因**：负责人再次要求「推后的事现在就做」。全文在 [设计文档](design/smoke-only-defect-gates.md) 第 7 节 A「A 的 CI 实况与第三轮」，前两轮里过时的状态就地标了 12-13 实况。
+- **CI 实况**（`3ede93711`、`d6352dcb8`）：
+  - 部署配置契约测试两次都绿，是 09-17 以来第一次；三台 runner 都跑完，Windows 专属的三个脚本第一次在 Windows runner 上真跑就过。
+  - C++ 构建门禁（含 Linux 真编译）在 `3ede93711` 上绿，此前近 60 次没有绿过；提交完整性守卫、Login Path Tests、protobuf 漂移门禁都绿。
+  - 还红三处，别的窗口都在修、都还没提交：`go/shared` 一条（测试要读匹配服务的 `table_placement.go`，那一半还没写）；`go/scene_manager` 世界地图总览一条（断言没跟下发顺序）；导表器两条文件锁用例（在 Linux 上造 `WindowsPath`）。`3ede93711` 里写坏的 `UiText_WorldAndCore.xlsx`（22 字节）也已在工作区恢复。
+- **第三轮改动**（代码已随 `3ede93711` 提交，CI 上都跑过）：
+  - `tools/scripts/tests/lib/deploy_declarations.ps1`：右边含 .NET 方法调用的常量也不导入（说明里写了不导入读环境变量、读文件的，代码原来没挡方法调用）；取出的仍是 407 个函数、92 个常量。新增 `tools/scripts/tests/deploy_declarations.tests.ps1` 钉住整套规则。
+  - `tools/proto_generator/protogen/internal/protobindingdrift/derived_ids_test.go`：号文件与 proto 一一对应，Go / C++ 的号常量与号文件相同，路由服的路由表收齐客户端协议方法。补的是绑定比对管不到的情形：生成器先写绑定、后定号，中途中止时绑定是新的、号是旧的。挂在原来的 `proto-binding-drift` job 里。
+- **核对**：写测试之前用 Python 在工作区照同样的规则跑过，569 个 RPC、19 个事件、224 个客户端协议方法与全部号常量都对得上；声明导入规则用 PowerShell 只解析的探针核对。没有本机编译、没有本机跑测试，结果以上面 CI 为准。
+- **F: 盘又掉线一次**（12-11 00:44 之后）：
+  - 今天 00:15–00:17，KIOXIA 报了约 4.7 万次 disk 51，随后 NTFS 50「延迟写入失败、数据已丢失」一直报到 00:22，涉及主文件表 `$MFT`、位图 `$BitMap` 与图仓 `F:\work\image` 下许多目录；00:22、01:05 机器各重启一次，之后没有新的磁盘错误。
+  - 本仓扫过全部改动与未跟踪文件：没有全零或写空的，报出来的只有第三方子模块自带的二进制样本和空占位文件。图仓本窗口没有查。
+- **Java**：本路不涉及；留给 Java 的三件在 `docs/notes/todo_zh.md` 第 297 条。
+- **备份**：本条与设计文档复制到 `C:\Users\luyua\AppData\Roaming\Claude\side-session-notes\local_79cedf3e-ee7f-4eb7-98fb-dbbfe1eabfd1\ci-green-round3-backup-20261213\`，逐个 `cmp` 核对过。
+- **提交状态**：未执行 `git commit` / `git push`；本条与设计文档的改动在 `main` 工作区。
+
+## 2026-12-13 Claude：战斗技能面板复核——自身技能预选、预告过滤、头顶角标遮挡三处小修（只改客户端，服务端只加注释；未编译、未跑测试，待 Gemini；Opus 5.5）
+
+接今天「战斗技能面板收尾」一条，把客户端面板、角标和服务端判定链从头复读了一遍。设计写在 [battle-skill-cast-verdict.md](design/battle-skill-cast-verdict.md) §2.5、§3、§4。
+
+- **改好三处**（`mmorpg-client`）：
+  - **自身技能选不上**：组队战斗里先点了战术标记、再选自身技能，会给自己发一个标记，技能没有选上。改为直接预选本人，不再借用单位点击入口。
+  - **预告过滤漏了「已发动」**：服务端状态 3 是已发动，4、5 是取消，客户端只挡了 4、5。服务端现在不会把已发动的预告留在待执行列表里，所以没有显错过，这次补齐。
+  - **角标互相压住**：首领身上有回春、护势预告，又被选为主目标时，「聚火 100%」牌盖住预告短字上缘 7 像素。牌上移 8 像素，与战术标记、短字上下错开。
+- **核对过、没有问题的**：
+  - 目标规则用正式配表穷举：140 个主动技能、5952 种施法者与目标组合，没有「客户端能点、服务端会拒」。
+  - 宝宝技能页的目标数，服务端下发的就是宝宝那一列。
+  - 技能克隆局锁阵之后才重建被动列表，面板不会把原来的技能错列成被动。
+- **服务端**：`configured_battle_effects.cpp` 两处各加一句注释，写明客户端对应的函数，改规则时两边一起改。没有改逻辑。
+- **Gemini 待做**：与上一条合并跑，EditMode 加上 `CoreGameplayLoopTests`。再进首领试炼看一眼：首领被选为主目标时，头顶三样角标是否都看得清。
+- **Java / Python**：两版共用这一个客户端，没有要同步的。**提交状态**：未执行 `git commit` / `git push`。

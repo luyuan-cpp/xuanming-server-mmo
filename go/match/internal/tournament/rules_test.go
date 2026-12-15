@@ -1,7 +1,6 @@
 package tournament
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -153,49 +152,6 @@ func TestV2Bo3LeylineDrawAndBoundGoldCurrency(t *testing.T) {
 	}
 }
 
-func TestV2SpectateCheerHubWhitelistAndCooldown(t *testing.T) {
-	hub := NewSpectateCheerHub()
-	const battleID uint64 = 777001
-
-	// 非法短语 ID(0 或 7)与非法边(2)必须被白名单拒绝
-	_, _, invalid := hub.Send(battleID, 1001, "青云子", 0, 0, 10000)
-	require.True(t, invalid)
-	_, _, invalid = hub.Send(battleID, 1001, "青云子", 7, 0, 10000)
-	require.True(t, invalid)
-	_, _, invalid = hub.Send(battleID, 1001, "青云子", 3, 2, 10000)
-	require.True(t, invalid)
-
-	// 合法短语 3(妙法天成)支持 A 队(0)
-	snap, cd, invalid := hub.Send(battleID, 1001, "青云子", 3, 0, 10000)
-	require.False(t, cd)
-	require.False(t, invalid)
-	require.Equal(t, uint64(1), snap.CountA)
-	require.Equal(t, uint64(0), snap.CountB)
-	require.Equal(t, uint64(15000), snap.CooldownUntilMs)
-	require.Len(t, snap.RecentCheers, 1)
-	require.Equal(t, uint64(1), snap.RecentCheers[0].Seq)
-
-	// 5 秒内重复点击触发冷却且不增加人气
-	snapCd, cd, invalid := hub.Send(battleID, 1001, "青云子", 6, 0, 12000)
-	require.True(t, cd)
-	require.False(t, invalid)
-	require.Equal(t, uint64(1), snapCd.CountA)
-
-	// 另一观众支持 B 队(1),再 5 秒后首观众解冻
-	snap2, cd, invalid := hub.Send(battleID, 1002, "凌霄客", 6, 1, 13000)
-	require.False(t, cd)
-	require.False(t, invalid)
-	require.Equal(t, uint64(1), snap2.CountA)
-	require.Equal(t, uint64(1), snap2.CountB)
-
-	// after_seq 增量拉取仅返回 seq > 1 的新条
-	delta := hub.Snapshot(battleID, 1001, 1, 15000)
-	require.Equal(t, uint64(0), delta.CooldownUntilMs)
-	require.Len(t, delta.RecentCheers, 1)
-	require.Equal(t, uint64(2), delta.RecentCheers[0].Seq)
-	require.Equal(t, uint32(6), delta.RecentCheers[0].PhraseId)
-}
-
 func TestV3EmblemsPredictionWeightsMvpAndThirdPlaceRewards(t *testing.T) {
 	// 1. 队徽白名单与建队默认归一化
 	norm0, ok0 := NormalizeEmblemID(0)
@@ -290,33 +246,20 @@ func TestV4LeylineBansHonorBitsAndHighlightClassification(t *testing.T) {
 	require.Equal(t, 3, prioMvp)
 }
 
-// 领奖邮件文案在结算时冻结进奖励行(群仙问道赛设计 V1 第七节,数据覆写审计 r2 第 4 轮):取配表,空则缺省;
-// 超出 go/mail 校验口径(标题 128 字、正文 4096 字)的配表在 Build 就拒绝,否则冻结下来的原件 mail 永远拒收。
-func TestRewardMailTextFreezesConfigOrDefaultAndBuildRejectsOverlongText(t *testing.T) {
-	champ := DefaultFallback().RewardForPlacement(1, 6)
-	title, body := RewardMailText(champ)
+// 领奖邮件在结算时冻结进奖励行的是指向配表单元格的令牌,不是文字(群仙问道赛设计 V1 第七节)。
+// 令牌指向的两格缺一格,玩家就收到一封没字的信,所以 Build 拒绝。
+func TestRewardMailTextIsTableTokenAndBuildRejectsEmptyText(t *testing.T) {
+	title, body := RewardMailText(DefaultFallback().RewardForPlacement(1, 6))
 	require.Equal(t, "@@i18n:tbl:TournamentReward:1:mail_title", title)
 	require.Equal(t, "@@i18n:tbl:TournamentReward:1:mail_body", body)
 
-	blank := &tablepb.TournamentRewardTable{Id: 99}
-	title, body = RewardMailText(blank)
-	require.Equal(t, defaultRewardMailTitle, title)
-	require.Equal(t, defaultRewardMailBody, body)
-
 	rule := DefaultFallback().Rule()
-	_, err := Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailTitle: strings.Repeat("奖", maxRewardMailTitleRune)}})
-	require.NoError(t, err, "128 字的标题在上限内")
-	_, err = Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailTitle: strings.Repeat("奖", maxRewardMailTitleRune+1)}})
-	require.Error(t, err, "标题超长拒绝")
-	_, err = Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailBody: strings.Repeat("奖", maxRewardMailBodyRune+1)}})
-	require.Error(t, err, "正文超长拒绝")
-}
-
-// 缺名字时服务端不拼兜底名:喝彩下发空串,占位文字由客户端本地化显示。
-func TestSanitizeCheerSenderName(t *testing.T) {
-	require.Empty(t, sanitizeCheerSenderName("  "))
-	require.Equal(t, "青风", sanitizeCheerSenderName(" 青风 "))
-	require.Equal(t, strings.Repeat("剑", maxSenderNameRunes), sanitizeCheerSenderName(strings.Repeat("剑", maxSenderNameRunes+3)))
+	_, err := Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailTitle: "标题", MailBody: "正文"}})
+	require.NoError(t, err)
+	_, err = Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailBody: "正文"}})
+	require.ErrorContains(t, err, "must not be empty")
+	_, err = Build(rule, []*tablepb.TournamentRewardTable{{Id: 1, MailTitle: "标题"}})
+	require.ErrorContains(t, err, "must not be empty")
 }
 
 // 不足 2 队不办淘汰赛:孤队没有名次,只按完赛场次拿参与保底,不能拿冠军档(策划 V1 2.2「M < 2」)。

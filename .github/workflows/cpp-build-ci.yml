@@ -19,18 +19,15 @@ name: C++ 构建门禁
 #      清单没有漂移（新增/改名 cpp 子工程忘了同步 build_linux.sh 的
 #      LIB_PROJECTS/EXE_PROJECTS，是这个仓库真实发生过的漂移形态）。
 #      2026-08-10 已在本地实测通过。
-#   2) compile-nodes —— 真编译 gate + scene（Dockerfile.cpp 的 builder 阶段
-#      产物就是 bin/gate 与 bin/scene）。默认**不挂在每个 PR 上**，只在
-#      定时（每日）、手动、以及 PR 打上 `cpp-full-build` 标签时跑。
+#   2) compile-nodes —— 真编译 gate + scene + battle（Dockerfile.cpp 的 builder
+#      阶段），再编译并运行战斗引擎 gtest（同一文件的 tests 阶段）。
 #
-# 为什么 compile-nodes 暂时不阻塞 PR：
-#   落这个文件时无法在本机验证它能在 GitHub runner 上跑绿——本机是
-#   Windows，跑不了 Linux 全量构建，也没法预估 runner 的磁盘/时长/GHA 缓存
-#   10GB 上限是否扛得住 Protobuf / Abseil / BoringSSL 那一层。把一个没验证过的重型 job 直接设成
-#   必过项，最可能的结果是流水线长期红，然后所有人学会无视它——那比没有
-#   门禁更糟。正确顺序是：先让它按 push/定时跑，确认连续绿之后，把
-#   compile-nodes 的 `if:` 里 `github.event_name != 'pull_request' ||`
-#   那半句删掉，它就变成每个 cpp PR 都跑的阻塞门禁（一行改动）。
+# compile-nodes 落地时没法预估 runner 扛不扛得住，先只按 push / 定时跑，约定
+# 连续绿之后再挂到每个 PR。2026-12-12、12-13 连续绿三次（有 C++ 改动约 53 分钟，
+# 缓存全命中约 6 分钟），2026-12-13 起按约定取消 `cpp-full-build` 标签条件。
+#
+# gtest 为什么放进这个 job、配置表为什么运行时才挂进容器、两个缓存 scope 怎么分，
+# 见 docs/design/cpp-linux-unit-test-ci.md；红了怎么办见 docs/rules/cpp-runtime-and-build.md §5。
 #
 # include-cleaner-ci.yml 的定位随之下调：它现在是**附加检查**（头文件卫
 # 生），不再是 C++ 侧唯一的 CI。
@@ -48,11 +45,12 @@ on:
       - "tools/archived/setup_dependencies.sh"
       - "deploy/k8s/Dockerfile.cpp"
       - ".github/workflows/cpp-build-ci.yml"
+      # 战斗引擎 gtest 断言的是真实配置表的内容，表一改就要重跑。
+      - "data/**"
+      - "generated/tables/**"
+      - "bin/etc/**"
   pull_request:
     branches: [main]
-    # labeled 也要触发：compile-nodes 靠 `cpp-full-build` 标签开启，
-    # 默认的 opened/synchronize/reopened 三种类型不含"事后打标签"。
-    types: [opened, synchronize, reopened, labeled]
     paths:
       - "cpp/**"
       - "third_party/**"
@@ -63,6 +61,9 @@ on:
       - "tools/archived/setup_dependencies.sh"
       - "deploy/k8s/Dockerfile.cpp"
       - ".github/workflows/cpp-build-ci.yml"
+      - "data/**"
+      - "generated/tables/**"
+      - "bin/etc/**"
   schedule:
     # UTC 18:00 = 北京时间次日 02:00。每天一次全量编译，
     # 保证「今天 main 还能不能编出 gate/scene」有确定答案。
@@ -101,19 +102,23 @@ jobs:
         run: |
           set -euo pipefail
 
-          # build_linux.sh 的 --dry-run 只打印不执行（第 113~119 行的 run()
-          # 与 buildproject() 都有 DRY_RUN 分支），所以在没有任何依赖的
-          # runner 上也能跑，且不会改动工作区。
+          # build_linux.sh 的 --dry-run 只打印不执行（run() 与 buildproject()
+          # 都有 DRY_RUN 分支），所以在没有任何依赖的 runner 上也能跑，
+          # 且不会改动工作区。默认模式列库与节点，--tests 列 gtest 工程，
+          # 两次合起来才是全部清单。
           # 它的输出里每个工程有一行：
           #   [dry-run] cmake -S <dir> -B <dir>/.build -DCMAKE_BUILD_TYPE=...
-          bash tools/scripts/build_linux.sh --dry-run | tee /tmp/dryrun.log
+          {
+            bash tools/scripts/build_linux.sh --dry-run
+            bash tools/scripts/build_linux.sh --dry-run --tests
+          } | tee /tmp/dryrun.log
 
           sed -n 's/^\[dry-run\] cmake -S \([^ ]*\) .*/\1/p' /tmp/dryrun.log \
             | sort -u > /tmp/projects.txt
 
           COUNT=$(wc -l < /tmp/projects.txt)
           echo "Project list contains $COUNT entries"
-          # 2026-08-10 实测是 16 项（14 个 LIB_PROJECTS + 2 个 EXE_PROJECTS）。
+          # 2026-12-13 是 20 项（16 个库 + 3 个节点 + 1 个 gtest 工程）。
           # 这里只做"非空"下限校验，不钉死数量——加子工程是正常演进，
           # 钉死数字只会制造无意义的红。
           if [ "$COUNT" -lt 10 ]; then
@@ -151,14 +156,9 @@ jobs:
             exit 1
           fi
 
-  # ── 层 2：真编译 gate + scene ──────────────────────────────────────────
+  # ── 层 2：真编译节点，再跑战斗引擎 gtest ───────────────────────────────
   compile-nodes:
-    name: 真编译 gate + scene (Linux)
-    # 默认不阻塞 PR，理由见文件头。确认连续绿之后，把下面这行的
-    # `github.event_name != 'pull_request' ||` 去掉即可变成 PR 阻塞门禁。
-    if: >-
-      github.event_name != 'pull_request' ||
-      contains(github.event.pull_request.labels.*.name, 'cpp-full-build')
+    name: 真编译节点并跑战斗引擎 gtest (Linux)
     runs-on: ubuntu-latest
     # Protobuf / Abseil / BoringSSL 冷编译 30–60 min，再加游戏节点本体；给足余量。
     timeout-minutes: 240
@@ -186,8 +186,8 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          # 清单来源：deploy/k8s/Dockerfile.cpp 里 deps 阶段与 builder 阶段
-          # 的 COPY third_party/<name>/ 行。改 Dockerfile 的 COPY 时要同步这里。
+          # 清单来源：deploy/k8s/Dockerfile.cpp 里 deps、builder、tests-builder
+          # 三个阶段的 COPY third_party/<name>/ 行。改 Dockerfile 的 COPY 时要同步这里。
           # third_party/lua 不在这里：它是在树内的普通目录，不是子模块。
           SUBMODULES=(
             third_party/muduo-linux
@@ -207,6 +207,7 @@ jobs:
             third_party/hexagons_grids
             third_party/ue5navmesh
             third_party/recastnavigation
+            third_party/googletest
           )
           # 不带 --recursive 拉的子模块：nghttp2 只编静态核心库（ENABLE_LIB_ONLY），
           # 它自己的嵌套子模块（mruby / neverbleed / munit / urlparse）一个都用不到，
@@ -247,9 +248,10 @@ jobs:
         with:
           context: .
           file: deploy/k8s/Dockerfile.cpp
-          # builder 阶段跑完就等于 bin/gate 与 bin/scene 都已产出并被
+          # builder 阶段跑完就等于 gate / scene / battle 都已产出并被
           # build_linux.sh 的第 6 步校验过存在且可执行；不需要再走
-          # runtime 阶段，省一层镜像组装时间。
+          # 生产镜像那一段。单独成一步，是为了编完立刻导出缓存：
+          # 后面的测试编不过时，下次不用把节点重编一遍。
           target: builder
           push: false
           load: false
@@ -259,6 +261,48 @@ jobs:
           # 改成 ghcr.io 的 registry cache（需要 packages: write 权限）。
           cache-from: type=gha,scope=cpp-builder
           cache-to: type=gha,scope=cpp-builder,mode=max
+
+      - name: 编译战斗引擎 gtest
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/k8s/Dockerfile.cpp
+          target: tests
+          load: true
+          tags: mmorpg-cpp-tests:ci
+          # 写缓存要用另一个 scope：同一个 scope 后写的索引会盖掉先写的，
+          # 上一步存的就丢了。两个 scope 里相同的层按内容去重，不重复占空间。
+          cache-from: |
+            type=gha,scope=cpp-builder
+            type=gha,scope=cpp-tests
+          cache-to: type=gha,scope=cpp-tests,mode=max
+
+      - name: 跑战斗引擎 gtest（读真实配置表）
+        shell: bash
+        run: |
+          # 配置表与 bin/etc 从检出目录只读挂进容器：只改表时上面两步全部命中缓存，只有这一步真跑。
+          # 判定口径同 Windows 的 run_cpp_tests.ps1：光退出码是 0 不算过，还要有 gtest 的收尾行；
+          # 另外点名一组读正式技能表的用例，防止它从工程里掉了还显示绿。
+          log="$RUNNER_TEMP/turn_battle_engine_test.log"
+          rc=0
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo mmorpg-cpp-tests:ci \
+            /app/tests/turn_battle_engine_test | tee "$log" || rc=$?
+          {
+            echo "### 战斗引擎 gtest"
+            echo '```'
+            grep -E '^\[(==========|  PASSED  |  FAILED  |  SKIPPED )\]' "$log" || echo "no gtest summary"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::turn_battle_engine_test failed with exit code $rc; see docs/rules/cpp-runtime-and-build.md section 5"
+            exit 1
+          fi
+          for expected in '^\[  PASSED  \] [1-9]' '^\[-+\] [1-9][0-9]* tests? from ModernSkillCatalogTest'; do
+            if ! grep -Eq "$expected" "$log"; then
+              echo "::error::turn_battle_engine_test exited 0 but its output has no line matching: $expected"
+              exit 1
+            fi
+          done
 
       - name: 磁盘水位
         if: always()

@@ -115,7 +115,7 @@ func TestEntryTiDBTeamLaunchWithoutTicketWinsAgainstLateSoloDirectAndWatch(t *te
 	_, err = s.PrepareDirectAdmission(ctx, &pb.MatchDirectIntentRecord{Kind: 3, OwnerId: 11, RequestLow: 9}, []byte("挑战新原意图"), &pb.MatchFormationRecord{BattleId: 901, OperationId: uuid.NewString(), PhysicalRegion: 1, Mode: 3, ConfigId: 1}, group)
 	require.ErrorIs(t, err, ErrMatchEntryOccupied)
 	require.Equal(t, before, nativeMatchSnapshot(t, s, ctx))
-	// 即使没有票、原enqueue早已过去，state4仍不能代替state5的结清证明。
+	// 即使没有票、原enqueue早已过去，也只有state5算关单；别的值（state4已不再写）一律按占用处理。
 	_, err = s.DB.ExecContext(ctx, "UPDATE team_launch SET state=4")
 	require.NoError(t, err)
 	_, err = s.DB.ExecContext(ctx, "UPDATE team_launch_role SET state=4")

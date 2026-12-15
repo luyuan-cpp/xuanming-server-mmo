@@ -13,6 +13,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/proc"
+	"github.com/zeromicro/go-zero/core/threading"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,6 +32,10 @@ import (
 const (
 	leaseClaimTTL               = 30 * time.Second
 	leaseClaimHeartbeatInterval = 10 * time.Second
+	// leaseExpiryConcurrency 是一批到期 claim 同时处理的条数。每条是不同的玩家,互不依赖,耗时几乎全在等下游(Kafka 确认、
+	// LeaveScene)。逐条处理时,一台 gate 崩溃留下的几千人要排队几十秒,排在后面的人重登会等过 login 的预算
+	// (docs/design/location-release-binding.md §19.9)。
+	leaseExpiryConcurrency = 32
 	// leaseProbeSlotsPerPipeline 是探测到期租约时一个 pipeline 里的 slot 数。
 	leaseProbeSlotsPerPipeline = 64
 	// leaseScanStallIntervals:一拍没走完超过这么多个 PollInterval(且超过段租约周期)就算停扫,让出段。
@@ -118,10 +123,25 @@ func (m *leaseMonitor) run(ctx context.Context) {
 			})
 		case slot := <-m.svcCtx.LeaseCleanupWake:
 			safego.Run("player_locator.lease_monitor.wake", func() {
-				m.processSlots(ctx, []uint16{slot})
+				m.processSlots(ctx, m.wokenSlots(slot))
 			})
 		}
 	}
+}
+
+// wokenSlots 把此刻排着队的叫醒一次取完(至多一批)一起处理。一次只取一个的话,到期的人很多时「一拍一整批」与「叫醒一个」
+// 轮流做,排定的重试会积压到常规轮转(最多一个 ScanRound)才轮得到。同一个 slot 重复出现无妨:第二次认领不到东西。
+func (m *leaseMonitor) wokenSlots(first uint16) []uint16 {
+	slots := []uint16{first}
+	for len(slots) < m.batchSize {
+		select {
+		case slot := <-m.svcCtx.LeaseCleanupWake:
+			slots = append(slots, slot)
+		default:
+			return slots
+		}
+	}
+	return slots
 }
 
 // scanFresh 是分片的健康判定:最近一拍走完得够近。一拍可能卡在下游(LeaveScene、Kafka),卡得比段租约周期还久就让出段,
@@ -156,8 +176,8 @@ func (m *leaseMonitor) nextSlots(owned []uint16) []uint16 {
 	return slots
 }
 
-// processSlots 探测 slots、认领到期的租约并逐个处理。一拍最多认领 batchSize 个;用完时返回 (那个 slot, true),
-// 下一拍从它接着来,轮转不跳过还没认领完的 slot。
+// processSlots 探测 slots、认领到期的租约并处理(至多 leaseExpiryConcurrency 条同时),全部处理完才返回。一拍最多认领
+// batchSize 个;用完时返回 (那个 slot, true),下一拍从它接着来,轮转不跳过还没认领完的 slot。
 func (m *leaseMonitor) processSlots(ctx context.Context, slots []uint16) (resumeAt int, budgetUsed bool) {
 	if len(slots) == 0 {
 		return 0, false
@@ -185,14 +205,21 @@ func (m *leaseMonitor) processSlots(ctx context.Context, slots []uint16) (resume
 	heartbeat := startLeaseClaimHeartbeat(ctx, m.svcCtx, claims, leaseClaimHeartbeatInterval, leaseClaimTTL)
 	defer heartbeat.stop()
 
+	runner := threading.NewTaskRunner(leaseExpiryConcurrency)
 	for _, claim := range claims {
-		retryAfter := handleLeaseExpiry(ctx, m.svcCtx, claim)
-		// 先从心跳交还再排重试:交还之后心跳不再续它,排定的截止不会被这一批后面的处理续回认领超时。
-		heartbeat.release(claim)
-		if retryAfter > 0 {
-			scheduleHolderReleaseRetry(ctx, m.svcCtx, claim, retryAfter)
-		}
+		runner.Schedule(func() {
+			// recover 的作用域是一条 claim:它 panic 时不交还、不 ack,认领超时后重来,同一批的别人照常处理。
+			safego.Run("player_locator.lease_monitor.claim", func() {
+				retryAfter := handleLeaseExpiry(ctx, m.svcCtx, claim)
+				// 先从心跳交还再排重试:交还之后心跳不再续它,排定的截止不会被这一批别的处理续回认领超时。
+				heartbeat.release(claim)
+				if retryAfter > 0 {
+					scheduleHolderReleaseRetry(ctx, m.svcCtx, claim, retryAfter)
+				}
+			})
+		})
 	}
+	runner.Wait()
 	return resumeAt, budgetUsed
 }
 

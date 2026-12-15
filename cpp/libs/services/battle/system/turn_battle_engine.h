@@ -401,6 +401,17 @@ private:
     bool ExecutePreparedCastIfReady(BattleActorState& actor, TurnResultS2C& result);
     void SyncChargingSkillId(BattleActorState& actor) const;
     void ConsumeOneShotAttackModifiers(BattleActorState& source, uint32_t damageType, TurnResultS2C& result);
+    // 一次出手自己打出的直伤落点:掉了血 / 落到身上(含被护盾整段接住);闪避与未命中两者皆否
+    struct DirectStrikeOutcome {
+        bool dealtHealthDamage = false;
+        bool landed = false;
+    };
+    static DirectStrikeOutcome InspectDirectStrike(const TurnResultS2C& result, int eventsBegin,
+                                                   uint64_t sourceId, uint32_t skillId);
+    // 主动技能的统一收尾,新技能、蓄力释放、职业技能共用:直伤落到身上就花掉「下一次攻击」印记,掉了血触发「技能命中后」,
+    // 放了治疗 / 护盾 / 回生印触发「辅助施放后」。eventsBegin 是本次效果产出的首个事件下标
+    void FinishActiveSkillCast(BattleActorState& actor, uint32_t damageType, int eventsBegin, bool castSupportEffect,
+                               const EffectContext& context, TurnResultS2C& result);
 
     // 装备静态来源来自 scene，次数只由本局状态拥有；按 item_id 排序使双同名预算分配稳定。
     bool InitializeEquipment(BattleActorState& actor, const EquipmentEffects& effects);

@@ -661,7 +661,6 @@ TEST_F(PlayerSeasonSystemTest, WeeklyAffixSettlementDeltaS2TemplateAndPermanentZ
     GetSeasonStateResponse initResp;
     ASSERT_EQ(PlayerSeasonSystem::GetState(player, nowMs, initResp), kSuccess);
     EXPECT_EQ(initResp.state().weekly_affix().affix_id(), activeAffix);
-    EXPECT_FALSE(initResp.state().weekly_affix().name().empty());
     EXPECT_GT(initResp.state().weekly_affix().recommended_seal_ids_size(), 0);
     ASSERT_EQ(initResp.state().honors_size(), 10);
     EXPECT_EQ(initResp.state().honors(0).season_id(), 1u);

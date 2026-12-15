@@ -215,8 +215,9 @@ func (s *sqlTeamStore) createLaunchOnce(ctx context.Context, snap *Snapshot, cal
 	if err = s.authority.RequireNewTeamLaunchTx(ctx, tx, locked); err != nil {
 		return nil, nil, err
 	}
+	// 没关的整队单发起人必是现队长(理由见 authority.CancelTeamQueuedTx),按他查只读一个分区;调用者不是队长时也查得到。
 	var active uint64
-	err = tx.QueryRowContext(ctx, "SELECT actor_id FROM team_launch WHERE team_id=? AND state IN(1,2,3) ORDER BY state,enqueued_ms,actor_id,request_high,request_low LIMIT 1 FOR UPDATE", snap.TeamId).Scan(&active)
+	err = tx.QueryRowContext(ctx, "SELECT actor_id FROM team_launch WHERE actor_id=? AND team_id=? AND state IN(1,2,3) ORDER BY state,enqueued_ms,actor_id,request_high,request_low LIMIT 1 FOR UPDATE", current.data.GetRecord().GetLeaderId(), snap.TeamId).Scan(&active)
 	if err == nil {
 		return &PinnedResult{Code: ErrInMatch}, nil, nil
 	}

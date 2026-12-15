@@ -7,9 +7,12 @@ tools/archived/vcxproj2cmake.py 从各工程的 .vcxproj 生成同目录的 CMak
 
 守卫:按生成器的完整主流程(同一顺序;可执行工程的链接列表依赖前面生成过的库)在内存里生成一遍,与提交的文件逐行比对。
 生成器只读 .vcxproj,不需要子模块,也不需要源文件存在。
+再往上一环也守住:cpp/tests 的工程目录里写了用例的 .cpp 必须登记在 .vcxproj 里。漏登记的文件 Windows 和 Linux 都不编译,
+也没有任何报错,用例等于没写。
 谁跑、何时跑:CI「C++ 构建门禁」的 C++ 静态契约一步(test_cpp*),改到 cpp/**、third_party/**、生成器或本文件就跑,
 另有每天一次定时;本机改了 .vcxproj 的人交付前跑。
-红了:在仓库根运行 python tools/archived/vcxproj2cmake.py,把重新生成的 CMakeLists.txt 连同改动的 .vcxproj 一起提交。
+红了:报 CMakeLists.txt 过期的,在仓库根运行 python tools/archived/vcxproj2cmake.py,把重新生成的文件连同改动的 .vcxproj
+一起提交;报用例文件没登记的,先在 .vcxproj 里加一行 <ClCompile Include="文件名" />,再做同样的事。
 Windows 上它写出的是 CRLF,提交时按 .gitattributes 归一成 LF;本守卫按行比对,不受换行符影响。
 
 运行(仓库根目录):python -X utf8 -B tools/scripts/tests/test_cpp_generated_cmakelists_in_sync.py -v
@@ -20,7 +23,9 @@ import contextlib
 import io
 import os
 from pathlib import Path
+import re
 import runpy
+import tempfile
 import unittest
 
 
@@ -69,6 +74,14 @@ def stale_files(outputs: dict[str, str], read_committed) -> list[str]:
     return stale
 
 
+def unregistered_gtest_files(project_directory: Path) -> list[Path]:
+    """目录里写了 TEST / TEST_F / TEST_P / TYPED_TEST 用例,却没登记进本目录任何 .vcxproj 的 .cpp。"""
+    projects = "".join(path.read_text(encoding="utf-8-sig") for path in project_directory.glob("*.vcxproj"))
+    return [path for path in sorted(project_directory.glob("*.cpp"))
+            if f'Include="{path.name}"' not in projects
+            and re.search(r"^(TYPED_)?TEST(_[FP])?\(", path.read_text(encoding="utf-8-sig", errors="replace"), re.M)]
+
+
 def read_from_repo(relative_path: str) -> str | None:
     path = REPO / relative_path
     return path.read_text(encoding="utf-8") if path.is_file() else None
@@ -86,6 +99,26 @@ class GeneratedCMakeListsInSyncTest(unittest.TestCase):
             "CMakeLists.txt out of date with its .vcxproj; from the repo root run "
             "`python tools/archived/vcxproj2cmake.py` and commit the regenerated files: " + ", ".join(stale),
         )
+
+    def test_every_gtest_file_is_registered_in_its_project(self) -> None:
+        directories = sorted({path.parent for path in (REPO / "cpp" / "tests").glob("*/*.vcxproj")})
+        self.assertIn(REPO / "cpp" / "tests" / "turn_battle_engine_test", directories)
+        missing = [path.relative_to(REPO).as_posix() for directory in directories
+                   for path in unregistered_gtest_files(directory)]
+        self.assertEqual(
+            missing, [],
+            "these files contain gtest cases but no .vcxproj in their directory compiles them, so the cases never run; "
+            "add <ClCompile Include=\"...\" />, then run `python tools/archived/vcxproj2cmake.py`: " + ", ".join(missing),
+        )
+
+    def test_only_unregistered_files_with_cases_are_flagged(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            (directory / "a.vcxproj").write_text('<ClCompile Include="registered.cpp" />', encoding="utf-8")
+            (directory / "registered.cpp").write_text("TEST(A, B) {}\n", encoding="utf-8")
+            (directory / "forgotten.cpp").write_text("#include <x>\nTEST_F(A, B) {}\n", encoding="utf-8")
+            (directory / "mock_helper.cpp").write_text("int helper() { return 1; }\n", encoding="utf-8")
+            self.assertEqual([path.name for path in unregistered_gtest_files(directory)], ["forgotten.cpp"])
 
     def test_comparison_flags_a_dropped_line_and_ignores_line_endings(self) -> None:
         outputs = {"a/CMakeLists.txt": "set(SOURCE_FILES\n    x.cc\n    y.cc\n)\n"}

@@ -341,6 +341,97 @@ TEST(SkillTriggerTest, ArmorPursuitAddsOneDebuffWithoutExtraDamage) {
     EXPECT_EQ(Buff(state, kSecondEnemy, kChild), nullptr);
 }
 
+// 法攻增减对职业法术与新技能同样生效(物攻一侧本来就如此)
+TEST(SkillTriggerTest, MagicAttackDebuffWeakensClassSkillsAsMuchAsConfiguredOnes) {
+    constexpr uint32_t kClassBolt = 85006;
+    auto data = Data();
+    data->AddSkill(kStrike).set_damage_type(0);
+    auto& bolt = Skill(*data, kClassBolt);
+    bolt.set_battle_model(0); bolt.set_class_id(1); bolt.set_attack_multiplier(1);
+    data->SetSkillDamage(kClassBolt, 10);
+    Skill(*data, kChild).add_effect(kChild);
+    auto& debuff = Effect(*data, kChild, BattleEffectOp::Modifier);
+    debuff.set_modifier_stat(static_cast<uint32_t>(BattleModifier::MagicAttack));
+    debuff.set_ratio(-.5); debuff.set_duration_rounds(5);
+    auto request = Request();
+    request.mutable_players(0)->set_class_id(1);
+    Learn(*request.mutable_players(0), kClassBolt, true);
+    Learn(*request.mutable_players(2), kChild, true);
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    const auto before = SingleDamage(Round(engine, {{kOwner, Cast(kClassBolt, kEnemy)}, {kEnemy, Cast(kChild, kOwner)}}), kOwner);
+    ASSERT_NE(Buff(engine.BuildStateSnapshot(), kOwner, kChild), nullptr);
+    const auto after = SingleDamage(Round(engine, {{kOwner, Cast(kClassBolt, kEnemy)}}), kOwner);
+    EXPECT_LT(after, before);
+    EXPECT_EQ(after, SingleDamage(Round(engine, {{kOwner, Cast(kStrike, kEnemy)}}), kOwner));
+}
+
+// 玩家看到的「下一次法术攻击」「主动攻击技」「施放治疗」不区分技能是哪一代做的:职业技能同样花印记、触发被动
+TEST(SkillTriggerTest, ClassSkillsSpendOneShotMarksAndFireSkillAndSupportTriggers) {
+    constexpr uint32_t kClassBolt = 85006, kClassMend = 85007, kSupportListener = 85008;
+    auto data = Data();
+    auto& bolt = Skill(*data, kClassBolt);
+    bolt.set_battle_model(0); bolt.set_class_id(1); bolt.set_attack_multiplier(1);
+    data->SetSkillDamage(kClassBolt, 10);
+    auto& mend = Skill(*data, kClassMend, 1, 2);
+    mend.set_battle_model(0); mend.set_class_id(1); mend.set_heal_multiplier(1);
+    for (const auto& [listener, trigger] : {std::pair{kListener, BattleTrigger::AfterSkill},
+                                            std::pair{kSupportListener, BattleTrigger::AfterSupportCast}}) {
+        auto& aura = Listen(*data, listener, listener, BattleEffectOp::GrowingAura, trigger);
+        aura.set_modifier_stat(static_cast<uint32_t>(BattleModifier::OutgoingDamage));
+        aura.set_ratio(.01); aura.set_stack_limit(5);
+    }
+    Skill(*data, kChild, 1, 3).add_effect(kChild);
+    auto& mark = Effect(*data, kChild, BattleEffectOp::Modifier);
+    mark.set_modifier_stat(static_cast<uint32_t>(BattleModifier::NextMagicAttack));
+    mark.set_ratio(.5); mark.set_duration_rounds(5);
+    auto request = Request();
+    auto* owner = request.mutable_players(0);
+    owner->set_class_id(1);
+    Learn(*owner, kClassBolt, true); Learn(*owner, kClassMend, true); Learn(*owner, kChild, true);
+    Learn(*owner, kListener); Learn(*owner, kSupportListener);
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    Round(engine, {{kOwner, Cast(kChild, kOwner)}});
+    ASSERT_NE(Buff(engine.BuildStateSnapshot(), kOwner, kChild), nullptr);
+    Round(engine, {{kOwner, Cast(kClassBolt, kEnemy)}});
+    auto state = engine.BuildStateSnapshot();
+    EXPECT_EQ(Buff(state, kOwner, kChild), nullptr);
+    ASSERT_NE(Buff(state, kOwner, kListener), nullptr);
+    ASSERT_NE(Buff(state, kOwner, kSupportListener), nullptr);
+    EXPECT_EQ(Buff(state, kOwner, kListener)->stacks(), 1u);
+    EXPECT_EQ(Buff(state, kOwner, kSupportListener)->stacks(), 0u);
+    Round(engine, {{kOwner, Cast(kClassMend, kAlly)}});
+    state = engine.BuildStateSnapshot();
+    EXPECT_EQ(Buff(state, kOwner, kListener)->stacks(), 1u);
+    EXPECT_EQ(Buff(state, kOwner, kSupportListener)->stacks(), 1u);
+}
+
+// 普攻被护盾整段接住也算打出去了,印记与技能同口径花掉
+TEST(SkillTriggerTest, FullyShieldedBasicAttackStillSpendsTheMark) {
+    constexpr uint32_t kMark = 85006, kWard = 85007;
+    auto data = Data();
+    Skill(*data, kMark, 1, 3).add_effect(kMark);
+    auto& mark = Effect(*data, kMark, BattleEffectOp::Modifier);
+    mark.set_modifier_stat(static_cast<uint32_t>(BattleModifier::NextPhysicalAttack));
+    mark.set_ratio(.5); mark.set_duration_rounds(5);
+    Skill(*data, kWard, 1, 3).add_effect(kWard);
+    auto& ward = Effect(*data, kWard, BattleEffectOp::Shield);
+    ward.set_flat_value(100000); ward.set_duration_rounds(5);
+    auto request = Request();
+    Learn(*request.mutable_players(0), kMark, true);
+    Learn(*request.mutable_players(2), kWard, true);
+    TurnBattleEngine engine(data);
+    ASSERT_TRUE(engine.Initialize(request));
+    Round(engine, {{kOwner, Cast(kMark, kOwner)}, {kEnemy, Cast(kWard, kEnemy)}});
+    ASSERT_NE(Buff(engine.BuildStateSnapshot(), kOwner, kMark), nullptr);
+    const auto hits = Damage(Round(engine, {{kOwner, Attack(kEnemy)}}), kOwner);
+    ASSERT_EQ(hits.size(), 1u);
+    EXPECT_EQ(hits.front().value(), 0u);
+    EXPECT_GT(hits.front().absorbed(), 0u);
+    EXPECT_EQ(Buff(engine.BuildStateSnapshot(), kOwner, kMark), nullptr);
+}
+
 TEST(SkillTriggerTest, ManaPursuitRemainsAListenerAcrossRounds) {
     auto data = Data();
     auto& drain = Listen(*data, kListener, kListener, BattleEffectOp::DrainMana, BattleTrigger::AfterBasic, 3);
