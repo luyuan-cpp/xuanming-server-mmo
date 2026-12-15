@@ -160,7 +160,7 @@ TEST_F(TableBattleDataProviderTest, BattleRewardsRejectInvalidConfigWithoutRepla
         R"({"profiles":[]})",
         R"({"profiles":[{"battle_config_id":7}]})",
         R"({"profiles":[{},{}]})",
-        R"({"profiles":[{"currencies":[{"currency_type":3,"amount":"1"}]}]})",
+        R"({"profiles":[{"currencies":[{"currency_type":99,"amount":"1"}]}]})",
         R"({"profiles":[{"currencies":[{"amount":"1"},{"amount":"2"}]}]})",
         R"({"profiles":[{"currencies":[{"amount":"9223372036854775808"}]}]})",
         R"({"profiles":[{"item_draws":101}]})",
@@ -231,6 +231,15 @@ TEST_F(TableBattleDataProviderTest, EveryConfiguredMonsterHasCombatStatsAndRewar
             EXPECT_EQ(found->exp_reward(), 0u) << "归元城NPC隔离玩法怪不应配置普通经验 id=" << row.id();
             EXPECT_EQ(found->gold_reward(), 0u) << "归元城NPC隔离玩法怪不应配置普通银两 id=" << row.id();
             EXPECT_EQ(found->capture_pet_table_id(), 0u) << "归元城NPC隔离玩法怪不应可捕捉 id=" << row.id();
+            continue;
+        }
+        const bool isGuildWarGuardian = row.id() >= 401u && row.id() <= 403u;
+        if (isGuildWarGuardian) {
+            // 帮战灵脉镇守使（Monster/Dungeon 401..403）：奖励由 guild 帮战结算发放，必须零普通经验、零银两、不可捕捉。
+            EXPECT_GT(found->strength(), 0u) << "0 力量怪物打不出伤害 id=" << row.id();
+            EXPECT_EQ(found->exp_reward(), 0u) << "帮战灵脉镇守使不应配置普通经验 id=" << row.id();
+            EXPECT_EQ(found->gold_reward(), 0u) << "帮战灵脉镇守使不应配置普通银两 id=" << row.id();
+            EXPECT_EQ(found->capture_pet_table_id(), 0u) << "帮战灵脉镇守使不应可捕捉 id=" << row.id();
             continue;
         }
         EXPECT_GT(found->strength(), 0u) << "0 力量怪物打不出伤害 id=" << row.id();

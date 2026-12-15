@@ -152,8 +152,12 @@ const BattleBuffEntry* Buff(const BattleStateS2C& state, uint64_t actor, uint32_
 }
 TurnResultS2C Round(TurnBattleEngine& engine, const std::map<uint64_t, BattleAction>& actions = {}) {
     const auto state = engine.BuildStateSnapshot();
+    const auto& pending = state.pending_actor_ids();
     for (const auto& actor : state.actors()) {
-        if (actor.is_dead() || actor.fled()) continue;
+        if (actor.is_dead() || actor.fled() ||
+            std::find(pending.begin(), pending.end(), actor.actor_id()) == pending.end()) {
+            continue;
+        }
         const auto found = actions.find(actor.actor_id());
         const auto action = found == actions.end() ? Cast(kIdle, actor.actor_id()) : found->second;
         EXPECT_EQ(engine.ValidateAction(actor.actor_id(), action), kSuccess) << actor.actor_id();
@@ -544,7 +548,8 @@ TEST(SkillTriggerTest, ConfusionUsesOneOtherAllyNormalManaAndSkipsCoolingSkills)
     auto request = Request(); Learn(*request.mutable_players(0), kListener);
     TurnBattleEngine engine(data);
     ASSERT_TRUE(engine.Initialize(request));
-    const auto first = Round(engine, {{kOwner, Cast(kStrike, kEnemy)}});
+    EXPECT_EQ(engine.ValidateAction(kOwner, Cast(kStrike, kEnemy)), kSkillCannotBeCastInCurrentState);
+    const auto first = Round(engine);
     const auto hits = Damage(first, kOwner, BattleDamageOrigin::Confusion);
     ASSERT_EQ(hits.size(), 1u);
     EXPECT_EQ(hits.front().target_id(), kAlly);
@@ -1005,7 +1010,7 @@ TEST(SkillTriggerTest, SkillBlockReasonsUseDiscountedManaAndCooldownAndReachOnly
     magic.set_mana_percent(.15); magic.set_cooldown_rounds(3);
     auto request = Request(true);
     for (const int index : {0, 1}) {
-        request.mutable_players(index)->mutable_base_attributes()->set_mana(100); // 原价 150 > 100,半价 75 <= 100
+        request.mutable_players(index)->mutable_base_attributes()->set_mana(120); // 原价 150 > 120,减耗封顶 30% 后 105 <= 120
         Learn(*request.mutable_players(index), kChild, true);
     }
     Learn(*request.mutable_players(0), kListener);
@@ -1083,7 +1088,7 @@ TEST(SkillTriggerTest, ActionLockedRoundsDoNotCountAsIdleForSurrenderVotes) {
         engine.ResolveCurrentRound();
     }
     BattleSurrenderVoteState vote;
-    ASSERT_EQ(engine.SubmitSurrenderVote(kAlly, true, &vote), kSuccess);
+    ASSERT_EQ(engine.SubmitSurrenderVote(kAlly, true, &vote), 0u);
     EXPECT_TRUE(vote.active());
     EXPECT_EQ(vote.required_agrees(), 2u);
 }
