@@ -120,55 +120,6 @@ TEST_F(FestivalNavigationTest, MissingExactMaskRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.mask"); LoadAndExpectRejected();
 }
 
-class CurrentWaterwheelNavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 20000; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/waterwheel-courtyard/waterwheel-hd8-20261128";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentWaterwheelNavigationTest, VersionedWaterwheelCourtyardRegistersExactMaskAndBlocksPaddingAndWaterfall) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(320, nav->mask.columns);
-    EXPECT_EQ(320, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(32.578125, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(297.1484375, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(287.421875, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(15357, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    Location rightPadding;
-    rightPadding.set_x(160.0); rightPadding.set_y(308.0); rightPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, rightPadding, accepted));
-    Location bottomPadding;
-    bottomPadding.set_x(16.0); bottomPadding.set_y(160.0); bottomPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
-    Location waterfall;
-    waterfall.set_x(273.125); waterfall.set_y(22.65625); waterfall.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, waterfall, accepted));
-}
-
-TEST_F(CurrentWaterwheelNavigationTest, MissingChecksumRejectsWaterwheelBeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
 class CurrentCanglanHarborNavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 6; }
@@ -342,7 +293,6 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
         Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 133785, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
-        Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 24605, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
         Batch20261129NavSpec{7000, "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202", 576, 448, 84403, 0.0, 4.234375, 265.3125, 219.765625, 118.75, 145.25},

@@ -57,13 +57,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 20000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/waterwheel-courtyard/waterwheel-hd8-20261128/scene.bin",
-   "spawn_x": 140.0,
-   "spawn_y": 160.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 18000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/summit-snow/pc18000-summit-hd8-20261128/scene.bin",
    "spawn_x": 249.84375,
@@ -103,13 +96,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202/scene.bin",
    "spawn_x": 48.0,
    "spawn_y": 64.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 50001,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004/scene.bin",
-   "spawn_x": 44.0,
-   "spawn_y": 68.0,
    "spawn_z": 0.0
   },
   {
