@@ -99,13 +99,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 25,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/taoliu-forest/taoliu-forest-hd4x-20261202/scene.bin",
-   "spawn_x": 57.875,
-   "spawn_y": 67.5,
-   "spawn_z": 0.0
-  },
-  {
    "id": 1007,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202/scene.bin",
    "spawn_x": 64.0,

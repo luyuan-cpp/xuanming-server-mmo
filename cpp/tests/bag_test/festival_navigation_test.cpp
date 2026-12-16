@@ -421,7 +421,6 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{8000, "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-hd4x-20261202", 384, 288, 41904, 0.0, 0.0, 192.0, 144.0, 95.25, 132.25},
         Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
         Batch20261129NavSpec{3, "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001", 576, 512, 21368, 0.0, 29.671875, 271.59375, 226.328125, 138.8125, 226.5625},
-        Batch20261129NavSpec{25, "data/scene_nav_bin/current_maps/taoliu-forest/taoliu-forest-hd4x-20261202", 288, 192, 5775, 0.0, 8.3125, 140.125, 87.6875, 70.375, 71.25},
         Batch20261129NavSpec{1007, "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202", 455, 292, 12998, 0.0, 5.953125, 224.0, 138.046875, 75.25, 92.1875},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
         Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
