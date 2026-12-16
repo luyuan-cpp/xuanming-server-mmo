@@ -51,10 +51,10 @@
   "navigationPlanPath": "Docs/VerificationEvidence/rebuild-20261204-hd4x-pure-q/navigation-plan.json",
   "navigationPlanSha256": "39700bd9ab38a2c6859a1ce26ee42c4cf04ef466322475a8e1b5eed0a3bc48c8",
   "navigationSha256": "58fc74fd78f2886244968b24e9b872112eff2df2924731cfcfc150445a552fce",
-  "walkmaskSha256": "43369e65098954df53de54129e915ad8f78965e93aab6e79a6307d3ad9fb15cd",
-  "walkmaskPackedSha256": "802d3ecbc5e7d10cfa99b87a105357b57047282d472f02f8381523050b666634",
+  "walkmaskSha256": "5d733ee88adb9bf8ebd7962f3a5a15bacfd20aade87be89e18ed2429bb12d098",
+  "walkmaskPackedSha256": "c50a113163cc2f8ff0deb58af4ccd4dfe9736e10ea504d7b358fec568ac1c7b2",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
-  "walkableCellCount": 70828,
+  "walkableCellCount": 133785,
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false
 }

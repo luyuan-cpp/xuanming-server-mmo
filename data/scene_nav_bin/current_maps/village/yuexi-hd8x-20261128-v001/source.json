@@ -50,10 +50,10 @@
   "navigationPlanPath": "Docs/VerificationEvidence/yuexi-hd8x-20261128-v001/navigation-plan.json",
   "navigationPlanSha256": "67db8af57f1af6c0e12842abab96689b7cbe4d3fc61cdd05fb33c4bc1c83db5f",
   "navigationSha256": "ff7d483f4995990aadc2170bd0a92e57a31db8076be542597b66233f83fe129e",
-  "walkmaskSha256": "d6b0a31b12418bf81ed17988f913e8f2e65c26faacd29ac22120cab440f9cdbc",
-  "walkmaskPackedSha256": "35b4fb4ab10626d53be6d44ba1927e15e2c09f5b5b0e3b8c5e5e6c75f8819bb0",
+  "walkmaskSha256": "2037c2b61b62d39528c347117d5a3e44ed50b47be4631c8cf2b14d537a02f787",
+  "walkmaskPackedSha256": "ce5a6a3f374074553babcad20e9ae8283a4fb207c8a6f7e8c3b4ff3639fd3e06",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
-  "walkableCellCount": 21368,
+  "walkableCellCount": 57820,
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false
 }

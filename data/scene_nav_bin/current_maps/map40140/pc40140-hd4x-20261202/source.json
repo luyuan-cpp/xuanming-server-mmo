@@ -39,15 +39,15 @@
   "cellSize": 0.5,
   "walkmaskColumns": 288,
   "walkmaskRows": 192,
-  "walkableCellCount": 9913,
+  "walkableCellCount": 24605,
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
   "spawnWorld": {
     "x": 64.0,
     "y": 0.0,
     "z": 48.0
   },
-  "walkmaskSha256": "1899f7d5a3f480a9520e49ba3fc3e00c5ddcdba8670a533a926152496168d573",
-  "walkmaskPackedSha256": "e8f83c47f3ee527770133c2f8a15e373de5ed74088748ea87680cb8cf55dd9cf",
+  "walkmaskSha256": "ad0e39caac75778f108119916ef88735a2b24526e5a07d3fb1e68a3c48b3b271",
+  "walkmaskPackedSha256": "2c5cf887cb3a42b6c606df02e286efe94628aba5d330896d3c46120614b867d8",
   "navigationSha256": "274ab7134859d5531b7e4eb52f9e9f262984edec76ce0dd096e15f21f93cb297",
   "navigationPlanPath": "Docs/VerificationEvidence/pc40140-hd4x-20261202/navigation-plan.json",
   "navigationPlanSha256": "84be3ef5b487c9e32442613c05febcbedf27920a17fd46bd1b90b6762dddb994",

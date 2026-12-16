@@ -44,10 +44,10 @@
     "y": 0.0,
     "z": 64.0
   },
-  "walkmaskSha256": "b257d7f78dc89335d7c6528c34500c895dd38c4e1b4e70437721754f0fb60830",
-  "walkmaskPackedSha256": "01bfe53d842cc9fe88b9007fffce537555fdd35c0cbebb565f912fb116fa9efe",
+  "walkmaskSha256": "cd40d26f907c600e50a5cb56a39e95c27e1528f0aa73fbd48ef3470d6b8d5ba7",
+  "walkmaskPackedSha256": "bafc242c816c607808f9853e47b95894438ca543718ec5cfe23556b1cca72c62",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
-  "walkableCellCount": 12998,
+  "walkableCellCount": 35571,
   "sourceMasterPath": "designs/pc01007-hd8x/art/spring-183.png",
   "sourceMasterSha256": "804d091d87d605469639b5c1f4ec5b4a68a793dbdd9557d19a746ea8c23564f2",
   "sourceMasterBytes": 462729411,

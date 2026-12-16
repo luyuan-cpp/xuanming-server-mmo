@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "b3f285eddd4cc33c",
-  "version": 166,
-  "content_digest": "66d0e77ba5b37bb91ae6173adac015f29fd8c7e4bf918facbacbc7ddb83a3cb4",
-  "generated_at": "2026-12-16T04:35:11Z",
+  "version": 167,
+  "content_digest": "8c801381d37b29c49f9d413ff865a7a7bbd964f12344fe458e914e43ecf33dca",
+  "generated_at": "2026-12-16T04:55:23Z",
   "source_rev": {
-    "commit": "9fc8d21e8c12bbf28eda91a873e1626084378cec",
+    "commit": "ae379a3f57aae6a5b4d4828ee69bdee373f0c863",
     "data_dirty": true
   },
   "table_count": 84,
@@ -1317,21 +1317,21 @@
       "rows": 15,
       "source": {
         "file": "MysteryMerchantSpot.xlsx",
-        "size": 5990,
-        "sha256": "a84d3f11711bb9ee141c6b768f2338ddc7bf8b483f3c3ec82a3a81bd28f1a77f"
+        "size": 5983,
+        "sha256": "c996ce4792188918cdc246f0b93664519fe269bcb185d291a671eecedc99ab47"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "mysterymerchantspot.json",
-          "size": 2248,
-          "sha256": "05bd48c4a900f69295fccaa854761f0b29cf2cda9d7897760fe9babcfef71ceb"
+          "size": 2230,
+          "sha256": "40c732d41c27ecc9a6a7f39a44b0be32496b1a702ff7277387bad8b566ea06e0"
         },
         {
           "kind": "binary",
           "file": "mysterymerchantspot.pb",
-          "size": 1012,
-          "sha256": "6efb0798cc3c4bc23f5b2d30bdbc3698e17f5b4e34b97e3c16cd6bbba4a31924"
+          "size": 998,
+          "sha256": "0d1366b2cfb3d07e03e83385d6ea98dde95a00d36db98d1eb4b65ea9b68ad194"
         }
       ]
     },
