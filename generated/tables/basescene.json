@@ -71,13 +71,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 8000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-hd4x-20261202/scene.bin",
-   "spawn_x": 82.75,
-   "spawn_y": 134.25,
-   "spawn_z": 0.0
-  },
-  {
    "id": 9000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204/scene.bin",
    "spawn_x": 85.0,
