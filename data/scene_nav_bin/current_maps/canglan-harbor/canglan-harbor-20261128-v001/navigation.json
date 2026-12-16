@@ -36,11 +36,11 @@
     }
   },
   "stats": {
-    "walkableCells": 2429,
+    "walkableCells": 23327,
     "totalCells": 61009,
     "componentCount": 1,
     "componentSizes": [
-      2429
+      23327
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -351,7 +351,7 @@
     ],
     "maximumListedRouteSecondsAt18": 27.83249156101949,
     "separatedRoutes": [],
-    "maskSha256": "f45e7619bfc17f88352aa1040030cbd60a1518d80b2a5505fb8c097883ab7c90",
+    "maskSha256": "9c6af68aaad84c6ed309d08f8a7600f332b22e0bfc5eb5e546165d6d38527420",
     "maskBytes": 7627,
     "engineAccepted": false,
     "serverNavigationPublished": false

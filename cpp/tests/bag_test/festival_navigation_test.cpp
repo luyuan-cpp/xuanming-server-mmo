@@ -222,7 +222,7 @@ TEST_F(CurrentCanglanHarborNavigationTest, VersionedCanglanHarborRegistersExactM
             count += nav->mask.Cell(col, row) ? 1 : 0;
         }
     }
-    EXPECT_EQ(10405, count);
+    EXPECT_EQ(23327, count);
     Location accepted;
     EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
     Location rightPadding;

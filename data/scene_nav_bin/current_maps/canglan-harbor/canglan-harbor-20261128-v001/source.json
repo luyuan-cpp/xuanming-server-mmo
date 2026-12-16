@@ -48,10 +48,10 @@
   "sourceEvidenceSha256": "419afa02d70b3062d368f6598f37c32b9c29fe9d70b019cf57adff30f17cc1dc",
   "navigationPlanPath": "Docs/VerificationEvidence/canglan-harbor-20261128-v001/navigation-plan.json",
   "navigationPlanSha256": "ba4590dc17300cf628bdd8bb10b75f2aa72db5065d77ca4daa0efb04b5a04a34",
-  "navigationSha256": "e6b16d31a2315d3b9ffbe221ffb99e7f1dc91bb9b9a545f6b7505f84835bb559",
-  "walkmaskSha256": "f114a0ac9e6b1067532c81c2015fe409d5df12d0f47ac11317895aa69cad1e56",
-  "walkmaskPackedSha256": "e7a8cc1d9efaaf6eb1daf714afb83641a392ae03096af4d00e5fb6635e99aaa8",
+  "navigationSha256": "a900c637371f41c44ac85657342abbdce6a87294790ac8d8b00f97b6d8a6c904",
+  "walkmaskSha256": "bbc235a447298efbd1c4d2ae72a2825e695c6f2c58c54a970a8cb2a7a99b20f4",
+  "walkmaskPackedSha256": "9c6af68aaad84c6ed309d08f8a7600f332b22e0bfc5eb5e546165d6d38527420",
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false,
-  "walkableCellCount": 10405
+  "walkableCellCount": 23327
 }
