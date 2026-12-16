@@ -2825,7 +2825,7 @@ namespace MmorpgClient.Localization
         /// <summary>药香伴琴，后排疗盾包在我身上</summary>
         public const uint GAME_CITYNPC_0031 = 303439u;
 
-        /// <summary>潮起月汐，顺路捎信一并出发</summary>
+        /// <summary>潮起听涛，顺路捎信一并出发</summary>
         public const uint GAME_CITYNPC_0032 = 303440u;
 
         /// <summary>钟百炼</summary>
@@ -3122,7 +3122,7 @@ namespace MmorpgClient.Localization
         /// <summary>南门通衢</summary>
         public const uint GAME_CITYNPC_0130 = 303538u;
 
-        /// <summary>归元城通沧澜港、月汐湾与瀑布镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        /// <summary>归元城通沧澜港、听涛渔寨与瀑布镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
         public const uint GAME_CITYNPC_0131 = 303539u;
 
         /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
@@ -3152,7 +3152,7 @@ namespace MmorpgClient.Localization
         /// <summary>听雨！这班去沧澜港的渡船靠岸了，靠舷这一侧风最小、最适合画岸鸟，真不上去看看？</summary>
         public const uint GAME_CITYNPC_0140 = 303548u;
 
-        /// <summary>停云，月汐湾潮汐快退了，你爹托我捎的旧渡船新麻缆就搁渡口，顺道带回去吧！</summary>
+        /// <summary>停云，听涛渔寨潮汐快退了，你爹托我捎的旧渡船新麻缆就搁渡口，顺道带回去吧！</summary>
         public const uint GAME_CITYNPC_0141 = 303549u;
 
         /// <summary>沈书生往返沧澜港与归元城比船夫还勤，今天顺风，半盏茶工夫就能靠岸。</summary>
@@ -3314,10 +3314,10 @@ namespace MmorpgClient.Localization
         /// <summary>见闻 · 药庐双结</summary>
         public const uint GAME_CITYNPC_0194 = 303602u;
 
-        /// <summary>奇谈三 · 月汐渡口（潮汐归舟案）</summary>
+        /// <summary>奇谈三 · 听涛渡口（潮汐归舟案）</summary>
         public const uint GAME_CITYNPC_0195 = 303603u;
 
-        /// <summary>退潮时分，月汐湾归舟被一只贪恋旧船铃的潮汐礁妖拦在浅滩。周行舟与祝停云、桑听雨急寻援手，只需一局巧战驱离礁妖，护送渡船安稳靠岸。</summary>
+        /// <summary>退潮时分，听涛渔寨归舟被一只贪恋旧船铃的潮汐礁妖拦在浅滩。周行舟与祝停云、桑听雨急寻援手，只需一局巧战驱离礁妖，护送渡船安稳靠岸。</summary>
         public const uint GAME_CITYNPC_0196 = 303604u;
 
         /// <summary>隐藏续篇 ·《第一根缆绳》</summary>
@@ -3326,7 +3326,7 @@ namespace MmorpgClient.Localization
         /// <summary>渡船稳稳泊进码头，停云把湿透的船绳重新系上桩头，回头看见听雨正坐在船舷边画下第一只青脚岸鸟。『明日去沧澜港的票，我这回自己买了。』听雨把竹筒合紧，笑着朝归元城方向挥了挥手。</summary>
         public const uint GAME_CITYNPC_0198 = 303606u;
 
-        /// <summary>见闻 · 月汐归舟</summary>
+        /// <summary>见闻 · 听涛归舟</summary>
         public const uint GAME_CITYNPC_0199 = 303607u;
 
         /// <summary>沧澜港 · 鸟谱青墨</summary>
@@ -3338,10 +3338,10 @@ namespace MmorpgClient.Localization
         /// <summary>青松墨已稳稳留在沧澜港亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
         public const uint GAME_CITYNPC_0202 = 303610u;
 
-        /// <summary>月汐湾 · 渡船麻缆</summary>
+        /// <summary>听涛渔寨 · 渡船麻缆</summary>
         public const uint GAME_CITYNPC_0203 = 303611u;
 
-        /// <summary>替祝停云家捎一捆新编麻缆去月汐湾码头，不限时，顺路赶海或抓宠即可送达。</summary>
+        /// <summary>替祝停云家捎一捆新编麻缆去听涛渔寨码头，不限时，顺路赶海或抓宠即可送达。</summary>
         public const uint GAME_CITYNPC_0204 = 303612u;
 
         /// <summary>新麻缆系上了旧渡船，船家夫妇连声道谢，还往你袖里塞了一枚海风贝壳。</summary>
@@ -3761,10 +3761,10 @@ namespace MmorpgClient.Localization
         /// <summary>当前阴鼓（法术直伤 +20% · 每 2 回合切换阳钟）</summary>
         public const uint GAME_CORELOOP_0088 = 300662u;
 
-        /// <summary>月汐湾 · 退潮窗口（首领承伤 +20%，本窗口终结点亮「赶潮」）</summary>
+        /// <summary>听涛渔寨 · 退潮窗口（首领承伤 +20%，本窗口终结点亮「赶潮」）</summary>
         public const uint GAME_CORELOOP_0089 = 300663u;
 
-        /// <summary>月汐湾 · 涨潮期（首领承伤 -25%，蓄势待退潮抢杀）</summary>
+        /// <summary>听涛渔寨 · 涨潮期（首领承伤 -25%，蓄势待退潮抢杀）</summary>
         public const uint GAME_CORELOOP_0090 = 300664u;
 
         /// <summary>当前退潮窗口（首领承伤 +20% · 抢本窗口终结得「赶潮」）</summary>
@@ -3962,7 +3962,7 @@ namespace MmorpgClient.Localization
         /// <summary>卷四明雷 · 瀑布镇</summary>
         public const uint GAME_CORELOOP_0155 = 300729u;
 
-        /// <summary>卷四明雷 · 月汐湾</summary>
+        /// <summary>卷四明雷 · 听涛渔寨</summary>
         public const uint GAME_CORELOOP_0156 = 300730u;
 
         /// <summary>稳健化解风眼强袭，无人未防护倒地过关</summary>
@@ -3980,7 +3980,7 @@ namespace MmorpgClient.Localization
         /// <summary>精准把握退潮窗口完成终结收官</summary>
         public const uint GAME_CORELOOP_0161 = 300735u;
 
-        /// <summary>历时 {0} 回合攻克月汐湾明雷</summary>
+        /// <summary>历时 {0} 回合攻克听涛渔寨明雷</summary>
         public const uint GAME_CORELOOP_0162 = 300736u;
 
         /// <summary>可在试炼志勾选自选试炼誓约发起进阶挑战，或一键生成约战帖分享录像给好友。</summary>
@@ -6188,7 +6188,7 @@ namespace MmorpgClient.Localization
         /// <summary>瀑布镇 · 灵脉</summary>
         public const uint GAME_GUILD_0247 = 301452u;
 
-        /// <summary>月汐湾 · 灵脉</summary>
+        /// <summary>听涛渔寨 · 灵脉</summary>
         public const uint GAME_GUILD_0248 = 301453u;
 
         /// <summary>未占灵脉</summary>
@@ -6200,7 +6200,7 @@ namespace MmorpgClient.Localization
         /// <summary>沧澜港</summary>
         public const uint GAME_GUILD_0251 = 301456u;
 
-        /// <summary>月汐湾</summary>
+        /// <summary>听涛渔寨</summary>
         public const uint GAME_GUILD_0252 = 301457u;
 
         /// <summary>瀑布镇</summary>
@@ -12656,7 +12656,7 @@ namespace MmorpgClient.Localization
         /// <summary>需前往瀑布镇挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0066 = 303325u;
 
-        /// <summary>需前往月汐湾挑战明雷首领（1–5人）</summary>
+        /// <summary>需前往听涛渔寨挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0067 = 303326u;
 
         /// <summary>单人报名物法易势 5V5 匹配</summary>
@@ -12986,7 +12986,7 @@ namespace MmorpgClient.Localization
         /// <summary>岚铎仙（珍稀）、绯耳灵、芽铃童</summary>
         public const uint GAME_WORLDTRAVEL_0051 = 303874u;
 
-        /// <summary>月汐湾 · 灵宠栖息地</summary>
+        /// <summary>听涛渔寨 · 灵宠栖息地</summary>
         public const uint GAME_WORLDTRAVEL_0052 = 303875u;
 
         /// <summary>海潮猛兽</summary>
@@ -15233,7 +15233,7 @@ namespace MmorpgClient.Localization
         /// <summary>瀑布镇 · 明雷</summary>
         public const uint UI_CORELOOP_0011 = 400626u;
 
-        /// <summary>月汐湾 · 明雷</summary>
+        /// <summary>听涛渔寨 · 明雷</summary>
         public const uint UI_CORELOOP_0012 = 400627u;
 
         /// <summary>二阶段 · 决战姿态</summary>
@@ -17180,7 +17180,7 @@ namespace MmorpgClient.Localization
         /// <summary>顺路捎物 (3)</summary>
         public const uint UI_GAMEPLAY_0250 = 401259u;
 
-        /// <summary>渡口奇谈《月汐渡口》</summary>
+        /// <summary>渡口奇谈《听涛渡口》</summary>
         public const uint UI_GAMEPLAY_0251 = 401260u;
 
         /// <summary>【3 分钟渡口奇谈】</summary>
@@ -19808,7 +19808,7 @@ namespace MmorpgClient.Localization
         /// <summary>归元主城四门通衢、清渠四桥环抱太极广场，贯通通天塔、钱庄、武库、大比武擂台与道观，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1126 = 405165u;
 
-        /// <summary>月汐湾码头停舟，渔舍临海，石阶与海湾相连。</summary>
+        /// <summary>听涛渔寨码头停舟，渔舍临海，石阶与海湾相连。</summary>
         public const uint UI_GAMEPLAY_1128 = 405167u;
 
         /// <summary>瀑布镇溪谷三桥贯通西市、北圃与东岸炉房，春节与中秋双景自在游历。</summary>
@@ -20408,7 +20408,7 @@ namespace MmorpgClient.Localization
         /// <summary>暂无帮战战况快照</summary>
         public const uint UI_GUILD_0068 = 402182u;
 
-        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 瀑布镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 瀑布镇 / 听涛渔寨三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
         public const uint UI_GUILD_0069 = 402183u;
 
         /// <summary>重新同步战况</summary>
@@ -20720,10 +20720,10 @@ namespace MmorpgClient.Localization
         /// <summary>帮战限定</summary>
         public const uint UI_GUILD_0172 = 402286u;
 
-        /// <summary>野外三图（沧澜港 / 瀑布镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        /// <summary>野外三图（沧澜港 / 瀑布镇 / 听涛渔寨）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
         public const uint UI_GUILD_0173 = 402287u;
 
-        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 瀑布镇 / 月汐湾后由场景自动巡检同步）。</summary>
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 瀑布镇 / 听涛渔寨后由场景自动巡检同步）。</summary>
         public const uint UI_GUILD_0174 = 402288u;
 
         /// <summary> · 和平免战</summary>

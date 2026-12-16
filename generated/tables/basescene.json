@@ -8,13 +8,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 3,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001/scene.bin",
-   "spawn_x": 152.0,
-   "spawn_y": 67.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 6,
    "nav_bin_file": "data/scene_nav_bin/current_maps/canglan-harbor/canglan-harbor-20261128-v001/scene.bin",
    "spawn_x": 129.4218017965555,
@@ -78,13 +71,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 8100,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08100/pc08100-hd4x-20261202/scene.bin",
-   "spawn_x": 47.5,
-   "spawn_y": 102.5,
-   "spawn_z": 0.0
-  },
-  {
    "id": 19000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001/scene.bin",
    "spawn_x": 87.75,
@@ -99,24 +85,10 @@
    "spawn_z": 0.0
   },
   {
-   "id": 1007,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202/scene.bin",
-   "spawn_x": 64.0,
-   "spawn_y": 112.1875,
-   "spawn_z": 0.0
-  },
-  {
    "id": 9000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204/scene.bin",
    "spawn_x": 85.0,
    "spawn_y": 172.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 15000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202/scene.bin",
-   "spawn_x": 42.5,
-   "spawn_y": 32.0,
    "spawn_z": 0.0
   },
   {
@@ -145,13 +117,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001/scene.bin",
    "spawn_x": 52.0,
    "spawn_y": 116.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 3000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-hd8-20261205-v001/scene.bin",
-   "spawn_x": 134.0,
-   "spawn_y": 74.0,
    "spawn_z": 0.0
   },
   {

@@ -69,15 +69,15 @@ TEST_F(SceneSpawnTest, EveryConfiguredSceneHasNavigationAndAnExactSpawn) {
 TEST_F(SceneSpawnTest, ThreeDestinationsUseDistinctGeometry) {
     auto& nav = SceneNavManager::Instance();
     ASSERT_NE(nullptr, nav.Get(1));
-    ASSERT_NE(nullptr, nav.Get(3));
+    ASSERT_NE(nullptr, nav.Get(23007));
     ASSERT_NE(nullptr, nav.Get(34));
-    EXPECT_NE(nav.Get(1), nav.Get(3));
+    EXPECT_NE(nav.Get(1), nav.Get(23007));
     EXPECT_NE(nav.Get(1), nav.Get(34));
-    EXPECT_NE(nav.Get(3), nav.Get(34));
+    EXPECT_NE(nav.Get(23007), nav.Get(34));
 }
 
 TEST_F(SceneSpawnTest, UnsetAndInvalidSavedLocationsUseEachDestinationSpawn) {
-    for (const uint32_t id : {1u, 3u, 34u}) {
+    for (const uint32_t id : {1u, 23007u, 34u}) {
         SCOPED_TRACE(id);
         SelectScene(id);
         const auto expected = SceneSpawnSystem::DefaultSpawnFor(id);
@@ -91,7 +91,7 @@ TEST_F(SceneSpawnTest, UnsetAndInvalidSavedLocationsUseEachDestinationSpawn) {
 }
 
 TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinationSpawn) {
-    for (const uint32_t id : {1u, 3u, 34u}) {
+    for (const uint32_t id : {1u, 23007u, 34u}) {
         SCOPED_TRACE(id);
         SelectScene(id);
         const auto spawn = SceneSpawnSystem::DefaultSpawnFor(id);
@@ -115,44 +115,6 @@ TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinatio
         EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene, true));
         ExpectPosition(spawn);
     }
-}
-
-TEST_F(SceneSpawnTest, YuexiBayLoadedMapRoutesReachBothDocksAndRelocateOldInvalidPosition) {
-    SelectScene(3);
-    auto* nav = SceneNavManager::Instance().Get(3);
-    ASSERT_NE(nullptr, nav);
-    ASSERT_TRUE(nav->versionedMask);
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(3));
-    const auto spawn = SceneSpawnSystem::DefaultSpawnFor(3);
-    EXPECT_NEAR(152.0, spawn.x(), 1e-9);
-    EXPECT_NEAR(67.0, spawn.y(), 1e-9);
-    EXPECT_DOUBLE_EQ(0, spawn.z());
-    // 月汐湾 8x 双节导航计划的南北码头接近点，按服务端 Z-up 坐标写入。
-    for (const auto& [x,y] : {std::pair{169.75, 181.25}, std::pair{99.125, 148.4375}}) {
-        Location dock;
-        dock.set_x(x); dock.set_y(y);
-        std::vector<Location> route;
-        ASSERT_TRUE(NavQuerySystem::FindPath(*nav, spawn, dock, route)) << x << ',' << y;
-        ASSERT_GE(route.size(), 2U);
-        EXPECT_NEAR(spawn.x(), route.front().x(), .02);
-        EXPECT_NEAR(spawn.y(), route.front().y(), .02);
-        EXPECT_NEAR(dock.x(), route.back().x(), .02);
-        EXPECT_NEAR(dock.y(), route.back().y(), .02);
-        for (size_t i = 1; i < route.size(); ++i) {
-            Location accepted;
-            ASSERT_TRUE(NavQuerySystem::ValidateMove(*nav, route[i-1], route[i], accepted)) << i;
-        }
-        SetPosition(dock.x(), dock.y(), 0);
-        EXPECT_FALSE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-        ExpectPosition(dock);
-    }
-    SetPosition(147, 201, 0);
-    EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-    ExpectPosition(spawn);
-    Location sea, accepted;
-    sea.set_x(138.8125); sea.set_y(226.5625);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, sea, accepted));
-    EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, sea, accepted));
 }
 
 TEST_F(SceneSpawnTest, WaterwheelCourtyardLoadedMapRoutesReachBridgeStairsAndBlockWater) {
@@ -307,60 +269,6 @@ TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBl
     }
 }
 
-TEST_F(SceneSpawnTest, Map08100LoadedMapRoutesReachStairsChambersPortalsAndBlockTrenchesAndProps) {
-    SelectScene(8100);
-    auto* nav = SceneNavManager::Instance().Get(8100);
-    ASSERT_NE(nullptr, nav);
-    ASSERT_TRUE(nav->versionedMask);
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(8100));
-    const auto spawn = SceneSpawnSystem::DefaultSpawnFor(8100);
-    EXPECT_NEAR(47.5, spawn.x(), 1e-9);
-    EXPECT_NEAR(102.5, spawn.y(), 1e-9);
-    EXPECT_DOUBLE_EQ(0, spawn.z());
-    for (const auto& [x, y] : {std::pair{98.125, 85.0},
-                               std::pair{85.625, 65.0},
-                               std::pair{87.5, 120.0},
-                               std::pair{67.5, 65.0},
-                               std::pair{72.5, 145.0},
-                               std::pair{52.5, 35.0},
-                               std::pair{33.125, 72.5},
-                               std::pair{20.0, 110.0},
-                               std::pair{32.5, 145.0},
-                               std::pair{33.75, 170.0}}) {
-        Location goal;
-        goal.set_x(x); goal.set_y(y);
-        std::vector<Location> route;
-        ASSERT_TRUE(NavQuerySystem::FindPath(*nav, spawn, goal, route)) << x << ',' << y;
-        ASSERT_GE(route.size(), 2U);
-        for (size_t i = 1; i < route.size(); ++i) {
-            Location accepted;
-            ASSERT_TRUE(NavQuerySystem::ValidateMove(*nav, route[i - 1], route[i], accepted)) << i;
-        }
-    }
-    SetPosition(1.875, 100.0, 0);
-    EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-    ExpectPosition(spawn);
-    for (const auto& [x, y] : {std::pair{93.125, 78.75},
-                               std::pair{97.5, 93.125},
-                               std::pair{95.0, 118.75},
-                               std::pair{96.25, 116.25},
-                               std::pair{92.5, 130.625},
-                               std::pair{63.125, 110.0},
-                               std::pair{61.875, 37.5},
-                               std::pair{42.5, 80.0},
-                               std::pair{45.0, 135.0},
-                               std::pair{30.625, 172.5},
-                               std::pair{60.0, 7.5},
-                               std::pair{60.0, 192.5},
-                               std::pair{118.125, 100.0},
-                               std::pair{1.875, 100.0}}) {
-        Location blocked, accepted;
-        blocked.set_x(x); blocked.set_y(y);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-        EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, blocked, accepted)) << x << ',' << y;
-    }
-}
-
 TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAndSupportApproach) {
     struct MapCase {
         uint32_t sceneId;
@@ -383,18 +291,10 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{117.75, 46.25}, {84.75, 32.25}, {96.75, 126.75}, {45.25, 133.75}},
          {{135.75, 39.25}, {122.25, 76.75}, {127.75, 99.25}, {115.25, 124.25}, {109.75, 134.75}, {34.75, 78.25}},
          {34.75, 78.25}},
-        {1007, 64.0, 112.1875,
-         {{79.625, 120.0}, {112.125, 118.125}, {107.28125, 83.75}, {96.0, 140.0}, {62.0, 185.0}, {74.625, 35.15625}},
-         {{115.875, 14.0625}, {82.0, 84.0}, {50.25, 32.0}, {106.5, 193.75}, {56.0, 170.0}},
-         {82.0, 84.0}},
         {9000, 85.0, 172.00000000000003,
          {{100.0, 12.000000000000002}, {16.500000000000025, 168.50000000000003}, {7.999999999999988, 393.0}, {273.0, 253.5}, {288.0, 269.0}, {303.0, 275.0}},
          {{272.0, 83.00000000000001}, {233.5, 108.0}, {143.0, 81.5}, {207.0, 219.0}, {190.0, 150.0}},
          {190.0, 150.0}},
-        {15000, 42.5, 32.0,
-         {{24.375, 22.5}, {36.5625, 57.5}, {60.0, 13.75}, {57.1875, 41.875}, {79.375, 47.5}, {87.5, 55.0}},
-         {{153.75, 10.0}, {91.25, 3.125}, {128.75, 75.0}, {103.75, 88.75}, {48.75, 62.5}},
-         {48.75, 62.5}},
         {23007, 75.625, 108.75,
          {{88.125, 58.125}, {51.875, 90.0}, {38.125, 200.0}, {116.875, 72.5}, {198.125, 43.75}, {264.375, 81.25}},
          {{20.0, 37.5}, {20.0, 218.75}, {44.375, 130.625}, {119.375, 106.25}, {210.0, 87.5}},
@@ -415,10 +315,6 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{136.75, 5.25}, {6.75, 185.25}, {6.75, 47.25}, {132.75, 139.25}, {56.75, 111.25}, {64.75, 5.25}},
          {{142.75, 1.25}, {2.75, 189.25}, {142.75, 147.25}, {2.75, 43.25}, {88.75, 73.25}, {78.75, 189.25}},
          {88.75, 73.25}},
-        {3000, 134.0, 74.0,
-         {{150.75, 89.25}, {32.75, 5.25}, {54.75, 133.25}, {112.75, 17.25}, {64.75, 65.25}, {112.75, 133.25}},
-         {{158.75, 1.25}, {2.75, 157.25}, {158.75, 157.25}, {2.75, 1.25}, {80.75, 79.25}, {158.75, 79.25}},
-         {80.75, 79.25}},
         {7000, 123.75, 110.25,
          {{45.75, 62.25}, {85.75, 85.25}, {148.75, 38.25}, {144.75, 72.25}, {199.75, 118.25}, {190.75, 173.25}, {166.75, 187.25}, {125.75, 208.25}, {105.75, 251.25}, {51.75, 185.25}, {47.75, 233.25}, {31.75, 136.25}},
          {{201.75, 45.25}, {211.75, 140.25}, {123.75, 36.25}, {80.75, 120.25}, {118.75, 192.25}, {165.75, 66.25}, {205.75, 175.25}, {78.75, 195.25}, {118.75, 145.25}, {123.75, 276.25}, {1.75, 130.25}},

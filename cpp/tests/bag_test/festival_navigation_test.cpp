@@ -26,9 +26,9 @@ namespace fs = std::filesystem;
 
 class FestivalNavigationTest : public testing::Test {
 protected:
-    virtual uint32_t SceneId() const { return 3; }
+    virtual uint32_t SceneId() const { return 23007; }
     virtual std::string MapPath() const {
-        return "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
+        return "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492";
     }
     virtual fs::path SourceFolder() const {
         return fs::path(GetDataRootDir()) / MapPath();
@@ -118,29 +118,6 @@ TEST_F(FestivalNavigationTest, FeetHeightToleranceNormalizesGroundButRejectsAirb
 }
 TEST_F(FestivalNavigationTest, MissingExactMaskRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.mask"); LoadAndExpectRejected();
-}
-
-class CurrentVillageNavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 3; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
-    }
-};
-
-TEST_F(CurrentVillageNavigationTest, VersionedMapRegistersItsVerifiedExactMask) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-}
-
-TEST_F(CurrentVillageNavigationTest, MissingChecksumRejectsVersionedSceneBeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
 }
 
 class CurrentWaterwheelNavigationTest : public FestivalNavigationTest {
@@ -300,64 +277,6 @@ TEST_F(CurrentSummitSnowNavigationTest, MissingChecksumRejectsSummitSnowBeforeEn
     LoadAndExpectRejected();
 }
 
-class CurrentMap08100NavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 8100; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/map08100/pc08100-hd4x-20261202";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentMap08100NavigationTest, VersionedMap08100RegistersExactMaskAndBlocksPlinthsAltarTrenchesAndPadding) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(400, nav->mask.columns);
-    EXPECT_EQ(240, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(13.3984375, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(4.453125, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(173.1640625, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(111.1328125, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(16892, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    for (const auto& [x, y] : {std::pair{93.125, 78.75},
-                               std::pair{97.5, 93.125},
-                               std::pair{95.0, 118.75},
-                               std::pair{96.25, 116.25},
-                               std::pair{92.5, 130.625},
-                               std::pair{63.125, 110.0},
-                               std::pair{61.875, 37.5},
-                               std::pair{42.5, 80.0},
-                               std::pair{45.0, 135.0},
-                               std::pair{30.625, 172.5},
-                               std::pair{60.0, 7.5},
-                               std::pair{60.0, 192.5},
-                               std::pair{118.125, 100.0},
-                               std::pair{1.875, 100.0}}) {
-        Location blocked;
-        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-    }
-}
-
-TEST_F(CurrentMap08100NavigationTest, MissingChecksumRejectsMap08100BeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
 struct Batch20261129NavSpec {
     uint32_t sceneId;
     std::string_view mapPath;
@@ -420,16 +339,12 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 24736, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
         Batch20261129NavSpec{8000, "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-hd4x-20261202", 384, 288, 41904, 0.0, 0.0, 192.0, 144.0, 95.25, 132.25},
         Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
-        Batch20261129NavSpec{3, "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001", 576, 512, 57820, 0.0, 29.671875, 271.59375, 226.328125, 138.8125, 226.5625},
-        Batch20261129NavSpec{1007, "data/scene_nav_bin/current_maps/map01007/pc01007-hd8x-2048-20261202", 455, 292, 35571, 0.0, 5.953125, 224.0, 138.046875, 82.0, 84.0},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
-        Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
         Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 133785, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
         Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 24605, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
-        Batch20261129NavSpec{3000, "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-hd8-20261205-v001", 317, 317, 25307, 0.0, 22.5, 137.5, 137.5, 80.75, 79.25},
         Batch20261129NavSpec{7000, "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202", 576, 448, 84403, 0.0, 4.234375, 265.3125, 219.765625, 118.75, 145.25},
         Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 25021, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
     ));
@@ -450,7 +365,7 @@ protected:
     uint32_t SceneId() const override { return 26000; }
     std::string MapPath() const override { return "data/scene_nav_bin/authored_maps/26000"; }
     fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001";
+        return fs::path(GetDataRootDir()) / "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492";
     }
     void SetUp() override {
         FestivalNavigationTest::SetUp();
