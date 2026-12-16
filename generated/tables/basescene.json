@@ -15,13 +15,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 4,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/qinglan-town/qinglan-20261127-v002/scene.bin",
-   "spawn_x": -65.1943359375,
-   "spawn_y": -83.6923828125,
-   "spawn_z": 0.0
-  },
-  {
    "id": 6,
    "nav_bin_file": "data/scene_nav_bin/current_maps/canglan-harbor/canglan-harbor-20261128-v001/scene.bin",
    "spawn_x": 129.4218017965555,
@@ -29,45 +22,10 @@
    "spawn_z": 0.0
   },
   {
-   "id": 10,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001/scene.bin",
-   "spawn_x": 55.0,
-   "spawn_y": 90.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 11,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f2/xuanyuan-tomb-f2-hd4x-20261202-v002/scene.bin",
-   "spawn_x": 77.75,
-   "spawn_y": 93.75,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 12,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002/scene.bin",
-   "spawn_x": 70.25,
-   "spawn_y": 80.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 14,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/tingzhu-village/tingzhu-village-20261128-v001/scene.bin",
-   "spawn_x": 49.147705078125,
-   "spawn_y": 78.75,
-   "spawn_z": 0.0
-  },
-  {
    "id": 15,
    "nav_bin_file": "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001/scene.bin",
    "spawn_x": 65.25,
    "spawn_y": 125.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 16,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-hd4-20261202-v001/scene.bin",
-   "spawn_x": 58.25,
-   "spawn_y": 100.25,
    "spawn_z": 0.0
   },
   {
@@ -120,24 +78,10 @@
    "spawn_z": 0.0
   },
   {
-   "id": 19002,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map19002/pc19002-hd8-20261128/scene.bin",
-   "spawn_x": 117.5,
-   "spawn_y": 177.5,
-   "spawn_z": 0.0
-  },
-  {
    "id": 8100,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map08100/pc08100-hd4x-20261202/scene.bin",
    "spawn_x": 47.5,
    "spawn_y": 102.5,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 10100,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128/scene.bin",
-   "spawn_x": 83.75,
-   "spawn_y": 113.75,
    "spawn_z": 0.0
   },
   {
@@ -152,34 +96,6 @@
    "nav_bin_file": "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-hd4x-20261202/scene.bin",
    "spawn_x": 82.75,
    "spawn_y": 134.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 22,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/xuanyuan-tomb-f3-hd4x-20261202-v004/scene.bin",
-   "spawn_x": 58.25,
-   "spawn_y": 74.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 23,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-hd4x-20261202-v001/scene.bin",
-   "spawn_x": 78.25,
-   "spawn_y": 58.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 8200,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map08200/pc08200-hd4x-20261202/scene.bin",
-   "spawn_x": 62.25,
-   "spawn_y": 56.25,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 24,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/wuming-town/wuming-town-1to1-20261204/scene.bin",
-   "spawn_x": 86.25,
-   "spawn_y": 108.25,
    "spawn_z": 0.0
   },
   {
@@ -218,83 +134,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 27,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001/scene.bin",
-   "spawn_x": 76.25,
-   "spawn_y": 82.5,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 2000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map02000/map09-02000-1to1-20261204/scene.bin",
-   "spawn_x": 240.0,
-   "spawn_y": 248.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 4000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map04000/pc04000-hd4x-20261202-v001/scene.bin",
-   "spawn_x": 160.0,
-   "spawn_y": 112.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 6000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-nearfix-20261205/scene.bin",
-   "spawn_x": 56.0,
-   "spawn_y": 60.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 24000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map24000/festival24000hd4xnf1s499m496/scene.bin",
-   "spawn_x": -16.5,
-   "spawn_y": 5.5,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 60000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204/scene.bin",
-   "spawn_x": 40.0,
-   "spawn_y": 70.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 23000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261202-v003/scene.bin",
-   "spawn_x": 66.0,
-   "spawn_y": 106.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 28,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261202-v003/scene.bin",
-   "spawn_x": 56.0,
-   "spawn_y": 78.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 29,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128/scene.bin",
-   "spawn_x": 88.0,
-   "spawn_y": 120.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 1000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-near-detail-v2-20261204/scene.bin",
-   "spawn_x": 13.00000195312501,
-   "spawn_y": -10.00000976562498,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 11000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map11000/map03-festivals-v001/scene.bin",
-   "spawn_x": 76.0,
-   "spawn_y": 78.0,
-   "spawn_z": 0.0
-  },
-  {
    "id": 40140,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202/scene.bin",
    "spawn_x": 48.0,
@@ -323,27 +162,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 7001,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001/scene.bin",
-   "spawn_x": 100.0,
-   "spawn_y": 72.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 41081,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map41081/pc41081-festivals-20261123-v001/scene.bin",
-   "spawn_x": 52.0,
-   "spawn_y": 66.0,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 31,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/dieyun-pass/dieyun-pass-hd4x-20261203/scene.bin",
-   "spawn_x": 13.578734,
-   "spawn_y": 65.489711,
-   "spawn_z": 0.0
-  },
-  {
    "id": 7000,
    "nav_bin_file": "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202/scene.bin",
    "spawn_x": 123.75,
@@ -351,24 +169,10 @@
    "spawn_z": 0.0
   },
   {
-   "id": 33,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/chitao-market/chitao-market-hd4x-20261204/scene.bin",
-   "spawn_x": 27.421875,
-   "spawn_y": 16.25,
-   "spawn_z": 0.0
-  },
-  {
    "id": 34,
    "nav_bin_file": "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204/scene.bin",
    "spawn_x": 111.0,
    "spawn_y": 167.5,
-   "spawn_z": 0.0
-  },
-  {
-   "id": 35,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/windmoon-garden/pc07000-spring-255-20261203-v001/scene.bin",
-   "spawn_x": 101.75,
-   "spawn_y": 130.25,
    "spawn_z": 0.0
   }
  ]

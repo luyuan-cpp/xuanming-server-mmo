@@ -65,7 +65,7 @@ func TestLeylineOwnerChangeAlertOnlyWhenTheOwnerChanged(t *testing.T) {
 			assert.Equal(t, tc.wantKind, alert.GetKind())
 			assert.Equal(t, tc.wantGuilds, guildIDs)
 			assert.Equal(t, uint32(2), alert.GetLeylineId())
-			assert.Equal(t, uint32(4), alert.GetSceneConfigId(), "2 号灵脉在青岚镇")
+			assert.Equal(t, uint32(34), alert.GetSceneConfigId(), "2 号灵脉在瀑布镇")
 			assert.Equal(t, uint64(9001), alert.GetBattleId())
 			assert.Equal(t, "攻方帮", alert.GetAttackerGuildName())
 			assert.Equal(t, attacker, alert.GetAttackerGuildId())

@@ -143,53 +143,6 @@ TEST_F(CurrentVillageNavigationTest, MissingChecksumRejectsVersionedSceneBeforeE
     LoadAndExpectRejected();
 }
 
-class CurrentQinglanNavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 4; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/qinglan-town/qinglan-20261127-v002";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentQinglanNavigationTest, VersionedQinglanTownRegistersExactMaskAndBlocksPaddingAndRiver) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(308, nav->mask.columns);
-    EXPECT_EQ(308, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(-95.197265625, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(190.39453125, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(6389, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    Location topPadding;
-    topPadding.set_x(123.921875); topPadding.set_y(0.0); topPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, topPadding, accepted));
-    Location bottomPadding;
-    bottomPadding.set_x(-124.22265625); bottomPadding.set_y(0.0); bottomPadding.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, bottomPadding, accepted));
-    Location river;
-    river.set_x(-27.97265625); river.set_y(-17.14453125); river.set_z(0.0);
-    EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, river, accepted));
-}
-
-TEST_F(CurrentQinglanNavigationTest, MissingChecksumRejectsQinglanBeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
 class CurrentWaterwheelNavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 20000; }
@@ -347,110 +300,6 @@ TEST_F(CurrentSummitSnowNavigationTest, MissingChecksumRejectsSummitSnowBeforeEn
     LoadAndExpectRejected();
 }
 
-class CurrentXuanyuanTombF1NavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 10; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/xuanyuan-tomb-f1/xuanyuan-tomb-f1-hd4x-20261202-v001";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentXuanyuanTombF1NavigationTest, VersionedXuanyuanTombF1RegistersExactMaskAndBlocksPitsFossilPropsAndPadding) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(400, nav->mask.columns);
-    EXPECT_EQ(240, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(8.9453125, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(172.9296875, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(111.0546875, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(15139, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    for (const auto& [x, y] : {std::pair{91.484375, 51.5625},
-                               std::pair{66.875, 22.4609375},
-                               std::pair{67.65625, 96.875},
-                               std::pair{50.078125, 54.6875},
-                               std::pair{47.734375, 119.53125},
-                               std::pair{45.78125, 150.0},
-                               std::pair{39.53125, 146.875},
-                               std::pair{61.40625, 183.59375},
-                               std::pair{4.375, 78.125}}) {
-        Location blocked;
-        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-    }
-}
-
-TEST_F(CurrentXuanyuanTombF1NavigationTest, MissingChecksumRejectsXuanyuanTombF1BeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
-class CurrentMap19002NavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 19002; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/map19002/pc19002-hd8-20261128";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentMap19002NavigationTest, VersionedMap19002RegistersExactMaskAndBlocksWaterBuildingsWellAndPadding) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(280, nav->mask.columns);
-    EXPECT_EQ(200, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(12.5, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(265.625, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(187.5, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(6337, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    for (const auto& [x, y] : {std::pair{170.3125, 210.9375},
-                               std::pair{134.375, 219.53125},
-                               std::pair{78.90625, 117.1875},
-                               std::pair{37.890625, 37.5},
-                               std::pair{57.8125, 232.421875},
-                               std::pair{106.25, 273.4375},
-                               std::pair{5.46875, 132.8125}}) {
-        Location blocked;
-        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-    }
-}
-
-TEST_F(CurrentMap19002NavigationTest, MissingChecksumRejectsMap19002BeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
 class CurrentMap08100NavigationTest : public FestivalNavigationTest {
 protected:
     uint32_t SceneId() const override { return 8100; }
@@ -505,63 +354,6 @@ TEST_F(CurrentMap08100NavigationTest, VersionedMap08100RegistersExactMaskAndBloc
 }
 
 TEST_F(CurrentMap08100NavigationTest, MissingChecksumRejectsMap08100BeforeEntry) {
-    fs::remove(folder / "scene.bin.sha256");
-    LoadAndExpectRejected();
-}
-
-class CurrentMap10100NavigationTest : public FestivalNavigationTest {
-protected:
-    uint32_t SceneId() const override { return 10100; }
-    std::string MapPath() const override {
-        return "data/scene_nav_bin/current_maps/map10100/pc10100-hd8-20261128";
-    }
-    fs::path SourceFolder() const override {
-        return fs::path(GetDataRootDir()) / MapPath();
-    }
-};
-
-TEST_F(CurrentMap10100NavigationTest, VersionedMap10100RegistersExactMaskAndBlocksStairsChasmsPropsAndPadding) {
-    NavigationSystem::LoadNavBins();
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(SceneId()));
-    auto* nav = SceneNavManager::Instance().Get(SceneId());
-    ASSERT_NE(nullptr, nav);
-    EXPECT_TRUE(nav->strictMask);
-    EXPECT_TRUE(nav->versionedMask);
-    EXPECT_EQ(400, nav->mask.columns);
-    EXPECT_EQ(240, nav->mask.rows);
-    EXPECT_DOUBLE_EQ(0.0, nav->mask.effectiveX);
-    EXPECT_DOUBLE_EQ(15.234375, nav->mask.effectiveZ);
-    EXPECT_DOUBLE_EQ(183.3203125, nav->mask.effectiveWidth);
-    EXPECT_DOUBLE_EQ(104.765625, nav->mask.effectiveHeight);
-    int count = 0;
-    for (int row = 0; row < nav->mask.rows; ++row) {
-        for (int col = 0; col < nav->mask.columns; ++col) {
-            count += nav->mask.Cell(col, row) ? 1 : 0;
-        }
-    }
-    EXPECT_EQ(7531, count);
-    Location accepted;
-    EXPECT_TRUE(NavQuerySystem::SnapToMesh(*nav, spawn, accepted));
-    for (const auto& [x, y] : {std::pair{33.25, 34.25},
-                               std::pair{64.25, 44.25},
-                               std::pair{83.75, 80.25},
-                               std::pair{38.75, 78.25},
-                               std::pair{32.75, 46.25},
-                               std::pair{47.25, 42.75},
-                               std::pair{68.75, 44.25},
-                               std::pair{80.25, 96.25},
-                               std::pair{50.75, 116.75},
-                               std::pair{82.75, 171.25},
-                               std::pair{80.25, 179.75},
-                               std::pair{74.75, 191.25},
-                               std::pair{7.75, 90.25}}) {
-        Location blocked;
-        blocked.set_x(x); blocked.set_y(y); blocked.set_z(0.0);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-    }
-}
-
-TEST_F(CurrentMap10100NavigationTest, MissingChecksumRejectsMap10100BeforeEntry) {
     fs::remove(folder / "scene.bin.sha256");
     LoadAndExpectRejected();
 }
@@ -625,16 +417,8 @@ INSTANTIATE_TEST_SUITE_P(
     Batch20261129Maps,
     Batch20261129CurrentMapNavigationTest,
     ::testing::Values(
-        Batch20261129NavSpec{11, "data/scene_nav_bin/current_maps/xuanyuan-tomb-f2/xuanyuan-tomb-f2-hd4x-20261202-v002", 360, 240, 14389, 0.0, 11.484375, 177.03125, 108.515625, 61.25, 187.75},
-        Batch20261129NavSpec{12, "data/scene_nav_bin/current_maps/hefeng-water-pavilion/hefeng-water-pavilion-20261128-v002", 480, 400, 17135, 0.0, 5.625, 234.375, 194.375, 102.25, 237.75},
-        Batch20261129NavSpec{14, "data/scene_nav_bin/current_maps/tingzhu-village/tingzhu-village-20261128-v001", 319, 319, 13600, 0.0, 0.0, 150.0, 150.0, 72.147705078125, 154.25},
         Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 20563, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
-        Batch20261129NavSpec{16, "data/scene_nav_bin/current_maps/palace-gallery/palace-gallery-hd4-20261202-v001", 400, 240, 42365, 0.0, 8.28125, 171.875, 111.71875, 60.25, 186.25},
-        Batch20261129NavSpec{22, "data/scene_nav_bin/current_maps/xuanyuan-tomb-f3/xuanyuan-tomb-f3-hd4x-20261202-v004", 400, 240, 19269, 0.0, 8.3984375, 172.1484375, 111.6015625, 60.25, 186.25},
-        Batch20261129NavSpec{23, "data/scene_nav_bin/current_maps/beihai-beach/beihai-beach-hd4x-20261202-v001", 320, 320, 24925, 0.0, 19.375, 156.25, 140.625, 80.25, 158.25},
-        Batch20261129NavSpec{24, "data/scene_nav_bin/current_maps/wuming-town/wuming-town-1to1-20261204", 417, 487, 28140, 0.0, 0.05859375, 191.953125, 239.94140625, 120.25, 196.25},
         Batch20261129NavSpec{8000, "data/scene_nav_bin/current_maps/map08000/pc08000-taiji-hd4x-20261202", 384, 288, 41904, 0.0, 0.0, 192.0, 144.0, 95.25, 132.25},
-        Batch20261129NavSpec{8200, "data/scene_nav_bin/current_maps/map08200/pc08200-hd4x-20261202", 400, 240, 12884, 0.0, 11.484375, 176.9140625, 108.515625, 60.25, 188.25},
         Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
         Batch20261129NavSpec{3, "data/scene_nav_bin/current_maps/village/yuexi-hd8x-20261128-v001", 576, 512, 21368, 0.0, 29.671875, 271.59375, 226.328125, 138.8125, 226.5625},
         Batch20261129NavSpec{25, "data/scene_nav_bin/current_maps/taoliu-forest/taoliu-forest-hd4x-20261202", 288, 192, 5775, 0.0, 8.3125, 140.125, 87.6875, 70.375, 71.25},
@@ -643,28 +427,12 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{15000, "data/scene_nav_bin/current_maps/map15000/pc15000-spring-393-7680x9192-20261202", 256, 320, 4878, 0.0, 16.375, 120.0, 143.625, 128.75, 75.0},
         Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 44545, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 70828, 0.0, 0.0, 320.0, 160.0, 72.0, 240.0},
-        Batch20261129NavSpec{2000, "data/scene_nav_bin/current_maps/map02000/map09-02000-1to1-20261204", 702, 765, 102084, 0.0, 31.875, 319.90625, 352.125, 216.0, 168.0},
-        Batch20261129NavSpec{4000, "data/scene_nav_bin/current_maps/map04000/pc04000-hd4x-20261202-v001", 448, 512, 63857, 0.09375, 0.0, 223.8125, 256.0, 124.0, 104.0},
-        Batch20261129NavSpec{6000, "data/scene_nav_bin/current_maps/map06000/pc06000-lindi-hd4x-nearfix-20261205", 320, 192, 15236, 9.9375, 4.15625, 140.125, 87.6875, 64.0, 80.0},
-        Batch20261129NavSpec{24000, "data/scene_nav_bin/current_maps/map24000/festival24000hd4xnf1s499m496", 308, 308, 9520, -77.0, -68.3203125, 154.0, 136.640625, 11.0, 33.0},
-        Batch20261129NavSpec{27, "data/scene_nav_bin/current_maps/taixuan-temple/taixuan-temple-dual-20261127-v001", 320, 320, 17055, 8.75, 8.75, 142.5, 142.5, 100.0, 87.5},
-        Batch20261129NavSpec{60000, "data/scene_nav_bin/current_maps/map60000/pc60000-double-halls-hd4x-close-detail-20261204", 320, 240, 14542, 0.0, 0.0, 160.0, 120.0, 75.0, 90.0},
-        Batch20261129NavSpec{23000, "data/scene_nav_bin/current_maps/map23000/pc23000-hd-20261202-v003", 384, 448, 22985, 0.0, 2.90625, 176.875, 221.09375, 146.5, 62.0},
-        Batch20261129NavSpec{11000, "data/scene_nav_bin/current_maps/map11000/map03-festivals-v001", 448, 320, 17218, 0.0, 10.0, 209.375, 150.0, 90.0, 108.0},
-        Batch20261129NavSpec{28, "data/scene_nav_bin/current_maps/wulong-cavern/map20-wulong-hd-20261202-v003", 320, 192, 9446, 0.0, 12.125, 146.78125, 83.875, 44.0, 66.0},
-        Batch20261129NavSpec{1000, "data/scene_nav_bin/current_maps/map01000/pc01000-lowland-near-detail-v2-20261204", 631, 411, 21848, -154.0, -94.896484375, 308.0, 189.814453125, -8.0, 0.0},
         Batch20261129NavSpec{50001, "data/scene_nav_bin/current_maps/map50001/pc50001-spring-hd4x-20261204-v004", 384, 256, 24622, 0.0, 6.5, 162.5, 121.5, 94.0, 122.0},
-        Batch20261129NavSpec{29, "data/scene_nav_bin/current_maps/fenghuang-mountain/map04-fenghuang-hd8000-20261128", 512, 512, 21311, 0.0, 6.0, 250.0, 250.0, 174.0, 102.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 9913, 0.0, 4.78125, 134.71875, 91.21875, 34.0, 110.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
-        Batch20261129NavSpec{31, "data/scene_nav_bin/current_maps/dieyun-pass/dieyun-pass-hd4x-20261203", 288, 256, 24302, 0.0, 0.0, 143.625, 115.625, 106.0, 72.0},
-        Batch20261129NavSpec{33, "data/scene_nav_bin/current_maps/chitao-market/chitao-market-hd4x-20261204", 320, 256, 26804, 0.0, 15.5, 150.0, 112.5, 74.125, 75.625},
         Batch20261129NavSpec{3000, "data/scene_nav_bin/current_maps/map03000/pc03000-festivals-hd8-20261205-v001", 317, 317, 25307, 0.0, 22.5, 137.5, 137.5, 80.75, 79.25},
         Batch20261129NavSpec{7000, "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202", 576, 448, 84403, 0.0, 4.234375, 265.3125, 219.765625, 118.75, 145.25},
-        Batch20261129NavSpec{7001, "data/scene_nav_bin/current_maps/map07001/pc07001-festivals-20261123-v001", 384, 320, 49580, 0.0, 4.6875, 187.5, 155.3125, 68.75, 109.25},
-        Batch20261129NavSpec{41081, "data/scene_nav_bin/current_maps/map41081/pc41081-festivals-20261123-v001", 256, 192, 17895, 0.0, 14.75, 125.0, 81.25, 38.75, 79.25},
-        Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 25021, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0},
-        Batch20261129NavSpec{35, "data/scene_nav_bin/current_maps/windmoon-garden/pc07000-spring-255-20261203-v001", 576, 448, 36673, 0.0, 4.234375, 265.3125, 219.765625, 130.25, 129.25}
+        Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 25021, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
     ));
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
     fs::remove(folder / "scene.bin.sha256"); LoadAndExpectRejected();

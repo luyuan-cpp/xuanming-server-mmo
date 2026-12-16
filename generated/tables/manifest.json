@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "schema_digest": "b3f285eddd4cc33c",
-  "version": 164,
-  "content_digest": "8f6fcdcea67f5767e83d8a26ad599fa8ec0a3e57f65141bd9d58f17b8971405c",
-  "generated_at": "2026-12-12T02:34:01Z",
+  "version": 165,
+  "content_digest": "bb2e259fe2b9999e345d4b0d75ca7d9f977799091b6622b50ca3a73de78363e0",
+  "generated_at": "2026-12-16T01:51:26Z",
   "source_rev": {
-    "commit": "81189e208d02d0ee3f1de17baf81f297056abdba",
+    "commit": "3abf28a5f9a4150e3c091ca18c60a89f42477051",
     "data_dirty": true
   },
   "table_count": 84,
@@ -339,24 +339,24 @@
       "name": "BaseScene",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 53,
+      "rows": 25,
       "source": {
         "file": "BaseScene.xlsx",
-        "size": 7296,
-        "sha256": "491535fae8802c101a41351399233fa3ea12344421df3fca29c1ea93e497a4e1"
+        "size": 6093,
+        "sha256": "34fe45f819903929dd1614a380205712b324933140dd7159a1e3308892f875a6"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "basescene.json",
-          "size": 9865,
-          "sha256": "16ba4b6e5a8b99d6f5c5a7e52bfd077038061bfee0b9ac2c6a6f92b0c2d9c398"
+          "size": 4494,
+          "sha256": "fd6cdeeab0ada2a5a848ad66522d2a9feca5aa730d4da7ab0c5df805b82d9b48"
         },
         {
           "kind": "binary",
           "file": "basescene.pb",
-          "size": 5452,
-          "sha256": "0a37a526c59381404b45eea8420718a5f64f6bb3220a409f8c7484023f6723d2"
+          "size": 2415,
+          "sha256": "6b665d0a121210f0c132650c3a8061821080b8bd94808069361f6211922ab688"
         }
       ]
     },
@@ -567,21 +567,21 @@
       "rows": 41,
       "source": {
         "file": "Dungeon.xlsx",
-        "size": 6924,
-        "sha256": "2ebf20b84df84c7fe2e4318e61c0be15a9d31b73eb6cf66ba98d7ba38d1f4bfd"
+        "size": 6926,
+        "sha256": "03c3f88088c851dbc646f25f02665aedd3c1d0493fec23915ce3290e9f201eb8"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "dungeon.json",
-          "size": 8761,
-          "sha256": "13dedc37f6dabb174d51b5a52204c02898d6fc0f33b693eb653f24b7f6ef5b94"
+          "size": 8765,
+          "sha256": "806de09a7d4154bb7ffc623b9998b6049cf76eccdc4f0eeca6abe33223685ad8"
         },
         {
           "kind": "binary",
           "file": "dungeon.pb",
           "size": 830,
-          "sha256": "9cfd7ce6aeacd00c2e823da51f4efaa5da8c4699bdc75623a51b555dc05ab865"
+          "sha256": "b850688628262d8ab1a9d0b08c43a711aa80cdbceb641710df2b23761219ad99"
         }
       ]
     },
@@ -1317,21 +1317,21 @@
       "rows": 15,
       "source": {
         "file": "MysteryMerchantSpot.xlsx",
-        "size": 6005,
-        "sha256": "fff2e82c6b99703c2bc1794f840074d7586d97dd31a501d8771e017789b0ff4f"
+        "size": 5990,
+        "sha256": "a84d3f11711bb9ee141c6b768f2338ddc7bf8b483f3c3ec82a3a81bd28f1a77f"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "mysterymerchantspot.json",
-          "size": 2264,
-          "sha256": "f96981658d8890498378ec882d21cd7ccc9116aeba77f1a531e4480295e33a9a"
+          "size": 2248,
+          "sha256": "05bd48c4a900f69295fccaa854761f0b29cf2cda9d7897760fe9babcfef71ceb"
         },
         {
           "kind": "binary",
           "file": "mysterymerchantspot.pb",
-          "size": 994,
-          "sha256": "88815d28eddf8a23ec06478d671895a455ffc7decdeac344c9cb8e2f07bce897"
+          "size": 1012,
+          "sha256": "6efb0798cc3c4bc23f5b2d30bdbc3698e17f5b4e34b97e3c16cd6bbba4a31924"
         }
       ]
     },
@@ -2064,24 +2064,24 @@
       "name": "World",
       "hot_reload": false,
       "ids_permanent": false,
-      "rows": 48,
+      "rows": 20,
       "source": {
         "file": "World.xlsx",
-        "size": 5458,
-        "sha256": "d86a391d42f85b101fe32f1db49d28f58007216b4805c048bbeec17a3600de57"
+        "size": 5151,
+        "sha256": "b112919fa3013abc92902228af53d9358f9280e74045476aec37224a4d2d258d"
       },
       "artifacts": [
         {
           "kind": "json",
           "file": "world.json",
-          "size": 2060,
-          "sha256": "b01fd6b3cacddf91169154165dd20e00b9a175c7d2f60b746a22192e35987961"
+          "size": 876,
+          "sha256": "97c51152d604b909a7f0105cc47b4e60c7687d1ead670166714b6258b3c8439e"
         },
         {
           "kind": "binary",
           "file": "world.pb",
-          "size": 362,
-          "sha256": "dcb9ad4929021d99102b4bd1a13b20684a9f049bcc0f68a6c9d4bbe1e16027fe"
+          "size": 158,
+          "sha256": "b5f410007948ad58d63dbf7c3f340774d1ed360f884421baa5182ca0e49b2905"
         }
       ]
     },

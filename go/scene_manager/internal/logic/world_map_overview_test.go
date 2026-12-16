@@ -139,8 +139,8 @@ func TestWorldTideAndDailyHotspot_Deterministic(t *testing.T) {
 
 func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *testing.T) {
 	sc, mr := newTestSvcCtxWithWorldScenes(t)
-	// 准备 World 表：1(主城)、6(沧澜港)、3(月汐湾)、4(青岚镇)、10(轩辕坟一层，不在默认开放总览)。
-	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 6, 3, 4, 10}))
+	// 准备 World 表：1(主城)、6(沧澜港)、3(月汐湾)、34(瀑布镇)、15(云隐仙府，不在默认开放总览)。
+	t.Cleanup(SetWorldConfIdsForTest([]uint64{1, 6, 3, 34, 15}))
 	mr.ZAdd(nodeLoadKey(testZoneId), 0, "10")
 
 	seedMap := func(confID uint64, sceneID uint64, players int) {
@@ -153,16 +153,16 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	seedMap(1, 10001, 10)   // >=8 -> CROWDED
 	seedMap(6, 60001, 3)    // 1..7 -> ACTIVE
 	seedMap(3, 30001, 2)    // 1..7 -> ACTIVE（默认开放野外图）
-	seedMap(4, 40001, 0)    // 0 -> QUIET
-	seedMap(10, 100001, 20) // 不在 OpenWorldMapIds [1,6,3,4]，不应进入总览
+	seedMap(34, 40001, 0)   // 0 -> QUIET
+	seedMap(15, 100001, 20) // 不在 OpenWorldMapIds [1,6,3,34]，不应进入总览
 
-	now := time.Unix(2*3600+600, 0).UTC() // roundIndex=2 -> candidates[2]=4 灵潮激活中
-	// 放一名在场的神秘商人到地图 4。
+	now := time.Unix(2*3600+600, 0).UTC() // roundIndex=2 -> candidates[2]=34 灵潮激活中
+	// 放一名在场的神秘商人到地图 34。
 	merchant := &scenepb.MysteryMerchantState{
 		ZoneId:        testZoneId,
 		RoundId:       7200,
 		Revision:      1,
-		SceneConfigId: 4,
+		SceneConfigId: 34,
 		SceneId:       40001,
 		ChannelNo:     1,
 		AppearAtMs:    7200_000,
@@ -182,11 +182,11 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	assert.Equal(t, uint32(testZoneId), overview.GetZoneId())
 	assert.Equal(t, uint64(now.UnixMilli()), overview.GetUpdatedAtMs())
 	assert.True(t, overview.GetTide().GetActive())
-	assert.Equal(t, uint32(4), overview.GetTide().GetSceneConfigId())
+	assert.Equal(t, uint32(34), overview.GetTide().GetSceneConfigId())
 	assert.Equal(t, uint64(40001), overview.GetTide().GetRecommendedSceneId())
 	assert.Equal(t, uint32(1), overview.GetTide().GetRecommendedChannelNo())
 
-	// 仅包含开放图 [1, 6, 3, 4]，不含非默认总览图 10；协议约定按 scene_config_id 升序下发，与配置里的先后无关。
+	// 仅包含开放图 [1, 6, 3, 34]，不含非默认总览图 15；协议约定按 scene_config_id 升序下发，与配置里的先后无关。
 	require.Len(t, overview.GetMaps(), 4)
 	assert.Equal(t, uint32(1), overview.GetMaps()[0].GetSceneConfigId())
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_CROWDED, overview.GetMaps()[0].GetHeatLevel())
@@ -197,15 +197,15 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[1].GetHeatLevel())
 	assert.False(t, overview.GetMaps()[1].GetIsTideMap())
 
-	assert.Equal(t, uint32(4), overview.GetMaps()[2].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[2].GetHeatLevel())
-	assert.True(t, overview.GetMaps()[2].GetIsTideMap())
-	assert.True(t, overview.GetMaps()[2].GetHasMysteryMerchant())
-	assert.Equal(t, uint64(40001), overview.GetMaps()[2].GetRecommendedSceneId())
+	assert.Equal(t, uint32(6), overview.GetMaps()[2].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[2].GetHeatLevel())
+	assert.False(t, overview.GetMaps()[2].GetHasMysteryMerchant())
 
-	assert.Equal(t, uint32(6), overview.GetMaps()[3].GetSceneConfigId())
-	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_ACTIVE, overview.GetMaps()[3].GetHeatLevel())
-	assert.False(t, overview.GetMaps()[3].GetHasMysteryMerchant())
+	assert.Equal(t, uint32(34), overview.GetMaps()[3].GetSceneConfigId())
+	assert.Equal(t, scenepb.WorldMapHeatLevel_WORLD_MAP_HEAT_LEVEL_QUIET, overview.GetMaps()[3].GetHeatLevel())
+	assert.True(t, overview.GetMaps()[3].GetIsTideMap())
+	assert.True(t, overview.GetMaps()[3].GetHasMysteryMerchant())
+	assert.Equal(t, uint64(40001), overview.GetMaps()[3].GetRecommendedSceneId())
 }
 
 func TestPickMerchantChannelWithTideBias(t *testing.T) {

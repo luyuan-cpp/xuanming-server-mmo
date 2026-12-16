@@ -1340,7 +1340,7 @@ namespace MmorpgClient.Localization
         /// <summary>真实充值灵石不足，无法补齐（绑定灵石不可抵扣系列补齐包）。</summary>
         public const uint GAME_APPEARANCE_0095 = 300135u;
 
-        /// <summary>仅可在归元城或青岚镇和平分线施放主城庆典道具。</summary>
+        /// <summary>仅可在归元城或瀑布镇和平分线施放主城庆典道具。</summary>
         public const uint GAME_APPEARANCE_0096 = 300136u;
 
         /// <summary>当前分线同时进行的庆典已达 5 场上限，请稍后再放。</summary>
@@ -3122,7 +3122,7 @@ namespace MmorpgClient.Localization
         /// <summary>南门通衢</summary>
         public const uint GAME_CITYNPC_0130 = 303538u;
 
-        /// <summary>归元城通沧澜港、月汐湾与青岚镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        /// <summary>归元城通沧澜港、月汐湾与瀑布镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
         public const uint GAME_CITYNPC_0131 = 303539u;
 
         /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
@@ -3137,13 +3137,13 @@ namespace MmorpgClient.Localization
         /// <summary>阿禾，真打算补好瓦就提着包出门当一回客人？渡口随时给你留头舱。</summary>
         public const uint GAME_CITYNPC_0135 = 303543u;
 
-        /// <summary>霜姑娘要往青岚镇走一遭吗？青岚溪桥石阶湿滑，倒正合你的步法。</summary>
+        /// <summary>霜姑娘要往瀑布镇走一遭吗？瀑布镇石桥石阶湿滑，倒正合你的步法。</summary>
         public const uint GAME_CITYNPC_0136 = 303544u;
 
         /// <summary>小炽上船可收好火符，船板刚刷的桐油，最怕火星子！</summary>
         public const uint GAME_CITYNPC_0137 = 303545u;
 
-        /// <summary>苏大夫寄往青岚镇茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
+        /// <summary>苏大夫寄往瀑布镇茶亭的安神莲心包我已经装盒，顺路哪位道友都能捎去。</summary>
         public const uint GAME_CITYNPC_0138 = 303546u;
 
         /// <summary>林姑娘乘舟听潮最惬意，沧澜港风清，正宜抚琴。</summary>
@@ -3347,13 +3347,13 @@ namespace MmorpgClient.Localization
         /// <summary>新麻缆系上了旧渡船，船家夫妇连声道谢，还往你袖里塞了一枚海风贝壳。</summary>
         public const uint GAME_CITYNPC_0205 = 303613u;
 
-        /// <summary>青岚镇 · 安神莲心</summary>
+        /// <summary>瀑布镇 · 安神莲心</summary>
         public const uint GAME_CITYNPC_0206 = 303614u;
 
-        /// <summary>替苏青莲捎一包双结安神莲心去青岚镇茶亭，不限时，顺路游历即可送达。</summary>
+        /// <summary>替苏青莲捎一包双结安神莲心去瀑布镇茶亭，不限时，顺路游历即可送达。</summary>
         public const uint GAME_CITYNPC_0207 = 303615u;
 
-        /// <summary>莲心清香漫过青岚镇茶亭，恰逢钟鼓微鸣，远近道友皆感神清气爽。</summary>
+        /// <summary>莲心清香漫过瀑布镇茶亭，恰逢钟鼓微鸣，远近道友皆感神清气爽。</summary>
         public const uint GAME_CITYNPC_0208 = 303616u;
 
         /// <summary>留灯院旧友</summary>
@@ -3749,10 +3749,10 @@ namespace MmorpgClient.Localization
         /// <summary>风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印</summary>
         public const uint GAME_CORELOOP_0084 = 300658u;
 
-        /// <summary>青岚镇 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）</summary>
+        /// <summary>瀑布镇 · 阳钟期（物理直伤 +20%，阴鼓期换法术点亮「和鸣」）</summary>
         public const uint GAME_CORELOOP_0085 = 300659u;
 
-        /// <summary>青岚镇 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）</summary>
+        /// <summary>瀑布镇 · 阴鼓期（法术直伤 +20%，阳钟期换物理点亮「和鸣」）</summary>
         public const uint GAME_CORELOOP_0086 = 300660u;
 
         /// <summary>当前阳钟（物理直伤 +20% · 每 2 回合切换阴鼓）</summary>
@@ -3959,7 +3959,7 @@ namespace MmorpgClient.Localization
         /// <summary>卷四明雷 · 沧澜港</summary>
         public const uint GAME_CORELOOP_0154 = 300728u;
 
-        /// <summary>卷四明雷 · 青岚镇</summary>
+        /// <summary>卷四明雷 · 瀑布镇</summary>
         public const uint GAME_CORELOOP_0155 = 300729u;
 
         /// <summary>卷四明雷 · 月汐湾</summary>
@@ -3974,7 +3974,7 @@ namespace MmorpgClient.Localization
         /// <summary>阳钟物理与阴鼓法术双系应律破阵</summary>
         public const uint GAME_CORELOOP_0159 = 300733u;
 
-        /// <summary>历时 {0} 回合攻克青岚镇明雷</summary>
+        /// <summary>历时 {0} 回合攻克瀑布镇明雷</summary>
         public const uint GAME_CORELOOP_0160 = 300734u;
 
         /// <summary>精准把握退潮窗口完成终结收官</summary>
@@ -6185,7 +6185,7 @@ namespace MmorpgClient.Localization
         /// <summary>沧澜港 · 灵脉</summary>
         public const uint GAME_GUILD_0246 = 301451u;
 
-        /// <summary>青岚镇 · 灵脉</summary>
+        /// <summary>瀑布镇 · 灵脉</summary>
         public const uint GAME_GUILD_0247 = 301452u;
 
         /// <summary>月汐湾 · 灵脉</summary>
@@ -6203,7 +6203,7 @@ namespace MmorpgClient.Localization
         /// <summary>月汐湾</summary>
         public const uint GAME_GUILD_0252 = 301457u;
 
-        /// <summary>青岚镇</summary>
+        /// <summary>瀑布镇</summary>
         public const uint GAME_GUILD_0253 = 301458u;
 
         /// <summary>行踪不明</summary>
@@ -12653,7 +12653,7 @@ namespace MmorpgClient.Localization
         /// <summary>需前往沧澜港挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0065 = 303324u;
 
-        /// <summary>需前往青岚镇挑战明雷首领（1–5人）</summary>
+        /// <summary>需前往瀑布镇挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0066 = 303325u;
 
         /// <summary>需前往月汐湾挑战明雷首领（1–5人）</summary>
@@ -12998,7 +12998,7 @@ namespace MmorpgClient.Localization
         /// <summary>苍嶂麟（珍稀）、绛铃、桂灯童</summary>
         public const uint GAME_WORLDTRAVEL_0055 = 303878u;
 
-        /// <summary>青岚镇 · 灵宠栖息地</summary>
+        /// <summary>瀑布镇 · 灵宠栖息地</summary>
         public const uint GAME_WORLDTRAVEL_0056 = 303879u;
 
         /// <summary>玄水水灵</summary>
@@ -15230,7 +15230,7 @@ namespace MmorpgClient.Localization
         /// <summary>沧澜港 · 明雷</summary>
         public const uint UI_CORELOOP_0010 = 400625u;
 
-        /// <summary>青岚镇 · 明雷</summary>
+        /// <summary>瀑布镇 · 明雷</summary>
         public const uint UI_CORELOOP_0011 = 400626u;
 
         /// <summary>月汐湾 · 明雷</summary>
@@ -19811,7 +19811,7 @@ namespace MmorpgClient.Localization
         /// <summary>月汐湾码头停舟，渔舍临海，石阶与海湾相连。</summary>
         public const uint UI_GAMEPLAY_1128 = 405167u;
 
-        /// <summary>青岚溪谷三桥贯通西市、北圃与东岸炉房，春节与中秋双景自在游历。</summary>
+        /// <summary>瀑布镇溪谷三桥贯通西市、北圃与东岸炉房，春节与中秋双景自在游历。</summary>
         public const uint UI_GAMEPLAY_1129 = 405168u;
 
         /// <summary>碧水环抱重檐水宫，石桥连廊通往太极中庭、主殿与钟鼓亭。</summary>
@@ -19964,7 +19964,7 @@ namespace MmorpgClient.Localization
         /// <summary>当前所在</summary>
         public const uint UI_GAMEPLAY_1182 = 405221u;
 
-        /// <summary>青岚镇</summary>
+        /// <summary>瀑布镇</summary>
         public const uint UI_GAMEPLAY_1183 = 405222u;
 
         /// <summary>沧澜港</summary>
@@ -20408,7 +20408,7 @@ namespace MmorpgClient.Localization
         /// <summary>暂无帮战战况快照</summary>
         public const uint UI_GUILD_0068 = 402182u;
 
-        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 青岚镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 瀑布镇 / 月汐湾三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
         public const uint UI_GUILD_0069 = 402183u;
 
         /// <summary>重新同步战况</summary>
@@ -20720,10 +20720,10 @@ namespace MmorpgClient.Localization
         /// <summary>帮战限定</summary>
         public const uint UI_GUILD_0172 = 402286u;
 
-        /// <summary>野外三图（沧澜港 / 青岚镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        /// <summary>野外三图（沧澜港 / 瀑布镇 / 月汐湾）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
         public const uint UI_GUILD_0173 = 402287u;
 
-        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 青岚镇 / 月汐湾后由场景自动巡检同步）。</summary>
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 瀑布镇 / 月汐湾后由场景自动巡检同步）。</summary>
         public const uint UI_GUILD_0174 = 402288u;
 
         /// <summary> · 和平免战</summary>

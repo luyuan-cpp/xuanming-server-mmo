@@ -464,7 +464,7 @@ namespace player_appearance
 
 	inline bool IsSafeCitySceneConfig(uint32_t sceneConfigId)
 	{
-		return sceneConfigId == 1u || sceneConfigId == 4u;
+		return sceneConfigId == 1u || sceneConfigId == 34u;
 	}
 
 	// 好友纯绑定外观/手记典藏赠礼规则（严守 7 天好友无拉黑 + 每周 5 笔 + 仅扣真实灵石）。

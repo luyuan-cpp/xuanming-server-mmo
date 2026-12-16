@@ -701,12 +701,12 @@ func (c *Config) ValidateWorldChannelRouting() error {
 }
 
 // WorldMapPlayConfig 控制世界地图总览读模型与双层潮汐(docs/planning/world-map-play-v2.md §2.3–§2.5)。
-// 字段全部 optional,零值即默认开服控图 [1, 6, 3, 4] 与野外潮汐池 [6, 3, 4]。
+// 字段全部 optional,零值即默认开服控图 [1, 6, 3, 34] 与野外潮汐池 [6, 3, 34]。
 type WorldMapPlayConfig struct {
-	// OpenWorldMapIds: 进总览的开放大世界地图名单,不决定先后(下发按地图 ID 升序)。空 = 默认 [1, 6, 3, 4]。
+	// OpenWorldMapIds: 进总览的开放大世界地图名单,不决定先后(下发按地图 ID 升序)。空 = 默认 [1, 6, 3, 34]。
 	OpenWorldMapIds []uint32 `json:",optional"`
 
-	// TideCandidateMapIds: 灵潮与今日旺地轮转的野外地图池。空 = 默认 [6, 3, 4]。
+	// TideCandidateMapIds: 灵潮与今日旺地轮转的野外地图池。空 = 默认 [6, 3, 34]。
 	TideCandidateMapIds []uint32 `json:",optional"`
 
 	// TideIntervalSeconds: 灵潮轮转周期(秒)。0 = 默认 3600; 钳到 [60, 86400]。
@@ -733,8 +733,8 @@ const (
 )
 
 var (
-	defaultOpenWorldMapIds     = []uint32{1, 6, 3, 4}
-	defaultTideCandidateMapIds = []uint32{6, 3, 4}
+	defaultOpenWorldMapIds     = []uint32{1, 6, 3, 34}
+	defaultTideCandidateMapIds = []uint32{6, 3, 34}
 )
 
 // EffectiveOpenWorldMapIds 返回开放大世界地图列表(去重、过滤 0)。

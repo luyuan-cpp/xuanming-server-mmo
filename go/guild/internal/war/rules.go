@@ -157,7 +157,7 @@ type LeylineInfo struct {
 
 var AllLeylines = []LeylineInfo{
 	{ID: 1, SceneConfigID: 6, GuardianBattleConfigID: 401},
-	{ID: 2, SceneConfigID: 4, GuardianBattleConfigID: 402},
+	{ID: 2, SceneConfigID: 34, GuardianBattleConfigID: 402},
 	{ID: 3, SceneConfigID: 3, GuardianBattleConfigID: 403},
 }
 
