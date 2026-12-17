@@ -92,13 +92,6 @@
    "spawn_z": 0.0
   },
   {
-   "id": 7000,
-   "nav_bin_file": "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202/scene.bin",
-   "spawn_x": 123.75,
-   "spawn_y": 110.25,
-   "spawn_z": 0.0
-  },
-  {
    "id": 34,
    "nav_bin_file": "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204/scene.bin",
    "spawn_x": 111.0,

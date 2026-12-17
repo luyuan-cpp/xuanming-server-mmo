@@ -245,7 +245,6 @@ INSTANTIATE_TEST_SUITE_P(
         Batch20261129NavSpec{1, "data/scene_nav_bin/current_maps/main/rebuild-20261204-hd4x-pure-q", 640, 320, 133785, 0.0, 0.0, 320.0, 160.0, 99.0, 252.0},
         Batch20261129NavSpec{40140, "data/scene_nav_bin/current_maps/map40140/pc40140-hd4x-20261202", 288, 192, 24605, 0.0, 4.78125, 134.71875, 91.21875, 46.0, 92.0},
         Batch20261129NavSpec{30, "data/scene_nav_bin/current_maps/map14-courtyard/pc08000-map14-courtyard-hd-v001", 384, 288, 56814, 0.0, 0.0, 192.0, 144.0, 88.75, 73.25},
-        Batch20261129NavSpec{7000, "data/scene_nav_bin/current_maps/map07000/pc07000-hd4x-20261202", 576, 448, 84403, 0.0, 4.234375, 265.3125, 219.765625, 118.75, 145.25},
         Batch20261129NavSpec{34, "data/scene_nav_bin/current_maps/waterfall-town/pc01000-map01-native-20261204", 640, 448, 25021, 0.0, 31.40625, 312.5, 192.59375, 127.125, 200.0}
     ));
 TEST_F(FestivalNavigationTest, MissingChecksumsRejectsRegistrationAndEntry) {
