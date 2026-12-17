@@ -3110,9 +3110,9 @@ Azure Sage*@
 TrialJournalEntryëdesc"íSeaview Causeway Field Boss: gathers wind to mark a target every 3 turns; failing to defend or shield against the next gust breaks your formation.*B
 TrialJournalEntryëdisplay_name"Seaview Causeway ¬∑ Wind Eye*;
 TrialJournalEntryërule_version_name"First-Test Rules*C
-TrialJournalEntryíchapter_name"Vol. IV ¬∑ Three-Realm Bosses*®
-TrialJournalEntryídesc"âWaterfall Town Field Boss: alternates "Yang Bell (+P.DMG)" and "Yin Drum (+M.DMG)" every 2 turns‚Äîadapt both damage types to the rhythm.*C
-TrialJournalEntryídisplay_name"Waterfall Town ¬∑ Bell & Drum*;
+TrialJournalEntryíchapter_name"Vol. IV ¬∑ Three-Realm Bosses*¶
+TrialJournalEntryídesc"áQinglan Town Field Boss: alternates "Yang Bell (+P.DMG)" and "Yin Drum (+M.DMG)" every 2 turns‚Äîadapt both damage types to the rhythm.*A
+TrialJournalEntryídisplay_name"Qinglan Town ¬∑ Bell & Drum*;
 TrialJournalEntryírule_version_name"First-Test Rules*C
 TrialJournalEntryìchapter_name"Vol. IV ¬∑ Three-Realm Bosses*…
 TrialJournalEntryìdesc"™Wavesong Fishing Hamlet Field Boss: alternates "High Tide (Boss DMG Taken -25%)" and "Low Tide (Boss DMG Taken +20%)" every 2 turns‚Äîcharge up and burst during Low Tide.*P
@@ -3421,10 +3421,10 @@ Clear Mind*u
 TrialJournalSeal¨desc"/Clear Seaview Causeway: Gale Eye within 8 turns*+
 TrialJournalSeal¨title"Ride the Gale*]
 TrialJournalSeal≠desc"@Clear without anyone falling unprotected during Gale Eye Assault*-
-TrialJournalSeal≠title"Master the Wind*U
-TrialJournalSealµdesc"8Clear Waterfall Town: Water-Mirror Chime (1‚Äì5 players)*%
-TrialJournalSealµtitle"Breaker*x
-TrialJournalSeal∂desc"[Clear Waterfall Town: Water-Mirror Chime without you or your deployed Pet falling in battle*'
+TrialJournalSeal≠title"Master the Wind*S
+TrialJournalSealµdesc"6Clear Qinglan Town: Water-Mirror Chime (1‚Äì5 players)*%
+TrialJournalSealµtitle"Breaker*v
+TrialJournalSeal∂desc"YClear Qinglan Town: Water-Mirror Chime without you or your deployed Pet falling in battle*'
 TrialJournalSeal∂title"	Unscathed*Å
 TrialJournalSeal∑desc"dClear after landing direct Physical damage during Yang Chime and direct Magic damage during Yin Drum*,
 TrialJournalSeal∑title"Resonant Chime*V

@@ -150,11 +150,11 @@ func TestPublishWorldChannelDirectoriesForZone_PublishesWorldMapOverview(t *test
 			seedSceneMembers(mr, sceneID, players)
 		}
 	}
-	seedMap(1, 10001, 10)     // >=8 -> CROWDED
-	seedMap(9000, 60001, 3)   // 1..7 -> ACTIVE
-	seedMap(23007, 30001, 2)  // 1..7 -> ACTIVE（默认开放野外图）
-	seedMap(34, 40001, 0)     // 0 -> QUIET
-	seedMap(15, 100001, 20)   // 不在 OpenWorldMapIds [1,34,9000,23007]，不应进入总览
+	seedMap(1, 10001, 10)    // >=8 -> CROWDED
+	seedMap(9000, 60001, 3)  // 1..7 -> ACTIVE
+	seedMap(23007, 30001, 2) // 1..7 -> ACTIVE（默认开放野外图）
+	seedMap(34, 40001, 0)    // 0 -> QUIET
+	seedMap(15, 100001, 20)  // 不在 OpenWorldMapIds [1,34,9000,23007]，不应进入总览
 
 	now := time.Unix(2*3600+600, 0).UTC() // roundIndex=2 -> candidates[2]=34 灵潮激活中
 	// 放一名在场的神秘商人到地图 34。
