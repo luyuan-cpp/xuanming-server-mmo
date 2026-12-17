@@ -3133,14 +3133,14 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
     const auto* habitat = DungeonTableManager::Instance().FindByIdSilent(202).first;
     ASSERT_NE(habitat, nullptr);
     ASSERT_EQ(habitat->allow_pet_capture(), 1u);
-    ASSERT_EQ(habitat->scene_id(), 6u);
+    ASSERT_EQ(habitat->scene_id(), 9000u);
 
     const SceneEntity scene = tlsEcs.sceneRegistry.create();
     auto& sceneInfo = tlsEcs.sceneRegistry.emplace<SceneInfoComp>(scene);
     sceneInfo.set_scene_config_id(1);
     tlsEcs.actorRegistry.emplace<SceneEntityComp>(player, SceneEntityComp{scene});
 
-    // 身在主城(1)请求沧澜港栖息地(202)：必须被场景校验拒绝。
+    // 身在主城(1)请求观海长堤栖息地(202)：必须被场景校验拒绝。
     {
         auto req = MakePrepareRequest(playerId, 807);
         req.set_battle_config_id(202);
@@ -3159,8 +3159,8 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 切到沧澜港(6)请求沧澜港栖息地(202)：通过场景校验，放行至快照阶段。
-    sceneInfo.set_scene_config_id(6);
+    // 切到观海长堤(9000)请求观海长堤栖息地(202)：通过场景校验，放行至快照阶段。
+    sceneInfo.set_scene_config_id(9000);
     {
         auto req = MakePrepareRequest(playerId, 809);
         req.set_battle_config_id(202);
@@ -3169,18 +3169,18 @@ TEST_F(PlayerBattleSettlementTest, PrepareWildPetHabitatRequiresMatchingWildScen
         EXPECT_EQ(resp.error_message().id(), kRefusedAtSnapshot);
     }
 
-    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([6,3,4], 3600s 周期 / 2400s 激活)。
+    // 灵潮珍兽潮副本表项与确定性灵潮窗口判定([9000,23007,34], 3600s 周期 / 2400s 激活)。
     const auto* tideHabitat = DungeonTableManager::Instance().FindByIdSilent(212).first;
     ASSERT_NE(tideHabitat, nullptr);
     EXPECT_EQ(tideHabitat->allow_pet_capture(), 1u);
-    EXPECT_EQ(tideHabitat->scene_id(), 6u);
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 6u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 6u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 6u));
-    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 3u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 3u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 4u));
-    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 6u));
+    EXPECT_EQ(tideHabitat->scene_id(), 9000u);
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(0ull, 9000u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(2399ull, 9000u));
+    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(2400ull, 9000u));
+    EXPECT_FALSE(PlayerBattleSystem::IsWorldTideActiveOnScene(100ull, 23007u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(3600ull, 23007u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(7200ull, 34u));
+    EXPECT_TRUE(PlayerBattleSystem::IsWorldTideActiveOnScene(10800ull, 9000u));
 
     tlsEcs.actorRegistry.remove<SceneEntityComp>(player);
     tlsEcs.sceneRegistry.destroy(scene);

@@ -2813,7 +2813,7 @@ namespace MmorpgClient.Localization
         /// <summary>残局切磋，胜负都记进败局册</summary>
         public const uint GAME_CITYNPC_0027 = 303435u;
 
-        /// <summary>灵潮将起，结伴往沧澜港寻宠</summary>
+        /// <summary>灵潮将起，结伴往观海长堤寻宠</summary>
         public const uint GAME_CITYNPC_0028 = 303436u;
 
         /// <summary>茶凉莫催，先看这一手五行相生</summary>
@@ -3122,7 +3122,7 @@ namespace MmorpgClient.Localization
         /// <summary>南门通衢</summary>
         public const uint GAME_CITYNPC_0130 = 303538u;
 
-        /// <summary>归元城通沧澜港、听涛渔寨与瀑布镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
+        /// <summary>归元城通观海长堤、听涛渔寨与瀑布镇，灵潮每时辰轮换不催人。你若正好要出海寻宠打本，顺路替街坊捎个信物也挺有意思。</summary>
         public const uint GAME_CITYNPC_0131 = 303539u;
 
         /// <summary>三图灵潮轮转直传，不限时顺路捎物随时可接！</summary>
@@ -3329,13 +3329,13 @@ namespace MmorpgClient.Localization
         /// <summary>见闻 · 听涛归舟</summary>
         public const uint GAME_CITYNPC_0199 = 303607u;
 
-        /// <summary>沧澜港 · 鸟谱青墨</summary>
+        /// <summary>观海长堤 · 鸟谱青墨</summary>
         public const uint GAME_CITYNPC_0200 = 303608u;
 
-        /// <summary>替桑听雨捎一盒调好的青松墨去沧澜港，不限时，顺路登岛抓宠或打本即可送达。</summary>
+        /// <summary>替桑听雨捎一盒调好的青松墨去观海长堤，不限时，顺路登岛抓宠或打本即可送达。</summary>
         public const uint GAME_CITYNPC_0201 = 303609u;
 
-        /// <summary>青松墨已稳稳留在沧澜港亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
+        /// <summary>青松墨已稳稳留在观海长堤亭台石案上，听雨的鸟谱终于添上了远岛第一笔青羽。</summary>
         public const uint GAME_CITYNPC_0202 = 303610u;
 
         /// <summary>听涛渔寨 · 渡船麻缆</summary>
@@ -3743,7 +3743,7 @@ namespace MmorpgClient.Localization
         /// <summary>救援目标：8 回合内击败首领并保全友方护卫存活（阵亡即失败）</summary>
         public const uint GAME_CORELOOP_0082 = 300656u;
 
-        /// <summary>沧澜港 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）</summary>
+        /// <summary>观海长堤 · 风眼引风（每 3 回合蓄风点名，防御或护盾化劲免倒地）</summary>
         public const uint GAME_CORELOOP_0083 = 300657u;
 
         /// <summary>风眼蓄风点名时使用一键化劲防御或套盾，可点亮「御风」战法印</summary>
@@ -3956,7 +3956,7 @@ namespace MmorpgClient.Localization
         /// <summary>调整装备词条、灵宠技能或赛季印后可随时重开，无次数惩罚。</summary>
         public const uint GAME_CORELOOP_0153 = 300727u;
 
-        /// <summary>卷四明雷 · 沧澜港</summary>
+        /// <summary>卷四明雷 · 观海长堤</summary>
         public const uint GAME_CORELOOP_0154 = 300728u;
 
         /// <summary>卷四明雷 · 瀑布镇</summary>
@@ -3968,7 +3968,7 @@ namespace MmorpgClient.Localization
         /// <summary>稳健化解风眼强袭，无人未防护倒地过关</summary>
         public const uint GAME_CORELOOP_0157 = 300731u;
 
-        /// <summary>历时 {0} 回合攻克沧澜港明雷</summary>
+        /// <summary>历时 {0} 回合攻克观海长堤明雷</summary>
         public const uint GAME_CORELOOP_0158 = 300732u;
 
         /// <summary>阳钟物理与阴鼓法术双系应律破阵</summary>
@@ -6182,7 +6182,7 @@ namespace MmorpgClient.Localization
         /// <summary>网络通信异常：</summary>
         public const uint GAME_GUILD_0245 = 301450u;
 
-        /// <summary>沧澜港 · 灵脉</summary>
+        /// <summary>观海长堤 · 灵脉</summary>
         public const uint GAME_GUILD_0246 = 301451u;
 
         /// <summary>瀑布镇 · 灵脉</summary>
@@ -6197,7 +6197,7 @@ namespace MmorpgClient.Localization
         /// <summary>归元城（安全区）</summary>
         public const uint GAME_GUILD_0250 = 301455u;
 
-        /// <summary>沧澜港</summary>
+        /// <summary>观海长堤</summary>
         public const uint GAME_GUILD_0251 = 301456u;
 
         /// <summary>听涛渔寨</summary>
@@ -12650,7 +12650,7 @@ namespace MmorpgClient.Localization
         /// <summary>单人 / 组队均可挑战（仅困难 · 需先通任意普通试炼）</summary>
         public const uint GAME_TRIALJOURNAL_0064 = 303323u;
 
-        /// <summary>需前往沧澜港挑战明雷首领（1–5人）</summary>
+        /// <summary>需前往观海长堤挑战明雷首领（1–5人）</summary>
         public const uint GAME_TRIALJOURNAL_0065 = 303324u;
 
         /// <summary>需前往瀑布镇挑战明雷首领（1–5人）</summary>
@@ -12974,7 +12974,7 @@ namespace MmorpgClient.Localization
         /// <summary>灵潮休歇</summary>
         public const uint GAME_WORLDTRAVEL_0047 = 303870u;
 
-        /// <summary>沧澜港 · 灵宠栖息地</summary>
+        /// <summary>观海长堤 · 灵宠栖息地</summary>
         public const uint GAME_WORLDTRAVEL_0048 = 303871u;
 
         /// <summary>仙风灵禽</summary>
@@ -15227,7 +15227,7 @@ namespace MmorpgClient.Localization
         /// <summary>二阶段 · 破釜决战</summary>
         public const uint UI_CORELOOP_0009 = 400624u;
 
-        /// <summary>沧澜港 · 明雷</summary>
+        /// <summary>观海长堤 · 明雷</summary>
         public const uint UI_CORELOOP_0010 = 400625u;
 
         /// <summary>瀑布镇 · 明雷</summary>
@@ -20408,7 +20408,7 @@ namespace MmorpgClient.Localization
         /// <summary>暂无帮战战况快照</summary>
         public const uint UI_GUILD_0068 = 402182u;
 
-        /// <summary>无匹配池 0 秒直打 · 沧澜港 / 瀑布镇 / 听涛渔寨三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
+        /// <summary>无匹配池 0 秒直打 · 观海长堤 / 瀑布镇 / 听涛渔寨三灵脉争夺 · 四档周战功宝箱与江湖追杀令。</summary>
         public const uint UI_GUILD_0069 = 402183u;
 
         /// <summary>重新同步战况</summary>
@@ -20720,10 +20720,10 @@ namespace MmorpgClient.Localization
         /// <summary>帮战限定</summary>
         public const uint UI_GUILD_0172 = 402286u;
 
-        /// <summary>野外三图（沧澜港 / 瀑布镇 / 听涛渔寨）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
+        /// <summary>野外三图（观海长堤 / 瀑布镇 / 听涛渔寨）路上任意异帮点选直打；归元城永久安全区；第 12 回合起触发「决胜煞气」防拖局。</summary>
         public const uint UI_GUILD_0173 = 402287u;
 
-        /// <summary>当前视野内暂无扫描到的异帮玩家（进入沧澜港 / 瀑布镇 / 听涛渔寨后由场景自动巡检同步）。</summary>
+        /// <summary>当前视野内暂无扫描到的异帮玩家（进入观海长堤 / 瀑布镇 / 听涛渔寨后由场景自动巡检同步）。</summary>
         public const uint UI_GUILD_0174 = 402288u;
 
         /// <summary> · 和平免战</summary>

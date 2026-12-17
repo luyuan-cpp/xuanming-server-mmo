@@ -117,57 +117,6 @@ TEST_F(SceneSpawnTest, ReentryPreservesLegalPositionWhileMapTravelUsesDestinatio
     }
 }
 
-TEST_F(SceneSpawnTest, CanglanHarborLoadedMapRoutesReachPiersMarketAndBlockWater) {
-    SelectScene(6);
-    auto* nav = SceneNavManager::Instance().Get(6);
-    ASSERT_NE(nullptr, nav);
-    ASSERT_TRUE(nav->versionedMask);
-    ASSERT_TRUE(NavQuerySystem::RequiresNavigation(6));
-    const auto spawn = SceneSpawnSystem::DefaultSpawnFor(6);
-    EXPECT_NEAR(129.4218017965555, spawn.x(), 1e-9);
-    EXPECT_NEAR(23.110906512290242, spawn.y(), 1e-9);
-    EXPECT_DOUBLE_EQ(0, spawn.z());
-    // 沧澜港双节共享导航关键地标（中央石阶、中央码头、北鱼市、北码头、船厂前场），服务端 Z-up 坐标。
-    for (const auto& [x, y] : {std::pair{126.221802367, 120.889067839},
-                               std::pair{120.533616179, 148.266339535},
-                               std::pair{242.844505022, 239.644502001},
-                               std::pair{247.466325457, 288.710859205},
-                               std::pair{44.4445403606, 196.266330985}}) {
-        Location goal;
-        goal.set_x(x); goal.set_y(y);
-        std::vector<Location> route;
-        ASSERT_TRUE(NavQuerySystem::FindPath(*nav, spawn, goal, route)) << x << ',' << y;
-        ASSERT_GE(route.size(), 2U);
-        EXPECT_NEAR(spawn.x(), route.front().x(), .02);
-        EXPECT_NEAR(spawn.y(), route.front().y(), .02);
-        EXPECT_NEAR(goal.x(), route.back().x(), .02);
-        EXPECT_NEAR(goal.y(), route.back().y(), .02);
-        for (size_t i = 1; i < route.size(); ++i) {
-            Location accepted;
-            ASSERT_TRUE(NavQuerySystem::ValidateMove(*nav, route[i - 1], route[i], accepted)) << i;
-        }
-        SetPosition(goal.x(), goal.y(), 0);
-        EXPECT_FALSE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-        ExpectPosition(goal);
-    }
-    // 不可走水域位置进图应回落到出生点。
-    SetPosition(159.99997509270906, 270.22177312672136, 0);
-    EXPECT_TRUE(SceneSpawnSystem::EnsureValidEnterLocation(player, scene));
-    ExpectPosition(spawn);
-    // 水域、官署室内、右侧与底部填充边必须全部阻挡。
-    for (const auto& [x, y] : {std::pair{159.99997509270906, 270.22177312672136},
-                               std::pair{230.75541780441995, 195.55542048290374},
-                               std::pair{99.19998592212798, 142.22179592549801},
-                               std::pair{190.2217909671366, 145.0663401044905},
-                               std::pair{256.84799844026566, 331.99881315231323},
-                               std::pair{-15.60754930973053, 72.17365503311157}}) {
-        Location blocked, accepted;
-        blocked.set_x(x); blocked.set_y(y);
-        EXPECT_FALSE(NavQuerySystem::SnapToMesh(*nav, blocked, accepted)) << x << ',' << y;
-        EXPECT_FALSE(NavQuerySystem::ValidateMove(*nav, spawn, blocked, accepted)) << x << ',' << y;
-    }
-}
-
 TEST_F(SceneSpawnTest, SummitSnowLoadedMapRoutesReachShrineTerraceLowerPoolAndBlockObstacles) {
     SelectScene(18000);
     auto* nav = SceneNavManager::Instance().Get(18000);
@@ -243,8 +192,8 @@ TEST_F(SceneSpawnTest, Batch20261129LoadedMapsRouteAllLandmarksBlockObstaclesAnd
          {{272.0, 83.00000000000001}, {233.5, 108.0}, {143.0, 81.5}, {207.0, 219.0}, {190.0, 150.0}},
          {190.0, 150.0}},
         {23007, 75.625, 108.75,
-         {{88.125, 58.125}, {51.875, 90.0}, {38.125, 200.0}, {116.875, 72.5}, {198.125, 43.75}, {264.375, 81.25}},
-         {{20.0, 37.5}, {20.0, 218.75}, {44.375, 130.625}, {119.375, 106.25}, {210.0, 87.5}},
+         {{88.125, 58.125}, {51.875, 90.0}, {30.625, 200.0}, {116.875, 72.5}, {198.125, 43.75}, {264.375, 81.25}},
+         {{20.0, 37.5}, {20.0, 218.75}, {44.375, 130.625}, {110.0, 40.0}, {210.0, 87.5}},
          {44.375, 130.625}},
         {1, 64.0, 150.0,
          {{132.5, 35.0}, {103.75, 40.0}, {96.0, 208.0}, {140.625, 273.75}, {70.625, 65.0}, {28.0, 240.0}, {21.0, 266.0}, {11.0, 131.0}, {20.0, 29.0}, {70.0, 252.0}},

@@ -1519,8 +1519,8 @@ namespace
 
 bool PlayerBattleSystem::IsWorldTideActiveOnScene(uint64_t nowUnixSec, uint32_t sceneConfigId)
 {
-	// shortcut: uses default tide schedule [6,3,4]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
-	constexpr std::array<uint32_t, 3> kTideCandidates = {6u, 3u, 4u};
+	// shortcut: uses default tide schedule [9000,23007,34]/3600s/2400s, read WorldMapOverview snapshot if ops customizes tide schedule
+	constexpr std::array<uint32_t, 3> kTideCandidates = {9000u, 23007u, 34u};
 	constexpr uint64_t kTideIntervalSec = 3600ull;
 	constexpr uint64_t kTideDurationSec = 2400ull;
 	if (sceneConfigId == 0u || (nowUnixSec % kTideIntervalSec) >= kTideDurationSec)
@@ -1682,7 +1682,7 @@ void PlayerBattleSystem::PrepareBattle(const ::PrepareBattleRequest& request, ::
 			return;
 		}
 	}
-	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（沧澜港6 / 瀑布镇34 / 听涛渔寨23007），防原地跨图偷开。
+	// 卷四·三境明雷野外首领试炼（boss_trial_kind 12..14）：玩家必须身处对应野外图（观海长堤9000 / 瀑布镇34 / 听涛渔寨23007），防原地跨图偷开。
 	if (turnbattle::IsWildBossTrialKind(bossTrialKind) && dungeonRow != nullptr && dungeonRow->scene_id() > 1u)
 	{
 		uint32_t currentSceneConfigId = 0;

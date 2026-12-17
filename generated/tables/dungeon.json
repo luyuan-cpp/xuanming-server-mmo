@@ -243,7 +243,7 @@
     203
    ],
    "round_limit": 15,
-   "scene_id": 6,
+   "scene_id": 9000,
    "time_limit": 900
   },
   {
@@ -288,7 +288,7 @@
     213
    ],
    "round_limit": 15,
-   "scene_id": 6,
+   "scene_id": 9000,
    "time_limit": 900
   },
   {
@@ -441,7 +441,7 @@
     112
    ],
    "round_limit": 12,
-   "scene_id": 6,
+   "scene_id": 9000,
    "time_limit": 720
   },
   {
@@ -525,7 +525,7 @@
     401
    ],
    "round_limit": 0,
-   "scene_id": 6,
+   "scene_id": 9000,
    "time_limit": 1800
   },
   {

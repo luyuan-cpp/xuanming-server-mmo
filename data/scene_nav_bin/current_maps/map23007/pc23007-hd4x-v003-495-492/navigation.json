@@ -31,11 +31,11 @@
     }
   },
   "stats": {
-    "walkableCells": 44545,
+    "walkableCells": 106004,
     "totalCells": 327680,
     "componentCount": 1,
     "componentSizes": [
-      44545
+      106004
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -78,12 +78,12 @@
       "se_beach": {
         "pixel": [
           12800.0,
-          18040.0
+          18520.0
         ],
         "world": {
           "x": 200.0,
           "y": 0.0,
-          "z": 38.125
+          "z": 30.625
         },
         "component": 0
       },
@@ -356,7 +356,7 @@
     ],
     "maximumListedRouteSecondsAt18": 36.59808600046363,
     "separatedRoutes": [],
-    "maskSha256": "119975ae4f9ef1c47b1ddbaabfa38b7a39d7da6b072d8f449d19267f7d272443",
+    "maskSha256": "749f978f2323565d586f5a74ab0ea0cec5f01619c78b31825e8850fe1cc0310e",
     "maskBytes": 40960,
     "engineAccepted": false,
     "serverNavigationPublished": false
