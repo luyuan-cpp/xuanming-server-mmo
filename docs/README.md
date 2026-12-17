@@ -648,6 +648,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [cpp-text-template-libraries-20261021.md](notes/cpp-text-template-libraries-20261021.md) — C++ 文本模板库选型建议（2026-10-21）
 - [currency-crash-window-verification.md](notes/currency-crash-window-verification.md) — CurrencyComp 崩溃窗口验证方案
 - [event-priority.md](notes/event-priority.md) — Events · [EN](notes/event-priority_en.md) · [中文](notes/event-priority_zh.md)
+- [fixed-point-lockstep-and-state-sync-replay-qa-20261217.md](notes/fixed-point-lockstep-and-state-sync-replay-qa-20261217.md) — UE/Unity 定点数、MOBA/RTS 帧同步架构与状态同步录像回放——完整问答记录
 - [function-extraction-reasoning.md](notes/function-extraction-reasoning.md) — 函数提取的思考话术
 - [gameplay-introduction-and-resources-research-2026-09-01.md](notes/gameplay-introduction-and-resources-research-2026-09-01.md) — Gameplay 是什么：入门文章与开源项目
 - [github-survivors-like-games-research-2026-08-27.md](notes/github-survivors-like-games-research-2026-08-27.md) — GitHub 幸存者割草类游戏源码调研
