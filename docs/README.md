@@ -644,6 +644,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [2026-09-14-network-failures-and-process-pauses.md](notes/2026-09-14-network-failures-and-process-pauses.md) — 游戏服务器网络故障、网络分区与进程暂停：一手来源调研
 - [2026-09-14-network-failures-and-process-pauses-verification.md](notes/2026-09-14-network-failures-and-process-pauses-verification.md) — 网络故障与进程暂停调研：独立证据复核
 - [code-rigor-complete-qa-2026-09-23.md](notes/code-rigor-complete-qa-2026-09-23.md) — 如何提升写代码的严谨性——完整问答记录
+- [config-switch-and-se-principles-complete-qa-20261217.md](notes/config-switch-and-se-principles-complete-qa-20261217.md) — 配置开关解耦与软件工程「道 · 法 · 术」——完整问答与全景文档
 - [cpp-text-template-libraries-20261021.md](notes/cpp-text-template-libraries-20261021.md) — C++ 文本模板库选型建议（2026-10-21）
 - [currency-crash-window-verification.md](notes/currency-crash-window-verification.md) — CurrencyComp 崩溃窗口验证方案
 - [event-priority.md](notes/event-priority.md) — Events · [EN](notes/event-priority_en.md) · [中文](notes/event-priority_zh.md)
