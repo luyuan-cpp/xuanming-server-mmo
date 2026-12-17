@@ -658,6 +658,7 @@ Redis 物理水平扩展的选定方案（玩家域 Redis Cluster 按 `{player_i
 - [redis-oom-data-safety-qa-record.md](notes/redis-oom-data-safety-qa-record.md) — Redis OOM / 数据安全 / 千万在线 — Q&A 决策记录
 - [server-crash-memory-debugging-qa.md](notes/server-crash-memory-debugging-qa.md) — 游戏服务器线上崩溃和内存问题排查问答
 - [todo_zh.md](notes/todo_zh.md) — 工程待办 / 设计备忘 · [EN](notes/todo_en.md)
+- [zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md](notes/zero-cognitive-load-code-patterns-cpp-java-qa-20261217.md) — 不给业务增加认知负担的代码实现全景与 C++ / Java 落地——完整问答记录
 
 ### 笔记(`notes/moba/`)
 
