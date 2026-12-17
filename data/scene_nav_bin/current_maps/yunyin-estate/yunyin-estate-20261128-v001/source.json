@@ -50,11 +50,11 @@
   "sourceMasterBytes": 9926204,
   "navigationPlanPath": "Docs/VerificationEvidence/yunyin-estate-20261128-v001/navigation-plan.json",
   "navigationPlanSha256": "47511e38d237a520ae7f88b47da6edd0c1377eb3698c243ffa009dbd0b552d82",
-  "navigationSha256": "2773032169ce1eecf53ac7b0082f8dfd712c3ee10f69d82123ffe7ea7ab53830",
-  "walkmaskSha256": "1c24240c803c98d01508507c33d89c159c6b359889f5dbf2d62114de32affa5d",
-  "walkmaskPackedSha256": "ef75a6ae27efff5bce8806adbbf776b343fc4ff9b6a3933cf5d2343c915ec7d0",
+  "navigationSha256": "7f265ff852be3c799f3e532c239aa091cd72e1148dfb74a5f9941cb587898e26",
+  "walkmaskSha256": "65a7989319104508b2ce469b5f0db728af10311c01d3751f9be5c19f33be1d6a",
+  "walkmaskPackedSha256": "0cf027496c17f81f368f9b1b152bb07ee029de2eaa82443e00f1912a45de89d4",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
-  "walkableCellCount": 24736,
+  "walkableCellCount": 24992,
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false
 }

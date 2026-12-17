@@ -238,7 +238,7 @@ INSTANTIATE_TEST_SUITE_P(
     Batch20261129Maps,
     Batch20261129CurrentMapNavigationTest,
     ::testing::Values(
-        Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 24736, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
+        Batch20261129NavSpec{15, "data/scene_nav_bin/current_maps/yunyin-estate/yunyin-estate-20261128-v001", 512, 256, 24992, 0.0, 6.5, 216.0, 121.5, 64.25, 232.25},
         Batch20261129NavSpec{19000, "data/scene_nav_bin/current_maps/map19000/pc19000-hd4x-20261202-v001", 324, 324, 22503, 0.0, 0.0, 160.0, 160.0, 122.25, 76.75},
         Batch20261129NavSpec{9000, "data/scene_nav_bin/current_maps/map09000/pc09000-shoreline-v006-runtime2048-20261204", 218, 181, 12601, 0.0, 0.0, 400.0, 360.0, 272.0, 83.00000000000001},
         Batch20261129NavSpec{23007, "data/scene_nav_bin/current_maps/map23007/pc23007-hd4x-v003-495-492", 512, 640, 106004, 0.0, 7.5, 250.0, 312.5, 44.375, 130.625},

@@ -36,11 +36,11 @@
     }
   },
   "stats": {
-    "walkableCells": 20563,
+    "walkableCells": 24992,
     "totalCells": 131072,
     "componentCount": 1,
     "componentSizes": [
-      20563
+      24992
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -458,6 +458,6 @@
         }
       }
     },
-    "maskSha256": "0f6cd0570f4ffbe9ec271b681f179cb4d50f6b990a9e5c2b27ad22ea5b96970d"
+    "maskSha256": "0cf027496c17f81f368f9b1b152bb07ee029de2eaa82443e00f1912a45de89d4"
   }
 }
