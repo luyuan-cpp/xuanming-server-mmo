@@ -6,20 +6,22 @@
 
 > **权限提醒**：遵循 [AGENTS.md §9](naming-and-boundaries.md#2-禁止事项与权限边界9)，新机器初始化或发现缺失必装 Skill 时，由开发者确认/授权后按本文件脚本一键安装。
 
-## 1. 本机实装的必装仓库总表（8 个仓库，共 618 个 Skills + CLI）
+## 1. 本机实装的必装仓库总表（10 个核心工程仓库，含 > ponytail 高星补录）
 
-> Star 数与实装数量核对日期：2026-11-21。新电脑按第 2 节脚本跑完即可 1:1 复原全部 618 个技能（按厉害程度精选梯队见 [ai-skills-ranking.md](ai-skills-ranking.md)）。
+> Star 数核对日期：**2026-12-21**。新电脑按第 2 节脚本跑完即可复原全部核心技能（按厉害程度精选梯队见 [ai-skills-ranking.md](ai-skills-ranking.md)）。
 
-| 序号 | 仓库 / 工具 | GitHub 地址 | Stars（2026-11） | 实装数量 | 核心用途 |
+| 序号 | 仓库 / 工具 | GitHub 地址 | Stars（2026-12-21） | 实装数量 | 核心用途 |
 |---:|---|---|---:|---:|---|
-| 1 | **mattpocock/skills**（指定必装） | https://github.com/mattpocock/skills | ~32.9 万 | 39 | 实战型软件工程工作流 Skill 集（规划、拆解、代码评审、TDD 等） |
-| 2 | **DietrichGebert/ponytail**（指定必装） | https://github.com/DietrichGebert/ponytail | ~19.6 万 | 6 | 懒惰资深工程师模式：最小改动完整解决问题、反过度工程与 bloat、代码审计与评审 |
-| 3 | **obra/superpowers** | https://github.com/obra/superpowers | ~32.3 万 | 14 | 完整软件工程 Skill 框架（头脑风暴、分步计划、系统化调试、严格 TDD、代码评审） |
-| 4 | **affaan-m/ECC** | https://github.com/affaan-m/ECC | ~30.8 万 | 327 | 多 Agent 工程效能体系（编码规范、安全审查、记忆与研究优先开发流程） |
-| 5 | **anthropics/skills** | https://github.com/anthropics/skills | ~19.8 万 | 20 | Anthropic 官方公共 Agent Skills 仓库（标准 SKILL.md 参考与核心能力集） |
-| 6 | **addyosmani/agent-skills** | https://github.com/addyosmani/agent-skills | ~11.9 万 | 26 | 生产级代码工程 Skills（五维代码评审、需求拷问、TDD、架构与性能排查） |
-| 7 | **wshobson/agents** | https://github.com/wshobson/agents | ~4.3 万 | 185 | 跨工具多语言工程 Plugins/Agents/Skills 合集（原生适配 Claude / Codex / Cursor / Antigravity / Copilot） |
-| 8 | **Graphify-Labs/graphify**（`graphifyy`） | https://github.com/Graphify-Labs/graphify | ~15.1 万 | 1（CLI + Skill） | 本地确定性 AST 解析，将代码库/文档/Schema 转为可查询知识图谱（支持 Claude / Codex / Cursor / Gemini / Antigravity / Copilot） |
+| 1 | **morluto/rea**（2026-12 补录，> ponytail） | https://github.com/morluto/rea | ~50.6 万 | 8 | 应用行为与原生二进制逆向分析、协议/架构重构 Agent Skills |
+| 2 | **mattpocock/skills**（指定必装） | https://github.com/mattpocock/skills | ~35.4 万 | 39 | 实战型软件工程工作流 Skill 集（规划、拆解、代码评审、TDD 等） |
+| 3 | **obra/superpowers** | https://github.com/obra/superpowers | ~34.1 万 | 15 | 完整软件工程 Skill 框架（头脑风暴、分步计划、系统化调试、严格 TDD、代码评审） |
+| 4 | **affaan-m/ECC** | https://github.com/affaan-m/ECC | ~32.6 万 | 核心精选 + 全量索引 | 多 Agent 工程效能体系（编码规范、安全审查、记忆与研究优先开发流程） |
+| 5 | **multica-ai/andrej-karpathy-skills**（2026-12 补录，> ponytail） | https://github.com/multica-ai/andrej-karpathy-skills | ~24.2 万 | 1（规则 + Skill） | 源自 Andrej Karpathy 的 LLM 编码防踩坑行为准则（先想后写、极简改动、目标驱动验证） |
+| 6 | **DietrichGebert/ponytail**（指定必装） | https://github.com/DietrichGebert/ponytail | ~21.7 万 | 7（原生插件 + 规则） | 懒惰资深工程师模式：最小改动完整解决问题、反过度工程与 bloat、代码审计与评审 |
+| 7 | **anthropics/skills** | https://github.com/anthropics/skills | ~21.0 万 | 20 | Anthropic 官方公共 Agent Skills 仓库（标准 SKILL.md 参考与核心能力集） |
+| 8 | **Graphify-Labs/graphify**（`graphifyy`） | https://github.com/Graphify-Labs/graphify | ~16.3 万 | 1（CLI + Skill） | 本地确定性 AST 解析，将代码库/文档/Schema 转为可查询知识图谱（支持 Claude / Codex / Cursor / Gemini / Antigravity / Copilot） |
+| 9 | **addyosmani/agent-skills** | https://github.com/addyosmani/agent-skills | ~12.6 万 | 26 | 生产级代码工程 Skills（五维代码评审、需求拷问、TDD、架构与性能排查） |
+| 10 | **wshobson/agents** | https://github.com/wshobson/agents | ~4.4 万 | 186 | 跨工具多语言工程 Plugins/Agents/Skills 合集（原生适配 Claude / Codex / Cursor / Antigravity / Copilot） |
 
 ### 附：其他按需可选（≥ 2 万 Star，本机未全量安装）
 - **Egonex-AI/Understand-Anything**（https://github.com/Egonex-AI/Understand-Anything ，~9.3 万 star）：代码库交互式知识图谱。
@@ -38,6 +40,8 @@
 cmd /c "npx --yes skills add mattpocock/skills -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
 cmd /c "npx --yes skills add DietrichGebert/ponytail -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
 cmd /c "npx --yes skills add obra/superpowers -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
+cmd /c "npx --yes skills add multica-ai/andrej-karpathy-skills -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
+cmd /c "npx --yes skills add morluto/rea -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
 cmd /c "npx --yes skills add addyosmani/agent-skills -g -a claude-code codex gemini-cli antigravity cursor github-copilot -s * -y --copy"
 
 # ============================================================
@@ -130,9 +134,17 @@ graphify install --platform agents
 - 仓库：https://github.com/Graphify-Labs/graphify
 - 技能列表：`graphify`（通过 `graphifyy` CLI 分发到 `~/.agents/skills/graphify`、`~/.claude/skills/graphify`、`~/.codex/skills/graphify`、`~/.gemini/config/skills/graphify`、`~/.gemini/skills/graphify`、`~/.copilot/skills/graphify`）
 
+### 4.9 `morluto/rea`（8 个，2026-12 补录，> ponytail）
+- 仓库：https://github.com/morluto/rea
+- 技能列表：`rea-analysis-optimization`、`rea-artifact-format`、`rea-bug-fix`、`rea-changelog-update`、`rea-ci-tests-audit`、`rea-tool-design`、`reverse-engineer-anything` 等应用行为与原生二进制逆向分析技能
+
+### 4.10 `multica-ai/andrej-karpathy-skills`（1 个，2026-12 补录，> ponytail）
+- 仓库：https://github.com/multica-ai/andrej-karpathy-skills
+- 技能列表：`karpathy-guidelines`（+ 规则 `CLAUDE.md` / `AGENTS.md`，覆盖 Think Before Coding、Simplicity First、Surgical Changes、Goal-Driven Execution）
+
 ---
 
-## 6. 必装游戏开发专项 Skills（38 仓全量，来源于 `luyuan-cpp/gamedev-agent-skills-list`，2026-12-09 负责人强制）
+## 6. 必装游戏开发专项 Skills（39 仓全量，来源于 `luyuan-cpp/gamedev-agent-skills-list`，2026-12-21 补录 `CoplayDev/unity-mcp`）
 
 > **一键安装脚本（全相对路径，换电脑直接跑）**：
 > ```powershell
@@ -140,9 +152,9 @@ graphify install --platform agents
 > # 已克隆仅更新与重建三端同步：
 > pwsh -NoProfile -File scripts/install-gamedev-skills.ps1 -UpdateExisting
 > ```
-> 脚本自动把全部 **38 个仓库** 浅克隆落盘至 `~/.agents/gamedev-skills-repos/`（超大演示仓自动稀疏检出仅拉取 SKILL/规则/文档，生成 `INDEX.json` 与 `CATALOG.md`），并将 **96 项核心高频游戏开发 Skill + 38 仓总路由 (`gamedev-skills-hub`)** 同步安装到 **Codex (`~/.codex/skills`)、Claude Code (`~/.claude/skills`)、Antigravity (`~/.gemini/config/skills`)、Copilot (`~/.copilot/skills`) 与 `~/.agents/skills`**，同时自动保持 Claude/Antigravity 原生 `ponytail` 插件零重名去重。
+> 脚本自动把全部 **39 个仓库** 浅克隆落盘至 `~/.agents/gamedev-skills-repos/`（超大演示仓自动稀疏检出仅拉取 SKILL/规则/文档，生成 `INDEX.json` 与 `CATALOG.md`），并将 **核心高频游戏开发 Skill + 39 仓总路由 (`gamedev-skills-hub`)** 同步安装到 **Codex (`~/.codex/skills`)、Claude Code (`~/.claude/skills`)、Antigravity (`~/.gemini/config/skills`)、Copilot (`~/.copilot/skills`) 与 `~/.agents/skills`**，同时自动保持 Claude/Antigravity 原生 `ponytail` 插件零重名去重。
 
-### 6.1 全部 38 个必装游戏开发仓库明细
+### 6.1 全部 39 个必装游戏开发仓库明细
 
 | 分类 | 仓库 | 核心覆盖 |
 |---|---|---|
@@ -169,7 +181,8 @@ graphify install --platform agents
 | | `GenielabsOpenSource/spine-animation-ai` | Spine 2D 角色骨骼自动绑定与动作生成 |
 | | `with-pebbly/aseprite-ai-artist` | 直连 Aseprite 绘制像素角色与帧动画 |
 | | `majidmanzarpour/blender-game-skills` | 概念图转可绑定 3D 游戏角色 |
-| **客户端 & 引擎直连 (9)** | `IvanMurzak/Unity-MCP` | Unity Editor 直连 MCP + CLI + PlayMode 闭环测试 |
+| **客户端 & 引擎直连 (10)** | `CoplayDev/unity-mcp` | **2026-12 补录（16.9k ★）**，Unity MCP 最高星生态桥接 + 内置 Agent Skills |
+| | `IvanMurzak/Unity-MCP` | Unity Editor 直连 MCP + CLI + PlayMode 闭环测试 |
 | | `Besty0728/Unity-Skills` | Unity 自动化 Skill 套件（权限分级/`dryRun`/失败回滚） |
 | | `Unity-Technologies/skills` | **Unity 官方** 37 个生产级 Skill（WebGL 优化/SpriteAtlas/TMP/音频/UI/QA） |
 | | `Unity-Technologies/unity-agent-plugin` | **Unity 官方** Agent 插件索引（`using-unity`） |
