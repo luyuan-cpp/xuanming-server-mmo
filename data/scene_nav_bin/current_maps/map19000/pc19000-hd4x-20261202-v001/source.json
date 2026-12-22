@@ -45,16 +45,16 @@
     "y": 0,
     "z": 87.75
   },
-  "walkmaskSha256": "a39ca9423e20743cee7213abd6b33e49030fe7f2911f37f153bea954c86f0dd9",
-  "walkmaskPackedSha256": "82a23aba29f16ff7d348d0ea9c100f357c919a2eaffd5266352b5dd8dd1ee599",
+  "walkmaskSha256": "75c0ec093934c65ace69612e32798d18a9da9842a0d9eca0dc2cdb2f51f6328e",
+  "walkmaskPackedSha256": "885e2f884039d83644cda1e104e5a684fcd77f36fba026bae6ccc83971ec35cc",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
   "navigationVerification": "navigation-verification.json",
   "hasAlpha": false,
   "sourceImageCommit": "9df0595e2cfe519d544f5dd6a61846db0b30b0a8",
   "sourceMasterPath": "designs/pc-19000-festivals-hd4x-20261202-v001/master/spring-442.png",
-  "walkableCellCount": 22503,
+  "walkableCellCount": 25994,
   "navigationPlanPath": "Docs/VerificationEvidence/pc19000-hd4x-20261202-v001/navigation-plan.json",
   "navigationPlanSha256": "0d7c2d1e34a2fa76c96aada70dc4136b5eb5453818f92577bfebe2c242274736",
-  "navigationSha256": "83270b655c5717d399e41c5ebcec20e49fcbe101a7d697c7e1efbe2eb7f29e7e",
+  "navigationSha256": "8aeaf8c1cc10fdfed1a9ad4209fdc376036b3a469301051bf04e61168e153361",
   "navigationStatus": "conservative_visible_ground"
 }

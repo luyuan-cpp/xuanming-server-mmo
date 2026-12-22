@@ -33,11 +33,11 @@
     }
   },
   "stats": {
-    "walkableCells": 56814,
+    "walkableCells": 58282,
     "totalCells": 110592,
     "componentCount": 1,
     "componentSizes": [
-      56814
+      58282
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -136,12 +136,48 @@
           "z": 22.0
         },
         "component": 0
+      },
+      "南牌坊门洞正中": {
+        "world": {
+          "x": 130.25,
+          "y": 0.0,
+          "z": 41.75
+        },
+        "pixel": [
+          5557,
+          4363
+        ],
+        "component": 0
+      },
+      "大殿左露台": {
+        "world": {
+          "x": 66.25,
+          "y": 0.0,
+          "z": 76.75
+        },
+        "pixel": [
+          2827,
+          2869
+        ],
+        "component": 0
+      },
+      "大殿右露台": {
+        "world": {
+          "x": 92.25,
+          "y": 0.0,
+          "z": 78.75
+        },
+        "pixel": [
+          3936,
+          2784
+        ],
+        "component": 0
       }
     },
     "blockedLandmarks": [],
     "connectedRoutes": [],
     "separatedRoutes": [],
-    "maskSha256": "10c77071be09f8418f0ccec661071f357e7098db3fc6b26fba196d8480e007c8",
+    "maskSha256": "5d70bd3cc6b353f751e8ac4254d79d9c1216f00de9102bcbae2366a5692bb763",
     "maskBytes": 13824,
     "engineAccepted": false,
     "serverNavigationPublished": true

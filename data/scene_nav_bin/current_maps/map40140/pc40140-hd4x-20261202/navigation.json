@@ -31,11 +31,11 @@
     }
   },
   "stats": {
-    "walkableCells": 9913,
+    "walkableCells": 27386,
     "totalCells": 55296,
     "componentCount": 1,
     "componentSizes": [
-      9913
+      27386
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -146,6 +146,78 @@
           "z": 30.0
         },
         "component": 0
+      },
+      "西北城门拱洞": {
+        "world": {
+          "x": 14.25,
+          "y": 0.0,
+          "z": 85.75
+        },
+        "pixel": [
+          912,
+          656
+        ],
+        "component": 0
+      },
+      "东南城门外道": {
+        "world": {
+          "x": 128.25,
+          "y": 0.0,
+          "z": 7.75
+        },
+        "pixel": [
+          8208,
+          5648
+        ],
+        "component": 0
+      },
+      "东北城门拱洞": {
+        "world": {
+          "x": 121.75,
+          "y": 0.0,
+          "z": 90.25
+        },
+        "pixel": [
+          7792,
+          368
+        ],
+        "component": 0
+      },
+      "北侧大院广场": {
+        "world": {
+          "x": 96.25,
+          "y": 0.0,
+          "z": 87.75
+        },
+        "pixel": [
+          6160,
+          528
+        ],
+        "component": 0
+      },
+      "东侧大院广场": {
+        "world": {
+          "x": 119.75,
+          "y": 0.0,
+          "z": 74.25
+        },
+        "pixel": [
+          7664,
+          1392
+        ],
+        "component": 0
+      },
+      "商业街中巷": {
+        "world": {
+          "x": 92.25,
+          "y": 0.0,
+          "z": 63.25
+        },
+        "pixel": [
+          5904,
+          2096
+        ],
+        "component": 0
       }
     },
     "blockedLandmarks": [
@@ -153,7 +225,6 @@
       "南侧荷塘水面",
       "西侧大殿双节区",
       "东侧比武红毯擂台",
-      "东北大院双节广场",
       "右侧补边",
       "底侧补边"
     ],
@@ -235,7 +306,7 @@
     ],
     "maximumListedRouteSecondsAt18": 7.878737768691849,
     "separatedRoutes": [],
-    "maskSha256": "e8f83c47f3ee527770133c2f8a15e373de5ed74088748ea87680cb8cf55dd9cf",
+    "maskSha256": "7a1d8af84fc9add5c2ff35c90f0b91dcf24ddd43b908fa9e656b6e525a8b6f53",
     "maskBytes": 6912,
     "engineAccepted": false,
     "serverNavigationPublished": false

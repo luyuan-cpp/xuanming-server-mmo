@@ -50,11 +50,11 @@
   "sourceMasterBytes": 529103715,
   "navigationPlanPath": "Docs/VerificationEvidence/rebuild-20261204-hd4x-pure-q/navigation-plan.json",
   "navigationPlanSha256": "39700bd9ab38a2c6859a1ce26ee42c4cf04ef466322475a8e1b5eed0a3bc48c8",
-  "navigationSha256": "58fc74fd78f2886244968b24e9b872112eff2df2924731cfcfc150445a552fce",
-  "walkmaskSha256": "5d733ee88adb9bf8ebd7962f3a5a15bacfd20aade87be89e18ed2429bb12d098",
-  "walkmaskPackedSha256": "c50a113163cc2f8ff0deb58af4ccd4dfe9736e10ea504d7b358fec568ac1c7b2",
+  "navigationSha256": "72fcfd0ca9f18ab46169cfa4e1eebdfafce7bc2bd0720e7be26d22047b4690a3",
+  "walkmaskSha256": "121a408f9cd36372b90e0c7c5e33c1b0326ea3c80700dfa3daecd82ace15f366",
+  "walkmaskPackedSha256": "6cc4caa74e257bdbbe5e20937fadaa1cc967b28a406e5be0a7eaa58168d1558c",
   "maskEncoding": "base64-msb-first-row-major-top-to-bottom",
-  "walkableCellCount": 133785,
+  "walkableCellCount": 135576,
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false
 }

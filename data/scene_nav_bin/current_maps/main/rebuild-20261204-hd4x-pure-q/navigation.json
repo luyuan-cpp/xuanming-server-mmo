@@ -33,11 +33,11 @@
     }
   },
   "stats": {
-    "walkableCells": 70828,
+    "walkableCells": 135576,
     "totalCells": 204800,
     "componentCount": 1,
     "componentSizes": [
-      70828
+      135576
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -292,6 +292,66 @@
           "z": 20.0
         },
         "component": 0
+      },
+      "nw_gate_arch": {
+        "world": {
+          "x": 34.25,
+          "y": 0.0,
+          "z": 137.25
+        },
+        "pixel": [
+          4384,
+          2912
+        ],
+        "component": 0
+      },
+      "ne_gate_arch": {
+        "world": {
+          "x": 277.75,
+          "y": 0.0,
+          "z": 143.75
+        },
+        "pixel": [
+          35552,
+          2080
+        ],
+        "component": 0
+      },
+      "sw_gate_outer": {
+        "world": {
+          "x": 7.25,
+          "y": 0.0,
+          "z": 4.25
+        },
+        "pixel": [
+          928,
+          19936
+        ],
+        "component": 0
+      },
+      "se_gate_outer": {
+        "world": {
+          "x": 297.75,
+          "y": 0.0,
+          "z": 4.25
+        },
+        "pixel": [
+          38112,
+          19936
+        ],
+        "component": 0
+      },
+      "arena_center": {
+        "world": {
+          "x": 250.75,
+          "y": 0.0,
+          "z": 68.75
+        },
+        "pixel": [
+          32096,
+          11680
+        ],
+        "component": 0
       }
     },
     "blockedLandmarks": {
@@ -352,42 +412,6 @@
           "x": 240.0,
           "y": 0.0,
           "z": 120.0
-        },
-        "walkable": false
-      },
-      "baiwu_magenta_front": {
-        "pixel": [
-          18432,
-          16000
-        ],
-        "world": {
-          "x": 144.0,
-          "y": 0.0,
-          "z": 35.0
-        },
-        "walkable": false
-      },
-      "arena_center": {
-        "pixel": [
-          30720,
-          11264
-        ],
-        "world": {
-          "x": 240.0,
-          "y": 0.0,
-          "z": 72.0
-        },
-        "walkable": false
-      },
-      "arena_se_magenta": {
-        "pixel": [
-          35840,
-          12400
-        ],
-        "world": {
-          "x": 280.0,
-          "y": 0.0,
-          "z": 63.125
         },
         "walkable": false
       },
@@ -466,6 +490,6 @@
         "wu_square"
       ]
     ],
-    "maskSha256": "802d3ecbc5e7d10cfa99b87a105357b57047282d472f02f8381523050b666634"
+    "maskSha256": "6cc4caa74e257bdbbe5e20937fadaa1cc967b28a406e5be0a7eaa58168d1558c"
   }
 }

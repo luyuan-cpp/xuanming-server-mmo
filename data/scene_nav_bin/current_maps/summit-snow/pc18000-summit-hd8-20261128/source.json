@@ -52,9 +52,9 @@
   "runtimeAssemblyRgbSha256": "695599a493d95021d4c56bc927843a6b885e81862361927d06cb5b397e81d08f",
   "navigationPlanPath": "Docs/VerificationEvidence/pc18000-summit-hd8-20261128/navigation-plan.json",
   "navigationPlanSha256": "788c4aa9e01795a0cac8b3a503ca5c78172d03b63d68bf071909910023addd99",
-  "navigationSha256": "03e66cf8c2517e2d798902a82f9e477e3c7c9d89446fae62983a91bd53fcddbc",
-  "walkmaskSha256": "369b08653399de0d18956f2271abb4a30cb468089154dbf7952ac42d316a706a",
-  "walkmaskPackedSha256": "5030e8450cf4639db9fe1f8745da40d920b3c4f081fc1357f36fb8858ad48946",
+  "navigationSha256": "b7dba072794b5737313e9e56ecb031d80215173ea3dc2f6a47976b1ed96e641a",
+  "walkmaskSha256": "419864c07210f48e5117fe2948c2c17df20f4a3f0cfbfd044a6f0ad4cbc46b51",
+  "walkmaskPackedSha256": "3eff805c0347a3a973c3dc354db72fc605e417d6608dac266f48463175d5358d",
   "navigationStatus": "conservative_visible_ground",
   "runtimeEngineAcceptance": false,
   "pcOriginalFullPixels": [

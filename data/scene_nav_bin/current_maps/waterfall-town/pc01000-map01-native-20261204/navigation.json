@@ -34,11 +34,11 @@
     }
   },
   "stats": {
-    "walkableCells": 44495,
+    "walkableCells": 45686,
     "totalCells": 286720,
     "componentCount": 1,
     "componentSizes": [
-      44495
+      45686
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -199,27 +199,27 @@
         "component": 0
       },
       "south_stone_bridge": {
-        "pixel": [
-          7552,
-          5376
-        ],
         "world": {
-          "x": 236.0,
+          "x": 240.25,
           "y": 0.0,
-          "z": 56.0
+          "z": 57.25
         },
+        "pixel": [
+          7688,
+          5336
+        ],
         "component": 0
       },
       "south_shore_road": {
-        "pixel": [
-          7936,
-          5760
-        ],
         "world": {
-          "x": 248.0,
+          "x": 253.25,
           "y": 0.0,
-          "z": 44.0
+          "z": 46.75
         },
+        "pixel": [
+          8104,
+          5672
+        ],
         "component": 0
       },
       "smithy_front": {
@@ -292,6 +292,30 @@
           "y": 0.0,
           "z": 137.0
         },
+        "component": 0
+      },
+      "south_gate_arch_center": {
+        "world": {
+          "x": 226.25,
+          "y": 0.0,
+          "z": 64.25
+        },
+        "pixel": [
+          7240,
+          5112
+        ],
+        "component": 0
+      },
+      "south_arch_bridge_deck": {
+        "world": {
+          "x": 240.25,
+          "y": 0.0,
+          "z": 57.25
+        },
+        "pixel": [
+          7688,
+          5336
+        ],
         "component": 0
       }
     },
@@ -496,7 +520,7 @@
     ],
     "maximumListedRouteSecondsAt18": 16.289201526931798,
     "separatedRoutes": [],
-    "maskSha256": "bf85a97ba3259d00c5a0eaeec91a2dae77fe78facb080302f864d910b2a11ea7",
+    "maskSha256": "3f357f79ef0b8d9729a11d041d09f43d36a078821cc63ce2d206f20084e57623",
     "maskBytes": 35840,
     "engineAccepted": false,
     "serverNavigationPublished": false

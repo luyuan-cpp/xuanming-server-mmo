@@ -36,11 +36,11 @@
     }
   },
   "stats": {
-    "walkableCells": 12464,
+    "walkableCells": 12890,
     "totalCells": 115200,
     "componentCount": 1,
     "componentSizes": [
-      12464
+      12890
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -331,6 +331,18 @@
           "z": 61.5625
         },
         "component": 0
+      },
+      "upperSnowCenterCleared": {
+        "world": {
+          "x": 182.5,
+          "y": 0.0,
+          "z": 269.5
+        },
+        "pixel": [
+          4672,
+          2317
+        ],
+        "component": 0
       }
     },
     "blockedLandmarks": [
@@ -338,8 +350,6 @@
       "bottomPadding",
       "shrineRoof",
       "shrineDoorstep",
-      "midAutumnOfferingTable",
-      "midAutumnMoonBackdrop",
       "bigBareTreeNorth",
       "eastMountainVoid",
       "westCliffVoid",
@@ -564,7 +574,7 @@
     ],
     "maximumListedRouteSecondsAt18": 3.764975145650022,
     "separatedRoutes": [],
-    "maskSha256": "5030e8450cf4639db9fe1f8745da40d920b3c4f081fc1357f36fb8858ad48946",
+    "maskSha256": "3eff805c0347a3a973c3dc354db72fc605e417d6608dac266f48463175d5358d",
     "maskBytes": 14400,
     "engineAccepted": false,
     "serverNavigationPublished": false

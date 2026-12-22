@@ -36,11 +36,11 @@
     }
   },
   "stats": {
-    "walkableCells": 22503,
+    "walkableCells": 25994,
     "totalCells": 104976,
     "componentCount": 1,
     "componentSizes": [
-      22503
+      25994
     ],
     "spawnComponent": 0,
     "landmarks": {
@@ -190,6 +190,22 @@
           "z": 0.0
         },
         "component": 0
+      },
+      "ne-stone-plaza": {
+        "world": {
+          "x": 110.25,
+          "y": 0.0,
+          "z": 110.75
+        },
+        "pixel": [
+          4888,
+          2258
+        ],
+        "component": 0,
+        "cell": [
+          220,
+          102
+        ]
       }
     },
     "blockedProbes": {
@@ -210,86 +226,6 @@
         "server": {
           "x": 135.75,
           "y": 39.25,
-          "z": 0.0
-        }
-      },
-      "spring-gold-props": {
-        "pixel": [
-          1960,
-          960
-        ],
-        "cell": [
-          153,
-          74
-        ],
-        "world": {
-          "x": 76.75,
-          "y": 0.0,
-          "z": 122.75
-        },
-        "server": {
-          "x": 122.75,
-          "y": 76.75,
-          "z": 0.0
-        }
-      },
-      "midautumn-moon-screen": {
-        "pixel": [
-          2540,
-          820
-        ],
-        "cell": [
-          198,
-          64
-        ],
-        "world": {
-          "x": 99.25,
-          "y": 0.0,
-          "z": 127.75
-        },
-        "server": {
-          "x": 127.75,
-          "y": 99.25,
-          "z": 0.0
-        }
-      },
-      "midautumn-tea-table": {
-        "pixel": [
-          3180,
-          1140
-        ],
-        "cell": [
-          248,
-          89
-        ],
-        "world": {
-          "x": 124.25,
-          "y": 0.0,
-          "z": 115.25
-        },
-        "server": {
-          "x": 115.25,
-          "y": 124.25,
-          "z": 0.0
-        }
-      },
-      "spring-firecrackers": {
-        "pixel": [
-          3450,
-          1280
-        ],
-        "cell": [
-          269,
-          99
-        ],
-        "world": {
-          "x": 134.75,
-          "y": 0.0,
-          "z": 110.25
-        },
-        "server": {
-          "x": 110.25,
-          "y": 134.75,
           "z": 0.0
         }
       },
@@ -354,7 +290,7 @@
         }
       }
     },
-    "maskSha256": "82a23aba29f16ff7d348d0ea9c100f357c919a2eaffd5266352b5dd8dd1ee599",
+    "maskSha256": "885e2f884039d83644cda1e104e5a684fcd77f36fba026bae6ccc83971ec35cc",
     "maskBytes": 13122
   }
 }
